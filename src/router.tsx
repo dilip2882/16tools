@@ -1,5 +1,6 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+import { watchForPaletteShortcut } from "./components/shell/palette-trigger";
 import { watchForStaleBuild } from "./stale-build";
 
 if (typeof window !== "undefined") watchForStaleBuild();
@@ -13,6 +14,8 @@ export function getRouter() {
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
   });
+
+  if (typeof window !== "undefined") watchForPaletteShortcut(router);
 
   return router;
 }

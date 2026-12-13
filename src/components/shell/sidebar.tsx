@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { GridIcon, HomeIcon, LockIcon } from "#/components/site/icons";
 import { Link } from "#/i18n/link";
 import { m } from "#/i18n/messages";
@@ -14,10 +16,50 @@ interface SidebarProps {
   total: number;
 }
 
-const navBase =
+export const navBase =
   "flex items-center gap-2.5 rounded-[7px] px-2.5 py-1.5 text-[13.5px] text-foreground hover:bg-muted data-[status=active]:bg-sel data-[status=active]:font-[550] data-[status=active]:hover:bg-sel";
 
 const leading = "flex w-[18px] shrink-0 justify-center";
+
+export function NavItemInner({
+  icon,
+  categoryId,
+  label,
+  count,
+}: {
+  icon?: ReactNode;
+  categoryId?: string;
+  label: string;
+  count?: number;
+}) {
+  return (
+    <>
+      <span className={leading}>
+        {categoryId ? (
+          <span
+            className="size-[7px] rounded-full"
+            style={{ backgroundColor: `var(--cat-${categoryId})` }}
+          />
+        ) : (
+          icon
+        )}
+      </span>
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {count !== undefined && (
+        <span className="text-[13px] tabular-nums text-muted-foreground">{count}</span>
+      )}
+    </>
+  );
+}
+
+export function SidebarFooter() {
+  return (
+    <div className="mt-auto flex items-center gap-2.5 px-2.5 pt-4 text-[13px] text-muted-foreground">
+      <LockIcon className="size-[18px] shrink-0" />
+      <span>{m.shell__on_device()}</span>
+    </div>
+  );
+}
 
 export function Sidebar({ categories, total }: SidebarProps) {
   return (
@@ -28,13 +70,17 @@ export function Sidebar({ categories, total }: SidebarProps) {
 
       <nav className="flex flex-col gap-px">
         <Link to="/" activeOptions={{ exact: true }} className={navBase}>
-          <HomeIcon className="size-[18px] text-muted-foreground" />
-          <span className="min-w-0 flex-1 truncate">{m.nav__home()}</span>
+          <NavItemInner
+            icon={<HomeIcon className="size-[18px] text-muted-foreground" />}
+            label={m.nav__home()}
+          />
         </Link>
         <Link to="/tools/" className={navBase}>
-          <GridIcon className="size-[18px] text-muted-foreground" />
-          <span className="min-w-0 flex-1 truncate">{m.nav__all_tools()}</span>
-          <span className="text-[13px] tabular-nums text-muted-foreground">{total}</span>
+          <NavItemInner
+            icon={<GridIcon className="size-[18px] text-muted-foreground" />}
+            label={m.nav__all_tools()}
+            count={total}
+          />
         </Link>
       </nav>
 
@@ -50,22 +96,12 @@ export function Sidebar({ categories, total }: SidebarProps) {
             params={{ category: category.id }}
             className={navBase}
           >
-            <span className={leading}>
-              <span
-                className="size-[7px] rounded-full"
-                style={{ backgroundColor: `var(--cat-${category.id})` }}
-              />
-            </span>
-            <span className="min-w-0 flex-1 truncate">{category.name}</span>
-            <span className="text-[13px] tabular-nums text-muted-foreground">{category.count}</span>
+            <NavItemInner categoryId={category.id} label={category.name} count={category.count} />
           </Link>
         ))}
       </nav>
 
-      <div className="mt-auto flex items-center gap-2.5 px-2.5 pt-4 text-[13px] text-muted-foreground">
-        <LockIcon className="size-[18px] shrink-0" />
-        <span>{m.shell__on_device()}</span>
-      </div>
+      <SidebarFooter />
     </aside>
   );
 }
