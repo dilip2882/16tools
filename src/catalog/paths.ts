@@ -2,8 +2,7 @@ import settings from "#/i18n/project.inlang/settings.json" with { type: "json" }
 import { localizePath, type LocaleRule } from "#/i18n/paths";
 import { generateTanStackStartAlternateLinks } from "#/seo/tanstack-start/utils/generate-tanstack-start-alternate-links";
 import { SITE } from "#/site";
-import { categories } from "./categories";
-import { tools } from "./tools";
+import { TOOLS, liveCategories } from "./index";
 
 // Read from the inlang settings, not the compiled runtime: `vite.config.ts` imports this before
 // Paraglide has compiled anything.
@@ -14,8 +13,8 @@ export function pagePaths(): `/${string}`[] {
   return [
     "/",
     "/tools/",
-    ...categories.map((category) => `/${category.id}/` as const),
-    ...tools.map((tool) => `/tools/${tool.slug}/` as const),
+    ...liveCategories().map((category) => `/${category.id}/` as const),
+    ...TOOLS.map((tool) => `/tools/${tool.slug}/` as const),
   ];
 }
 

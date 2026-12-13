@@ -1,54 +1,38 @@
-import { ClientOnly, createFileRoute, notFound } from "@tanstack/react-router";
-import { Suspense } from "react";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 
-import { findCategory, findTool } from "#/catalog";
+import { ToolPage } from "#/components/tool/tool-page";
+import { routeLocale } from "#/i18n/locales";
 import { m } from "#/i18n/messages";
+import { toolJsonLd } from "#/seo/json-ld";
 import { publicSeo } from "#/seo/site";
-import { ToolWidget, hasWidget } from "#/tools/widget";
 
 export const Route = createFileRoute("/{-$locale}/(catalog)/tools/$slug")({
-  loader: ({ params }) => {
-    const tool = findTool(params.slug);
-    if (!tool) throw notFound();
-    return { tool, category: findCategory(tool.category) };
+  loader: async ({ params }) => {
+    const data = await (await import("#/catalog/tool-page")).loadToolPage(params.slug);
+    if (!data) throw notFound();
+    return data;
   },
-  head: ({ loaderData, params }) =>
-    loaderData
-      ? publicSeo({
-          canonicalPath: `/tools/${loaderData.tool.slug}/`,
-          locale: params.locale,
-          title: loaderData.tool.name,
-          description: loaderData.tool.summary,
-        })
-      : {},
-  component: ToolPage,
+  head: ({ loaderData, params }) => {
+    if (!loaderData) return {};
+    const { tool, category } = loaderData;
+    const locale = routeLocale(params.locale);
+    return publicSeo({
+      canonicalPath: `/tools/${tool.slug}/`,
+      locale: params.locale,
+      title: tool.title,
+      description: tool.description,
+      scripts: [
+        toolJsonLd(tool, [
+          { name: m.nav__home({}, { locale }), path: "/" },
+          { name: category.name, path: `/${category.id}/` },
+          { name: tool.title, path: `/tools/${tool.slug}/` },
+        ]),
+      ],
+    });
+  },
+  component: Tool,
 });
 
-function ToolPage() {
-  const { tool, category } = Route.useLoaderData();
-  const loading = <p className="text-muted-foreground">{m.tool__loading()}</p>;
-
-  return (
-    <main className="mx-auto max-w-5xl p-8">
-      <p className="text-sm text-muted-foreground">{category?.name}</p>
-      <h1 className="text-3xl font-bold">{tool.name}</h1>
-      <p className="mt-2 text-muted-foreground">{tool.summary}</p>
-      <section className="mt-8">
-        {hasWidget(tool.slug) ? (
-          // The widget reads files and browser APIs, so the prerendered HTML carries the page copy
-          // and the widget mounts after hydration.
-          <ClientOnly fallback={loading}>
-            <Suspense fallback={loading}>
-              <ToolWidget slug={tool.slug} />
-            </Suspense>
-          </ClientOnly>
-        ) : (
-          <p className="rounded-md border border-dashed border-input p-6 text-muted-foreground">
-            {m.tool__coming_soon()}
-          </p>
-        )}
-      </section>
-      <p className="mt-8 text-sm text-muted-foreground">{m.tool__privacy_note()}</p>
-    </main>
-  );
+function Tool() {
+  return <ToolPage data={Route.useLoaderData()} />;
 }

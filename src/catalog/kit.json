@@ -1,0 +1,1305 @@
+[
+ {
+  "slug": "line-numbers",
+  "category": "text",
+  "title": "Add Line Numbers",
+  "description": "Number each line of a text with your choice of start, padding and separator, or remove numbering that is already there.",
+  "keywords": [
+   "number lines",
+   "line numbering",
+   "enumerate lines",
+   "numbered list",
+   "remove line numbers",
+   "strip numbers",
+   "zero padded",
+   "line count prefix"
+  ],
+  "host": "text/line-numbers"
+ },
+ {
+  "slug": "add-prefix-suffix",
+  "category": "text",
+  "title": "Add Prefix and Suffix to Lines",
+  "description": "Put the same text before and after every line, to quote a list, add bullets or commas, or wrap items in tags.",
+  "keywords": [
+   "prepend text",
+   "append text",
+   "each line",
+   "quote lines",
+   "add commas",
+   "bullet list",
+   "wrap lines",
+   "line prefix",
+   "line suffix"
+  ],
+  "host": "text/add-prefix-suffix"
+ },
+ {
+  "slug": "ascii-art-banner",
+  "category": "text",
+  "title": "ASCII Art Banner Generator",
+  "description": "Turn a word or a short line into a big text banner in one of twelve credited FIGlet fonts, ready to paste into code comments, a README or a terminal.",
+  "keywords": [
+   "figlet",
+   "text banner",
+   "big letters",
+   "block letters",
+   "text art",
+   "terminal banner",
+   "code comment header",
+   "readme header",
+   "large text",
+   "toilet font"
+  ],
+  "host": "text/ascii-art-banner"
+ },
+ {
+  "slug": "braille-translator",
+  "category": "text",
+  "title": "Braille Translator",
+  "description": "Turn English text into uncontracted (grade 1) Unified English Braille as Unicode cells, and read those cells back.",
+  "keywords": [
+   "braille",
+   "grade 1 braille",
+   "uncontracted braille",
+   "unified english braille",
+   "ueb",
+   "braille alphabet",
+   "braille to english",
+   "unicode braille",
+   "blind"
+  ],
+  "host": "text/braille-translator"
+ },
+ {
+  "slug": "camel-case",
+  "category": "text",
+  "title": "Camel Case Converter",
+  "description": "Turn phrases, column headings or other identifiers into camelCase names for JavaScript, Java and JSON keys.",
+  "keywords": [
+   "camelcase",
+   "lower camel case",
+   "variable name",
+   "javascript naming",
+   "json keys",
+   "snake to camel",
+   "property name",
+   "identifier"
+  ],
+  "host": "text/case-converter"
+ },
+ {
+  "slug": "case-converter",
+  "category": "text",
+  "title": "Case Converter",
+  "description": "Change text to UPPERCASE, lowercase, Title Case, sentence case, camelCase, snake_case, dot.case and more, line by line for whole lists at once.",
+  "keywords": [
+   "uppercase",
+   "lowercase",
+   "title case",
+   "sentence case",
+   "camelcase",
+   "pascalcase",
+   "snake case",
+   "kebab case",
+   "constant case",
+   "dot case",
+   "path case",
+   "capitalize",
+   "caps lock",
+   "slug"
+  ],
+  "host": "text/case-converter"
+ },
+ {
+  "slug": "character-counter",
+  "category": "text",
+  "title": "Character Counter",
+  "description": "Count characters with and without spaces, plus code points, UTF-16 units and UTF-8 bytes, for any text in any script.",
+  "keywords": [
+   "letter count",
+   "count characters",
+   "characters without spaces",
+   "byte count",
+   "utf-8 bytes",
+   "utf-16 length",
+   "code points",
+   "emoji length",
+   "string length",
+   "character limit"
+  ],
+  "host": "text/text-analyzer"
+ },
+ {
+  "slug": "classical-ciphers",
+  "category": "text",
+  "title": "Classical Cipher Encoder and Decoder",
+  "description": "Encode and decode Caesar, Vigenère, Atbash, affine and rail fence ciphers, and crack a Caesar shift by trying all 25.",
+  "keywords": [
+   "caesar cipher",
+   "vigenere cipher",
+   "atbash",
+   "affine cipher",
+   "rail fence cipher",
+   "shift cipher",
+   "cipher solver",
+   "decrypt",
+   "encrypt",
+   "cryptogram",
+   "puzzle",
+   "geocaching"
+  ],
+  "host": "text/classical-ciphers"
+ },
+ {
+  "slug": "constant-case",
+  "category": "text",
+  "title": "Constant Case Converter",
+  "description": "Write constant and environment variable names in CONSTANT_CASE: capital letters with underscores between words.",
+  "keywords": [
+   "screaming snake case",
+   "upper snake case",
+   "env variable name",
+   "environment variable",
+   "macro case",
+   "enum name",
+   "all caps underscore",
+   "dotenv"
+  ],
+  "host": "text/case-converter"
+ },
+ {
+  "slug": "docx-to-markdown",
+  "category": "text",
+  "title": "DOCX To Markdown Converter",
+  "description": "Convert Word .docx files to Markdown or clean HTML, with every picture saved as a separate file the document links to.",
+  "keywords": [
+   "word to markdown",
+   "docx to md",
+   "word to html",
+   "convert word document",
+   "extract images from word",
+   "mammoth",
+   "documentation"
+  ],
+  "host": "text/docx-to-markdown"
+ },
+ {
+  "slug": "dot-case",
+  "category": "text",
+  "title": "Dot Case Converter",
+  "description": "Turn phrases and identifiers into dot.case names for config keys, translation keys and package names.",
+  "keywords": [
+   "dot notation",
+   "dotted name",
+   "period separated",
+   "config key",
+   "translation key",
+   "i18n key",
+   "package name",
+   "camel to dot"
+  ],
+  "host": "text/case-converter"
+ },
+ {
+  "slug": "duplicate-word-finder",
+  "category": "text",
+  "title": "Duplicate Word Finder",
+  "description": "Catch accidental doubled words such as “the the” with their line numbers, and see which words you lean on too often in your text.",
+  "keywords": [
+   "doubled words",
+   "repeated words",
+   "the the",
+   "proofreading",
+   "overused words",
+   "word repetition",
+   "typo checker",
+   "word frequency"
+  ],
+  "host": "text/duplicate-word-finder"
+ },
+ {
+  "slug": "extract-emails",
+  "category": "text",
+  "title": "Email Extractor",
+  "description": "Pull every email address out of a block of text and list them one per line, deduplicated and sorted.",
+  "keywords": [
+   "email address extractor",
+   "find emails",
+   "scrape emails",
+   "harvest email addresses",
+   "email list",
+   "parse emails from text",
+   "deduplicate emails",
+   "mailing list cleanup"
+  ],
+  "host": "text/extract-emails"
+ },
+ {
+  "slug": "email-list-cleaner",
+  "category": "text",
+  "title": "Email List Cleaner",
+  "description": "Tidy a list of email addresses: trim, lower-case, remove duplicates, reject malformed entries and sort by domain.",
+  "keywords": [
+   "deduplicate emails",
+   "remove duplicate emails",
+   "validate email syntax",
+   "mailing list cleanup",
+   "lowercase emails",
+   "sort emails by domain",
+   "newsletter list",
+   "bulk email validator",
+   "contact list tidy"
+  ],
+  "host": "text/email-list-cleaner"
+ },
+ {
+  "slug": "epub-to-text",
+  "category": "text",
+  "title": "EPUB to Text",
+  "description": "Extract the readable text of a DRM-free EPUB book in reading order, as plain text or Markdown, in one file or one file per chapter.",
+  "keywords": [
+   "ebook to text",
+   "epub to txt",
+   "epub to markdown",
+   "extract text from ebook",
+   "epub converter",
+   "ebook reader",
+   "e-book",
+   "chapters",
+   "book text"
+  ],
+  "host": "text/epub-to-text"
+ },
+ {
+  "slug": "extract-hashtags",
+  "category": "text",
+  "title": "Extract Hashtags",
+  "description": "Pull every #hashtag out of posts or captions in any script and see how often each one was used, sorted and ready to copy or download.",
+  "keywords": [
+   "hashtag counter",
+   "find hashtags",
+   "instagram tags",
+   "tag list",
+   "caption tags",
+   "social media tags"
+  ],
+  "host": "text/extract-emails"
+ },
+ {
+  "slug": "extract-mentions",
+  "category": "text",
+  "title": "Extract Mentions",
+  "description": "Collect every @handle from posts, replies or chat logs, count how often each was mentioned, and skip e-mail addresses.",
+  "keywords": [
+   "at mentions",
+   "handle extractor",
+   "username list",
+   "tagged accounts",
+   "twitter handles",
+   "mastodon handles"
+  ],
+  "host": "text/extract-emails"
+ },
+ {
+  "slug": "extract-numbers",
+  "category": "text",
+  "title": "Extract Numbers",
+  "description": "Pull every integer, decimal and negative number out of text, with an exact sum, average, smallest and largest.",
+  "keywords": [
+   "number extractor",
+   "pull digits",
+   "sum numbers in text",
+   "find figures",
+   "numbers from text",
+   "decimal extractor"
+  ],
+  "host": "text/extract-emails"
+ },
+ {
+  "slug": "extract-phone-numbers",
+  "category": "text",
+  "title": "Extract Phone Numbers",
+  "description": "Find phone numbers written in many styles in any text, remove duplicates and write them as typed, as digits or in E.164.",
+  "keywords": [
+   "phone number extractor",
+   "find telephone numbers",
+   "e164 formatter",
+   "normalize phone numbers",
+   "contact numbers",
+   "mobile numbers"
+  ],
+  "host": "text/extract-emails"
+ },
+ {
+  "slug": "find-and-replace",
+  "category": "text",
+  "title": "Find and Replace",
+  "description": "Replace every match in a text at once, with plain or regular expression search, case and whole-word options and a match count.",
+  "keywords": [
+   "search and replace",
+   "replace all",
+   "regex replace",
+   "substitute text",
+   "bulk replace",
+   "backreference",
+   "capture groups",
+   "rename"
+  ],
+  "host": "text/find-and-replace"
+ },
+ {
+  "slug": "html-to-markdown",
+  "category": "text",
+  "title": "HTML To Markdown",
+  "description": "Convert HTML source into clean Markdown, with GitHub-style pipe tables and your choice of heading, bullet and code styles.",
+  "keywords": [
+   "html to md",
+   "convert html",
+   "web page to markdown",
+   "html cleaner",
+   "gfm tables",
+   "turndown"
+  ],
+  "host": "text/html-to-markdown"
+ },
+ {
+  "slug": "join-split-lines",
+  "category": "text",
+  "title": "Join and Split Lines",
+  "description": "Join a list of lines into one line with a separator of your choice, or split text at a delimiter into one item per line.",
+  "keywords": [
+   "merge lines",
+   "combine lines",
+   "one line",
+   "comma separated",
+   "list to csv",
+   "explode string",
+   "implode",
+   "delimiter",
+   "separate by comma",
+   "newline"
+  ],
+  "host": "text/join-split-lines"
+ },
+ {
+  "slug": "kebab-case",
+  "category": "text",
+  "title": "Kebab Case Converter",
+  "description": "Join words with hyphens in lowercase kebab-case, the form used by CSS classes, HTML attributes and file names.",
+  "keywords": [
+   "kebab",
+   "hyphen case",
+   "dash case",
+   "css class name",
+   "lisp case",
+   "spinal case",
+   "camel to kebab",
+   "hyphenate words"
+  ],
+  "host": "text/case-converter"
+ },
+ {
+  "slug": "letter-frequency",
+  "category": "text",
+  "title": "Letter Frequency Counter",
+  "description": "Count how often each letter and each pair of letters appears in a text, with shares and the index of coincidence.",
+  "keywords": [
+   "frequency analysis",
+   "letter count",
+   "character frequency",
+   "bigram",
+   "letter pairs",
+   "cryptogram solver",
+   "index of coincidence",
+   "cryptanalysis",
+   "alphabet count"
+  ],
+  "host": "text/letter-frequency"
+ },
+ {
+  "slug": "line-counter",
+  "category": "text",
+  "title": "Line Counter",
+  "description": "Count the lines in text or a file: total, non-empty and blank, with the longest line and the kind of line endings used.",
+  "keywords": [
+   "count lines",
+   "number of lines",
+   "blank lines",
+   "empty lines",
+   "longest line",
+   "line endings",
+   "crlf",
+   "wc -l",
+   "list length"
+  ],
+  "host": "text/text-analyzer"
+ },
+ {
+  "slug": "lorem-ipsum-generator",
+  "category": "text",
+  "title": "Lorem Ipsum Generator",
+  "description": "Make placeholder paragraphs, sentences, words or list items as plain text, HTML or Markdown, with or without the classic opening.",
+  "keywords": [
+   "placeholder text",
+   "dummy text",
+   "filler text",
+   "lipsum",
+   "sample paragraphs",
+   "mockup text"
+  ],
+  "host": "text/lorem-ipsum-generator"
+ },
+ {
+  "slug": "lowercase",
+  "category": "text",
+  "title": "Lowercase Converter",
+  "description": "Bring text typed in capitals back to small letters, keeping punctuation, spacing and line breaks as they are.",
+  "keywords": [
+   "small letters",
+   "lower case",
+   "remove caps",
+   "undo caps lock",
+   "decapitalize",
+   "make text lowercase",
+   "no capitals",
+   "all small"
+  ],
+  "host": "text/case-converter"
+ },
+ {
+  "slug": "mail-merge",
+  "category": "text",
+  "title": "Mail Merge",
+  "description": "Fill a text template with {{placeholders}} from CSV rows to make one personalised letter or message per row.",
+  "keywords": [
+   "personalized letters",
+   "bulk messages",
+   "template filler",
+   "csv template",
+   "form letter",
+   "placeholders",
+   "variables",
+   "merge fields",
+   "batch letters",
+   "personalise"
+  ],
+  "host": "text/mail-merge"
+ },
+ {
+  "slug": "markdown-diff",
+  "category": "text",
+  "title": "Markdown Diff",
+  "description": "Compare two versions of a Markdown document line by line, or see the changes in the rendered page, block by block.",
+  "keywords": [
+   "compare markdown",
+   "md diff",
+   "readme changes",
+   "document comparison",
+   "changelog diff",
+   "rendered diff"
+  ],
+  "host": "text/markdown-diff"
+ },
+ {
+  "slug": "markdown-editor",
+  "category": "text",
+  "title": "Markdown Editor",
+  "description": "Write Markdown with a formatting toolbar and a live, safe preview side by side, then save it as .md or as a styled .html page.",
+  "keywords": [
+   "md editor",
+   "markdown writer",
+   "live preview",
+   "readme editor",
+   "gfm editor",
+   "write markdown online"
+  ],
+  "host": "text/markdown-editor"
+ },
+ {
+  "slug": "markdown-formatter",
+  "category": "text",
+  "title": "Markdown Formatter",
+  "description": "Tidy Markdown into one consistent style: # headings, dash bullets, aligned tables and single blank lines.",
+  "keywords": [
+   "tidy markdown",
+   "beautify",
+   "prettier",
+   "readme",
+   "lint",
+   "clean up",
+   "normalize",
+   "table alignment",
+   "setext",
+   "atx",
+   "md",
+   "reflow"
+  ],
+  "host": "text/markdown-formatter"
+ },
+ {
+  "slug": "markdown-link-extractor",
+  "category": "text",
+  "title": "Markdown Link Extractor",
+  "description": "List every link, image and reference-style link in a Markdown document, with its text, target and title, as a table or CSV.",
+  "keywords": [
+   "extract links",
+   "list urls",
+   "readme links",
+   "image links",
+   "reference links",
+   "link audit",
+   "href",
+   "csv",
+   "md",
+   "unused definitions"
+  ],
+  "host": "text/markdown-link-extractor"
+ },
+ {
+  "slug": "markdown-preview",
+  "category": "text",
+  "title": "Markdown Preview",
+  "description": "Drop or paste a Markdown file and read it rendered full width, with tables, task lists and code blocks styled like a README.",
+  "keywords": [
+   "md viewer",
+   "readme viewer",
+   "render markdown",
+   "open md file",
+   "markdown reader",
+   "view changelog"
+  ],
+  "host": "text/markdown-editor"
+ },
+ {
+  "slug": "markdown-table-generator",
+  "category": "text",
+  "title": "Markdown Table Generator",
+  "description": "Turn CSV or cells pasted from a spreadsheet into a Markdown table, with aligned columns and the alignment you choose.",
+  "keywords": [
+   "csv to markdown",
+   "excel to markdown",
+   "spreadsheet to markdown",
+   "markdown table",
+   "gfm table",
+   "github table",
+   "readme table",
+   "tsv to markdown",
+   "table formatter"
+  ],
+  "host": "text/markdown-table-generator"
+ },
+ {
+  "slug": "markdown-toc-generator",
+  "category": "text",
+  "title": "Markdown Table of Contents Generator",
+  "description": "Build a nested table of contents from Markdown headings, with anchor links that match the ids GitHub gives them.",
+  "keywords": [
+   "toc",
+   "readme",
+   "contents",
+   "anchor links",
+   "heading links",
+   "github",
+   "outline",
+   "index",
+   "navigation",
+   "md",
+   "docs"
+  ],
+  "host": "text/markdown-toc-generator"
+ },
+ {
+  "slug": "markdown-to-html",
+  "category": "text",
+  "title": "Markdown To HTML",
+  "description": "Turn Markdown into clean HTML source, as a fragment or a full page, with scripts and other unsafe markup removed.",
+  "keywords": [
+   "md to html",
+   "markdown converter",
+   "render markdown",
+   "gfm to html",
+   "markdown export",
+   "readme to html"
+  ],
+  "host": "text/markdown-to-html"
+ },
+ {
+  "slug": "morse-code-translator",
+  "category": "text",
+  "title": "Morse Code Translator",
+  "description": "Turn text into International Morse code and back, then listen to it as tones at a speed and pitch you choose.",
+  "keywords": [
+   "morse",
+   "morse decoder",
+   "morse encoder",
+   "dots and dashes",
+   "sos",
+   "telegraph",
+   "cw",
+   "ham radio",
+   "morse audio",
+   "learn morse"
+  ],
+  "host": "text/morse-code-translator"
+ },
+ {
+  "slug": "nato-phonetic-alphabet",
+  "category": "text",
+  "title": "NATO Phonetic Alphabet Converter",
+  "description": "Spell out names, codes and references with the NATO phonetic alphabet, from Alfa to Zulu, and read code words back.",
+  "keywords": [
+   "nato alphabet",
+   "phonetic alphabet",
+   "spelling alphabet",
+   "alpha bravo charlie",
+   "icao alphabet",
+   "radio alphabet",
+   "spell my name",
+   "military alphabet",
+   "call sign"
+  ],
+  "host": "text/nato-phonetic-alphabet"
+ },
+ {
+  "slug": "palindrome-checker",
+  "category": "text",
+  "title": "Palindrome Checker",
+  "description": "Check whether a word or phrase reads the same backwards, ignoring spaces, punctuation, case and accents.",
+  "keywords": [
+   "palindrome",
+   "reads the same backwards",
+   "racecar",
+   "palindromic",
+   "word puzzle",
+   "longest palindrome",
+   "palindrome test"
+  ],
+  "host": "text/palindrome-checker"
+ },
+ {
+  "slug": "paragraph-counter",
+  "category": "text",
+  "title": "Paragraph Counter",
+  "description": "Count the paragraphs in a piece of writing and see how many words and sentences each one holds, with the average and the longest shown.",
+  "keywords": [
+   "count paragraphs",
+   "number of paragraphs",
+   "paragraph length",
+   "words per paragraph",
+   "essay structure",
+   "long paragraphs"
+  ],
+  "host": "text/text-analyzer"
+ },
+ {
+  "slug": "pascal-case",
+  "category": "text",
+  "title": "Pascal Case Converter",
+  "description": "Make PascalCase class, type and component names from plain phrases or identifiers written in other styles.",
+  "keywords": [
+   "pascalcase",
+   "upper camel case",
+   "class name",
+   "component name",
+   "type name",
+   "studly case",
+   "csharp naming",
+   "snake to pascal"
+  ],
+  "host": "text/case-converter"
+ },
+ {
+  "slug": "path-case",
+  "category": "text",
+  "title": "Path Case Converter",
+  "description": "Write names as path/case, lowercase words joined by slashes, for routes, folder layouts and namespaced keys.",
+  "keywords": [
+   "slash case",
+   "slash separated",
+   "url path",
+   "route name",
+   "folder path",
+   "namespace",
+   "camel to path",
+   "forward slash"
+  ],
+  "host": "text/case-converter"
+ },
+ {
+  "slug": "reading-time-calculator",
+  "category": "text",
+  "title": "Reading Time Calculator",
+  "description": "Estimate how long a text takes to read silently and to say aloud, at reading and speaking speeds you choose.",
+  "keywords": [
+   "read time",
+   "how long to read",
+   "speech length",
+   "speaking time",
+   "words per minute",
+   "presentation timer",
+   "script length",
+   "minute read"
+  ],
+  "host": "text/text-analyzer"
+ },
+ {
+  "slug": "remove-diacritics",
+  "category": "text",
+  "title": "Remove Diacritics",
+  "description": "Strip accents and diacritics from text, turning é into e and ñ into n while keeping the letters underneath.",
+  "keywords": [
+   "remove accents",
+   "strip accents",
+   "unaccent",
+   "ascii folding",
+   "accent remover",
+   "deaccent",
+   "umlaut",
+   "normalize letters",
+   "latinize"
+  ],
+  "host": "text/remove-diacritics"
+ },
+ {
+  "slug": "remove-duplicate-lines",
+  "category": "text",
+  "title": "Remove Duplicate Lines",
+  "description": "Keep the first occurrence of every line and drop the repeats, with options to ignore case and spacing.",
+  "keywords": [
+   "dedupe",
+   "deduplicate",
+   "unique lines",
+   "distinct",
+   "remove repeats",
+   "uniq"
+  ],
+  "host": "text/text-cleaner"
+ },
+ {
+  "slug": "remove-empty-lines",
+  "category": "text",
+  "title": "Remove Empty Lines",
+  "description": "Delete blank lines, including ones that only hold spaces or tabs, and keep every line that has text on it.",
+  "keywords": [
+   "delete blank lines",
+   "strip empty rows",
+   "remove line breaks",
+   "remove gaps",
+   "compact text",
+   "whitespace only lines"
+  ],
+  "host": "text/text-cleaner"
+ },
+ {
+  "slug": "remove-extra-spaces",
+  "category": "text",
+  "title": "Remove Extra Spaces",
+  "description": "Turn double spaces, tabs and runs of blank characters inside each line into a single space, leaving every line break where it was.",
+  "keywords": [
+   "double spaces",
+   "multiple spaces",
+   "collapse spaces",
+   "squeeze whitespace",
+   "tabs to spaces",
+   "single space"
+  ],
+  "host": "text/text-cleaner"
+ },
+ {
+  "slug": "repeated-phrase-finder",
+  "category": "text",
+  "title": "Repeated Phrase Finder",
+  "description": "Find the phrases of two to six words that a text uses more than once, with how often each one appears.",
+  "keywords": [
+   "repeated phrases",
+   "n-gram",
+   "ngram counter",
+   "phrase frequency",
+   "repetitive writing",
+   "word sequences",
+   "overused phrases",
+   "duplicate phrases"
+  ],
+  "host": "text/repeated-phrase-finder"
+ },
+ {
+  "slug": "reverse-lines",
+  "category": "text",
+  "title": "Reverse Lines",
+  "description": "Flip the order of lines so the last one comes first, without changing the text on any line, to read a log or a list from the bottom up.",
+  "keywords": [
+   "flip lines",
+   "invert order",
+   "bottom to top",
+   "upside down list",
+   "reverse list",
+   "last line first"
+  ],
+  "host": "text/text-cleaner"
+ },
+ {
+  "slug": "reverse-text",
+  "category": "text",
+  "title": "Reverse Text",
+  "description": "Write text backwards character by character, or flip the order of its words, without breaking emoji or accents.",
+  "keywords": [
+   "backwards text",
+   "mirror writing",
+   "flip text",
+   "reverse string",
+   "reverse words",
+   "write backwards",
+   "text backwards",
+   "reverse sentence"
+  ],
+  "host": "text/reverse-text"
+ },
+ {
+  "slug": "rich-text-to-markdown",
+  "category": "text",
+  "title": "Rich Text To Markdown",
+  "description": "Paste formatted text from Word, Google Docs or a web page and get clean Markdown with its headings, lists, links and tables.",
+  "keywords": [
+   "paste to markdown",
+   "word to markdown",
+   "google docs to markdown",
+   "copy as markdown",
+   "formatted text",
+   "clipboard",
+   "md"
+  ],
+  "host": "text/rich-text-to-markdown"
+ },
+ {
+  "slug": "rot13",
+  "category": "text",
+  "title": "ROT13 and Caesar Cipher",
+  "description": "Scramble or unscramble text with ROT13, a Caesar shift of any size from 1 to 25, or ROT47 for letters, digits and symbols.",
+  "keywords": [
+   "rot-13",
+   "rot47",
+   "rot5",
+   "rot18",
+   "shift cipher",
+   "caesar shift",
+   "decode spoiler",
+   "letter rotation",
+   "substitution cipher",
+   "puzzle cipher"
+  ],
+  "host": "text/rot13"
+ },
+ {
+  "slug": "sentence-case",
+  "category": "text",
+  "title": "Sentence Case Converter",
+  "description": "Rewrite shouting or oddly capitalised text in normal sentence form, with a capital only where a sentence begins.",
+  "keywords": [
+   "fix all caps",
+   "normal case",
+   "capitalize first letter",
+   "sentence capitalization",
+   "convert caps to normal",
+   "proper case",
+   "readable text"
+  ],
+  "host": "text/case-converter"
+ },
+ {
+  "slug": "sentence-counter",
+  "category": "text",
+  "title": "Sentence Counter",
+  "description": "Split text into sentences and see how many there are, the average words per sentence and a readability grade.",
+  "keywords": [
+   "count sentences",
+   "number of sentences",
+   "sentence length",
+   "words per sentence",
+   "long sentences",
+   "flesch kincaid",
+   "readability grade"
+  ],
+  "host": "text/text-analyzer"
+ },
+ {
+  "slug": "shuffle-lines",
+  "category": "text",
+  "title": "Shuffle Lines",
+  "description": "Put lines in a random order using an unbiased shuffle driven by the browser secure random generator.",
+  "keywords": [
+   "randomize",
+   "random order",
+   "scramble list",
+   "random picker",
+   "mix lines",
+   "randomise list"
+  ],
+  "host": "text/text-cleaner"
+ },
+ {
+  "slug": "slug-generator",
+  "category": "text",
+  "title": "Slug Generator",
+  "description": "Turn titles into clean URL slugs: accents removed, lowercase, words joined by hyphens and cut to a sensible length.",
+  "keywords": [
+   "slugify",
+   "url slug",
+   "permalink",
+   "seo friendly url",
+   "clean url",
+   "remove accents",
+   "url friendly",
+   "title to url",
+   "post slug"
+  ],
+  "host": "text/slug-generator"
+ },
+ {
+  "slug": "smart-quotes-to-straight",
+  "category": "text",
+  "title": "Smart Quotes to Straight Quotes",
+  "description": "Replace curly quotes, apostrophes, dashes and ellipses with plain ASCII characters, or turn straight ones into typographic ones.",
+  "keywords": [
+   "curly quotes",
+   "typographic quotes",
+   "straight apostrophe",
+   "ascii quotes",
+   "em dash",
+   "en dash",
+   "ellipsis",
+   "smartypants",
+   "fix quotes in code"
+  ],
+  "host": "text/smart-quotes-to-straight"
+ },
+ {
+  "slug": "snake-case",
+  "category": "text",
+  "title": "Snake Case Converter",
+  "description": "Convert phrases and camelCase names into lowercase snake_case for Python, Ruby and database column names.",
+  "keywords": [
+   "snake_case",
+   "underscore case",
+   "python naming",
+   "database column name",
+   "camel to snake",
+   "lower snake case",
+   "sql column",
+   "underscores"
+  ],
+  "host": "text/case-converter"
+ },
+ {
+  "slug": "sort-lines",
+  "category": "text",
+  "title": "Sort Lines",
+  "description": "Put lines in alphabetical, natural, length or reverse order, using your language rules for accents and case.",
+  "keywords": [
+   "alphabetize",
+   "alphabetical order",
+   "order list",
+   "sort a to z",
+   "natural sort",
+   "sort by length",
+   "arrange lines"
+  ],
+  "host": "text/text-cleaner"
+ },
+ {
+  "slug": "strip-html-tags",
+  "category": "text",
+  "title": "Strip HTML Tags",
+  "description": "Turn HTML source into readable plain text, keeping paragraphs, lists and table rows on their own lines and optionally the link addresses.",
+  "keywords": [
+   "html to text",
+   "remove tags",
+   "remove markup",
+   "plain text from html",
+   "decode entities",
+   "extract text",
+   "clean html",
+   "unformat"
+  ],
+  "host": "text/strip-html-tags"
+ },
+ {
+  "slug": "text-analyzer",
+  "category": "text",
+  "title": "Text Analyzer",
+  "description": "A full report on any text: words, unique words, sentences, paragraphs, readability grades, top words and reading time.",
+  "keywords": [
+   "readability score",
+   "flesch kincaid",
+   "flesch reading ease",
+   "gunning fog",
+   "smog index",
+   "coleman liau",
+   "word frequency",
+   "unique words",
+   "text statistics",
+   "writing analysis",
+   "grade level"
+  ],
+  "host": "text/text-analyzer"
+ },
+ {
+  "slug": "text-cleaner",
+  "category": "text",
+  "title": "Text Cleaner",
+  "description": "Tidy messy text in one pass: trim lines, collapse spaces, drop blank or duplicate lines, sort them and strip hidden characters.",
+  "keywords": [
+   "clean text",
+   "tidy list",
+   "remove blank lines",
+   "dedupe",
+   "zero width space",
+   "invisible characters",
+   "collapse whitespace",
+   "sort list",
+   "normalize text",
+   "scrub"
+  ],
+  "host": "text/text-cleaner"
+ },
+ {
+  "slug": "text-diff",
+  "category": "text",
+  "title": "Text Diff",
+  "description": "Compare two versions of a text and see exactly what was added, removed or changed, line by line, word by word or character by character.",
+  "keywords": [
+   "diff",
+   "compare text",
+   "difference",
+   "text compare",
+   "changes",
+   "redline",
+   "unified diff",
+   "patch",
+   "compare files",
+   "track changes"
+  ],
+  "host": "text/text-diff"
+ },
+ {
+  "slug": "text-repeater",
+  "category": "text",
+  "title": "Text Repeater",
+  "description": "Repeat a word, a line or a whole block of text up to 100,000 times, on new lines or joined with a separator.",
+  "keywords": [
+   "repeat text",
+   "duplicate text",
+   "copy text multiple times",
+   "string multiplier",
+   "repeat word",
+   "repeat emoji",
+   "fill text",
+   "test data"
+  ],
+  "host": "text/text-repeater"
+ },
+ {
+  "slug": "title-case",
+  "category": "text",
+  "title": "Title Case Converter",
+  "description": "Capitalise headlines and titles the way editors do, keeping short words such as of, and and the in lowercase.",
+  "keywords": [
+   "headline capitalization",
+   "capitalize title",
+   "headline case",
+   "book title capitalization",
+   "ap style",
+   "chicago style",
+   "capitalize words",
+   "heading case"
+  ],
+  "host": "text/case-converter"
+ },
+ {
+  "slug": "transliterator",
+  "category": "text",
+  "title": "Transliterator: Cyrillic and Greek to Latin",
+  "description": "Write Russian, Ukrainian, Bulgarian, Serbian and Greek text in Latin letters using official romanization schemes.",
+  "keywords": [
+   "romanization",
+   "romanize",
+   "cyrillic to latin",
+   "russian to english letters",
+   "greek to latin",
+   "translit",
+   "passport spelling",
+   "iso 9",
+   "elot 743",
+   "ukrainian",
+   "serbian latin",
+   "bulgarian"
+  ],
+  "host": "text/transliterator"
+ },
+ {
+  "slug": "trim-whitespace",
+  "category": "text",
+  "title": "Trim Whitespace",
+  "description": "Remove the spaces and tabs at the start and end of every line, leaving the words and the spacing between them alone.",
+  "keywords": [
+   "strip spaces",
+   "remove leading spaces",
+   "remove trailing spaces",
+   "trailing whitespace",
+   "unindent",
+   "rtrim",
+   "ltrim"
+  ],
+  "host": "text/text-cleaner"
+ },
+ {
+  "slug": "typing-speed-test",
+  "category": "text",
+  "title": "Typing Speed Test",
+  "description": "Measure your typing speed in words per minute and your accuracy, with every mistake highlighted as you type.",
+  "keywords": [
+   "wpm test",
+   "words per minute",
+   "typing test",
+   "keyboard practice",
+   "touch typing",
+   "typing accuracy",
+   "type faster"
+  ],
+  "host": "text/typing-speed-test"
+ },
+ {
+  "slug": "unicode-normalizer",
+  "category": "text",
+  "title": "Unicode Normalizer",
+  "description": "Convert text to NFC, NFD, NFKC or NFKD and see exactly which characters change, with their code points.",
+  "keywords": [
+   "nfc",
+   "nfd",
+   "nfkc",
+   "nfkd",
+   "normalization form",
+   "combining characters",
+   "code points",
+   "composed",
+   "decomposed",
+   "full width",
+   "ligature"
+  ],
+  "host": "text/unicode-normalizer"
+ },
+ {
+  "slug": "uppercase",
+  "category": "text",
+  "title": "Uppercase Converter",
+  "description": "Turn any text into capital letters at once, following Unicode rules for accented and non-Latin letters.",
+  "keywords": [
+   "all caps",
+   "capital letters",
+   "block capitals",
+   "caps lock text",
+   "upper case",
+   "make text uppercase",
+   "capitalize all",
+   "shout text"
+  ],
+  "host": "text/case-converter"
+ },
+ {
+  "slug": "extract-urls",
+  "category": "text",
+  "title": "URL Extractor",
+  "description": "Pull every http, https and www link out of text or page source into a clean list, one link per line.",
+  "keywords": [
+   "link extractor",
+   "extract links",
+   "find links in text",
+   "pull urls",
+   "link list",
+   "hyperlinks",
+   "website addresses",
+   "href"
+  ],
+  "host": "text/extract-emails"
+ },
+ {
+  "slug": "whitespace-visualizer",
+  "category": "text",
+  "title": "Whitespace Visualizer",
+  "description": "Reveal tabs, non-breaking spaces, zero-width characters and other invisible characters in text, count them, and copy a cleaned version.",
+  "keywords": [
+   "invisible characters",
+   "hidden characters",
+   "zero width space",
+   "non breaking space",
+   "nbsp",
+   "byte order mark",
+   "bom",
+   "trailing spaces",
+   "line endings",
+   "crlf",
+   "show tabs",
+   "strip invisible",
+   "unicode tags"
+  ],
+  "host": "text/whitespace-visualizer"
+ },
+ {
+  "slug": "word-counter",
+  "category": "text",
+  "title": "Word & Character Counter",
+  "description": "Count words, characters, sentences and paragraphs, with reading and speaking time and a table of the words you use most often.",
+  "keywords": [
+   "word count",
+   "character count",
+   "letter count",
+   "count words",
+   "reading time",
+   "speaking time",
+   "sentence count",
+   "paragraph count",
+   "word frequency",
+   "essay length",
+   "how many words",
+   "number of words"
+  ],
+  "host": "text/word-counter"
+ },
+ {
+  "slug": "word-cloud-generator",
+  "category": "text",
+  "title": "Word Cloud Generator",
+  "description": "Make a word cloud from any text or a word and count list, with common words left out, a choice of shapes, angles and colors, and PNG or SVG download.",
+  "keywords": [
+   "tag cloud",
+   "word art",
+   "text visualization",
+   "word frequency",
+   "survey responses",
+   "keyword cloud",
+   "word collage",
+   "svg word cloud",
+   "stop words",
+   "frequent words"
+  ],
+  "host": "text/word-cloud-generator"
+ },
+ {
+  "slug": "word-wrap",
+  "category": "text",
+  "title": "Word Wrap",
+  "description": "Hard-wrap text at a column width of your choice, keeping indentation, or join wrapped lines back into paragraphs.",
+  "keywords": [
+   "hard wrap",
+   "line length",
+   "column width",
+   "wrap at 80",
+   "reflow text",
+   "unwrap lines",
+   "remove line breaks",
+   "fold text",
+   "fmt"
+  ],
+  "host": "text/word-wrap"
+ }
+]

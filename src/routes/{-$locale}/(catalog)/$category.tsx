@@ -1,24 +1,28 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
-import { findCategory, toolsIn } from "#/catalog";
-import { HomePage } from "#/components/home";
-import { ToolList } from "#/components/tool-list";
-import { BASE_LOCALE, isLocale, routeLocale } from "#/i18n/locales";
+import { HomePage } from "#/components/catalog/home-page";
+import { ToolList } from "#/components/catalog/tool-list";
+import { BASE_LOCALE, isLocale } from "#/i18n/locales";
 import { m } from "#/i18n/messages";
 import { publicSeo } from "#/seo/site";
 
 export const Route = createFileRoute("/{-$locale}/(catalog)/$category")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
+    const catalog = await import("#/catalog");
     // The router matches `/hi/` here as category "hi" (a required param outranks the optional
     // locale), so a shipped locale code is that locale's home page. Category ids are words and
     // never collide with locale codes.
     if (params.locale === undefined && isLocale(params.category)) {
       if (params.category === BASE_LOCALE) throw notFound();
-      return { kind: "home", locale: params.category } as const;
+      return {
+        kind: "home",
+        locale: params.category,
+        categories: catalog.liveCategories(),
+      } as const;
     }
-    const category = findCategory(params.category);
+    const category = catalog.findLiveCategory(params.category);
     if (!category) throw notFound();
-    return { kind: "category", category, tools: toolsIn(category.id) } as const;
+    return { kind: "category", category, tools: catalog.toolsIn(category.id) } as const;
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) return {};
@@ -29,12 +33,11 @@ export const Route = createFileRoute("/{-$locale}/(catalog)/$category")({
         title: m.home__title({}, { locale: loaderData.locale }),
       });
     }
-    const locale = routeLocale(params.locale);
     return publicSeo({
       canonicalPath: `/${loaderData.category.id}/`,
       locale: params.locale,
-      title: m.catalog__category_title({ category: loaderData.category.name }, { locale }),
-      description: loaderData.category.summary,
+      title: loaderData.category.pageTitle,
+      description: loaderData.category.description,
     });
   },
   component: CategoryPage,
@@ -42,14 +45,16 @@ export const Route = createFileRoute("/{-$locale}/(catalog)/$category")({
 
 function CategoryPage() {
   const data = Route.useLoaderData();
-  if (data.kind === "home") return <HomePage />;
+  if (data.kind === "home") return <HomePage categories={data.categories} />;
   return (
-    <main className="mx-auto max-w-5xl p-8">
-      <h1 className="text-3xl font-bold">
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+      <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
         {m.catalog__category_title({ category: data.category.name })}
       </h1>
-      <p className="mt-2 text-muted-foreground">{data.category.summary}</p>
-      <ToolList tools={data.tools} />
+      <p className="mt-2 max-w-3xl text-ink-faint">{data.category.description}</p>
+      <div className="mt-6">
+        <ToolList tools={data.tools} />
+      </div>
     </main>
   );
 }

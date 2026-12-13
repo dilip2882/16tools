@@ -4,8 +4,11 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
+/* OpenJellyKit's tokens, utilities and keyframes; its token values are remapped below. */
+@import "./styles/kit.css";
 
-@custom-variant dark (&:is(.dark *));
+/* One dark variant for both naming schemes: ours (`.dark`) and the kit's (`data-theme`). */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   --canvas: oklch(0.968 0.002 270);
@@ -18,8 +21,8 @@
   --popover-foreground: oklch(0.21 0.006 270);
   --muted: oklch(0.965 0.003 270);
   --muted-foreground: oklch(0.5 0.008 270);
-  --accent: oklch(0.965 0.003 270);
-  --accent-foreground: oklch(0.21 0.006 270);
+  --accent: var(--primary);
+  --accent-foreground: var(--primary-foreground);
   --secondary: oklch(0.965 0.003 270);
   --secondary-foreground: oklch(0.21 0.006 270);
   --sel: oklch(0.94 0.004 270);
@@ -47,6 +50,26 @@
   --motion-fast: 120ms;
   --motion-base: 160ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* The kit's token names, mapped onto the v2 palette. Declared after kit.css, so they win in
+     both themes; the values follow `.dark` because they only reference our tokens. */
+  --surface: var(--background);
+  --sunken: var(--muted);
+  --line: var(--border);
+  --line-strong: color-mix(in oklch, var(--border), var(--foreground) 18%);
+  --field: var(--input);
+  --ink: var(--foreground);
+  --ink-soft: color-mix(in oklch, var(--foreground) 80%, var(--background));
+  --ink-faint: var(--muted-foreground);
+  --accent-strong: color-mix(in oklch, var(--primary) 85%, var(--foreground));
+  --accent-soft: color-mix(in oklch, var(--primary) 10%, var(--background));
+  --accent-line: color-mix(in oklch, var(--primary) 45%, var(--background));
+  --accent-text: var(--primary);
+  --on-accent: var(--primary-foreground);
+  --ok: var(--success);
+  --ok-soft: color-mix(in oklch, var(--success) 12%, var(--background));
+  --danger: var(--destructive);
+  --danger-soft: color-mix(in oklch, var(--destructive) 12%, var(--background));
 }
 
 .dark {
@@ -60,8 +83,8 @@
   --popover-foreground: oklch(0.95 0.003 270);
   --muted: oklch(0.24 0.004 270);
   --muted-foreground: oklch(0.72 0.008 270);
-  --accent: oklch(0.24 0.004 270);
-  --accent-foreground: oklch(0.95 0.003 270);
+  --accent: var(--primary);
+  --accent-foreground: var(--primary-foreground);
   --secondary: oklch(0.24 0.004 270);
   --secondary-foreground: oklch(0.95 0.003 270);
   --sel: oklch(0.27 0.005 270);

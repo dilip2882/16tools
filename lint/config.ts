@@ -266,6 +266,15 @@ export const lintConfig = {
     // shadcn registry (ui-sdk-mira) code, written by `shadcn add`. Never hand-edited here, so our
     // formatting and house rules are not applied; hand-written components live in `src/components/`.
     "src/components/ui/**",
+    // OpenJellyKit tool layer (MIT), copied byte for byte by `scripts/kit-import.mjs` so upstream
+    // fixes can be re-imported. Checked by tsc, its own tests and the CSP, not by our style rules.
+    "src/content/**",
+    "src/engines/**",
+    "src/lib/**",
+    "src/shells/**",
+    "src/strings/**",
+    "src/tools/*/*/**",
+    "src/ui/**",
     "lint/anti-slop/**",
     ".agents/**",
     ".claude/**",
