@@ -1,5 +1,4 @@
 import { ClientOnly } from "@tanstack/react-router";
-import { CircleAlert } from "lucide-react";
 import {
   Component,
   Fragment,
@@ -11,6 +10,7 @@ import {
 } from "react";
 
 import { loadToolComponent } from "#/catalog/loaders";
+import { AlertIcon } from "#/components/site/icons";
 import { m } from "#/i18n/messages";
 import { isLoadFailure } from "#/stale-build";
 import { Button } from "#/ui/Button";
@@ -75,7 +75,7 @@ class ToolBoundary extends Component<BoundaryProps, BoundaryState> {
         role="alert"
         className="flex animate-fade gap-2.5 rounded-md border border-danger/35 bg-danger-soft px-3 py-2.5 text-sm text-ink"
       >
-        <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-danger" />
+        <AlertIcon className="mt-0.5 size-4 shrink-0 text-danger" />
         <div className="min-w-0 flex-1">
           <p className="font-medium">
             {reload ? m.tool__load_failed_title() : m.tool__failed_title()}

@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRightIcon } from "#/components/site/icons";
 
 import type { ToolEntry } from "#/catalog/types";
 import { Link } from "#/i18n/link";
@@ -20,7 +20,7 @@ export function ToolList({ tools }: { tools: readonly ToolEntry[] }) {
                 {tool.description}
               </span>
             </span>
-            <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-faint" />
+            <ChevronRightIcon className="size-4 shrink-0 text-ink-faint" />
           </Link>
         </li>
       ))}

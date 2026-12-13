@@ -190,3 +190,30 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The theme toggle shows the mode THEME_SCRIPT set; before it runs, System. Icons: Lucide (ISC). */
+[data-theme-icon] {
+  display: none;
+}
+html:not([data-theme-mode]) [data-theme-icon="system"],
+html[data-theme-mode="system"] [data-theme-icon="system"],
+html[data-theme-mode="light"] [data-theme-icon="light"],
+html[data-theme-mode="dark"] [data-theme-icon="dark"] {
+  display: inline-flex;
+}
+[data-theme-icon]::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background-color: currentColor;
+  mask: var(--theme-icon) center / contain no-repeat;
+}
+[data-theme-icon="system"] {
+  --theme-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='20' height='14' x='2' y='3' rx='2'/><path d='M8 21h8M12 17v4'/></svg>");
+}
+[data-theme-icon="light"] {
+  --theme-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41'/></svg>");
+}
+[data-theme-icon="dark"] {
+  --theme-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/></svg>");
+}

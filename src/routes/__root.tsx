@@ -5,7 +5,9 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import { Link } from "#/i18n/link";
 import { directionOf, localeFromPathname } from "#/i18n/locales";
 import { m } from "#/i18n/messages";
+import { ThemeToggle } from "#/components/site/theme-toggle";
 import { SITE } from "#/site";
+import { THEME_SCRIPT } from "#/theme";
 import { NotFoundPage } from "./(site)/404";
 import appCss from "#/styles.css?url";
 
@@ -26,8 +28,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   const locale = localeFromPathname(useLocation({ select: (location) => location.pathname }));
 
   return (
-    <html lang={locale} dir={directionOf(locale)}>
+    // THEME_SCRIPT sets the theme attributes on <html> before hydration.
+    <html lang={locale} dir={directionOf(locale)} suppressHydrationWarning>
       <head>
+        {/* Before the stylesheet, so the first paint already has the right theme. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
       </head>
       <body className="bg-canvas text-foreground antialiased">
@@ -39,6 +44,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <Link to="/tools/" className="text-sm text-muted-foreground">
               {m.nav__all_tools()}
             </Link>
+            <span className="flex-1" />
+            <ThemeToggle />
           </nav>
         </header>
         {children}

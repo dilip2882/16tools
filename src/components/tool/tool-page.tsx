@@ -1,7 +1,6 @@
-import { ChevronRight, Lock } from "lucide-react";
-
 import type { ToolPageData } from "#/catalog/tool-page";
 import { ToolList } from "#/components/catalog/tool-list";
+import { ChevronRightIcon, LockIcon } from "#/components/site/icons";
 import { Link } from "#/i18n/link";
 import { m } from "#/i18n/messages";
 
@@ -24,7 +23,7 @@ export function ToolPage({ data }: { data: ToolPageData }) {
             </Link>
           </li>
           <li aria-hidden="true">
-            <ChevronRight className="size-3.5" />
+            <ChevronRightIcon className="size-3.5" />
           </li>
           <li>
             <Link
@@ -36,7 +35,7 @@ export function ToolPage({ data }: { data: ToolPageData }) {
             </Link>
           </li>
           <li aria-hidden="true">
-            <ChevronRight className="size-3.5" />
+            <ChevronRightIcon className="size-3.5" />
           </li>
           <li aria-current="page" className="font-medium text-ink-soft">
             {tool.title}
@@ -50,7 +49,7 @@ export function ToolPage({ data }: { data: ToolPageData }) {
         </h1>
         <p className="mt-1 max-w-3xl text-[15px] text-ink-soft">{tool.description}</p>
         <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-ink-faint">
-          <Lock aria-hidden="true" className="size-3.5" />
+          <LockIcon className="size-3.5" />
           {m.tool__privacy_note()}
         </p>
       </header>
