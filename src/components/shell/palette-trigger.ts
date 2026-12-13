@@ -44,7 +44,7 @@ function onClick(event: MouseEvent): void {
   if (isModifiedClick(event)) return;
   const target = event.target;
   if (!(target instanceof Element)) return;
-  const triggerEl = target.closest("[data-search-trigger], [data-nav-trigger]");
+  const triggerEl = target.closest("[data-search-trigger]");
   if (!triggerEl) return;
   const router = activeRouter;
   if (!router) return;
@@ -53,13 +53,7 @@ function onClick(event: MouseEvent): void {
   event.preventDefault();
   event.stopPropagation();
 
-  if (triggerEl.hasAttribute("data-search-trigger")) {
-    void import("./command-palette").then((module) =>
-      module.mountCommandPalette(router, triggerEl),
-    );
-  } else {
-    void import("./mobile-nav").then((module) => module.mountMobileNav(router, triggerEl));
-  }
+  void import("./command-palette").then((module) => module.mountCommandPalette(router, triggerEl));
 }
 
 /** Registers the two document listeners once; safe to call from every getRouter(). */

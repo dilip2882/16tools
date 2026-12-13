@@ -10,14 +10,32 @@ import {
 import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from "@ui-sdk/react/dialog";
 import type { AnyRouter } from "@tanstack/react-router";
 
-import { SearchIcon } from "#/components/site/icons";
-import { BASE_LOCALE } from "#/i18n/locales";
-import { getLocale } from "#/i18n/paraglide/runtime.js";
 import { m } from "#/i18n/messages";
 import { searchTools } from "./palette-search";
 import type { ToolEntry } from "#/catalog";
 
+// This chunk imports nothing the eagerly loaded routes import (icons, locales, shared messages):
+// a module shared with them would make the bundler split their chunks, about 1.7 KB more on
+// every page.
 const RESULT_LIMIT = 20;
+
+function SearchIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-4 shrink-0 text-muted-foreground"
+    >
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </svg>
+  );
+}
 
 interface PaletteAppProps {
   router: AnyRouter;
@@ -34,10 +52,10 @@ function PaletteApp({ router, tools, returnFocus, onCloseComplete }: PaletteAppP
 
   function handleAction(value: string) {
     setOpen(false);
-    const locale = getLocale();
+    // Keeps the current {-$locale} param.
     void router.navigate({
       to: "/{-$locale}/tools/$slug/",
-      params: { slug: value, locale: locale === BASE_LOCALE ? undefined : locale },
+      params: (previous: Record<string, string | undefined>) => ({ ...previous, slug: value }),
     });
   }
 
@@ -56,7 +74,7 @@ function PaletteApp({ router, tools, returnFocus, onCloseComplete }: PaletteAppP
         finalFocus={returnFocus instanceof HTMLElement ? returnFocus : undefined}
         className="flex max-h-[min(480px,calc(100dvh-2rem))] w-[min(640px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-border bg-popover p-0 text-popover-foreground shadow-xl"
       >
-        <DialogTitle className="sr-only">{m.nav__search_tools()}</DialogTitle>
+        <DialogTitle className="sr-only">{m.palette__placeholder()}</DialogTitle>
         <Command
           filter={false}
           query={query}
@@ -64,7 +82,7 @@ function PaletteApp({ router, tools, returnFocus, onCloseComplete }: PaletteAppP
           onAction={handleAction}
         >
           <div className="flex items-center gap-2 border-b border-border px-3.5 py-3">
-            <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+            <SearchIcon />
             <CommandInput
               aria-label={m.palette__placeholder()}
               placeholder={m.palette__placeholder()}
