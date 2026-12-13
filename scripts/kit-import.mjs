@@ -114,6 +114,13 @@ for (const shared of ["shells/index.ts", "ui/index.ts", "ui/tool-runtime.tsx", "
   const file = path.join(UPSTREAM_SRC, shared);
   if (existsSync(file)) visit(file);
 }
+// Ambient declarations (`*.d.ts`) are never imported, so the walk above misses them: take every
+// one that sits in a folder the closure reaches.
+for (const folder of new Set([...files].map((file) => path.dirname(file)))) {
+  for (const name of readdirSync(folder)) {
+    if (name.endsWith(".d.ts")) files.add(path.join(folder, name));
+  }
+}
 
 const textOf = (file) => readFileSync(file, "utf8").replaceAll("\r\n", "\n");
 const sameText = (left, right) => textOf(left) === textOf(right);

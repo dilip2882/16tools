@@ -5649,5 +5649,821 @@
    "timezone clock"
   ],
   "host": "calc/world-clock"
+ },
+ {
+  "slug": "argon2-hash",
+  "category": "security",
+  "title": "Argon2 Hash Generator and Verifier",
+  "description": "Hash a password with Argon2id, Argon2i or Argon2d at the memory, iterations and parallelism you set, or check it against an encoded hash.",
+  "keywords": [
+   "argon2id",
+   "argon2i",
+   "argon2d",
+   "password hash",
+   "verify argon2",
+   "argon2 checker",
+   "phc string",
+   "rfc 9106",
+   "memory hard",
+   "key derivation",
+   "salt",
+   "kdf"
+  ],
+  "host": "security/argon2-hash"
+ },
+ {
+  "slug": "backup-codes-generator",
+  "category": "security",
+  "title": "Backup Codes Generator",
+  "description": "Generate a set of random one-time recovery codes, in digits, easy-to-read letters or hex, grouped for printing.",
+  "keywords": [
+   "recovery codes",
+   "one-time codes",
+   "2fa backup",
+   "mfa recovery",
+   "printable codes",
+   "emergency codes",
+   "random codes",
+   "scratch codes"
+  ],
+  "host": "security/backup-codes-generator"
+ },
+ {
+  "slug": "bcrypt-generator",
+  "category": "security",
+  "title": "Bcrypt Generator",
+  "description": "Hash a password with bcrypt at the cost you choose, or check whether a password matches an existing bcrypt hash.",
+  "keywords": [
+   "bcrypt hash",
+   "password hash",
+   "bcrypt verify",
+   "bcrypt checker",
+   "hash password",
+   "2b",
+   "2y",
+   "htpasswd",
+   "salt rounds",
+   "work factor"
+  ],
+  "host": "security/bcrypt-generator"
+ },
+ {
+  "slug": "browser-fingerprint-viewer",
+  "category": "security",
+  "title": "Browser Fingerprint Viewer",
+  "description": "See the attributes any website can read to recognise your browser without cookies, with a hint of how identifying each one is.",
+  "keywords": [
+   "fingerprinting",
+   "device fingerprint",
+   "canvas fingerprint",
+   "webgl fingerprint",
+   "browser tracking",
+   "am i unique",
+   "privacy check",
+   "tracking without cookies",
+   "browser identity"
+  ],
+  "host": "security/browser-fingerprint-viewer"
+ },
+ {
+  "slug": "csr-generator",
+  "category": "security",
+  "title": "Certificate Signing Request (CSR) Generator",
+  "description": "Create a private key and a certificate signing request with your subject fields and alternative names, ready to send to a certificate authority.",
+  "keywords": [
+   "csr",
+   "pkcs10",
+   "openssl req",
+   "ssl certificate request",
+   "tls certificate",
+   "subject alternative name",
+   "san",
+   "private key",
+   "wildcard certificate",
+   "ecdsa",
+   "rsa 2048",
+   "ed25519"
+  ],
+  "host": "security/csr-generator"
+ },
+ {
+  "slug": "crypto-recipe-workbench",
+  "category": "security",
+  "title": "Crypto Recipe Workbench",
+  "description": "Chain Base64, hex, hash, HMAC, AES, PBKDF2 and gzip steps into a recipe and run it on text or a file, with the bytes shown after every step.",
+  "keywords": [
+   "byte pipeline",
+   "chain conversions",
+   "encode decode chain",
+   "aes gcm",
+   "aes cbc",
+   "aes ctr",
+   "hmac sha256",
+   "pbkdf2",
+   "gzip decompress",
+   "zlib inflate",
+   "base64 to hex",
+   "sha256",
+   "blake3",
+   "crc32",
+   "percent decode"
+  ],
+  "host": "security/crypto-recipe-workbench"
+ },
+ {
+  "slug": "csp-generator",
+  "category": "security",
+  "title": "CSP Generator and Checker",
+  "description": "Build a Content-Security-Policy header from plain choices, or paste an existing policy and see its risky settings explained.",
+  "keywords": [
+   "content security policy",
+   "csp header",
+   "csp evaluator",
+   "csp validator",
+   "security headers",
+   "xss protection",
+   "unsafe-inline",
+   "strict-dynamic",
+   "nonce",
+   "frame-ancestors",
+   "clickjacking"
+  ],
+  "host": "security/csp-generator"
+ },
+ {
+  "slug": "decrypt-file",
+  "category": "security",
+  "title": "Decrypt a File",
+  "description": "Open a .enc file made by the file encryption tool: enter its password and get the original file back.",
+  "keywords": [
+   "enc file",
+   "open enc",
+   "unlock file",
+   "remove file password",
+   "aes decrypt",
+   "restore encrypted file"
+  ],
+  "host": "security/encrypt-file"
+ },
+ {
+  "slug": "decrypt-text",
+  "category": "security",
+  "title": "Decrypt Text",
+  "description": "Paste a password-encrypted block of text, enter the password, and read the original message; a wrong password or altered block is reported.",
+  "keywords": [
+   "decode with password",
+   "unlock message",
+   "aes decrypt",
+   "open secret message",
+   "read encrypted note",
+   "password protected text"
+  ],
+  "host": "security/encrypt-text"
+ },
+ {
+  "slug": "email-header-analyzer",
+  "category": "security",
+  "title": "Email Header Analyzer",
+  "description": "Trace an email’s path from server to server, with the delay at each hop and the SPF, DKIM and DMARC results recorded on arrival.",
+  "keywords": [
+   "email headers",
+   "received headers",
+   "spf check",
+   "dkim check",
+   "dmarc check",
+   "phishing",
+   "email trace",
+   "mail delay",
+   "eml viewer",
+   "message source",
+   "show original"
+  ],
+  "host": "security/email-header-analyzer"
+ },
+ {
+  "slug": "encrypt-file",
+  "category": "security",
+  "title": "Encrypt a File With a Password",
+  "description": "Lock any file with a password using AES-256-GCM and save it as a .enc file that only the password opens.",
+  "keywords": [
+   "aes",
+   "aes-256",
+   "password protect file",
+   "lock file",
+   "secure file",
+   "enc file",
+   "protect document",
+   "file encryption"
+  ],
+  "host": "security/encrypt-file"
+ },
+ {
+  "slug": "encrypt-text",
+  "category": "security",
+  "title": "Encrypt Text With a Password",
+  "description": "Lock a message with a password using AES-256-GCM and get a block of text you can paste anywhere; the same page decrypts it again.",
+  "keywords": [
+   "aes",
+   "aes-256",
+   "password protect text",
+   "secret message",
+   "cipher",
+   "lock message",
+   "encode with password",
+   "pbkdf2"
+  ],
+  "host": "security/encrypt-text"
+ },
+ {
+  "slug": "encrypted-share-link",
+  "category": "security",
+  "title": "Encrypted Share Link",
+  "description": "Turn a short note into a link that carries it encrypted, with the key after the #, so no server ever sees the note or the key.",
+  "keywords": [
+   "share password",
+   "secret link",
+   "private note",
+   "self-destructing note alternative",
+   "encrypted note",
+   "url fragment",
+   "aes-gcm",
+   "send credentials",
+   "one-time secret"
+  ],
+  "host": "security/encrypted-share-link"
+ },
+ {
+  "slug": "file-checksum",
+  "category": "security",
+  "title": "File Checksum Checker",
+  "description": "Check that a download is intact: get its SHA-256, SHA-1 or MD5 checksum and compare it with the published one.",
+  "keywords": [
+   "verify download",
+   "checksum verify",
+   "sha256sum",
+   "md5sum",
+   "compare hash",
+   "file integrity",
+   "iso checksum",
+   "corrupted download"
+  ],
+  "host": "security/hash-generator"
+ },
+ {
+  "slug": "hash-generator",
+  "category": "security",
+  "title": "Hash Generator",
+  "description": "Compute MD5, SHA-1, SHA-256, SHA-384, SHA-512 and SHA3-256 hashes of text or any file, and check a download against a published hash.",
+  "keywords": [
+   "hash",
+   "checksum",
+   "md5",
+   "sha1",
+   "sha256",
+   "sha512",
+   "sha3",
+   "digest",
+   "file checksum",
+   "verify download",
+   "integrity",
+   "fingerprint"
+  ],
+  "host": "security/hash-generator"
+ },
+ {
+  "slug": "hash-identifier",
+  "category": "security",
+  "title": "Hash Identifier",
+  "description": "Guess which algorithm produced a hash from its length, alphabet and prefix: MD5, SHA family, bcrypt, Argon2, crypt formats and more.",
+  "keywords": [
+   "hash type",
+   "what hash is this",
+   "detect hash algorithm",
+   "hash analyzer",
+   "md5 or sha1",
+   "bcrypt cost",
+   "argon2 parameters",
+   "password hash format",
+   "crypt format",
+   "ntlm",
+   "digest length"
+  ],
+  "host": "security/hash-identifier"
+ },
+ {
+  "slug": "homoglyph-detector",
+  "category": "security",
+  "title": "Homoglyph and Lookalike Character Detector",
+  "description": "Find lookalike letters from other alphabets, hidden characters and mixed scripts in a domain name, link, username or any text.",
+  "keywords": [
+   "homograph attack",
+   "idn spoofing",
+   "confusable characters",
+   "punycode",
+   "mixed script",
+   "zero width space",
+   "invisible characters",
+   "phishing domain",
+   "unicode spoofing",
+   "trojan source",
+   "cyrillic letters"
+  ],
+  "host": "security/homoglyph-detector"
+ },
+ {
+  "slug": "image-steganography",
+  "category": "security",
+  "title": "Image Steganography",
+  "description": "Hide a text message inside an image’s pixels, optionally encrypted with a password, and reveal it again later.",
+  "keywords": [
+   "hide text in image",
+   "hidden message",
+   "stego",
+   "lsb",
+   "least significant bit",
+   "secret message",
+   "decode hidden message",
+   "invisible watermark"
+  ],
+  "host": "security/image-steganography"
+ },
+ {
+  "slug": "jwk-pem-converter",
+  "category": "security",
+  "title": "JWK to PEM Converter",
+  "description": "Convert RSA, EC and Ed25519 keys between JSON Web Key and PEM, in both directions, with the public key or the whole pair.",
+  "keywords": [
+   "json web key",
+   "jwks",
+   "pem to jwk",
+   "public key",
+   "private key",
+   "pkcs8",
+   "pkcs1",
+   "spki",
+   "rsa key",
+   "ecdsa",
+   "ed25519",
+   "jose",
+   "key thumbprint"
+  ],
+  "host": "security/jwk-pem-converter"
+ },
+ {
+  "slug": "jwt-expiry-inspector",
+  "category": "security",
+  "title": "JWT Expiry Checker",
+  "description": "Check whether a JSON Web Token has expired or is not valid yet, and see exactly when it was issued and when it runs out.",
+  "keywords": [
+   "token expired",
+   "exp claim",
+   "nbf",
+   "iat",
+   "token lifetime",
+   "jwt valid",
+   "access token expiry",
+   "401 unauthorized",
+   "bearer token"
+  ],
+  "host": "code/jwt-decoder"
+ },
+ {
+  "slug": "jwt-generator",
+  "category": "security",
+  "title": "JWT Generator",
+  "description": "Build and sign JSON Web Tokens with HS256, HS384, HS512, RS256, PS256, ES256 or EdDSA from your claims and key.",
+  "keywords": [
+   "json web token",
+   "sign jwt",
+   "create token",
+   "bearer token",
+   "hs256",
+   "rs256",
+   "es256",
+   "eddsa",
+   "jws",
+   "claims",
+   "api testing"
+  ],
+  "host": "security/jwt-generator"
+ },
+ {
+  "slug": "key-pair-generator",
+  "category": "security",
+  "title": "Key Pair Generator",
+  "description": "Generate Ed25519, ECDSA P-256/P-384 or RSA public and private key pairs as PEM, OpenSSH or JWK, without a server.",
+  "keywords": [
+   "public key",
+   "private key",
+   "ed25519",
+   "ecdsa",
+   "rsa key",
+   "pem",
+   "jwk",
+   "openssh",
+   "keygen",
+   "pkcs8",
+   "spki",
+   "asymmetric keys"
+  ],
+  "host": "security/key-pair-generator"
+ },
+ {
+  "slug": "luhn-card-validator",
+  "category": "security",
+  "title": "Luhn Card Number Validator",
+  "description": "Check a card number with the Luhn checksum, see the check digit it needs, and identify the card network from its prefix.",
+  "keywords": [
+   "credit card validator",
+   "card checksum",
+   "mod 10",
+   "check digit",
+   "test card numbers",
+   "bin lookup",
+   "card type",
+   "iin",
+   "pan",
+   "debit card"
+  ],
+  "host": "security/luhn-card-validator"
+ },
+ {
+  "slug": "office-metadata-remover",
+  "category": "security",
+  "title": "Office Document Metadata Remover",
+  "description": "Strip author names, company, revision count, reviewer names and other hidden metadata from Word, Excel and PowerPoint files.",
+  "keywords": [
+   "remove author from word",
+   "docx metadata",
+   "xlsx metadata",
+   "pptx metadata",
+   "document properties",
+   "anonymize document",
+   "remove personal information",
+   "inspect document",
+   "tracked changes author",
+   "company name",
+   "scrub metadata"
+  ],
+  "host": "security/office-metadata-remover"
+ },
+ {
+  "slug": "passphrase-generator",
+  "category": "security",
+  "title": "Passphrase Generator",
+  "description": "Make strong, memorable passphrases from random words, with your choice of separator, capitals and a digit.",
+  "keywords": [
+   "diceware",
+   "random words",
+   "memorable password",
+   "xkcd password",
+   "word password",
+   "master password",
+   "pass phrase"
+  ],
+  "host": "security/passphrase-generator"
+ },
+ {
+  "slug": "password-generator",
+  "category": "security",
+  "title": "Password Generator",
+  "description": "Generate strong random passwords with the length and character types you choose, drawn from the browser’s cryptographic random source.",
+  "keywords": [
+   "password",
+   "random password",
+   "strong password",
+   "secure password",
+   "passcode",
+   "passphrase",
+   "password strength",
+   "entropy",
+   "credentials",
+   "generate password"
+  ],
+  "host": "security/password-generator"
+ },
+ {
+  "slug": "password-strength-checker",
+  "category": "security",
+  "title": "Password Strength Checker",
+  "description": "See how long a password would take to guess, and which words, dates or keyboard patterns make it weak.",
+  "keywords": [
+   "password checker",
+   "how secure is my password",
+   "password tester",
+   "crack time",
+   "time to crack",
+   "zxcvbn",
+   "entropy",
+   "password meter",
+   "weak password"
+  ],
+  "host": "security/password-strength-checker"
+ },
+ {
+  "slug": "pem-der-converter",
+  "category": "security",
+  "title": "PEM to DER Converter",
+  "description": "Convert certificates, keys and signing requests between PEM text and binary DER, and see what each one is.",
+  "keywords": [
+   "der to pem",
+   "crt to pem",
+   "cer to pem",
+   "pem to crt",
+   "x509",
+   "certificate format",
+   "base64 certificate",
+   "pkcs8",
+   "pkcs1",
+   "openssl x509 -outform der"
+  ],
+  "host": "security/pem-der-converter"
+ },
+ {
+  "slug": "exif-remover",
+  "category": "security",
+  "title": "Photo Metadata Remover",
+  "description": "Remove GPS location, camera details, timestamps and other hidden metadata from JPEG, PNG and WebP photos in bulk.",
+  "keywords": [
+   "remove exif",
+   "strip metadata",
+   "remove gps from photo",
+   "remove location from photo",
+   "delete exif",
+   "scrub metadata",
+   "anonymize photo",
+   "geotag remover",
+   "xmp",
+   "iptc",
+   "privacy"
+  ],
+  "host": "security/exif-remover"
+ },
+ {
+  "slug": "exif-viewer",
+  "category": "security",
+  "title": "Photo Privacy Checker",
+  "description": "See what a photo gives away before you share it: GPS location, camera and serial number, timestamps and owner names.",
+  "keywords": [
+   "exif",
+   "metadata",
+   "gps location",
+   "geotag",
+   "photo location",
+   "camera serial number",
+   "exif data",
+   "image privacy",
+   "where was this photo taken",
+   "xmp",
+   "iptc"
+  ],
+  "host": "security/exif-viewer"
+ },
+ {
+  "slug": "pin-generator",
+  "category": "security",
+  "title": "PIN Generator",
+  "description": "Generate random numeric PINs of 4 to 20 digits that skip easy guesses like 1234, 1111 and 1212, as many at once as you need.",
+  "keywords": [
+   "pin code",
+   "random pin",
+   "passcode",
+   "numeric code",
+   "keypad code",
+   "lock code",
+   "random digits",
+   "four digit code",
+   "six digit code"
+  ],
+  "host": "security/pin-generator"
+ },
+ {
+  "slug": "random-bytes-generator",
+  "category": "security",
+  "title": "Random Bytes Generator",
+  "description": "Generate cryptographically random bytes, from 1 to 4,096 at a time, shown as hex, Base64 and Base64URL.",
+  "keywords": [
+   "random bytes",
+   "csprng",
+   "getrandomvalues",
+   "salt",
+   "nonce",
+   "iv",
+   "base64 random",
+   "hex bytes",
+   "entropy",
+   "openssl rand"
+  ],
+  "host": "security/random-bytes-generator"
+ },
+ {
+  "slug": "random-hex-generator",
+  "category": "security",
+  "title": "Random Hex Generator",
+  "description": "Generate random hexadecimal strings of any length, in lowercase or uppercase, for IDs, salts, nonces and test values.",
+  "keywords": [
+   "hexadecimal",
+   "random hex string",
+   "hex token",
+   "nonce",
+   "salt",
+   "hex id",
+   "random hash",
+   "128 bit"
+  ],
+  "host": "security/random-string-generator"
+ },
+ {
+  "slug": "random-string-generator",
+  "category": "security",
+  "title": "Random String Generator",
+  "description": "Generate random strings from letters, digits, hex, Base58 or your own set of characters, one or hundreds at a time.",
+  "keywords": [
+   "random text",
+   "random characters",
+   "token generator",
+   "random code",
+   "coupon code",
+   "alphanumeric",
+   "base58",
+   "custom alphabet",
+   "test data",
+   "bulk strings"
+  ],
+  "host": "security/random-string-generator"
+ },
+ {
+  "slug": "rsa-key-generator",
+  "category": "security",
+  "title": "RSA Key Generator",
+  "description": "Generate a 2048, 3072 or 4096-bit RSA key pair as a PEM public key (SPKI) and private key (PKCS #8), right in your browser.",
+  "keywords": [
+   "rsa keypair",
+   "rsa 2048",
+   "rsa 4096",
+   "pem key",
+   "pkcs8",
+   "spki public key",
+   "rs256 key",
+   "openssl genrsa",
+   "begin private key"
+  ],
+  "host": "security/key-pair-generator"
+ },
+ {
+  "slug": "secret-key-generator",
+  "category": "security",
+  "title": "Secret Key Generator",
+  "description": "Generate a random 256-bit secret key, or any size you need, for app secrets, HMAC signing and encryption, as Base64 or hex.",
+  "keywords": [
+   "app secret",
+   "session secret",
+   "jwt secret",
+   "hmac key",
+   "encryption key",
+   "aes key",
+   "api secret",
+   "256 bit key",
+   "env secret"
+  ],
+  "host": "security/random-bytes-generator"
+ },
+ {
+  "slug": "security-headers-analyzer",
+  "category": "security",
+  "title": "Security Headers Analyzer",
+  "description": "Paste a page’s HTTP response headers to find missing or weak security headers, with a header line to fix each one.",
+  "keywords": [
+   "http headers",
+   "hsts",
+   "content security policy",
+   "csp check",
+   "x-frame-options",
+   "clickjacking",
+   "referrer policy",
+   "cookie flags",
+   "header scanner",
+   "web security"
+  ],
+  "host": "security/security-headers-analyzer"
+ },
+ {
+  "slug": "ssh-key-fingerprint",
+  "category": "security",
+  "title": "SSH Key Fingerprint",
+  "description": "Get the SHA-256 and MD5 fingerprints, type and size of OpenSSH public keys, matching what ssh-keygen -l prints.",
+  "keywords": [
+   "ssh-keygen -l",
+   "public key fingerprint",
+   "authorized_keys",
+   "known_hosts",
+   "sha256 fingerprint",
+   "md5 fingerprint",
+   "randomart",
+   "ed25519",
+   "rsa key size",
+   "ssh certificate"
+  ],
+  "host": "security/ssh-key-fingerprint"
+ },
+ {
+  "slug": "ssh-key-generator",
+  "category": "security",
+  "title": "SSH Key Generator",
+  "description": "Generate an id_ed25519 or id_rsa SSH key pair with a comment, ready to paste into authorized_keys or GitHub, with no install.",
+  "keywords": [
+   "ssh keygen",
+   "id_ed25519",
+   "id_rsa",
+   "authorized_keys",
+   "github ssh key",
+   "ssh public key",
+   "openssh key",
+   "ssh-keygen online",
+   "deploy key"
+  ],
+  "host": "security/key-pair-generator"
+ },
+ {
+  "slug": "suspicious-url-analyzer",
+  "category": "security",
+  "title": "Suspicious URL Analyzer",
+  "description": "Check a link for phishing signs such as lookalike letters, xn-- names, IP hosts, text before @ and shorteners, without ever opening it.",
+  "keywords": [
+   "phishing link checker",
+   "check link",
+   "is this link safe",
+   "fake website",
+   "lookalike domain",
+   "homograph",
+   "punycode",
+   "idn",
+   "scam link",
+   "url inspection",
+   "link shortener",
+   "ip address url"
+  ],
+  "host": "security/suspicious-url-analyzer"
+ },
+ {
+  "slug": "text-redactor",
+  "category": "security",
+  "title": "Text Redactor",
+  "description": "Mask email addresses, phone numbers, card numbers, IP addresses and your own words in text before you share it.",
+  "keywords": [
+   "redact",
+   "anonymize",
+   "mask personal data",
+   "pii",
+   "hide email",
+   "hide phone number",
+   "credit card mask",
+   "scrub logs",
+   "censor",
+   "gdpr",
+   "sanitize text"
+  ],
+  "host": "security/text-redactor"
+ },
+ {
+  "slug": "totp-generator",
+  "category": "security",
+  "title": "TOTP Code Generator",
+  "description": "Show live two-factor codes from a Base32 secret or otpauth:// link, and make setup QR codes for authenticator apps.",
+  "keywords": [
+   "2fa",
+   "two factor",
+   "mfa",
+   "authenticator",
+   "one time password",
+   "otp",
+   "otpauth",
+   "google authenticator",
+   "rfc 6238",
+   "base32 secret",
+   "setup qr code"
+  ],
+  "host": "security/totp-generator"
+ },
+ {
+  "slug": "certificate-decoder",
+  "category": "security",
+  "title": "X.509 Certificate Decoder",
+  "description": "Decode PEM or DER X.509 certificates to see subject, issuer, validity, alternative names, key usage, extensions and SHA-256 fingerprints.",
+  "keywords": [
+   "ssl certificate",
+   "tls certificate",
+   "pem",
+   "der",
+   "crt",
+   "cer",
+   "x509 viewer",
+   "certificate expiry",
+   "subject alternative name",
+   "fingerprint",
+   "openssl x509 -text",
+   "certificate chain"
+  ],
+  "host": "security/certificate-decoder"
  }
 ]
