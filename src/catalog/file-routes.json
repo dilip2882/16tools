@@ -1691,6 +1691,633 @@
   ]
  },
  {
+  "href": "/tools/8d-audio-converter/",
+  "title": "8D Audio Converter for Headphones",
+  "action": "Make 8D audio",
+  "relevance": 25,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/add-text-to-video/",
+  "title": "Add Text and Captions to Video",
+  "action": "Add text",
+  "relevance": 30,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/audio-equalizer/",
+  "title": "Audio Equalizer with EQ Presets",
+  "action": "Equalize",
+  "relevance": 20,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/audio-fade/",
+  "title": "Audio Fade In and Out",
+  "action": "Fade in or out",
+  "relevance": 30,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/audio-inspector/",
+  "title": "Audio File Inspector",
+  "action": "Inspect audio",
+  "relevance": 40,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/audio-joiner/",
+  "title": "Audio Joiner",
+  "action": "Join",
+  "relevance": 60,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/audio-pitch-shifter/",
+  "title": "Audio Pitch Shifter",
+  "action": "Change pitch",
+  "relevance": 25,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/audio-spectrogram/",
+  "title": "Audio Spectrogram",
+  "action": "Spectrogram",
+  "relevance": 20,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/audio-speed-changer/",
+  "title": "Audio Speed Changer",
+  "action": "Change speed",
+  "relevance": 25,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/audio-tempo-changer/",
+  "title": "Audio Tempo Changer",
+  "action": "Change tempo",
+  "relevance": 25,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/audio-to-mp3/",
+  "title": "Audio to MP3 Converter",
+  "action": "Convert to MP3",
+  "relevance": 55,
+  "accepts": [
+   "audio/*",
+   "video/*"
+  ],
+  "produces": [
+   "audio/mpeg"
+  ]
+ },
+ {
+  "href": "/tools/audio-to-opus/",
+  "title": "Audio to Opus Converter",
+  "action": "Convert to Opus",
+  "relevance": 45,
+  "accepts": [
+   "audio/*",
+   "video/*"
+  ],
+  "produces": [
+   "audio/opus",
+   "audio/webm"
+  ]
+ },
+ {
+  "href": "/tools/audio-to-wav/",
+  "title": "Audio to WAV Converter",
+  "action": "Convert to WAV",
+  "relevance": 50,
+  "accepts": [
+   "audio/*",
+   "video/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/audio-trimmer/",
+  "title": "Audio Trimmer",
+  "action": "Trim",
+  "relevance": 80,
+  "accepts": [
+   "audio/*",
+   "video/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/audio-volume/",
+  "title": "Audio Volume Changer",
+  "action": "Change volume",
+  "relevance": 40,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/audio-waveform-image/",
+  "title": "Audio Waveform Image Maker",
+  "action": "Draw waveform image",
+  "relevance": 20,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "image/png",
+   "image/svg+xml"
+  ]
+ },
+ {
+  "href": "/tools/audiogram-video-maker/",
+  "title": "Audiogram Video Maker with Waveform and Captions",
+  "action": "Make an audiogram video",
+  "relevance": 40,
+  "accepts": [
+   "audio/*",
+   "image:raster"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/bpm-detector/",
+  "title": "BPM Detector with Tap Tempo",
+  "action": "Find BPM",
+  "relevance": 30,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/compress-video/",
+  "title": "Compress Video",
+  "action": "Compress",
+  "relevance": 90,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/crop-video/",
+  "title": "Crop Video",
+  "action": "Crop",
+  "relevance": 50,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/extract-audio-from-video/",
+  "title": "Extract Audio From Video",
+  "action": "Extract audio",
+  "relevance": 70,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "audio/wav",
+   "audio/mpeg"
+  ]
+ },
+ {
+  "href": "/tools/gif-frame-extractor/",
+  "title": "GIF Frame Extractor",
+  "action": "Extract frames",
+  "relevance": 45,
+  "accepts": [
+   "image/gif"
+  ],
+  "produces": [
+   "image/png",
+   "text/csv"
+  ]
+ },
+ {
+  "href": "/tools/images-to-video/",
+  "title": "Images to Video Slideshow Maker",
+  "action": "Make a slideshow video",
+  "relevance": 45,
+  "accepts": [
+   "image:raster",
+   "audio/*"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/loudness-meter/",
+  "title": "LUFS Loudness Meter and True Peak Checker",
+  "action": "Measure loudness",
+  "relevance": 25,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/video-merger/",
+  "title": "Merge Videos",
+  "action": "Join clips",
+  "relevance": 60,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/audio-tag-editor/",
+  "title": "MP3 Tag Editor: Title, Artist, Album and Cover",
+  "action": "Edit tags",
+  "relevance": 70,
+  "accepts": [
+   "audio/mpeg"
+  ],
+  "produces": [
+   "audio/mpeg"
+  ]
+ },
+ {
+  "href": "/tools/audio-mixer/",
+  "title": "Multitrack Audio Mixer",
+  "action": "Mix together",
+  "relevance": 45,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/mute-video/",
+  "title": "Mute Video",
+  "action": "Remove sound",
+  "relevance": 45,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/normalize-audio/",
+  "title": "Normalize Audio",
+  "action": "Normalize loudness",
+  "relevance": 35,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/remove-silence/",
+  "title": "Remove Silence From Audio",
+  "action": "Remove silence",
+  "relevance": 30,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/resize-video/",
+  "title": "Resize Video",
+  "action": "Resize",
+  "relevance": 50,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/reverse-audio/",
+  "title": "Reverse Audio",
+  "action": "Reverse",
+  "relevance": 10,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/ringtone-maker/",
+  "title": "Ringtone Maker",
+  "action": "Make a ringtone",
+  "relevance": 30,
+  "accepts": [
+   "audio/*",
+   "video/*"
+  ],
+  "produces": [
+   "audio/mpeg",
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/rotate-flip-video/",
+  "title": "Rotate & Flip Video",
+  "action": "Rotate or flip",
+  "relevance": 50,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/slowed-reverb-maker/",
+  "title": "Slowed and Reverb Maker",
+  "action": "Make slowed and reverb",
+  "relevance": 30,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/stereo-mono-converter/",
+  "title": "Stereo to Mono Converter",
+  "action": "Stereo or mono",
+  "relevance": 20,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/subtitle-converter/",
+  "title": "Subtitle Converter for SRT, VTT and ASS",
+  "action": "Convert subtitles",
+  "relevance": 70,
+  "accepts": [
+   "application/x-subrip",
+   "text/vtt",
+   "text/x-ssa",
+   "text/plain"
+  ],
+  "produces": [
+   "application/x-subrip",
+   "text/vtt",
+   "text/x-ssa",
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/subtitle-sync-shifter/",
+  "title": "Subtitle Sync Shifter and Timing Fixer",
+  "action": "Shift timings",
+  "relevance": 60,
+  "accepts": [
+   "application/x-subrip",
+   "text/vtt",
+   "text/x-ssa"
+  ],
+  "produces": [
+   "application/x-subrip",
+   "text/vtt",
+   "text/x-ssa"
+  ]
+ },
+ {
+  "href": "/tools/trim-video/",
+  "title": "Trim Video",
+  "action": "Trim",
+  "relevance": 85,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/video-converter/",
+  "title": "Video Converter",
+  "action": "Convert format",
+  "relevance": 80,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/video-frame-extractor/",
+  "title": "Video Frame Extractor",
+  "action": "Save frames",
+  "relevance": 50,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp",
+   "application/zip"
+  ]
+ },
+ {
+  "href": "/tools/video-looper/",
+  "title": "Video Looper and Boomerang Maker",
+  "action": "Make loop",
+  "relevance": 30,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/video-metadata/",
+  "title": "Video Metadata Viewer",
+  "action": "Inspect video",
+  "relevance": 40,
+  "accepts": [
+   "video/mp4",
+   "video/quicktime",
+   "video/3gpp",
+   "video/webm",
+   "video/x-matroska",
+   "video/x-msvideo",
+   "video/mpeg",
+   "video/ogg"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/video-speed-changer/",
+  "title": "Video Speed Changer",
+  "action": "Change speed",
+  "relevance": 30,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/video-thumbnail-grid/",
+  "title": "Video Thumbnail Grid",
+  "action": "Make a thumbnail grid",
+  "relevance": 30,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/video-to-gif/",
+  "title": "Video to GIF",
+  "action": "Make a GIF",
+  "relevance": 70,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "image/gif"
+  ]
+ },
+ {
+  "href": "/tools/video-volume-booster/",
+  "title": "Video Volume Booster",
+  "action": "Change volume",
+  "relevance": 30,
+  "accepts": [
+   "video/*"
+  ],
+  "produces": [
+   "video/mp4",
+   "video/webm"
+  ]
+ },
+ {
+  "href": "/tools/vocal-remover/",
+  "title": "Vocal Remover for Karaoke Tracks",
+  "action": "Remove vocals",
+  "relevance": 35,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
+  "href": "/tools/voice-changer/",
+  "title": "Voice Changer with Deep, Robot and Echo Effects",
+  "action": "Change the voice",
+  "relevance": 30,
+  "accepts": [
+   "audio/*"
+  ],
+  "produces": [
+   "audio/wav"
+  ]
+ },
+ {
   "href": "/tools/base32-codec/",
   "title": "Base32 Encoder & Decoder",
   "action": "Encode as Base32",

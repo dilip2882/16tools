@@ -45,6 +45,7 @@
     "asn1js": "4.1.0",
     "bcryptjs": "3.0.3",
     "bowser": "2.15.1",
+    "browser-id3-writer": "6.4.0",
     "class-variance-authority": "0.7.1",
     "cn": "0.5.2",
     "comlink": "4.4.2",
@@ -80,6 +81,9 @@
     "mammoth": "1.13.0",
     "marked": "18.4.0",
     "mathjs": "15.3.0",
+    "mp4-muxer": "5.2.2",
+    "mp4box": "2.6.0",
+    "music-metadata": "13.0.5",
     "papaparse": "5.7.1",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
@@ -106,6 +110,7 @@
     "unicode-emoji-json": "0.9.0",
     "utif": "3.1.0",
     "wasm-media-encoders": "0.7.0",
+    "webm-muxer": "5.1.4",
     "xlsx": "./vendor/xlsx-0.20.3.tgz"
   },
   "devDependencies": {

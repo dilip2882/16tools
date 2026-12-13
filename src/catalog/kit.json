@@ -3738,6 +3738,1474 @@
   "host": "image/browser-mockup"
  },
  {
+  "slug": "8d-audio-converter",
+  "category": "media",
+  "title": "8D Audio Converter for Headphones",
+  "description": "Turn a song into 8D audio that circles around your head on headphones, with turn speed, direction and room controls, a preview and a WAV file.",
+  "keywords": [
+   "8d music",
+   "rotating audio",
+   "moving sound",
+   "sound around head",
+   "auto pan",
+   "circle sound",
+   "stereo panning",
+   "headphone effect"
+  ],
+  "host": "media/8d-audio-converter"
+ },
+ {
+  "slug": "add-text-to-video",
+  "category": "media",
+  "title": "Add Text and Captions to Video",
+  "description": "Burn up to 10 captions into a video, each with its own times, place, size, colour and outline or box, and preview a frame before you save.",
+  "keywords": [
+   "text on video",
+   "burn subtitles",
+   "video title",
+   "add words to video",
+   "hardcode subtitles",
+   "lower third",
+   "video text overlay"
+  ],
+  "host": "media/add-text-to-video"
+ },
+ {
+  "slug": "audio-equalizer",
+  "category": "media",
+  "title": "Audio Equalizer with EQ Presets",
+  "description": "Shape the tone of an audio file with shelves, two parametric bands and cut filters, or a ready preset, and save the result as WAV.",
+  "keywords": [
+   "eq",
+   "bass boost",
+   "treble",
+   "tone control",
+   "parametric eq",
+   "high pass filter",
+   "low cut",
+   "remove rumble",
+   "podcast eq",
+   "boost voice"
+  ],
+  "host": "media/audio-equalizer"
+ },
+ {
+  "slug": "audio-fade",
+  "category": "media",
+  "title": "Audio Fade In and Out",
+  "description": "Add a fade-in at the start and a fade-out at the end of an audio clip, with the lengths and curve you choose.",
+  "keywords": [
+   "fade in",
+   "fade out",
+   "fade audio",
+   "fade mp3",
+   "remove click",
+   "soften ending",
+   "crossfade curve",
+   "ringtone fade"
+  ],
+  "host": "media/audio-fade"
+ },
+ {
+  "slug": "audio-inspector",
+  "category": "media",
+  "title": "Audio File Inspector",
+  "description": "See an audio file’s format, codec, length, sample rate, channels, bitrate, tags, cover art and levels, with its waveform.",
+  "keywords": [
+   "audio metadata",
+   "id3 viewer",
+   "mp3 tags",
+   "bitrate checker",
+   "sample rate checker",
+   "codec info",
+   "mediainfo",
+   "vorbis comments",
+   "flac info",
+   "m4a info"
+  ],
+  "host": "media/audio-inspector"
+ },
+ {
+  "slug": "audio-joiner",
+  "category": "media",
+  "title": "Audio Joiner",
+  "description": "Join several audio files into one WAV in the order you choose, back to back, with a gap of silence or with crossfades.",
+  "keywords": [
+   "merge audio",
+   "combine mp3",
+   "concatenate audio",
+   "join mp3",
+   "crossfade",
+   "audiobook chapters",
+   "stitch recordings",
+   "append audio",
+   "mp3 joiner"
+  ],
+  "host": "media/audio-joiner"
+ },
+ {
+  "slug": "audio-pitch-shifter",
+  "category": "media",
+  "title": "Audio Pitch Shifter",
+  "description": "Raise or lower the pitch of audio by semitones and cents, up to an octave either way, without changing its length.",
+  "keywords": [
+   "change key",
+   "transpose audio",
+   "semitone",
+   "cents",
+   "tune up",
+   "tune down",
+   "karaoke key",
+   "lower voice",
+   "detune"
+  ],
+  "host": "media/audio-pitch-shifter"
+ },
+ {
+  "slug": "audio-spectrogram",
+  "category": "media",
+  "title": "Audio Spectrogram",
+  "description": "See which frequencies an audio file holds over time, and find its strongest frequency and the nearest musical note.",
+  "keywords": [
+   "spectrum analyzer",
+   "frequency analyzer",
+   "fft",
+   "sonogram",
+   "pitch detector",
+   "find frequency",
+   "audio analysis",
+   "hum",
+   "note finder"
+  ],
+  "host": "media/audio-spectrogram"
+ },
+ {
+  "slug": "audio-speed-changer",
+  "category": "media",
+  "title": "Audio Speed Changer",
+  "description": "Speed audio up or slow it down like a tape, from 0.25× to 4×, with the pitch moving along with the speed.",
+  "keywords": [
+   "speed up audio",
+   "slow down audio",
+   "nightcore",
+   "slowed",
+   "playback rate",
+   "tape speed",
+   "varispeed",
+   "pitch and speed",
+   "chipmunk voice"
+  ],
+  "host": "media/audio-speed-changer"
+ },
+ {
+  "slug": "audio-tempo-changer",
+  "category": "media",
+  "title": "Audio Tempo Changer",
+  "description": "Make audio faster or slower, from 0.5× to 2×, while every voice and note keeps its original pitch, and download the result as WAV.",
+  "keywords": [
+   "time stretch",
+   "slow down song",
+   "speed up podcast",
+   "change bpm",
+   "keep pitch",
+   "transcribe music",
+   "practice speed",
+   "wsola",
+   "speed without chipmunk"
+  ],
+  "host": "media/audio-tempo-changer"
+ },
+ {
+  "slug": "audio-to-mp3",
+  "category": "media",
+  "title": "Audio to MP3 Converter",
+  "description": "Convert WAV, M4A, FLAC, OGG, Opus, AAC or AIFF audio to MP3 locally with LAME. Pick CBR bitrate or VBR quality, channels and sample rate.",
+  "keywords": [
+   "mp3 converter",
+   "convert audio to mp3",
+   "flac to mp3",
+   "ogg to mp3",
+   "opus to mp3",
+   "aac to mp3",
+   "aiff to mp3",
+   "webm to mp3",
+   "lame mp3 encoder",
+   "vbr mp3",
+   "cbr mp3",
+   "320 kbps mp3"
+  ],
+  "host": "media/audio-to-mp3"
+ },
+ {
+  "slug": "audio-to-opus",
+  "category": "media",
+  "title": "Audio to Opus Converter",
+  "description": "Convert MP3, WAV, M4A, FLAC or a video soundtrack to Opus, saved as .opus (Ogg) or WebM, at a bit rate chosen for speech or music.",
+  "keywords": [
+   "mp3 to opus",
+   "wav to opus",
+   "flac to opus",
+   "m4a to opus",
+   "ogg opus",
+   "opus encoder",
+   "webm audio",
+   "shrink audio file",
+   "voice note",
+   "podcast bitrate",
+   "speech compression"
+  ],
+  "host": "media/audio-to-opus"
+ },
+ {
+  "slug": "audio-to-wav",
+  "category": "media",
+  "title": "Audio to WAV Converter",
+  "description": "Turn MP3, M4A, OGG, FLAC or a video soundtrack into an uncompressed WAV file at the bit depth and sample rate you choose.",
+  "keywords": [
+   "mp3 to wav",
+   "m4a to wav",
+   "flac to wav",
+   "ogg to wav",
+   "opus to wav",
+   "video to wav",
+   "uncompressed audio",
+   "pcm",
+   "decode audio",
+   "sample rate converter"
+  ],
+  "host": "media/audio-to-wav"
+ },
+ {
+  "slug": "audio-trimmer",
+  "category": "media",
+  "title": "Audio Trimmer",
+  "description": "Cut an audio file, or the soundtrack of a video, down to the part you want and save it as a WAV file.",
+  "keywords": [
+   "trim audio",
+   "cut audio",
+   "mp3 cutter",
+   "audio cutter",
+   "crop audio",
+   "ringtone maker",
+   "clip audio",
+   "shorten song",
+   "trim mp3 to wav",
+   "sound",
+   "music"
+  ],
+  "host": "media/audio-trimmer"
+ },
+ {
+  "slug": "audio-volume",
+  "category": "media",
+  "title": "Audio Volume Changer",
+  "description": "Make an audio file louder or quieter by an exact number of decibels, with a warning before anything clips.",
+  "keywords": [
+   "volume booster",
+   "make audio louder",
+   "make audio quieter",
+   "increase volume",
+   "decrease volume",
+   "gain",
+   "amplify",
+   "decibel",
+   "boost mp3"
+  ],
+  "host": "media/audio-volume"
+ },
+ {
+  "slug": "audio-waveform-image",
+  "category": "media",
+  "title": "Audio Waveform Image Maker",
+  "description": "Draw the waveform of an audio file as a PNG or SVG image, with your own colours, bar style and size.",
+  "keywords": [
+   "soundwave image",
+   "waveform png",
+   "waveform svg",
+   "audio visualizer",
+   "podcast artwork",
+   "sound wave art",
+   "audiogram",
+   "mp3 waveform"
+  ],
+  "host": "media/audio-waveform-image"
+ },
+ {
+  "slug": "audiogram-video-maker",
+  "category": "media",
+  "title": "Audiogram Video Maker with Waveform and Captions",
+  "description": "Turn an audio clip into a shareable video with a moving waveform drawn from the sound, a cover image, a title and timed captions.",
+  "keywords": [
+   "podcast video",
+   "audio to video",
+   "sound wave video",
+   "music visualizer",
+   "mp3 to mp4",
+   "podcast clip for social media",
+   "srt captions",
+   "webvtt",
+   "instagram audio post",
+   "audio waveform animation",
+   "waveform video"
+  ],
+  "host": "media/audiogram-video-maker"
+ },
+ {
+  "slug": "binaural-beats",
+  "category": "media",
+  "title": "Binaural Beats Generator",
+  "description": "Play a slightly different tone in each ear to make a binaural beat of the rate you choose, with optional background noise.",
+  "keywords": [
+   "binaural",
+   "brainwave",
+   "alpha waves",
+   "theta waves",
+   "focus sound",
+   "meditation tone",
+   "beat frequency",
+   "headphones"
+  ],
+  "host": "media/tone-generator"
+ },
+ {
+  "slug": "bpm-detector",
+  "category": "media",
+  "title": "BPM Detector with Tap Tempo",
+  "description": "Find the tempo of a song in beats per minute from its audio, then tap along to check it. Runs in your browser; nothing is uploaded.",
+  "keywords": [
+   "tempo finder",
+   "beats per minute",
+   "tap bpm",
+   "song tempo",
+   "beat counter",
+   "tempo detector",
+   "dj tempo",
+   "music speed",
+   "beat detection"
+  ],
+  "host": "media/bpm-detector"
+ },
+ {
+  "slug": "compress-video",
+  "category": "media",
+  "title": "Compress Video",
+  "description": "Make a video file smaller with a simple preset or a target size in MB, with an estimate before you start.",
+  "keywords": [
+   "reduce video size",
+   "shrink video",
+   "smaller mp4",
+   "video size reducer",
+   "fit under limit",
+   "email video",
+   "lower bitrate",
+   "target file size",
+   "discord video",
+   "make video smaller"
+  ],
+  "host": "media/compress-video"
+ },
+ {
+  "slug": "crop-video",
+  "category": "media",
+  "title": "Crop Video",
+  "description": "Cut a video’s frame down to 9:16, 1:1, 4:5, 16:9, 4:3 or any rectangle, with a live preview of what is kept.",
+  "keywords": [
+   "vertical video",
+   "square video",
+   "reels",
+   "tiktok",
+   "instagram",
+   "aspect ratio",
+   "9:16",
+   "remove black bars",
+   "cut edges",
+   "frame video"
+  ],
+  "host": "media/crop-video"
+ },
+ {
+  "slug": "drum-machine",
+  "category": "media",
+  "title": "Drum Machine and Step Sequencer",
+  "description": "Program a beat on a 16-step grid with eight synthesised drums, set the tempo and swing, play it live and save it as a loopable WAV.",
+  "keywords": [
+   "beat maker",
+   "drum sequencer",
+   "beat machine",
+   "drum loop",
+   "rhythm machine",
+   "make a beat",
+   "drum pattern",
+   "groovebox",
+   "swing",
+   "hi-hat"
+  ],
+  "host": "media/drum-machine"
+ },
+ {
+  "slug": "dtmf-tone-generator",
+  "category": "media",
+  "title": "DTMF Tone Generator",
+  "description": "Turn a phone number into the dual-tone keypad sounds a phone makes when you dial it, to play or save as a WAV file.",
+  "keywords": [
+   "touch tone",
+   "dial tone",
+   "phone keypad sounds",
+   "dial pad",
+   "telephone tones",
+   "dual tone multi frequency",
+   "phoneword",
+   "ivr"
+  ],
+  "host": "media/dtmf-tone-generator"
+ },
+ {
+  "slug": "extract-audio-from-video",
+  "category": "media",
+  "title": "Extract Audio From Video",
+  "description": "Save the soundtrack of a video as a WAV or MP3 file, whole or between two times, with optional fades and a mono mix.",
+  "keywords": [
+   "video to audio",
+   "video to wav",
+   "mp4 to wav",
+   "mov to wav",
+   "webm to wav",
+   "rip audio",
+   "get sound from video",
+   "soundtrack",
+   "extract soundtrack"
+  ],
+  "host": "media/extract-audio-from-video"
+ },
+ {
+  "slug": "flac-to-mp3",
+  "category": "media",
+  "title": "FLAC to MP3 Converter",
+  "description": "Convert lossless FLAC music into high-quality 320 kbps MP3 files locally in your browser with LAME. Supports batch conversion and zip download.",
+  "keywords": [
+   "convert flac to mp3",
+   "flac to 320kbps mp3",
+   "lossless flac to mp3",
+   "batch flac to mp3",
+   ".flac to .mp3",
+   "shrink flac to mp3",
+   "flac audio converter"
+  ],
+  "host": "media/audio-to-mp3"
+ },
+ {
+  "slug": "frequency-sweep",
+  "category": "media",
+  "title": "Frequency Sweep Generator",
+  "description": "Glide a tone smoothly from one frequency to another to test speakers, headphones, a room or your hearing.",
+  "keywords": [
+   "sweep tone",
+   "chirp",
+   "sine sweep",
+   "log sweep",
+   "speaker test",
+   "hearing test",
+   "subwoofer test",
+   "room resonance",
+   "20 hz to 20 khz"
+  ],
+  "host": "media/tone-generator"
+ },
+ {
+  "slug": "gif-frame-extractor",
+  "category": "media",
+  "title": "GIF Frame Extractor",
+  "description": "Split an animated GIF into its frames and save each one as a PNG, with every frame’s delay in its name and a timing list.",
+  "keywords": [
+   "split gif",
+   "gif to png",
+   "gif frames",
+   "extract frames",
+   "gif splitter",
+   "explode gif",
+   "gif to images",
+   "frame delay",
+   "animated gif"
+  ],
+  "host": "media/gif-frame-extractor"
+ },
+ {
+  "slug": "guitar-tuner",
+  "category": "media",
+  "title": "Guitar, Bass and Ukulele Tuner",
+  "description": "Tune a guitar, bass or ukulele with your microphone: see the note, its frequency and how many cents flat or sharp it is, with common tunings.",
+  "keywords": [
+   "online tuner",
+   "chromatic tuner",
+   "bass tuner",
+   "ukulele tuner",
+   "tune guitar with microphone",
+   "drop d tuning",
+   "dadgad",
+   "open g tuning",
+   "pitch detector",
+   "cents",
+   "a4 440",
+   "string tuner"
+  ],
+  "host": "media/guitar-tuner"
+ },
+ {
+  "slug": "hearing-test",
+  "category": "media",
+  "title": "Hearing Range Test: 20 Hz to 20 kHz",
+  "description": "Play tones from 20 Hz to 20 kHz at a level you set, say which ones you hear, and see the range you can hear on this device.",
+  "keywords": [
+   "frequency hearing test",
+   "high frequency hearing test",
+   "hearing range",
+   "audible range",
+   "mosquito tone",
+   "can you hear this",
+   "headphone frequency response",
+   "hz test"
+  ],
+  "host": "media/hearing-test"
+ },
+ {
+  "slug": "images-to-gif",
+  "category": "media",
+  "title": "Images to GIF",
+  "description": "Combine photos, screenshots or drawings into one animated GIF that plays them in turn, one second each to start with.",
+  "keywords": [
+   "photos to gif",
+   "pictures to gif",
+   "screenshots to gif",
+   "gif slideshow",
+   "combine images",
+   "animated slideshow",
+   "png to gif",
+   "jpg to gif"
+  ],
+  "host": "image/gif-maker"
+ },
+ {
+  "slug": "images-to-video",
+  "category": "media",
+  "title": "Images to Video Slideshow Maker",
+  "description": "Turn photos into an MP4 or WebM slideshow with your timing, cross-fades or slides, and optional music looped or cut to fit.",
+  "keywords": [
+   "photo slideshow",
+   "pictures to mp4",
+   "slideshow with music",
+   "photo montage",
+   "jpg to video",
+   "make video from photos",
+   "cross fade",
+   "instagram reel from photos",
+   "webm slideshow",
+   "still images to movie"
+  ],
+  "host": "media/images-to-video"
+ },
+ {
+  "slug": "loudness-meter",
+  "category": "media",
+  "title": "LUFS Loudness Meter and True Peak Checker",
+  "description": "Measure an audio file’s integrated LUFS, loudness range and true peak to EBU R128, and see how far it sits from common delivery targets.",
+  "keywords": [
+   "lufs meter",
+   "ebu r128",
+   "loudness checker",
+   "integrated loudness",
+   "loudness range",
+   "lra",
+   "dbtp",
+   "itu bs.1770",
+   "mastering",
+   "podcast loudness",
+   "broadcast loudness",
+   "lkfs"
+  ],
+  "host": "media/loudness-meter"
+ },
+ {
+  "slug": "m4a-to-mp3",
+  "category": "media",
+  "title": "M4A to MP3 Converter",
+  "description": "Turn Apple M4A voice memos and AAC recordings into universal 192 kbps MP3 files right in your browser, with no uploads and batch download.",
+  "keywords": [
+   "convert m4a to mp3",
+   "voice memo to mp3",
+   "iphone voice memo to mp3",
+   "m4b to mp3",
+   "aac to mp3",
+   "apple audio to mp3",
+   "batch m4a to mp3",
+   "m4a converter"
+  ],
+  "host": "media/audio-to-mp3"
+ },
+ {
+  "slug": "video-merger",
+  "category": "media",
+  "title": "Merge Videos",
+  "description": "Join two or more video clips into one MP4 or WebM in the order you choose. Clips that match are copied without re-encoding, so nothing is lost.",
+  "keywords": [
+   "join videos",
+   "combine videos",
+   "video merger",
+   "video joiner",
+   "concatenate videos",
+   "stitch clips together",
+   "join mp4",
+   "merge mp4 files",
+   "combine clips",
+   "append video",
+   "put videos together",
+   "merge mov"
+  ],
+  "host": "media/video-merger"
+ },
+ {
+  "slug": "mic-camera-test",
+  "category": "media",
+  "title": "Microphone and Camera Test",
+  "description": "Check your microphone and webcam before a call: list your devices, see a live mic level and camera preview, and the resolution and settings you get.",
+  "keywords": [
+   "webcam test",
+   "mic test",
+   "test my microphone",
+   "test my webcam",
+   "camera check",
+   "microphone check",
+   "video call check",
+   "meeting audio test",
+   "webcam resolution",
+   "is my mic working",
+   "speaker test"
+  ],
+  "host": "media/mic-camera-test"
+ },
+ {
+  "slug": "sound-level-meter",
+  "category": "media",
+  "title": "Microphone Sound Level Meter",
+  "description": "See a live, relative decibel level (dBFS) from your microphone, with peak hold, minimum, average and maximum, and a graph of the last minute.",
+  "keywords": [
+   "decibel meter",
+   "db meter",
+   "noise meter",
+   "dbfs",
+   "mic level",
+   "microphone volume test",
+   "noise level",
+   "loudness",
+   "peak meter",
+   "vu meter",
+   "how loud is it"
+  ],
+  "host": "media/sound-level-meter"
+ },
+ {
+  "slug": "mov-to-mp4",
+  "category": "media",
+  "title": "MOV to MP4 Converter",
+  "description": "Turn a MOV clip from an iPhone or QuickTime into an MP4 that plays and uploads almost anywhere, copied without re-encoding when it can be.",
+  "keywords": [
+   "convert mov to mp4",
+   "quicktime to mp4",
+   "iphone video to mp4",
+   "mov file converter",
+   "hevc mov to mp4",
+   ".mov to .mp4",
+   "mov to h264",
+   "change mov to mp4"
+  ],
+  "host": "media/video-converter"
+ },
+ {
+  "slug": "audio-tag-editor",
+  "category": "media",
+  "title": "MP3 Tag Editor: Title, Artist, Album and Cover",
+  "description": "Edit the ID3 tags of an MP3 (title, artist, album, year, track, genre, comment and cover art) without re-encoding or touching the audio.",
+  "keywords": [
+   "id3 editor",
+   "id3 tag editor",
+   "mp3 metadata editor",
+   "change song title",
+   "edit artist name",
+   "add album art to mp3",
+   "mp3 cover art",
+   "music tagger",
+   "podcast episode artwork",
+   "track number",
+   "id3v2"
+  ],
+  "host": "media/audio-tag-editor"
+ },
+ {
+  "slug": "mp3-to-wav",
+  "category": "media",
+  "title": "MP3 to WAV Converter",
+  "description": "Decode MP3 files into 16-bit, 44.1 kHz WAV for audio editors, samplers and devices that only take plain PCM audio. Runs in your browser.",
+  "keywords": [
+   "convert mp3 to wav",
+   "mp3 to wave",
+   "mp3 to pcm",
+   "16-bit wav",
+   "44.1 khz wav",
+   "cd quality wav",
+   "wav for audio editing",
+   "mp3 decoder"
+  ],
+  "host": "media/audio-to-wav"
+ },
+ {
+  "slug": "mp4-to-webm",
+  "category": "media",
+  "title": "MP4 to WebM Converter",
+  "description": "Convert MP4 videos into compact WebM (VP9 or VP8) files for the web using your browser’s local WebCodecs encoder, with zero uploads.",
+  "keywords": [
+   "convert mp4 to webm",
+   "mp4 to vp9",
+   "mp4 to vp8",
+   ".mp4 to .webm",
+   "html5 webm converter",
+   "video to webm",
+   "change mp4 to webm"
+  ],
+  "host": "media/video-converter"
+ },
+ {
+  "slug": "audio-mixer",
+  "category": "media",
+  "title": "Multitrack Audio Mixer",
+  "description": "Layer several audio files on one timeline, set where each starts, its volume and its fades, and mix them down to a single WAV file.",
+  "keywords": [
+   "overlay audio",
+   "combine tracks",
+   "layer sounds",
+   "voice over music",
+   "mix mp3",
+   "background music",
+   "multitrack",
+   "mixdown",
+   "audio layering"
+  ],
+  "host": "media/audio-mixer"
+ },
+ {
+  "slug": "mute-video",
+  "category": "media",
+  "title": "Mute Video",
+  "description": "Remove the sound from a video and keep the picture exactly as it was: MP4 and MOV files are not re-encoded.",
+  "keywords": [
+   "remove audio from video",
+   "remove sound",
+   "silent video",
+   "strip audio",
+   "delete audio track",
+   "no sound",
+   "mp4 without audio",
+   "mute mov"
+  ],
+  "host": "media/mute-video"
+ },
+ {
+  "slug": "nightcore-maker",
+  "category": "media",
+  "title": "Nightcore Maker: Speed Up a Song",
+  "description": "Give a song the nightcore sound: play it faster so its pitch rises, starting at 1.25×, and save the sped-up track as a WAV file.",
+  "keywords": [
+   "nightcore",
+   "nightcore generator",
+   "make a song nightcore",
+   "sped up song",
+   "sped up audio",
+   "speed up music",
+   "higher pitch song",
+   "faster song"
+  ],
+  "host": "media/audio-speed-changer"
+ },
+ {
+  "slug": "normalize-audio",
+  "category": "media",
+  "title": "Normalize Audio",
+  "description": "Find the loudest peak in an audio file and scale the whole file so that peak sits exactly at the level you choose.",
+  "keywords": [
+   "normalise",
+   "peak normalize",
+   "maximize volume",
+   "loudest without clipping",
+   "level audio",
+   "dbfs",
+   "headroom",
+   "even out clips"
+  ],
+  "host": "media/normalize-audio"
+ },
+ {
+  "slug": "ogg-to-mp3",
+  "category": "media",
+  "title": "OGG to MP3 Converter",
+  "description": "Turn OGG Vorbis audio clips and voice notes into 192 kbps MP3 files locally in your browser with LAME. Batch conversion and zip download included.",
+  "keywords": [
+   "convert ogg to mp3",
+   "ogg vorbis to mp3",
+   "oga to mp3",
+   "batch ogg to mp3",
+   ".ogg to .mp3",
+   "voice note ogg to mp3",
+   "ogg audio converter"
+  ],
+  "host": "media/audio-to-mp3"
+ },
+ {
+  "slug": "metronome",
+  "category": "media",
+  "title": "Online Metronome",
+  "description": "A steady click from 30 to 260 BPM in any common time signature, with an accented first beat, tap tempo and a WAV click track to download.",
+  "keywords": [
+   "click track",
+   "bpm",
+   "tempo",
+   "tap tempo",
+   "beat keeper",
+   "practice",
+   "drum click",
+   "time signature",
+   "beats per minute",
+   "rhythm trainer"
+  ],
+  "host": "media/metronome"
+ },
+ {
+  "slug": "remove-silence",
+  "category": "media",
+  "title": "Remove Silence From Audio",
+  "description": "Cut the silence from the start and end of audio files and shorten long pauses inside them, with your own threshold.",
+  "keywords": [
+   "trim silence",
+   "cut pauses",
+   "dead air",
+   "shorten pauses",
+   "podcast editing",
+   "strip silence",
+   "truncate silence",
+   "voice memo",
+   "quiet parts",
+   "batch"
+  ],
+  "host": "media/remove-silence"
+ },
+ {
+  "slug": "resize-video",
+  "category": "media",
+  "title": "Resize Video",
+  "description": "Scale a video down to 1080p, 720p, 480p or 360p, or to an exact width and height, keeping its shape.",
+  "keywords": [
+   "scale video",
+   "downscale",
+   "video resolution",
+   "1080p",
+   "720p",
+   "480p",
+   "shrink video",
+   "change video dimensions",
+   "make video smaller",
+   "4k to 1080p"
+  ],
+  "host": "media/resize-video"
+ },
+ {
+  "slug": "reverse-audio",
+  "category": "media",
+  "title": "Reverse Audio",
+  "description": "Play an audio file backwards: every channel is reversed sample by sample and saved as a WAV file, ready for sound design or a listen.",
+  "keywords": [
+   "backwards audio",
+   "play backwards",
+   "reverse mp3",
+   "reverse song",
+   "reverse voice",
+   "backmasking",
+   "sound effect"
+  ],
+  "host": "media/reverse-audio"
+ },
+ {
+  "slug": "ringtone-maker",
+  "category": "media",
+  "title": "Ringtone Maker",
+  "description": "Cut a ringtone from a song or a video: mark the part on the waveform, add fades, even out the volume and save it as MP3 or WAV in your browser.",
+  "keywords": [
+   "make ringtone",
+   "ringtone cutter",
+   "mp3 ringtone",
+   "song to ringtone",
+   "custom ringtone",
+   "ringtone from song",
+   "ringtone from video",
+   "cut song for ringtone",
+   "notification sound",
+   "alarm tone",
+   "text tone",
+   "ringtone creator"
+  ],
+  "host": "media/ringtone-maker"
+ },
+ {
+  "slug": "rotate-flip-video",
+  "category": "media",
+  "title": "Rotate & Flip Video",
+  "description": "Turn a sideways or upside-down video by 90, 180 or 270 degrees in seconds without re-encoding, or mirror it.",
+  "keywords": [
+   "rotate mp4",
+   "turn video",
+   "sideways video",
+   "upside down video",
+   "mirror video",
+   "flip horizontally",
+   "fix video orientation",
+   "rotate mov",
+   "portrait landscape"
+  ],
+  "host": "media/rotate-flip-video"
+ },
+ {
+  "slug": "screen-recorder",
+  "category": "media",
+  "title": "Screen Recorder",
+  "description": "Record your screen, a window or a browser tab, with your microphone and tab audio if you like, then watch it back and download it.",
+  "keywords": [
+   "record screen",
+   "screen capture",
+   "screencast",
+   "record a tab",
+   "record window",
+   "screen recording with audio",
+   "tutorial recording",
+   "record desktop",
+   "capture video of screen",
+   "record presentation"
+  ],
+  "host": "media/screen-recorder"
+ },
+ {
+  "slug": "slowed-reverb-maker",
+  "category": "media",
+  "title": "Slowed and Reverb Maker",
+  "description": "Slow a song down and add reverb for the slowed and reverb sound, with speed, room size and mix controls, a preview, and a WAV file to save.",
+  "keywords": [
+   "slowed version",
+   "slowed songs",
+   "reverb song",
+   "slow down song",
+   "add reverb",
+   "reverb effect",
+   "lofi",
+   "dreamy",
+   "slow motion audio"
+  ],
+  "host": "media/slowed-reverb-maker"
+ },
+ {
+  "slug": "speaker-test",
+  "category": "media",
+  "title": "Speaker Test: Left, Right and Stereo",
+  "description": "Play tones through the left, right or both speakers, or a low-to-high sweep, to check that stereo is wired the right way round and hear your range.",
+  "keywords": [
+   "stereo test",
+   "left right audio test",
+   "headphone test",
+   "sound test",
+   "audio channel test",
+   "test speakers",
+   "frequency sweep",
+   "bass test",
+   "earphones left right"
+  ],
+  "host": "media/speaker-test"
+ },
+ {
+  "slug": "stereo-mono-converter",
+  "category": "media",
+  "title": "Stereo to Mono Converter",
+  "description": "Mix stereo down to mono, turn mono into stereo, swap left and right, or keep just one channel of an audio file.",
+  "keywords": [
+   "mono to stereo",
+   "downmix",
+   "convert to mono",
+   "swap channels",
+   "left channel",
+   "right channel",
+   "one sided audio",
+   "split stereo",
+   "channels"
+  ],
+  "host": "media/stereo-mono-converter"
+ },
+ {
+  "slug": "subtitle-converter",
+  "category": "media",
+  "title": "Subtitle Converter for SRT, VTT and ASS",
+  "description": "Convert subtitles between SRT, WebVTT and ASS/SSA, extract the dialogue as plain text, or turn lines of text into timed cues.",
+  "keywords": [
+   "srt to vtt",
+   "vtt to srt",
+   "ass to srt",
+   "ssa to srt",
+   "srt to ass",
+   "webvtt",
+   "subrip",
+   "captions",
+   "closed captions",
+   "subtitles to text",
+   "transcript from srt"
+  ],
+  "host": "media/subtitle-converter"
+ },
+ {
+  "slug": "subtitle-sync-shifter",
+  "category": "media",
+  "title": "Subtitle Sync Shifter and Timing Fixer",
+  "description": "Fix out-of-sync subtitles: shift every SRT, VTT or ASS timing by a set amount, or stretch them between two sync points to cure drift.",
+  "keywords": [
+   "subtitles out of sync",
+   "delay subtitles",
+   "offset srt",
+   "resync subtitles",
+   "subtitle delay",
+   "fix subtitle timing",
+   "srt shift",
+   "vtt offset",
+   "frame rate drift",
+   "captions late"
+  ],
+  "host": "media/subtitle-sync-shifter"
+ },
+ {
+  "slug": "tap-tempo",
+  "category": "media",
+  "title": "Tap Tempo BPM Counter",
+  "description": "Tap a button or a key along with any song or beat and see its tempo in beats per minute, averaged over your latest taps.",
+  "keywords": [
+   "bpm tapper",
+   "tap bpm",
+   "beats per minute",
+   "find song tempo",
+   "tempo finder",
+   "bpm counter",
+   "tap along",
+   "dj tempo"
+  ],
+  "host": "media/tap-tempo"
+ },
+ {
+  "slug": "text-to-speech",
+  "category": "media",
+  "title": "Text to Speech Reader",
+  "description": "Hear any text read aloud by the voices already on your device, with speed, pitch and volume controls and the current sentence marked.",
+  "keywords": [
+   "read aloud",
+   "tts",
+   "speak text",
+   "voice reader",
+   "listen to text",
+   "proofread by ear",
+   "speech synthesis",
+   "dictation playback",
+   "screen reader alternative"
+  ],
+  "host": "media/text-to-speech"
+ },
+ {
+  "slug": "tone-generator",
+  "category": "media",
+  "title": "Tone Generator",
+  "description": "Play a sine, square, sawtooth or triangle tone at any frequency and level, and save it as a WAV file.",
+  "keywords": [
+   "test tone",
+   "sine wave",
+   "square wave",
+   "frequency generator",
+   "signal generator",
+   "hz",
+   "a440",
+   "tuning note",
+   "online oscillator"
+  ],
+  "host": "media/tone-generator"
+ },
+ {
+  "slug": "trim-video",
+  "category": "media",
+  "title": "Trim Video",
+  "description": "Cut a clip out of a video by scrubbing a preview: a fast lossless cut at a keyframe, or an exact cut on any frame.",
+  "keywords": [
+   "cut video",
+   "video cutter",
+   "clip video",
+   "shorten video",
+   "trim mp4",
+   "cut mov",
+   "split video",
+   "video clipper",
+   "lossless cut",
+   "keyframe"
+  ],
+  "host": "media/trim-video"
+ },
+ {
+  "slug": "video-converter",
+  "category": "media",
+  "title": "Video Converter",
+  "description": "Convert MOV, WebM, MKV and other videos to MP4 (H.264) or WebM (VP9 or VP8), with only the formats your browser can encode.",
+  "keywords": [
+   "mov to mp4",
+   "webm to mp4",
+   "mkv to mp4",
+   "mp4 to webm",
+   "change video format",
+   "h264",
+   "vp9",
+   "transcode",
+   "remux",
+   "iphone video"
+  ],
+  "host": "media/video-converter"
+ },
+ {
+  "slug": "video-frame-extractor",
+  "category": "media",
+  "title": "Video Frame Extractor",
+  "description": "Save a still from any moment of a video, or frames every few seconds, as PNG, JPEG or WebP images, singly or in a ZIP.",
+  "keywords": [
+   "video to image",
+   "video to jpg",
+   "video to png",
+   "screenshot from video",
+   "still from video",
+   "frame grabber",
+   "capture frame",
+   "video snapshot",
+   "extract frames",
+   "mp4 to jpg"
+  ],
+  "host": "media/video-frame-extractor"
+ },
+ {
+  "slug": "video-looper",
+  "category": "media",
+  "title": "Video Looper and Boomerang Maker",
+  "description": "Repeat a video clip up to 50 times, or make a boomerang that plays forwards then backwards. Fast-cut repeats of MP4 and MOV clips are copied losslessly.",
+  "keywords": [
+   "loop video",
+   "repeat video",
+   "reverse loop",
+   "ping pong",
+   "video loop maker",
+   "play video twice",
+   "forward and backward"
+  ],
+  "host": "media/video-looper"
+ },
+ {
+  "slug": "video-metadata",
+  "category": "media",
+  "title": "Video Metadata Viewer",
+  "description": "See a video’s duration, resolution, frame rate, codecs, bit rate, tracks, tags and any recorded location, without uploading it.",
+  "keywords": [
+   "mediainfo",
+   "ffprobe",
+   "video info",
+   "video properties",
+   "codec checker",
+   "frame rate",
+   "fps",
+   "bitrate",
+   "resolution",
+   "mp4 info",
+   "mkv info",
+   "webm",
+   "h264",
+   "hevc",
+   "video gps location"
+  ],
+  "host": "media/video-metadata"
+ },
+ {
+  "slug": "video-speed-changer",
+  "category": "media",
+  "title": "Video Speed Changer",
+  "description": "Speed a video up to 4× or slow it to a quarter, with the sound kept at its pitch, shifted like a tape, or removed.",
+  "keywords": [
+   "slow motion",
+   "speed up video",
+   "slow down video",
+   "time lapse",
+   "fast forward",
+   "playback rate",
+   "timelapse",
+   "2x",
+   "half speed"
+  ],
+  "host": "media/video-speed-changer"
+ },
+ {
+  "slug": "video-thumbnail-grid",
+  "category": "media",
+  "title": "Video Thumbnail Grid",
+  "description": "Make a contact sheet of a video: one image with evenly spaced frames in a grid, their times, and the file’s details.",
+  "keywords": [
+   "contact sheet",
+   "video thumbnails",
+   "storyboard",
+   "video preview image",
+   "screen caps",
+   "scene overview",
+   "video summary",
+   "frame grid",
+   "mosaic"
+  ],
+  "host": "media/video-thumbnail-grid"
+ },
+ {
+  "slug": "video-to-gif",
+  "category": "media",
+  "title": "Video to GIF",
+  "description": "Turn a few seconds of a video into an animated GIF, choosing the start and end, frame rate, width, colors and dithering.",
+  "keywords": [
+   "mp4 to gif",
+   "webm to gif",
+   "mov to gif",
+   "clip to gif",
+   "gif from video",
+   "make a gif",
+   "reaction gif",
+   "screen recording to gif",
+   "animated gif"
+  ],
+  "host": "media/video-to-gif"
+ },
+ {
+  "slug": "video-to-mp3",
+  "category": "media",
+  "title": "Video to MP3 Converter",
+  "description": "Pull the soundtrack out of MP4, MOV or WebM videos as a 192 kbps MP3 right in your browser. Trim start and end times, add fades or mix to mono.",
+  "keywords": [
+   "mp4 to mp3",
+   "mov to mp3",
+   "webm to mp3",
+   "convert video to mp3",
+   "extract mp3 from video",
+   "video to audio mp3",
+   "rip mp3 from mp4",
+   "movie to mp3"
+  ],
+  "host": "media/extract-audio-from-video"
+ },
+ {
+  "slug": "video-volume-booster",
+  "category": "media",
+  "title": "Video Volume Booster",
+  "description": "Make a video louder or quieter by up to 20 dB, with an optional guard against clipping. The picture of an MP4 or MOV is copied untouched.",
+  "keywords": [
+   "make video louder",
+   "increase video volume",
+   "video volume",
+   "boost audio",
+   "louder video",
+   "quieter video",
+   "amplify",
+   "gain",
+   "decibels"
+  ],
+  "host": "media/video-volume-booster"
+ },
+ {
+  "slug": "virtual-piano",
+  "category": "media",
+  "title": "Virtual Piano Keyboard with Sustain",
+  "description": "Play a two-octave piano in your browser with the mouse, touch or your computer keys, with a sustain pedal and four synthesised sounds.",
+  "keywords": [
+   "online piano",
+   "play piano",
+   "piano keys",
+   "keyboard instrument",
+   "music keyboard",
+   "piano notes",
+   "organ",
+   "electric piano",
+   "synthesizer",
+   "chord finder"
+  ],
+  "host": "media/virtual-piano"
+ },
+ {
+  "slug": "vocal-remover",
+  "category": "media",
+  "title": "Vocal Remover for Karaoke Tracks",
+  "description": "Turn a stereo song into a rough karaoke track by cancelling the centre-panned lead vocal, keeping the bass, and save it as WAV.",
+  "keywords": [
+   "karaoke maker",
+   "remove voice from song",
+   "instrumental",
+   "backing track",
+   "center channel removal",
+   "phase cancellation",
+   "acapella remover",
+   "sing along"
+  ],
+  "host": "media/vocal-remover"
+ },
+ {
+  "slug": "voice-changer",
+  "category": "media",
+  "title": "Voice Changer with Deep, Robot and Echo Effects",
+  "description": "Change a recorded or uploaded voice to deep, chipmunk, robot, echo, old radio or big hall, preview a part of it and save the result as a WAV file.",
+  "keywords": [
+   "voice effects",
+   "chipmunk voice",
+   "robot voice",
+   "deep voice",
+   "radio voice",
+   "funny voice",
+   "voice filter",
+   "change my voice",
+   "voice modulator"
+  ],
+  "host": "media/voice-changer"
+ },
+ {
+  "slug": "voice-recorder",
+  "category": "media",
+  "title": "Voice Recorder",
+  "description": "Record your microphone in the browser with a live level meter and pause, then play it back and save it as WebM or M4A, or convert it to WAV or MP3.",
+  "keywords": [
+   "audio recorder",
+   "record audio",
+   "microphone recorder",
+   "mic recorder",
+   "dictaphone",
+   "voice memo",
+   "voice note",
+   "sound recorder",
+   "record wav",
+   "record mp3",
+   "mp3 voice recorder",
+   "mic test",
+   "record podcast"
+  ],
+  "host": "media/voice-recorder"
+ },
+ {
+  "slug": "volume-booster",
+  "category": "media",
+  "title": "Volume Booster for Audio Files",
+  "description": "Turn up a recording that is too quiet by a set number of decibels, +6 dB to start. If its peaks would clip, the page stops and says how far you can go.",
+  "keywords": [
+   "boost audio volume",
+   "make a recording louder",
+   "increase mp3 volume",
+   "louder voice recording",
+   "audio amplifier",
+   "quiet audio fix",
+   "raise volume",
+   "db boost"
+  ],
+  "host": "media/audio-volume"
+ },
+ {
+  "slug": "wav-to-mp3",
+  "category": "media",
+  "title": "WAV to MP3 Converter",
+  "description": "Shrink uncompressed WAV recordings into compact 192 kbps MP3 files locally in your browser with LAME. Supports batch conversion and zip download.",
+  "keywords": [
+   "convert wav to mp3",
+   "wave to mp3",
+   "pcm to mp3",
+   "compress wav to mp3",
+   "batch wav to mp3",
+   "shrink wav file",
+   "192 kbps mp3",
+   "320 kbps mp3"
+  ],
+  "host": "media/audio-to-mp3"
+ },
+ {
+  "slug": "webcam-photo",
+  "category": "media",
+  "title": "Webcam Photo",
+  "description": "Take photos with your webcam or phone camera, with a countdown, a mirrored preview and the camera’s full resolution, saved as JPEG or PNG.",
+  "keywords": [
+   "take a picture",
+   "selfie",
+   "camera online",
+   "webcam capture",
+   "webcam snapshot",
+   "photo booth",
+   "profile picture",
+   "id photo",
+   "mirror camera",
+   "self timer",
+   "front camera"
+  ],
+  "host": "media/webcam-photo"
+ },
+ {
+  "slug": "webcam-recorder",
+  "category": "media",
+  "title": "Webcam Recorder",
+  "description": "Record video from your webcam or phone camera, with or without the microphone, pause and resume, then play it back and download it.",
+  "keywords": [
+   "record video",
+   "video recorder",
+   "camera recorder",
+   "record yourself",
+   "video message",
+   "video selfie",
+   "record from camera",
+   "webcam video",
+   "self recording",
+   "video note"
+  ],
+  "host": "media/webcam-recorder"
+ },
+ {
+  "slug": "webm-to-mp4",
+  "category": "media",
+  "title": "WebM to MP4 Converter",
+  "description": "Convert WebM screen recordings and web videos into MP4 (H.264) that opens on phones, editors and slide decks, locally in your browser.",
+  "keywords": [
+   "convert webm to mp4",
+   "webm video to mp4",
+   "screen recording webm to mp4",
+   "webm to h264",
+   ".webm to .mp4",
+   "change webm to mp4",
+   "webm file converter"
+  ],
+  "host": "media/video-converter"
+ },
+ {
+  "slug": "noise-generator",
+  "category": "media",
+  "title": "White, Pink and Brown Noise Generator",
+  "description": "Play white, pink or brown noise for as long as you like, with a volume control and a sleep timer, or save it as a WAV file.",
+  "keywords": [
+   "sleep sounds",
+   "focus noise",
+   "sound masking",
+   "baby sleep",
+   "tinnitus",
+   "static",
+   "rain sound",
+   "red noise",
+   "brownian noise",
+   "test signal",
+   "background noise"
+  ],
+  "host": "media/noise-generator"
+ },
+ {
   "slug": "gitignore-generator",
   "category": "code",
   "title": ".gitignore Generator",
