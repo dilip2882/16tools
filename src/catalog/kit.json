@@ -1506,6 +1506,1169 @@
   "host": "code/uuid-generator"
  },
  {
+  "slug": "dotenv-ini-converter",
+  "category": "data",
+  "title": ".env and INI Converter",
+  "description": "Convert .env and INI files to JSON or YAML and back in your browser, with every repeated key pointed out by its line number.",
+  "keywords": [
+   "dotenv",
+   "env file",
+   "environment variables",
+   "ini to json",
+   "env to json",
+   "json to env",
+   "env to yaml",
+   "config file",
+   "duplicate keys",
+   "properties",
+   "docker env"
+  ],
+  "host": "data/dotenv-ini-converter"
+ },
+ {
+  "slug": "average-calculator",
+  "category": "data",
+  "title": "Average Calculator",
+  "description": "Paste a list of numbers to get its mean, median and mode, along with the count, the sum, the smallest and largest values and the range.",
+  "keywords": [
+   "mean",
+   "median",
+   "mode",
+   "arithmetic mean",
+   "sum of numbers",
+   "find the average",
+   "mean median mode",
+   "average of a list",
+   "count numbers",
+   "range"
+  ],
+  "host": "data/average-calculator"
+ },
+ {
+  "slug": "csv-analyzer",
+  "category": "data",
+  "title": "CSV Analyzer",
+  "description": "Profile every column of a CSV: its type, missing and unique values, range, mean, median, distribution and outliers.",
+  "keywords": [
+   "data profiling",
+   "column statistics",
+   "summary statistics",
+   "outlier detection",
+   "histogram",
+   "missing values",
+   "describe data",
+   "data quality",
+   "tsv",
+   "mean median",
+   "explore dataset"
+  ],
+  "host": "data/csv-analyzer"
+ },
+ {
+  "slug": "csv-cleaner",
+  "category": "data",
+  "title": "CSV Cleaner",
+  "description": "Clean up CSV data in one pass: trim values, drop empty and duplicate rows, rename, remove or split columns, fix case and numbers.",
+  "keywords": [
+   "clean csv",
+   "tidy data",
+   "data cleaning",
+   "remove empty rows",
+   "rename columns",
+   "drop columns",
+   "split column",
+   "title case",
+   "thousands separator",
+   "fill blanks"
+  ],
+  "host": "data/csv-cleaner"
+ },
+ {
+  "slug": "csv-delimiter-converter",
+  "category": "data",
+  "title": "CSV Delimiter Converter",
+  "description": "Rewrite delimited data with a different separator (comma, semicolon, tab or pipe), quoting fields correctly.",
+  "keywords": [
+   "semicolon to comma",
+   "comma to semicolon",
+   "change separator",
+   "pipe delimited",
+   "tab separated",
+   "european csv",
+   "excel csv semicolon",
+   "field separator"
+  ],
+  "host": "data/csv-delimiter-converter"
+ },
+ {
+  "slug": "csv-diff",
+  "category": "data",
+  "title": "CSV Diff",
+  "description": "Compare two versions of a CSV table by a key column and list the rows added, the rows removed and every changed cell.",
+  "keywords": [
+   "compare csv",
+   "csv compare",
+   "spreadsheet diff",
+   "table changes",
+   "data reconciliation",
+   "what changed",
+   "export comparison",
+   "changed cells"
+  ],
+  "host": "data/csv-diff"
+ },
+ {
+  "slug": "csv-duplicate-rows",
+  "category": "data",
+  "title": "CSV Duplicate Row Finder",
+  "description": "Find rows that repeat in a CSV file, by whole row or by chosen key columns, and download the file without them.",
+  "keywords": [
+   "remove duplicates",
+   "dedupe",
+   "deduplicate",
+   "unique rows",
+   "duplicate records",
+   "distinct",
+   "find repeats",
+   "duplicate emails"
+  ],
+  "host": "data/csv-duplicate-rows"
+ },
+ {
+  "slug": "csv-formatter",
+  "category": "data",
+  "title": "CSV Formatter",
+  "description": "Tidy a CSV file: consistent quoting, trimmed values, one kind of line ending and rows of equal length.",
+  "keywords": [
+   "tidy csv",
+   "clean up csv",
+   "normalize csv",
+   "fix csv",
+   "csv quotes",
+   "line endings",
+   "ragged rows",
+   "csv beautifier"
+  ],
+  "host": "data/csv-formatter"
+ },
+ {
+  "slug": "csv-join",
+  "category": "data",
+  "title": "CSV Join",
+  "description": "Join two CSV tables on matching key columns, with inner, left, right or full outer joins, the way a lookup formula would.",
+  "keywords": [
+   "vlookup",
+   "xlookup",
+   "merge tables",
+   "combine csv files",
+   "lookup table",
+   "inner join",
+   "left join",
+   "outer join",
+   "match rows",
+   "sql join"
+  ],
+  "host": "data/csv-join"
+ },
+ {
+  "slug": "csv-merge-columns",
+  "category": "data",
+  "title": "CSV Merge Columns",
+  "description": "Combine two or more CSV columns into a new column, joined by a separator you choose, such as a full name or address.",
+  "keywords": [
+   "combine columns",
+   "join columns",
+   "concatenate",
+   "concat",
+   "full name",
+   "address line",
+   "composite key",
+   "spreadsheet"
+  ],
+  "host": "data/csv-merge-columns"
+ },
+ {
+  "slug": "csv-missing-values",
+  "category": "data",
+  "title": "CSV Missing Values Finder",
+  "description": "See how many cells are empty in each column of a CSV, which rows they are in, and where in the file the gaps cluster.",
+  "keywords": [
+   "empty cells",
+   "blank cells",
+   "null values",
+   "nan",
+   "data quality",
+   "completeness",
+   "data profiling",
+   "gaps"
+  ],
+  "host": "data/csv-missing-values"
+ },
+ {
+  "slug": "csv-pivot-table",
+  "category": "data",
+  "title": "CSV Pivot Table Builder",
+  "description": "Summarize a CSV by groups of rows and columns with sum, count, average, minimum or maximum, plus totals.",
+  "keywords": [
+   "pivot",
+   "group by",
+   "summarize csv",
+   "crosstab",
+   "subtotal",
+   "aggregate",
+   "sum by category",
+   "count by",
+   "spreadsheet summary",
+   "contingency table"
+  ],
+  "host": "data/csv-pivot-table"
+ },
+ {
+  "slug": "csv-random-sample",
+  "category": "data",
+  "title": "CSV Random Sample",
+  "description": "Draw a random sample of rows from a CSV, as a number or a percentage, optionally stratified by a column and repeatable with a seed.",
+  "keywords": [
+   "random rows",
+   "sample rows",
+   "subset",
+   "audit sample",
+   "stratified sampling",
+   "random selection",
+   "test data",
+   "shuffle rows"
+  ],
+  "host": "data/csv-random-sample"
+ },
+ {
+  "slug": "csv-sort-filter",
+  "category": "data",
+  "title": "CSV Sort and Filter",
+  "description": "Sort a CSV by one or more columns and keep only the rows that meet your conditions, then download the result.",
+  "keywords": [
+   "order rows",
+   "filter rows",
+   "query csv",
+   "where clause",
+   "multi column sort",
+   "subset",
+   "spreadsheet",
+   "excel filter"
+  ],
+  "host": "data/csv-sort-filter"
+ },
+ {
+  "slug": "csv-split-column",
+  "category": "data",
+  "title": "CSV Split Column",
+  "description": "Split one CSV column into several, on a separator such as a space or dash, or at fixed character widths.",
+  "keywords": [
+   "text to columns",
+   "separate column",
+   "split names",
+   "first and last name",
+   "fixed width",
+   "delimiter",
+   "explode column",
+   "spreadsheet"
+  ],
+  "host": "data/csv-split-column"
+ },
+ {
+  "slug": "csv-splitter",
+  "category": "data",
+  "title": "CSV Splitter",
+  "description": "Split a large CSV file into smaller files by row count or by the value of a column, with the header row copied into each part.",
+  "keywords": [
+   "split csv file",
+   "break up csv",
+   "chunk csv",
+   "divide csv",
+   "csv into multiple files",
+   "large csv",
+   "split by column",
+   "row limit"
+  ],
+  "host": "data/csv-splitter"
+ },
+ {
+  "slug": "csv-to-xlsx",
+  "category": "data",
+  "title": "CSV to Excel Converter",
+  "description": "Turn CSV and TSV files into an Excel .xlsx workbook, with several files combined as separate sheets of one workbook.",
+  "keywords": [
+   "csv to excel",
+   "tsv to xlsx",
+   "combine csv",
+   "merge csv files",
+   "csv to spreadsheet",
+   "make xlsx",
+   "excel workbook",
+   "multiple sheets",
+   "leading zeros",
+   "semicolon csv"
+  ],
+  "host": "data/csv-to-xlsx"
+ },
+ {
+  "slug": "csv-json-converter",
+  "category": "data",
+  "title": "CSV to JSON Converter",
+  "description": "Convert CSV to JSON and JSON back to CSV, with delimiter detection, correct quoting and leading zeros kept in postcodes and ids.",
+  "keywords": [
+   "csv",
+   "json",
+   "csv to json",
+   "json to csv",
+   "tsv",
+   "spreadsheet",
+   "delimiter",
+   "comma separated",
+   "export",
+   "table",
+   "convert data"
+  ],
+  "host": "data/csv-json-converter"
+ },
+ {
+  "slug": "csv-to-sql",
+  "category": "data",
+  "title": "CSV to SQL Converter",
+  "description": "Turn a CSV file into CREATE TABLE and INSERT statements for PostgreSQL, MySQL, SQLite or SQL Server.",
+  "keywords": [
+   "insert statements",
+   "create table",
+   "import csv into database",
+   "postgresql",
+   "mysql",
+   "sqlite",
+   "sql server",
+   "bulk insert",
+   "seed data"
+  ],
+  "host": "data/csv-to-sql"
+ },
+ {
+  "slug": "csv-to-tsv",
+  "category": "data",
+  "title": "CSV to TSV Converter",
+  "description": "Turn comma-separated values into tab-separated text that pastes straight into spreadsheet columns, with quoted commas read correctly.",
+  "keywords": [
+   "tsv",
+   "tab delimited",
+   "tab separated values",
+   "paste into spreadsheet",
+   "comma to tab",
+   "csv tab"
+  ],
+  "host": "data/csv-delimiter-converter"
+ },
+ {
+  "slug": "csv-transpose",
+  "category": "data",
+  "title": "CSV Transpose",
+  "description": "Swap the rows and columns of a CSV table, so a wide table of months across becomes a tall one, or the other way round.",
+  "keywords": [
+   "swap rows and columns",
+   "pivot",
+   "flip table",
+   "rotate table",
+   "rows to columns",
+   "columns to rows",
+   "wide to long"
+  ],
+  "host": "data/csv-transpose"
+ },
+ {
+  "slug": "csv-validator",
+  "category": "data",
+  "title": "CSV Validator",
+  "description": "Check a CSV file for quoting errors, rows with the wrong number of fields, bad headers and encoding problems, by line.",
+  "keywords": [
+   "csv lint",
+   "csv checker",
+   "check csv",
+   "csv errors",
+   "column count",
+   "malformed csv",
+   "utf-8 check",
+   "csv import error",
+   "mojibake"
+  ],
+  "host": "data/csv-validator"
+ },
+ {
+  "slug": "excel-viewer",
+  "category": "data",
+  "title": "Excel and ODS Spreadsheet Viewer",
+  "description": "Open an .xlsx, .xls or .ods spreadsheet without Excel and browse each sheet in its own tab, with formulas shown as values.",
+  "keywords": [
+   "xlsx viewer",
+   "xls viewer",
+   "ods viewer",
+   "open xlsx",
+   "view spreadsheet",
+   "read excel file",
+   "without excel",
+   "workbook sheets",
+   "libreoffice calc",
+   "preview spreadsheet"
+  ],
+  "host": "data/excel-viewer"
+ },
+ {
+  "slug": "xlsx-to-csv",
+  "category": "data",
+  "title": "Excel to CSV Converter",
+  "description": "Export every sheet of an Excel or OpenDocument workbook as its own CSV file, or just the one sheet you need.",
+  "keywords": [
+   "xls to csv",
+   "ods to csv",
+   "spreadsheet to csv",
+   "export sheets",
+   "workbook to csv",
+   "excel export",
+   "semicolon csv",
+   "utf-8 bom",
+   "tab delimited",
+   "save as csv"
+  ],
+  "host": "data/xlsx-to-csv"
+ },
+ {
+  "slug": "frequency-counter",
+  "category": "data",
+  "title": "Frequency Counter",
+  "description": "Count how often each value or word appears in a list and get a sorted frequency table with counts, shares and running totals.",
+  "keywords": [
+   "count occurrences",
+   "value counts",
+   "tally",
+   "word frequency",
+   "histogram",
+   "distribution",
+   "most common",
+   "countif",
+   "pareto"
+  ],
+  "host": "data/frequency-counter"
+ },
+ {
+  "slug": "geojson-viewer",
+  "category": "data",
+  "title": "GeoJSON Viewer",
+  "description": "Draw GeoJSON points, lines and polygons on a simple map, read each feature’s properties and check the file against RFC 7946.",
+  "keywords": [
+   "geojson validator",
+   "geojson preview",
+   "map viewer",
+   "feature collection",
+   "polygon",
+   "linestring",
+   "rfc 7946",
+   "gis",
+   "coordinates",
+   "shapes on a map",
+   "geojson lint"
+  ],
+  "host": "data/geojson-viewer"
+ },
+ {
+  "slug": "gpx-kml-geojson-converter",
+  "category": "data",
+  "title": "GPX / KML / GeoJSON Converter",
+  "description": "Convert GPS tracks, routes, waypoints, and polygons between GPX, KML, GeoJSON, and CSV with an offline coordinate preview and distance/elevation stats.",
+  "keywords": [
+   "gpx to geojson",
+   "kml to geojson",
+   "geojson to gpx",
+   "geojson to kml",
+   "gpx to kml",
+   "kml to gpx",
+   "gpx converter",
+   "kml converter",
+   "geojson converter",
+   "gps track converter",
+   "gpx to csv",
+   "gis format converter"
+  ],
+  "host": "data/gpx-kml-geojson-converter"
+ },
+ {
+  "slug": "html-table-to-csv",
+  "category": "data",
+  "title": "HTML Table to CSV Extractor",
+  "description": "Extract every table from pasted HTML into CSV, TSV or JSON, with rowspan and colspan cells expanded.",
+  "keywords": [
+   "extract table",
+   "web table",
+   "scrape table",
+   "rowspan",
+   "colspan",
+   "merged cells",
+   "html to excel",
+   "html to json",
+   "table export",
+   "tsv"
+  ],
+  "host": "data/html-table-to-csv"
+ },
+ {
+  "slug": "json-diff",
+  "category": "data",
+  "title": "JSON Diff",
+  "description": "Compare two JSON documents by their data, not their formatting, and list every added, removed and changed path.",
+  "keywords": [
+   "compare json",
+   "json compare",
+   "semantic diff",
+   "structural diff",
+   "json changes",
+   "api response diff",
+   "config diff",
+   "ignore key order"
+  ],
+  "host": "data/json-diff"
+ },
+ {
+  "slug": "json-flatten",
+  "category": "data",
+  "title": "JSON Flattener",
+  "description": "Flatten nested JSON into a single object of dot or bracket paths, such as order.items.0.sku, and turn it back again.",
+  "keywords": [
+   "dot notation",
+   "flat keys",
+   "key paths",
+   "nested to flat",
+   "json to key value",
+   "object paths",
+   "denormalize",
+   "collapse json"
+  ],
+  "host": "data/json-flatten"
+ },
+ {
+  "slug": "json-sort-keys",
+  "category": "data",
+  "title": "JSON Key Sorter",
+  "description": "Sort the keys of every object in a JSON document, at every depth, from A to Z, naturally or by code point.",
+  "keywords": [
+   "alphabetize json",
+   "order keys",
+   "canonical json",
+   "normalize json",
+   "natural sort",
+   "deterministic",
+   "recursive",
+   "stable diff"
+  ],
+  "host": "data/json-sort-keys"
+ },
+ {
+  "slug": "json-minifier",
+  "category": "data",
+  "title": "JSON Minifier",
+  "description": "Strip the spaces, tabs and line breaks out of JSON and see how many bytes it saves, with the document validated as you go.",
+  "keywords": [
+   "compact json",
+   "compress json",
+   "one line json",
+   "remove whitespace",
+   "shrink json",
+   "uglify json",
+   "single line",
+   "json size"
+  ],
+  "host": "data/json-minifier"
+ },
+ {
+  "slug": "json-schema-generator",
+  "category": "data",
+  "title": "JSON Schema Generator",
+  "description": "Infer a JSON Schema (draft 2020-12) from sample JSON, with types, required keys, array items and formats.",
+  "keywords": [
+   "json schema",
+   "infer schema",
+   "schema from json",
+   "draft 2020-12",
+   "api contract",
+   "validation schema",
+   "openapi",
+   "type inference",
+   "required fields",
+   "json structure"
+  ],
+  "host": "data/json-schema-generator"
+ },
+ {
+  "slug": "json-string-escape",
+  "category": "data",
+  "title": "JSON String Escaper",
+  "description": "Turn any text into a valid JSON string literal, with quotes, backslashes, line breaks and control characters escaped.",
+  "keywords": [
+   "escape quotes",
+   "stringify",
+   "escape newline",
+   "backslash",
+   "json encode text",
+   "string literal",
+   "unicode escape",
+   "embed text in json"
+  ],
+  "host": "data/json-string-escape"
+ },
+ {
+  "slug": "json-string-unescape",
+  "category": "data",
+  "title": "JSON String Unescaper",
+  "description": "Decode a JSON string literal back into readable text, turning \\n, \\\" and \\u00e9 style escapes into real characters.",
+  "keywords": [
+   "decode json string",
+   "unescape quotes",
+   "unescape newline",
+   "parse string literal",
+   "json decode text",
+   "unicode unescape",
+   "readable log message"
+  ],
+  "host": "data/json-string-escape"
+ },
+ {
+  "slug": "json-to-csv",
+  "category": "data",
+  "title": "JSON to CSV Converter",
+  "description": "Flatten a JSON array into CSV rows that open cleanly in Excel, Numbers or Google Sheets, with a column for every key in any record.",
+  "keywords": [
+   "json to csv",
+   "json to excel",
+   "json to spreadsheet",
+   "flatten json",
+   "export json",
+   "api response to csv",
+   "json array to table",
+   "json to tsv"
+  ],
+  "host": "data/csv-json-converter"
+ },
+ {
+  "slug": "json-to-sql",
+  "category": "data",
+  "title": "JSON to SQL Converter",
+  "description": "Turn an array of JSON objects into SQL INSERT statements, with an optional CREATE TABLE, for five common databases.",
+  "keywords": [
+   "insert statements",
+   "create table",
+   "seed database",
+   "json to mysql",
+   "json to postgres",
+   "json to sqlite",
+   "sql server insert",
+   "import json",
+   "generate sql"
+  ],
+  "host": "data/json-to-sql"
+ },
+ {
+  "slug": "json-to-xml",
+  "category": "data",
+  "title": "JSON to XML Converter",
+  "description": "Convert JSON to well-formed XML, with a root element of your choice and prefixed keys written as attributes.",
+  "keywords": [
+   "json2xml",
+   "json to xml online",
+   "xml attributes",
+   "xml root element",
+   "convert json",
+   "soap xml",
+   "xml export",
+   "xml serializer",
+   "json api to xml",
+   "escape xml"
+  ],
+  "host": "data/json-to-xml"
+ },
+ {
+  "slug": "json-unflatten",
+  "category": "data",
+  "title": "JSON Unflattener",
+  "description": "Rebuild nested JSON from a flat object whose keys are paths like user.address.city or items[0].id, split on dots, slashes or underscores.",
+  "keywords": [
+   "expand json",
+   "dot notation to json",
+   "nest keys",
+   "flat to nested",
+   "key value to json",
+   "paths to object",
+   "restore structure"
+  ],
+  "host": "data/json-flatten"
+ },
+ {
+  "slug": "json-validator",
+  "category": "data",
+  "title": "JSON Validator",
+  "description": "Check whether JSON is valid and see the exact line and column of the first error, with a plain hint on how to fix it.",
+  "keywords": [
+   "json lint",
+   "check json",
+   "json syntax",
+   "json error",
+   "parse error",
+   "trailing comma",
+   "duplicate keys",
+   "unexpected token",
+   "line and column"
+  ],
+  "host": "data/json-validator"
+ },
+ {
+  "slug": "json5-to-json",
+  "category": "data",
+  "title": "JSON5 to JSON Converter",
+  "description": "Turn JSON5 or JSON with comments into strict JSON: comments, trailing commas and unquoted keys removed.",
+  "keywords": [
+   "jsonc",
+   "json with comments",
+   "remove comments",
+   "trailing comma",
+   "tsconfig",
+   "strict json",
+   "unquoted keys",
+   "single quotes",
+   "json5 parser",
+   "vscode settings"
+  ],
+  "host": "data/json5-to-json"
+ },
+ {
+  "slug": "jsonpath-tester",
+  "category": "data",
+  "title": "JSONPath Tester",
+  "description": "Run a JSONPath query against a JSON document and see every match with its exact path, its value and a count.",
+  "keywords": [
+   "json path",
+   "json query",
+   "jsonpath online",
+   "query json",
+   "json selector",
+   "recursive descent",
+   "json pointer",
+   "extract values from json"
+  ],
+  "host": "data/jsonpath-tester"
+ },
+ {
+  "slug": "linear-regression-calculator",
+  "category": "data",
+  "title": "Linear and Polynomial Regression Calculator",
+  "description": "Fit a straight line or a polynomial up to degree 6 to x and y data, with the equation, R², residuals, a prediction and a scatter plot.",
+  "keywords": [
+   "line of best fit",
+   "least squares",
+   "trend line",
+   "r squared",
+   "coefficient of determination",
+   "slope and intercept",
+   "curve fitting",
+   "quadratic regression",
+   "residuals",
+   "scatter plot",
+   "correlation"
+  ],
+  "host": "data/linear-regression-calculator"
+ },
+ {
+  "slug": "mock-csv-generator",
+  "category": "data",
+  "title": "Mock CSV Generator",
+  "description": "Create a CSV file of realistic fake rows for testing imports, spreadsheets and data pipelines, with a header row and safe quoting.",
+  "keywords": [
+   "fake csv",
+   "dummy csv",
+   "test csv file",
+   "sample spreadsheet data",
+   "csv test data",
+   "random rows",
+   "import testing",
+   "excel sample data"
+  ],
+  "host": "data/mock-data-generator"
+ },
+ {
+  "slug": "mock-data-generator",
+  "category": "data",
+  "title": "Mock Data Generator",
+  "description": "Generate realistic fake records from a simple field list, and export them as JSON, CSV, SQL or TypeScript.",
+  "keywords": [
+   "fake data",
+   "dummy data",
+   "test data",
+   "sample data",
+   "seed data",
+   "fixtures",
+   "faker",
+   "random users",
+   "placeholder records",
+   "sql inserts",
+   "json array",
+   "synthetic dataset"
+  ],
+  "host": "data/mock-data-generator"
+ },
+ {
+  "slug": "mock-json-generator",
+  "category": "data",
+  "title": "Mock JSON Generator",
+  "description": "Make a JSON array of fake records from a list of fields, ready to paste into a test, a mock API or a demo.",
+  "keywords": [
+   "fake json",
+   "dummy json",
+   "json fixtures",
+   "mock api response",
+   "sample json array",
+   "test json",
+   "json placeholder",
+   "random json objects"
+  ],
+  "host": "data/mock-data-generator"
+ },
+ {
+  "slug": "ndjson-converter",
+  "category": "data",
+  "title": "NDJSON and JSON Array Converter",
+  "description": "Convert newline-delimited JSON to a JSON array and back, checking every line and naming any that is invalid.",
+  "keywords": [
+   "jsonl",
+   "json lines",
+   "newline delimited json",
+   "ldjson",
+   "json array",
+   "log file",
+   "jsonl to json",
+   "json to jsonl",
+   "bigquery export",
+   "validate lines"
+  ],
+  "host": "data/ndjson-converter"
+ },
+ {
+  "slug": "normal-distribution-calculator",
+  "category": "data",
+  "title": "Normal Distribution Calculator",
+  "description": "Find probabilities, z-scores and percentiles under any normal distribution, with the area shaded on a bell curve.",
+  "keywords": [
+   "z score",
+   "z table",
+   "bell curve",
+   "gaussian",
+   "cdf",
+   "inverse normal",
+   "percentile",
+   "probability",
+   "standard normal",
+   "tail area",
+   "invnorm",
+   "normalcdf"
+  ],
+  "host": "data/normal-distribution-calculator"
+ },
+ {
+  "slug": "parquet-viewer",
+  "category": "data",
+  "title": "Parquet File Viewer and CSV Exporter",
+  "description": "Open a Parquet file to see its schema, row groups and metadata, page through its rows, and save the whole table as CSV.",
+  "keywords": [
+   "parquet reader",
+   "open parquet file",
+   "parquet schema",
+   "parquet to csv",
+   "apache parquet",
+   "row groups",
+   "columnar file",
+   "inspect parquet metadata",
+   "parquet preview",
+   "columnar data viewer"
+  ],
+  "host": "data/parquet-viewer"
+ },
+ {
+  "slug": "percentile-calculator",
+  "category": "data",
+  "title": "Percentile Calculator",
+  "description": "Find any percentile, the quartiles and the IQR of a data set, or the percentile rank of a single value.",
+  "keywords": [
+   "percentile rank",
+   "quartile",
+   "iqr",
+   "interquartile range",
+   "90th percentile",
+   "p95",
+   "percentile.inc",
+   "percentile.exc",
+   "nearest rank"
+  ],
+  "host": "data/percentile-calculator"
+ },
+ {
+  "slug": "sql-in-clause-generator",
+  "category": "data",
+  "title": "SQL IN Clause Generator",
+  "description": "Turn a pasted list of ids or names into a quoted, deduplicated SQL IN (…) list, split into chunks if needed.",
+  "keywords": [
+   "where in",
+   "in list",
+   "quote list",
+   "comma separated values",
+   "list to sql",
+   "ids to sql",
+   "oracle 1000 limit",
+   "deduplicate"
+  ],
+  "host": "data/sql-in-clause-generator"
+ },
+ {
+  "slug": "sql-insert-generator",
+  "category": "data",
+  "title": "SQL INSERT Statement Generator",
+  "description": "Paste rows from a spreadsheet and get batched INSERT statements for PostgreSQL, MySQL, SQLite or SQL Server.",
+  "keywords": [
+   "insert into",
+   "bulk insert",
+   "multi row insert",
+   "excel to sql",
+   "spreadsheet to sql",
+   "seed data",
+   "postgresql",
+   "mysql",
+   "sqlite",
+   "sql server"
+  ],
+  "host": "data/sql-insert-generator"
+ },
+ {
+  "slug": "standard-deviation-calculator",
+  "category": "data",
+  "title": "Standard Deviation Calculator",
+  "description": "Work out the sample and population standard deviation and variance of a data set, with every step shown.",
+  "keywords": [
+   "std dev",
+   "stdev",
+   "sigma",
+   "variance",
+   "sample standard deviation",
+   "population standard deviation",
+   "spread",
+   "stdev.s",
+   "stdev.p"
+  ],
+  "host": "data/standard-deviation-calculator"
+ },
+ {
+  "slug": "statistics-calculator",
+  "category": "data",
+  "title": "Statistics Calculator",
+  "description": "Paste a list of numbers and get the mean, median, mode, range, variance, standard deviation, quartiles and outliers.",
+  "keywords": [
+   "mean",
+   "median",
+   "mode",
+   "average",
+   "variance",
+   "standard deviation",
+   "quartiles",
+   "outliers",
+   "descriptive statistics",
+   "iqr"
+  ],
+  "host": "data/statistics-calculator"
+ },
+ {
+  "slug": "table-format-converter",
+  "category": "data",
+  "title": "Table Format Converter",
+  "description": "Convert a table between CSV, TSV, Markdown, HTML, JSON, LaTeX and text tables drawn with lines, keeping every cell exactly as written.",
+  "keywords": [
+   "csv to markdown",
+   "markdown table",
+   "latex table",
+   "html table",
+   "ascii table",
+   "tsv",
+   "convert table",
+   "readme table",
+   "tabular",
+   "box drawing"
+  ],
+  "host": "data/table-format-converter"
+ },
+ {
+  "slug": "toml-json-converter",
+  "category": "data",
+  "title": "TOML to JSON Converter",
+  "description": "Convert TOML to JSON and JSON to TOML, with the line and column of any syntax error and 64-bit integers kept exact.",
+  "keywords": [
+   "json to toml",
+   "cargo toml",
+   "pyproject toml",
+   "config file",
+   "parse toml",
+   "toml syntax error",
+   "toml validator",
+   "convert config",
+   "tom’s obvious minimal language",
+   "netlify toml"
+  ],
+  "host": "data/toml-json-converter"
+ },
+ {
+  "slug": "tsv-to-csv",
+  "category": "data",
+  "title": "TSV to CSV Converter",
+  "description": "Convert tab-separated text, such as cells copied from a spreadsheet, into properly quoted CSV with every value copied exactly.",
+  "keywords": [
+   "tab to comma",
+   "tab delimited to csv",
+   "spreadsheet paste to csv",
+   "tsv file",
+   "tab separated values",
+   "clipboard to csv"
+  ],
+  "host": "data/csv-delimiter-converter"
+ },
+ {
+  "slug": "weighted-average-calculator",
+  "category": "data",
+  "title": "Weighted Average Calculator",
+  "description": "Work out a weighted mean from values and their weights, such as grades with credit hours or scores with percentages.",
+  "keywords": [
+   "weighted mean",
+   "gpa",
+   "grade average",
+   "credit hours",
+   "weighted grade",
+   "course grade",
+   "sumproduct",
+   "portfolio average",
+   "average with weights"
+  ],
+  "host": "data/weighted-average-calculator"
+ },
+ {
+  "slug": "xml-formatter",
+  "category": "data",
+  "title": "XML Formatter",
+  "description": "Pretty-print or minify XML, and find out exactly where a document stops being well-formed, with the line, the column and a plain reason.",
+  "keywords": [
+   "beautify xml",
+   "pretty print",
+   "minify xml",
+   "indent xml",
+   "xml beautifier",
+   "compact xml",
+   "well-formed",
+   "tidy markup",
+   "rss",
+   "soap",
+   "svg markup"
+  ],
+  "host": "data/xml-formatter"
+ },
+ {
+  "slug": "xml-to-json",
+  "category": "data",
+  "title": "XML to JSON Converter",
+  "description": "Convert XML to JSON with your choice of how attributes, text, repeated elements and value types are written.",
+  "keywords": [
+   "xml2json",
+   "parse xml",
+   "xml attributes",
+   "soap to json",
+   "rss to json",
+   "xml feed",
+   "convert xml",
+   "xml parser",
+   "cdata",
+   "xml data"
+  ],
+  "host": "data/xml-to-json"
+ },
+ {
+  "slug": "xml-validator",
+  "category": "data",
+  "title": "XML Validator",
+  "description": "Check that XML is well-formed and see the exact line and column of the first error, with the line shown.",
+  "keywords": [
+   "well-formed",
+   "xml lint",
+   "xml syntax check",
+   "parse error",
+   "xml error line",
+   "unclosed tag",
+   "sitemap check",
+   "rss feed check",
+   "malformed xml",
+   "xml checker"
+  ],
+  "host": "data/xml-validator"
+ },
+ {
+  "slug": "xpath-tester",
+  "category": "data",
+  "title": "XPath Tester",
+  "description": "Run an XPath expression against an XML document and see every node it selects, with a path to each one.",
+  "keywords": [
+   "xpath evaluator",
+   "xpath query",
+   "xml query",
+   "xpath online",
+   "test xpath",
+   "xml selector",
+   "xpath expression",
+   "xml path",
+   "namespace prefix",
+   "select xml nodes"
+  ],
+  "host": "data/xpath-tester"
+ },
+ {
+  "slug": "yaml-formatter",
+  "category": "data",
+  "title": "YAML Formatter & Validator",
+  "description": "Check YAML for syntax errors and re-indent it consistently, keeping your quotes, anchors and block text.",
+  "keywords": [
+   "yml",
+   "yaml lint",
+   "yaml beautifier",
+   "indent yaml",
+   "yaml syntax check",
+   "validate yml",
+   "pretty print",
+   "tidy config",
+   "reindent",
+   "helm values"
+  ],
+  "host": "data/yaml-json-converter"
+ },
+ {
+  "slug": "yaml-json-converter",
+  "category": "data",
+  "title": "YAML to JSON Converter",
+  "description": "Convert YAML to JSON and JSON to YAML by the YAML 1.2 rules, with the line and column of any syntax error instead of a blank result.",
+  "keywords": [
+   "yml",
+   "yaml to json",
+   "json to yaml",
+   "kubernetes",
+   "docker compose",
+   "openapi",
+   "config file",
+   "parse yaml",
+   "yaml syntax error",
+   "convert config"
+  ],
+  "host": "data/yaml-json-converter"
+ },
+ {
   "slug": "line-numbers",
   "category": "text",
   "title": "Add Line Numbers",

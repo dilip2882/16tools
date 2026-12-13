@@ -89,6 +89,8 @@ if (mode === "--absorb") {
   );
   let added = 0;
   for (const [rule, files] of violations) {
+    // A type error is never ratcheted: it is fixed, or the import is not committed.
+    if (/^typescript\/TS\d+$/.test(rule)) continue;
     for (const file of files) {
       if (!fresh.has(file)) continue;
       next[rule] ??= [];

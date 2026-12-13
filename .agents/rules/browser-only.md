@@ -21,4 +21,19 @@ Redesign it first; drop it second; never add a backend.
 | A large engine (TeX Live, ffmpeg) | Lazy-loaded from a pinned CDN; see [engines](engines.md)                            |
 | AI features                       | On-device only (built-in browser AI or WASM models); otherwise out of scope         |
 
-A change that adds any network call goes through `security-privacy-reviewer`.
+## Headers
+
+`public/_headers` (Cloudflare `_headers` syntax) applies to `/*`. The values follow OpenJellyKit's production policy (`vercel.json`), which the imported tools were built and tested against. `src/headers.test.ts` checks it.
+
+- **CSP names no other origin.** `connect-src 'self' blob: data:`: tools read their own object and data URLs, never another site. The test fails on any `http(s):` source.
+- **Exceptions, and why:**
+  - `script-src 'unsafe-inline'`: TanStack Start's inline hydration scripts.
+  - `'wasm-unsafe-eval'`: WebAssembly engines.
+  - `blob:` in `script-src`, `worker-src` and `child-src`: workers built from blobs.
+  - `frame-src 'self' blob:`: previews such as css-playground.
+- **Locked down:** `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'` (plus `X-Frame-Options: DENY`) and `upgrade-insecure-requests`.
+- **Other headers:** HSTS for one year with `includeSubDomains`. COOP and CORP `same-origin`. `nosniff`. `Referrer-Policy: no-referrer`.
+- **Permissions-Policy:** camera, microphone, display capture, clipboard, autoplay and fullscreen are allowed on this origin only, for the media and copy tools. Everything else is denied.
+- **`/assets/*`:** cached for a year as `immutable`, because the file names are content-hashed.
+
+A change that needs another origin is a browser-only question first (see the top of this rule), not a header edit.

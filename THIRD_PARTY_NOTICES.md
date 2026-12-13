@@ -29,3 +29,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## SheetJS Community Edition (`vendor/xlsx-0.20.3.tgz`)
+
+Apache-2.0, © SheetJS LLC. Vendored as the tarball SheetJS publishes on its own CDN (the npm `xlsx` package stops at 0.18.5), exactly as OpenJellyKit vendors it. The licence text ships inside the tarball (`package/LICENSE`).
