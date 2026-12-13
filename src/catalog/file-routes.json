@@ -1,0 +1,1815 @@
+[
+ {
+  "href": "/tools/base32-codec/",
+  "title": "Base32 Encoder & Decoder",
+  "action": "Encode as Base32",
+  "relevance": 10,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/base58-base85-codec/",
+  "title": "Base58, Base62 & Base85 Codec",
+  "action": "Encode as Base58",
+  "relevance": 8,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/base64/",
+  "title": "Base64 Encoder & Decoder",
+  "action": "Encode as Base64",
+  "relevance": 15,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/css-formatter/",
+  "title": "CSS Formatter",
+  "action": "Format",
+  "relevance": 70,
+  "accepts": [
+   "text/css"
+  ],
+  "produces": [
+   "text/css"
+  ]
+ },
+ {
+  "href": "/tools/css-playground/",
+  "title": "CSS Playground",
+  "action": "Preview CSS",
+  "relevance": 30,
+  "accepts": [
+   "text/css"
+  ],
+  "produces": [
+   "text/css",
+   "text/html"
+  ]
+ },
+ {
+  "href": "/tools/curl-converter/",
+  "title": "cURL to Code Converter",
+  "action": "Convert cURL command",
+  "relevance": 10,
+  "accepts": [
+   "text/x-shellscript"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/diff-checker/",
+  "title": "Diff Checker",
+  "action": "Compare",
+  "relevance": 55,
+  "accepts": [
+   "textual"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/docker-run-to-compose/",
+  "title": "Docker Run to Compose Converter",
+  "action": "Convert to Compose",
+  "relevance": 15,
+  "accepts": [
+   "text/x-shellscript",
+   "application/yaml"
+  ],
+  "produces": [
+   "application/yaml",
+   "text/x-shellscript"
+  ]
+ },
+ {
+  "href": "/tools/graphql-formatter/",
+  "title": "GraphQL Formatter & Validator",
+  "action": "Format",
+  "relevance": 85,
+  "accepts": [
+   "application/graphql",
+   "text/plain"
+  ],
+  "produces": [
+   "application/graphql"
+  ]
+ },
+ {
+  "href": "/tools/html-entity-encoder/",
+  "title": "HTML Entity Encoder",
+  "action": "Encode HTML entities",
+  "relevance": 10,
+  "accepts": [
+   "text/plain",
+   "text/html"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/html-formatter/",
+  "title": "HTML Formatter",
+  "action": "Format",
+  "relevance": 65,
+  "accepts": [
+   "text/html"
+  ],
+  "produces": [
+   "text/html"
+  ]
+ },
+ {
+  "href": "/tools/html-validator/",
+  "title": "HTML Lint Checker for Common Mistakes",
+  "action": "Check for mistakes",
+  "relevance": 55,
+  "accepts": [
+   "text/html"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/html-to-jsx/",
+  "title": "HTML to JSX Converter",
+  "action": "Convert to JSX",
+  "relevance": 30,
+  "accepts": [
+   "text/html"
+  ],
+  "produces": [
+   "text/javascript"
+  ]
+ },
+ {
+  "href": "/tools/javascript-formatter/",
+  "title": "JavaScript Formatter",
+  "action": "Format",
+  "relevance": 75,
+  "accepts": [
+   "text/javascript",
+   "application/typescript"
+  ],
+  "produces": [
+   "text/javascript",
+   "application/typescript"
+  ]
+ },
+ {
+  "href": "/tools/javascript-minifier/",
+  "title": "JavaScript Minifier",
+  "action": "Minify",
+  "relevance": 65,
+  "accepts": [
+   "text/javascript"
+  ],
+  "produces": [
+   "text/javascript",
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/json-formatter/",
+  "title": "JSON Formatter & Validator",
+  "action": "Format",
+  "relevance": 90,
+  "accepts": [
+   "application/json",
+   "text/plain"
+  ],
+  "produces": [
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/json-to-typescript/",
+  "title": "JSON to TypeScript",
+  "action": "Generate TypeScript types",
+  "relevance": 35,
+  "accepts": [
+   "application/json"
+  ],
+  "produces": [
+   "application/typescript"
+  ]
+ },
+ {
+  "href": "/tools/ai-token-counter/",
+  "title": "LLM Token & Cost Counter",
+  "action": "Count tokens",
+  "relevance": 40,
+  "accepts": [
+   "text/plain",
+   "text/markdown",
+   "application/json"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/punycode-converter/",
+  "title": "Punycode Converter for Domain Names",
+  "action": "Convert domain names",
+  "relevance": 40,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/redirect-rule-generator/",
+  "title": "Redirect Rule Generator",
+  "action": "Make redirect rules",
+  "relevance": 20,
+  "accepts": [
+   "text/plain",
+   "text/csv"
+  ],
+  "produces": [
+   "text/plain",
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/regex-escape/",
+  "title": "Regex Escape",
+  "action": "Escape for a regex",
+  "relevance": 5,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/regex-match-extractor/",
+  "title": "Regex Match Extractor",
+  "action": "Extract regex matches",
+  "relevance": 10,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain",
+   "text/csv",
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/regex-pattern-library/",
+  "title": "Regex Pattern Library",
+  "action": "Find common patterns",
+  "relevance": 5,
+  "accepts": [
+   "textual"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/regex-splitter/",
+  "title": "Regex Splitter",
+  "action": "Split with a regex",
+  "relevance": 5,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain",
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/sql-formatter/",
+  "title": "SQL Formatter",
+  "action": "Format",
+  "relevance": 80,
+  "accepts": [
+   "application/sql"
+  ],
+  "produces": [
+   "application/sql"
+  ]
+ },
+ {
+  "href": "/tools/string-escaper/",
+  "title": "String Escaper & Unescaper",
+  "action": "Escape for code",
+  "relevance": 5,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/text-to-hex/",
+  "title": "Text to Hex Converter",
+  "action": "Show as hex",
+  "relevance": 10,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/tracking-link-cleaner/",
+  "title": "Tracking Link Cleaner",
+  "action": "Clean tracking links",
+  "relevance": 10,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/typescript-to-javascript/",
+  "title": "TypeScript to JavaScript Converter",
+  "action": "Convert to JavaScript",
+  "relevance": 80,
+  "accepts": [
+   "application/typescript",
+   "text/plain"
+  ],
+  "produces": [
+   "text/javascript"
+  ]
+ },
+ {
+  "href": "/tools/unicode-character-inspector/",
+  "title": "Unicode Character Inspector",
+  "action": "Inspect characters",
+  "relevance": 10,
+  "accepts": [
+   "textual"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/unicode-code-points/",
+  "title": "Unicode Code Point Converter",
+  "action": "List code points",
+  "relevance": 10,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/unicode-escape-converter/",
+  "title": "Unicode Escape Converter",
+  "action": "Escape non-ASCII",
+  "relevance": 10,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/url-encoder/",
+  "title": "URL Encoder & Decoder",
+  "action": "URL-encode",
+  "relevance": 15,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/dotenv-ini-converter/",
+  "title": ".env and INI Converter",
+  "action": "Convert to JSON or YAML",
+  "relevance": 70,
+  "accepts": [
+   "text/x-ini",
+   "application/json",
+   "application/yaml",
+   "text/plain"
+  ],
+  "produces": [
+   "application/json",
+   "application/yaml",
+   "text/x-ini",
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/csv-analyzer/",
+  "title": "CSV Analyzer",
+  "action": "Profile columns",
+  "relevance": 60,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/csv-cleaner/",
+  "title": "CSV Cleaner",
+  "action": "Clean up",
+  "relevance": 60,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "text/csv",
+   "text/tab-separated-values"
+  ]
+ },
+ {
+  "href": "/tools/csv-delimiter-converter/",
+  "title": "CSV Delimiter Converter",
+  "action": "Change delimiter",
+  "relevance": 35,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "text/csv",
+   "text/tab-separated-values"
+  ]
+ },
+ {
+  "href": "/tools/csv-diff/",
+  "title": "CSV Diff",
+  "action": "Compare",
+  "relevance": 50,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "text/csv"
+  ]
+ },
+ {
+  "href": "/tools/csv-duplicate-rows/",
+  "title": "CSV Duplicate Row Finder",
+  "action": "Find duplicate rows",
+  "relevance": 40,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "text/csv",
+   "text/tab-separated-values"
+  ]
+ },
+ {
+  "href": "/tools/csv-formatter/",
+  "title": "CSV Formatter",
+  "action": "Tidy CSV",
+  "relevance": 30,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "text/csv",
+   "text/tab-separated-values"
+  ]
+ },
+ {
+  "href": "/tools/csv-join/",
+  "title": "CSV Join",
+  "action": "Join two tables",
+  "relevance": 45,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "text/csv",
+   "text/tab-separated-values"
+  ]
+ },
+ {
+  "href": "/tools/csv-merge-columns/",
+  "title": "CSV Merge Columns",
+  "action": "Merge columns",
+  "relevance": 15,
+  "accepts": [
+   "text/csv"
+  ],
+  "produces": [
+   "text/csv"
+  ]
+ },
+ {
+  "href": "/tools/csv-missing-values/",
+  "title": "CSV Missing Values Finder",
+  "action": "Find empty cells",
+  "relevance": 25,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/csv-pivot-table/",
+  "title": "CSV Pivot Table Builder",
+  "action": "Pivot",
+  "relevance": 40,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "text/csv",
+   "text/tab-separated-values",
+   "text/markdown",
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/csv-random-sample/",
+  "title": "CSV Random Sample",
+  "action": "Take a sample",
+  "relevance": 20,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "text/csv",
+   "text/tab-separated-values"
+  ]
+ },
+ {
+  "href": "/tools/csv-sort-filter/",
+  "title": "CSV Sort and Filter",
+  "action": "Sort and filter",
+  "relevance": 50,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "text/csv",
+   "text/tab-separated-values"
+  ]
+ },
+ {
+  "href": "/tools/csv-split-column/",
+  "title": "CSV Split Column",
+  "action": "Split a column",
+  "relevance": 15,
+  "accepts": [
+   "text/csv"
+  ],
+  "produces": [
+   "text/csv"
+  ]
+ },
+ {
+  "href": "/tools/csv-splitter/",
+  "title": "CSV Splitter",
+  "action": "Split",
+  "relevance": 40,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "text/csv",
+   "text/tab-separated-values",
+   "application/zip"
+  ]
+ },
+ {
+  "href": "/tools/csv-to-xlsx/",
+  "title": "CSV to Excel Converter",
+  "action": "Convert to Excel",
+  "relevance": 70,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  ]
+ },
+ {
+  "href": "/tools/csv-json-converter/",
+  "title": "CSV to JSON Converter",
+  "action": "Convert CSV and JSON",
+  "relevance": 80,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values",
+   "application/json"
+  ],
+  "produces": [
+   "application/json",
+   "text/csv"
+  ]
+ },
+ {
+  "href": "/tools/csv-to-sql/",
+  "title": "CSV to SQL Converter",
+  "action": "Convert to SQL",
+  "relevance": 45,
+  "accepts": [
+   "text/csv"
+  ],
+  "produces": [
+   "application/sql"
+  ]
+ },
+ {
+  "href": "/tools/csv-transpose/",
+  "title": "CSV Transpose",
+  "action": "Transpose",
+  "relevance": 15,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "text/csv",
+   "text/tab-separated-values"
+  ]
+ },
+ {
+  "href": "/tools/csv-validator/",
+  "title": "CSV Validator",
+  "action": "Validate",
+  "relevance": 45,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/excel-viewer/",
+  "title": "Excel and ODS Spreadsheet Viewer",
+  "action": "View spreadsheet",
+  "relevance": 80,
+  "accepts": [
+   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "application/vnd.ms-excel",
+   "application/vnd.oasis.opendocument.spreadsheet"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/xlsx-to-csv/",
+  "title": "Excel to CSV Converter",
+  "action": "Convert to CSV",
+  "relevance": 85,
+  "accepts": [
+   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "application/vnd.ms-excel",
+   "application/vnd.oasis.opendocument.spreadsheet"
+  ],
+  "produces": [
+   "text/csv"
+  ]
+ },
+ {
+  "href": "/tools/frequency-counter/",
+  "title": "Frequency Counter",
+  "action": "Count values",
+  "relevance": 15,
+  "accepts": [
+   "text/plain",
+   "text/csv"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/geojson-viewer/",
+  "title": "GeoJSON Viewer",
+  "action": "View on a map",
+  "relevance": 85,
+  "accepts": [
+   "application/geo+json",
+   "application/json"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/gpx-kml-geojson-converter/",
+  "title": "GPX / KML / GeoJSON Converter",
+  "action": "Convert GPX / KML / GeoJSON",
+  "relevance": 70,
+  "accepts": [
+   "application/geo+json",
+   "application/xml"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/html-table-to-csv/",
+  "title": "HTML Table to CSV Extractor",
+  "action": "Extract tables to CSV",
+  "relevance": 45,
+  "accepts": [
+   "text/html"
+  ],
+  "produces": [
+   "text/csv",
+   "text/tab-separated-values",
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/json-diff/",
+  "title": "JSON Diff",
+  "action": "Compare",
+  "relevance": 50,
+  "accepts": [
+   "application/json"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/json-flatten/",
+  "title": "JSON Flattener",
+  "action": "Flatten",
+  "relevance": 25,
+  "accepts": [
+   "application/json"
+  ],
+  "produces": [
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/json-sort-keys/",
+  "title": "JSON Key Sorter",
+  "action": "Sort keys",
+  "relevance": 20,
+  "accepts": [
+   "application/json"
+  ],
+  "produces": [
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/json-minifier/",
+  "title": "JSON Minifier",
+  "action": "Minify",
+  "relevance": 50,
+  "accepts": [
+   "application/json"
+  ],
+  "produces": [
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/json-schema-generator/",
+  "title": "JSON Schema Generator",
+  "action": "Generate a JSON Schema",
+  "relevance": 40,
+  "accepts": [
+   "application/json"
+  ],
+  "produces": [
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/json-string-escape/",
+  "title": "JSON String Escaper",
+  "action": "Escape as JSON string",
+  "relevance": 10,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/json-to-sql/",
+  "title": "JSON to SQL Converter",
+  "action": "Convert to SQL",
+  "relevance": 25,
+  "accepts": [
+   "application/json"
+  ],
+  "produces": [
+   "application/sql"
+  ]
+ },
+ {
+  "href": "/tools/json-to-xml/",
+  "title": "JSON to XML Converter",
+  "action": "Convert to XML",
+  "relevance": 25,
+  "accepts": [
+   "application/json"
+  ],
+  "produces": [
+   "application/xml"
+  ]
+ },
+ {
+  "href": "/tools/json-validator/",
+  "title": "JSON Validator",
+  "action": "Validate",
+  "relevance": 60,
+  "accepts": [
+   "application/json"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/json5-to-json/",
+  "title": "JSON5 to JSON Converter",
+  "action": "Convert to strict JSON",
+  "relevance": 85,
+  "accepts": [
+   "application/json5",
+   "application/json"
+  ],
+  "produces": [
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/jsonpath-tester/",
+  "title": "JSONPath Tester",
+  "action": "Query with JSONPath",
+  "relevance": 25,
+  "accepts": [
+   "application/json"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/mock-data-generator/",
+  "title": "Mock Data Generator",
+  "action": "Use as a schema",
+  "relevance": 5,
+  "accepts": [
+   "application/json",
+   "text/plain"
+  ],
+  "produces": [
+   "application/json",
+   "text/csv",
+   "application/sql",
+   "application/typescript"
+  ]
+ },
+ {
+  "href": "/tools/ndjson-converter/",
+  "title": "NDJSON and JSON Array Converter",
+  "action": "Convert NDJSON",
+  "relevance": 85,
+  "accepts": [
+   "application/x-ndjson",
+   "application/json"
+  ],
+  "produces": [
+   "application/json",
+   "application/x-ndjson"
+  ]
+ },
+ {
+  "href": "/tools/parquet-viewer/",
+  "title": "Parquet File Viewer and CSV Exporter",
+  "action": "View rows and schema",
+  "relevance": 95,
+  "accepts": [
+   "application/vnd.apache.parquet"
+  ],
+  "produces": [
+   "text/csv"
+  ]
+ },
+ {
+  "href": "/tools/sql-in-clause-generator/",
+  "title": "SQL IN Clause Generator",
+  "action": "Make an IN clause",
+  "relevance": 10,
+  "accepts": [
+   "text/plain",
+   "text/csv"
+  ],
+  "produces": [
+   "application/sql"
+  ]
+ },
+ {
+  "href": "/tools/sql-insert-generator/",
+  "title": "SQL INSERT Statement Generator",
+  "action": "Write INSERT statements",
+  "relevance": 20,
+  "accepts": [
+   "text/tab-separated-values",
+   "text/csv"
+  ],
+  "produces": [
+   "application/sql"
+  ]
+ },
+ {
+  "href": "/tools/table-format-converter/",
+  "title": "Table Format Converter",
+  "action": "Convert table format",
+  "relevance": 30,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values",
+   "text/markdown",
+   "text/html",
+   "application/json"
+  ],
+  "produces": [
+   "text/csv",
+   "text/tab-separated-values",
+   "text/markdown",
+   "text/html",
+   "application/json",
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/toml-json-converter/",
+  "title": "TOML to JSON Converter",
+  "action": "Convert TOML and JSON",
+  "relevance": 80,
+  "accepts": [
+   "application/toml",
+   "application/json"
+  ],
+  "produces": [
+   "application/json",
+   "application/toml"
+  ]
+ },
+ {
+  "href": "/tools/xml-formatter/",
+  "title": "XML Formatter",
+  "action": "Format",
+  "relevance": 80,
+  "accepts": [
+   "application/xml"
+  ],
+  "produces": [
+   "application/xml"
+  ]
+ },
+ {
+  "href": "/tools/xml-to-json/",
+  "title": "XML to JSON Converter",
+  "action": "Convert to JSON",
+  "relevance": 60,
+  "accepts": [
+   "application/xml"
+  ],
+  "produces": [
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/xml-validator/",
+  "title": "XML Validator",
+  "action": "Validate",
+  "relevance": 55,
+  "accepts": [
+   "application/xml"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/xpath-tester/",
+  "title": "XPath Tester",
+  "action": "Query with XPath",
+  "relevance": 20,
+  "accepts": [
+   "application/xml"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/yaml-json-converter/",
+  "title": "YAML to JSON Converter",
+  "action": "Convert YAML and JSON",
+  "relevance": 70,
+  "accepts": [
+   "application/yaml",
+   "application/json"
+  ],
+  "produces": [
+   "application/json",
+   "application/yaml"
+  ]
+ },
+ {
+  "href": "/tools/line-numbers/",
+  "title": "Add Line Numbers",
+  "action": "Number each line",
+  "relevance": 15,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/add-prefix-suffix/",
+  "title": "Add Prefix and Suffix to Lines",
+  "action": "Add text to each line",
+  "relevance": 15,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/braille-translator/",
+  "title": "Braille Translator",
+  "action": "Convert to Braille",
+  "relevance": 10,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/case-converter/",
+  "title": "Case Converter",
+  "action": "Change case",
+  "relevance": 30,
+  "accepts": [
+   "text/plain",
+   "text/markdown"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/classical-ciphers/",
+  "title": "Classical Cipher Encoder and Decoder",
+  "action": "Encode or decode",
+  "relevance": 10,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/docx-to-markdown/",
+  "title": "DOCX To Markdown Converter",
+  "action": "Convert to Markdown",
+  "relevance": 70,
+  "accepts": [
+   "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  ],
+  "produces": [
+   "text/markdown",
+   "text/html",
+   "image/*"
+  ]
+ },
+ {
+  "href": "/tools/duplicate-word-finder/",
+  "title": "Duplicate Word Finder",
+  "action": "Find doubled words",
+  "relevance": 15,
+  "accepts": [
+   "text/plain",
+   "text/markdown"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/extract-emails/",
+  "title": "Email Extractor",
+  "action": "Extract email addresses",
+  "relevance": 30,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/email-list-cleaner/",
+  "title": "Email List Cleaner",
+  "action": "Clean an email list",
+  "relevance": 25,
+  "accepts": [
+   "text/plain",
+   "text/csv"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/epub-to-text/",
+  "title": "EPUB to Text",
+  "action": "Extract text",
+  "relevance": 55,
+  "accepts": [
+   "application/epub+zip"
+  ],
+  "produces": [
+   "text/plain",
+   "text/markdown"
+  ]
+ },
+ {
+  "href": "/tools/find-and-replace/",
+  "title": "Find and Replace",
+  "action": "Replace text",
+  "relevance": 50,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/html-to-markdown/",
+  "title": "HTML To Markdown",
+  "action": "Convert to Markdown",
+  "relevance": 60,
+  "accepts": [
+   "text/html"
+  ],
+  "produces": [
+   "text/markdown"
+  ]
+ },
+ {
+  "href": "/tools/join-split-lines/",
+  "title": "Join and Split Lines",
+  "action": "Join or split lines",
+  "relevance": 20,
+  "accepts": [
+   "text/plain",
+   "text/csv"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/letter-frequency/",
+  "title": "Letter Frequency Counter",
+  "action": "Count letters",
+  "relevance": 5,
+  "accepts": [
+   "text/plain",
+   "text/markdown"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/mail-merge/",
+  "title": "Mail Merge",
+  "action": "Fill a template",
+  "relevance": 20,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values",
+   "text/plain",
+   "text/markdown"
+  ],
+  "produces": [
+   "text/plain",
+   "application/zip"
+  ]
+ },
+ {
+  "href": "/tools/markdown-diff/",
+  "title": "Markdown Diff",
+  "action": "Compare",
+  "relevance": 45,
+  "accepts": [
+   "text/markdown"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/markdown-editor/",
+  "title": "Markdown Editor",
+  "action": "Edit",
+  "relevance": 70,
+  "accepts": [
+   "text/markdown",
+   "text/plain"
+  ],
+  "produces": [
+   "text/markdown",
+   "text/html"
+  ]
+ },
+ {
+  "href": "/tools/markdown-formatter/",
+  "title": "Markdown Formatter",
+  "action": "Tidy Markdown",
+  "relevance": 40,
+  "accepts": [
+   "text/markdown"
+  ],
+  "produces": [
+   "text/markdown"
+  ]
+ },
+ {
+  "href": "/tools/markdown-link-extractor/",
+  "title": "Markdown Link Extractor",
+  "action": "List links",
+  "relevance": 25,
+  "accepts": [
+   "text/markdown"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/markdown-table-generator/",
+  "title": "Markdown Table Generator",
+  "action": "Make a Markdown table",
+  "relevance": 35,
+  "accepts": [
+   "text/csv",
+   "text/tab-separated-values",
+   "text/plain"
+  ],
+  "produces": [
+   "text/markdown"
+  ]
+ },
+ {
+  "href": "/tools/markdown-toc-generator/",
+  "title": "Markdown Table of Contents Generator",
+  "action": "Build contents",
+  "relevance": 30,
+  "accepts": [
+   "text/markdown"
+  ],
+  "produces": [
+   "text/markdown"
+  ]
+ },
+ {
+  "href": "/tools/markdown-to-html/",
+  "title": "Markdown To HTML",
+  "action": "Convert to HTML",
+  "relevance": 65,
+  "accepts": [
+   "text/markdown"
+  ],
+  "produces": [
+   "text/html"
+  ]
+ },
+ {
+  "href": "/tools/morse-code-translator/",
+  "title": "Morse Code Translator",
+  "action": "Translate to Morse",
+  "relevance": 15,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/nato-phonetic-alphabet/",
+  "title": "NATO Phonetic Alphabet Converter",
+  "action": "Spell out",
+  "relevance": 10,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/remove-diacritics/",
+  "title": "Remove Diacritics",
+  "action": "Remove accents",
+  "relevance": 20,
+  "accepts": [
+   "text/plain",
+   "text/markdown",
+   "text/csv"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/repeated-phrase-finder/",
+  "title": "Repeated Phrase Finder",
+  "action": "Find repeated phrases",
+  "relevance": 10,
+  "accepts": [
+   "text/plain",
+   "text/markdown"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/reverse-text/",
+  "title": "Reverse Text",
+  "action": "Write backwards",
+  "relevance": 15,
+  "accepts": [
+   "text/plain",
+   "text/markdown"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/rot13/",
+  "title": "ROT13 and Caesar Cipher",
+  "action": "Apply ROT13",
+  "relevance": 15,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/slug-generator/",
+  "title": "Slug Generator",
+  "action": "Make URL slugs",
+  "relevance": 20,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/smart-quotes-to-straight/",
+  "title": "Smart Quotes to Straight Quotes",
+  "action": "Straighten quotes",
+  "relevance": 15,
+  "accepts": [
+   "text/plain",
+   "text/markdown"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/strip-html-tags/",
+  "title": "Strip HTML Tags",
+  "action": "Extract plain text",
+  "relevance": 40,
+  "accepts": [
+   "text/html"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/text-analyzer/",
+  "title": "Text Analyzer",
+  "action": "Analyze text",
+  "relevance": 55,
+  "accepts": [
+   "textual"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/text-cleaner/",
+  "title": "Text Cleaner",
+  "action": "Clean up",
+  "relevance": 45,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/transliterator/",
+  "title": "Transliterator: Cyrillic and Greek to Latin",
+  "action": "Transliterate",
+  "relevance": 15,
+  "accepts": [
+   "text/plain",
+   "text/markdown",
+   "text/csv"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/unicode-normalizer/",
+  "title": "Unicode Normalizer",
+  "action": "Normalize Unicode",
+  "relevance": 10,
+  "accepts": [
+   "textual"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/whitespace-visualizer/",
+  "title": "Whitespace Visualizer",
+  "action": "Show hidden characters",
+  "relevance": 25,
+  "accepts": [
+   "textual"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/word-wrap/",
+  "title": "Word Wrap",
+  "action": "Wrap lines",
+  "relevance": 15,
+  "accepts": [
+   "text/plain",
+   "text/markdown"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/clip-path-maker/",
+  "title": "Clip Path Maker",
+  "action": "Use as clip-path preview",
+  "relevance": 5,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "text/css",
+   "image/png",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/color-blindness-simulator/",
+  "title": "Color Blindness Simulator",
+  "action": "Simulate color blindness",
+  "relevance": 10,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg"
+  ]
+ },
+ {
+  "href": "/tools/font-preview/",
+  "title": "Font Preview",
+  "action": "Preview font",
+  "relevance": 85,
+  "accepts": [
+   "font/ttf",
+   "font/otf",
+   "font/woff",
+   "font/woff2"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/pixel-art-editor/",
+  "title": "Pixel Art Editor",
+  "action": "Edit as pixel art",
+  "relevance": 10,
+  "accepts": [
+   "image/png",
+   "image/gif"
+  ],
+  "produces": [
+   "image/png",
+   "image/gif"
+  ]
+ },
+ {
+  "href": "/tools/svg-inspector/",
+  "title": "SVG Inspector",
+  "action": "Inspect SVG",
+  "relevance": 40,
+  "accepts": [
+   "image/svg+xml"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/svg-optimizer/",
+  "title": "SVG Optimizer",
+  "action": "Optimize",
+  "relevance": 80,
+  "accepts": [
+   "image/svg+xml"
+  ],
+  "produces": [
+   "image/svg+xml"
+  ]
+ },
+ {
+  "href": "/tools/svg-path-editor/",
+  "title": "SVG Path Editor & Visualizer",
+  "action": "Edit SVG path",
+  "relevance": 40,
+  "accepts": [
+   "image/svg+xml"
+  ],
+  "produces": [
+   "image/svg+xml"
+  ]
+ },
+ {
+  "href": "/tools/svg-sprite-builder/",
+  "title": "SVG Sprite Builder",
+  "action": "Combine into a sprite",
+  "relevance": 40,
+  "accepts": [
+   "image/svg+xml"
+  ],
+  "produces": [
+   "image/svg+xml"
+  ]
+ },
+ {
+  "href": "/tools/svg-to-png/",
+  "title": "SVG to PNG Converter",
+  "action": "Convert to PNG",
+  "relevance": 85,
+  "accepts": [
+   "image/svg+xml"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/svg-to-react-component/",
+  "title": "SVG to React Component",
+  "action": "Make a React component",
+  "relevance": 35,
+  "accepts": [
+   "image/svg+xml"
+  ],
+  "produces": [
+   "text/javascript"
+  ]
+ },
+ {
+  "href": "/tools/svg-viewer/",
+  "title": "SVG Viewer",
+  "action": "View safely",
+  "relevance": 50,
+  "accepts": [
+   "image/svg+xml"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/dpi-print-size-calculator/",
+  "title": "DPI and Print Size Calculator",
+  "action": "Check print size",
+  "relevance": 20,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/crypto-recipe-workbench/",
+  "title": "Crypto Recipe Workbench",
+  "action": "Run a byte recipe",
+  "relevance": 15,
+  "accepts": [
+   "*"
+  ],
+  "produces": [
+   "*"
+  ]
+ },
+ {
+  "href": "/tools/email-header-analyzer/",
+  "title": "Email Header Analyzer",
+  "action": "Trace delivery",
+  "relevance": 50,
+  "accepts": [
+   "message/rfc822"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/encrypt-file/",
+  "title": "Encrypt a File With a Password",
+  "action": "Encrypt with a password",
+  "relevance": 30,
+  "accepts": [
+   "*"
+  ],
+  "produces": [
+   "application/x-encrypted-file",
+   "*"
+  ]
+ },
+ {
+  "href": "/tools/encrypt-text/",
+  "title": "Encrypt Text With a Password",
+  "action": "Encrypt with a password",
+  "relevance": 20,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/hash-generator/",
+  "title": "Hash Generator",
+  "action": "Hash",
+  "relevance": 25,
+  "accepts": [
+   "*"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/image-steganography/",
+  "title": "Image Steganography",
+  "action": "Hide or reveal a message",
+  "relevance": 10,
+  "accepts": [
+   "image/png",
+   "image/jpeg",
+   "image/webp",
+   "image/bmp"
+  ],
+  "produces": [
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/jwk-pem-converter/",
+  "title": "JWK to PEM Converter",
+  "action": "Convert key format",
+  "relevance": 30,
+  "accepts": [
+   "application/json",
+   "application/x-pem-file"
+  ],
+  "produces": [
+   "application/json",
+   "application/x-pem-file"
+  ]
+ },
+ {
+  "href": "/tools/office-metadata-remover/",
+  "title": "Office Document Metadata Remover",
+  "action": "Remove author metadata",
+  "relevance": 50,
+  "accepts": [
+   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+  ],
+  "produces": [
+   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+  ]
+ },
+ {
+  "href": "/tools/pem-der-converter/",
+  "title": "PEM to DER Converter",
+  "action": "Convert PEM and DER",
+  "relevance": 60,
+  "accepts": [
+   "application/x-pem-file",
+   "application/pkix-cert"
+  ],
+  "produces": [
+   "application/x-pem-file",
+   "application/pkix-cert"
+  ]
+ },
+ {
+  "href": "/tools/exif-remover/",
+  "title": "Photo Metadata Remover",
+  "action": "Remove location and camera data",
+  "relevance": 60,
+  "accepts": [
+   "image/jpeg",
+   "image/png",
+   "image/webp"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/exif-viewer/",
+  "title": "Photo Privacy Checker",
+  "action": "Check privacy data",
+  "relevance": 45,
+  "accepts": [
+   "image/jpeg",
+   "image/heic",
+   "image/png",
+   "image/webp",
+   "image/tiff"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/ssh-key-fingerprint/",
+  "title": "SSH Key Fingerprint",
+  "action": "Fingerprint key",
+  "relevance": 85,
+  "accepts": [
+   "application/x-ssh-public-key",
+   "text/plain"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/text-redactor/",
+  "title": "Text Redactor",
+  "action": "Redact personal details",
+  "relevance": 40,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/certificate-decoder/",
+  "title": "X.509 Certificate Decoder",
+  "action": "Decode certificate",
+  "relevance": 85,
+  "accepts": [
+   "application/pkix-cert",
+   "application/x-pem-file"
+  ],
+  "produces": []
+ }
+]

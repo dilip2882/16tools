@@ -61,8 +61,9 @@ export default defineConfig({
       "src/strings/**",
       "src/tools/*/*/**",
       "src/ui/**",
-      // Generated: the catalogue by src/catalog/kit.test.ts, the kit stylesheet by kit-import.mjs.
+      // Generated: the catalogue and file-routes by src/catalog/kit.test.ts, the kit stylesheet by kit-import.mjs.
       "src/catalog/kit.json",
+      "src/catalog/file-routes.json",
       "src/styles/kit.css",
       ".internal/**",
       // Vendored skills stay byte-for-byte upstream (pinned in skills-lock.json).

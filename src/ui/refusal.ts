@@ -40,13 +40,11 @@ export async function describeRefusal(files: readonly RefusedFile[], here: Here)
 
 let routeList: Promise<RouteTool[]> | null = null;
 
-/** The tools list, fetched once per visit. A failed fetch (offline, say) is not remembered. */
+/** The tools list, imported once per visit. A failed load is not remembered. */
 function loadRoutes(): Promise<RouteTool[]> {
   routeList ??= (async () => {
-    const { decodeFileRoutes, FILE_ROUTES_PATH } = await import('@/lib/file-routes');
-    const response = await fetch(FILE_ROUTES_PATH);
-    if (!response.ok) throw new Error(String(response.status));
-    return decodeFileRoutes(await response.json());
+    const { default: routes } = await import('@/catalog/file-routes.json');
+    return routes;
   })().catch((error: unknown) => {
     routeList = null;
     throw error;

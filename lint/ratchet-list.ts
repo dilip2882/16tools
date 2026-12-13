@@ -1191,7 +1191,6 @@ export const LINT_RATCHET = {
     "src/ui/input-limits.ts",
     "src/ui/ResultBar.tsx",
   ],
-  "house/no-network": ["src/ui/refusal.ts"],
   "house/no-overzealous-destructuring": [
     "src/engines/image-canvas/render.ts",
     "src/lib/clipboard.ts",
