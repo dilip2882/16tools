@@ -27,6 +27,8 @@ export default defineConfig({
       "src/routeTree.gen.ts",
       "src/i18n/paraglide/**",
       "src/i18n/project.inlang/cache/**",
+      // shadcn registry (ui-sdk-mira) code, written by `shadcn add`; kept byte-for-byte.
+      "src/components/ui/**",
       ".internal/**",
       // Vendored skills stay byte-for-byte upstream (pinned in skills-lock.json).
       ".agents/skills/ui-sdk/**",

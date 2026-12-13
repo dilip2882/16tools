@@ -24,3 +24,4 @@ Start with the summary: **[tool feasibility](2026-12-13-tool-feasibility.md)**.
 | [K2-openjellykit-engines](2026-12-13-K2-openjellykit-engines.md)           | OJK's 106 engines: port verdicts; coverage of our 551 tools (533)             | Command Code DeepSeek V4.1 Flash     |
 | [K3-openjellykit-health](2026-12-13-K3-openjellykit-health.md)             | OJK install/type/build/test health: builds, but its lint and tests fail       | Command Code Beam Contributor (free) |
 | [L-plugin-naming](2026-12-13-L-plugin-naming.md)                           | How ChatGPT/Claude directories name plugins, MCP tools and skills             | Coordinator (primary sources)        |
+| [M-ui-component-sources](2026-12-13-M-ui-component-sources.md)             | UI component sources: which registry for which component (ui-sdk-mira base)   | Research sub-agent                   |

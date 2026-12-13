@@ -32,4 +32,5 @@
 ## Vendored code
 
 - `lint/anti-slop/` is a byte-for-byte copy (see its `UPSTREAM.md`). Do not edit it, and keep it out of `tsc` (`tsconfig.json` `exclude`).
+- `src/components/ui/` holds **only** the shadcn CLI's output (`bunx --bun shadcn@4.24.1 add …`, style `ui-sdk-mira`). It is excluded from `vp check` (both lint in `lint/config.ts` and format in `vite.config.ts`), exactly as edtech excludes its generated `packages/ui` folder. Never hand-edit a file there and never put hand-written components in it; those live in `src/components/<area>/` and `src/lib/`. (`src/ui/` is OpenJellyKit's imported primitives; see THIRD_PARTY_NOTICES.md.) A generated file that needs a real change is re-added from the registry, not patched. The CLI runs with the `@/` aliases in `components.json` (4.24.1 mis-resolves `#/` and writes outside the repo); rewrite any generated `@/ui/…` or `@/lib/…` import to `#/…`.
 - Our own rules go in `lint/house/`, with a `RuleTester` case for each rule in `rules.test.ts`.

@@ -48,7 +48,7 @@ function CategoryPage() {
       <h1 className="text-3xl font-bold">
         {m.catalog__category_title({ category: data.category.name })}
       </h1>
-      <p className="mt-2 text-neutral-600">{data.category.summary}</p>
+      <p className="mt-2 text-muted-foreground">{data.category.summary}</p>
       <ToolList tools={data.tools} />
     </main>
   );

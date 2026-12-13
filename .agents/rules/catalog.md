@@ -12,7 +12,7 @@
 
 ## Original copy
 
-Jellykit's public catalogue (`https://jellykit.site/llms-full.txt`) is our checklist of _which_ tools to offer. Generic tool names ("Merge PDF", "Word Counter") are fine. Summaries, how-to steps, FAQs, feature names and UI text are **written fresh**: never paste or lightly reword Jellykit's (or anyone's) text, and never copy its code or assets. A reviewer who finds near-identical wording treats it as a must-fix.
+Jellykit's public catalogue (`https://jellykit.site/llms.txt`, `llms-full.txt`) is our checklist of _which_ tools to offer. **OpenJellyKit** (MIT, `.internal/reference/openjellykit`) may be ported: engines, `logic.ts`, tests, option fields, and its `meta.ts` facts (accepts, limits); keep the MIT notice in `THIRD_PARTY_NOTICES.md` and a `// Ported from OpenJellyKit <path> (MIT)` line at the top of each ported file. Page copy (summaries, intros, FAQs, how-to) is written in our own voice for the public site; jellykit.site's own text and assets are not pasted.
 
 ## Summary style
 

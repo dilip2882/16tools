@@ -20,6 +20,13 @@ Read first. Rewrite at the end of every slice or session.
   - Runtime cost: about 1.4 KB gzipped.
 - **Agent system:** rules, skills (linked into `.claude/skills/`), roles, free-model workflow, PRDs, notes, issues; reference clones in `.internal/` (see `.internal/README.md`).
 
+## In flight (2026-12-13, later)
+
+- **Owner decisions today:** (1) port OpenJellyKit (MIT) directly, notices in `THIRD_PARTY_NOTICES.md`; licences are not a blocker (LGPL as a separate file OK, GPL with a PRD note), page copy still our own; (2) UI feel = quiet near-monochrome productivity app ([mockup-v2](prds/platform/P01-design-system/mockup-v2.html)); v1 with tinted tiles was rejected as "AI slop"; (3) Inter (OFL) allowed; (4) keep TanStack Start layout, group `src/components/{shell,catalog,tool}`, generated `src/ui` excluded from lint/fmt, import direction enforced by lint (P01 Task 7).
+- **P01:** plan [Revision 2](prds/platform/P01-design-system/PLAN.md) + [review](prds/platform/P01-design-system/PLAN-REVIEW.md). Task 0 (deps) done by the coordinator. Task 1a delegated (Command Code `deepseek/deepseek-v4.1-flash`). Then 1b → 2a → 2b → 3 → 4 → 5 → 6a/6b → 7, serial.
+- **Tool pipeline (parallel to P01, disjoint files):** per batch of engines: read the OpenJellyKit engine + its tools, quick best-practice research, port with tests into `src/engines/<name>/` (notice line on top), pass our stricter lint. Batch 1 delegated: text-case, text-lines, text-stats, text-extract, unicode-text-styles, base64, json-source + `src/lib/{growth,strings,errors}`. Tool pages wire up after P01 Task 4 (tool layout) and P02 (per-tool folder contract, K1 §Tool contract, `import.meta.glob` registry so parallel agents never share one catalogue file).
+- **Research M** (UI component sources: ReUI, shadcn, Origin, Kibo, Base UI, cmdk, code editors) delegated.
+
 ## Next
 
 1. **Owner decisions:** which languages to ship besides English (each needs translated catalogue copy); brand/primary colour (P01); whether `planned` tools get pages (P02, default no); set the two GitHub deploy secrets; buy 16tools.site when ready (then change `SITE.origin`, `robots.txt` and the `wrangler.jsonc` route together).

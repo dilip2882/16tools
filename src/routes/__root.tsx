@@ -30,13 +30,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="bg-white text-neutral-900 antialiased">
-        <header className="border-b border-neutral-200">
+      <body className="bg-canvas text-foreground antialiased">
+        <header className="border-b border-border">
           <nav className="mx-auto flex max-w-5xl items-center gap-6 p-4">
             <Link to="/" activeOptions={{ exact: true }} className="font-semibold">
               {SITE.name}
             </Link>
-            <Link to="/tools/" className="text-sm text-neutral-600">
+            <Link to="/tools/" className="text-sm text-muted-foreground">
               {m.nav__all_tools()}
             </Link>
           </nav>

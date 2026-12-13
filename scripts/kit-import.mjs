@@ -1,0 +1,125 @@
+#!/usr/bin/env node
+// Copies OpenJellyKit tools (MIT, see THIRD_PARTY_NOTICES.md) into src/, byte for byte, with
+// every shared module they import: engines, lib, shells, ui, strings. Files keep their upstream
+// paths so a later upstream change can be diffed and re-imported with this same command.
+//
+// Usage: node scripts/kit-import.mjs <category|category/slug>... [--from <openjellykit root>] [--dry]
+// Prints the bare packages the imported code needs; the coordinator installs them.
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const fromIndex = args.indexOf("--from");
+const UPSTREAM = path.resolve(
+  fromIndex === -1 ? path.join(ROOT, ".internal/reference/openjellykit") : args[fromIndex + 1],
+);
+const dry = args.includes("--dry");
+const targets = args.filter((arg, index) => !arg.startsWith("--") && args[index - 1] !== "--from");
+
+const UPSTREAM_SRC = path.join(UPSTREAM, "src");
+/** Upstream folders that are Next.js page shell, telemetry or generated output: never imported. */
+const EXCLUDED_ROOTS = new Set(["app", "site", "generated", "sw"]);
+/** Browser tests run against upstream's Playwright setup, which we do not use. */
+const EXCLUDED_FILE = /\.e2e\.tsx?$/;
+const EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx", ".js", ".mjs", ".json", ".css"];
+const IMPORT =
+  /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)|import\s+['"]([^'"]+)['"]|new URL\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url/g;
+
+if (targets.length === 0) {
+  console.error("Name at least one category or category/slug.");
+  process.exit(1);
+}
+
+const files = new Set();
+const packages = new Set();
+const problems = [];
+
+function resolveLocal(from, specifier) {
+  let base;
+  if (specifier.startsWith("@/")) base = path.join(UPSTREAM_SRC, specifier.slice(2));
+  else if (specifier.startsWith(".")) base = path.resolve(path.dirname(from), specifier);
+  else return undefined;
+  for (const extension of EXTENSIONS) {
+    const candidate = base + extension;
+    if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
+  }
+  return null;
+}
+
+function packageName(specifier) {
+  const parts = specifier.split("/");
+  return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
+}
+
+function visit(file) {
+  if (files.has(file) || EXCLUDED_FILE.test(file)) return;
+  const top = path.relative(UPSTREAM_SRC, file).split(path.sep)[0];
+  if (EXCLUDED_ROOTS.has(top)) {
+    problems.push(`imports excluded upstream module ${path.relative(UPSTREAM_SRC, file)}`);
+    return;
+  }
+  files.add(file);
+  if (!/\.(tsx?|mjs|js)$/.test(file)) return;
+  const text = readFileSync(file, "utf8");
+  for (const match of text.matchAll(IMPORT)) {
+    const specifier = match[1] ?? match[2] ?? match[3] ?? match[4];
+    if (!specifier) continue;
+    const local = resolveLocal(file, specifier);
+    if (local === undefined) {
+      if (!specifier.startsWith("node:") && !specifier.startsWith("@e2e/")) {
+        packages.add(packageName(specifier));
+      }
+    } else if (local === null) {
+      // Doc comments in lib/worker.ts show example paths; anything else is a real gap.
+      if (!file.endsWith(path.join("lib", "worker.ts"))) {
+        problems.push(`cannot resolve ${specifier} from ${path.relative(UPSTREAM_SRC, file)}`);
+      }
+    } else {
+      visit(local);
+    }
+  }
+}
+
+function visitFolder(folder) {
+  for (const entry of readdirSync(folder)) {
+    const full = path.join(folder, entry);
+    if (statSync(full).isDirectory()) visitFolder(full);
+    else if (/\.(tsx?|json|css)$/.test(entry)) visit(full);
+  }
+}
+
+for (const target of targets) {
+  const folder = path.join(UPSTREAM_SRC, "tools", target);
+  if (!existsSync(folder)) {
+    console.error(`No upstream folder src/tools/${target}`);
+    process.exit(1);
+  }
+  visitFolder(folder);
+}
+// What every tool page needs even when no tool in the batch imports it directly.
+for (const shared of ["shells/index.ts", "ui/index.ts", "ui/tool-runtime.tsx", "lib/tool.ts"]) {
+  const file = path.join(UPSTREAM_SRC, shared);
+  if (existsSync(file)) visit(file);
+}
+
+let copied = 0;
+for (const file of [...files].toSorted((a, b) => a.localeCompare(b))) {
+  const relative = path.relative(UPSTREAM_SRC, file);
+  const target = path.join(ROOT, "src", relative);
+  const same = existsSync(target) && readFileSync(target).equals(readFileSync(file));
+  if (same) continue;
+  copied++;
+  if (!dry) {
+    mkdirSync(path.dirname(target), { recursive: true });
+    copyFileSync(file, target);
+  }
+}
+
+console.log(`${dry ? "Would copy" : "Copied"} ${copied} of ${files.size} files from ${UPSTREAM}`);
+console.log(`Packages used: ${[...packages].toSorted((a, b) => a.localeCompare(b)).join(" ")}`);
+if (problems.length > 0) {
+  console.log(`Problems:\n  ${problems.join("\n  ")}`);
+  process.exitCode = 1;
+}

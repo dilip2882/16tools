@@ -1,0 +1,891 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .frame {
+        border-radius: var(--radius, 12px);
+        overflow: hidden;
+        box-shadow:
+          0 0 0 1px rgb(0 0 0/0.08),
+          0 6px 20px rgb(0 0 0/0.06);
+      }
+      .app {
+        zoom: 0.65;
+        width: 1120px;
+        height: 780px;
+        --canvas: oklch(0.968 0.002 270);
+        --panel: oklch(1 0 0);
+        --fg: oklch(0.21 0.006 270);
+        --mut: oklch(0.53 0.008 270);
+        --faint: oklch(0.68 0.006 270);
+        --line: oklch(0.925 0.003 270);
+        --hover: oklch(0.965 0.003 270);
+        --sel: oklch(0.94 0.004 270);
+        --primary: oklch(0.56 0.2 262);
+        font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+        font-size: 14.5px;
+        line-height: 1.45;
+        color: var(--fg);
+        background: var(--canvas);
+        display: grid;
+        grid-template-columns: 232px 1fr;
+        -webkit-font-smoothing: antialiased;
+        font-feature-settings: "cv11", "ss01";
+      }
+      svg {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      .side {
+        padding: 14px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 4px 10px 16px;
+        font-weight: 600;
+        font-size: 16px;
+        letter-spacing: -0.01em;
+      }
+      .brand b {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: var(--fg);
+        color: var(--panel);
+        display: grid;
+        place-items: center;
+        font-size: 10.5px;
+        font-weight: 700;
+      }
+      .it {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 10px;
+        border-radius: 7px;
+        color: var(--fg);
+      }
+      .it svg {
+        color: var(--mut);
+      }
+      .it.on {
+        background: var(--sel);
+        font-weight: 550;
+      }
+      .it .n {
+        margin-left: auto;
+        color: var(--mut);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex: none;
+        margin: 0 5px 0 4px;
+      }
+      .lbl {
+        font-size: 12.5px;
+        color: var(--mut);
+        padding: 16px 10px 5px;
+      }
+      .side .bottom {
+        margin-top: auto;
+        color: var(--mut);
+        font-size: 13px;
+      }
+      .panel {
+        margin: 8px 8px 8px 0;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--line);
+        min-height: 52px;
+      }
+      .crumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--mut);
+      }
+      .crumb b {
+        color: var(--fg);
+        font-weight: 550;
+      }
+      .crumb svg {
+        width: 14px;
+        height: 14px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 32px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        font-weight: 500;
+        color: var(--fg);
+        font-size: 13.5px;
+      }
+      .btn svg {
+        width: 15px;
+        height: 15px;
+        color: var(--mut);
+      }
+      .btn.p {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+      }
+      kbd {
+        font:
+          11.5px/1 "Segoe UI",
+          system-ui;
+        padding: 3px 6px;
+        border-radius: 5px;
+        background: var(--hover);
+        color: var(--mut);
+        border: 1px solid var(--line);
+      }
+      .btn.p kbd {
+        background: rgb(255 255 255/0.18);
+        border-color: transparent;
+        color: #fff;
+      }
+      .sp {
+        flex: 1;
+      }
+      .filters {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 9px;
+        border-radius: 7px;
+        background: var(--hover);
+        border: 1px solid var(--line);
+        color: var(--mut);
+        font-size: 13px;
+      }
+      .chip b {
+        color: var(--fg);
+        font-weight: 550;
+      }
+      .chip svg {
+        width: 13px;
+        height: 13px;
+      }
+      .chip.add {
+        background: none;
+        border-style: dashed;
+      }
+      .meta {
+        margin-left: auto;
+        color: var(--mut);
+        font-size: 13px;
+      }
+      .list {
+        overflow: hidden;
+      }
+      .gh {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        background: oklch(0.982 0.002 270);
+        border-bottom: 1px solid var(--line);
+        font-size: 13.5px;
+        font-weight: 550;
+      }
+      .gh .n {
+        color: var(--mut);
+        font-weight: 400;
+      }
+      .gh .r {
+        margin-left: auto;
+        color: var(--mut);
+        font-weight: 400;
+        font-size: 13px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 20px 1fr auto;
+        gap: 14px;
+        align-items: center;
+        padding: 11px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .row svg {
+        color: var(--mut);
+      }
+      .row.h {
+        background: var(--hover);
+      }
+      .row .t {
+        font-weight: 550;
+      }
+      .row .s {
+        color: var(--mut);
+        margin-left: 8px;
+      }
+      .tag {
+        font-size: 12px;
+        color: var(--mut);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 2px 7px;
+        margin-left: 6px;
+      }
+      .right {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: var(--faint);
+        font-size: 13px;
+      }
+      /* tool page */
+      .body {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        flex: 1;
+        min-height: 0;
+      }
+      .main {
+        padding: 24px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        border-right: 1px solid var(--line);
+      }
+      h1 {
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        margin: 0;
+      }
+      .sub {
+        color: var(--mut);
+        margin-top: 3px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .drop {
+        border: 1px dashed oklch(0.86 0.004 270);
+        border-radius: 10px;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .drop .x {
+        color: var(--mut);
+        font-size: 13.5px;
+      }
+      .files .f {
+        display: grid;
+        grid-template-columns: 36px 1fr auto auto;
+        gap: 12px;
+        align-items: center;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .thumb {
+        width: 36px;
+        height: 36px;
+        border-radius: 7px;
+        background: linear-gradient(135deg, oklch(0.9 0.02 240), oklch(0.82 0.03 200));
+      }
+      .thumb.b {
+        background: linear-gradient(135deg, oklch(0.88 0.03 60), oklch(0.8 0.04 30));
+      }
+      .thumb.c {
+        background: linear-gradient(135deg, oklch(0.86 0.02 150), oklch(0.78 0.03 170));
+      }
+      .f .nm {
+        font-weight: 550;
+      }
+      .f .sz {
+        color: var(--mut);
+        font-size: 13px;
+      }
+      .save {
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        color: var(--fg);
+      }
+      .save i {
+        font-style: normal;
+        color: oklch(0.52 0.13 150);
+        font-weight: 550;
+      }
+      .opts {
+        padding: 22px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .oh {
+        font-size: 12.5px;
+        color: var(--mut);
+        margin-bottom: 8px;
+      }
+      .prop {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+      }
+      .prop .k {
+        color: var(--mut);
+      }
+      .sel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      .sel svg {
+        width: 14px;
+        height: 14px;
+        color: var(--mut);
+      }
+      .slider {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .track {
+        flex: 1;
+        height: 4px;
+        border-radius: 4px;
+        background: var(--sel);
+        position: relative;
+      }
+      .track:before {
+        content: "";
+        position: absolute;
+        inset: 0 22% 0 0;
+        background: var(--fg);
+        border-radius: 4px;
+      }
+      .track:after {
+        content: "";
+        position: absolute;
+        left: 78%;
+        top: 50%;
+        width: 14px;
+        height: 14px;
+        margin: -7px 0 0 -7px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow:
+          0 0 0 1px oklch(0.8 0 0),
+          0 1px 2px rgb(0 0 0/0.15);
+      }
+      .sw {
+        width: 32px;
+        height: 19px;
+        border-radius: 999px;
+        background: var(--fg);
+        position: relative;
+      }
+      .sw:after {
+        content: "";
+        position: absolute;
+        right: 2px;
+        top: 2px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #fff;
+      }
+      .note {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        color: var(--mut);
+        font-size: 13px;
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+      }
+      .foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 12px 16px;
+        border-top: 1px solid var(--line);
+      }
+      .sum {
+        margin-right: auto;
+        color: var(--mut);
+        font-size: 13.5px;
+        align-self: center;
+      }
+      .sum b {
+        color: var(--fg);
+        font-weight: 550;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stack">
+      <!-- ========== Directory ========== -->
+      <div class="frame">
+        <div class="app">
+          <aside class="side">
+            <div class="brand"><b>16</b>16tools</div>
+            <div class="it">
+              <svg viewBox="0 0 24 24">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg
+              >Home
+            </div>
+            <div class="it on">
+              <svg viewBox="0 0 24 24">
+                <rect width="7" height="7" x="3" y="3" rx="1.5" />
+                <rect width="7" height="7" x="14" y="3" rx="1.5" />
+                <rect width="7" height="7" x="14" y="14" rx="1.5" />
+                <rect width="7" height="7" x="3" y="14" rx="1.5" /></svg
+              >All tools<span class="n">551</span>
+            </div>
+            <div class="it">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" /></svg
+              >Recent
+            </div>
+            <div class="it">
+              <svg viewBox="0 0 24 24">
+                <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg
+              >Saved<span class="n">6</span>
+            </div>
+            <div class="lbl">Categories</div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.62 0.17 250)"></span>Images<span
+                class="n"
+                >100</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.62 0.2 25)"></span>PDF<span class="n"
+                >64</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.64 0.14 150)"></span>Data<span class="n"
+                >38</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.6 0.18 290)"></span>Developer<span
+                class="n"
+                >134</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.7 0.14 70)"></span>Text<span class="n"
+                >69</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.64 0.18 340)"></span>Design<span
+                class="n"
+                >45</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.62 0.1 210)"></span>Files<span class="n"
+                >17</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.6 0.02 270)"></span>Utilities<span
+                class="n"
+                >91</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.6 0.16 45)"></span>Media<span class="n"
+                >41</span
+              >
+            </div>
+            <div class="it bottom">
+              <svg viewBox="0 0 24 24">
+                <rect width="18" height="11" x="3" y="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+              >Everything runs on this device
+            </div>
+          </aside>
+          <section class="panel">
+            <div class="bar">
+              <div class="crumb">
+                Tools<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg><b>All tools</b>
+              </div>
+              <span class="sp"></span>
+              <span class="btn"
+                ><svg viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" /></svg
+                >Search tools<kbd>Ctrl K</kbd></span
+              >
+              <span class="btn"
+                ><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" /></svg>Display</span
+              >
+              <span class="btn" style="padding: 0 8px"
+                ><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg
+              ></span>
+            </div>
+            <div class="filters">
+              <span class="chip"
+                >Category is <b>Images, PDF</b
+                ><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg
+              ></span>
+              <span class="chip"
+                >Works <b>offline</b><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg
+              ></span>
+              <span class="chip add"
+                ><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Format, input,
+                category…</span
+              >
+              <span class="meta">Grouped by category · most used first</span>
+            </div>
+            <div class="list">
+              <div class="gh">
+                <span class="dot" style="background: oklch(0.62 0.17 250)"></span>Images
+                <span class="n">100</span><span class="r">See all</span>
+              </div>
+              <div class="row h">
+                <svg viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" /></svg>
+                <div>
+                  <span class="t">Compress image</span
+                  ><span class="s">Shrink JPG, PNG and WebP without visible loss</span
+                  ><span class="tag">Batch</span>
+                </div>
+                <div class="right">JPG · PNG · WebP · AVIF</div>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5" /></svg>
+                <div>
+                  <span class="t">Convert image</span
+                  ><span class="s">Between HEIC, PNG, JPG, WebP and AVIF</span
+                  ><span class="tag">Batch</span>
+                </div>
+                <div class="right">HEIC · AVIF · +4</div>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24">
+                  <path d="M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2" />
+                </svg>
+                <div>
+                  <span class="t">Crop image</span
+                  ><span class="s">Free crop or preset ratios for social posts</span>
+                </div>
+                <div class="right">Any image</div>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"
+                  />
+                </svg>
+                <div>
+                  <span class="t">Remove background</span
+                  ><span class="s">Cut out the subject with an on-device model</span
+                  ><span class="tag">AI · on device</span>
+                </div>
+                <div class="right">≈ 40 MB model, once</div>
+              </div>
+              <div class="gh">
+                <span class="dot" style="background: oklch(0.62 0.2 25)"></span>PDF
+                <span class="n">64</span><span class="r">See all</span>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24">
+                  <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                </svg>
+                <div>
+                  <span class="t">Merge PDF</span
+                  ><span class="s">Combine files and reorder pages</span
+                  ><span class="tag">Batch</span>
+                </div>
+                <div class="right">PDF</div>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><path d="M6 3h12l3 6-9 12L3 9z" /></svg>
+                <div>
+                  <span class="t">Split PDF</span
+                  ><span class="s">By range, every N pages, or by bookmark</span>
+                </div>
+                <div class="right">PDF</div>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+                <div>
+                  <span class="t">Sign PDF</span
+                  ><span class="s">Draw, type or upload a signature and place it</span>
+                </div>
+                <div class="right">PDF</div>
+              </div>
+              <div class="row">
+                <svg viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" /></svg>
+                <div>
+                  <span class="t">Compress PDF</span
+                  ><span class="s">Downsample images inside a PDF</span>
+                </div>
+                <div class="right">PDF</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ========== Tool page ========== -->
+      <div class="frame">
+        <div class="app">
+          <aside class="side">
+            <div class="brand"><b>16</b>16tools</div>
+            <div class="it">
+              <svg viewBox="0 0 24 24">
+                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg
+              >Home
+            </div>
+            <div class="it">
+              <svg viewBox="0 0 24 24">
+                <rect width="7" height="7" x="3" y="3" rx="1.5" />
+                <rect width="7" height="7" x="14" y="3" rx="1.5" />
+                <rect width="7" height="7" x="14" y="14" rx="1.5" />
+                <rect width="7" height="7" x="3" y="14" rx="1.5" /></svg
+              >All tools<span class="n">551</span>
+            </div>
+            <div class="it">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" /></svg
+              >Recent
+            </div>
+            <div class="it">
+              <svg viewBox="0 0 24 24">
+                <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg
+              >Saved<span class="n">6</span>
+            </div>
+            <div class="lbl">Categories</div>
+            <div class="it on">
+              <span class="dot" style="background: oklch(0.62 0.17 250)"></span>Images<span
+                class="n"
+                >100</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.62 0.2 25)"></span>PDF<span class="n"
+                >64</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.64 0.14 150)"></span>Data<span class="n"
+                >38</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.6 0.18 290)"></span>Developer<span
+                class="n"
+                >134</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.7 0.14 70)"></span>Text<span class="n"
+                >69</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.64 0.18 340)"></span>Design<span
+                class="n"
+                >45</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.62 0.1 210)"></span>Files<span class="n"
+                >17</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.6 0.02 270)"></span>Utilities<span
+                class="n"
+                >91</span
+              >
+            </div>
+            <div class="it">
+              <span class="dot" style="background: oklch(0.6 0.16 45)"></span>Media<span class="n"
+                >41</span
+              >
+            </div>
+            <div class="it bottom">
+              <svg viewBox="0 0 24 24">
+                <rect width="18" height="11" x="3" y="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+              >Everything runs on this device
+            </div>
+          </aside>
+          <section class="panel">
+            <div class="bar">
+              <div class="crumb">
+                Tools<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>Images<svg
+                  viewBox="0 0 24 24"
+                >
+                  <path d="m9 18 6-6-6-6" /></svg
+                ><b>Compress image</b>
+              </div>
+              <span class="sp"></span>
+              <span class="btn"
+                ><svg viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" /></svg
+                >Search tools<kbd>Ctrl K</kbd></span
+              >
+              <span class="btn" style="padding: 0 8px"
+                ><svg viewBox="0 0 24 24">
+                  <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg
+              ></span>
+              <span class="btn" style="padding: 0 8px"
+                ><svg viewBox="0 0 24 24">
+                  <path
+                    d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"
+                  /></svg
+              ></span>
+            </div>
+            <div class="body">
+              <div class="main">
+                <div>
+                  <h1>Compress image</h1>
+                  <div class="sub">
+                    Shrink JPG, PNG, WebP and AVIF files <span style="color: var(--faint)">·</span>
+                    <svg viewBox="0 0 24 24" style="width: 14px; height: 14px">
+                      <rect width="18" height="11" x="3" y="11" rx="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    Your files stay on this device
+                  </div>
+                </div>
+                <div class="drop">
+                  <span class="btn"
+                    ><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Add images</span
+                  ><span class="x">or drop them here · paste with Ctrl V · up to 200 files</span>
+                </div>
+                <div class="files">
+                  <div class="f">
+                    <span class="thumb"></span>
+                    <div>
+                      <div class="nm">harbour-sunrise.jpg</div>
+                      <div class="sz">4032 × 3024 · JPG</div>
+                    </div>
+                    <span class="save">4.8 MB → 1.1 MB</span><span class="save"><i>−77%</i></span>
+                  </div>
+                  <div class="f">
+                    <span class="thumb b"></span>
+                    <div>
+                      <div class="nm">menu-cover.png</div>
+                      <div class="sz">2400 × 1600 · PNG → WebP</div>
+                    </div>
+                    <span class="save">2.2 MB → 310 KB</span><span class="save"><i>−86%</i></span>
+                  </div>
+                  <div class="f">
+                    <span class="thumb c"></span>
+                    <div>
+                      <div class="nm">team-offsite.heic</div>
+                      <div class="sz">3024 × 4032 · HEIC → JPG</div>
+                    </div>
+                    <span class="save">3.1 MB → 920 KB</span><span class="save"><i>−70%</i></span>
+                  </div>
+                </div>
+              </div>
+              <div class="opts">
+                <div class="oh">Options</div>
+                <div class="prop">
+                  <span class="k">Format</span
+                  ><span class="sel"
+                    >WebP<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg
+                  ></span>
+                </div>
+                <div class="prop">
+                  <span class="k">Quality</span
+                  ><span class="slider"
+                    ><span class="track"></span
+                    ><span style="font-variant-numeric: tabular-nums">78</span></span
+                  >
+                </div>
+                <div class="prop">
+                  <span class="k">Max width</span
+                  ><span class="sel"
+                    >2048 px<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg
+                  ></span>
+                </div>
+                <div class="prop">
+                  <span class="k">Strip metadata</span
+                  ><span><span class="sw" style="display: inline-block"></span></span>
+                </div>
+                <div class="note">
+                  <svg viewBox="0 0 24 24" style="width: 15px; height: 15px; color: var(--mut)">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 16v-4M12 8h.01" /></svg
+                  >Removing metadata also removes location data from phone photos.
+                </div>
+              </div>
+            </div>
+            <div class="foot">
+              <span class="sum"
+                ><b>3 images</b> · 10.1 MB → 2.3 MB saved
+                <b style="color: oklch(0.52 0.13 150)">−77%</b></span
+              >
+              <span class="btn">Reset<kbd>R</kbd></span>
+              <span class="btn">Download ZIP<kbd>Z</kbd></span>
+              <span class="btn p">Download all<kbd>Ctrl ↵</kbd></span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

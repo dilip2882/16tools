@@ -38,8 +38,8 @@
 - **Browser-only, always.** A tool that would need a server is redesigned or dropped, never given a backend. See [browser-only](.agents/rules/browser-only.md).
 - **Static hosting only.** Cloudflare Workers Static Assets, Free plan: ≤ 20,000 files per deploy, ≤ 25 MiB per file. Larger engine payloads load from a pinned CDN (see [engines](.agents/rules/engines.md)).
 - **One package.** No workspaces, no `packages/*`. Shared code is a folder under `src/`.
-- **Our own copy.** Jellykit (jellykit.site) is the benchmark for _which_ tools to offer; never copy its text, code, names of features beyond generic tool names, or assets. See [catalog](.agents/rules/catalog.md).
-- **Permissive licences only.** MIT, Apache-2.0, BSD, ISC, MPL-2.0, Zlib. GPL, LGPL and AGPL code is never bundled. See [dependencies](.agents/rules/dependencies.md).
+- **Port OpenJellyKit, write our own page copy.** OpenJellyKit (MIT, `.internal/reference/openjellykit`) is the source we port engines, tool logic and tests from, keeping its notice in `THIRD_PARTY_NOTICES.md` (owner decision 2026-12-13). jellykit.site is the benchmark for _which_ tools to offer; its page text and assets are not pasted onto our public site. See [catalog](.agents/rules/catalog.md).
+- **Licences are not a blocker (owner, 2026-12-13).** Prefer permissive (MIT, Apache-2.0, BSD, ISC, MPL-2.0, Zlib, OFL for fonts). LGPL is fine as a separate, unmodified file loaded at runtime (OpenJellyKit's pattern); GPL/AGPL code needs a one-line note in the PRD. Keep every notice in `THIRD_PARTY_NOTICES.md`. See [dependencies](.agents/rules/dependencies.md).
 - **Delegation runs on free models.** Subagents for research, planning, review and implementation use DeepSeek Flash or `*-free` / `:free` models through T3 `delegate_task`, never Claude subagents or paid "pro" models. See [MODEL-WORKFLOW](.agents/agents/MODEL-WORKFLOW.md).
 
 ## Commands

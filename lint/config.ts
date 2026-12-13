@@ -263,6 +263,9 @@ export const lintConfig = {
     "src/routeTree.gen.ts",
     "src/i18n/paraglide/**",
     "src/i18n/project.inlang/**",
+    // shadcn registry (ui-sdk-mira) code, written by `shadcn add`. Never hand-edited here, so our
+    // formatting and house rules are not applied; hand-written components live in `src/components/`.
+    "src/components/ui/**",
     "lint/anti-slop/**",
     ".agents/**",
     ".claude/**",

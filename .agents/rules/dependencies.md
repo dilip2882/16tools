@@ -2,8 +2,12 @@
 
 ## Licences
 
-- **Allowed:** MIT, Apache-2.0, BSD-2/3-Clause, ISC, MPL-2.0 (file-level copyleft: use unmodified), Zlib, 0BSD, Unlicense, CC0.
-- **Never bundled or loaded:** GPL, LGPL, AGPL, SSPL, "non-commercial" licences. Known traps: mupdf.js and Ghostscript (AGPL), most ffmpeg builds with x264 (GPL), SoundTouch ports (LGPL), OpenCV.js builds with non-free modules, `ua-parser-js` 2.x (AGPL), `node-forge` (GPL dual: use the BSD option only if documented).
+Owner decision 2026-12-13: licences are not a blocker for this personal project; prefer permissive, record everything.
+
+- **Preferred:** MIT, Apache-2.0, BSD-2/3-Clause, ISC, MPL-2.0 (use unmodified), Zlib, 0BSD, Unlicense, CC0; **OFL-1.1 for fonts**.
+- **LGPL:** allowed as a separate, unmodified file (e.g. a WASM/JS file under `public/vendor/` loaded by URL in a worker), never bundled into our chunks — OpenJellyKit's pattern (LAME, libheif).
+- **GPL / AGPL / non-commercial:** allowed only with a one-line note in the PRD saying which tool needs it and why no permissive option works.
+- **Every** third-party notice (dependencies we ship, code ported from OpenJellyKit) goes in `THIRD_PARTY_NOTICES.md`.
 - Check with `npm view <pkg> license version dist.unpackedSize` and the repo's LICENSE file; record the result in the PRD.
 
 ## Adding a dependency
