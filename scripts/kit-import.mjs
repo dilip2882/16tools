@@ -93,11 +93,22 @@ function visit(file) {
   }
 }
 
+/** `preset: { of: 'image/image-splitter', … }`: a preset runs a host tool, maybe in another category. */
+const PRESET_HOST = /preset:\s*\{\s*of:\s*'([\w-]+\/[\w-]+)'/;
+const visitedFolders = new Set();
+
 function visitFolder(folder) {
+  if (visitedFolders.has(folder)) return;
+  visitedFolders.add(folder);
   for (const entry of readdirSync(folder)) {
     const full = path.join(folder, entry);
     if (statSync(full).isDirectory()) visitFolder(full);
     else if (/\.(tsx?|json|css)$/.test(entry)) visit(full);
+    if (entry === "meta.ts") {
+      const host = PRESET_HOST.exec(readFileSync(full, "utf8"))?.[1];
+      const hostFolder = host === undefined ? undefined : path.join(UPSTREAM_SRC, "tools", host);
+      if (hostFolder !== undefined && existsSync(hostFolder)) visitFolder(hostFolder);
+    }
   }
 }
 

@@ -1,5 +1,24 @@
 [
  {
+  "slug": "image-splitter",
+  "category": "image",
+  "title": "Image Splitter",
+  "description": "Cut one image into a grid of equal tiles, or into 1080 px carousel slides that swipe seamlessly, and download them all as a zip.",
+  "keywords": [
+   "grid maker",
+   "carousel splitter",
+   "cut photo into pieces",
+   "tile image",
+   "panorama carousel",
+   "instagram grid",
+   "slice picture",
+   "divide image",
+   "carousel slides",
+   "seamless swipe"
+  ],
+  "host": "image/image-splitter"
+ },
+ {
   "slug": "gitignore-generator",
   "category": "code",
   "title": ".gitignore Generator",
@@ -7482,5 +7501,882 @@
    "certificate chain"
   ],
   "host": "security/certificate-decoder"
+ },
+ {
+  "slug": "blank-character-copier",
+  "category": "social",
+  "title": "Blank Character Copier",
+  "description": "Copy invisible characters for an empty-looking name, a blank line in a caption or extra spacing, with notes on where each one tends to work.",
+  "keywords": [
+   "invisible character",
+   "empty name",
+   "blank name",
+   "invisible text",
+   "hangul filler",
+   "braille blank",
+   "zero width space",
+   "empty character",
+   "blank space copy",
+   "invisible username",
+   "blank line instagram"
+  ],
+  "host": "social/blank-character-copier"
+ },
+ {
+  "slug": "bold-text-generator",
+  "category": "social",
+  "title": "Bold Text Generator",
+  "description": "Write bold letters and digits for places that have no bold button, such as Instagram bios and LinkedIn posts.",
+  "keywords": [
+   "bold font",
+   "linkedin bold",
+   "instagram bold",
+   "bold letters",
+   "make text bold",
+   "thick text",
+   "unicode bold",
+   "bold copy paste"
+  ],
+  "host": "social/fancy-text-generator"
+ },
+ {
+  "slug": "bubble-text-generator",
+  "category": "social",
+  "title": "Bubble Text Generator",
+  "description": "Put every letter and digit in a circle or a square, outlined or filled, using Unicode bubble characters.",
+  "keywords": [
+   "circle letters",
+   "circled text",
+   "square letters",
+   "boxed text",
+   "enclosed alphanumerics",
+   "bubble font",
+   "letters in circles",
+   "block letters"
+  ],
+  "host": "social/fancy-text-generator"
+ },
+ {
+  "slug": "cursive-text-generator",
+  "category": "social",
+  "title": "Cursive Text Generator",
+  "description": "Turn your words into flowing script letters, regular or bold, ready to paste into a bio, name or caption.",
+  "keywords": [
+   "script font",
+   "handwriting text",
+   "calligraphy letters",
+   "fancy cursive",
+   "signature font",
+   "cursive letters copy paste",
+   "elegant text",
+   "instagram cursive"
+  ],
+  "host": "social/fancy-text-generator"
+ },
+ {
+  "slug": "email-subject-tester",
+  "category": "social",
+  "title": "Email Subject Line Tester",
+  "description": "Check an email subject line for length, phone truncation, shouty capitals, spammy phrases and emoji, and preview it with its preheader.",
+  "keywords": [
+   "subject line checker",
+   "spam words",
+   "spam trigger words",
+   "preheader",
+   "preview text",
+   "newsletter subject",
+   "email marketing",
+   "open rate",
+   "subject length",
+   "a/b test subject",
+   "inbox preview"
+  ],
+  "host": "social/email-subject-tester"
+ },
+ {
+  "slug": "emoji-picker",
+  "category": "social",
+  "title": "Emoji Picker with Codes and Skin Tones",
+  "description": "Find any emoji by name, word or code point, pick a skin tone and copy it, or copy its code points, HTML, CSS and JavaScript escapes.",
+  "keywords": [
+   "emoji keyboard",
+   "copy and paste emoji",
+   "emoji search",
+   "emoji unicode",
+   "emoji code point",
+   "emoji html code",
+   "emoji css",
+   "skin tone emoji",
+   "emoji list",
+   "smiley",
+   "emoticons",
+   "symbols"
+  ],
+  "host": "social/emoji-picker"
+ },
+ {
+  "slug": "facebook-cover-image",
+  "category": "social",
+  "title": "Facebook Cover Image",
+  "description": "Lay out a 1640 × 624 Facebook cover photo for a page or profile, with the strip that phones show marked so nothing gets cut.",
+  "keywords": [
+   "fb cover",
+   "cover photo maker",
+   "facebook banner",
+   "page header",
+   "profile cover",
+   "1640x624",
+   "timeline cover",
+   "header photo",
+   "mobile crop"
+  ],
+  "host": "social/social-image-maker"
+ },
+ {
+  "slug": "fancy-text-generator",
+  "category": "social",
+  "title": "Fancy Text Generator",
+  "description": "See your text in 27 Unicode styles, from bold and script to circled, upside down and struck through, and copy any one.",
+  "keywords": [
+   "font generator",
+   "unicode fonts",
+   "instagram fonts",
+   "bio fonts",
+   "cool text",
+   "stylish text",
+   "copy and paste fonts",
+   "gothic text",
+   "aesthetic text",
+   "fonts for twitter"
+  ],
+  "host": "social/fancy-text-generator"
+ },
+ {
+  "slug": "fancy-to-plain-text",
+  "category": "social",
+  "title": "Fancy Text to Plain Text",
+  "description": "Turn bold, script, circled, small-caps and other styled Unicode letters back into ordinary, searchable text.",
+  "keywords": [
+   "unstyle text",
+   "remove fancy font",
+   "normalize unicode",
+   "nfkc",
+   "unicode to ascii",
+   "decode fancy letters",
+   "remove strikethrough",
+   "clean bio text"
+  ],
+  "host": "social/fancy-to-plain-text"
+ },
+ {
+  "slug": "hashtag-formatter",
+  "category": "social",
+  "title": "Hashtag Formatter",
+  "description": "Turn a list of words and phrases into unique CamelCase hashtags, with a count limit and sorting, ready to paste under a post.",
+  "keywords": [
+   "hashtag generator",
+   "camelcase hashtags",
+   "instagram hashtags",
+   "tag list",
+   "remove duplicate hashtags",
+   "pascalcase",
+   "caption tags",
+   "accessible hashtags"
+  ],
+  "host": "social/hashtag-formatter"
+ },
+ {
+  "slug": "hashtag-suggester",
+  "category": "social",
+  "title": "Hashtag Suggester",
+  "description": "Paste a post draft and get hashtag ideas drawn from its own keywords and repeated phrases, ranked by how often they appear.",
+  "keywords": [
+   "hashtag generator",
+   "hashtag ideas",
+   "keyword extractor",
+   "instagram tags",
+   "caption hashtags",
+   "tags from text",
+   "post keywords",
+   "find hashtags",
+   "tiktok hashtags"
+  ],
+  "host": "social/hashtag-suggester"
+ },
+ {
+  "slug": "headline-analyzer",
+  "category": "social",
+  "title": "Headline Analyzer",
+  "description": "Score a headline out of 100 on length, word choice, readability and form, with a suggestion for each part that falls short.",
+  "keywords": [
+   "title analyzer",
+   "headline score",
+   "title checker",
+   "blog title",
+   "headline checker",
+   "power words",
+   "emotional words",
+   "clickable titles",
+   "copywriting"
+  ],
+  "host": "social/headline-analyzer"
+ },
+ {
+  "slug": "caption-formatter",
+  "category": "social",
+  "title": "Instagram Caption Formatter",
+  "description": "Keep the empty lines in an Instagram caption and tidy the hashtags at the end into one clean, repeat-free line.",
+  "keywords": [
+   "instagram line breaks",
+   "instagram spacing",
+   "blank line instagram",
+   "invisible character",
+   "paragraph spacing",
+   "hashtag cleanup",
+   "duplicate hashtags",
+   "braille blank",
+   "caption spacer",
+   "ig caption"
+  ],
+  "host": "social/caption-formatter"
+ },
+ {
+  "slug": "instagram-carousel-splitter",
+  "category": "social",
+  "title": "Instagram Carousel Splitter",
+  "description": "Split a wide panorama into 1080 × 1350 or 1080 × 1080 carousel slides whose edges line up, so swiping looks like one image.",
+  "keywords": [
+   "panorama carousel",
+   "seamless carousel",
+   "swipeable post",
+   "split panorama",
+   "ig slides",
+   "4:5 slides",
+   "1080x1350",
+   "multi image post"
+  ],
+  "host": "image/image-splitter"
+ },
+ {
+  "slug": "instagram-post-image",
+  "category": "social",
+  "title": "Instagram Post Image",
+  "description": "Design a square 1080 × 1080 Instagram post with a bold headline over a gradient, a solid color or your own photo.",
+  "keywords": [
+   "ig post",
+   "insta post template",
+   "quote card",
+   "carousel cover",
+   "square post",
+   "instagram template",
+   "feed post",
+   "announcement graphic",
+   "1080x1080"
+  ],
+  "host": "social/social-image-maker"
+ },
+ {
+  "slug": "instagram-story-image",
+  "category": "social",
+  "title": "Instagram Story Image",
+  "description": "Lay out a full-screen 1080 × 1920 Instagram story or reel cover, with the strips the app covers marked so your words stay readable.",
+  "keywords": [
+   "ig story",
+   "insta story template",
+   "reel cover",
+   "story background",
+   "9:16 image",
+   "1080x1920",
+   "vertical post",
+   "story safe zone",
+   "announcement story"
+  ],
+  "host": "social/social-image-maker"
+ },
+ {
+  "slug": "italic-text-generator",
+  "category": "social",
+  "title": "Italic Text Generator",
+  "description": "Slant your words with Unicode italic letters, serif or sans serif, to paste into bios, captions and comments.",
+  "keywords": [
+   "italics",
+   "slanted text",
+   "cursive italic",
+   "oblique letters",
+   "italic font copy paste",
+   "emphasis text",
+   "instagram italic",
+   "twitter italic"
+  ],
+  "host": "social/fancy-text-generator"
+ },
+ {
+  "slug": "keyword-density-checker",
+  "category": "social",
+  "title": "Keyword Density Checker",
+  "description": "See which words and phrases a text repeats most, and what share of all its words each keyword takes up.",
+  "keywords": [
+   "keyword frequency",
+   "word frequency",
+   "seo density",
+   "keyword stuffing",
+   "phrase frequency",
+   "most used words",
+   "on-page seo",
+   "content analysis",
+   "ngram counter"
+  ],
+  "host": "social/keyword-density-checker"
+ },
+ {
+  "slug": "line-break-formatter",
+  "category": "social",
+  "title": "Line Break Formatter for Social Posts",
+  "description": "Stop social apps from squashing your paragraphs: fill each empty line with an invisible character before you paste.",
+  "keywords": [
+   "keep spacing",
+   "paragraph breaks",
+   "empty lines",
+   "linkedin formatting",
+   "facebook post spacing",
+   "instagram line spacing",
+   "invisible space",
+   "blank character",
+   "line spacer"
+  ],
+  "host": "social/caption-formatter"
+ },
+ {
+  "slug": "link-in-bio-builder",
+  "category": "social",
+  "title": "Link in Bio Builder",
+  "description": "Build a one-page list of your links and download it as a single HTML file you can host anywhere, with no account or subscription.",
+  "keywords": [
+   "bio link page",
+   "bio page",
+   "link page",
+   "landing page",
+   "links page",
+   "instagram bio link",
+   "tiktok bio link",
+   "static html page"
+  ],
+  "host": "social/link-in-bio-builder"
+ },
+ {
+  "slug": "linkedin-banner-image",
+  "category": "social",
+  "title": "LinkedIn Banner Image",
+  "description": "Design a 1584 × 396 LinkedIn profile background, with the text aligned away from your profile photo and the spot it covers marked.",
+  "keywords": [
+   "linkedin background photo",
+   "linkedin cover",
+   "profile background",
+   "1584x396",
+   "4:1 banner",
+   "personal brand",
+   "header image",
+   "company page cover"
+  ],
+  "host": "social/social-image-maker"
+ },
+ {
+  "slug": "linkedin-post-image",
+  "category": "social",
+  "title": "LinkedIn Post Image",
+  "description": "Create a 1200 × 627 landscape image for a LinkedIn feed post, with a headline big enough to read on a phone.",
+  "keywords": [
+   "linkedin graphic",
+   "linkedin feed image",
+   "1200x627",
+   "1.91:1",
+   "announcement graphic",
+   "hiring post",
+   "article cover",
+   "b2b social image"
+  ],
+  "host": "social/social-image-maker"
+ },
+ {
+  "slug": "meta-tag-generator",
+  "category": "social",
+  "title": "Meta Tag Generator",
+  "description": "Fill in a short form and get the title, description, Open Graph and Twitter card tags for a page, escaped and ready to paste.",
+  "keywords": [
+   "open graph tags",
+   "og tags",
+   "twitter card",
+   "seo tags",
+   "html head",
+   "meta description",
+   "canonical link",
+   "share preview",
+   "link card",
+   "robots meta"
+  ],
+  "host": "social/meta-tag-generator"
+ },
+ {
+  "slug": "open-graph-image-maker",
+  "category": "social",
+  "title": "Open Graph Image Maker",
+  "description": "Make a 1200 × 630 link preview card with a title, subtitle and logo, ready to use as the og:image of a page.",
+  "keywords": [
+   "og image",
+   "og:image",
+   "link preview",
+   "social card",
+   "twitter card image",
+   "share image",
+   "meta image",
+   "blog header",
+   "preview thumbnail",
+   "seo image"
+  ],
+  "host": "social/social-image-maker"
+ },
+ {
+  "slug": "open-graph-preview",
+  "category": "social",
+  "title": "Open Graph Preview",
+  "description": "Paste the HTML of a page and see how its link card may look in a feed, a chat and a search result, with every tag listed.",
+  "keywords": [
+   "og tags",
+   "link preview",
+   "share preview",
+   "twitter card",
+   "meta tags checker",
+   "og image",
+   "social preview",
+   "link card",
+   "facebook debugger",
+   "unfurl"
+  ],
+  "host": "social/open-graph-preview"
+ },
+ {
+  "slug": "pinterest-pin-image",
+  "category": "social",
+  "title": "Pinterest Pin Image",
+  "description": "Make a tall 1000 × 1500 Pinterest pin with a photo, a large headline and your brand or site name along the bottom.",
+  "keywords": [
+   "pin design",
+   "pin template",
+   "pinterest graphic",
+   "tall pin",
+   "1000x1500",
+   "2:3 image",
+   "blog pin",
+   "recipe pin",
+   "idea pin cover",
+   "pin maker"
+  ],
+  "host": "social/social-image-maker"
+ },
+ {
+  "slug": "profile-picture-maker",
+  "category": "social",
+  "title": "Profile Picture Maker",
+  "description": "Turn a photo into a round, rounded or square profile picture with a colored ring, ready for any social account.",
+  "keywords": [
+   "avatar maker",
+   "pfp",
+   "circle crop",
+   "round photo",
+   "profile photo border",
+   "headshot",
+   "discord avatar",
+   "linkedin photo",
+   "crop to circle",
+   "icon"
+  ],
+  "host": "social/profile-picture-maker"
+ },
+ {
+  "slug": "qr-code-generator",
+  "category": "social",
+  "title": "QR Code Generator",
+  "description": "Make a QR code for a link or any text, set its size, colors and margin, and download it as a PNG for screens or an SVG for print.",
+  "keywords": [
+   "qr code",
+   "qr generator",
+   "create qr code",
+   "qr code maker",
+   "link to qr",
+   "url qr code",
+   "scan code",
+   "barcode",
+   "svg qr code"
+  ],
+  "host": "social/qr-code-generator"
+ },
+ {
+  "slug": "quote-card-maker",
+  "category": "social",
+  "title": "Quote Card Maker",
+  "description": "Turn a quote into a shareable image with a typography style, a color or photo background and an author line.",
+  "keywords": [
+   "quote image",
+   "quote generator",
+   "quote graphic",
+   "instagram quote",
+   "quote poster",
+   "testimonial image",
+   "typography card",
+   "saying image",
+   "inspirational quote"
+  ],
+  "host": "social/quote-card-maker"
+ },
+ {
+  "slug": "robots-txt-generator",
+  "category": "social",
+  "title": "Robots.txt Generator",
+  "description": "Build robots.txt rules for each crawler with Allow, Disallow and Sitemap lines, then test any address against them.",
+  "keywords": [
+   "robots file",
+   "crawler rules",
+   "disallow",
+   "user agent",
+   "block crawlers",
+   "robots tester",
+   "seo",
+   "rfc 9309",
+   "googlebot",
+   "noindex"
+  ],
+  "host": "social/robots-txt-generator"
+ },
+ {
+  "slug": "rss-feed-viewer",
+  "category": "social",
+  "title": "RSS Feed Viewer",
+  "description": "Open an RSS or Atom feed file or paste its XML to read the channel and every item, and see which required fields are missing or malformed.",
+  "keywords": [
+   "atom feed",
+   "feed validator",
+   "rss validator",
+   "rss reader",
+   "podcast feed check",
+   "feed xml",
+   "rss checker",
+   "pubdate format",
+   "enclosure",
+   "rss items"
+  ],
+  "host": "social/rss-feed-viewer"
+ },
+ {
+  "slug": "schema-markup-generator",
+  "category": "social",
+  "title": "Schema Markup Generator",
+  "description": "Fill in a form and get JSON-LD structured data for an article, product, FAQ page, local business, event or recipe.",
+  "keywords": [
+   "json-ld",
+   "structured data",
+   "rich results",
+   "rich snippets",
+   "schema.org",
+   "faq schema",
+   "product schema",
+   "recipe schema",
+   "local business schema",
+   "event schema",
+   "article schema"
+  ],
+  "host": "social/schema-markup-generator"
+ },
+ {
+  "slug": "serp-snippet-preview",
+  "category": "social",
+  "title": "SERP Snippet Preview",
+  "description": "See how a page title and meta description may look in a search result, with pixel widths and a warning where either is likely to be cut.",
+  "keywords": [
+   "google preview",
+   "search result preview",
+   "title length",
+   "meta description length",
+   "pixel width",
+   "seo title checker",
+   "truncation",
+   "search snippet"
+  ],
+  "host": "social/serp-snippet-preview"
+ },
+ {
+  "slug": "short-video-safe-zones",
+  "category": "social",
+  "title": "Short Video Safe Zones",
+  "description": "See where TikTok, Instagram Reels and YouTube Shorts cover a vertical video with buttons and captions, on your own frame or clip.",
+  "keywords": [
+   "tiktok safe zone",
+   "reels safe area",
+   "shorts overlay",
+   "vertical video template",
+   "caption placement",
+   "text placement",
+   "ui overlay",
+   "9:16 guide",
+   "tiktok buttons",
+   "video frame check"
+  ],
+  "host": "social/short-video-safe-zones"
+ },
+ {
+  "slug": "sitemap-xml-generator",
+  "category": "social",
+  "title": "Sitemap XML Generator",
+  "description": "Paste a list of page addresses and get a valid sitemap.xml, with optional last-modified dates, change frequency and priority.",
+  "keywords": [
+   "xml sitemap",
+   "sitemap maker",
+   "url list",
+   "search console",
+   "lastmod",
+   "changefreq",
+   "crawl",
+   "seo",
+   "urlset",
+   "index pages"
+  ],
+  "host": "social/sitemap-xml-generator"
+ },
+ {
+  "slug": "small-caps-generator",
+  "category": "social",
+  "title": "Small Caps Generator",
+  "description": "Change lowercase letters into Unicode small capitals for a refined look, with tiny superscript text as well.",
+  "keywords": [
+   "smallcaps",
+   "small capitals",
+   "tiny text",
+   "superscript letters",
+   "mini font",
+   "small letters copy paste",
+   "subtle text",
+   "tiny caps"
+  ],
+  "host": "social/fancy-text-generator"
+ },
+ {
+  "slug": "social-image-maker",
+  "category": "social",
+  "title": "Social Image Maker",
+  "description": "Design post images, banners and link previews for every major network from one template: background, headline, subtitle and logo.",
+  "keywords": [
+   "post image",
+   "quote card",
+   "banner maker",
+   "thumbnail maker",
+   "story template",
+   "safe zone",
+   "twitter header",
+   "og image",
+   "cover photo",
+   "graphic designer",
+   "text on image",
+   "gradient background"
+  ],
+  "host": "social/social-image-maker"
+ },
+ {
+  "slug": "social-character-counter",
+  "category": "social",
+  "title": "Social Media Character Counter",
+  "description": "Check a post against the character limits of X, Instagram, LinkedIn, TikTok, YouTube, Bluesky and text messages as you type.",
+  "keywords": [
+   "twitter character count",
+   "tweet length",
+   "x character limit",
+   "instagram caption length",
+   "linkedin post length",
+   "tiktok caption limit",
+   "youtube title length",
+   "sms segments",
+   "text message length",
+   "meta description length",
+   "letter count",
+   "bluesky"
+  ],
+  "host": "social/social-character-counter"
+ },
+ {
+  "slug": "social-image-resizer",
+  "category": "social",
+  "title": "Social Media Image Resizer",
+  "description": "Resize and crop an image to the right dimensions for Instagram, X, Facebook, LinkedIn and more, with the zoom and position you choose.",
+  "keywords": [
+   "instagram size",
+   "social media image",
+   "crop for instagram",
+   "youtube thumbnail",
+   "twitter image size",
+   "facebook cover",
+   "linkedin banner",
+   "open graph image",
+   "story size",
+   "aspect ratio",
+   "post image",
+   "picture"
+  ],
+  "host": "social/social-image-resizer"
+ },
+ {
+  "slug": "social-image-size-guide",
+  "category": "social",
+  "title": "Social Media Image Size Guide",
+  "description": "Look up the pixel sizes and shapes for posts, stories, covers and profile photos on each platform, and download a blank template.",
+  "keywords": [
+   "image dimensions",
+   "instagram size",
+   "story size",
+   "youtube banner size",
+   "linkedin banner size",
+   "cover photo size",
+   "profile picture size",
+   "aspect ratio",
+   "post dimensions",
+   "thumbnail size",
+   "cheat sheet"
+  ],
+  "host": "social/social-image-size-guide"
+ },
+ {
+  "slug": "strikethrough-text",
+  "category": "social",
+  "title": "Strikethrough Text",
+  "description": "Cross out, underline, double underline, slash or overline text with combining marks that survive copy and paste.",
+  "keywords": [
+   "strike through",
+   "crossed out text",
+   "line through text",
+   "underline text",
+   "cross out words",
+   "combining characters",
+   "overline",
+   "slashed text"
+  ],
+  "host": "social/fancy-text-generator"
+ },
+ {
+  "slug": "thread-splitter",
+  "category": "social",
+  "title": "Thread Splitter",
+  "description": "Split long text into numbered posts that each fit the character limit of X, Threads, Bluesky or a limit you set.",
+  "keywords": [
+   "tweet splitter",
+   "twitter thread maker",
+   "tweetstorm",
+   "split text into tweets",
+   "x thread",
+   "threads app",
+   "bluesky thread",
+   "long post",
+   "chunk text",
+   "character limit"
+  ],
+  "host": "social/thread-splitter"
+ },
+ {
+  "slug": "upside-down-text",
+  "category": "social",
+  "title": "Upside Down Text",
+  "description": "Flip text on its head with rotated look-alike characters and reversed order, ready to paste anywhere.",
+  "keywords": [
+   "flip text",
+   "rotate text",
+   "reverse text",
+   "turn text over",
+   "mirror letters",
+   "australian text",
+   "flipped writing",
+   "text flipper"
+  ],
+  "host": "social/fancy-text-generator"
+ },
+ {
+  "slug": "x-header-image",
+  "category": "social",
+  "title": "X Header Image",
+  "description": "Make a 1500 × 500 header for your X profile, with the area under your round profile picture marked before you upload.",
+  "keywords": [
+   "twitter header",
+   "twitter banner",
+   "profile header",
+   "1500x500",
+   "3:1 banner",
+   "cover image",
+   "profile banner",
+   "header photo"
+  ],
+  "host": "social/social-image-maker"
+ },
+ {
+  "slug": "x-post-image",
+  "category": "social",
+  "title": "X Post Image",
+  "description": "Build a 1600 × 900 image for a post on X, in the 16:9 shape the timeline shows without cutting it down.",
+  "keywords": [
+   "twitter image",
+   "tweet image",
+   "twitter post size",
+   "1600x900",
+   "16:9 image",
+   "timeline image",
+   "quote graphic",
+   "in-stream photo"
+  ],
+  "host": "social/social-image-maker"
+ },
+ {
+  "slug": "youtube-banner-image",
+  "category": "social",
+  "title": "YouTube Banner Image",
+  "description": "Design 2560 × 1440 YouTube channel art with the bands shown on TVs, computers, tablets and phones marked on a check image.",
+  "keywords": [
+   "channel art",
+   "youtube header",
+   "channel banner",
+   "2560x1440",
+   "banner safe area",
+   "youtube cover",
+   "channel art template",
+   "tv safe area"
+  ],
+  "host": "social/social-image-maker"
+ },
+ {
+  "slug": "youtube-chapters-formatter",
+  "category": "social",
+  "title": "YouTube Chapters Formatter",
+  "description": "Turn rough timestamp notes into a clean chapter list for a video description, and check it against the rules YouTube sets.",
+  "keywords": [
+   "video chapters",
+   "timestamps",
+   "youtube timestamps",
+   "description chapters",
+   "chapter markers",
+   "key moments",
+   "timestamp list",
+   "video sections"
+  ],
+  "host": "social/youtube-chapters-formatter"
+ },
+ {
+  "slug": "youtube-thumbnail-image",
+  "category": "social",
+  "title": "YouTube Thumbnail Image",
+  "description": "Make a 1280 × 720 video thumbnail with big shadowed text over a still from your video, a gradient or a solid color.",
+  "keywords": [
+   "video thumbnail",
+   "thumbnail maker",
+   "yt thumbnail",
+   "custom thumbnail",
+   "1280x720",
+   "16:9 thumbnail",
+   "clickable cover",
+   "video cover image"
+  ],
+  "host": "social/social-image-maker"
  }
 ]

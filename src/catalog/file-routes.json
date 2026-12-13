@@ -1,5 +1,21 @@
 [
  {
+  "href": "/tools/image-splitter/",
+  "title": "Image Splitter",
+  "action": "Split into tiles",
+  "relevance": 30,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "image/webp",
+   "image/avif",
+   "application/zip"
+  ]
+ },
+ {
   "href": "/tools/base32-codec/",
   "title": "Base32 Encoder & Decoder",
   "action": "Encode as Base32",
@@ -1811,5 +1827,214 @@
    "application/x-pem-file"
   ],
   "produces": []
+ },
+ {
+  "href": "/tools/fancy-to-plain-text/",
+  "title": "Fancy Text to Plain Text",
+  "action": "Convert to plain text",
+  "relevance": 20,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/hashtag-formatter/",
+  "title": "Hashtag Formatter",
+  "action": "Make hashtags",
+  "relevance": 20,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/hashtag-suggester/",
+  "title": "Hashtag Suggester",
+  "action": "Suggest hashtags",
+  "relevance": 20,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/caption-formatter/",
+  "title": "Instagram Caption Formatter",
+  "action": "Format a caption",
+  "relevance": 20,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/keyword-density-checker/",
+  "title": "Keyword Density Checker",
+  "action": "Keyword density",
+  "relevance": 20,
+  "accepts": [
+   "text/plain",
+   "text/markdown",
+   "text/html"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/link-in-bio-builder/",
+  "title": "Link in Bio Builder",
+  "action": "Use as link page photo",
+  "relevance": 3,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "text/html"
+  ]
+ },
+ {
+  "href": "/tools/open-graph-preview/",
+  "title": "Open Graph Preview",
+  "action": "Preview link card",
+  "relevance": 30,
+  "accepts": [
+   "text/html"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/profile-picture-maker/",
+  "title": "Profile Picture Maker",
+  "action": "Make a profile picture",
+  "relevance": 40,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/quote-card-maker/",
+  "title": "Quote Card Maker",
+  "action": "Use as quote background",
+  "relevance": 5,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/rss-feed-viewer/",
+  "title": "RSS Feed Viewer",
+  "action": "Read feed",
+  "relevance": 80,
+  "accepts": [
+   "application/xml",
+   "application/rss+xml",
+   "application/atom+xml"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/short-video-safe-zones/",
+  "title": "Short Video Safe Zones",
+  "action": "Check safe zones",
+  "relevance": 15,
+  "accepts": [
+   "image:raster",
+   "video/*"
+  ],
+  "produces": [
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/sitemap-xml-generator/",
+  "title": "Sitemap XML Generator",
+  "action": "Make a sitemap",
+  "relevance": 20,
+  "accepts": [
+   "text/plain",
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "application/xml"
+  ]
+ },
+ {
+  "href": "/tools/social-image-maker/",
+  "title": "Social Image Maker",
+  "action": "Make a social post",
+  "relevance": 25,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp",
+   "application/zip"
+  ]
+ },
+ {
+  "href": "/tools/social-character-counter/",
+  "title": "Social Media Character Counter",
+  "action": "Count characters",
+  "relevance": 20,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/social-image-resizer/",
+  "title": "Social Media Image Resizer",
+  "action": "Resize for social",
+  "relevance": 55,
+  "accepts": [
+   "image/*"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/thread-splitter/",
+  "title": "Thread Splitter",
+  "action": "Split into a thread",
+  "relevance": 25,
+  "accepts": [
+   "text/plain",
+   "text/markdown"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/youtube-chapters-formatter/",
+  "title": "YouTube Chapters Formatter",
+  "action": "Format video chapters",
+  "relevance": 10,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
  }
 ]

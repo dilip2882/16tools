@@ -90,6 +90,7 @@
     "turndown": "7.2.5",
     "unicode-character-name": "1.0.0",
     "unicode-character-properties": "1.0.1",
+    "unicode-emoji-json": "0.9.0",
     "xlsx": "./vendor/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
