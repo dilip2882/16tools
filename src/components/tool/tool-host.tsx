@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { m } from "#/i18n/messages";
+import { isLoadFailure } from "#/stale-build";
 import { Button } from "#/ui/Button";
 import { Notice, Skeleton } from "#/ui/feedback";
 import { ToolRuntimeProvider, type ToolRuntime } from "#/ui/tool-runtime";
@@ -28,13 +29,6 @@ const TOOLS: ReadonlyMap<string, ReactElement> = new Map(
 );
 
 /** The exact messages browsers give when a chunk never arrived (usually a deploy since load). */
-const LOAD_FAILURE =
-  /^(?:Failed to load chunk |Loading (?:CSS )?chunk \S+ failed|(?:Failed to fetch|error loading) dynamically imported module\b|Importing a module script failed\b)/;
-
-function isLoadFailure(error: Error): boolean {
-  return error.name === "ChunkLoadError" || LOAD_FAILURE.test(error.message);
-}
-
 function ToolSkeleton() {
   return (
     <div className="flex min-h-[26rem] flex-col gap-4" aria-busy="true">
