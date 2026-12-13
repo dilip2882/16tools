@@ -3,6 +3,8 @@ import { join } from "node:path";
 
 import { expect, test } from "vite-plus/test";
 
+import { CATEGORY_IDS } from "#/content/categories";
+
 // Guards the one utilities source: every semantic colour a generated component references must be
 // mapped in `@theme inline`, and every R2.2 token must exist in both themes.
 
@@ -32,18 +34,7 @@ const COLOR_TOKENS = [
   "ring",
   "success",
   "destructive",
-  "cat-image",
-  "cat-pdf",
-  "cat-data",
-  "cat-developer",
-  "cat-text",
-  "cat-design",
-  "cat-files",
-  "cat-utilities",
-  "cat-business",
-  "cat-social",
-  "cat-security",
-  "cat-media",
+  ...CATEGORY_IDS.map((id) => `cat-${id}`),
 ];
 
 // Utility names that follow `bg-`/`text-`/`border-`/`ring-`/`fill-` but are not colours.

@@ -40,7 +40,7 @@ export function findSilence(audio: AudioData, thresholdDb: number): FrameRange[]
       let sum = 0;
       for (let index = from; index < to; index += 1) {
         const value = channel[index] ?? 0;
-        if (value === value) sum += value * value;
+        if (!Number.isNaN(value)) sum += value * value;
       }
       loudest = Math.max(loudest, Math.sqrt(sum / (to - from)));
     }

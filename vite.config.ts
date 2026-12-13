@@ -56,8 +56,6 @@ export default defineConfig({
     // Imported tools assert speed on very large inputs (e.g. "under 5 s"); with every file running
     // in parallel the machine is saturated, so a timing failure gets two more tries.
     retry: 2,
-    // A tool's first import transforms its whole engine; under full load that exceeds 5 s.
-    testTimeout: 15_000,
   },
   staged: {
     "*.{js,ts,jsx,tsx,json,jsonc,css,md}": "vp check --fix",

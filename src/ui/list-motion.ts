@@ -40,9 +40,13 @@ export function useListMotion<T extends HTMLElement>(): RefObject<T | null> {
       const load = readyToMove();
       if (load) {
         asked.current = true;
-        load.then((arrived) => {
-          if (list.isConnected) arrived?.followRows(list);
-        });
+        // A failed load only loses the animation; the rows already render.
+        load.then(
+          (arrived) => {
+            if (list.isConnected) arrived?.followRows(list);
+          },
+          () => {},
+        );
       }
     }
   });

@@ -11,4 +11,4 @@ A defect you find and do not fix now becomes a file here, not a comment.
 
 Each issue: **What** (observed behaviour, `path:line`), **Expected**, **Repro**, **Severity** (`high` breaks a tool or leaks data; `medium` wrong output in an edge case; `low` polish), **Owner rule** it breaks, **Fix idea**.
 
-Open issues: none yet.
+Open issues: [ISS-1](open/ISS-1-file-routes-json-missing.md) "try another tool" suggestions fetch a file the build never writes.

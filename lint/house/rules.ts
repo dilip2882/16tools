@@ -6,6 +6,7 @@ import { trackReactImports } from "./react-imports.ts";
 // only fit its server-backed app. `noNetwork` is ours: the browser-only privacy rule as a check.
 
 const MEMO_HOOKS = new Set(["useMemo", "useCallback"]);
+const EFFECT_HOOKS = new Set(["useEffect", "useLayoutEffect", "useInsertionEffect"]);
 
 /** More bound names than this in one object pattern is "overzealous". */
 const MAX_DESTRUCTURED = 5;
@@ -22,6 +23,32 @@ export const noManualMemoizationRule = defineRule({
   },
   create(context) {
     const react = trackReactImports(MEMO_HOOKS);
+
+    return {
+      ImportDeclaration: react.onImport,
+      CallExpression(node) {
+        const hook = react.reactCallee(node);
+        if (hook) context.report({ node: node.callee, messageId: "banned", data: { hook } });
+      },
+    };
+  },
+});
+
+/**
+ * An effect synchronises with a system outside React (a subscription, a timer, a DOM API). That
+ * belongs in one named hook in `src/ui` or `src/lib`; a page or a tool calls the hook.
+ */
+export const noEffectHooksRule = defineRule({
+  meta: {
+    type: "problem",
+    docs: { description: "Disallow effect hooks in pages, components and tools." },
+    messages: {
+      banned:
+        "`{{hook}}` is not allowed here. Derive the value in render, do the work in the event handler, or reset state with a `key`. An effect that syncs with an external system goes in one named hook under `src/ui` or `src/lib` (react.dev/learn/you-might-not-need-an-effect).",
+    },
+  },
+  create(context) {
+    const react = trackReactImports(EFFECT_HOOKS);
 
     return {
       ImportDeclaration: react.onImport,

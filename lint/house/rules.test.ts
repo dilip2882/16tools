@@ -2,6 +2,7 @@ import { RuleTester } from "vite-plus/lint/plugins-dev";
 import { describe, test } from "vite-plus/test";
 
 import {
+  noEffectHooksRule,
   noManualMemoizationRule,
   noNetworkRule,
   noOverzealousDestructuringRule,
@@ -58,5 +59,19 @@ tester.run("no-network", noNetworkRule, {
     { code: "new WebSocket(url);", errors: [{ messageId: "banned" }] },
     { code: "new EventSource(url);", errors: [{ messageId: "banned" }] },
     { code: "navigator.sendBeacon(url, data);", errors: [{ messageId: "banned" }] },
+  ],
+});
+
+tester.run("no-effect-hooks", noEffectHooksRule, {
+  valid: ['import { useState } from "react"; useState(0);', "function useEffect() {} useEffect();"],
+  invalid: [
+    {
+      code: 'import { useEffect, useLayoutEffect } from "react"; useEffect(() => {}); useLayoutEffect(() => {});',
+      errors: [{ messageId: "banned" }, { messageId: "banned" }],
+    },
+    {
+      code: 'import * as React from "react"; React.useEffect(() => {});',
+      errors: [{ messageId: "banned" }],
+    },
   ],
 });

@@ -1,11 +1,34 @@
 import type { OxlintConfig } from "vite-plus/lint";
 
+import { LINT_RATCHET } from "./ratchet-list.ts";
+
 // The lint gate, ported from the owner's edtech repo (`tools/vite-plus/lint.ts`): the ESLint,
 // React, React Compiler, TanStack Router, import, promise and unicorn rule sets, the vendored
 // anti-slop plugin (MIT, `lint/anti-slop/`) and this repo's house rules (`lint/house/`).
 // Every rule is an error except the few marked "warn". Read by `vite.config.ts`.
 
 const UI_CODE = ["src/routes/**", "src/components/**", "src/tools/**", "src/ui/**"];
+
+/** Pages, components and tools; effect hooks live in the primitives under `src/ui` and `src/lib`. */
+const FEATURE_CODE = ["src/routes/**", "src/components/**", "src/tools/**"];
+
+/**
+ * Files that broke a rule when it was introduced (mostly the imported OpenJellyKit layer), with
+ * that rule off for exactly them. A new violation anywhere else fails lint, and the list only
+ * shrinks: `node lint/ratchet.mjs --check` fails on a listed file that now passes, `--prune`
+ * removes it. Never add a file by hand. `LINT_RATCHET=off` lints without the list.
+ */
+const ratchetList: Readonly<Record<string, readonly string[]>> = LINT_RATCHET;
+const ratchetOverrides =
+  process.env.LINT_RATCHET === "off"
+    ? []
+    : Object.entries(ratchetList).map(([rule, files]) => ({
+        // Route folders contain glob syntax (`{-$locale}`, `$slug.tsx`); match it literally.
+        files: files.map((file) =>
+          file.replaceAll("[", "[[]").replaceAll("{", "[{]").replaceAll("}", "[}]"),
+        ),
+        rules: { [rule]: "off" as const },
+      }));
 
 const LOCALIZED_ROUTER_IMPORTS = {
   name: "@tanstack/react-router",
@@ -61,6 +84,10 @@ export const lintConfig = {
       },
     },
     {
+      files: FEATURE_CODE,
+      rules: { "house/no-effect-hooks": "error" },
+    },
+    {
       files: ["src/**/*.{ts,tsx}"],
       rules: {
         "house/no-manual-memoization": "error",
@@ -81,9 +108,16 @@ export const lintConfig = {
       rules: { "house/no-type-assertion": "off" },
     },
     {
-      files: ["**/scripts/**", "**/*.test.ts", "**/*.test.tsx", "vite.config.ts"],
+      files: [
+        "**/scripts/**",
+        "lint/ratchet.mjs",
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "vite.config.ts",
+      ],
       rules: { "eslint/no-console": "off" },
     },
+    ...ratchetOverrides,
   ],
   rules: {
     // anti-slop (vendored dmmulroy/anti-slop): reject low-evidence patterns.
@@ -266,15 +300,6 @@ export const lintConfig = {
     // shadcn registry (ui-sdk-mira) code, written by `shadcn add`. Never hand-edited here, so our
     // formatting and house rules are not applied; hand-written components live in `src/components/`.
     "src/components/ui/**",
-    // OpenJellyKit tool layer (MIT), copied byte for byte by `scripts/kit-import.mjs` so upstream
-    // fixes can be re-imported. Checked by tsc, its own tests and the CSP, not by our style rules.
-    "src/content/**",
-    "src/engines/**",
-    "src/lib/**",
-    "src/shells/**",
-    "src/strings/**",
-    "src/tools/*/*/**",
-    "src/ui/**",
     "lint/anti-slop/**",
     ".agents/**",
     ".claude/**",

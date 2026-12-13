@@ -52,6 +52,7 @@
 | `bun run preview`      | Serve `dist/client` with Wrangler exactly as Cloudflare will           |
 | `vp check`             | Format + lint + type-aware lint (the gate; `--fix` to format)          |
 | `bun run check-types`  | `tsc --noEmit`                                                         |
+| `bun run lint:ratchet` | Fail when a file listed in `lint/ratchet-list.ts` now passes its rule  |
 | `bun run test`         | Vitest via `vp test`                                                   |
 | `bun run i18n:check`   | Every locale has every message key, none empty                         |
 | `bun run i18n:compile` | Recompile Paraglide messages (Vite and `check-types` do it if missing) |

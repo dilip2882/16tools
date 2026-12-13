@@ -44,6 +44,9 @@ jobs:
       - name: Format, lint, type-aware lint
         run: vp check
 
+      - name: Lint ratchet only shrinks
+        run: vp run lint:ratchet
+
       - name: Type check
         run: vp run check-types
 

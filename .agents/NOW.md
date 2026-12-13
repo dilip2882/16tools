@@ -4,38 +4,42 @@ Read first. Rewrite at the end of every slice or session.
 
 ## Now
 
-**2026-12-13: P00 Foundations shipped and live at https://16tools.dilip2882.com** (repo `dilip2882/16tools`, branch `main`).
+**2026-12-13: 75 text tools are live at https://16tools.dilip2882.com** (repo `dilip2882/16tools`, branch `main`).
 
-- **Deploy:** `bun run deploy` (Wrangler OAuth on the owner's machine), or push to `main`: `.github/workflows/deploy.yml` runs the gate and then deploys. It needs the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (not set yet; `gh` is not signed in). Pull requests run `ci.yml`.
-
-- **Stack:** TanStack Start 1.170 + React 19 + Tailwind 4, Vite+ 1.7 (`vp`), Bun 1.4.5, Node 26. One package. Decision note: [notes/2026-12-13-stack.md](notes/2026-12-13-stack.md).
-- **Static output:** every route is prerendered to `dist/client/**/index.html` with `sitemap.xml` and `404.html`; `wrangler.jsonc` is an assets-only Worker (no `main`). `bun run deploy:check` passes (46 assets, no bindings).
-- **Code:** catalogue in `src/catalog/` (12 categories, 1 live tool), lazy per-tool widgets via `src/tools/load.ts`, routes in groups `(site)/` and `(catalog)/`, first tool `word-counter` with tests.
-- **Gate (2026-12-13):** `vp check` pass · `bun run check-types` pass · `bun run test` 2/2 pass · `bun run build` 16 pages prerendered.
-- **Research:** ten delegated reports (A–J, all on free models) → [tool feasibility](research/2026-12-13-tool-feasibility.md): no tool needs a server; three deferred (`latex-editor`, `pptx-to-pdf`, `pdf-watermark-remover`).
-- **Since:** C (media and files) landed: 52 tools, none needs a server. K1 (architecture), K2 (engines: covers 533 of our 551 tools; 68 engines port as-is, 35 need an adapter; drop LGPL LAME and libheif) and K3 (health: builds, but its own lint and tests fail) landed. Pending: a port-or-fork recommendation. L (plugin, tool and skill naming from the ChatGPT and Claude directories) is applied to A01.
-- **i18n (2026-12-13):** Paraglide JS 3.5.1 (MIT), set up like edtech as `src/i18n/` ([rule](rules/i18n.md)).
-  - Pages live under `{-$locale}/`, with UI text in `m.*()`, a localized `Link`, hreflang in `head` and sitemap alternates.
-  - Only `en` ships. A temporary `hi` build was verified end to end, then removed.
-  - Runtime cost: about 1.4 KB gzipped.
-- **Agent system:** rules, skills (linked into `.claude/skills/`), roles, free-model workflow, PRDs, notes, issues; reference clones in `.internal/` (see `.internal/README.md`).
-
-## In flight (2026-12-13, later)
-
-- **Owner decisions today:** (1) port OpenJellyKit (MIT) directly, notices in `THIRD_PARTY_NOTICES.md`; licences are not a blocker (LGPL as a separate file OK, GPL with a PRD note), page copy still our own; (2) UI feel = quiet near-monochrome productivity app ([mockup-v2](prds/platform/P01-design-system/mockup-v2.html)); v1 with tinted tiles was rejected as "AI slop"; (3) Inter (OFL) allowed; (4) keep TanStack Start layout, group `src/components/{shell,catalog,tool}`, generated `src/ui` excluded from lint/fmt, import direction enforced by lint (P01 Task 7).
-- **P01:** plan [Revision 2](prds/platform/P01-design-system/PLAN.md) + [review](prds/platform/P01-design-system/PLAN-REVIEW.md). Task 0 (deps) done by the coordinator. Task 1a delegated (Command Code `deepseek/deepseek-v4.1-flash`). Then 1b → 2a → 2b → 3 → 4 → 5 → 6a/6b → 7, serial.
-- **Tool pipeline (parallel to P01, disjoint files):** per batch of engines: read the OpenJellyKit engine + its tools, quick best-practice research, port with tests into `src/engines/<name>/` (notice line on top), pass our stricter lint. Batch 1 delegated: text-case, text-lines, text-stats, text-extract, unicode-text-styles, base64, json-source + `src/lib/{growth,strings,errors}`. Tool pages wire up after P01 Task 4 (tool layout) and P02 (per-tool folder contract, K1 §Tool contract, `import.meta.glob` registry so parallel agents never share one catalogue file).
-- **Research M** (UI component sources: ReUI, shadcn, Origin, Kibo, Base UI, cmdk, code editors) delegated.
+- **Deploy:**
+  - `bun run deploy` runs from the owner's machine with Wrangler OAuth. Or push to `main`, and `.github/workflows/deploy.yml` deploys after the gate.
+  - The workflow needs the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. They are not set yet.
+- **Stack:** TanStack Start 1.170 + React 19 (Compiler) + Tailwind 4, Vite+ (`vp`), Bun, Node 26, Paraglide (en only). It is one package and prerenders to static HTML for an assets-only Worker.
+- **Tools come from OpenJellyKit** (MIT), ported whole. Owner decision 2026-12-13; licences are not a blocker.
+  - `node scripts/kit-import.mjs <category>` copies the category's import closure into `src/{content,engines,lib,shells,strings,ui,tools}`. It prints the packages to install at upstream's exact versions.
+  - Then `UPDATE_CATALOG=1 vp test run src/catalog` regenerates `src/catalog/kit.json`.
+  - Pages: `src/components/tool/` (host and page), `src/catalog/tool-page.ts`, and the routes under `{-$locale}/(catalog)/`.
+- **Quality gate (adopted from edtech on 2026-12-13):**
+  - Lint covers the imported layer under a **ratchet** (`lint/ratchet-list.ts`, `bun run lint:ratchet`, also in CI). 47 rules list kit files; none of our own code is listed.
+  - New `house/no-effect-hooks` rule: no `useEffect` or `useLayoutEffect` in routes, components or tools.
+  - Updated: [code-quality](rules/code-quality.md), [frontend](rules/frontend.md) (state ownership), [coding-standards](rules/coding-standards.md), [testing](rules/testing.md), [catalog](rules/catalog.md).
+- **Gate at the last commit:** `vp check` pass (534 files) · `check-types` pass · `i18n:check` pass · `lint:ratchet` current · `vp test` 1130/1130 · build prerenders 79 pages (281 files).
+- **Audit:** [principal audit](audits/2026-12-13-principal-audit.md).
 
 ## Next
 
-1. **Owner decisions:** which languages to ship besides English (each needs translated catalogue copy); brand/primary colour (P01); whether `planned` tools get pages (P02, default no); set the two GitHub deploy secrets; buy 16tools.site when ready (then change `SITE.origin`, `robots.txt` and the `wrangler.jsonc` route together).
-2. **P01 Design system** (ready): delegate to Command Code `deepseek/deepseek-v4.1-flash` with the [delegate skill](skills/delegate/SKILL.md) brief.
-3. **P02 Catalogue seed** in parallel (data only, disjoint from P01's files): split into per-category files written by several free models; coordinator merges into `src/catalog/`.
-4. **P03 Tool page template**, then engines in tracker order: E01 text/data and E02 calculators first (≈225 easy tools), then E04 raster, E05 PDF, E03 dev/security, E06 design, E07 files, E08 media.
-5. **A01 Agent access:** spike an MCP Apps widget (file input inside the host iframe) before committing; WebMCP on tool pages is cheap once engines exist.
+1. **Import the next categories**, one commit and deploy each: code, data, calc, security, design, social, then image, pdf, media, files, business.
+   - Skip any tool with `flags.network`.
+   - After each import, run `node lint/ratchet.mjs --list`. A new kit violation must be fixed, or treated as a moved file when it is a re-import.
+2. **Shrink the ratchet** while touching tools. Remove tool effects first (the `house/no-effect-hooks` entries).
+3. **ISS-1:** generate `/file-routes.json` or inline it.
+4. **Per-route JS:** tool pages are about 128.9 KB gzip against a 128,000 B budget. Measure with `node scripts/measure-page-js.mjs`.
+5. **P01 shell:**
+   - Task 1b: a theme script that sets `.dark` and `data-theme`.
+   - The v2 shell: sidebar, top bar and Ctrl K. Then restyle the shells to [mockup-v2](prds/platform/P01-design-system/mockup-v2.html).
+6. **Headers:** CSP and HSTS in `public/_headers` (`connect-src 'self'`, `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'`).
+7. **Owner:**
+   - Set the two GitHub deploy secrets.
+   - Decide on languages besides English.
+   - Buy 16tools.site when ready.
 
 ## Handoff notes
 
-- Delegation: free models only ([MODEL-WORKFLOW](agents/MODEL-WORKFLOW.md)); `opencode-go/*` hit its monthly limit on 2026-12-13.
-- `vp check --fix` must not touch vendored skills (ignored in `vite.config.ts`); if one is changed, re-copy it from the edtech repo.
+- **Delegation** uses free models only ([MODEL-WORKFLOW](agents/MODEL-WORKFLOW.md)). `opencode-go/*` hit its monthly limit on 2026-12-13.
+- **Formatting:** imported kit files are fmt-ignored, to keep upstream diffs readable. A fix we make there is overwritten by a re-import, so check `git diff` afterwards.
+- **Test timing:** wall-clock tests in the kit are load-sensitive. Give a flaky one several times its measured cost (as in `word-wrap/logic.test.ts`), never a global timeout.

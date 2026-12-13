@@ -6,6 +6,12 @@
 - Cover the normal case, empty input, the largest realistic input shape, malformed input, and Unicode/emoji where text is involved.
 - Binary engines (PDF, image, ZIP) test with **tiny fixtures** (< 50 KB) generated in the test or stored under `src/engines/<name>/fixtures/`.
 
+- **Every tool mounts.** `src/components/tool/tools.smoke.test.tsx` renders each catalogue host in jsdom and fails on a thrown error or an empty render. `src/catalog/kit.test.ts` keeps `kit.json` in step with the `meta.ts` files (`UPDATE_CATALOG=1 vp test run src/catalog` regenerates it).
+- **A load-sensitive test sets its own timeout**, sized to its measured cost, as a named constant. The global default stays. A wall-clock assertion guards against a complexity regression (quadratic, freezing), not a speed: give it several times the measured cost.
+- **A new check must fail on a deliberately bad example before it is trusted.** Lint rules get a `RuleTester` case; a source scan gets a fixture that breaks it.
+- **Arrange, act, assert.** Each test makes its own data. Test behaviour, not implementation. In component tests, query by role and accessible name, not `data-testid`.
+- **Don't weaken or delete a test to get green.** Change the expectation in the change that changes the behaviour.
+
 ## What does not
 
 - **No E2E suite.** Do not add Playwright/Cypress tests or config (owner rule, shared with edtech). The coordinator checks UI in a real browser with the preview tools and reports what was checked.
@@ -13,4 +19,4 @@
 
 ## Evidence words
 
-Report each check as **PASS** (ran, output shown), **FAIL** (ran, output shown), or **BLOCKED** (could not run; give the exact command). Never claim a check passed without its output.
+Report each check as **PASS** (ran against the final edits, output shown), **FAIL** (ran, failing lines quoted), **BLOCKED** (could not run; give the exact command and what would unblock it) or **NOT REQUIRED** (say why, e.g. a Markdown-only change). A previous run, static reading or "it should pass" is not evidence.

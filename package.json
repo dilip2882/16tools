@@ -12,6 +12,7 @@
     "check": "vp check",
     "check-types": "node src/i18n/scripts/ensure.mjs && tsc --noEmit",
     "lint": "vp lint",
+    "lint:ratchet": "node lint/ratchet.mjs --check",
     "format": "vp fmt",
     "test": "vp test",
     "deploy": "vp build && wrangler deploy",

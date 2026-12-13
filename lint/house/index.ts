@@ -1,6 +1,7 @@
 import { definePlugin } from "vite-plus/lint/plugins";
 
 import {
+  noEffectHooksRule,
   noManualMemoizationRule,
   noNetworkRule,
   noOverzealousDestructuringRule,
@@ -15,6 +16,7 @@ const housePlugin = definePlugin({
     "no-type-assertion": noTypeAssertionRule,
     "no-overzealous-destructuring": noOverzealousDestructuringRule,
     "no-network": noNetworkRule,
+    "no-effect-hooks": noEffectHooksRule,
   },
 });
 

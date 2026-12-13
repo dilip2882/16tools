@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { expect, test } from "vitest";
+import { expect, test } from "vite-plus/test";
 
 import { CATEGORY_IDS } from "#/content/categories";
 import type { ToolMeta } from "#/lib/tool";
