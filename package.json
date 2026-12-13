@@ -6,8 +6,9 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "vp dev --port 3000",
-    "build": "vp build",
+    "dev": "node scripts/copy-vendor.mjs && vp dev --port 3000",
+    "build": "node scripts/copy-vendor.mjs && vp build",
+    "vendor:update": "node scripts/copy-vendor.mjs --update",
     "preview": "wrangler dev",
     "check": "vp check",
     "check-types": "node src/i18n/scripts/ensure.mjs && tsc --noEmit",

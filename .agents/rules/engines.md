@@ -29,6 +29,19 @@ Every CDN-loaded payload is named here with its URL pattern before it ships:
 | ---------- | ------- | ------ |
 | (none yet) |         |        |
 
+## Payloads (`public/vendor/`)
+
+Heavy engine files (wasm, workers, OCR data) are copied unchanged from their npm packages into `public/vendor/<engine>/` by `scripts/copy-vendor.mjs` and served same-origin; nothing is fetched from a CDN. This is the self-hosted form of the ≤ 25 MiB row above: payloads that must stay separate unmodified files (LGPL) or are loaded by worker/wasm URL live under `/vendor` rather than being bundled into `/assets`. `public/vendor/` is gitignored; the committed `vendor-manifest.json` records the size and SHA-256 of every placed file, and the script refuses to run when `node_modules` no longer matches it, so an engine binary changes only through a reviewed manifest update. Each package's `LICENSE`/`COPYING` is copied beside its files (extensionless notice files get `.txt`) with a short `SOURCE.txt` naming the package and version.
+
+To add or upgrade a payload:
+
+1. Add or update its `ASSETS` entry (`pkg`, `from`, `to`) in `scripts/copy-vendor.mjs`.
+2. Run `bun run vendor:update` to copy the files and rewrite `vendor-manifest.json`, then commit the manifest. The script also fails on any file over 25 MiB.
+3. Expose the same-origin path in `src/lib/vendor/urls.ts` and load it by URL in the engine's worker. LGPL payloads (LAME, libheif/libde265) stay separate unmodified files, never bundled into our chunks.
+4. Record the package and its upstream licence in `THIRD_PARTY_NOTICES.md`.
+
+`bun run dev` and `bun run build` run the script first: in verify mode it populates `public/vendor/` and exits 1 if `node_modules` has drifted from the manifest. `bun run vendor:update` is the only mode that rewrites `vendor-manifest.json`.
+
 ## Cross-origin isolation
 
 `SharedArrayBuffer` (multi-threaded WASM such as ffmpeg's `core-mt`) needs COOP + COEP. Set them **per path** in `public/_headers` only for the tool routes that need them, prefer `Cross-Origin-Embedder-Policy: credentialless`, and always keep a single-threaded fallback. Never isolate the whole site.

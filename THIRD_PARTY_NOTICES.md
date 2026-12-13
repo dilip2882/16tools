@@ -33,3 +33,15 @@ SOFTWARE.
 ## SheetJS Community Edition (`vendor/xlsx-0.20.3.tgz`)
 
 Apache-2.0, © SheetJS LLC. Vendored as the tarball SheetJS publishes on its own CDN (the npm `xlsx` package stops at 0.18.5), exactly as OpenJellyKit vendors it. The licence text ships inside the tarball (`package/LICENSE`).
+
+## Vendored engine payloads (`public/vendor/`)
+
+These packages are copied unchanged from npm by `scripts/copy-vendor.mjs` and served from our own origin. Each package's own licence file is placed beside the payload (as `LICENSE.txt`), with a `SOURCE.txt` naming the package and version; `vendor-manifest.json` records every file's size and SHA-256.
+
+- **pdfjs-dist 6.5.438** — Apache-2.0, © Mozilla and individual contributors. The PDF parser worker, character maps, standard fonts, wasm image decoders and ICC profiles are copied to `/vendor/pdfjs/`. The package `LICENSE` and the licence files of its bundled third-party components (Liberation fonts, Foxit/PDFium, Adobe cmaps, OpenJPEG, JBIG2, qcms, QuickJS) ship under `cmaps/`, `standard_fonts/`, `wasm/` and `iccs/` and travel with those files.
+- **@neslinesli93/qpdf-wasm 0.3.1** — the qpdf program compiled to WebAssembly (`qpdf.wasm`, qpdf 12.2.0) is **Apache-2.0** (QPDF contributors); the package's JavaScript glue and build files are ISC, © 2026 Tommaso Pifferi. Served as separate unmodified files `/vendor/qpdf/qpdf.js` and `/vendor/qpdf/qpdf.wasm`; the package's ISC `LICENSE` is copied to `/vendor/qpdf/LICENSE.txt`.
+- **wasm-media-encoders 0.7.0** — the package's build files and encoder interface are MIT, © 2020–2024 arseneyr; `mp3.wasm` is the LAME MP3 encoder 3.100, under **LGPL-2.0-or-later**. It is served as one separate unmodified file, `/vendor/mp3/mp3.wasm`, loaded by URL in a worker and never bundled into our chunks; the package MIT `LICENSE` is copied to `/vendor/mp3/LICENSE.txt`.
+- **libheif-js 1.23.5** — **LGPL-3.0-or-later**; the package `LICENSE` is the GNU LGPL version 3 text and covers libheif and the libde265 HEVC decoder compiled into `libheif.wasm` (decoding only; no HEVC encoder is compiled in). Served as separate unmodified files `/vendor/heif/libheif.js` and `/vendor/heif/libheif.wasm`, loaded by URL; the LGPL `LICENSE` is copied to `/vendor/heif/LICENSE.txt`.
+- **tesseract.js 7.0.0** — Apache-2.0. The worker script is copied to `/vendor/tesseract/worker.min.js`; `LICENSE.md` is copied to `/vendor/tesseract/LICENSE.txt`.
+- **tesseract.js-core 7.0.0** — Apache-2.0. The recognition cores are copied to `/vendor/tesseract/core/`; `LICENSE` is copied to `/vendor/tesseract/core/LICENSE.txt`.
+- **@tesseract.js-data/eng 1.0.0** — the npm package declares MIT and ships no licence file. It contains English trained data for Tesseract; the Tesseract tessdata project publishes its trained data under Apache-2.0. Copied to `/vendor/tesseract/lang/eng.traineddata.gz` with a `SOURCE.txt`.

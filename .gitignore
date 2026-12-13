@@ -12,6 +12,9 @@ dist-ssr
 __unconfig*
 todos.json
 
+# engine payloads copied from node_modules by scripts/copy-vendor.mjs; the reviewed record is vendor-manifest.json
+public/vendor/
+
 # reference clones (read-only), scratch output, linked skills
 .internal/
 tmp/
