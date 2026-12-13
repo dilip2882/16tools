@@ -4,7 +4,13 @@ Read first. Rewrite at the end of every slice or session.
 
 ## Now
 
-**2026-12-13: 75 text tools are live at https://16tools.dilip2882.com** (repo `dilip2882/16tools`, branch `main`).
+**2026-12-14: 158 tools (text 75, code 83) are live at https://16tools.dilip2882.com** (repo `dilip2882/16tools`, branch `main`).
+
+- **Blocker, local builds:** Kaspersky on the owner's machine quarantines JavaScript files.
+  - Seen so far: `node_modules/vite/dist/vite/bin/vite.js` and its Bun cache copy, chunks in `dist/`, and `src/i18n/paraglide/runtime.js`.
+  - Builds die with exit 5 or a missing module. Until the project folder and `~/.bun/install/cache` are excluded, builds only finish by luck.
+  - `scripts/check-dist.mjs` stops `bun run deploy` from shipping a damaged `dist/`.
+  - `/llms.txt` (`src/seo/llms.ts`, emitted at build) is committed but not deployed yet.
 
 - **Deploy:**
   - `bun run deploy` runs from the owner's machine with Wrangler OAuth. Or push to `main`, and `.github/workflows/deploy.yml` deploys after the gate.

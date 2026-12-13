@@ -1,4 +1,6 @@
-import { configDefaults, defineConfig, lazyPlugins } from "vite-plus";
+import { availableParallelism } from "node:os";
+
+import { configDefaults, defineConfig, lazyPlugins, type Plugin } from "vite-plus";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -7,6 +9,7 @@ import { paraglideVitePlugin } from "@inlang/paraglide-js";
 
 import { lintConfig } from "./lint/config";
 import { prerenderPages } from "./src/catalog/paths";
+import { llmsTxt } from "./src/seo/llms";
 import { OUTDIR, PROJECT_DIR, compilerConfig, ensureCompiled } from "./src/i18n/scripts/ensure.mjs";
 import { SITE } from "./src/site";
 
@@ -16,6 +19,26 @@ import { SITE } from "./src/site";
 // Lint, type-check and tests read the generated Paraglide modules before any build runs.
 await ensureCompiled();
 const paraglideOptions = { ...(await compilerConfig()), project: PROJECT_DIR, outdir: OUTDIR };
+
+// Pages prerendered at once. The default matches TanStack's (one per CPU); set
+// PRERENDER_CONCURRENCY=1 where an antivirus kills a busy build (exit code 5 on Windows).
+const PRERENDER_CONCURRENCY = Number(process.env.PRERENDER_CONCURRENCY) || availableParallelism();
+
+/** Emits `/llms.txt` from the catalogue, so the file can never list a tool the site lacks. */
+function llmsTxtPlugin(): Plugin {
+  return {
+    name: "16tools:llms-txt",
+    apply: "build",
+    applyToEnvironment: (environment) => environment.name === "client",
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "llms.txt",
+        source: llmsTxt(SITE.origin, SITE.name),
+      });
+    },
+  };
+}
 
 export default defineConfig({
   build: { target: "baseline-widely-available" },
@@ -70,6 +93,7 @@ export default defineConfig({
     devtools(),
     paraglideVitePlugin(paraglideOptions),
     tailwindcss(),
+    llmsTxtPlugin(),
     tanstackStart({
       pages: [
         ...prerenderPages(),
@@ -80,6 +104,7 @@ export default defineConfig({
         autoSubfolderIndex: true,
         crawlLinks: true,
         failOnError: true,
+        concurrency: PRERENDER_CONCURRENCY,
       },
       sitemap: { enabled: true, host: SITE.origin },
     }),
