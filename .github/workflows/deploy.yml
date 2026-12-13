@@ -1,0 +1,65 @@
+name: Deploy
+
+# Every push to main that changes the site runs the full gate, then deploys the static build to
+# the assets-only Worker (16tools.dilip2882.com). Needs the repo secrets CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID. The deploy uploads static files only; no Worker code runs at request time.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - ".agents/**"
+      - ".claude/**"
+      - ".vscode/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Gate and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@3754dd7dbdb32bd8f6d28b6043de13ad3a75f21f
+        with:
+          node-version: "26" # keep in step with .node-version
+          cache: true
+
+      - name: Install dependencies
+        run: vp install --frozen-lockfile
+
+      - name: Format, lint, type-aware lint
+        run: vp check
+
+      - name: Type check
+        run: vp run check-types
+
+      - name: Translation completeness
+        run: vp run i18n:check
+
+      - name: Unit tests
+        run: vp test
+
+      - name: Build and deploy
+        run: vp run deploy
+
+      - name: Smoke the live site
+        run: |
+          for path in / /tools/ /tools/word-counter/ /sitemap.xml; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://16tools.dilip2882.com$path")
+            echo "$path -> $code"
+            test "$code" = "200"
+          done

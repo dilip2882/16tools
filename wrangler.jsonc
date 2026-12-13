@@ -1,0 +1,18 @@
+// Assets-only Worker: there is no `main`, so Cloudflare serves `dist/client` from its static
+// asset store and never runs Worker code (free and unlimited on the Free plan; limits: 20,000
+// files per version, 25 MiB per file). Build first: `bun run build`, then `bun run deploy`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "16tools",
+  "account_id": "7f05fbd3c21b57b4bfd8020e2c1dbd37",
+  "compatibility_date": "2026-12-01",
+  // Keep in step with `SITE.origin` in src/site.ts and the sitemap line in public/robots.txt.
+  "routes": [{ "pattern": "16tools.dilip2882.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist/client",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}

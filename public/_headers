@@ -1,0 +1,10 @@
+# Cloudflare static-asset headers. Tools process files locally, so the site never needs to
+# talk to another origin except the CDNs named in a tool's engine docs.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), payment=(), usb=()
+  X-Frame-Options: SAMEORIGIN
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

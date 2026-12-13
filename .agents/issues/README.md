@@ -1,0 +1,14 @@
+# Issues: defects and debt in code that exists
+
+A defect you find and do not fix now becomes a file here, not a comment.
+
+```text
+.agents/issues/
+  README.md
+  open/<ID>-<slug>.md      ID: ISS-<n>
+  closed/<ID>-<slug>.md    moved here when fixed, with the fixing change named
+```
+
+Each issue: **What** (observed behaviour, `path:line`), **Expected**, **Repro**, **Severity** (`high` breaks a tool or leaks data; `medium` wrong output in an edge case; `low` polish), **Owner rule** it breaks, **Fix idea**.
+
+Open issues: none yet.

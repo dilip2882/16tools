@@ -1,0 +1,53 @@
+name: CI
+
+# Pull requests get the full gate. A push to main runs the same gate in deploy.yml before it
+# deploys, so it is not repeated here. Docs and agent files change nothing CI checks.
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - ".agents/**"
+      - ".claude/**"
+      - ".vscode/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Check, test & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@3754dd7dbdb32bd8f6d28b6043de13ad3a75f21f
+        with:
+          node-version: "26" # keep in step with .node-version
+          cache: true
+
+      - name: Install dependencies
+        run: vp install --frozen-lockfile
+
+      - name: Format, lint, type-aware lint
+        run: vp check
+
+      - name: Type check
+        run: vp run check-types
+
+      - name: Translation completeness
+        run: vp run i18n:check
+
+      - name: Unit tests
+        run: vp test
+
+      - name: Build, prerender and dry-run the Worker
+        run: vp run deploy:check

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "site__description": "Free online tools that run entirely in your browser. Your files never leave your device.",
+  "nav__all_tools": "All tools",
+  "not_found__title": "Page not found",
+  "not_found__browse": "Browse all tools",
+  "catalog__all_tools_title": "All tools",
+  "catalog__category_title": "{category} tools",
+  "catalog__empty": "No tools here yet.",
+  "catalog__coming_soon_badge": "coming soon",
+  "tool__loading": "Loading tool…",
+  "tool__coming_soon": "Coming soon.",
+  "tool__privacy_note": "Runs in your browser. Your files are never uploaded.",
+  "word_counter__input_label": "Your text",
+  "word_counter__words": "Words",
+  "word_counter__characters": "Characters",
+  "word_counter__sentences": "Sentences",
+  "word_counter__reading_time": "Reading time",
+  "word_counter__minutes": "{count} min"
+}

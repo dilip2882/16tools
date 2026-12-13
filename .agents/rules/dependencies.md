@@ -1,0 +1,21 @@
+# Dependencies
+
+## Licences
+
+- **Allowed:** MIT, Apache-2.0, BSD-2/3-Clause, ISC, MPL-2.0 (file-level copyleft: use unmodified), Zlib, 0BSD, Unlicense, CC0.
+- **Never bundled or loaded:** GPL, LGPL, AGPL, SSPL, "non-commercial" licences. Known traps: mupdf.js and Ghostscript (AGPL), most ffmpeg builds with x264 (GPL), SoundTouch ports (LGPL), OpenCV.js builds with non-free modules, `ua-parser-js` 2.x (AGPL), `node-forge` (GPL dual: use the BSD option only if documented).
+- Check with `npm view <pkg> license version dist.unpackedSize` and the repo's LICENSE file; record the result in the PRD.
+
+## Adding a dependency
+
+1. Search what exists first (an engine, the platform API: `Intl`, WebCrypto, `CompressionStream`, `Intl.Segmenter`, canvas).
+2. Prefer small, tree-shakeable, ESM, maintained in the last 12 months.
+3. Pin exact versions for engine libraries and WASM (`bun add -E`); ranges are fine for tooling.
+4. Note in the PR/handoff: name@version, licence, gzipped size, which tools use it.
+5. Delegated implementers never add dependencies; they report the need and the coordinator adds it.
+
+## Budgets
+
+- The shared app shell (every page) stays under ~110 KB gzipped of JS.
+- A tool's own chunk (before user action) stays under ~50 KB gzipped; heavy libraries load on action.
+- No single built file over 25 MiB (Cloudflare limit), and the whole deploy under 20,000 files.

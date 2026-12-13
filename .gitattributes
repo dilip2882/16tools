@@ -1,0 +1,10 @@
+# LF in the working tree on every host, so byte-comparing gates and generated
+# output see one form whether the checkout is Windows, macOS, or Linux.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
+*.pdf binary

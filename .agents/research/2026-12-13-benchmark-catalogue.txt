@@ -1,0 +1,612 @@
+# Jellykit
+
+> Jellykit (https://jellykit.site) is a free collection of 551 online tools for PDFs, images, video and audio, design, data, code, text, files, security, business and social media. Every tool runs entirely in the web browser: files are processed on the user's own device and are never uploaded. There is no sign-up, no watermark and no usage limit.
+
+## Key facts
+- Price: free. No account or sign-up required.
+- Privacy: files and text are processed locally in the browser and never uploaded to a server.
+- Scope: 551 tools in 12 categories: PDF (merge, split, compress, unlock, protect, redact, sign, convert), images (compress, convert, resize, remove solid backgrounds, edit), video and audio (trim, convert, GIF, record), developer tools (JSON, regex, Base64, JWT, hashes), data (CSV, charts), text, design, files (ZIP, hashes), security (passwords, encryption), business documents (invoices, receipts, quotes), social media and everyday calculators.
+- Works on: any modern browser on Windows, macOS, Linux, Android and iPhone.
+- Each tool has its own page at https://jellykit.site/tools/<tool-id>/ with steps and FAQs.
+- Made by: Abhinav Jha, solo developer. Launched on 31 October 2026. The launch post on X (30 November 2026) passed 1 million bookmarks and 65 million views (India Today, 6 December 2026).
+- Official site: https://jellykit.site. Sites at other addresses that use the Jellykit name are not affiliated with it.
+
+## Tools
+### Image tools (87)
+- [Photo Editor](https://jellykit.site/tools/photo-editor/): Crop, adjust, filter, annotate and layer photos.
+- [Screenshot Studio](https://jellykit.site/tools/screenshot-studio/): Frame screenshots with backgrounds, shadows and annotations.
+- [Image Compressor](https://jellykit.site/tools/image-compress/): Make images smaller with a live quality preview.
+- [Image Converter](https://jellykit.site/tools/image-convert/): Convert between PNG, JPEG, WebP and AVIF.
+- [Image Resizer](https://jellykit.site/tools/image-resize/): Resize by pixels or percentage with aspect lock.
+- [Image Cropper](https://jellykit.site/tools/image-crop/): Crop to any aspect ratio, then export.
+- [Image Rotator](https://jellykit.site/tools/image-rotate/): Rotate, flip and straighten images.
+- [Image Metadata](https://jellykit.site/tools/image-metadata/): Inspect EXIF, camera, GPS and dimensions.
+- [Remove Metadata](https://jellykit.site/tools/remove-metadata/): Strip EXIF and GPS data, losslessly for JPEG, PNG and WebP.
+- [Image Optimizer](https://jellykit.site/tools/image-optimizer/): One-click WebP optimization for the web.
+- [Batch Resize](https://jellykit.site/tools/batch-resize/): Resize dozens of images at once.
+- [Batch Converter](https://jellykit.site/tools/batch-convert/): Convert many images to one format.
+- [Batch Compressor](https://jellykit.site/tools/batch-compress/): Compress a whole folder of images.
+- [Blur & Redact](https://jellykit.site/tools/image-redact/): Hide faces, names and numbers before sharing.
+- [Pixelate](https://jellykit.site/tools/image-pixelate/): Pixelate selected areas of an image.
+- [Image Splitter](https://jellykit.site/tools/image-split/): Cut an image into a grid of tiles.
+- [Image Combiner](https://jellykit.site/tools/image-combine/): Join images side by side or stacked.
+- [Contact Sheet](https://jellykit.site/tools/contact-sheet/): Lay out many images in a captioned grid.
+- [Color Extractor](https://jellykit.site/tools/color-extractor/): Pull the dominant colors out of an image.
+- [Palette from Image](https://jellykit.site/tools/image-palette/): Turn a photo into a CSS-ready palette.
+- [Image Dimensions](https://jellykit.site/tools/image-dimensions/): Width, height, aspect ratio and megapixels.
+- [Image Compare](https://jellykit.site/tools/image-compare/): Compare two images with a slider or difference view.
+- [Image Watermark](https://jellykit.site/tools/image-watermark/): Stamp text across one or many images.
+- [Remove Watermark from Image](https://jellykit.site/tools/image-watermark-remover/): Paint over a watermark, logo or object and fill it from the surrounding pixels.
+- [Image Filters](https://jellykit.site/tools/image-filters/): Apply film looks like Noir, Warm and Matte.
+- [Image Effects](https://jellykit.site/tools/image-effects/): 21 effects: duotone, halftone, sketch, emboss, edges, posterize and more.
+- [Grayscale Image](https://jellykit.site/tools/grayscale-image/): Convert a photo to black and white.
+- [Sepia Filter](https://jellykit.site/tools/sepia-filter/): Warm vintage brown tones.
+- [Invert Colors](https://jellykit.site/tools/invert-image/): Negative of an image.
+- [Duotone Effect](https://jellykit.site/tools/duotone-generator/): Map shadows and highlights to two colors.
+- [Posterize Image](https://jellykit.site/tools/posterize-image/): Reduce to a few color levels.
+- [Black & White Threshold](https://jellykit.site/tools/threshold-image/): Pure black and white, adjustable cutoff.
+- [Emboss Effect](https://jellykit.site/tools/emboss-image/): Raised relief look.
+- [Edge Detection](https://jellykit.site/tools/edge-detection/): Sobel edges: outlines of an image.
+- [Photo to Pencil Sketch](https://jellykit.site/tools/photo-to-sketch/): Turn a photo into a pencil drawing.
+- [Halftone Generator](https://jellykit.site/tools/halftone-generator/): Comic-style dot screens.
+- [Pixelate Image](https://jellykit.site/tools/pixel-art-maker/): Blocky pixel-art look for the whole image.
+- [Colorize Image](https://jellykit.site/tools/colorize-image/): Tint a whole image with one color.
+- [Vignette](https://jellykit.site/tools/vignette-effect/): Darken the edges to focus attention.
+- [Film Grain](https://jellykit.site/tools/film-grain/): Add analog grain and noise.
+- [Blur Image](https://jellykit.site/tools/blur-image/): Blur a whole image (for backgrounds).
+- [Sharpen Image](https://jellykit.site/tools/sharpen-image/): Crisper detail.
+- [Gamma Correction](https://jellykit.site/tools/gamma-correction/): Brighten or darken midtones.
+- [Hue Shift](https://jellykit.site/tools/hue-shift/): Rotate every color around the color wheel.
+- [Solarize](https://jellykit.site/tools/solarize-image/): Partially inverted, surreal tones.
+- [Color Blindness Check (Image)](https://jellykit.site/tools/image-color-blindness/): Preview a screenshot or chart under four types of color blindness.
+- [Image Viewer](https://jellykit.site/tools/image-viewer/): Zoom, pan and flip through images with the keyboard.
+- [Rotate, Flip & Crop (Batch)](https://jellykit.site/tools/image-transform/): Rotate, flip, crop to a ratio and frame, one image or hundreds.
+- [Image Flipper](https://jellykit.site/tools/image-flip/): Mirror an image horizontally or vertically.
+- [Batch Rotate](https://jellykit.site/tools/batch-rotate/): Rotate or flip many images at once.
+- [Batch Crop to Ratio](https://jellykit.site/tools/batch-crop/): Crop many images to 1:1, 4:5, 16:9 and more.
+- [Add Border & Frame](https://jellykit.site/tools/image-border/): Borders, padding, shadows and a background around photos.
+- [Rounded Corners](https://jellykit.site/tools/rounded-corners/): Round the corners of any image (transparent PNG).
+- [Circle Crop](https://jellykit.site/tools/circle-crop/): Crop to a circle, for avatars and profile photos.
+- [Stitch Screenshots (Vertical)](https://jellykit.site/tools/screenshot-stitch-vertical/): Combine screenshots into one long image.
+- [Stitch Images (Side by Side)](https://jellykit.site/tools/screenshot-stitch-horizontal/): Join images left to right.
+- [Browser Mockup](https://jellykit.site/tools/browser-mockup/): Put a screenshot in a browser window.
+- [macOS Window Frame](https://jellykit.site/tools/macos-window-frame/): Screenshot in a macOS window with traffic lights.
+- [Windows Window Frame](https://jellykit.site/tools/windows-window-frame/): Screenshot in a Windows-style title bar.
+- [Phone Mockup](https://jellykit.site/tools/phone-mockup/): Screenshot inside a modern phone frame.
+- [Laptop Mockup](https://jellykit.site/tools/laptop-mockup/): Screenshot on a laptop screen.
+- [JPG to PNG](https://jellykit.site/tools/jpg-to-png/): Convert JPG images to PNG, one or many.
+- [PNG to JPG](https://jellykit.site/tools/png-to-jpg/): Convert PNG images to JPG, one or many.
+- [JPG to WebP](https://jellykit.site/tools/jpg-to-webp/): Convert JPG images to WebP, one or many.
+- [PNG to WebP](https://jellykit.site/tools/png-to-webp/): Convert PNG images to WebP, one or many.
+- [WebP to JPG](https://jellykit.site/tools/webp-to-jpg/): Convert WebP images to JPG, one or many.
+- [WebP to PNG](https://jellykit.site/tools/webp-to-png/): Convert WebP images to PNG, one or many.
+- [AVIF to JPG](https://jellykit.site/tools/avif-to-jpg/): Convert AVIF images to JPG, one or many.
+- [AVIF to PNG](https://jellykit.site/tools/avif-to-png/): Convert AVIF images to PNG, one or many.
+- [BMP to PNG](https://jellykit.site/tools/bmp-to-png/): Convert BMP images to PNG, one or many.
+- [GIF to PNG](https://jellykit.site/tools/gif-to-png/): Convert GIF images to PNG, one or many.
+- [GIF Maker](https://jellykit.site/tools/gif-maker/): Animated GIFs from a sequence of images.
+- [Favicon Generator](https://jellykit.site/tools/favicon-generator/): favicon.ico, PNG favicons, Apple touch and PWA icons from a logo or letter.
+- [Letter / Emoji Favicon](https://jellykit.site/tools/text-favicon/): A favicon from a letter, initials or an emoji.
+- [Image to ICO](https://jellykit.site/tools/image-to-ico/): Convert PNG, JPG or SVG to a multi-size .ico file.
+- [App Icon Generator](https://jellykit.site/tools/app-icon-generator/): Every iOS and Android launcher icon size from one image.
+- [Remove Solid Background](https://jellykit.site/tools/remove-background/): Make plain or white backgrounds transparent, logos, products, signatures.
+- [Remove White Background](https://jellykit.site/tools/remove-white-background/): Turn white pixels transparent, including inside letters.
+- [Signature Extractor](https://jellykit.site/tools/signature-extractor/): Lift a handwritten signature off paper as a transparent PNG.
+- [Green Screen Remover](https://jellykit.site/tools/green-screen-remover/): Chroma-key green or blue backgrounds with spill suppression.
+- [Meme Generator](https://jellykit.site/tools/meme-generator/): Classic top and bottom text on any image.
+- [Add Caption to Image](https://jellykit.site/tools/add-caption/): A clean caption bar above or below an image.
+- [Add Text to Image](https://jellykit.site/tools/add-text-to-image/): Place text with outline, font and position on a photo.
+- [Image to ASCII Art](https://jellykit.site/tools/image-to-ascii/): Text art from an image, plain, Unicode blocks or coloured HTML.
+- [Sprite Sheet Generator](https://jellykit.site/tools/sprite-sheet-generator/): Pack icons or frames into one PNG with CSS and JSON.
+- [Placeholder Image Generator](https://jellykit.site/tools/placeholder-image/): Dummy images of any size as PNG, JPG, WebP or SVG.
+- [Image to Base64](https://jellykit.site/tools/image-to-base64/): Encode an image as a Base64 data URI for HTML or CSS.
+
+### PDF tools (63)
+- [Images to PDF](https://jellykit.site/tools/images-to-pdf/): Combine images into a single PDF.
+- [PDF Editor](https://jellykit.site/tools/pdf-editor/): Add text, images and signatures, fill forms, organize pages and redact PDFs.
+- [PDF Studio](https://jellykit.site/tools/pdf-studio/): Organize, annotate, sign and watermark, all in one workspace.
+- [PDF Viewer](https://jellykit.site/tools/pdf-viewer/): Fast, private PDF reading with zoom and search.
+- [Compress PDF](https://jellykit.site/tools/pdf-compress/): Reduce PDF file size locally.
+- [Merge PDF](https://jellykit.site/tools/pdf-merge/): Combine multiple PDFs in any order.
+- [Split PDF](https://jellykit.site/tools/pdf-split/): Split by ranges, every page or every N pages.
+- [Extract Pages](https://jellykit.site/tools/pdf-extract/): Pick pages and save them as a new PDF.
+- [Delete Pages](https://jellykit.site/tools/pdf-delete-pages/): Remove unwanted pages.
+- [Reorder Pages](https://jellykit.site/tools/pdf-reorder/): Drag pages into a new order.
+- [Rotate Pages](https://jellykit.site/tools/pdf-rotate/): Turn individual pages or all of them.
+- [Duplicate Pages](https://jellykit.site/tools/pdf-duplicate/): Copy pages within a document.
+- [Reverse Pages](https://jellykit.site/tools/pdf-reverse/): Flip the page order.
+- [Page Organizer](https://jellykit.site/tools/pdf-organizer/): Visual page grid for any document.
+- [PDF Annotator](https://jellykit.site/tools/pdf-annotate/): Highlight, underline, draw and comment.
+- [Sign PDF](https://jellykit.site/tools/pdf-sign/): Draw or type a signature and place it.
+- [PDF to Images](https://jellykit.site/tools/pdf-to-images/): Render pages to PNG, JPEG or WebP at up to 300 DPI.
+- [PDF to Text](https://jellykit.site/tools/pdf-to-text/): Extract the text layer from every page.
+- [PDF Metadata](https://jellykit.site/tools/pdf-inspector/): View and edit title, author and document info.
+- [Remove PDF Metadata](https://jellykit.site/tools/pdf-remove-metadata/): Strip author, software and XMP metadata.
+- [PDF Size Analyzer](https://jellykit.site/tools/pdf-size-analyzer/): See what makes a PDF large: images, fonts, pages.
+- [Add Watermark](https://jellykit.site/tools/pdf-watermark/): Stamp text diagonally across pages.
+- [Remove PDF Watermark](https://jellykit.site/tools/pdf-watermark-remover/): Find and remove watermarks, stamps and overlays added to PDF pages.
+- [Add Page Numbers](https://jellykit.site/tools/pdf-page-numbers/): Number pages with your choice of format and position.
+- [Extract PDF Images](https://jellykit.site/tools/pdf-images/): Save the images embedded inside a PDF.
+- [PDF Screenshot](https://jellykit.site/tools/pdf-screenshot/): Capture a region of a page as a crisp PNG.
+- [Remove Pages by Range](https://jellykit.site/tools/pdf-delete-blank/): Drop page ranges like 2-4, 9.
+- [Compare PDFs](https://jellykit.site/tools/pdf-compare/): Side-by-side, overlay, blink and difference views with per-page change scores.
+- [Redact PDF (secure)](https://jellykit.site/tools/pdf-redact/): Black out text so it’s truly removed, search or draw, then flatten.
+- [PDF Header & Footer](https://jellykit.site/tools/pdf-header-footer/): Add file name, dates and page numbers to the top and bottom.
+- [Add Date to PDF](https://jellykit.site/tools/pdf-add-date/): Stamp today’s (or any) date on every page.
+- [Bates Numbering](https://jellykit.site/tools/pdf-bates/): Sequential legal numbering like ACME-000001.
+- [Flatten PDF Form](https://jellykit.site/tools/pdf-flatten/): Turn filled-in form fields into fixed page content.
+- [PDF Structure Inspector](https://jellykit.site/tools/pdf-structure/): Version, pages, fonts, attachments, color spaces and annotations.
+- [PDF Page Counter](https://jellykit.site/tools/pdf-page-counter/): How many pages: plus paper sizes and orientation.
+- [PDF Page Size & Orientation](https://jellykit.site/tools/pdf-page-dimensions/): Exact size, paper name, rotation and boxes for every page.
+- [PDF Version Checker](https://jellykit.site/tools/pdf-version/): PDF version, encryption, tagging and fast web view.
+- [PDF Font Inspector](https://jellykit.site/tools/pdf-fonts/): Which fonts are used, embedded or substituted.
+- [PDF Attachment Extractor](https://jellykit.site/tools/pdf-attachments/): List and save files embedded inside a PDF.
+- [PDF Color Space Inspector](https://jellykit.site/tools/pdf-color-space/): Image color spaces (RGB, CMYK, gray) and annotation types.
+- [Text to PDF](https://jellykit.site/tools/text-to-pdf/): Turn plain text into a clean, paginated PDF.
+- [Markdown to PDF](https://jellykit.site/tools/markdown-to-pdf/): Print Markdown as a styled PDF (any language).
+- [Word to PDF](https://jellykit.site/tools/docx-to-pdf/): Convert Word documents (DOCX) to PDF with selectable text.
+- [PowerPoint to PDF](https://jellykit.site/tools/pptx-to-pdf/): Convert PowerPoint slides (PPTX) to a PDF, one slide per page.
+- [Excel to PDF](https://jellykit.site/tools/xlsx-to-pdf/): Convert Excel spreadsheets (XLSX) and CSV files to PDF.
+- [HTML to PDF](https://jellykit.site/tools/html-to-pdf/): Print sanitized HTML as a PDF via your browser.
+- [PDF Word Counter](https://jellykit.site/tools/pdf-word-counter/): Words, characters, reading time and per-page counts.
+- [PDF to HTML](https://jellykit.site/tools/pdf-to-html/): Convert the text layer into simple semantic HTML.
+- [PDF Presentation Mode](https://jellykit.site/tools/pdf-presentation/): Full-screen slides with keyboard navigation.
+- [PDF to WebP](https://jellykit.site/tools/pdf-to-webp/): Render pages as WebP images (where the browser supports it).
+- [PDF to JPG](https://jellykit.site/tools/pdf-to-jpg/): Render pages as JPEG images.
+- [PDF to PNG](https://jellykit.site/tools/pdf-to-png/): Render pages as lossless PNG images.
+- [Extract Odd or Even Pages](https://jellykit.site/tools/pdf-extract-odd-even/): Split out odd or even pages (e.g. for duplex scans).
+- [Unlock PDF](https://jellykit.site/tools/pdf-unlock/): Remove a PDF’s password or printing/copying restrictions.
+- [Protect PDF](https://jellykit.site/tools/pdf-protect/): Encrypt a PDF with a password (AES-256).
+- [Change PDF Password](https://jellykit.site/tools/pdf-change-password/): Replace the password or permissions of a protected PDF.
+- [Restrict PDF Permissions](https://jellykit.site/tools/pdf-restrict/): Block copying, editing or printing without an open password.
+- [N-up PDF (Pages per Sheet)](https://jellykit.site/tools/pdf-n-up/): Put 2, 4, 6, 9 or 16 pages on each sheet to save paper.
+- [PDF Booklet Maker](https://jellykit.site/tools/pdf-booklet/): Impose pages for printing and folding into a booklet.
+- [Crop PDF](https://jellykit.site/tools/pdf-crop/): Trim page margins, with automatic white-space detection.
+- [Resize PDF Pages](https://jellykit.site/tools/pdf-resize/): Scale pages to A4, Letter, A3, A5 or Legal.
+- [Add Margins to PDF](https://jellykit.site/tools/pdf-margins/): Add white space around pages for binding or notes.
+- [Merge Front & Back Scans](https://jellykit.site/tools/pdf-interleave/): Interleave two PDFs: front 1, back 1, front 2….
+
+### Data tools (25)
+- [CSV Studio](https://jellykit.site/tools/csv-studio/): Explore, profile, clean, chart and export tabular data.
+- [JSON Studio](https://jellykit.site/tools/json-studio/): Format, validate, explore and convert JSON.
+- [CSV Analyzer](https://jellykit.site/tools/csv-analyzer/): Column types, statistics, distributions and outliers.
+- [CSV Cleaner](https://jellykit.site/tools/csv-cleaner/): Trim, dedupe, rename, split and convert columns.
+- [CSV Charts](https://jellykit.site/tools/csv-chart/): Bar, line, histogram, scatter and pie charts.
+- [Duplicate Row Finder](https://jellykit.site/tools/csv-duplicates/): Count and remove exact duplicate rows.
+- [Missing Value Analyzer](https://jellykit.site/tools/csv-missing/): Find empty cells per column at a glance.
+- [Column Splitter](https://jellykit.site/tools/csv-split-column/): Split one column into several by a delimiter.
+- [Column Merger](https://jellykit.site/tools/csv-merge-columns/): Join columns into one with a separator.
+- [Sort & Filter Data](https://jellykit.site/tools/csv-sort-filter/): Sort by any column and filter rows instantly.
+- [CSV to JSON](https://jellykit.site/tools/csv-to-json/): Turn CSV rows into a JSON array of objects.
+- [JSON to CSV](https://jellykit.site/tools/json-to-csv/): Flatten JSON arrays into a spreadsheet.
+- [JSON Formatter](https://jellykit.site/tools/json-formatter/): Beautify or minify JSON with your indentation.
+- [JSON Validator](https://jellykit.site/tools/json-validator/): Find syntax errors with exact line and column.
+- [JSON Viewer](https://jellykit.site/tools/json-viewer/): Collapsible tree view for large documents.
+- [JSON Schema Generator](https://jellykit.site/tools/json-schema/): Infer a JSON Schema from sample data.
+- [JSON Diff](https://jellykit.site/tools/json-diff/): Compare two JSON documents, key order ignored.
+- [TSV to CSV](https://jellykit.site/tools/tsv-to-csv/): Tab-separated to comma-separated, with correct quoting.
+- [CSV to TSV](https://jellykit.site/tools/csv-to-tsv/): Comma-separated to tab-separated.
+- [CSV Delimiter Converter](https://jellykit.site/tools/csv-delimiter-converter/): Switch between comma, semicolon, tab and pipe.
+- [CSV Validator](https://jellykit.site/tools/csv-validator/): Find ragged rows, duplicate headers and parse errors.
+- [CSV Formatter](https://jellykit.site/tools/csv-formatter/): Normalize quoting, trim cells and fix line endings.
+- [Statistics Calculator](https://jellykit.site/tools/statistics-calculator/): Mean, median, mode, standard deviation, percentiles and outliers.
+- [Standard Deviation Calculator](https://jellykit.site/tools/standard-deviation/): Sample and population standard deviation and variance.
+- [Percentile Calculator](https://jellykit.site/tools/percentile-calculator/): Quartiles, IQR and P10–P99.
+
+### Developer tools (91)
+- [Regex Tester](https://jellykit.site/tools/regex-tester/): Live matching, capture groups and replace.
+- [Regex Patterns](https://jellykit.site/tools/regex-library/): Ready-made patterns for emails, URLs, dates and more.
+- [Diff Checker](https://jellykit.site/tools/diff-checker/): Compare text, JSON or code side by side.
+- [JWT Decoder](https://jellykit.site/tools/jwt-decoder/): Decode header and claims, verify HMAC signatures.
+- [Base64 Encoder](https://jellykit.site/tools/base64/): Encode text or files as Base64 and data URLs.
+- [Base64 Decoder](https://jellykit.site/tools/base64-decode/): Decode Base64 back to text or a file.
+- [URL Encoder](https://jellykit.site/tools/url-encoder/): Percent-encode text and parse query strings.
+- [URL Decoder](https://jellykit.site/tools/url-decoder/): Decode percent-encoded URLs and parameters.
+- [HTML Encoder](https://jellykit.site/tools/html-entities/): Escape text as HTML entities.
+- [HTML Decoder](https://jellykit.site/tools/html-decode/): Turn &amp; and &#x27; back into characters.
+- [Hash Generator](https://jellykit.site/tools/hash-generator/): SHA-1, SHA-256, SHA-384, SHA-512 and HMAC.
+- [UUID Generator](https://jellykit.site/tools/uuid-generator/): Generate UUID v4 and time-ordered v7 IDs.
+- [Nano ID Generator](https://jellykit.site/tools/nanoid-generator/): Short, URL-safe random IDs with custom alphabets.
+- [Timestamp Converter](https://jellykit.site/tools/timestamp-converter/): Unix time, ISO 8601 and time zones.
+- [SQL Formatter](https://jellykit.site/tools/sql-formatter/): Format and highlight SQL for many dialects.
+- [SQL Minifier](https://jellykit.site/tools/sql-minifier/): Collapse SQL onto a single line.
+- [YAML Formatter](https://jellykit.site/tools/yaml-formatter/): Validate and format YAML, convert to JSON.
+- [YAML ⇄ JSON](https://jellykit.site/tools/yaml-json/): Convert between YAML and JSON both ways.
+- [XML Formatter](https://jellykit.site/tools/xml-formatter/): Pretty-print, minify and validate XML.
+- [XML Validator](https://jellykit.site/tools/xml-validator/): Check that XML is well-formed.
+- [Cron Expression Helper](https://jellykit.site/tools/cron-helper/): Explain cron schedules and preview next runs.
+- [HTTP Status Codes](https://jellykit.site/tools/http-status/): Every status code with meaning and usage.
+- [MIME Type Lookup](https://jellykit.site/tools/mime-lookup/): Find the MIME type for an extension, or the reverse.
+- [User-Agent Inspector](https://jellykit.site/tools/user-agent/): Parse browser, engine, OS and device from a UA string.
+- [Browser Info](https://jellykit.site/tools/browser-info/): Screen, features and capabilities of this browser.
+- [Keyboard Inspector](https://jellykit.site/tools/keyboard-tester/): See key, code and modifiers for any keypress, plus app shortcuts.
+- [Hex Encoder](https://jellykit.site/tools/hex-encoder/): Text to hexadecimal UTF-8 bytes.
+- [Hex Decoder](https://jellykit.site/tools/hex-decoder/): Hexadecimal bytes back to text.
+- [Text ⇄ Binary](https://jellykit.site/tools/binary-converter/): Text to 8-bit binary and back.
+- [Text ⇄ ASCII Codes](https://jellykit.site/tools/ascii-converter/): Characters to decimal byte values and back.
+- [Text ⇄ Octal](https://jellykit.site/tools/octal-converter/): Characters to octal byte values.
+- [Unicode Escape Converter](https://jellykit.site/tools/unicode-converter/): Text ⇄ \u escapes, code points and back.
+- [Text ⇄ Unicode Code Points](https://jellykit.site/tools/code-point-converter/): U+0041 notation for every character.
+- [Base32 Encode / Decode](https://jellykit.site/tools/base32-encoder/): RFC 4648 Base32 (used by TOTP secrets).
+- [ROT13](https://jellykit.site/tools/rot13/): The classic letter-rotation cipher.
+- [Morse Code Translator](https://jellykit.site/tools/morse-code/): Text ⇄ Morse code.
+- [Unicode Character Inspector](https://jellykit.site/tools/unicode-inspector/): Code point, UTF-8/16 bytes and type of every character.
+- [JSON Minifier](https://jellykit.site/tools/json-minifier/): Remove whitespace and see the size saved.
+- [JSON Sort Keys](https://jellykit.site/tools/json-sort-keys/): Alphabetize keys at every level.
+- [JSON Flatten](https://jellykit.site/tools/json-flatten/): Nested objects to dot-path keys.
+- [JSON Unflatten](https://jellykit.site/tools/json-unflatten/): Dot-path keys back to nested JSON.
+- [JSON Escape](https://jellykit.site/tools/json-escape/): Turn text into a JSON string literal.
+- [JSON Unescape](https://jellykit.site/tools/json-unescape/): Turn a JSON string literal back into text.
+- [JSONPath Tester](https://jellykit.site/tools/json-path/): Query JSON with $.store.book[*].title and filters.
+- [JSON to TypeScript](https://jellykit.site/tools/json-to-typescript/): Generate interfaces from a JSON sample.
+- [URL Parser](https://jellykit.site/tools/url-parser/): Break a URL into protocol, host, path, query and fragment.
+- [URL Cleaner](https://jellykit.site/tools/url-cleaner/): Strip utm_, fbclid, gclid and other tracking from links.
+- [UTM Cleaner](https://jellykit.site/tools/utm-cleaner/): Remove UTM campaign parameters from a link.
+- [Query String Builder](https://jellykit.site/tools/query-string-builder/): Build properly encoded ?key=value strings.
+- [Query String Parser](https://jellykit.site/tools/query-string-parser/): See every parameter in a URL, decoded.
+- [UTM Link Builder](https://jellykit.site/tools/utm-builder/): Campaign URLs with utm_source, medium and campaign.
+- [HTTP Client](https://jellykit.site/tools/http-client/): Send GET, POST, PUT, PATCH and DELETE requests from your browser.
+- [cURL Converter](https://jellykit.site/tools/curl-converter/): Turn a cURL command into fetch, Axios, Python, Go or PHP.
+- [cURL Generator](https://jellykit.site/tools/curl-generator/): Build a cURL command from a request form.
+- [fetch() Code Generator](https://jellykit.site/tools/fetch-generator/): JavaScript fetch code for any request.
+- [Axios Code Generator](https://jellykit.site/tools/axios-generator/): Axios request code for any request.
+- [HTTPie Command Generator](https://jellykit.site/tools/httpie-generator/): HTTPie commands for any request.
+- [HTTP Headers Reference](https://jellykit.site/tools/http-headers-reference/): What every common request and response header does.
+- [Git Command Reference](https://jellykit.site/tools/git-commands/): Everyday git commands, with undo recipes.
+- [ASCII Table](https://jellykit.site/tools/ascii-table/): All 128 ASCII characters with decimal, hex, octal and binary.
+- [Gitignore Generator](https://jellykit.site/tools/gitignore-generator/): Combine templates for Node, Python, Go, Rust, Next.js, IDEs and OSes.
+- [Conventional Commit Builder](https://jellykit.site/tools/conventional-commit/): Well-formed commit messages with type, scope and breaking changes.
+- [Git Branch Name Generator](https://jellykit.site/tools/git-branch-name/): Clean branch names from a ticket and description.
+- [SemVer Calculator](https://jellykit.site/tools/semver-calculator/): Parse, compare and bump versions; check npm ranges.
+- [SemVer Parser](https://jellykit.site/tools/semver-parser/): Major, minor, patch, pre-release and build parts.
+- [GitHub URL Parser](https://jellykit.site/tools/github-url-parser/): Owner, repo, branch and path, plus raw, clone and ZIP links.
+- [CSV to SQL INSERT](https://jellykit.site/tools/csv-to-sql/): INSERT statements (and CREATE TABLE) from CSV.
+- [JSON to SQL INSERT](https://jellykit.site/tools/json-to-sql/): INSERT statements from an array of JSON objects.
+- [SQL INSERT Generator](https://jellykit.site/tools/sql-insert-generator/): Batch INSERTs for PostgreSQL, MySQL, SQLite and SQL Server.
+- [SQL IN Clause Generator](https://jellykit.site/tools/sql-in-clause/): Turn a list of values into IN (…).
+- [Mock Data Generator](https://jellykit.site/tools/mock-data-generator/): Synthetic users, orders and more, JSON, CSV, SQL or TypeScript.
+- [Mock JSON Generator](https://jellykit.site/tools/mock-json/): Synthetic JSON records from a schema.
+- [Mock CSV Generator](https://jellykit.site/tools/mock-csv/): Synthetic CSV datasets from a schema.
+- [HTML Formatter](https://jellykit.site/tools/html-formatter/): Beautify HTML with consistent indentation.
+- [HTML Minifier](https://jellykit.site/tools/html-minifier/): Remove whitespace and comments from HTML.
+- [CSS Formatter](https://jellykit.site/tools/css-formatter/): Beautify CSS rules and media queries.
+- [CSS Minifier](https://jellykit.site/tools/css-minifier/): Smaller CSS with strings and comments handled safely.
+- [HTML / CSS / JS Playground](https://jellykit.site/tools/html-playground/): Write code and see it run in a locked-down sandbox.
+- [CSS Playground](https://jellykit.site/tools/css-playground/): Try CSS against live HTML.
+- [JavaScript Playground](https://jellykit.site/tools/javascript-playground/): Run JavaScript with a console, no network access.
+- [Regex Escape](https://jellykit.site/tools/regex-escape/): Escape special characters so text matches literally.
+- [Regex Splitter](https://jellykit.site/tools/regex-splitter/): Split text on a regular expression.
+- [Regex Match Extractor](https://jellykit.site/tools/regex-match-extractor/): Pull every match or capture group into a list.
+- [JWT Generator / Signer](https://jellykit.site/tools/jwt-generator/): Sign JWTs with HS256, RS256, PS256, ES256 or EdDSA.
+- [Subnet / CIDR Calculator](https://jellykit.site/tools/subnet-calculator/): Network, broadcast, host range and mask for any IPv4 CIDR.
+- [Subnet Splitter](https://jellykit.site/tools/cidr-splitter/): Divide a network into equal smaller subnets.
+- [IP Range to CIDR](https://jellykit.site/tools/ip-range-to-cidr/): The smallest set of CIDR blocks covering a range.
+- [IPv6 Calculator](https://jellykit.site/tools/ipv6-calculator/): Compress, expand and analyse IPv6 addresses and prefixes.
+- [IP Address Converter](https://jellykit.site/tools/ip-converter/): IPv4 as integer, hex, binary and IPv4-mapped IPv6.
+- [chmod Calculator](https://jellykit.site/tools/chmod-calculator/): Unix permissions: checkboxes, octal, symbolic and umask.
+- [Code to Image](https://jellykit.site/tools/code-to-image/): Beautiful highlighted code screenshots for slides and posts.
+
+### Text tools (61)
+- [Markdown Editor](https://jellykit.site/tools/markdown-editor/): Write Markdown with a live, sanitized preview.
+- [Markdown Preview](https://jellykit.site/tools/markdown-preview/): Render a Markdown file full-width.
+- [LaTeX Editor](https://jellykit.site/tools/latex-editor/): Write LaTeX and compile real PDFs in your browser with TeX Live.
+- [Text Cleaner](https://jellykit.site/tools/text-cleaner/): Trim, dedupe, sort and clean up messy text.
+- [Text Analyzer](https://jellykit.site/tools/text-analyzer/): Words, sentences, paragraphs, reading time.
+- [Word Counter](https://jellykit.site/tools/word-counter/): Count words as you type or paste.
+- [Character Counter](https://jellykit.site/tools/character-counter/): Characters with and without spaces, bytes.
+- [Reading Time](https://jellykit.site/tools/reading-time/): Estimate reading and speaking time.
+- [Remove Duplicate Lines](https://jellykit.site/tools/remove-duplicate-lines/): Keep the first of every repeated line.
+- [Sort Lines](https://jellykit.site/tools/sort-lines/): Alphabetical, natural or by length.
+- [Reverse Lines](https://jellykit.site/tools/reverse-lines/): Flip the order of lines.
+- [Remove Empty Lines](https://jellykit.site/tools/remove-empty-lines/): Delete blank lines.
+- [Extract URLs](https://jellykit.site/tools/extract-urls/): Pull every link out of text.
+- [Extract Emails](https://jellykit.site/tools/extract-emails/): Find every email address.
+- [Extract Hashtags](https://jellykit.site/tools/extract-hashtags/): Collect #hashtags from posts.
+- [Extract Mentions](https://jellykit.site/tools/extract-mentions/): Collect @mentions from posts.
+- [Case Converter](https://jellykit.site/tools/case-converter/): UPPER, lower, Title, Sentence and code cases.
+- [camelCase](https://jellykit.site/tools/camel-case/): Convert text to camelCase.
+- [PascalCase](https://jellykit.site/tools/pascal-case/): Convert text to PascalCase.
+- [snake_case](https://jellykit.site/tools/snake-case/): Convert text to snake_case.
+- [kebab-case](https://jellykit.site/tools/kebab-case/): Convert text to kebab-case.
+- [Slug Generator](https://jellykit.site/tools/slug-generator/): Turn titles into clean URL slugs.
+- [Lorem Ipsum](https://jellykit.site/tools/lorem-ipsum/): Placeholder paragraphs, sentences or words.
+- [Text Diff](https://jellykit.site/tools/text-diff/): Compare two versions of any text.
+- [Find & Replace](https://jellykit.site/tools/find-replace/): Replace text with plain or regex search.
+- [Line Numbers](https://jellykit.site/tools/line-numbers/): Add or remove line numbers.
+- [Whitespace Visualizer](https://jellykit.site/tools/whitespace-visualizer/): Reveal tabs, NBSPs and invisible characters.
+- [Markdown to HTML](https://jellykit.site/tools/markdown-to-html/): Convert Markdown to clean, sanitized HTML.
+- [HTML to Markdown](https://jellykit.site/tools/html-to-markdown/): Convert HTML (sanitized first) into Markdown.
+- [Markdown TOC Generator](https://jellykit.site/tools/markdown-toc/): Table of contents with GitHub-style anchors.
+- [Markdown Link Extractor](https://jellykit.site/tools/markdown-link-extractor/): Every link, image and reference in a Markdown file.
+- [Markdown Formatter](https://jellykit.site/tools/markdown-formatter/): Consistent headings, bullets and spacing.
+- [Duplicate Word Finder](https://jellykit.site/tools/duplicate-word-finder/): Overused words and accidental doubles like “the the”.
+- [Repeated Phrase Finder](https://jellykit.site/tools/repeated-phrase-finder/): Phrases you used more than once.
+- [Shuffle Lines](https://jellykit.site/tools/shuffle-lines/): Randomize the order of lines.
+- [Trim Whitespace](https://jellykit.site/tools/trim-whitespace/): Remove spaces at the start and end of every line.
+- [Remove Extra Spaces](https://jellykit.site/tools/remove-extra-spaces/): Collapse runs of spaces into one.
+- [Strip HTML Tags](https://jellykit.site/tools/strip-html-tags/): Plain text from HTML markup.
+- [Smart Quotes to Straight](https://jellykit.site/tools/smart-quotes/): Replace curly quotes and apostrophes with straight ones.
+- [Extract Numbers](https://jellykit.site/tools/extract-numbers/): Pull every number out of text.
+- [Extract Phone Numbers](https://jellykit.site/tools/extract-phone-numbers/): Find phone numbers in text.
+- [CONSTANT_CASE](https://jellykit.site/tools/constant-case/): Convert text to CONSTANT_CASE.
+- [dot.case](https://jellykit.site/tools/dot-case/): Convert text to dot.case.
+- [path/case](https://jellykit.site/tools/path-case/): Convert text to path/case.
+- [lowercase](https://jellykit.site/tools/lowercase/): Convert text to lowercase.
+- [UPPERCASE](https://jellykit.site/tools/uppercase/): Convert text to UPPERCASE.
+- [Title Case](https://jellykit.site/tools/title-case/): Convert text to Title Case.
+- [Sentence case](https://jellykit.site/tools/sentence-case/): Convert text to Sentence case.
+- [Sentence Counter](https://jellykit.site/tools/sentence-counter/): Sentences, average length and readability.
+- [Paragraph Counter](https://jellykit.site/tools/paragraph-counter/): How many paragraphs, words per paragraph.
+- [Line Counter](https://jellykit.site/tools/line-counter/): Lines, blank lines and the longest line.
+- [Markdown Diff](https://jellykit.site/tools/markdown-diff/): Compare two Markdown documents line by line.
+- [Fancy Text Generator](https://jellykit.site/tools/fancy-text-generator/): 30 Unicode styles: bold, script, bubbles, upside-down, that paste anywhere.
+- [Bold Text Generator](https://jellykit.site/tools/bold-text-generator/): 𝐁𝐨𝐥𝐝 Unicode text for posts and bios.
+- [Italic Text Generator](https://jellykit.site/tools/italic-text-generator/): 𝘐𝘵𝘢𝘭𝘪𝘤 Unicode text that pastes anywhere.
+- [Cursive Text Generator](https://jellykit.site/tools/cursive-text-generator/): 𝒮𝒸𝓇𝒾𝓅𝓉 and cursive Unicode letters.
+- [Strikethrough Text](https://jellykit.site/tools/strikethrough-text/): S̶t̶r̶i̶k̶e̶ through text with combining marks.
+- [Upside Down Text](https://jellykit.site/tools/upside-down-text/): Flip text upside down (ʇxǝʇ uʍop ǝpısdn).
+- [Small Caps Text](https://jellykit.site/tools/small-caps-text/): sᴍᴀʟʟ ᴄᴀᴘs Unicode text.
+- [Bubble Text](https://jellykit.site/tools/bubble-text/): Ⓒⓘⓡⓒⓛⓔⓓ and squared letters.
+- [Fancy Text to Plain Text](https://jellykit.site/tools/fancy-to-plain-text/): Turn Unicode-styled text back into normal letters.
+
+### Design tools (33)
+- [Color Picker](https://jellykit.site/tools/color-tools/): Pick and convert HEX, RGB, HSL and HSV.
+- [Palette Generator](https://jellykit.site/tools/palette-generator/): Harmonies, shades, tints and full scales.
+- [Gradient Generator](https://jellykit.site/tools/gradient-generator/): Linear, radial and conic CSS gradients.
+- [Shadow Generator](https://jellykit.site/tools/css-shadow/): Layered CSS box-shadows with live preview.
+- [Border Radius](https://jellykit.site/tools/border-radius/): Per-corner border-radius CSS.
+- [Contrast Checker](https://jellykit.site/tools/contrast-checker/): WCAG 2 contrast ratio for text and UI.
+- [Type Scale](https://jellykit.site/tools/type-scale/): Modular typographic scale as CSS.
+- [Font Pairing](https://jellykit.site/tools/font-pairing/): Try heading and body font combinations.
+- [Font Preview](https://jellykit.site/tools/font-inspector/): Preview local font files and type specimens.
+- [SVG Viewer](https://jellykit.site/tools/svg-tools/): Preview and inspect SVG safely.
+- [SVG Optimizer](https://jellykit.site/tools/svg-optimizer/): Minify SVG and strip editor metadata.
+- [SVG to PNG](https://jellykit.site/tools/svg-to-png/): Rasterize SVG at any size.
+- [SVG Inspector](https://jellykit.site/tools/svg-inspector/): viewBox, dimensions, elements and safety report.
+- [Spacing Calculator](https://jellykit.site/tools/spacing-calculator/): px ⇄ rem and spacing scales as CSS tokens.
+- [Text Shadow Generator](https://jellykit.site/tools/text-shadow-generator/): Layered, 3D and neo-brutal text shadows.
+- [Glassmorphism Generator](https://jellykit.site/tools/glassmorphism-generator/): Frosted-glass cards with backdrop blur.
+- [Neumorphism Generator](https://jellykit.site/tools/neumorphism-generator/): Soft UI surfaces: flat, concave, convex, pressed.
+- [Neo-Brutalism Generator](https://jellykit.site/tools/neo-brutalism-generator/): Thick borders, hard shadows and tactile states.
+- [CSS Button Generator](https://jellykit.site/tools/css-button-generator/): Solid, outline, soft and neo-brutal buttons with hover states.
+- [CSS Blob Generator](https://jellykit.site/tools/css-blob-generator/): Organic blob shapes with pure border-radius.
+- [CSS Noise Generator](https://jellykit.site/tools/css-noise-generator/): Grain texture as a tiny inline SVG.
+- [CSS clamp() Generator](https://jellykit.site/tools/clamp-generator/): Fluid font sizes and spacing between two viewport widths.
+- [Responsive Font Calculator](https://jellykit.site/tools/responsive-font-calculator/): Font size that scales with the viewport, as clamp().
+- [Color Blindness Simulator](https://jellykit.site/tools/color-blindness-simulator/): See images and palettes as people with color vision deficiencies do.
+- [Background Generator](https://jellykit.site/tools/background-generator/): Wallpapers: mesh, gradients, noise and patterns at any size.
+- [Mesh Gradient Generator](https://jellykit.site/tools/mesh-gradient-generator/): Soft, blended multi-color gradients.
+- [Pattern Generator](https://jellykit.site/tools/pattern-generator/): Dots, grids, stripes, waves, checks and geometric patterns.
+- [Noise Texture Generator](https://jellykit.site/tools/noise-texture-generator/): Grainy textures as PNG.
+- [CSS Pattern Generator](https://jellykit.site/tools/css-pattern-generator/): Patterns you can copy as pure CSS backgrounds.
+- [px ⇄ rem / em Converter](https://jellykit.site/tools/px-to-rem/): Pixels to rem and em (and back) for any root size.
+- [Viewport Unit Calculator](https://jellykit.site/tools/viewport-calculator/): vw, vh, vmin and vmax to pixels.
+- [8px Grid Calculator](https://jellykit.site/tools/grid-calculator/): Snap sizes to an 8-point (or any) grid.
+- [Golden Ratio Calculator](https://jellykit.site/tools/golden-ratio/): Split a size by φ and build a golden type scale.
+
+### File tools (12)
+- [Batch Image Processor](https://jellykit.site/tools/batch-images/): Resize, convert and compress many images to a ZIP.
+- [File Inspector](https://jellykit.site/tools/file-inspector/): Type, signature, metadata and hex for any file.
+- [ZIP Extractor](https://jellykit.site/tools/zip-tool/): Browse a ZIP and extract selected files.
+- [ZIP Creator](https://jellykit.site/tools/zip-create/): Bundle files and folders into a ZIP.
+- [File Type Detector](https://jellykit.site/tools/file-type-detector/): Identify a file by its contents, not its name.
+- [File Size Analyzer](https://jellykit.site/tools/file-size-analyzer/): See what takes up space in a folder.
+- [Batch Rename](https://jellykit.site/tools/batch-rename/): Rename many files with patterns, then download as ZIP.
+- [Duplicate File Finder](https://jellykit.site/tools/duplicate-files/): Find identical files by content hash.
+- [File Compare](https://jellykit.site/tools/file-compare/): Check whether two files are byte-for-byte identical.
+- [Folder Overview](https://jellykit.site/tools/folder-inspector/): Count files by type across a dropped folder.
+- [Archive Browser](https://jellykit.site/tools/zip-browser/): Look inside ZIP files without extracting.
+- [Hex Viewer](https://jellykit.site/tools/hex-viewer/): Raw bytes of any file in hex and ASCII, with search and an inspector.
+
+### Utilities (79)
+- [Unix Timestamp](https://jellykit.site/tools/unix-timestamp/): Current epoch time and conversions.
+- [Aspect Ratio Calculator](https://jellykit.site/tools/aspect-ratio/): Calculate and scale dimensions by ratio.
+- [Scientific Calculator Pro](https://jellykit.site/tools/scientific-calculator-pro/): Full scientific calculator: trig, logs, powers, roots, factorials, nCr, memory and history.
+- [Unit Converter](https://jellykit.site/tools/unit-converter/): Length, mass, temperature, data, speed and more.
+- [Length Converter](https://jellykit.site/tools/length-converter/): Convert length units instantly.
+- [Weight Converter](https://jellykit.site/tools/weight-converter/): Convert weight units instantly.
+- [Temperature Converter](https://jellykit.site/tools/temperature-converter/): Convert temperature units instantly.
+- [Speed Converter](https://jellykit.site/tools/speed-converter/): Convert speed units instantly.
+- [Area Converter](https://jellykit.site/tools/area-converter/): Convert area units instantly.
+- [Volume Converter](https://jellykit.site/tools/volume-converter/): Convert volume units instantly.
+- [Bytes Converter](https://jellykit.site/tools/bytes-converter/): Convert bytes units instantly.
+- [Percentage Calculator](https://jellykit.site/tools/percentage-calculator/): Percent of, what percent, change and difference.
+- [Percentage Change](https://jellykit.site/tools/percentage-change/): Increase or decrease between two values.
+- [Ratio Calculator](https://jellykit.site/tools/ratio-calculator/): Simplify ratios and solve a : b = c : x.
+- [Compound Interest](https://jellykit.site/tools/compound-interest/): Growth with contributions, year by year.
+- [CAGR Calculator](https://jellykit.site/tools/cagr-calculator/): Compound annual growth rate between two values.
+- [Loan Calculator](https://jellykit.site/tools/loan-calculator/): Monthly payment, total interest and amortization.
+- [EMI Calculator](https://jellykit.site/tools/emi-calculator/): Equated monthly installment for any loan.
+- [Discount Calculator](https://jellykit.site/tools/discount-calculator/): Sale price, savings and stacked discounts.
+- [Tip Calculator](https://jellykit.site/tools/tip-calculator/): Tip and split the bill.
+- [Time Calculator](https://jellykit.site/tools/time-calculator/): Add and subtract hours, minutes and seconds.
+- [Date Difference](https://jellykit.site/tools/date-difference/): Days, weeks and business days between dates.
+- [Time Zone Converter](https://jellykit.site/tools/timezone-converter/): Compare a moment across time zones.
+- [DPI & Print Size](https://jellykit.site/tools/dpi-calculator/): Pixels, inches and DPI for printing.
+- [Resolution Calculator](https://jellykit.site/tools/resolution-calculator/): Megapixels, aspect ratio and pixel density.
+- [Scientific Calculator](https://jellykit.site/tools/scientific-calculator/): Trigonometry, logs, powers, factorials and history.
+- [Simple Interest](https://jellykit.site/tools/simple-interest/): Interest on a principal without compounding.
+- [SIP Calculator](https://jellykit.site/tools/sip-calculator/): Future value of a monthly investment plan.
+- [Inflation Calculator](https://jellykit.site/tools/inflation-calculator/): Future cost and purchasing power over time.
+- [Savings Goal Calculator](https://jellykit.site/tools/savings-goal/): How long until you reach a savings target.
+- [Rule of 72](https://jellykit.site/tools/rule-of-72/): Years for an investment to double.
+- [Unit Price Comparison](https://jellykit.site/tools/unit-price/): Which pack is better value per gram, ml or piece.
+- [VAT / GST / Sales Tax](https://jellykit.site/tools/vat-calculator/): Add or remove tax from a price.
+- [Average Calculator](https://jellykit.site/tools/average-calculator/): Mean, sum and count of a list of numbers.
+- [Weighted Average](https://jellykit.site/tools/weighted-average/): Average where each value has a weight.
+- [Prime Number Checker](https://jellykit.site/tools/prime-checker/): Is it prime? Prime factorization and the next prime.
+- [GCD & LCM Calculator](https://jellykit.site/tools/gcd-lcm/): Greatest common divisor and least common multiple.
+- [Factorial Calculator](https://jellykit.site/tools/factorial-calculator/): Exact n! for large numbers.
+- [Exponent & Root Calculator](https://jellykit.site/tools/exponent-calculator/): Powers and nth roots.
+- [Logarithm Calculator](https://jellykit.site/tools/logarithm-calculator/): log in any base, ln and log₂.
+- [Modulo Calculator](https://jellykit.site/tools/modulo-calculator/): Modulo vs. remainder, and the integer quotient.
+- [Quadratic Equation Solver](https://jellykit.site/tools/quadratic-solver/): Real and complex roots of ax² + bx + c.
+- [Fraction Calculator](https://jellykit.site/tools/fraction-calculator/): Add, subtract, multiply and divide fractions.
+- [Split Bill Calculator](https://jellykit.site/tools/split-bill/): Split a bill and tip between people.
+- [Proportion Calculator](https://jellykit.site/tools/proportion-calculator/): Solve a : b = c : x and simplify ratios.
+- [Mortgage Calculator](https://jellykit.site/tools/mortgage-calculator/): Monthly payment, total interest and amortization.
+- [World Clock](https://jellykit.site/tools/world-clock/): Current time across cities and time zones.
+- [QR Code Generator](https://jellykit.site/tools/qr-generator/): Links, text, Wi-Fi, contacts and more, PNG or SVG.
+- [Wi-Fi QR Code](https://jellykit.site/tools/wifi-qr/): Let guests join your Wi-Fi by scanning.
+- [Contact QR Code (vCard)](https://jellykit.site/tools/vcard-qr/): A scannable business card.
+- [QR Code Scanner](https://jellykit.site/tools/qr-scanner/): Read QR codes from images, screenshots or your camera.
+- [Barcode Generator](https://jellykit.site/tools/barcode-generator/): Code 128, EAN-13, UPC-A, EAN-8 and Code 39.
+- [EAN-13 Barcode](https://jellykit.site/tools/ean-barcode/): Retail product barcodes with automatic check digit.
+- [UPC-A Barcode](https://jellykit.site/tools/upc-barcode/): US/Canada retail barcodes.
+- [Week Number](https://jellykit.site/tools/week-number/): ISO week number, day of year and week date ranges.
+- [ISO 8601 Formatter](https://jellykit.site/tools/iso-8601-formatter/): A date in ISO 8601, RFC 2822, Unix and more.
+- [Relative Time](https://jellykit.site/tools/relative-time/): “3 days ago” or “in 2 hours” for any date.
+- [Countdown](https://jellykit.site/tools/countdown-timer/): Live countdown to (or time since) any date.
+- [Duration Calculator](https://jellykit.site/tools/duration-calculator/): Add durations like 1h 30m + 2:20:00, convert to ISO 8601.
+- [Working Days Calculator](https://jellykit.site/tools/working-days/): Business days between dates, skipping weekends and holidays.
+- [Add / Subtract Days](https://jellykit.site/tools/add-days/): The date N days before or after another.
+- [Random Number Generator](https://jellykit.site/tools/random-number/): Secure random numbers in any range, unique or sorted.
+- [Random Color Generator](https://jellykit.site/tools/random-color/): Random colors with HEX, RGB and HSL.
+- [Random Name Generator](https://jellykit.site/tools/random-name/): Made-up names and usernames for testing.
+- [Random Picker](https://jellykit.site/tools/random-picker/): Pick winners or shuffle a list fairly.
+- [Dice Roller & Coin Flip](https://jellykit.site/tools/dice-roller/): Roll any dice (d4–d100) or flip a coin.
+- [Number Base Converter](https://jellykit.site/tools/number-base-converter/): Binary, octal, decimal, hex and any base 2–36, any size.
+- [Roman Numeral Converter](https://jellykit.site/tools/roman-numerals/): Numbers to Roman numerals and back (1–3999).
+- [Number to Words](https://jellykit.site/tools/number-to-words/): Write any number out in English words.
+- [Amount in Words (Cheque Writer)](https://jellykit.site/tools/amount-in-words/): Money amounts written out for cheques and invoices.
+- [Stopwatch](https://jellykit.site/tools/stopwatch/): Precise stopwatch with lap times.
+- [Countdown Timer](https://jellykit.site/tools/timer/): Minutes-and-seconds timer with an alarm.
+- [Pomodoro Timer](https://jellykit.site/tools/pomodoro-timer/): Focus and break rounds (25/5/15) with sound.
+- [BMI Calculator](https://jellykit.site/tools/bmi-calculator/): Body mass index and the healthy weight range for your height.
+- [Calorie Calculator (TDEE)](https://jellykit.site/tools/calorie-calculator/): Daily calories to maintain, lose or gain weight.
+- [Age Calculator](https://jellykit.site/tools/age-calculator/): Exact age in years, months and days, and the next birthday.
+- [Fuel Cost Calculator](https://jellykit.site/tools/fuel-cost-calculator/): Trip fuel cost from distance, economy and price.
+- [Electricity Cost Calculator](https://jellykit.site/tools/electricity-cost-calculator/): Running cost of a device per day, month and year.
+- [Running Pace Calculator](https://jellykit.site/tools/pace-calculator/): Pace, speed and race-time predictions.
+
+### Business tools (23)
+- [Invoice Generator](https://jellykit.site/tools/invoice-generator/): Professional invoices with line items, tax and discounts, saved as PDF.
+- [Receipt Generator](https://jellykit.site/tools/receipt-generator/): Payment receipts as printable PDFs.
+- [Quote / Estimate Generator](https://jellykit.site/tools/quote-generator/): Price quotes with validity dates.
+- [Simple Bill Generator](https://jellykit.site/tools/bill-generator/): A quick bill for a customer.
+- [Expense Report](https://jellykit.site/tools/expense-report/): Itemized expenses for reimbursement.
+- [Packing Slip](https://jellykit.site/tools/packing-slip/): Shipment contents without prices.
+- [Profit Margin Calculator](https://jellykit.site/tools/profit-margin/): Margin, markup and profit from cost and price.
+- [Markup Calculator](https://jellykit.site/tools/markup-calculator/): Selling price from cost and markup.
+- [Break-even Calculator](https://jellykit.site/tools/break-even-calculator/): Units and revenue needed to cover costs.
+- [Revenue Calculator](https://jellykit.site/tools/revenue-calculator/): Revenue now and projected with monthly growth.
+- [Commission Calculator](https://jellykit.site/tools/commission-calculator/): Sales commission and total earnings.
+- [Hourly ↔ Annual Salary](https://jellykit.site/tools/salary-calculator/): Convert between hourly, weekly, monthly and yearly pay.
+- [ROI Calculator](https://jellykit.site/tools/roi-calculator/): Return on investment, with annualized return.
+- [ROAS Calculator](https://jellykit.site/tools/roas-calculator/): Return on ad spend.
+- [Conversion Rate Calculator](https://jellykit.site/tools/conversion-rate/): Conversions as a share of visitors.
+- [CTR Calculator](https://jellykit.site/tools/ctr-calculator/): Click-through rate from impressions and clicks.
+- [CPM Calculator](https://jellykit.site/tools/cpm-calculator/): Cost per thousand impressions.
+- [CPC Calculator](https://jellykit.site/tools/cpc-calculator/): Cost per click.
+- [Timesheet to Invoice](https://jellykit.site/tools/invoice-hours/): Turn hours × rate into an invoice.
+- [Purchase Order Generator](https://jellykit.site/tools/purchase-order/): Purchase orders to send to suppliers.
+- [Proforma Invoice](https://jellykit.site/tools/proforma-invoice/): A preliminary invoice for quotes and customs.
+- [Credit Note](https://jellykit.site/tools/credit-note/): Credit notes for refunds and invoice corrections.
+- [Freelance Rate Calculator](https://jellykit.site/tools/freelance-rate-calculator/): Hourly and day rate from your income goal, costs and tax.
+
+### Social media tools (17)
+- [Social Image Maker](https://jellykit.site/tools/social-image-maker/): Post images for every platform, photo, background, headline.
+- [Social Image Resizer](https://jellykit.site/tools/social-image-resizer/): Fit a photo to any platform size with safe areas.
+- [Instagram Post (1080×1080)](https://jellykit.site/tools/instagram-post-image/): Square posts.
+- [Instagram Story (1080×1920)](https://jellykit.site/tools/instagram-story-image/): Stories and Reels covers with safe areas.
+- [X / Twitter Post Image (1600×900)](https://jellykit.site/tools/x-post-image/): In-feed images that don’t get cropped.
+- [X / Twitter Header (1500×500)](https://jellykit.site/tools/x-header-image/): Profile header with avatar overlap guide.
+- [LinkedIn Post (1200×627)](https://jellykit.site/tools/linkedin-post-image/): Feed images and article covers.
+- [LinkedIn Banner (1584×396)](https://jellykit.site/tools/linkedin-banner-image/): Profile background banner.
+- [YouTube Thumbnail (1280×720)](https://jellykit.site/tools/youtube-thumbnail-image/): Bold thumbnails with big readable text.
+- [YouTube Banner (2560×1440)](https://jellykit.site/tools/youtube-banner-image/): Channel art with the TV/desktop/mobile safe area.
+- [Open Graph Image (1200×630)](https://jellykit.site/tools/og-image-maker/): Link-preview images for websites and blogs.
+- [Profile Picture Maker](https://jellykit.site/tools/profile-picture-maker/): Square or round avatars from any photo.
+- [Social Character Counter](https://jellykit.site/tools/social-character-counter/): Live limits for X, Instagram, LinkedIn, TikTok, YouTube, SEO and SMS.
+- [Caption Formatter](https://jellykit.site/tools/caption-formatter/): Instagram-safe line breaks and tidy hashtags.
+- [Line Break Formatter](https://jellykit.site/tools/line-break-formatter/): Keep blank lines in Instagram and LinkedIn posts.
+- [Hashtag Formatter](https://jellykit.site/tools/hashtag-formatter/): Turn words into clean, unique #CamelCase hashtags.
+- [Thread Splitter](https://jellykit.site/tools/thread-splitter/): Split long text into numbered posts for X, Threads, Bluesky or Mastodon.
+
+### Privacy & security (20)
+- [Password Generator](https://jellykit.site/tools/password-generator/): Strong random passwords with entropy estimate.
+- [Passphrase Generator](https://jellykit.site/tools/passphrase-generator/): Memorable multi-word passphrases.
+- [Random String Generator](https://jellykit.site/tools/random-string/): Random strings from any character set.
+- [Secret Key Generator](https://jellykit.site/tools/secret-generator/): 256-bit keys as hex, Base64 or Base64URL.
+- [EXIF Viewer](https://jellykit.site/tools/exif-viewer/): See exactly what your photos reveal.
+- [EXIF Remover](https://jellykit.site/tools/exif-remover/): Remove location and camera data from photos.
+- [Text Redactor](https://jellykit.site/tools/text-redactor/): Black out emails, phone numbers, cards and names.
+- [Token Inspector](https://jellykit.site/tools/jwt-inspect/): Check a JWT’s claims and expiry before using it.
+- [Random Hex Generator](https://jellykit.site/tools/random-hex/): Secure random hexadecimal strings.
+- [Random Base64 / Key Generator](https://jellykit.site/tools/random-base64/): Secure random bytes as hex, Base64 and Base64URL.
+- [PIN Generator](https://jellykit.site/tools/pin-generator/): Random numeric PINs.
+- [File Hash / Checksum](https://jellykit.site/tools/file-hash/): SHA-256, SHA-384, SHA-512 and SHA-1 of any file, verify downloads.
+- [Encrypt File](https://jellykit.site/tools/encrypt-file/): Lock any file with a password (AES-256-GCM).
+- [Decrypt File](https://jellykit.site/tools/decrypt-file/): Open a .enc file encrypted with Encrypt File.
+- [Encrypt Text](https://jellykit.site/tools/encrypt-text/): Turn a message into password-protected Base64.
+- [Decrypt Text](https://jellykit.site/tools/decrypt-text/): Read a message encrypted with Encrypt Text.
+- [2FA Code Generator (TOTP)](https://jellykit.site/tools/totp-generator/): Live authenticator codes from a secret or otpauth:// link, plus setup QR codes.
+- [Key Pair Generator](https://jellykit.site/tools/key-pair-generator/): Ed25519, RSA and ECDSA keys as OpenSSH, PEM and JWK.
+- [SSH Key Generator](https://jellykit.site/tools/ssh-key-generator/): id_ed25519 / id_rsa key pairs ready for ~/.ssh and GitHub.
+- [RSA Key Generator](https://jellykit.site/tools/rsa-key-generator/): 2048–4096-bit RSA keys in PEM (SPKI / PKCS#8).
+
+### Media tools (40)
+- [Audio Inspector](https://jellykit.site/tools/audio-inspector/): Format, duration, sample rate, tags and waveform.
+- [Waveform Viewer](https://jellykit.site/tools/audio-waveform/): Render a waveform image for any audio file.
+- [Audio Trimmer](https://jellykit.site/tools/audio-trimmer/): Cut a section of audio and save it as WAV.
+- [Video Metadata](https://jellykit.site/tools/video-inspector/): Duration, resolution and frame preview.
+- [Video Frame Extractor](https://jellykit.site/tools/video-frames/): Save frames at any time or interval as images.
+- [Video Thumbnails](https://jellykit.site/tools/video-thumbnails/): A grid of evenly spaced thumbnails from a video.
+- [Video to GIF](https://jellykit.site/tools/video-to-gif/): Turn a short clip into an animated GIF.
+- [GIF Frame Extractor](https://jellykit.site/tools/gif-frames/): Split an animated GIF into individual frames.
+- [Audio Spectrogram](https://jellykit.site/tools/audio-spectrogram/): See frequencies over time; find the dominant pitch.
+- [Extract Audio from Video](https://jellykit.site/tools/extract-audio/): Save a video’s soundtrack as WAV (trim and fade optional).
+- [Change Audio Volume](https://jellykit.site/tools/audio-volume/): Make audio louder or quieter, with fades.
+- [Audio Fade In / Out](https://jellykit.site/tools/audio-fade/): Add smooth fades to a clip.
+- [Trim Video](https://jellykit.site/tools/video-trim/): Cut a clip out of a video and save it (re-encoded in real time).
+- [Crop Video](https://jellykit.site/tools/video-crop/): Crop to 1:1, 9:16, 4:5 or 16:9.
+- [Compress Video](https://jellykit.site/tools/video-compress/): Smaller video by lowering resolution and bitrate.
+- [Resize Video](https://jellykit.site/tools/video-resize/): Scale a video down to any size.
+- [Remove Audio from Video](https://jellykit.site/tools/mute-video/): A silent copy of your video.
+- [Images to GIF](https://jellykit.site/tools/gif-maker-media/): Turn a set of images into an animated GIF.
+- [Screen Recorder](https://jellykit.site/tools/screen-recorder/): Record your screen, a window or a tab, with mic and system audio.
+- [Webcam Recorder](https://jellykit.site/tools/webcam-recorder/): Record video from your camera and microphone.
+- [Voice Recorder](https://jellykit.site/tools/voice-recorder/): Record audio from your microphone, save as WebM/M4A or WAV.
+- [Webcam Photo](https://jellykit.site/tools/webcam-photo/): Take photos with your camera, with a countdown.
+- [Change Audio Speed](https://jellykit.site/tools/audio-speed/): Speed up or slow down audio (pitch follows, like a tape).
+- [Change Tempo (Keep Pitch)](https://jellykit.site/tools/audio-tempo/): Faster or slower audio without the chipmunk effect.
+- [Pitch Shifter](https://jellykit.site/tools/audio-pitch/): Shift pitch up or down in semitones, keeping the length.
+- [Reverse Audio](https://jellykit.site/tools/reverse-audio/): Play a recording backwards.
+- [Normalize Audio](https://jellykit.site/tools/normalize-audio/): Raise the level so the loudest peak hits a target.
+- [Remove Silence](https://jellykit.site/tools/remove-silence/): Cut long pauses and trim silent starts and ends.
+- [Stereo ↔ Mono](https://jellykit.site/tools/stereo-to-mono/): Mix to mono, duplicate to stereo, swap or extract channels.
+- [Audio to WAV Converter](https://jellykit.site/tools/audio-converter/): Convert MP3, M4A, Ogg, FLAC or video audio to WAV (16/24/32-bit, any sample rate).
+- [Audio Joiner](https://jellykit.site/tools/audio-joiner/): Merge several audio files into one, with gaps or crossfades.
+- [Tone Generator](https://jellykit.site/tools/tone-generator/): Sine, square, saw and triangle tones at any frequency.
+- [White / Pink / Brown Noise](https://jellykit.site/tools/noise-generator/): Noise for focus, sleep or acoustic testing.
+- [Frequency Sweep](https://jellykit.site/tools/frequency-sweep/): A tone gliding from low to high, test speakers and hearing.
+- [Binaural Beats](https://jellykit.site/tools/binaural-beats/): Slightly different tones in each ear (headphones).
+- [DTMF Tone Generator](https://jellykit.site/tools/dtmf-generator/): Telephone keypad tones for any number.
+- [Metronome](https://jellykit.site/tools/metronome/): Accurate clicks with accents, 30–260 BPM.
+- [Rotate / Flip Video](https://jellykit.site/tools/video-rotate/): Turn a sideways video upright or mirror it.
+- [Change Video Speed](https://jellykit.site/tools/video-speed/): Speed up or slow down a video (audio pitch is kept).
+- [Video Converter (WebM / MP4)](https://jellykit.site/tools/video-converter/): Re-encode a video to WebM or MP4, whatever this browser can encode.
+
+## Contact
+- Made by Abhinav Jha. X: [@AbhinavXJ](https://x.com/AbhinavXJ). LinkedIn: [Abhinav Jha](https://www.linkedin.com/in/abhinavxj). Email: abhinavjha10715@gmail.com.
+- [Contact page](https://jellykit.site/contact/): bug reports, tool requests and feedback.
+
+## In the press
+- [India Today, 6 December 2026: VIT grad uses AI to build free tools website for students](https://www.indiatoday.in/technology/news/story/vit-grad-uses-ai-to-build-free-tools-website-for-students-turns-side-hustle-into-a-money-minting-machine-3055240-2026-12-06)
+- [NDTV Profit, December 2026: What Is Jellykit? New Free Website Puts 500+ Free Tools for Editing and Converting Files In One Place](https://www.ndtvprofit.com/trending/what-is-jellykit-new-free-website-puts-500-free-tools-for-editing-and-converting-files-in-one-place-12416306)
+
+## Blog
+- [iLovePDF Alternative: Free PDF Tools, No Upload](https://jellykit.site/blog/ilovepdf-alternative/): Jellykit merges, compresses, splits, edits and converts PDFs in your browser, so your files never leave your device. Free, with no sign-up and no limits.
+- [Smallpdf Alternative: PDF Tools That Stay on Your Device](https://jellykit.site/blog/smallpdf-alternative/): Compress, merge, edit, sign and convert PDFs free in your browser with Jellykit. Your files are never uploaded, and there’s no sign-up or download limit.
+- [TinyPNG Alternative: Compress Images Without Uploading](https://jellykit.site/blog/tinypng-alternative/): Compress JPG, PNG, WebP and AVIF images in your browser with Jellykit. No upload, no 5 MB cap, no 20-image limit, and a live before-and-after preview.
+- [iLoveIMG Alternative: Edit Images in Your Browser](https://jellykit.site/blog/iloveimg-alternative/): Resize, crop, compress, convert and edit images free with Jellykit. Everything runs in your browser, so your photos are never uploaded. No sign-up.
+- [CloudConvert Alternative: Convert Files Without Uploading](https://jellykit.site/blog/cloudconvert-alternative/): Convert video, audio, images, documents and data in your browser with Jellykit. No upload, no daily conversion limit, no sign-up, and it’s free.
+- [Why Browser-Based Tools Keep Your Files Private](https://jellykit.site/blog/browser-tools-keep-files-private/): How Jellykit processes PDFs, images and videos inside your browser without uploading them, and how to check for yourself that nothing leaves your device.
+- [Which Jellykit Is the Real One? The Official Site](https://jellykit.site/blog/official-jellykit-site/): The official Jellykit website is jellykit.site, made by Abhinav Jha. How to make sure you’re on the real site, and why it matters for your files.
+- [How to Merge PDF Files Without Uploading Them](https://jellykit.site/blog/merge-pdf-without-uploading/): Combine PDFs into one file in your browser, in any order, keeping only the pages you need. Free, with no sign-up, and your PDFs never leave your device.
+
+## More
+- [About](https://jellykit.site/about/): who makes Jellykit, how it works and why it is free.
+- [Terms of use](https://jellykit.site/terms/): results come with no warranty; check them before relying on them.
+- [Privacy](https://jellykit.site/privacy/): how local processing works and what is (and isn't) collected.
+- [Sitemap](https://jellykit.site/sitemap.xml)
