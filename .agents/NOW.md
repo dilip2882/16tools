@@ -6,11 +6,8 @@ Read first. Rewrite at the end of every slice or session.
 
 **2026-12-14: all 845 OpenJellyKit tools are imported and on `main`** (repo `dilip2882/16tools`): pdf 91, image 118, media 80, code 83, data 64, text 75, design 57, calc 89, security 43, business 64, social 48, files 33. None has `flags.network`.
 
-- **Live at https://16tools.dilip2882.com:** text, code, data, calc, security, design and social (460 tools), plus the stale-build reload (`src/stale-build.ts`), `/llms.txt` and the security headers.
-- **Not deployed yet:** business, files, image, pdf and media.
-  - PDF, HEIF, OCR and MP3 tools load engine payloads from `/vendor/...` (`src/lib/vendor/urls.ts`). Upstream's `scripts/copy-vendor.mjs` is being ported (delegated): `public/vendor/` filled from `node_modules`, with a committed hash manifest.
-  - Deploy once it lands, then check a page from every category and a `/vendor/` file live.
-- **Committed, not deployed:** `/llms-full.txt` and `/tools/<slug>/index.md`, rendered from the generated `src/catalog/kit-copy.json`.
+- **Live at https://16tools.dilip2882.com: all 845 tools** (deploy of `4ce48f8`), with engine payloads under `/vendor/` (`scripts/copy-vendor.mjs`, `vendor-manifest.json`), `/llms.txt`, `/llms-full.txt`, `/tools/<slug>/index.md`, the stale-build reload and the security headers.
+- **Shared JS on a tool page: 127,483 B gzip** against the 128,000 B budget. Tool and meta globs are split per category (`src/catalog/loaders/`); the tool host stays off the kit feedback module. Anything new on every tool page must pay for itself.
 - **Blocker, local builds:** Kaspersky on the owner's machine quarantines JavaScript files.
   - Seen so far: `node_modules/vite/dist/vite/bin/vite.js` and its Bun cache copy, chunks in `dist/`, and `src/i18n/paraglide/runtime.js`.
   - Builds die with exit 5. Build with `PRERENDER_CONCURRENCY=1 vp build`, retry, then `node scripts/check-dist.mjs` before `bunx wrangler deploy`.
@@ -25,17 +22,15 @@ Read first. Rewrite at the end of every slice or session.
   - `node scripts/kit-import.mjs <category>` copies the import closure (preset hosts and `*.d.ts` included) and absorbs new lint violations into the ratchet. Locally edited files are kept unless `--overwrite`.
   - Then `UPDATE_CATALOG=1 vp test run src/catalog` regenerates `kit.json`, `kit-copy.json` and `file-routes.json`.
 - **Quality gate:** lint covers the imported layer under a **ratchet** (`lint/ratchet-list.ts`, `bun run lint:ratchet`, also in CI). None of our own code is listed. See [code-quality](rules/code-quality.md), [testing](rules/testing.md).
-- **Gate at `f6e5f18`:** `vp check` pass (5,135 files) · `check-types` pass · ratchet current · `vp test` 13,295/13,295 at the media commit.
+- **Gate at `4ce48f8`:** `vp check` pass (5,151 files) · `check-types` pass · ratchet current · `vp test` 13,301/13,301 at `246f985`.
 
 ## Next
 
-1. **Vendor payloads:** review and merge the copy-vendor port, build, deploy all 845 tools, verify live.
-2. **Shrink the ratchet** while touching tools. Remove tool effects first (the `house/no-effect-hooks` entries).
-3. **Per-route JS:** tool pages were about 128.9 KB gzip against a 128,000 B budget. Measure with `node scripts/measure-page-js.mjs`.
-4. **P01 shell:**
+1. **Shrink the ratchet** while touching tools. Remove tool effects first (the `house/no-effect-hooks` entries); calc, code, data, social and text are delegated.
+2. **P01 shell:**
    - Task 1b: a theme script that sets `.dark` and `data-theme`.
    - The v2 shell: sidebar, top bar and Ctrl K. Then restyle the shells to [mockup-v2](prds/platform/P01-design-system/mockup-v2.html).
-5. **Owner:**
+3. **Owner:**
    - Set the two GitHub deploy secrets.
    - Exclude the project folder and `~/.bun/install/cache` from Kaspersky.
    - Decide on languages besides English.
