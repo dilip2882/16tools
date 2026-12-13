@@ -29,7 +29,8 @@ Read first. Rewrite at the end of every slice or session.
 1. **Shrink the ratchet** while touching tools. Remove tool effects first (the `house/no-effect-hooks` entries); calc, code, data, social and text are delegated.
 2. **P01 shell:**
    - Task 1b done (theme script `src/theme.ts`, toggle `src/components/site/theme-toggle.tsx`); the `/design-system/` proof page is still to do.
-   - The v2 shell: sidebar, top bar and Ctrl K. Then restyle the shells to [mockup-v2](prds/platform/P01-design-system/mockup-v2.html).
+   - Task 2a done and live: sidebar, panel and top bar (`src/components/shell/`). Task 2b (Ctrl K palette, mobile nav sheet, both lazy; trigger in `src/router.tsx`) is delegated.
+   - Then tasks 3–5: grouped hairline lists, the tool layout, the 404; restyle to [mockup-v2](prds/platform/P01-design-system/mockup-v2.html).
 3. **Owner:**
    - Set the two GitHub deploy secrets.
    - Exclude the project folder and `~/.bun/install/cache` from Kaspersky.
