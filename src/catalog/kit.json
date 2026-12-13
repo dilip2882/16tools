@@ -3970,5 +3970,1684 @@
    "fmt"
   ],
   "host": "text/word-wrap"
+ },
+ {
+  "slug": "add-subtract-days",
+  "category": "calc",
+  "title": "Add or Subtract Days From a Date",
+  "description": "Find the date a number of days, weeks, months, years or business days before or after any date, with its weekday and ISO week.",
+  "keywords": [
+   "date calculator",
+   "days from today",
+   "days from date",
+   "date plus days",
+   "days ago",
+   "deadline calculator",
+   "business days from date",
+   "add months to date",
+   "add weeks",
+   "future date",
+   "past date"
+  ],
+  "host": "calc/add-subtract-days"
+ },
+ {
+  "slug": "scientific-calculator-pro",
+  "category": "calc",
+  "title": "Advanced Scientific Calculator",
+  "description": "Type whole formulas with combinations, permutations, hyperbolic functions and four memory registers, and see the result as you type.",
+  "keywords": [
+   "ncr",
+   "npr",
+   "combinations",
+   "permutations",
+   "sinh",
+   "cosh",
+   "tanh",
+   "memory",
+   "expression",
+   "formula",
+   "factorial",
+   "trigonometry"
+  ],
+  "host": "calc/scientific-calculator-pro"
+ },
+ {
+  "slug": "age-calculator",
+  "category": "calc",
+  "title": "Age Calculator",
+  "description": "Work out an exact age in years, months and days from a date of birth, with the days to the next birthday.",
+  "keywords": [
+   "how old am i",
+   "birthday calculator",
+   "date of birth",
+   "age in days",
+   "age in months",
+   "next birthday",
+   "days until birthday",
+   "years old",
+   "born on"
+  ],
+  "host": "calc/age-calculator"
+ },
+ {
+  "slug": "shape-area-volume",
+  "category": "calc",
+  "title": "Area and Volume Calculator",
+  "description": "Area and perimeter of flat shapes, and volume and surface area of solids, from squares and circles to cones, pyramids and tori.",
+  "keywords": [
+   "area calculator",
+   "volume calculator",
+   "surface area",
+   "perimeter",
+   "circumference",
+   "cylinder volume",
+   "cone volume",
+   "sphere volume",
+   "circle area",
+   "pyramid",
+   "frustum",
+   "geometry",
+   "litres"
+  ],
+  "host": "calc/shape-area-volume"
+ },
+ {
+  "slug": "area-converter",
+  "category": "calc",
+  "title": "Area Converter",
+  "description": "Convert an area between square centimetres, square metres, hectares, acres, square feet and square miles.",
+  "keywords": [
+   "square feet to square metres",
+   "sq ft",
+   "acres to hectares",
+   "hectares to acres",
+   "land area",
+   "floor area",
+   "m2",
+   "ft2"
+  ],
+  "host": "calc/unit-converter"
+ },
+ {
+  "slug": "aspect-ratio-calculator",
+  "category": "calc",
+  "title": "Aspect Ratio Calculator",
+  "description": "Find the simplest ratio of any width and height, then resize one side and get the other side that keeps the shape.",
+  "keywords": [
+   "16:9",
+   "4:3",
+   "resize keeping proportions",
+   "image dimensions",
+   "video size",
+   "width height ratio",
+   "simplify ratio",
+   "scale proportionally"
+  ],
+  "host": "calc/aspect-ratio-calculator"
+ },
+ {
+  "slug": "basic-calculator",
+  "category": "calc",
+  "title": "Basic Calculator with Memory and Tape",
+  "description": "A plain calculator with big keys for adding, subtracting, multiplying and dividing, plus percent, memory and a tape of past sums you can copy.",
+  "keywords": [
+   "calculator",
+   "simple calculator",
+   "online calculator",
+   "four function calculator",
+   "adding machine",
+   "desk calculator",
+   "percent key",
+   "memory plus",
+   "calculator tape",
+   "add numbers"
+  ],
+  "host": "calc/basic-calculator"
+ },
+ {
+  "slug": "big-number-calculator",
+  "category": "calc",
+  "title": "Big Number Calculator",
+  "description": "Add, subtract, multiply, divide, raise to powers and take square roots of numbers with up to 10,000 digits, exactly.",
+  "keywords": [
+   "arbitrary precision",
+   "large number calculator",
+   "bignum",
+   "high precision calculator",
+   "exact decimal arithmetic",
+   "long multiplication",
+   "many digits",
+   "huge numbers",
+   "square root to many digits",
+   "power of 2",
+   "decimal floating point"
+  ],
+  "host": "calc/big-number-calculator"
+ },
+ {
+  "slug": "bitwise-calculator",
+  "category": "calc",
+  "title": "Bitwise Calculator",
+  "description": "AND, OR, XOR, NOT, shifts and rotations on 8 to 128-bit integers, with the result in binary, hex, octal and decimal.",
+  "keywords": [
+   "bit manipulation",
+   "binary and or xor",
+   "bit mask",
+   "bit shift",
+   "rotate bits",
+   "twos complement",
+   "hex calculator",
+   "programmer calculator",
+   "nand nor xnor",
+   "popcount"
+  ],
+  "host": "calc/bitwise-calculator"
+ },
+ {
+  "slug": "bmi-calculator",
+  "category": "calc",
+  "title": "BMI Calculator",
+  "description": "Work out body mass index from height and weight in metric or imperial units, with the healthy weight range for your height.",
+  "keywords": [
+   "body mass index",
+   "healthy weight",
+   "ideal weight",
+   "overweight",
+   "obesity",
+   "underweight",
+   "weight for height",
+   "bmi chart",
+   "bmi prime"
+  ],
+  "host": "calc/bmi-calculator"
+ },
+ {
+  "slug": "body-fat-calculator",
+  "category": "calc",
+  "title": "Body Fat Calculator",
+  "description": "Estimate body-fat percentage from height and neck, waist and hip measurements with the US Navy tape method.",
+  "keywords": [
+   "body fat percentage",
+   "navy method",
+   "tape measure",
+   "lean body mass",
+   "fat mass",
+   "body composition",
+   "waist measurement",
+   "us navy formula"
+  ],
+  "host": "calc/body-fat-calculator"
+ },
+ {
+  "slug": "calorie-calculator",
+  "category": "calc",
+  "title": "Calorie Calculator",
+  "description": "Estimate your resting metabolic rate and daily calorie needs with the Mifflin-St Jeor equation, by activity level and goal.",
+  "keywords": [
+   "tdee",
+   "bmr",
+   "calories per day",
+   "maintenance calories",
+   "calorie deficit",
+   "weight loss",
+   "mifflin st jeor",
+   "energy expenditure",
+   "kcal",
+   "kilojoules"
+  ],
+  "host": "calc/calorie-calculator"
+ },
+ {
+  "slug": "circle-calculator",
+  "category": "calc",
+  "title": "Circle Area and Circumference Calculator",
+  "description": "Work out a circle’s radius, diameter, circumference and area from any one of them, with each formula shown using your own numbers.",
+  "keywords": [
+   "radius",
+   "diameter",
+   "area of a circle",
+   "circumference to diameter",
+   "diameter to circumference",
+   "radius from area",
+   "circle formula",
+   "pi r squared",
+   "perimeter of a circle",
+   "circle measurements"
+  ],
+  "host": "calc/shape-area-volume"
+ },
+ {
+  "slug": "cooking-converter",
+  "category": "calc",
+  "title": "Cooking Measurement Converter",
+  "description": "Convert recipe amounts between cups, spoons, millilitres, grams and ounces for 17 common ingredients, and scale a recipe by servings.",
+  "keywords": [
+   "cups to grams",
+   "grams to cups",
+   "tablespoons to grams",
+   "baking conversion",
+   "recipe converter",
+   "recipe scaler",
+   "kitchen",
+   "flour",
+   "sugar",
+   "butter",
+   "teaspoon",
+   "ml to cups",
+   "servings"
+  ],
+  "host": "calc/cooking-converter"
+ },
+ {
+  "slug": "countdown-timer",
+  "category": "calc",
+  "title": "Countdown Timer",
+  "description": "Set minutes and seconds, or tap a preset, and count down to an audible alarm. Pause, resume and reset at any time.",
+  "keywords": [
+   "online timer",
+   "kitchen timer",
+   "alarm",
+   "minute timer",
+   "5 minute timer",
+   "10 minute timer",
+   "egg timer",
+   "count down",
+   "beep"
+  ],
+  "host": "calc/countdown-timer"
+ },
+ {
+  "slug": "cst-time-now",
+  "category": "calc",
+  "title": "Current Central Time (CST/CDT)",
+  "description": "See the current time in the US Central zone to the second, whether CST or CDT is in force, its UTC offset and how far it is from your own clock.",
+  "keywords": [
+   "central standard time",
+   "central daylight time",
+   "chicago time",
+   "time in chicago",
+   "cst time zone",
+   "central time zone",
+   "what time is it in texas",
+   "cdt time now"
+  ],
+  "host": "calc/world-clock"
+ },
+ {
+  "slug": "est-time-now",
+  "category": "calc",
+  "title": "Current Eastern Time (EST/EDT)",
+  "description": "Check the time now in the US Eastern zone, with EST or EDT named as it applies, the UTC offset in force and the gap from the clock on your device.",
+  "keywords": [
+   "eastern standard time",
+   "eastern daylight time",
+   "new york time",
+   "time in new york",
+   "est time zone",
+   "east coast time",
+   "edt now",
+   "what time is it eastern"
+  ],
+  "host": "calc/world-clock"
+ },
+ {
+  "slug": "pst-time-now",
+  "category": "calc",
+  "title": "Current Pacific Time (PST/PDT)",
+  "description": "Get the exact current time in the US Pacific zone, whether PST or PDT applies, its offset from UTC and the hours between it and your own clock.",
+  "keywords": [
+   "pacific standard time",
+   "pacific daylight time",
+   "los angeles time",
+   "california time",
+   "pst time zone",
+   "time in seattle",
+   "west coast time",
+   "pdt now"
+  ],
+  "host": "calc/world-clock"
+ },
+ {
+  "slug": "unix-timestamp-converter",
+  "category": "calc",
+  "title": "Current Unix Epoch Time",
+  "description": "See the Unix epoch time of the moment you open the page, then turn any timestamp into a date or a date into a timestamp.",
+  "keywords": [
+   "epoch now",
+   "current timestamp",
+   "unix time now",
+   "seconds since 1970",
+   "epoch to date",
+   "date to epoch",
+   "posix time",
+   "timestamp in milliseconds"
+  ],
+  "host": "calc/timestamp-converter"
+ },
+ {
+  "slug": "data-size-converter",
+  "category": "calc",
+  "title": "Data Size Converter",
+  "description": "Convert bits and bytes to decimal kB, MB, GB and TB and to binary KiB, MiB, GiB and TiB in one view.",
+  "keywords": [
+   "bytes",
+   "bits",
+   "megabytes",
+   "gigabytes",
+   "mebibytes",
+   "gibibytes",
+   "kib",
+   "mib",
+   "gib",
+   "si prefixes",
+   "iec prefixes",
+   "storage",
+   "file size"
+  ],
+  "host": "calc/unit-converter"
+ },
+ {
+  "slug": "date-difference-calculator",
+  "category": "calc",
+  "title": "Date Difference Calculator",
+  "description": "Find how far apart two dates are in years, months and days, in total days and weeks, and in business days.",
+  "keywords": [
+   "days between dates",
+   "how many days",
+   "count days",
+   "date duration",
+   "days until",
+   "days since",
+   "weeks between dates",
+   "business days",
+   "date span",
+   "time between dates"
+  ],
+  "host": "calc/date-difference-calculator"
+ },
+ {
+  "slug": "date-format-converter",
+  "category": "calc",
+  "title": "Date Format Converter",
+  "description": "Write one date and time in ISO 8601, RFC 3339, RFC 2822, HTTP, Unix and spreadsheet formats, and spelled out in 17 languages.",
+  "keywords": [
+   "iso 8601",
+   "rfc 3339",
+   "rfc 2822",
+   "date formats",
+   "timestamp to date",
+   "format date",
+   "utc",
+   "epoch",
+   "locale date",
+   "http date",
+   "excel date",
+   "time zone offset"
+  ],
+  "host": "calc/date-format-converter"
+ },
+ {
+  "slug": "day-of-week-finder",
+  "category": "calc",
+  "title": "Day of the Week Finder",
+  "description": "Find which weekday any date from year 1 to 9999 falls on, with the month laid out as a calendar around it.",
+  "keywords": [
+   "what day was i born",
+   "what day of the week",
+   "weekday calculator",
+   "day finder",
+   "what day is",
+   "birthday weekday",
+   "historical date",
+   "calendar lookup",
+   "nth weekday of month",
+   "day name"
+  ],
+  "host": "calc/day-of-week-finder"
+ },
+ {
+  "slug": "dice-roller",
+  "category": "calc",
+  "title": "Dice Roller",
+  "description": "Roll any mix of dice in standard notation such as 3d6+2 or 4d6kh3, or flip coins, with every die shown and the total added up.",
+  "keywords": [
+   "roll dice",
+   "d20",
+   "d6",
+   "dnd dice",
+   "rpg dice",
+   "dice notation",
+   "coin flip",
+   "heads or tails",
+   "virtual dice",
+   "tabletop",
+   "4d6 drop lowest"
+  ],
+  "host": "calc/dice-roller"
+ },
+ {
+  "slug": "dpi-print-size-calculator",
+  "category": "calc",
+  "title": "DPI and Print Size Calculator",
+  "description": "See how large an image prints at a given DPI, how many pixels a print needs, or how sharp a print of a chosen size will be.",
+  "keywords": [
+   "ppi",
+   "print resolution",
+   "how big can i print",
+   "pixels to inches",
+   "pixels to cm",
+   "photo print size",
+   "300 dpi",
+   "megapixels for print",
+   "poster size"
+  ],
+  "host": "calc/dpi-print-size-calculator"
+ },
+ {
+  "slug": "due-date-calculator",
+  "category": "calc",
+  "title": "Due Date Calculator",
+  "description": "Estimate a pregnancy due date from the last period, the conception date or an IVF transfer, with weeks along and milestones.",
+  "keywords": [
+   "pregnancy calculator",
+   "estimated due date",
+   "edd",
+   "how many weeks pregnant",
+   "pregnancy weeks",
+   "naegele rule",
+   "last menstrual period",
+   "conception date",
+   "ivf due date",
+   "trimester dates"
+  ],
+  "host": "calc/due-date-calculator"
+ },
+ {
+  "slug": "duration-calculator",
+  "category": "calc",
+  "title": "Duration Calculator",
+  "description": "Add and subtract durations written in any mix of formats, and get the total in hours, minutes, seconds and ISO 8601.",
+  "keywords": [
+   "add times",
+   "sum hours",
+   "time sheet",
+   "hours and minutes",
+   "total time",
+   "add minutes",
+   "subtract time",
+   "hh:mm:ss",
+   "decimal hours",
+   "iso 8601 duration",
+   "time adder"
+  ],
+  "host": "calc/duration-calculator"
+ },
+ {
+  "slug": "est-to-utc",
+  "category": "calc",
+  "title": "Eastern Time to UTC Converter",
+  "description": "Turn an Eastern Time date and time into Coordinated Universal Time, adding five hours under EST or four under EDT, as the date you enter requires.",
+  "keywords": [
+   "est to utc",
+   "edt to utc",
+   "eastern to gmt",
+   "new york time to utc",
+   "et to utc",
+   "convert eastern time",
+   "utc from est",
+   "zulu time"
+  ],
+  "host": "calc/time-zone-converter"
+ },
+ {
+  "slug": "electricity-cost-calculator",
+  "category": "calc",
+  "title": "Electricity Cost Calculator",
+  "description": "Estimate what an appliance costs to run per day, week, month and year from its wattage, hours of use and your price per kWh.",
+  "keywords": [
+   "energy cost",
+   "power consumption",
+   "kwh cost",
+   "appliance running cost",
+   "watts to kwh",
+   "electric bill",
+   "energy usage",
+   "cost to run",
+   "wattage"
+  ],
+  "host": "calc/electricity-cost-calculator"
+ },
+ {
+  "slug": "event-countdown",
+  "category": "calc",
+  "title": "Event Countdown",
+  "description": "A live countdown to any date and time, or a count-up since one, kept in the page address so you can share it as a link.",
+  "keywords": [
+   "countdown clock",
+   "days until",
+   "days since",
+   "count up",
+   "countdown to date",
+   "launch countdown",
+   "holiday countdown",
+   "wedding countdown",
+   "deadline timer"
+  ],
+  "host": "calc/event-countdown"
+ },
+ {
+  "slug": "exponent-root-calculator",
+  "category": "calc",
+  "title": "Exponent and Root Calculator",
+  "description": "Raise a number to any power, including negative and fractional exponents, or take its square, cube or nth root.",
+  "keywords": [
+   "power calculator",
+   "raise to the power",
+   "square root",
+   "cube root",
+   "nth root",
+   "fractional exponent",
+   "negative exponent",
+   "radical",
+   "indices"
+  ],
+  "host": "calc/exponent-root-calculator"
+ },
+ {
+  "slug": "factorial-calculator",
+  "category": "calc",
+  "title": "Factorial Calculator",
+  "description": "Compute the exact value of n! for any whole number up to 10,000, with its digit count, trailing zeros and scientific notation.",
+  "keywords": [
+   "n factorial",
+   "exact factorial",
+   "big factorial",
+   "permutations",
+   "trailing zeros",
+   "number of digits",
+   "combinatorics",
+   "product of integers"
+  ],
+  "host": "calc/factorial-calculator"
+ },
+ {
+  "slug": "final-grade-calculator",
+  "category": "calc",
+  "title": "Final Grade Calculator",
+  "description": "Find the score you need on a final exam to reach the course grade you want, from your current grade and the final’s weight.",
+  "keywords": [
+   "final exam",
+   "what do i need on my final",
+   "exam score needed",
+   "grade needed",
+   "weighted grade",
+   "course grade",
+   "final exam weight",
+   "pass the class"
+  ],
+  "host": "calc/final-grade-calculator"
+ },
+ {
+  "slug": "fraction-calculator",
+  "category": "calc",
+  "title": "Fraction Calculator",
+  "description": "Add, subtract, multiply and divide fractions and mixed numbers, with the answer simplified, as a mixed number and as a decimal.",
+  "keywords": [
+   "add fractions",
+   "subtract fractions",
+   "multiply fractions",
+   "divide fractions",
+   "simplify fraction",
+   "mixed numbers",
+   "common denominator",
+   "improper fraction",
+   "fraction to decimal",
+   "homework"
+  ],
+  "host": "calc/fraction-calculator"
+ },
+ {
+  "slug": "fuel-cost-calculator",
+  "category": "calc",
+  "title": "Fuel Cost Calculator",
+  "description": "Estimate what a drive costs in fuel from distance, fuel economy and pump price, with round trips and a per-person split.",
+  "keywords": [
+   "gas cost",
+   "petrol cost",
+   "diesel cost",
+   "trip cost",
+   "road trip",
+   "mpg",
+   "l/100km",
+   "split fuel",
+   "carpool",
+   "mileage",
+   "journey cost"
+  ],
+  "host": "calc/fuel-cost-calculator"
+ },
+ {
+  "slug": "gcd-lcm-calculator",
+  "category": "calc",
+  "title": "GCD and LCM Calculator",
+  "description": "Find the greatest common divisor and least common multiple of a list of whole numbers, with every step of Euclid’s algorithm.",
+  "keywords": [
+   "greatest common divisor",
+   "least common multiple",
+   "highest common factor",
+   "hcf",
+   "gcf",
+   "euclidean algorithm",
+   "common denominator",
+   "coprime",
+   "lowest common multiple"
+  ],
+  "host": "calc/gcd-lcm-calculator"
+ },
+ {
+  "slug": "gpa-calculator",
+  "category": "calc",
+  "title": "GPA Calculator",
+  "description": "Work out a grade point average from letter grades or percentages and credits, weighted or unweighted, term or cumulative.",
+  "keywords": [
+   "grade point average",
+   "cumulative gpa",
+   "weighted gpa",
+   "unweighted gpa",
+   "college gpa",
+   "high school gpa",
+   "semester gpa",
+   "letter grades",
+   "quality points",
+   "credit hours"
+  ],
+  "host": "calc/gpa-calculator"
+ },
+ {
+  "slug": "weeks-in-a-year",
+  "category": "calc",
+  "title": "How Many Weeks in a Year",
+  "description": "See how many weeks a year has: 52 weeks and 1 or 2 days by the calendar, or 52 or 53 ISO weeks, for the current year or any year you choose.",
+  "keywords": [
+   "weeks per year",
+   "52 weeks",
+   "53 weeks",
+   "iso long year",
+   "days in a year",
+   "leap year weeks",
+   "week count",
+   "number of weeks"
+  ],
+  "host": "calc/week-number"
+ },
+ {
+  "slug": "week-number",
+  "category": "calc",
+  "title": "ISO Week Number Finder",
+  "description": "Find the ISO 8601 week number, week-year and day of the year for any date, or the dates of any week.",
+  "keywords": [
+   "what week is it",
+   "week of the year",
+   "calendar week",
+   "kw",
+   "iso 8601 week",
+   "week date",
+   "ordinal date",
+   "day of year",
+   "julian day number",
+   "week to date"
+  ],
+  "host": "calc/week-number"
+ },
+ {
+  "slug": "length-converter",
+  "category": "calc",
+  "title": "Length Converter",
+  "description": "Turn a distance in metres, feet, inches, miles or nautical miles into every other length unit at once.",
+  "keywords": [
+   "feet to metres",
+   "inches to cm",
+   "miles to km",
+   "km to miles",
+   "nautical miles",
+   "yards to metres",
+   "mm to inches",
+   "distance",
+   "height"
+  ],
+  "host": "calc/unit-converter"
+ },
+ {
+  "slug": "linear-equation-solver",
+  "category": "calc",
+  "title": "Linear Equation Solver",
+  "description": "Solve a system of linear equations exactly, with every Gauss–Jordan elimination step shown, including systems with many or no solutions.",
+  "keywords": [
+   "system of equations",
+   "simultaneous equations",
+   "gaussian elimination",
+   "gauss jordan",
+   "row reduction",
+   "rref",
+   "augmented matrix",
+   "solve for x and y",
+   "three variables",
+   "step by step"
+  ],
+  "host": "calc/linear-equation-solver"
+ },
+ {
+  "slug": "logarithm-calculator",
+  "category": "calc",
+  "title": "Logarithm Calculator",
+  "description": "Find the logarithm of a positive number in base 10, base 2, base e or any base you choose, with ln, log₁₀ and log₂ side by side.",
+  "keywords": [
+   "log",
+   "ln",
+   "natural log",
+   "log base 2",
+   "log base 10",
+   "common logarithm",
+   "binary logarithm",
+   "change of base",
+   "exponent"
+  ],
+  "host": "calc/logarithm-calculator"
+ },
+ {
+  "slug": "matrix-calculator",
+  "category": "calc",
+  "title": "Matrix Calculator",
+  "description": "Add, subtract, multiply, transpose, invert and raise matrices to powers, and find determinants, rank and eigenvalues exactly.",
+  "keywords": [
+   "determinant",
+   "inverse matrix",
+   "eigenvalues",
+   "eigenvectors",
+   "matrix multiplication",
+   "transpose",
+   "rank",
+   "linear algebra",
+   "characteristic polynomial",
+   "matrix power"
+  ],
+  "host": "calc/matrix-calculator"
+ },
+ {
+  "slug": "modulo-calculator",
+  "category": "calc",
+  "title": "Modulo Calculator",
+  "description": "Work out a mod n and the remainder of a division, showing how truncated, floored and Euclidean conventions differ for negative numbers.",
+  "keywords": [
+   "mod",
+   "remainder",
+   "modulus",
+   "integer division",
+   "negative modulo",
+   "euclidean division",
+   "floor division",
+   "clock arithmetic",
+   "percent operator"
+  ],
+  "host": "calc/modulo-calculator"
+ },
+ {
+  "slug": "number-base-converter",
+  "category": "calc",
+  "title": "Number Base Converter",
+  "description": "Convert whole numbers of any size between binary, octal, decimal, hexadecimal and any base from 2 to 36.",
+  "keywords": [
+   "binary to decimal",
+   "decimal to binary",
+   "hex to decimal",
+   "decimal to hex",
+   "octal",
+   "radix",
+   "base 36",
+   "bigint",
+   "binary converter",
+   "hex converter"
+  ],
+  "host": "calc/number-base-converter"
+ },
+ {
+  "slug": "number-to-words",
+  "category": "calc",
+  "title": "Number to Words Converter",
+  "description": "Spell out a whole number or decimal in English words, as a cardinal or an ordinal, in American or British style.",
+  "keywords": [
+   "spell out numbers",
+   "numbers in words",
+   "write numbers in english",
+   "cardinal",
+   "ordinal numbers",
+   "cheque writing",
+   "check writing",
+   "number speller",
+   "digits to text"
+  ],
+  "host": "calc/number-to-words"
+ },
+ {
+  "slug": "ohms-law",
+  "category": "calc",
+  "title": "Ohm’s Law Calculator",
+  "description": "Enter any two of voltage, current, resistance and power to work out the other two, with SI prefixes like mA and kΩ.",
+  "keywords": [
+   "voltage calculator",
+   "current calculator",
+   "resistance calculator",
+   "power calculator",
+   "watts volts amps",
+   "v = ir",
+   "p = vi",
+   "led resistor",
+   "electronics",
+   "amps to watts"
+  ],
+  "host": "calc/ohms-law"
+ },
+ {
+  "slug": "percentage-calculator",
+  "category": "calc",
+  "title": "Percentage Calculator",
+  "description": "Work out a percentage of a number, percentage change, and what percent one value is of another, with the formula shown for each.",
+  "keywords": [
+   "percent",
+   "percentage",
+   "percent of",
+   "percentage change",
+   "percentage increase",
+   "percentage decrease",
+   "discount",
+   "markup",
+   "ratio",
+   "percent difference",
+   "tip"
+  ],
+  "host": "calc/percentage-calculator"
+ },
+ {
+  "slug": "percentage-change-calculator",
+  "category": "calc",
+  "title": "Percentage Change Calculator",
+  "description": "Find the percent increase or decrease from an old value to a new one, such as a price, a salary or a score.",
+  "keywords": [
+   "percent increase",
+   "percent decrease",
+   "growth rate",
+   "difference between two numbers",
+   "price rise",
+   "how much did it go up",
+   "relative change"
+  ],
+  "host": "calc/percentage-calculator"
+ },
+ {
+  "slug": "permutation-combination",
+  "category": "calc",
+  "title": "Permutation and Combination Calculator",
+  "description": "Count the ways to choose r items from n, nPr and nCr, with or without repetition, as exact whole numbers even when they run to thousands of digits.",
+  "keywords": [
+   "npr",
+   "ncr",
+   "n choose r",
+   "binomial coefficient",
+   "combinations",
+   "permutations",
+   "arrangements",
+   "how many ways",
+   "lottery odds",
+   "multiset",
+   "counting"
+  ],
+  "host": "calc/permutation-combination"
+ },
+ {
+  "slug": "pomodoro-timer",
+  "category": "calc",
+  "title": "Pomodoro Timer",
+  "description": "Work in focus sessions with short and long breaks (25, 5 and 15 minutes by default), with sounds, notifications and a session count.",
+  "keywords": [
+   "focus timer",
+   "study timer",
+   "tomato timer",
+   "work timer",
+   "break timer",
+   "productivity",
+   "25 minute timer",
+   "time management"
+  ],
+  "host": "calc/pomodoro-timer"
+ },
+ {
+  "slug": "prime-checker",
+  "category": "calc",
+  "title": "Prime Number Checker",
+  "description": "Test whether a whole number of up to 100 digits is prime, see its prime factorization, and find the next and previous primes.",
+  "keywords": [
+   "is it prime",
+   "primality test",
+   "prime factorization",
+   "factorise",
+   "factors of a number",
+   "miller rabin",
+   "next prime",
+   "composite number",
+   "divisors"
+  ],
+  "host": "calc/prime-checker"
+ },
+ {
+  "slug": "printable-calendar",
+  "category": "calc",
+  "title": "Printable Calendar Maker",
+  "description": "Make a monthly or yearly calendar with your own events, week numbers and week start, then print it or save it as a PDF.",
+  "keywords": [
+   "calendar template",
+   "monthly planner",
+   "year planner",
+   "wall calendar",
+   "calendar pdf",
+   "blank calendar",
+   "calendar with week numbers",
+   "calendar 2027",
+   "month view",
+   "print calendar"
+  ],
+  "host": "calc/printable-calendar"
+ },
+ {
+  "slug": "probability-calculator",
+  "category": "calc",
+  "title": "Probability Calculator",
+  "description": "Combine two events into and, or, not and conditional probabilities, or find binomial odds of k successes in n independent trials.",
+  "keywords": [
+   "odds",
+   "chance",
+   "independent events",
+   "mutually exclusive",
+   "conditional probability",
+   "binomial distribution",
+   "union intersection",
+   "complement",
+   "at least one",
+   "coin flip",
+   "success failure"
+  ],
+  "host": "calc/probability-calculator"
+ },
+ {
+  "slug": "proportion-calculator",
+  "category": "calc",
+  "title": "Proportion Calculator",
+  "description": "Solve A / B = C / D for whichever term is missing, with the cross-multiplication worked out step by step.",
+  "keywords": [
+   "solve for x",
+   "cross multiplication",
+   "missing value",
+   "equal ratios",
+   "rule of three",
+   "scale recipe",
+   "direct proportion",
+   "fraction equation"
+  ],
+  "host": "calc/proportion-calculator"
+ },
+ {
+  "slug": "pst-to-cst",
+  "category": "calc",
+  "title": "PST to CST Time Converter",
+  "description": "Convert a Pacific Time date and time to Central Time, with daylight saving applied on each side for that date and the gap shown in hours.",
+  "keywords": [
+   "pacific to central",
+   "pst to cdt",
+   "pdt to cdt",
+   "california to texas time",
+   "la to chicago time",
+   "west coast to central",
+   "pt to ct"
+  ],
+  "host": "calc/time-zone-converter"
+ },
+ {
+  "slug": "quadratic-equation-solver",
+  "category": "calc",
+  "title": "Quadratic Equation Solver",
+  "description": "Solve ax² + bx + c = 0 for real or complex roots, with the discriminant, vertex, factored form and every step shown.",
+  "keywords": [
+   "quadratic formula",
+   "solve for x",
+   "roots",
+   "discriminant",
+   "parabola vertex",
+   "complex roots",
+   "second degree polynomial",
+   "factor quadratic",
+   "zeros"
+  ],
+  "host": "calc/quadratic-equation-solver"
+ },
+ {
+  "slug": "random-name-generator",
+  "category": "calc",
+  "title": "Random Name Generator",
+  "description": "Make up invented first names, surnames, full names and usernames in bulk for test data, placeholders, characters or sign-up forms.",
+  "keywords": [
+   "fake name",
+   "username generator",
+   "test data",
+   "placeholder names",
+   "character name",
+   "dummy data",
+   "made up names",
+   "handle ideas",
+   "mock data"
+  ],
+  "host": "calc/random-name-generator"
+ },
+ {
+  "slug": "random-number-generator",
+  "category": "calc",
+  "title": "Random Number Generator",
+  "description": "Draw fair random whole numbers or decimals in any range, one or thousands at once, with optional no-repeat and sorted output.",
+  "keywords": [
+   "rng",
+   "random integer",
+   "number picker",
+   "lottery numbers",
+   "raffle",
+   "random decimal",
+   "pick a number",
+   "unique random numbers",
+   "no duplicates",
+   "random sample"
+  ],
+  "host": "calc/random-number-generator"
+ },
+ {
+  "slug": "random-picker",
+  "category": "calc",
+  "title": "Random Picker",
+  "description": "Paste a list of names or options and fairly pick one or more winners, or shuffle the whole list into a random order.",
+  "keywords": [
+   "name picker",
+   "random name picker",
+   "winner picker",
+   "giveaway picker",
+   "raffle draw",
+   "list randomizer",
+   "shuffle list",
+   "choose for me",
+   "decision maker",
+   "draw names from a hat",
+   "random order"
+  ],
+  "host": "calc/random-picker"
+ },
+ {
+  "slug": "random-team-generator",
+  "category": "calc",
+  "title": "Random Team Generator",
+  "description": "Paste a list of names and split it at random into a set number of teams, or into teams of a chosen size, kept as even as possible.",
+  "keywords": [
+   "team picker",
+   "random group generator",
+   "split into groups",
+   "make teams",
+   "team randomizer",
+   "group maker",
+   "breakout groups",
+   "classroom groups",
+   "pick sides",
+   "random pairs",
+   "fair teams"
+  ],
+  "host": "calc/random-team-generator"
+ },
+ {
+  "slug": "ratio-calculator",
+  "category": "calc",
+  "title": "Ratio Calculator",
+  "description": "Simplify a ratio to its lowest whole-number terms, or solve A : B = C : D for whichever term is missing.",
+  "keywords": [
+   "simplify ratio",
+   "proportion",
+   "missing value",
+   "cross multiply",
+   "lowest terms",
+   "scale recipe",
+   "aspect ratio",
+   "a:b",
+   "rule of three"
+  ],
+  "host": "calc/ratio-calculator"
+ },
+ {
+  "slug": "relative-time-calculator",
+  "category": "calc",
+  "title": "Relative Time Calculator",
+  "description": "Turn any date and time into relative wording such as “3 days ago” or “in 2 hours”, in 16 languages, measured from now or another date.",
+  "keywords": [
+   "time ago",
+   "days ago",
+   "how long ago",
+   "humanize date",
+   "fuzzy time",
+   "intl relativetimeformat",
+   "from now",
+   "timeago",
+   "pretty date",
+   "localized time"
+  ],
+  "host": "calc/relative-time-calculator"
+ },
+ {
+  "slug": "resistor-color-code",
+  "category": "calc",
+  "title": "Resistor Color Code Calculator",
+  "description": "Read the value, tolerance and temperature coefficient from 4, 5 and 6 band resistors, or find the bands for any value.",
+  "keywords": [
+   "resistor bands",
+   "resistor colour code",
+   "band color chart",
+   "ohm value from colors",
+   "4 band resistor",
+   "5 band resistor",
+   "6 band resistor",
+   "tolerance",
+   "e12 e24 values",
+   "electronics"
+  ],
+  "host": "calc/resistor-color-code"
+ },
+ {
+  "slug": "roman-numeral-converter",
+  "category": "calc",
+  "title": "Roman Numeral Converter",
+  "description": "Turn numbers from 1 to 3999 into Roman numerals, or read a numeral back as a number and check how it is written.",
+  "keywords": [
+   "roman numerals",
+   "numerals to numbers",
+   "number to roman",
+   "year in roman numerals",
+   "mcmxciv",
+   "tattoo date",
+   "latin numbers",
+   "validate numeral"
+  ],
+  "host": "calc/roman-numeral-converter"
+ },
+ {
+  "slug": "rounding-calculator",
+  "category": "calc",
+  "title": "Rounding Calculator",
+  "description": "Round a number to decimal places, significant figures or the nearest multiple, using ten rules from half up to banker’s rounding.",
+  "keywords": [
+   "round to nearest",
+   "decimal places",
+   "significant figures",
+   "sig figs",
+   "bankers rounding",
+   "round half to even",
+   "round half up",
+   "truncate",
+   "floor",
+   "ceiling",
+   "nearest multiple",
+   "round to nearest 5"
+  ],
+  "host": "calc/rounding-calculator"
+ },
+ {
+  "slug": "running-pace-calculator",
+  "category": "calc",
+  "title": "Running Pace Calculator",
+  "description": "Solve for running pace, finish time or distance, and predict your times for the mile, 5K, 10K, half and full marathon.",
+  "keywords": [
+   "pace calculator",
+   "min per km",
+   "min per mile",
+   "marathon pace",
+   "race time predictor",
+   "riegel",
+   "5k pace",
+   "10k pace",
+   "half marathon",
+   "running speed",
+   "finish time"
+  ],
+  "host": "calc/running-pace-calculator"
+ },
+ {
+  "slug": "scientific-calculator",
+  "category": "calc",
+  "title": "Scientific Calculator",
+  "description": "A keypad and keyboard calculator with trigonometry in degrees or radians, logs, powers, roots, factorials, constants and a history tape.",
+  "keywords": [
+   "online calculator",
+   "trigonometry",
+   "sin cos tan",
+   "degrees radians",
+   "logarithm",
+   "square root",
+   "exponent",
+   "factorial",
+   "pi",
+   "expression evaluator",
+   "math"
+  ],
+  "host": "calc/scientific-calculator"
+ },
+ {
+  "slug": "scientific-notation",
+  "category": "calc",
+  "title": "Scientific Notation Converter",
+  "description": "Convert numbers to and from scientific, E and engineering notation, SI prefixes and plain decimals, keeping every significant digit.",
+  "keywords": [
+   "standard form",
+   "e notation",
+   "engineering notation",
+   "si prefix",
+   "powers of ten",
+   "exponent",
+   "convert to decimal",
+   "expanded form",
+   "large numbers",
+   "small numbers"
+  ],
+  "host": "calc/scientific-notation"
+ },
+ {
+  "slug": "resolution-calculator",
+  "category": "calc",
+  "title": "Screen Resolution and PPI Calculator",
+  "description": "Enter a screen’s pixel width, height and diagonal size to get its pixel density, megapixels, aspect ratio and physical size.",
+  "keywords": [
+   "ppi",
+   "pixel density",
+   "megapixels",
+   "monitor size",
+   "pixels per inch",
+   "dot pitch",
+   "display",
+   "4k",
+   "retina distance"
+  ],
+  "host": "calc/resolution-calculator"
+ },
+ {
+  "slug": "shoe-size-converter",
+  "category": "calc",
+  "title": "Shoe Size Converter",
+  "description": "Convert shoe sizes between US, UK, EU and Japanese sizes or foot length in centimetres, for men, women and kids.",
+  "keywords": [
+   "shoe size chart",
+   "us to eu shoe size",
+   "uk to us shoe size",
+   "eu to uk shoe size",
+   "mondopoint",
+   "foot length",
+   "japanese shoe size",
+   "kids shoe size",
+   "womens shoe size",
+   "mens shoe size",
+   "sneaker size"
+  ],
+  "host": "calc/shoe-size-converter"
+ },
+ {
+  "slug": "significant-figures",
+  "category": "calc",
+  "title": "Significant Figures Calculator",
+  "description": "Count the significant figures in a number, see which digits count, and round it to any number of significant figures.",
+  "keywords": [
+   "sig figs",
+   "sig fig counter",
+   "round to significant figures",
+   "significant digits",
+   "precision",
+   "trailing zeros",
+   "leading zeros",
+   "chemistry",
+   "physics",
+   "measurement"
+  ],
+  "host": "calc/significant-figures"
+ },
+ {
+  "slug": "sleep-calculator",
+  "category": "calc",
+  "title": "Sleep Calculator",
+  "description": "Find a bedtime for the hour you must wake, or wake-up times for the hour you go to bed, in whole sleep cycles.",
+  "keywords": [
+   "bedtime",
+   "wake up time",
+   "sleep cycles",
+   "when to sleep",
+   "when to wake up",
+   "alarm time",
+   "rem cycle",
+   "90 minute cycle",
+   "how much sleep"
+  ],
+  "host": "calc/sleep-calculator"
+ },
+ {
+  "slug": "speed-converter",
+  "category": "calc",
+  "title": "Speed Converter",
+  "description": "Convert a speed between kilometres per hour, miles per hour, metres per second, knots and feet per second.",
+  "keywords": [
+   "kmh to mph",
+   "mph to kmh",
+   "knots",
+   "meters per second",
+   "m/s",
+   "ft/s",
+   "velocity",
+   "wind speed",
+   "speed limit"
+  ],
+  "host": "calc/unit-converter"
+ },
+ {
+  "slug": "speed-distance-time",
+  "category": "calc",
+  "title": "Speed Distance Time Calculator",
+  "description": "Work out speed, distance or travel time from the other two, mixing units such as miles, kilometres, knots and hours freely.",
+  "keywords": [
+   "speed calculator",
+   "distance calculator",
+   "travel time calculator",
+   "journey time",
+   "average speed",
+   "how long will it take",
+   "how far",
+   "speed triangle",
+   "dst formula",
+   "knots",
+   "mph",
+   "km/h"
+  ],
+  "host": "calc/speed-distance-time"
+ },
+ {
+  "slug": "stopwatch",
+  "category": "calc",
+  "title": "Stopwatch",
+  "description": "A precise online stopwatch with laps, split times, fastest and slowest lap markers, and CSV export of your laps.",
+  "keywords": [
+   "lap timer",
+   "split timer",
+   "online stopwatch",
+   "chronometer",
+   "time laps",
+   "race timer",
+   "interval timing",
+   "csv laps",
+   "reaction time"
+  ],
+  "host": "calc/stopwatch"
+ },
+ {
+  "slug": "temperature-converter",
+  "category": "calc",
+  "title": "Temperature Converter",
+  "description": "Convert a temperature between Celsius, Fahrenheit and Kelvin, with the offsets between scales handled correctly.",
+  "keywords": [
+   "celsius to fahrenheit",
+   "fahrenheit to celsius",
+   "kelvin",
+   "degrees",
+   "c to f",
+   "f to c",
+   "oven temperature",
+   "absolute zero"
+  ],
+  "host": "calc/unit-converter"
+ },
+ {
+  "slug": "time-calculator",
+  "category": "calc",
+  "title": "Time Calculator",
+  "description": "Add or subtract hours, minutes and seconds from a time of day, or find how long it is between two times.",
+  "keywords": [
+   "add hours to time",
+   "subtract minutes",
+   "hours between times",
+   "shift length",
+   "clock calculator",
+   "what time will it be",
+   "time difference",
+   "hours worked",
+   "am pm",
+   "military time"
+  ],
+  "host": "calc/time-calculator"
+ },
+ {
+  "slug": "time-card-calculator",
+  "category": "calc",
+  "title": "Time Card Calculator",
+  "description": "Add up a week of clock-in and clock-out times, minus unpaid breaks, with weekly or daily overtime and gross pay.",
+  "keywords": [
+   "timesheet",
+   "hours worked",
+   "punch clock",
+   "clock in clock out",
+   "overtime hours",
+   "weekly hours",
+   "decimal hours",
+   "payroll hours",
+   "work hours",
+   "shift hours"
+  ],
+  "host": "calc/time-card-calculator"
+ },
+ {
+  "slug": "time-zone-converter",
+  "category": "calc",
+  "title": "Time Zone Converter",
+  "description": "Convert a date and time between up to four time zones, with daylight saving handled and an hour-by-hour meeting planner.",
+  "keywords": [
+   "timezone",
+   "convert time",
+   "meeting planner",
+   "utc",
+   "gmt",
+   "daylight saving",
+   "dst",
+   "world time",
+   "time difference",
+   "est to gmt",
+   "pst to ist",
+   "call scheduling"
+  ],
+  "host": "calc/time-zone-converter"
+ },
+ {
+  "slug": "todays-date",
+  "category": "calc",
+  "title": "Today’s Date, Week Number and Day of Year",
+  "description": "Today’s date from your device clock in US, UK and ISO forms, with the weekday, ISO week number, day of the year and days left, each ready to copy.",
+  "keywords": [
+   "what is today",
+   "what day is it",
+   "current date",
+   "date today",
+   "todays date",
+   "what is the date",
+   "week number today",
+   "day number",
+   "days left in the year",
+   "iso date",
+   "mm/dd/yyyy",
+   "dd/mm/yyyy"
+  ],
+  "host": "calc/todays-date"
+ },
+ {
+  "slug": "triangle-calculator",
+  "category": "calc",
+  "title": "Triangle Calculator",
+  "description": "Solve any triangle from three known sides and angles, with area, perimeter, heights and a drawing to scale.",
+  "keywords": [
+   "solve triangle",
+   "law of sines",
+   "law of cosines",
+   "sss",
+   "sas",
+   "asa",
+   "aas",
+   "ssa",
+   "ambiguous case",
+   "triangle area",
+   "missing side",
+   "missing angle",
+   "trigonometry"
+  ],
+  "host": "calc/triangle-calculator"
+ },
+ {
+  "slug": "unit-converter",
+  "category": "calc",
+  "title": "Unit Converter",
+  "description": "Convert length, weight, temperature, volume, area, speed, time and data sizes in one place, using the exact defined conversion factors.",
+  "keywords": [
+   "convert units",
+   "metric",
+   "imperial",
+   "length",
+   "weight",
+   "mass",
+   "temperature",
+   "celsius to fahrenheit",
+   "kg to lbs",
+   "cm to inches",
+   "miles to km",
+   "volume",
+   "area",
+   "speed",
+   "bytes"
+  ],
+  "host": "calc/unit-converter"
+ },
+ {
+  "slug": "unit-price-comparison",
+  "category": "calc",
+  "title": "Unit Price Comparison",
+  "description": "Compare up to four packs of different sizes and prices to see which is the best value per kilogram, litre or item.",
+  "keywords": [
+   "price per kg",
+   "price per ounce",
+   "best value",
+   "bulk buy",
+   "grocery",
+   "cost per unit",
+   "which is cheaper",
+   "shopping",
+   "value for money",
+   "price per litre"
+  ],
+  "host": "calc/unit-price-comparison"
+ },
+ {
+  "slug": "timestamp-converter",
+  "category": "calc",
+  "title": "Unix Timestamp Converter",
+  "description": "Convert Unix timestamps in seconds, milliseconds, microseconds or nanoseconds to readable dates and back, in UTC and local time.",
+  "keywords": [
+   "unix time",
+   "epoch",
+   "timestamp",
+   "epoch converter",
+   "unix timestamp",
+   "date to timestamp",
+   "iso 8601",
+   "utc",
+   "milliseconds",
+   "posix time",
+   "time zone"
+  ],
+  "host": "calc/timestamp-converter"
+ },
+ {
+  "slug": "volume-converter",
+  "category": "calc",
+  "title": "Volume Converter",
+  "description": "Convert litres, millilitres and cubic metres to US and imperial pints, gallons, fluid ounces, cups and spoons.",
+  "keywords": [
+   "litres to gallons",
+   "ml to cups",
+   "cups to ml",
+   "fluid ounces",
+   "pints",
+   "imperial gallon",
+   "us gallon",
+   "tablespoons",
+   "teaspoons",
+   "cooking measurements",
+   "liquid"
+  ],
+  "host": "calc/unit-converter"
+ },
+ {
+  "slug": "weight-converter",
+  "category": "calc",
+  "title": "Weight Converter",
+  "description": "Convert a mass between milligrams, grams, kilograms, tonnes, ounces, pounds, stone and short or long tons.",
+  "keywords": [
+   "kg to lbs",
+   "lbs to kg",
+   "stone to kg",
+   "grams to ounces",
+   "oz to grams",
+   "mass",
+   "tonnes",
+   "short ton",
+   "long ton",
+   "body weight"
+  ],
+  "host": "calc/unit-converter"
+ },
+ {
+  "slug": "working-days-calculator",
+  "category": "calc",
+  "title": "Working Days Calculator",
+  "description": "Count the working days between two dates, leaving out weekends, public holidays and your own days off.",
+  "keywords": [
+   "business days",
+   "workdays",
+   "networkdays",
+   "weekdays between dates",
+   "bank holidays",
+   "public holidays",
+   "federal holidays",
+   "excluding weekends",
+   "net working days",
+   "days off"
+  ],
+  "host": "calc/working-days-calculator"
+ },
+ {
+  "slug": "world-clock",
+  "category": "calc",
+  "title": "World Clock",
+  "description": "Live clocks for the cities you choose, with each one’s date, UTC offset, difference from you and whether it is day or night.",
+  "keywords": [
+   "current time",
+   "time in",
+   "what time is it",
+   "time zones",
+   "international clock",
+   "utc offset",
+   "local time",
+   "city time",
+   "time difference",
+   "timezone clock"
+  ],
+  "host": "calc/world-clock"
  }
 ]

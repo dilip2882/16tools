@@ -115,13 +115,17 @@ for (const shared of ["shells/index.ts", "ui/index.ts", "ui/tool-runtime.tsx", "
   if (existsSync(file)) visit(file);
 }
 
+const textOf = (file) => readFileSync(file, "utf8").replaceAll("\r\n", "\n");
+const sameText = (left, right) => textOf(left) === textOf(right);
+
 let copied = 0;
 const kept = [];
 for (const file of [...files].toSorted((a, b) => a.localeCompare(b))) {
   const relative = path.relative(UPSTREAM_SRC, file);
   const target = path.join(ROOT, "src", relative);
   const exists = existsSync(target);
-  if (exists && readFileSync(target).equals(readFileSync(file))) continue;
+  // Git stores LF while upstream's checkout has CRLF: compare text without line endings.
+  if (exists && sameText(target, file)) continue;
   if (exists && !overwrite) {
     kept.push(relative);
     continue;

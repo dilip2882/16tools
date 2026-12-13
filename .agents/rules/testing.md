@@ -9,7 +9,8 @@
 - **Every tool mounts.** `src/components/tool/tools.smoke.test.tsx` renders each catalogue host in jsdom and fails on a thrown error or an empty render. `src/catalog/kit.test.ts` keeps `kit.json` in step with the `meta.ts` files (`UPDATE_CATALOG=1 vp test run src/catalog` regenerates it).
 - **A load-sensitive test sets its own timeout**, sized to its measured cost, as a named constant.
   - The global default is 15 s: the imported OpenJellyKit suite is written against that value, which is in its own `vitest.config.ts`. Do not raise it further.
-  - Tests run on the `threads` pool. `src/lib/growth.ts` times each thread's own CPU, and on Windows it uses wall-clock time, because processor time there ticks in 15.6 ms. A wall-clock assertion guards against a complexity regression (quadratic, freezing), not a speed: give it several times the measured cost.
+  - Tests run on the `forks` pool, as upstream runs them: tests that change `process.env.TZ` only work in a forked process. `execArgv: ["--stack-size=3900"]` gives deep-nesting tests the stack a browser has.
+  - `src/lib/growth.ts` times processor time per thread, and wall-clock time on Windows, because processor time there ticks in 15.6 ms. A wall-clock assertion guards against a complexity regression (quadratic, freezing), not a speed: give it several times the measured cost.
 - **A new check must fail on a deliberately bad example before it is trusted.** Lint rules get a `RuleTester` case; a source scan gets a fixture that breaks it.
 - **Arrange, act, assert.** Each test makes its own data. Test behaviour, not implementation. In component tests, query by role and accessible name, not `data-testid`.
 - **Don't weaken or delete a test to get green.** Change the expectation in the change that changes the behaviour.
