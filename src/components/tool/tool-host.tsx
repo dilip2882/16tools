@@ -13,7 +13,6 @@ import { loadToolComponent } from "#/catalog/loaders";
 import { AlertIcon } from "#/components/site/icons";
 import { m } from "#/i18n/messages";
 import { isLoadFailure } from "#/stale-build";
-import { Button } from "#/ui/Button";
 import { ToolRuntimeProvider, type ToolRuntime } from "#/ui/tool-runtime";
 
 // One lazy chunk per tool, keyed `category/slug`. Each element is created once, on first use,
@@ -28,8 +27,8 @@ function toolElement(host: string): ReactElement {
   return element;
 }
 
-// Drawn here rather than with the kit's Skeleton and Notice: those pull its whole feedback module
-// into the first load of every tool page, which the shared JS budget cannot afford.
+// Drawn here rather than with the kit's Skeleton, Notice and Button: those would put their modules
+// on the first load of every tool page, which the shared JS budget cannot afford.
 function Skeleton({ className }: { className: string }) {
   return <div aria-hidden="true" className={`animate-pulse rounded-md bg-sunken ${className}`} />;
 }
@@ -81,20 +80,17 @@ class ToolBoundary extends Component<BoundaryProps, BoundaryState> {
             {reload ? m.tool__load_failed_title() : m.tool__failed_title()}
           </p>
           <p className="mt-0.5 text-ink-soft">{m.tool__failed_body()}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {reload ? (
-              <Button size="sm" onClick={() => window.location.reload()}>
-                {m.tool__reload()}
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                onClick={() => this.setState({ error: null, attempt: attempt + 1 })}
-              >
-                {m.tool__retry()}
-              </Button>
-            )}
-          </div>
+          <button
+            type="button"
+            className="press mt-2 inline-flex h-8 items-center rounded-md border border-field bg-surface px-2.5 text-[13px] font-medium shadow-lift hover:bg-sunken max-sm:min-h-11"
+            onClick={() =>
+              reload
+                ? window.location.reload()
+                : this.setState({ error: null, attempt: attempt + 1 })
+            }
+          >
+            {reload ? m.tool__reload() : m.tool__retry()}
+          </button>
         </div>
       </div>
     );
