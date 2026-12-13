@@ -2,11 +2,12 @@
 // that quarantines a chunk mid-build leaves exactly this behind, and a deploy would ship it.
 //
 //   node scripts/check-dist.mjs
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const CLIENT = fileURLToPath(new URL("../dist/client", import.meta.url));
+const VENDOR_MANIFEST = fileURLToPath(new URL("../vendor-manifest.json", import.meta.url));
 const ASSET_REF = /\/?assets\/[\w.-]+\.(?:js|css|wasm|woff2?)/g;
 
 function walk(dir) {
@@ -38,11 +39,20 @@ for (const name of required) {
   if (!existsSync(path.join(CLIENT, name))) missing.set(name, "(required)");
 }
 
+// Engine payloads come from public/vendor/, which only `bun run build` fills (scripts/copy-vendor.mjs).
+const vendor = JSON.parse(readFileSync(VENDOR_MANIFEST, "utf8")).files;
+for (const [name, { size }] of Object.entries(vendor)) {
+  const file = path.join(CLIENT, "vendor", name);
+  if (!existsSync(file) || statSync(file).size !== size) {
+    missing.set(`vendor/${name}`, "(vendor-manifest.json)");
+  }
+}
+
 if (missing.size > 0) {
   console.error(`dist/client is incomplete (${missing.size} missing):`);
   for (const [ref, from] of missing) console.error(`  ${ref}  ← ${from}`);
   process.exit(1);
 }
 console.log(
-  `dist/client is complete: ${pages.length} pages, ${scripts.length} scripts and styles.`,
+  `dist/client is complete: ${pages.length} pages, ${scripts.length} scripts and styles, ${Object.keys(vendor).length} vendor files.`,
 );
