@@ -7503,6 +7503,1145 @@
   "host": "security/certificate-decoder"
  },
  {
+  "slug": "amount-in-words",
+  "category": "business",
+  "title": "Amount in Words for Cheques",
+  "description": "Write a money amount out in words for a cheque or invoice, in thirteen currencies, with Western or lakh and crore numbering.",
+  "keywords": [
+   "cheque writing",
+   "check amount",
+   "number to words",
+   "rupees in words",
+   "lakh crore",
+   "invoice total in words",
+   "spell out money",
+   "dollars and cents",
+   "legal amount"
+  ],
+  "host": "business/amount-in-words"
+ },
+ {
+  "slug": "barcode-generator",
+  "category": "business",
+  "title": "Barcode Generator",
+  "description": "Make Code 128, Code 39, EAN-13, EAN-8 and UPC-A barcodes with your own size, colors and text, as PNG or SVG.",
+  "keywords": [
+   "code 128",
+   "code 39",
+   "ean barcode",
+   "upc barcode",
+   "barcode maker",
+   "product barcode",
+   "shipping label",
+   "asset tag",
+   "svg barcode",
+   "check digit"
+  ],
+  "host": "business/barcode-generator"
+ },
+ {
+  "slug": "break-even-calculator",
+  "category": "business",
+  "title": "Break-Even Calculator",
+  "description": "Find how many units you must sell, and how much revenue you need, to cover fixed and variable costs.",
+  "keywords": [
+   "break even point",
+   "breakeven",
+   "contribution margin",
+   "fixed costs",
+   "variable costs",
+   "units to sell",
+   "cvp analysis",
+   "target profit"
+  ],
+  "host": "business/break-even-calculator"
+ },
+ {
+  "slug": "business-card-maker",
+  "category": "business",
+  "title": "Business Card Maker",
+  "description": "Design the front and back of a business card and download a print-ready PDF with bleed, trim box and crop marks.",
+  "keywords": [
+   "visiting card",
+   "print pdf",
+   "crop marks",
+   "bleed",
+   "card design",
+   "name card",
+   "qr business card",
+   "printable card",
+   "card template"
+  ],
+  "host": "business/business-card-maker"
+ },
+ {
+  "slug": "business-model-canvas",
+  "category": "business",
+  "title": "Business Model Canvas",
+  "description": "Fill in a business model canvas or lean canvas note by note, then export it as a PNG image, a PDF or Markdown.",
+  "keywords": [
+   "lean canvas",
+   "bmc",
+   "business plan",
+   "value proposition",
+   "customer segments",
+   "revenue streams",
+   "startup canvas",
+   "one page business plan",
+   "strategy template"
+  ],
+  "host": "business/business-model-canvas"
+ },
+ {
+  "slug": "cagr-calculator",
+  "category": "business",
+  "title": "CAGR Calculator",
+  "description": "Work out the compound annual growth rate between a starting and an ending value over any number of years or months.",
+  "keywords": [
+   "compound annual growth rate",
+   "annualized return",
+   "annualised return",
+   "average annual growth",
+   "revenue growth",
+   "investment return",
+   "growth rate",
+   "yearly growth"
+  ],
+  "host": "business/cagr-calculator"
+ },
+ {
+  "slug": "cash-flow-forecast",
+  "category": "business",
+  "title": "Cash Flow & Runway Forecaster",
+  "description": "Project monthly cash inflows, outflows, ending balance, burn rate, and cash runway across 6 to 24 months with interactive charts and CSV export.",
+  "keywords": [
+   "cash flow forecast",
+   "cash flow projection",
+   "runway calculator",
+   "startup runway",
+   "burn rate calculator",
+   "monthly cash flow",
+   "12 month cash flow",
+   "cash balance forecast",
+   "net burn",
+   "small business cash flow"
+  ],
+  "host": "business/cash-flow-forecast"
+ },
+ {
+  "slug": "commission-calculator",
+  "category": "business",
+  "title": "Commission Calculator",
+  "description": "Work out sales commission at a flat rate or across tiered brackets, then add base pay for the total payout.",
+  "keywords": [
+   "sales commission",
+   "commission rate",
+   "tiered commission",
+   "commission brackets",
+   "sales bonus",
+   "payout",
+   "base plus commission",
+   "quota"
+  ],
+  "host": "business/commission-calculator"
+ },
+ {
+  "slug": "compound-interest-calculator",
+  "category": "business",
+  "title": "Compound Interest Calculator",
+  "description": "Project how savings grow with compound interest and regular deposits, with a year-by-year table of interest and balance.",
+  "keywords": [
+   "interest",
+   "savings growth",
+   "investment growth",
+   "future value",
+   "apy",
+   "aer",
+   "effective annual rate",
+   "monthly deposit",
+   "compounding",
+   "interest on interest"
+  ],
+  "host": "business/compound-interest-calculator"
+ },
+ {
+  "slug": "conversion-rate-calculator",
+  "category": "business",
+  "title": "Conversion Rate Calculator",
+  "description": "Work out the share of visitors who converted, or the conversions or traffic that go with a target rate.",
+  "keywords": [
+   "conversion",
+   "cvr",
+   "sign-up rate",
+   "sales rate",
+   "ecommerce conversion",
+   "landing page",
+   "visitors to customers",
+   "funnel"
+  ],
+  "host": "business/conversion-rate-calculator"
+ },
+ {
+  "slug": "cpc-calculator",
+  "category": "business",
+  "title": "CPC Calculator",
+  "description": "Find the average cost per click from ad spend and clicks, or the spend or clicks that go with a given cost per click.",
+  "keywords": [
+   "cost per click",
+   "pay per click",
+   "ppc",
+   "average cpc",
+   "ad spend",
+   "click cost",
+   "ad budget",
+   "bid"
+  ],
+  "host": "business/cpc-calculator"
+ },
+ {
+  "slug": "cpm-calculator",
+  "category": "business",
+  "title": "CPM Calculator",
+  "description": "Work out the cost per thousand impressions from spend and views, or how many impressions a budget buys at a CPM.",
+  "keywords": [
+   "cost per mille",
+   "cost per thousand",
+   "cost per 1000 impressions",
+   "ad impressions",
+   "media buying",
+   "display ads",
+   "ad budget",
+   "ecpm"
+  ],
+  "host": "business/cpm-calculator"
+ },
+ {
+  "slug": "credit-note-generator",
+  "category": "business",
+  "title": "Credit Note Generator",
+  "description": "Issue a credit note that names the original invoice and records a refund, a return or a billing correction.",
+  "keywords": [
+   "credit memo",
+   "refund note",
+   "returns",
+   "billing correction",
+   "invoice adjustment",
+   "negative invoice",
+   "credit invoice",
+   "vat credit"
+  ],
+  "host": "business/invoice-generator"
+ },
+ {
+  "slug": "ctr-calculator",
+  "category": "business",
+  "title": "CTR Calculator",
+  "description": "Work out a click-through rate from clicks and impressions, or the clicks or impressions behind a given rate.",
+  "keywords": [
+   "click-through rate",
+   "click rate",
+   "clickthrough",
+   "ad clicks",
+   "impressions",
+   "email click rate",
+   "search ctr",
+   "ppc"
+  ],
+  "host": "business/ctr-calculator"
+ },
+ {
+  "slug": "currency-formatter",
+  "category": "business",
+  "title": "Currency Formatter",
+  "description": "Format a list of amounts as money for any locale and currency, with the right symbol, separators and negative style.",
+  "keywords": [
+   "money format",
+   "format price",
+   "locale number format",
+   "intl numberformat",
+   "accounting format",
+   "thousands separator",
+   "currency symbol",
+   "iso 4217",
+   "localize prices"
+  ],
+  "host": "business/currency-formatter"
+ },
+ {
+  "slug": "depreciation-calculator",
+  "category": "business",
+  "title": "Depreciation Calculator",
+  "description": "Build a year-by-year depreciation schedule by straight line, declining balance or the sum of the years’ digits.",
+  "keywords": [
+   "straight line depreciation",
+   "double declining balance",
+   "ddb",
+   "sum of years digits",
+   "syd",
+   "book value",
+   "salvage value",
+   "residual value",
+   "fixed asset",
+   "amortization schedule",
+   "accounting"
+  ],
+  "host": "business/depreciation-calculator"
+ },
+ {
+  "slug": "discount-calculator",
+  "category": "business",
+  "title": "Discount Calculator",
+  "description": "Find the sale price and the amount saved for a percentage or fixed discount, or several discounts applied one after another.",
+  "keywords": [
+   "percent off",
+   "sale price",
+   "price after discount",
+   "stacked discounts",
+   "coupon",
+   "voucher",
+   "markdown",
+   "how much do i save"
+  ],
+  "host": "business/discount-calculator"
+ },
+ {
+  "slug": "ean-13-barcode",
+  "category": "business",
+  "title": "EAN-13 Barcode Generator",
+  "description": "Turn a 12- or 13-digit product number into a scannable EAN-13 barcode, with the check digit worked out or verified.",
+  "keywords": [
+   "ean13",
+   "european article number",
+   "gtin-13",
+   "retail barcode",
+   "product barcode",
+   "isbn barcode",
+   "check digit calculator",
+   "gs1"
+  ],
+  "host": "business/barcode-generator"
+ },
+ {
+  "slug": "email-signature-generator",
+  "category": "business",
+  "title": "Email Signature Generator",
+  "description": "Build an HTML email signature with your name, role, contact links, photo and social links, then copy it into Gmail, Outlook or Apple Mail.",
+  "keywords": [
+   "html signature",
+   "gmail signature",
+   "outlook signature",
+   "apple mail signature",
+   "signature template",
+   "professional signature",
+   "email footer",
+   "contact card"
+  ],
+  "host": "business/email-signature-generator"
+ },
+ {
+  "slug": "emi-calculator",
+  "category": "business",
+  "title": "EMI Calculator",
+  "description": "Work out the equated monthly instalment (EMI) on a home, car or personal loan and how each instalment splits into principal and interest.",
+  "keywords": [
+   "equated monthly instalment",
+   "equated monthly installment",
+   "home loan",
+   "car loan",
+   "personal loan",
+   "tenure",
+   "principal and interest",
+   "instalment",
+   "prepayment"
+  ],
+  "host": "business/loan-calculator"
+ },
+ {
+  "slug": "eoq-calculator",
+  "category": "business",
+  "title": "EOQ Calculator",
+  "description": "Work out the economic order quantity, safety stock and reorder point for an item from its demand, order cost and holding cost.",
+  "keywords": [
+   "economic order quantity",
+   "reorder point",
+   "safety stock",
+   "inventory management",
+   "order size",
+   "stock control",
+   "wilson formula",
+   "holding cost",
+   "carrying cost",
+   "lead time demand",
+   "service level"
+  ],
+  "host": "business/eoq-calculator"
+ },
+ {
+  "slug": "expense-report",
+  "category": "business",
+  "title": "Expense Report Maker",
+  "description": "List expenses with dates, categories and amounts, attach receipt photos or PDFs, and get totals as a PDF or CSV.",
+  "keywords": [
+   "expense claim",
+   "reimbursement form",
+   "travel expenses",
+   "receipt tracker",
+   "expense sheet",
+   "business expenses",
+   "claim form pdf",
+   "per diem"
+  ],
+  "host": "business/expense-report"
+ },
+ {
+  "slug": "freelance-rate-calculator",
+  "category": "business",
+  "title": "Freelance Rate Calculator",
+  "description": "Work back from the income you want to the hourly and day rate you need, allowing for expenses, tax and unbilled time.",
+  "keywords": [
+   "hourly rate",
+   "day rate",
+   "contractor rate",
+   "consulting rate",
+   "what to charge",
+   "billable hours",
+   "self employed",
+   "pricing my time"
+  ],
+  "host": "business/freelance-rate-calculator"
+ },
+ {
+  "slug": "gantt-chart-maker",
+  "category": "business",
+  "title": "Gantt Chart Maker",
+  "description": "Turn a list of tasks with dates, lengths and dependencies into a Gantt chart you can save as PNG, SVG or CSV.",
+  "keywords": [
+   "project timeline",
+   "project plan",
+   "project schedule",
+   "roadmap",
+   "timeline chart",
+   "task dependencies",
+   "milestones",
+   "critical path",
+   "work plan",
+   "bar chart"
+  ],
+  "host": "business/gantt-chart-maker"
+ },
+ {
+  "slug": "iban-validator",
+  "category": "business",
+  "title": "IBAN Validator",
+  "description": "Check an IBAN’s check digits and length for its country, and see the bank code, branch and account number it holds.",
+  "keywords": [
+   "iban checker",
+   "bank account number",
+   "check digits",
+   "sort code",
+   "bank code",
+   "sepa",
+   "bban",
+   "mod 97",
+   "iban format",
+   "international bank account"
+  ],
+  "host": "business/iban-validator"
+ },
+ {
+  "slug": "inflation-calculator",
+  "category": "business",
+  "title": "Inflation Calculator",
+  "description": "See what an amount will cost in future years and how much buying power it loses at an inflation rate you choose.",
+  "keywords": [
+   "purchasing power",
+   "cost of living",
+   "future value of money",
+   "real value",
+   "cpi",
+   "price increase",
+   "deflation",
+   "buying power"
+  ],
+  "host": "business/inflation-calculator"
+ },
+ {
+  "slug": "invoice-generator",
+  "category": "business",
+  "title": "Invoice Generator",
+  "description": "Write an invoice with line items, discounts and tax worked out to the cent, then print it or save it as a PDF.",
+  "keywords": [
+   "bill template",
+   "invoice template",
+   "invoice maker",
+   "billing",
+   "freelance invoice",
+   "tax invoice",
+   "vat invoice",
+   "line items",
+   "pdf invoice",
+   "printable invoice"
+  ],
+  "host": "business/invoice-generator"
+ },
+ {
+  "slug": "label-sheet-printer",
+  "category": "business",
+  "title": "Label Sheet Printer",
+  "description": "Turn a list of addresses or a CSV file into a PDF laid out for standard sheets of sticky labels, ready to print.",
+  "keywords": [
+   "address labels",
+   "mailing labels",
+   "mail merge",
+   "csv to labels",
+   "sticker sheet",
+   "label template",
+   "print labels",
+   "return address labels",
+   "shipping labels",
+   "envelope labels"
+  ],
+  "host": "business/label-sheet-printer"
+ },
+ {
+  "slug": "loan-calculator",
+  "category": "business",
+  "title": "Loan Calculator",
+  "description": "Calculate monthly repayments, total interest and a full amortization schedule for any loan, and see what an extra monthly payment saves.",
+  "keywords": [
+   "loan",
+   "mortgage",
+   "repayment",
+   "monthly payment",
+   "amortization",
+   "amortisation",
+   "interest",
+   "apr",
+   "car loan",
+   "personal loan",
+   "payoff",
+   "emi"
+  ],
+  "host": "business/loan-calculator"
+ },
+ {
+  "slug": "markup-calculator",
+  "category": "business",
+  "title": "Markup Calculator",
+  "description": "Add a markup percentage to a unit cost to get the selling price, and see what gross margin that price gives you.",
+  "keywords": [
+   "cost plus pricing",
+   "mark up",
+   "keystone pricing",
+   "wholesale to retail",
+   "retail price",
+   "price from cost",
+   "markup to margin"
+  ],
+  "host": "business/profit-margin-calculator"
+ },
+ {
+  "slug": "meeting-cost-calculator",
+  "category": "business",
+  "title": "Meeting Cost Calculator",
+  "description": "See what a meeting costs from the number of people and their average pay, with a live meter that counts up as it runs.",
+  "keywords": [
+   "meeting cost",
+   "meeting timer",
+   "meeting ticker",
+   "cost of meetings",
+   "salary per hour",
+   "person hours",
+   "productivity",
+   "standup cost",
+   "live cost"
+  ],
+  "host": "business/meeting-cost-calculator"
+ },
+ {
+  "slug": "mortgage-calculator",
+  "category": "business",
+  "title": "Mortgage Calculator",
+  "description": "Estimate the full monthly cost of a home loan, with down payment, property tax, insurance, PMI and fees, plus a yearly amortization table.",
+  "keywords": [
+   "home loan",
+   "house payment",
+   "piti",
+   "down payment",
+   "property tax",
+   "homeowners insurance",
+   "private mortgage insurance",
+   "hoa",
+   "amortization schedule",
+   "monthly mortgage payment",
+   "loan to value"
+  ],
+  "host": "business/mortgage-calculator"
+ },
+ {
+  "slug": "nda-generator",
+  "category": "business",
+  "title": "NDA Generator",
+  "description": "Fill in a mutual or one-way non-disclosure agreement with the parties and terms, then download it as Word, PDF or text.",
+  "keywords": [
+   "non disclosure agreement",
+   "confidentiality agreement",
+   "mutual nda",
+   "one way nda",
+   "unilateral nda",
+   "cda",
+   "nda template",
+   "contract template",
+   "trade secrets",
+   "docx"
+  ],
+  "host": "business/nda-generator"
+ },
+ {
+  "slug": "net-worth-calculator",
+  "category": "business",
+  "title": "Net Worth Calculator",
+  "description": "Add up what you own and what you owe to find your net worth, with a breakdown of each asset and debt.",
+  "keywords": [
+   "personal balance sheet",
+   "assets and liabilities",
+   "wealth",
+   "debt to asset ratio",
+   "household finances",
+   "financial snapshot",
+   "what am i worth",
+   "home equity"
+  ],
+  "host": "business/net-worth-calculator"
+ },
+ {
+  "slug": "npv-irr-calculator",
+  "category": "business",
+  "title": "NPV and IRR Calculator",
+  "description": "Work out net present value, internal rate of return and discounted payback for a series of cash flows.",
+  "keywords": [
+   "net present value",
+   "internal rate of return",
+   "discounted cash flow",
+   "dcf",
+   "payback period",
+   "profitability index",
+   "capital budgeting",
+   "investment appraisal",
+   "cost of capital",
+   "hurdle rate"
+  ],
+  "host": "business/npv-irr-calculator"
+ },
+ {
+  "slug": "packing-slip-generator",
+  "category": "business",
+  "title": "Packing Slip Generator",
+  "description": "Print a packing slip listing the items, SKUs and quantities in a shipment, with no prices, to go in the box.",
+  "keywords": [
+   "packing list",
+   "delivery note",
+   "shipping list",
+   "dispatch note",
+   "shipment contents",
+   "order fulfilment",
+   "gift receipt",
+   "sku list"
+  ],
+  "host": "business/invoice-generator"
+ },
+ {
+  "slug": "payback-period-calculator",
+  "category": "business",
+  "title": "Payback Period Calculator",
+  "description": "Find how long an investment takes to earn back its cost, with simple and discounted payback from your cash flows.",
+  "keywords": [
+   "payback",
+   "discounted payback",
+   "break even time",
+   "investment recovery",
+   "capital budgeting",
+   "cash flow",
+   "how long to recoup",
+   "return on investment time"
+  ],
+  "host": "business/payback-period-calculator"
+ },
+ {
+  "slug": "privacy-policy-generator",
+  "category": "business",
+  "title": "Privacy Policy Generator",
+  "description": "Answer a short questionnaire about the data you collect, your cookies and your providers, and get a privacy policy draft to edit.",
+  "keywords": [
+   "privacy notice",
+   "gdpr policy",
+   "ccpa policy",
+   "cookie policy",
+   "website policy",
+   "data protection",
+   "policy template",
+   "app privacy"
+  ],
+  "host": "business/privacy-policy-generator"
+ },
+ {
+  "slug": "profit-margin-calculator",
+  "category": "business",
+  "title": "Profit Margin Calculator",
+  "description": "Get profit, gross margin and markup from a cost and a price, or the price that hits a target margin or markup.",
+  "keywords": [
+   "gross margin",
+   "markup percentage",
+   "margin vs markup",
+   "selling price",
+   "pricing",
+   "gross profit",
+   "target margin",
+   "cost plus"
+  ],
+  "host": "business/profit-margin-calculator"
+ },
+ {
+  "slug": "proforma-invoice",
+  "category": "business",
+  "title": "Proforma Invoice Generator",
+  "description": "Prepare a proforma invoice with a validity date, Incoterms, ship-to address and shipping method, ready to print as a PDF.",
+  "keywords": [
+   "pro forma",
+   "advance invoice",
+   "customs invoice",
+   "export",
+   "incoterms",
+   "letter of credit",
+   "import licence",
+   "shipping quote"
+  ],
+  "host": "business/invoice-generator"
+ },
+ {
+  "slug": "purchase-order-generator",
+  "category": "business",
+  "title": "Purchase Order Generator",
+  "description": "Create a purchase order for a supplier with SKUs, prices, a delivery date, a delivery address and delivery terms.",
+  "keywords": [
+   "po",
+   "purchase requisition",
+   "supplier order",
+   "vendor order",
+   "procurement",
+   "order form",
+   "delivery terms",
+   "sku"
+  ],
+  "host": "business/invoice-generator"
+ },
+ {
+  "slug": "qr-code-scanner",
+  "category": "business",
+  "title": "QR Code Scanner",
+  "description": "Read a QR code from a screenshot or photo and see exactly what it holds, with links shown but never opened.",
+  "keywords": [
+   "qr reader",
+   "decode qr",
+   "read qr from image",
+   "qr from screenshot",
+   "check qr link",
+   "safe qr scan",
+   "wifi qr password",
+   "scan qr online"
+  ],
+  "host": "business/qr-code-scanner"
+ },
+ {
+  "slug": "quote-generator",
+  "category": "business",
+  "title": "Quote Generator",
+  "description": "Price a job with a quote or estimate that has a valid-until date and a signature block for the customer to accept.",
+  "keywords": [
+   "estimate",
+   "price quote",
+   "quotation",
+   "bid",
+   "tender",
+   "job estimate",
+   "proposal pricing",
+   "acceptance"
+  ],
+  "host": "business/invoice-generator"
+ },
+ {
+  "slug": "receipt-generator",
+  "category": "business",
+  "title": "Receipt Generator",
+  "description": "Make a payment receipt showing who paid, how they paid, what for and the amount received, and save it as a PDF.",
+  "keywords": [
+   "payment receipt",
+   "cash receipt",
+   "proof of payment",
+   "paid invoice",
+   "rent receipt",
+   "donation receipt",
+   "sales receipt",
+   "acknowledgement of payment"
+  ],
+  "host": "business/invoice-generator"
+ },
+ {
+  "slug": "receipt-scanner",
+  "category": "business",
+  "title": "Receipt Scanner: Totals and Tax to CSV",
+  "description": "Read a photo of a receipt with on-device OCR and pull out the merchant, date, totals, tax and line items into a table you can correct and export as CSV.",
+  "keywords": [
+   "receipt ocr",
+   "expense tracking",
+   "scan receipts",
+   "receipt to excel",
+   "receipt reader",
+   "extract receipt data",
+   "bookkeeping",
+   "expense claim",
+   "sales tax",
+   "vat receipt"
+  ],
+  "host": "business/receipt-scanner"
+ },
+ {
+  "slug": "revenue-calculator",
+  "category": "business",
+  "title": "Revenue Calculator",
+  "description": "Project monthly and total revenue from a unit price, a starting sales volume and a steady monthly growth rate.",
+  "keywords": [
+   "sales forecast",
+   "revenue projection",
+   "monthly growth",
+   "run rate",
+   "sales projection",
+   "mrr",
+   "income forecast",
+   "turnover"
+  ],
+  "host": "business/revenue-calculator"
+ },
+ {
+  "slug": "roas-calculator",
+  "category": "business",
+  "title": "ROAS Calculator",
+  "description": "Work out the return on ad spend from attributed revenue and spend, and the break-even ROAS for your profit margin.",
+  "keywords": [
+   "return on ad spend",
+   "ad efficiency",
+   "break-even roas",
+   "ppc profit",
+   "advertising return",
+   "target roas",
+   "ecommerce ads",
+   "margin"
+  ],
+  "host": "business/roas-calculator"
+ },
+ {
+  "slug": "roi-calculator",
+  "category": "business",
+  "title": "ROI Calculator",
+  "description": "Work out the return on an investment and its annualized rate from what you put in, what you got back and how long it took.",
+  "keywords": [
+   "return on investment",
+   "annualized return",
+   "investment return",
+   "gain percentage",
+   "profit percentage",
+   "payback",
+   "compound annual return"
+  ],
+  "host": "business/roi-calculator"
+ },
+ {
+  "slug": "rule-of-72",
+  "category": "business",
+  "title": "Rule of 72 Calculator",
+  "description": "Estimate how many years money takes to double at a given rate with the rule of 72, and compare it with the exact answer.",
+  "keywords": [
+   "doubling time",
+   "double my money",
+   "years to double",
+   "rule of 70",
+   "rule of 69",
+   "mental math",
+   "investment doubling",
+   "inflation halving"
+  ],
+  "host": "business/rule-of-72"
+ },
+ {
+  "slug": "saas-metrics-calculator",
+  "category": "business",
+  "title": "SaaS Metrics Calculator",
+  "description": "Work out MRR, ARR, churn, lifetime value, acquisition cost and LTV:CAC from one month of subscription figures.",
+  "keywords": [
+   "mrr",
+   "arr",
+   "churn rate",
+   "ltv",
+   "cac",
+   "ltv to cac ratio",
+   "net revenue retention",
+   "quick ratio",
+   "cac payback",
+   "subscription metrics",
+   "startup metrics"
+  ],
+  "host": "business/saas-metrics-calculator"
+ },
+ {
+  "slug": "salary-converter",
+  "category": "business",
+  "title": "Salary Converter",
+  "description": "Convert pay between hourly, daily, weekly, monthly and annual amounts for the hours and weeks you actually work.",
+  "keywords": [
+   "hourly to annual",
+   "annual to hourly",
+   "wage calculator",
+   "pay calculator",
+   "hourly wage",
+   "yearly income",
+   "per hour",
+   "pay rate"
+  ],
+  "host": "business/salary-converter"
+ },
+ {
+  "slug": "savings-goal-calculator",
+  "category": "business",
+  "title": "Savings Goal Calculator",
+  "description": "Find the monthly deposit you need to reach a savings target by a date, or how long your current deposits will take to get there.",
+  "keywords": [
+   "savings target",
+   "how much to save",
+   "monthly savings",
+   "time to save",
+   "saving for a house",
+   "emergency fund",
+   "sinking fund",
+   "deposit needed"
+  ],
+  "host": "business/savings-goal-calculator"
+ },
+ {
+  "slug": "simple-bill-generator",
+  "category": "business",
+  "title": "Simple Bill Generator",
+  "description": "Write a quick, no-frills bill for a customer: items, quantities, prices and a total, printed or saved as a PDF.",
+  "keywords": [
+   "bill maker",
+   "cash bill",
+   "bill format",
+   "customer bill",
+   "quick invoice",
+   "small business",
+   "handwritten bill",
+   "bill book"
+  ],
+  "host": "business/invoice-generator"
+ },
+ {
+  "slug": "simple-interest-calculator",
+  "category": "business",
+  "title": "Simple Interest Calculator",
+  "description": "Calculate simple interest and the final amount from a principal, an annual rate and a time in days, months or years.",
+  "keywords": [
+   "interest",
+   "principal rate time",
+   "prt",
+   "flat rate",
+   "i = prt",
+   "banker year",
+   "actual 360",
+   "actual 365",
+   "short term loan",
+   "deposit interest"
+  ],
+  "host": "business/simple-interest-calculator"
+ },
+ {
+  "slug": "sip-calculator",
+  "category": "business",
+  "title": "SIP Calculator",
+  "description": "Estimate what a systematic investment plan of a fixed monthly amount could be worth at an expected annual return.",
+  "keywords": [
+   "systematic investment plan",
+   "mutual fund",
+   "monthly investment",
+   "sip returns",
+   "sip maturity",
+   "expected return",
+   "wealth gained",
+   "invested amount"
+  ],
+  "host": "business/compound-interest-calculator"
+ },
+ {
+  "slug": "split-bill-calculator",
+  "category": "business",
+  "title": "Split Bill Calculator",
+  "description": "Split a restaurant bill with tax and tip between friends, evenly or by what each person ordered, with shares that add up to the cent.",
+  "keywords": [
+   "divide bill",
+   "restaurant bill",
+   "dinner",
+   "tip",
+   "tax",
+   "per person",
+   "share cost",
+   "group meal",
+   "itemized split",
+   "who owes what",
+   "check splitter",
+   "go dutch"
+  ],
+  "host": "business/split-bill-calculator"
+ },
+ {
+  "slug": "swot-analysis",
+  "category": "business",
+  "title": "SWOT Analysis Template",
+  "description": "Fill in a strengths, weaknesses, opportunities and threats grid and download it as an image, a PDF or Markdown.",
+  "keywords": [
+   "swot",
+   "swot matrix",
+   "strengths weaknesses",
+   "opportunities threats",
+   "strategic planning",
+   "competitive analysis",
+   "situation analysis",
+   "swot chart"
+  ],
+  "host": "business/business-model-canvas"
+ },
+ {
+  "slug": "timesheet-to-invoice",
+  "category": "business",
+  "title": "Timesheet to Invoice",
+  "description": "Turn logged hours and hourly rates into an invoice with one line per day, per task or per entry, as a PDF or CSV.",
+  "keywords": [
+   "hours to invoice",
+   "freelance invoice",
+   "billable hours",
+   "time tracking invoice",
+   "consultant invoice",
+   "hourly billing",
+   "invoice pdf",
+   "contractor invoice",
+   "work log"
+  ],
+  "host": "business/timesheet-to-invoice"
+ },
+ {
+  "slug": "tip-calculator",
+  "category": "business",
+  "title": "Tip Calculator",
+  "description": "Work out the tip and the total for a bill at any percentage, and what each person pays when you split it.",
+  "keywords": [
+   "gratuity",
+   "restaurant bill",
+   "split the check",
+   "per person",
+   "how much to tip",
+   "service charge",
+   "tipping"
+  ],
+  "host": "business/tip-calculator"
+ },
+ {
+  "slug": "upc-a-barcode",
+  "category": "business",
+  "title": "UPC-A Barcode Generator",
+  "description": "Draw a UPC-A barcode from an 11- or 12-digit product number, with the check digit calculated or verified for you.",
+  "keywords": [
+   "upc",
+   "universal product code",
+   "upc code",
+   "gtin-12",
+   "retail barcode",
+   "amazon barcode",
+   "upc check digit",
+   "gs1 us"
+  ],
+  "host": "business/barcode-generator"
+ },
+ {
+  "slug": "vat-sales-tax-calculator",
+  "category": "business",
+  "title": "VAT and Sales Tax Calculator",
+  "description": "Add VAT, GST or sales tax to a price, or take it out of a tax-inclusive price, at any rate you enter.",
+  "keywords": [
+   "add vat",
+   "remove vat",
+   "reverse vat",
+   "gst",
+   "tax inclusive",
+   "tax exclusive",
+   "net to gross",
+   "gross to net",
+   "price before tax"
+  ],
+  "host": "business/vat-sales-tax-calculator"
+ },
+ {
+  "slug": "vat-number-validator",
+  "category": "business",
+  "title": "VAT Number Validator",
+  "description": "Check that an EU, UK or Northern Ireland VAT number has the right format and check digit for its country, offline.",
+  "keywords": [
+   "vat id",
+   "vat checker",
+   "vies",
+   "tax id",
+   "eu vat",
+   "uk vat",
+   "reverse charge",
+   "check digit",
+   "ustid",
+   "tva intracommunautaire",
+   "partita iva"
+  ],
+  "host": "business/vat-number-validator"
+ },
+ {
+  "slug": "vcard-qr-code",
+  "category": "business",
+  "title": "vCard QR Code Generator",
+  "description": "Build a contact card from name, phone, email and address fields, as a QR code that saves the contact and a .vcf file.",
+  "keywords": [
+   "contact qr code",
+   "business card qr",
+   "vcf",
+   "save contact",
+   "digital business card",
+   "mecard",
+   "contact file",
+   "address book"
+  ],
+  "host": "business/vcard-qr-code"
+ },
+ {
+  "slug": "wifi-qr-code",
+  "category": "business",
+  "title": "Wi-Fi QR Code Generator",
+  "description": "Turn a network name and password into a QR code that phones scan to join, with a printable card for guests.",
+  "keywords": [
+   "wifi password qr",
+   "guest wifi card",
+   "join network qr",
+   "ssid qr",
+   "wireless network",
+   "wpa2",
+   "wpa3",
+   "printable wifi sign",
+   "share wifi"
+  ],
+  "host": "business/wifi-qr-code"
+ },
+ {
   "slug": "blank-character-copier",
   "category": "social",
   "title": "Blank Character Copier",

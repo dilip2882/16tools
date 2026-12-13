@@ -1829,6 +1829,81 @@
   "produces": []
  },
  {
+  "href": "/tools/business-model-canvas/",
+  "title": "Business Model Canvas",
+  "action": "Open as a canvas",
+  "relevance": 8,
+  "accepts": [
+   "text/markdown"
+  ],
+  "produces": [
+   "image/png",
+   "application/pdf",
+   "text/markdown"
+  ]
+ },
+ {
+  "href": "/tools/currency-formatter/",
+  "title": "Currency Formatter",
+  "action": "Format as currency",
+  "relevance": 20,
+  "accepts": [
+   "text/plain"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/expense-report/",
+  "title": "Expense Report Maker",
+  "action": "Add as receipts",
+  "relevance": 10,
+  "accepts": [
+   "image:raster",
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf",
+   "text/csv"
+  ]
+ },
+ {
+  "href": "/tools/label-sheet-printer/",
+  "title": "Label Sheet Printer",
+  "action": "Print as labels",
+  "relevance": 30,
+  "accepts": [
+   "text/csv",
+   "text/plain"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/qr-code-scanner/",
+  "title": "QR Code Scanner",
+  "action": "Read QR code",
+  "relevance": 45,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/receipt-scanner/",
+  "title": "Receipt Scanner: Totals and Tax to CSV",
+  "action": "Extract receipt data",
+  "relevance": 40,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "text/csv"
+  ]
+ },
+ {
   "href": "/tools/fancy-to-plain-text/",
   "title": "Fancy Text to Plain Text",
   "action": "Convert to plain text",
