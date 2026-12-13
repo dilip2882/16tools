@@ -3972,6 +3972,1023 @@
   "host": "text/word-wrap"
  },
  {
+  "slug": "background-generator",
+  "category": "design",
+  "title": "Background Generator",
+  "description": "Make wallpapers and backgrounds (soft mesh, gradient, noise or pattern) at screen or custom sizes and save them as PNG or JPEG.",
+  "keywords": [
+   "wallpaper",
+   "desktop wallpaper",
+   "phone wallpaper",
+   "mesh gradient",
+   "gradient image",
+   "grain texture",
+   "noise texture",
+   "pattern image",
+   "polka dots",
+   "abstract background"
+  ],
+  "host": "design/background-generator"
+ },
+ {
+  "slug": "border-radius-generator",
+  "category": "design",
+  "title": "Border Radius Generator",
+  "description": "Round each corner of a box separately, in pixels or percent, with optional elliptical corners, and copy the CSS.",
+  "keywords": [
+   "rounded corners",
+   "round corners css",
+   "corner radius",
+   "elliptical corners",
+   "pill shape",
+   "circle css",
+   "shape generator"
+  ],
+  "host": "design/border-radius-generator"
+ },
+ {
+  "slug": "box-shadow-generator",
+  "category": "design",
+  "title": "Box Shadow Generator",
+  "description": "Stack up to three box-shadow layers with offset, blur, spread, color, opacity and inset, and copy the CSS.",
+  "keywords": [
+   "drop shadow",
+   "css shadow",
+   "layered shadow",
+   "inset shadow",
+   "inner shadow",
+   "elevation",
+   "card shadow",
+   "shadow css code"
+  ],
+  "host": "design/box-shadow-generator"
+ },
+ {
+  "slug": "clip-path-maker",
+  "category": "design",
+  "title": "Clip Path Maker",
+  "description": "Shape elements with CSS clip-path polygons, circles, ellipses and insets, previewed on your own image.",
+  "keywords": [
+   "clippy",
+   "css shapes",
+   "polygon",
+   "image mask",
+   "crop to shape",
+   "hexagon image",
+   "star shape",
+   "basic shape",
+   "shape divider"
+  ],
+  "host": "design/clip-path-maker"
+ },
+ {
+  "slug": "color-blindness-simulator",
+  "category": "design",
+  "title": "Color Blindness Simulator",
+  "description": "See a palette or an image as it might look with protanopia, deuteranopia, tritanopia or achromatopsia, and find colors that blur together.",
+  "keywords": [
+   "colour blindness",
+   "color vision deficiency",
+   "cvd",
+   "daltonism",
+   "red green color blind",
+   "protanomaly",
+   "deuteranomaly",
+   "tritanomaly",
+   "accessibility",
+   "a11y",
+   "colorblind"
+  ],
+  "host": "design/color-blindness-simulator"
+ },
+ {
+  "slug": "color-converter",
+  "category": "design",
+  "title": "Color Converter",
+  "description": "Convert a color between HEX, RGB, HSL, HWB, OKLCH, LAB and CMYK, with a copy button for each and its contrast against white and black.",
+  "keywords": [
+   "hex to rgb",
+   "rgb to hex",
+   "hsl",
+   "oklch",
+   "oklab",
+   "lab",
+   "cmyk",
+   "colour",
+   "color picker",
+   "contrast ratio",
+   "css color",
+   "wcag"
+  ],
+  "host": "design/color-converter"
+ },
+ {
+  "slug": "color-gamut-checker",
+  "category": "design",
+  "title": "Color Gamut Checker",
+  "description": "Check whether a CSS color fits inside sRGB, Display P3 or Rec. 2020, and get the fallback a narrower screen should use.",
+  "keywords": [
+   "wide gamut",
+   "display p3",
+   "p3 color",
+   "rec2020",
+   "srgb",
+   "out of gamut",
+   "gamut mapping",
+   "oklch",
+   "css color 4",
+   "color fallback",
+   "hdr color"
+  ],
+  "host": "design/color-gamut-checker"
+ },
+ {
+  "slug": "color-mixer",
+  "category": "design",
+  "title": "Color Mixer",
+  "description": "Mix two to four colors in any amounts in sRGB, linear sRGB, OKLab, OKLCH, CIELAB or LCH, with a stepped scale between them.",
+  "keywords": [
+   "blend colors",
+   "color blender",
+   "color-mix",
+   "oklab mix",
+   "oklch",
+   "color scale",
+   "midpoint color",
+   "average color",
+   "tint between"
+  ],
+  "host": "design/color-mixer"
+ },
+ {
+  "slug": "palette-generator",
+  "category": "design",
+  "title": "Color Palette Generator",
+  "description": "Build a harmonious color palette and 50 to 950 tint and shade scales from one base color, as CSS, Tailwind or JSON.",
+  "keywords": [
+   "color scheme",
+   "colour palette",
+   "color harmony",
+   "complementary colors",
+   "analogous",
+   "triadic",
+   "tints and shades",
+   "color scale",
+   "design tokens",
+   "tailwind colors",
+   "oklch",
+   "brand colors"
+  ],
+  "host": "design/palette-generator"
+ },
+ {
+  "slug": "color-temperature-converter",
+  "category": "design",
+  "title": "Color Temperature Converter",
+  "description": "Turn a color temperature in kelvin into the HEX and RGB color of that light, with a strip of common temperatures to compare.",
+  "keywords": [
+   "kelvin to rgb",
+   "kelvin to hex",
+   "white balance",
+   "cct",
+   "correlated color temperature",
+   "black body",
+   "planckian locus",
+   "warm white",
+   "cool white",
+   "d65",
+   "mired",
+   "light color"
+  ],
+  "host": "design/color-temperature-converter"
+ },
+ {
+  "slug": "contrast-checker",
+  "category": "design",
+  "title": "Contrast Checker",
+  "description": "Check the WCAG 2 contrast ratio of a text and background color, with AA and AAA results and the nearest colors that pass.",
+  "keywords": [
+   "wcag",
+   "color contrast",
+   "colour contrast",
+   "accessibility",
+   "a11y",
+   "aa",
+   "aaa",
+   "contrast ratio",
+   "readability",
+   "text legibility",
+   "luminance"
+  ],
+  "host": "design/contrast-checker"
+ },
+ {
+  "slug": "css-blob-generator",
+  "category": "design",
+  "title": "CSS Blob Generator",
+  "description": "Make organic blob shapes from a single eight-value border-radius, with gradient fill and an optional morphing animation.",
+  "keywords": [
+   "blob shape",
+   "organic shape",
+   "fluid shape",
+   "morphing blob",
+   "random shape",
+   "css shape",
+   "border radius shape",
+   "decorative background"
+  ],
+  "host": "design/css-blob-generator"
+ },
+ {
+  "slug": "css-button-generator",
+  "category": "design",
+  "title": "CSS Button Generator",
+  "description": "Design solid, outline, soft or neo-brutal buttons with hover, pressed and focus states, then copy the CSS.",
+  "keywords": [
+   "button style",
+   "button css",
+   "hover effect",
+   "call to action",
+   "cta button",
+   "outline button",
+   "ghost button",
+   "brutalist button",
+   "focus ring"
+  ],
+  "host": "design/css-button-generator"
+ },
+ {
+  "slug": "css-clamp-generator",
+  "category": "design",
+  "title": "CSS Clamp Generator",
+  "description": "Turn a small and a large size into a CSS clamp() value that scales smoothly between two viewport widths.",
+  "keywords": [
+   "fluid typography",
+   "fluid spacing",
+   "responsive css",
+   "vw",
+   "viewport width",
+   "min max",
+   "linear interpolation",
+   "fluid size",
+   "rem"
+  ],
+  "host": "design/css-clamp-generator"
+ },
+ {
+  "slug": "css-filter-from-color",
+  "category": "design",
+  "title": "CSS Filter From Color",
+  "description": "Find a CSS filter chain that turns a black icon or SVG into any target color, with a score for how close it gets.",
+  "keywords": [
+   "recolor svg",
+   "change icon color",
+   "hex to filter",
+   "color to filter",
+   "filter generator",
+   "tint image css",
+   "hue-rotate",
+   "icon color css"
+  ],
+  "host": "design/css-filter-from-color"
+ },
+ {
+  "slug": "css-gradient-generator",
+  "category": "design",
+  "title": "CSS Gradient Generator",
+  "description": "Design linear, radial and conic gradients visually and copy the CSS, with smooth OKLCH blending and a fallback for older browsers.",
+  "keywords": [
+   "gradient",
+   "linear gradient",
+   "radial gradient",
+   "conic gradient",
+   "css background",
+   "background generator",
+   "color blend",
+   "oklch gradient",
+   "css"
+  ],
+  "host": "design/css-gradient-generator"
+ },
+ {
+  "slug": "css-grid-generator",
+  "category": "design",
+  "title": "CSS Grid Generator",
+  "description": "Set grid columns, rows and gaps, paint named areas by dragging across cells, and copy the grid CSS with matching HTML.",
+  "keywords": [
+   "grid template areas",
+   "layout builder",
+   "grid-template-columns",
+   "page layout",
+   "css layout",
+   "holy grail layout",
+   "responsive grid"
+  ],
+  "host": "design/css-grid-generator"
+ },
+ {
+  "slug": "css-keyframes-generator",
+  "category": "design",
+  "title": "CSS Keyframes Generator",
+  "description": "Build a CSS @keyframes animation on a timeline of movement, scale, rotation, opacity and color, then copy the finished code.",
+  "keywords": [
+   "css animation",
+   "keyframe animation",
+   "animation builder",
+   "fade in",
+   "slide in",
+   "transform animation",
+   "animation timeline"
+  ],
+  "host": "design/css-keyframes-generator"
+ },
+ {
+  "slug": "css-loader-generator",
+  "category": "design",
+  "title": "CSS Loader Generator",
+  "description": "Make pure-CSS spinners, bouncing dots, bars, pulses and progress bars, then copy their HTML and CSS into your page.",
+  "keywords": [
+   "spinner",
+   "loading animation",
+   "loading indicator",
+   "activity indicator",
+   "busy indicator",
+   "preloader",
+   "throbber",
+   "keyframes"
+  ],
+  "host": "design/css-loader-generator"
+ },
+ {
+  "slug": "css-noise-generator",
+  "category": "design",
+  "title": "CSS Noise Generator",
+  "description": "Add film-like grain to any background with one CSS rule: an SVG noise filter packed into a short data URI.",
+  "keywords": [
+   "grain",
+   "grainy gradient",
+   "film grain",
+   "texture overlay",
+   "feturbulence",
+   "svg filter",
+   "data uri",
+   "noise background"
+  ],
+  "host": "design/css-noise-generator"
+ },
+ {
+  "slug": "css-pattern-generator",
+  "category": "design",
+  "title": "CSS Pattern Generator",
+  "description": "Make repeating dots, stripes, checks, grids and zigzags from CSS gradients alone, and copy the background rules.",
+  "keywords": [
+   "background pattern",
+   "polka dots",
+   "striped background",
+   "checkerboard",
+   "gradient pattern",
+   "repeating gradient",
+   "css background",
+   "no image"
+  ],
+  "host": "design/css-pattern-generator"
+ },
+ {
+  "slug": "css-triangle-generator",
+  "category": "design",
+  "title": "CSS Triangle Generator",
+  "description": "Make CSS triangles with borders or clip-path in eight directions, or a tooltip bubble with its arrow.",
+  "keywords": [
+   "css arrow",
+   "tooltip arrow",
+   "speech bubble",
+   "caret",
+   "border trick",
+   "pure css shape",
+   "pointer",
+   "dropdown arrow"
+  ],
+  "host": "design/css-triangle-generator"
+ },
+ {
+  "slug": "cubic-bezier-editor",
+  "category": "design",
+  "title": "Cubic Bezier Editor",
+  "description": "Drag two handles to shape a CSS easing curve, watch it move beside a linear one and copy the cubic-bezier() value.",
+  "keywords": [
+   "easing",
+   "timing function",
+   "css transition",
+   "animation curve",
+   "ease in out",
+   "motion",
+   "bezier curve"
+  ],
+  "host": "design/cubic-bezier-editor"
+ },
+ {
+  "slug": "dark-mode-palette-generator",
+  "category": "design",
+  "title": "Dark Mode Palette Generator",
+  "description": "Turn a light color palette into a dark theme that keeps every color’s contrast with the page, and export both as CSS or JSON tokens.",
+  "keywords": [
+   "dark theme",
+   "dark palette",
+   "night mode",
+   "invert palette",
+   "theme tokens",
+   "design tokens",
+   "css variables",
+   "prefers-color-scheme",
+   "color scheme",
+   "wcag contrast"
+  ],
+  "host": "design/dark-mode-palette-generator"
+ },
+ {
+  "slug": "dashed-border-generator",
+  "category": "design",
+  "title": "Dashed Border Generator",
+  "description": "Design dashed and dotted borders with exact dash length, gap, corner radius and optional animation, as CSS.",
+  "keywords": [
+   "dotted border",
+   "custom border",
+   "border dash length",
+   "marching ants",
+   "animated border",
+   "stroke dasharray",
+   "drop zone border",
+   "svg border"
+  ],
+  "host": "design/dashed-border-generator"
+ },
+ {
+  "slug": "flexbox-playground",
+  "category": "design",
+  "title": "Flexbox Playground",
+  "description": "Try every flexbox container and item property on live boxes, see the layout change at once and copy the CSS and HTML.",
+  "keywords": [
+   "flex",
+   "css flexbox",
+   "justify content",
+   "align items",
+   "flex grow",
+   "flex basis",
+   "layout sandbox",
+   "learn flexbox"
+  ],
+  "host": "design/flexbox-playground"
+ },
+ {
+  "slug": "font-pairing",
+  "category": "design",
+  "title": "Font Pairing Tool",
+  "description": "Try heading and body font combinations on an article, a landing page or product cards, using fonts already on your device.",
+  "keywords": [
+   "font combinations",
+   "typeface pairing",
+   "heading font",
+   "body font",
+   "font stack",
+   "web safe fonts",
+   "system fonts",
+   "typography",
+   "serif and sans serif"
+  ],
+  "host": "design/font-pairing"
+ },
+ {
+  "slug": "font-preview",
+  "category": "design",
+  "title": "Font Preview",
+  "description": "Open TTF, OTF, WOFF and WOFF2 fonts to see specimens, every mapped character, OpenType features and name-table details.",
+  "keywords": [
+   "font viewer",
+   "typeface",
+   "specimen",
+   "glyphs",
+   "character map",
+   "ttf",
+   "otf",
+   "woff2",
+   "opentype features",
+   "variable font",
+   "font metadata",
+   "name table"
+  ],
+  "host": "design/font-preview"
+ },
+ {
+  "slug": "glassmorphism-generator",
+  "category": "design",
+  "title": "Glassmorphism Generator",
+  "description": "Create frosted-glass card CSS with backdrop blur, saturation, tint, a light edge and a soft shadow, including the prefixed property some browsers need.",
+  "keywords": [
+   "frosted glass",
+   "glass effect",
+   "glass card",
+   "backdrop filter",
+   "backdrop blur",
+   "translucent panel",
+   "blur background css",
+   "acrylic effect"
+  ],
+  "host": "design/glassmorphism-generator"
+ },
+ {
+  "slug": "golden-ratio-calculator",
+  "category": "design",
+  "title": "Golden Ratio Calculator",
+  "description": "Split a length by the golden ratio and build a type or spacing scale in which each step is φ times the last.",
+  "keywords": [
+   "phi",
+   "1.618",
+   "divine proportion",
+   "golden section",
+   "golden mean",
+   "layout proportions",
+   "type scale",
+   "spacing scale",
+   "fibonacci"
+  ],
+  "host": "design/golden-ratio-calculator"
+ },
+ {
+  "slug": "gradient-text-generator",
+  "category": "design",
+  "title": "Gradient Text Generator",
+  "description": "Fill headings with a linear, radial or conic gradient and copy CSS that falls back to a solid color.",
+  "keywords": [
+   "text gradient",
+   "background-clip text",
+   "colorful heading",
+   "rainbow text",
+   "webkit text fill",
+   "gradient font",
+   "css text effect",
+   "title style"
+  ],
+  "host": "design/gradient-text-generator"
+ },
+ {
+  "slug": "grid-snap-calculator",
+  "category": "design",
+  "title": "Grid Snap Calculator",
+  "description": "Round any size to an 8-point grid, or a grid step of your own, and see the grid values around it, for one size or a pasted list.",
+  "keywords": [
+   "8 point grid",
+   "8pt grid",
+   "4pt grid",
+   "baseline grid",
+   "round to multiple",
+   "spacing system",
+   "nearest multiple",
+   "ui spacing"
+  ],
+  "host": "design/grid-snap-calculator"
+ },
+ {
+  "slug": "mesh-gradient-generator",
+  "category": "design",
+  "title": "Mesh Gradient Generator",
+  "description": "Blend two to five soft color points into a mesh gradient and save it as PNG, JPEG or WebP, or copy it as layered CSS.",
+  "keywords": [
+   "blurry gradient",
+   "aurora background",
+   "gradient background",
+   "soft gradient",
+   "blob background",
+   "radial gradient",
+   "wallpaper",
+   "hero background",
+   "freeform gradient",
+   "css background"
+  ],
+  "host": "design/mesh-gradient-generator"
+ },
+ {
+  "slug": "neo-brutalism-generator",
+  "category": "design",
+  "title": "Neo Brutalism Generator",
+  "description": "Generate neo-brutalist buttons, cards, inputs and tags with thick borders, hard shadows and pressed states.",
+  "keywords": [
+   "neubrutalism",
+   "brutalist design",
+   "hard shadow",
+   "bold borders",
+   "retro ui",
+   "flat shadow",
+   "pressed button",
+   "chunky ui"
+  ],
+  "host": "design/neo-brutalism-generator"
+ },
+ {
+  "slug": "neumorphism-generator",
+  "category": "design",
+  "title": "Neumorphism Generator",
+  "description": "Create soft-UI CSS from one base color, with paired light and dark shadows in flat, concave, convex and pressed styles.",
+  "keywords": [
+   "soft ui",
+   "neumorphic",
+   "neomorphism",
+   "soft shadow",
+   "embossed",
+   "inset shadow",
+   "skeuomorphic",
+   "clay ui"
+  ],
+  "host": "design/neumorphism-generator"
+ },
+ {
+  "slug": "noise-texture-generator",
+  "category": "design",
+  "title": "Noise Texture Generator",
+  "description": "Make grainy noise textures in grey, color or a single tint, at any strength and grain size, and save them as PNG.",
+  "keywords": [
+   "grain texture",
+   "film grain",
+   "static",
+   "dither",
+   "grainy background",
+   "random pixels",
+   "png texture",
+   "overlay"
+  ],
+  "host": "design/noise-texture-generator"
+ },
+ {
+  "slug": "pixel-art-editor",
+  "category": "design",
+  "title": "Pixel Art Editor",
+  "description": "Draw pixel art on a grid up to 128 × 128 with layers, mirroring, fill and palettes, then save it as PNG or GIF.",
+  "keywords": [
+   "sprite editor",
+   "8-bit art",
+   "pixel drawing",
+   "icon maker",
+   "retro game art",
+   "tile editor",
+   "favicon drawing",
+   "pixel grid",
+   "symmetry drawing"
+  ],
+  "host": "design/pixel-art-editor"
+ },
+ {
+  "slug": "px-rem-em-converter",
+  "category": "design",
+  "title": "PX to REM and EM Converter",
+  "description": "Convert pixels to rem and em and back for any root and parent font size, one value at a time or a whole pasted list in a table.",
+  "keywords": [
+   "pixels to rem",
+   "rem to px",
+   "em to px",
+   "px to em",
+   "root font size",
+   "css units",
+   "font size",
+   "bulk convert"
+  ],
+  "host": "design/px-rem-em-converter"
+ },
+ {
+  "slug": "random-color-generator",
+  "category": "design",
+  "title": "Random Color Generator",
+  "description": "Generate one random color or up to 100 at once as HEX, RGB or HSL, limited to the hues, saturation and lightness you choose.",
+  "keywords": [
+   "random hex color",
+   "color picker",
+   "colour",
+   "random rgb",
+   "random hsl",
+   "pastel",
+   "color idea",
+   "inspiration",
+   "hex code"
+  ],
+  "host": "design/random-color-generator"
+ },
+ {
+  "slug": "responsive-font-calculator",
+  "category": "design",
+  "title": "Responsive Font Size Calculator",
+  "description": "Work out a font-size that grows with the screen, written as clamp(), and see the text at several widths.",
+  "keywords": [
+   "fluid font size",
+   "fluid type",
+   "font size clamp",
+   "scaling text",
+   "viewport font size",
+   "mobile font size",
+   "vw font",
+   "typography"
+  ],
+  "host": "design/css-clamp-generator"
+ },
+ {
+  "slug": "scrollbar-styler",
+  "category": "design",
+  "title": "Scrollbar Styler",
+  "description": "Design a custom scrollbar with live preview and copy CSS that uses both scrollbar-color and the WebKit scrollbar pseudo-elements.",
+  "keywords": [
+   "custom scrollbar",
+   "scrollbar css",
+   "scrollbar color",
+   "scrollbar-color",
+   "scrollbar-width",
+   "webkit-scrollbar",
+   "thin scrollbar",
+   "scroll bar",
+   "scrollbar thumb",
+   "firefox scrollbar"
+  ],
+  "host": "design/scrollbar-styler"
+ },
+ {
+  "slug": "pattern-generator",
+  "category": "design",
+  "title": "Seamless Pattern Generator",
+  "description": "Design seamless geometric tiles (waves, dots, grids, stripes, checks, zigzags) and save them as SVG or PNG.",
+  "keywords": [
+   "seamless tile",
+   "geometric pattern",
+   "wave pattern",
+   "polka dot",
+   "grid paper",
+   "svg pattern",
+   "png pattern",
+   "repeating background",
+   "texture"
+  ],
+  "host": "design/pattern-generator"
+ },
+ {
+  "slug": "spacing-scale-generator",
+  "category": "design",
+  "title": "Spacing Scale Generator",
+  "description": "Generate a consistent spacing scale from a base unit and copy it as CSS custom properties, SCSS or design tokens.",
+  "keywords": [
+   "spacing system",
+   "spacing tokens",
+   "design tokens",
+   "css variables",
+   "8pt grid",
+   "4pt grid",
+   "padding scale",
+   "margin scale",
+   "space scale"
+  ],
+  "host": "design/spacing-scale-generator"
+ },
+ {
+  "slug": "svg-blob-generator",
+  "category": "design",
+  "title": "SVG Blob Generator",
+  "description": "Make random organic blob shapes as clean SVG paths, with controls for complexity, randomness and smoothness.",
+  "keywords": [
+   "organic shape",
+   "random shape",
+   "fluid shape",
+   "svg path",
+   "background blob",
+   "abstract shape",
+   "squiggle",
+   "liquid shape"
+  ],
+  "host": "design/svg-blob-generator"
+ },
+ {
+  "slug": "svg-inspector",
+  "category": "design",
+  "title": "SVG Inspector",
+  "description": "See an SVG’s real size, viewBox and element counts, and find scripts, event handlers and external references.",
+  "keywords": [
+   "svg viewbox",
+   "svg dimensions",
+   "svg security",
+   "svg xss",
+   "svg script check",
+   "svg analyzer",
+   "svg elements",
+   "svg metadata",
+   "check svg file",
+   "vector"
+  ],
+  "host": "design/svg-inspector"
+ },
+ {
+  "slug": "svg-optimizer",
+  "category": "design",
+  "title": "SVG Optimizer",
+  "description": "Shrink SVG files by stripping editor metadata and comments and rounding coordinates, with a before and after preview.",
+  "keywords": [
+   "minify svg",
+   "compress svg",
+   "svgo",
+   "reduce svg size",
+   "clean svg",
+   "svg minifier",
+   "remove inkscape metadata",
+   "svg cleaner",
+   "smaller svg",
+   "vector"
+  ],
+  "host": "design/svg-optimizer"
+ },
+ {
+  "slug": "svg-path-editor",
+  "category": "design",
+  "title": "SVG Path Editor & Visualizer",
+  "description": "Parse, edit, transform and preview SVG path data (d) with live anchors, Bézier handles, relative/absolute conversion, scaling and SVG export.",
+  "keywords": [
+   "svg path editor",
+   "svg path visualizer",
+   "svg path",
+   "svg d attribute",
+   "bezier curve editor",
+   "svg path converter",
+   "absolute to relative svg",
+   "scale svg path",
+   "svg path parser",
+   "svg path minify",
+   "path data"
+  ],
+  "host": "design/svg-path-editor"
+ },
+ {
+  "slug": "svg-sprite-builder",
+  "category": "design",
+  "title": "SVG Sprite Builder",
+  "description": "Combine SVG icons into one sprite of <symbol> elements, with tidy IDs and a ready <use> snippet for every icon.",
+  "keywords": [
+   "svg symbol",
+   "icon sprite",
+   "svg use",
+   "combine svg",
+   "merge svg icons",
+   "symbol sprite",
+   "icon set",
+   "svg sprite sheet"
+  ],
+  "host": "design/svg-sprite-builder"
+ },
+ {
+  "slug": "svg-to-jpg",
+  "category": "design",
+  "title": "SVG to JPG Converter",
+  "description": "Convert SVG vectors into crisp JPG images on a white or custom color background, at any scale or exact pixel size, locally in your browser.",
+  "keywords": [
+   "svg to jpeg",
+   "convert svg to jpg",
+   "vector to jpg",
+   "svg icon to jpg",
+   "rasterize svg to jpg",
+   "export svg as jpeg",
+   "batch svg to jpg",
+   "svg white background jpg"
+  ],
+  "host": "design/svg-to-png"
+ },
+ {
+  "slug": "svg-to-png",
+  "category": "design",
+  "title": "SVG to PNG Converter",
+  "description": "Turn SVG files into sharp PNG, JPEG or WebP images at any scale or exact pixel width or height, with a background of your choice.",
+  "keywords": [
+   "svg to image",
+   "rasterize svg",
+   "svg to jpg",
+   "svg to webp",
+   "export svg as png",
+   "svg icon to png",
+   "vector to bitmap",
+   "high resolution",
+   "transparent background"
+  ],
+  "host": "design/svg-to-png"
+ },
+ {
+  "slug": "svg-to-react-component",
+  "category": "design",
+  "title": "SVG to React Component",
+  "description": "Turn SVG markup into a React component in TypeScript or JavaScript, with size and color props and JSX-ready attributes.",
+  "keywords": [
+   "svg to jsx",
+   "svgr",
+   "react icon",
+   "tsx",
+   "icon component",
+   "inline svg",
+   "convert svg"
+  ],
+  "host": "design/svg-to-react-component"
+ },
+ {
+  "slug": "svg-to-webp",
+  "category": "design",
+  "title": "SVG to WebP Converter",
+  "description": "Export SVG illustrations and icons to compact WebP images with transparency preserved, at any scale or exact pixel dimensions, right in your browser.",
+  "keywords": [
+   "convert svg to webp",
+   "vector to webp",
+   "svg icon to webp",
+   "transparent svg to webp",
+   "rasterize svg to webp",
+   "batch svg to webp",
+   "export svg as webp"
+  ],
+  "host": "design/svg-to-png"
+ },
+ {
+  "slug": "svg-viewer",
+  "category": "design",
+  "title": "SVG Viewer",
+  "description": "Preview SVG code or an .svg file safely on a light, dark or checkerboard background, zoomed in or out.",
+  "keywords": [
+   "svg preview",
+   "view svg online",
+   "open svg",
+   "svg code",
+   "vector",
+   "icon preview",
+   "svg checker",
+   "scalable vector graphics"
+  ],
+  "host": "design/svg-viewer"
+ },
+ {
+  "slug": "svg-wave-generator",
+  "category": "design",
+  "title": "SVG Wave Generator",
+  "description": "Design layered wave dividers for the edge of a page section and copy them as SVG or CSS, or save them as PNG.",
+  "keywords": [
+   "section divider",
+   "wave divider",
+   "shape divider",
+   "curved separator",
+   "wavy background",
+   "svg separator",
+   "layered waves",
+   "hero bottom curve"
+  ],
+  "host": "design/svg-wave-generator"
+ },
+ {
+  "slug": "text-shadow-generator",
+  "category": "design",
+  "title": "Text Shadow Generator",
+  "description": "Build text-shadow CSS by eye: soft custom layers, long 3D extrusions, hard offsets and glows, previewed live on words you type.",
+  "keywords": [
+   "long shadow",
+   "3d text",
+   "neon text",
+   "glow effect",
+   "retro text",
+   "css text effect",
+   "letter shadow",
+   "heading style"
+  ],
+  "host": "design/text-shadow-generator"
+ },
+ {
+  "slug": "type-scale-generator",
+  "category": "design",
+  "title": "Type Scale Generator",
+  "description": "Build a modular type scale from a base size and a ratio, preview every step and copy it as CSS variables.",
+  "keywords": [
+   "modular scale",
+   "font sizes",
+   "typographic scale",
+   "heading sizes",
+   "css variables",
+   "design tokens",
+   "major third",
+   "perfect fourth",
+   "typography"
+  ],
+  "host": "design/type-scale-generator"
+ },
+ {
+  "slug": "viewport-unit-calculator",
+  "category": "design",
+  "title": "Viewport Unit Calculator",
+  "description": "Convert vw, vh, vmin and vmax to pixels for a viewport size you choose, or pixels back to viewport units.",
+  "keywords": [
+   "vw to px",
+   "vh to px",
+   "px to vw",
+   "px to vh",
+   "vmin",
+   "vmax",
+   "viewport width",
+   "viewport height",
+   "css units"
+  ],
+  "host": "design/viewport-unit-calculator"
+ },
+ {
   "slug": "add-subtract-days",
   "category": "calc",
   "title": "Add or Subtract Days From a Date",
