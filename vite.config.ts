@@ -8,8 +8,9 @@ import tailwindcss from "@tailwindcss/vite";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 
 import { lintConfig } from "./lint/config";
+import { TOOLS } from "./src/catalog";
 import { prerenderPages } from "./src/catalog/paths";
-import { llmsTxt } from "./src/seo/llms";
+import { llmsFullTxt, llmsTxt, toolMarkdown } from "./src/seo/llms";
 import { OUTDIR, PROJECT_DIR, compilerConfig, ensureCompiled } from "./src/i18n/scripts/ensure.mjs";
 import { SITE } from "./src/site";
 
@@ -24,10 +25,11 @@ const paraglideOptions = { ...(await compilerConfig()), project: PROJECT_DIR, ou
 // PRERENDER_CONCURRENCY=1 where an antivirus kills a busy build (exit code 5 on Windows).
 const PRERENDER_CONCURRENCY = Number(process.env.PRERENDER_CONCURRENCY) || availableParallelism();
 
-/** Emits `/llms.txt` from the catalogue, so the file can never list a tool the site lacks. */
+/** Emits `/llms.txt`, `/llms-full.txt` and every tool's `/tools/<slug>/index.md`, so none of them
+ * can list a tool the site lacks. */
 function llmsTxtPlugin(): Plugin {
   return {
-    name: "16tools:llms-txt",
+    name: "16tools:llms",
     apply: "build",
     applyToEnvironment: (environment) => environment.name === "client",
     generateBundle() {
@@ -36,6 +38,18 @@ function llmsTxtPlugin(): Plugin {
         fileName: "llms.txt",
         source: llmsTxt(SITE.origin, SITE.name),
       });
+      this.emitFile({
+        type: "asset",
+        fileName: "llms-full.txt",
+        source: llmsFullTxt(SITE.origin, SITE.name),
+      });
+      for (const tool of TOOLS) {
+        this.emitFile({
+          type: "asset",
+          fileName: `tools/${tool.slug}/index.md`,
+          source: toolMarkdown(SITE.origin, tool),
+        });
+      }
     },
   };
 }
@@ -64,6 +78,7 @@ export default defineConfig({
       // Generated: the catalogue and file-routes by src/catalog/kit.test.ts, the kit stylesheet by kit-import.mjs.
       "src/catalog/kit.json",
       "src/catalog/file-routes.json",
+      "src/catalog/kit-copy.json",
       "src/styles/kit.css",
       ".internal/**",
       // Vendored skills stay byte-for-byte upstream (pinned in skills-lock.json).

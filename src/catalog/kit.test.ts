@@ -5,15 +5,18 @@ import { expect, test } from "vite-plus/test";
 
 import { CATEGORY_IDS } from "#/content/categories";
 import type { RouteTool } from "#/lib/file-routes";
-import type { ToolMeta } from "#/lib/tool";
+import { resolveTool, type ToolMeta } from "#/lib/tool";
 
-import type { ToolEntry } from "./types";
+import type { ToolCopy, ToolEntry } from "./types";
 
 // `kit.json` is the catalogue every listing, the sitemap and search read. It is derived from the
 // tools' own meta.ts files and committed; `UPDATE_CATALOG=1 bun run test src/catalog` rewrites it.
+// `kit-copy.json` holds each tool's page copy, so /llms-full.txt and /tools/<slug>/index.md can be
+// rendered without importing every meta.ts.
 const KIT_PATH = fileURLToPath(new URL("kit.json", import.meta.url));
 // The lazy route list `src/ui/refusal.ts` imports, generated from the same metas.
 const FILE_ROUTES_PATH = fileURLToPath(new URL("file-routes.json", import.meta.url));
+const KIT_COPY_PATH = fileURLToPath(new URL("kit-copy.json", import.meta.url));
 
 const metas = import.meta.glob<ToolMeta>("/src/tools/*/*/meta.ts", {
   eager: true,
@@ -68,6 +71,27 @@ function buildFileRoutes(): RouteTool[] {
 const entries = buildEntries();
 const fileRoutes = buildFileRoutes();
 
+const byId = new Map(Object.values(metas).map((meta) => [`${meta.category}/${meta.slug}`, meta]));
+
+// A preset takes the howItWorks and limits it leaves out from the tool it renders.
+function copyFor(meta: ToolMeta): ToolCopy {
+  const tool = resolveTool(meta, meta.preset ? byId.get(meta.preset.of) : undefined);
+  return {
+    description: tool.description,
+    intro: tool.intro,
+    howItWorks: tool.howItWorks,
+    faq: tool.faq,
+    limits: tool.limits ?? null,
+  };
+}
+
+const copies: Record<string, ToolCopy> = {};
+for (const entry of entries) {
+  const meta = byId.get(`${entry.category}/${entry.slug}`);
+  if (!meta) throw new Error(`kit-copy.json: no meta for tool "${entry.slug}"`);
+  copies[entry.slug] = copyFor(meta);
+}
+
 test("every tool runs code that exists", () => {
   const missing = entries.filter((entry) => !(`/src/tools/${entry.host}/Tool.tsx` in components));
   expect(missing.map((entry) => entry.slug)).toEqual([]);
@@ -93,4 +117,10 @@ test("file-routes.json matches the tools on disk", () => {
   const expected = `${JSON.stringify(fileRoutes, null, 1)}\n`;
   if (process.env.UPDATE_CATALOG === "1") writeFileSync(FILE_ROUTES_PATH, expected);
   expect(readFileSync(FILE_ROUTES_PATH, "utf8")).toBe(expected);
+});
+
+test("kit-copy.json matches the tools on disk", () => {
+  const expected = `${JSON.stringify(copies, null, 1)}\n`;
+  if (process.env.UPDATE_CATALOG === "1") writeFileSync(KIT_COPY_PATH, expected);
+  expect(readFileSync(KIT_COPY_PATH, "utf8")).toBe(expected);
 });
