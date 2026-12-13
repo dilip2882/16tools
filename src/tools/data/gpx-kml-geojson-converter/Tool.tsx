@@ -1,7 +1,7 @@
 'use client';
 
 import { FileUp, Sparkles, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { readText } from '@/lib/files';
 import {
   Button,
@@ -19,6 +19,7 @@ import {
   ToolLayout,
   useFieldValues,
   useLiveResult,
+  useMountedRef,
   useToolFileTarget,
 } from '@/ui';
 import {
@@ -323,15 +324,8 @@ export default function GpxKmlGeojsonConverter() {
   const [sourceStem, setSourceStem] = useState<string>('route');
   const [fileError, setFileError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const mountedRef = useRef(true);
+  const mountedRef = useMountedRef();
   const loadTokenRef = useRef(0);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
 
   async function loadFile(file: File) {
     const token = ++loadTokenRef.current;

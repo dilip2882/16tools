@@ -20,8 +20,6 @@ import {
   Table,
 } from 'lucide-react';
 import {
-  useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -51,7 +49,10 @@ import {
   useFieldValues,
   useInputLimits,
   useLiveResult,
+  useMountedRef,
   useToolRuntime,
+  useUnmount,
+  useWindowEvent,
 } from '@/ui';
 import { applyFormat, exportHtml, fileStem, type Edit, type FormatAction } from './logic';
 import { fields } from './options';
@@ -92,15 +93,11 @@ export default function MarkdownEditor() {
   const fileInput = useRef<HTMLInputElement>(null);
   const pendingSelection = useRef<[number, number] | null>(null);
   const inputTicket = useRef(0);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      inputTicket.current += 1;
-    };
-  }, []);
+  useUnmount(() => {
+    inputTicket.current += 1;
+  });
 
   const showEditor = values.view !== 'preview';
   const showPreview = values.view !== 'write';
@@ -119,20 +116,8 @@ export default function MarkdownEditor() {
 
   // Ask before the tab closes with work that has not been saved as a file.
   const unsaved = text !== '' && text !== saved;
-  useEffect(() => {
-    if (!unsaved) return undefined;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [unsaved]);
-
-  useLayoutEffect(() => {
-    const selection = pendingSelection.current;
-    const area = editor.current;
-    if (!selection || !area) return;
-    pendingSelection.current = null;
-    area.focus();
-    area.setSelectionRange(selection[0], selection[1]);
+  useWindowEvent('beforeunload', (event) => {
+    if (unsaved) event.preventDefault();
   });
 
   function take(next: string): boolean {
@@ -296,7 +281,15 @@ export default function MarkdownEditor() {
               ))}
             </div>
             <TextArea
-              ref={editor}
+              ref={(node) => {
+                editor.current = node;
+                const selection = pendingSelection.current;
+                if (selection && node) {
+                  pendingSelection.current = null;
+                  node.focus();
+                  node.setSelectionRange(selection[0], selection[1]);
+                }
+              }}
               label={s.editorLabel}
               hideLabel
               bare

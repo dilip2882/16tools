@@ -1,13 +1,22 @@
 'use client';
 
 import { ImageUp, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { decodeBitmap } from '@/engines/image-canvas';
 import { zipFiles } from '@/lib/download';
 import { isAbortError } from '@/lib/errors';
 import { canvasToBlob, context2d, createCanvas, releaseCanvas, type OutputFile } from '@/lib/files';
 import { VisualShell } from '@/shells';
-import { Dropzone, ErrorNotice, IconButton, Notice, Pane, useInputLimits } from '@/ui';
+import {
+  Dropzone,
+  ErrorNotice,
+  IconButton,
+  Notice,
+  Pane,
+  useCleanupValue,
+  useInputLimits,
+  useUnmount,
+} from '@/ui';
 import {
   fileNameFor,
   resolveSize,
@@ -39,14 +48,11 @@ export default function SocialImageMaker() {
   const guidesRef = useRef<HTMLCanvasElement>(null);
   const logoAbort = useRef<AbortController | null>(null);
 
-  useEffect(() => () => logo?.bitmap.close(), [logo]);
-  useEffect(
-    () => () => {
-      logoAbort.current?.abort();
-      logoAbort.current = null;
-    },
-    [],
-  );
+  useCleanupValue(logo, (current) => current?.bitmap.close());
+  useUnmount(() => {
+    logoAbort.current?.abort();
+    logoAbort.current = null;
+  });
 
   async function loadLogo(file: File | undefined) {
     if (!file) return;

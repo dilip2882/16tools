@@ -1,8 +1,17 @@
 'use client';
 
 import { Flag, Pause, Play, RotateCcw } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { Badge, Button, DownloadButton, EmptyState, ErrorNotice, Pane, ToolLayout } from '@/ui';
+import { useState } from 'react';
+import {
+  Badge,
+  Button,
+  DownloadButton,
+  EmptyState,
+  ErrorNotice,
+  Pane,
+  ToolLayout,
+  useRafLoop,
+} from '@/ui';
 import {
   clockText,
   elapsed,
@@ -24,14 +33,7 @@ export default function Stopwatch() {
   const [announcement, setAnnouncement] = useState('');
   const running = isRunning(watch);
 
-  useEffect(() => {
-    if (!running) return;
-    let frame = requestAnimationFrame(function tick() {
-      setNow(performance.now());
-      frame = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [running]);
+  useRafLoop(() => setNow(performance.now()), running);
 
   const total = elapsed(watch, now);
   const rows = lapRows(watch.splits).reverse();

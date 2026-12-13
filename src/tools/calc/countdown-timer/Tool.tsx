@@ -1,7 +1,7 @@
 'use client';
 
 import { Pause, Play, RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Chime,
   countdownProgress,
@@ -22,7 +22,11 @@ import {
   Pane,
   ProgressBar,
   ToolLayout,
+  useDocumentEvent,
   useFieldValues,
+  useInterval,
+  useTabTitle,
+  useUnmount,
 } from '@/ui';
 import { durationFrom, PRESET_MINUTES } from './logic';
 import { fields } from './options';
@@ -48,28 +52,20 @@ export default function CountdownTimer() {
   const running = countdown.status === 'running';
   const active = running || countdown.status === 'paused';
 
-  useEffect(() => {
-    if (!running) return;
-    const tick = () => {
-      const time = Date.now();
-      setNow(time);
-      setCountdown((current) => settleCountdown(current, time));
-    };
-    const timer = setInterval(tick, 200);
-    document.addEventListener('visibilitychange', tick);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', tick);
-    };
-  }, [running]);
+  const tick = () => {
+    const time = Date.now();
+    setNow(time);
+    setCountdown((current) => settleCountdown(current, time));
+  };
+  useInterval(tick, running ? 200 : null);
+  useDocumentEvent('visibilitychange', () => {
+    if (running) tick();
+  });
 
-  useEffect(
-    () => () => {
-      cancelAlarm.current?.();
-      chime.current?.close();
-    },
-    [],
-  );
+  useUnmount(() => {
+    cancelAlarm.current?.();
+    chime.current?.close();
+  });
 
   const shown =
     countdown.status === 'idle'
@@ -78,20 +74,11 @@ export default function CountdownTimer() {
   const display = formatRemaining(shown);
 
   // The tab title carries the time left, so it can be read from another tab.
-  const originalTitle = useRef<string | null>(null);
-  useEffect(() => {
-    originalTitle.current ??= document.title;
-    const base = originalTitle.current;
-    if (running) document.title = s.tabTitle(display, base);
-    else if (countdown.status === 'done') document.title = s.tabDone(base);
-    else document.title = base;
-  }, [running, countdown.status, display]);
-  useEffect(
-    () => () => {
-      if (originalTitle.current !== null) document.title = originalTitle.current;
-    },
-    [],
-  );
+  useTabTitle((base) => {
+    if (running) return s.tabTitle(display, base);
+    if (countdown.status === 'done') return s.tabDone(base);
+    return base;
+  });
 
   function disarm() {
     cancelAlarm.current?.();

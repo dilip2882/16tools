@@ -1,7 +1,7 @@
 'use client';
 
 import { Moon, RotateCcw, Sun, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { localZone, supportedZones, zoneLabel } from '@/engines/time-zones';
 import {
   Button,
@@ -13,6 +13,7 @@ import {
   Select,
   ToolLayout,
   useFieldValues,
+  useRecurringTimeout,
 } from '@/ui';
 import {
   addZone,
@@ -28,26 +29,6 @@ import { s } from './strings';
 const ZONE_OPTIONS = supportedZones().map((zone) => ({ value: zone, label: zoneLabel(zone) }));
 const viewerZone = localZone();
 const seasonOf = createSeasonCache();
-
-function useSecondTick(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    // Wake just after each whole second so every clock flips together.
-    const schedule = () => {
-      timer = setTimeout(
-        () => {
-          setNow(Date.now());
-          schedule();
-        },
-        1000 - (Date.now() % 1000) + 5,
-      );
-    };
-    schedule();
-    return () => clearTimeout(timer);
-  }, []);
-  return now;
-}
 
 function Clock({ zone, now, onRemove }: { zone: string; now: number; onRemove?: () => void }) {
   const face = clockFace(zone, now, viewerZone);
@@ -97,7 +78,12 @@ export default function WorldClock() {
   const zones = useMemo(() => parseZoneList(values.zones), [values.zones]);
   const [choice, setChoice] = useState(ZONE_OPTIONS[0]?.value ?? 'UTC');
   const [refusal, setRefusal] = useState<string | undefined>();
-  const now = useSecondTick();
+  const [now, setNow] = useState(() => Date.now());
+  useRecurringTimeout(
+    () => setNow(Date.now()),
+    // Wake just after each whole second so every clock flips together.
+    () => 1000 - (Date.now() % 1000) + 5,
+  );
 
   function add() {
     const result = addZone(zones, choice);

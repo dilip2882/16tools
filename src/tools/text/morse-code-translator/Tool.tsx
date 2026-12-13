@@ -1,11 +1,11 @@
 'use client';
 
 import { Play, Square } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { contextClock } from '@/engines/tone-synth';
 import { ToolError } from '@/lib/errors';
 import { TextTransformShell } from '@/shells';
-import { Button, Card, ErrorNotice } from '@/ui';
+import { Button, Card, ErrorNotice, useUnmount } from '@/ui';
 import { measureMorse, morseTimeline, playableMorse, translate, unitSeconds } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
@@ -53,15 +53,11 @@ export default function MorseCodeTranslator() {
     setStatus(message);
   }
 
-  useEffect(() => {
-    const live = context;
-    const watching = watch;
-    return () => {
-      clearInterval(watching.current);
-      void live.current?.close().catch(() => undefined);
-      live.current = null;
-    };
-  }, []);
+  useUnmount(() => {
+    clearInterval(watch.current);
+    void context.current?.close().catch(() => undefined);
+    context.current = null;
+  });
 
   function run(input: string, options: Options) {
     const morse = options.direction === 'encode' ? null : playableMorse(input, options);

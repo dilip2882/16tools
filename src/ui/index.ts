@@ -69,14 +69,25 @@ export { SafeHtml } from './SafeHtml';
 export { toast } from './toast';
 
 export {
+  useCanvasDraw,
+  useCleanupValue,
   useDebouncedValue,
+  useDocumentEvent,
   useFieldIds,
   useFieldValues,
+  useInterval,
   useLiveResult,
   useMounted,
+  useMountedRef,
+  useNow,
   useObjectUrl,
+  useRafLoop,
+  useRecurringTimeout,
   useRunShortcut,
   useStoredState,
+  useTabTitle,
+  useUnmount,
+  useWindowEvent,
 } from './hooks';
 export type { FieldState, FieldValuesOptions, LiveResult } from './hooks';
 

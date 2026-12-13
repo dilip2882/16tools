@@ -1,7 +1,7 @@
 'use client';
 
 import { Keyboard, RotateCcw, Shuffle } from 'lucide-react';
-import { type SyntheticEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { type SyntheticEvent, useMemo, useRef, useState } from 'react';
 import { secureRandomInt } from '@/engines/secure-random';
 import { cx } from '@/lib/cx';
 import {
@@ -14,6 +14,7 @@ import {
   TextArea,
   ToolLayout,
   useFieldValues,
+  useInterval,
 } from '@/ui';
 import {
   buildText,
@@ -84,6 +85,7 @@ export default function TypingSpeedTest() {
   const latest = useRef<Run>(run);
   const textRef = useRef<HTMLDivElement>(null);
   const caretRef = useRef<HTMLSpanElement>(null);
+  const lastTypedLength = useRef(-1);
   const active = run.key === key ? run : fresh(key);
 
   function commit(next: Run) {
@@ -119,32 +121,25 @@ export default function TypingSpeedTest() {
 
   const running = active.startedAt !== null && active.finished === null;
   const startedAt = active.startedAt;
-  useEffect(() => {
-    if (!running || startedAt === null) return;
-    const timer = setInterval(() => {
+  useInterval(
+    () => {
       const at = performance.now();
       setNow(at);
       const state = latest.current;
-      if (at - startedAt >= durationMs && state.key === key && state.finished === null) {
+      if (
+        startedAt !== null &&
+        at - startedAt >= durationMs &&
+        state.key === key &&
+        state.finished === null
+      ) {
         finish(state, at);
       }
-    }, 200);
-    return () => clearInterval(timer);
-    // finish reads only values that are part of `key`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, startedAt, durationMs, key]);
+    },
+    running ? 200 : null,
+  );
 
   // Keep the next character in view as the text scrolls.
   const typedLength = active.typed.length;
-  useEffect(() => {
-    const box = textRef.current;
-    const caret = caretRef.current;
-    if (!box || !caret) return;
-    const top = caret.offsetTop - box.offsetTop;
-    if (top < box.scrollTop || top > box.scrollTop + box.clientHeight - 32) {
-      box.scrollTop = Math.max(0, top - 24);
-    }
-  }, [typedLength]);
 
   const elapsedMs = active.finished
     ? active.finished.seconds * 1000
@@ -199,7 +194,17 @@ export default function TypingSpeedTest() {
           }
         >
           <div
-            ref={textRef}
+            ref={(node) => {
+              textRef.current = node;
+              if (!node || lastTypedLength.current === typedLength) return;
+              lastTypedLength.current = typedLength;
+              const caret = caretRef.current;
+              if (!caret) return;
+              const top = caret.offsetTop - node.offsetTop;
+              if (top < node.scrollTop || top > node.scrollTop + node.clientHeight - 32) {
+                node.scrollTop = Math.max(0, top - 24);
+              }
+            }}
             role="region"
             aria-label={s.targetLabel}
             // It scrolls, so it must be reachable from the keyboard.

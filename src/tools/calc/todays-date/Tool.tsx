@@ -1,7 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { Pane, Readout, ToolLayout } from '@/ui';
+import { useMemo, useState } from 'react';
+import {
+  Pane,
+  Readout,
+  ToolLayout,
+  useDocumentEvent,
+  useInterval,
+  useRecurringTimeout,
+  useWindowEvent,
+} from '@/ui';
 import { dayKey, msUntilNextDay, todayFacts, todayReadout } from './logic';
 import { s } from './strings';
 
@@ -15,37 +23,27 @@ const CHECK_EVERY_MS = 30_000;
 
 function useDeviceDay(): number {
   const [day, setDay] = useState(() => ({ at: Date.now(), key: dayKey() }));
-  useEffect(() => {
-    let midnight: ReturnType<typeof setTimeout>;
-    const check = () => {
-      const at = Date.now();
-      const key = dayKey(at);
-      setDay((previous) => (previous.key === key ? previous : { at, key }));
-    };
-    const scheduleMidnight = () => {
-      clearTimeout(midnight);
-      midnight = setTimeout(() => {
-        check();
-        scheduleMidnight();
-      }, msUntilNextDay() + 50);
-    };
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') {
-        check();
-        scheduleMidnight();
-      }
-    };
-    scheduleMidnight();
-    const interval = setInterval(check, CHECK_EVERY_MS);
-    document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('focus', onVisible);
-    return () => {
-      clearTimeout(midnight);
-      clearInterval(interval);
-      document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('focus', onVisible);
-    };
-  }, []);
+  const [armNonce, setArmNonce] = useState(0);
+
+  const check = () => {
+    const at = Date.now();
+    const key = dayKey(at);
+    setDay((previous) => (previous.key === key ? previous : { at, key }));
+  };
+
+  // Background tabs hold timers back and the clock or time zone can change; re-check and
+  // re-arm the midnight timer whenever the tab is visible or focused again.
+  const onVisible = () => {
+    if (document.visibilityState !== 'visible') return;
+    check();
+    setArmNonce((nonce) => nonce + 1);
+  };
+
+  useRecurringTimeout(check, () => msUntilNextDay() + 50, true, armNonce);
+  useInterval(check, CHECK_EVERY_MS);
+  useDocumentEvent('visibilitychange', onVisible);
+  useWindowEvent('focus', onVisible);
+
   return day.at;
 }
 

@@ -1,6 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useEffectEvent, useId, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import {
   parseValues,
   serializeValues,
@@ -252,4 +261,171 @@ export function useRunShortcut(run: (() => void) | undefined): string | null {
     return () => document.removeEventListener('keydown', listener);
   }, [enabled]);
   return mounted && likelyHasKeyboard() ? shortcutLabel('enter') : null;
+}
+
+/*
+ * Browser subscriptions and side effects that tools share. The house rule keeps effect
+ * hooks out of pages and tools; each genuine subscription lives in one named hook here.
+ */
+
+/** Declarative `setInterval`: calls `callback` every `delayMs` while `delayMs` is not null. */
+export function useInterval(callback: () => void, delayMs: number | null): void {
+  const saved = useEffectEvent(callback);
+  useEffect(() => {
+    if (delayMs === null) return;
+    const id = setInterval(() => saved(), delayMs);
+    return () => clearInterval(id);
+  }, [delayMs]);
+}
+
+/** Re-renders on an interval and returns the current timestamp. Pass `active=false` to pause. */
+export function useNow(intervalMs: number, active = true): number {
+  const [now, setNow] = useState(() => Date.now());
+  useInterval(() => setNow(Date.now()), active ? intervalMs : null);
+  return now;
+}
+
+/** Runs `callback` on every animation frame while `active`; cancels the loop otherwise. */
+export function useRafLoop(callback: () => void, active: boolean): void {
+  const saved = useEffectEvent(callback);
+  useEffect(() => {
+    if (!active) return;
+    let frame = 0;
+    const tick = () => {
+      saved();
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [active]);
+}
+
+/**
+ * Self-rescheduling timer: after each `callback`, waits `getDelayMs()` before the next run.
+ * `getDelayMs` returning null stops the loop; `resetKey` restarts it when it changes (e.g. the
+ * tab becomes visible again after background throttling).
+ */
+export function useRecurringTimeout(
+  callback: () => void,
+  getDelayMs: () => number | null,
+  active = true,
+  resetKey?: unknown,
+): void {
+  const saved = useEffectEvent(callback);
+  const getDelay = useEffectEvent(getDelayMs);
+  useEffect(() => {
+    if (!active) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+    const schedule = () => {
+      const delay = getDelay();
+      if (delay === null || stopped) return;
+      timer = setTimeout(() => {
+        if (stopped) return;
+        saved();
+        schedule();
+      }, delay);
+    };
+    schedule();
+    return () => {
+      stopped = true;
+      if (timer !== undefined) clearTimeout(timer);
+    };
+    // resetKey is an explicit restart signal; the effect-event callbacks are always current.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, resetKey]);
+}
+
+/** Subscribes to one window event; the handler always sees the latest render's values. */
+export function useWindowEvent<K extends keyof WindowEventMap>(
+  type: K,
+  handler: (event: WindowEventMap[K]) => void,
+  options?: boolean | AddEventListenerOptions,
+): void {
+  const saved = useEffectEvent(handler);
+  useEffect(() => {
+    const listener = (event: WindowEventMap[K]) => saved(event);
+    window.addEventListener(type, listener, options);
+    return () => window.removeEventListener(type, listener, options);
+  }, [type, options]);
+}
+
+/** Subscribes to one document event. */
+export function useDocumentEvent<K extends keyof DocumentEventMap>(
+  type: K,
+  handler: (event: DocumentEventMap[K]) => void,
+  options?: boolean | AddEventListenerOptions,
+): void {
+  const saved = useEffectEvent(handler);
+  useEffect(() => {
+    const listener = (event: DocumentEventMap[K]) => saved(event);
+    document.addEventListener(type, listener, options);
+    return () => document.removeEventListener(type, listener, options);
+  }, [type, options]);
+}
+
+/** A ref that is true while mounted and flips to false when the component unmounts. */
+export function useMountedRef() {
+  const ref = useRef(true);
+  useEffect(
+    () => () => {
+      ref.current = false;
+    },
+    [],
+  );
+  return ref;
+}
+
+/** Runs `cleanup` on unmount; the closure always sees the latest render's refs and state. */
+export function useUnmount(cleanup: () => void): void {
+  const saved = useEffectEvent(cleanup);
+  useEffect(() => () => saved(), []);
+}
+
+/**
+ * Releases a resource owned by `value`: runs `cleanup(value)` with the previous value when
+ * `value` changes, and with the current value on unmount — the lifetime of an object replaced
+ * over time (an opened file, a decoded bitmap, an audio context).
+ */
+export function useCleanupValue<T>(value: T, cleanup: (value: T) => void): void {
+  const saved = useEffectEvent(cleanup);
+  useEffect(() => {
+    return () => saved(value);
+  }, [value]);
+}
+
+/**
+ * Keeps `document.title` in sync with the tool while mounted and restores the page's original
+ * title on unmount. `build(baseTitle)` derives the title from the title the page had at mount.
+ */
+export function useTabTitle(build: (baseTitle: string) => string): void {
+  const buildTitle = useEffectEvent(build);
+  const original = useRef<string | null>(null);
+  useEffect(() => {
+    original.current ??= document.title;
+    document.title = buildTitle(original.current);
+  });
+  useUnmount(() => {
+    if (original.current !== null) document.title = original.current;
+  });
+}
+
+/**
+ * Runs `draw(canvas)` after every render where `deps` changed, with the same cleanup timing as
+ * an effect: the previous draw's returned cleanup runs before the next draw and on unmount.
+ * The canvas is read from `ref`, which the tool attaches to its `<canvas>`.
+ */
+export function useCanvasDraw(
+  ref: RefObject<HTMLCanvasElement | null>,
+  draw: (canvas: HTMLCanvasElement) => void | (() => void),
+  deps: readonly unknown[],
+): void {
+  const savedDraw = useEffectEvent(draw);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    return savedDraw(canvas);
+    // The caller passes the drawing inputs as `deps`, like an effect's dependency array.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { Cloud as CloudIcon, Download, Eraser, Shuffle, Sparkles } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { downloadBlob } from '@/lib/download';
 import type { ToolError } from '@/lib/errors';
 import { canvasToBlob, context2d, createCanvas, releaseCanvas } from '@/lib/files';
@@ -18,6 +18,7 @@ import {
   Spinner,
   TextArea,
   ToolLayout,
+  useCanvasDraw,
   useFieldValues,
   useInputLimits,
   useLiveResult,
@@ -100,20 +101,18 @@ export default function WordCloudGenerator() {
     [cloud, background],
   );
 
-  const hasCloud = cloud !== null;
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    return () => releaseCanvas(canvas);
-  }, [hasCloud]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !cloud || !style) return;
-    if (canvas.width !== cloud.width) canvas.width = cloud.width;
-    if (canvas.height !== cloud.height) canvas.height = cloud.height;
-    const context = canvas.getContext('2d');
-    if (context) paintCloud(context, cloud.placed, style);
-  }, [cloud, style]);
+  useCanvasDraw(
+    canvasRef,
+    (canvas) => {
+      if (!cloud || !style) return;
+      if (canvas.width !== cloud.width) canvas.width = cloud.width;
+      if (canvas.height !== cloud.height) canvas.height = cloud.height;
+      const context = canvas.getContext('2d');
+      if (context) paintCloud(context, cloud.placed, style);
+      return () => releaseCanvas(canvas);
+    },
+    [cloud, style],
+  );
 
   function take(next: string) {
     const tooLarge = checkText(next);

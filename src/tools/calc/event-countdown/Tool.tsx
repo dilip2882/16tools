@@ -1,20 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { localZone } from '@/engines/time-zones';
 import { CalculatorShell } from '@/shells';
+import { useNow } from '@/ui';
 import { countdownView, eventName, eventReadout, resolveTarget, type Target } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
-
-function useNow(intervalMs: number): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), intervalMs);
-    return () => clearInterval(timer);
-  }, [intervalMs]);
-  return now;
-}
 
 function Live({ target, name, zone }: { target: Target; name: string; zone: string }) {
   const now = useNow(250);

@@ -1,7 +1,7 @@
 'use client';
 
 import { Bell, Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Chime,
   countdownProgress,
@@ -19,7 +19,11 @@ import {
   Pane,
   ProgressBar,
   ToolLayout,
+  useDocumentEvent,
   useFieldValues,
+  useInterval,
+  useTabTitle,
+  useUnmount,
 } from '@/ui';
 import {
   advance,
@@ -66,12 +70,6 @@ export default function PomodoroTimer() {
   const chime = useRef<Chime | null>(null);
   const cancelAlarm = useRef<(() => void) | null>(null);
 
-  // The ticking effect reads the latest choices without restarting.
-  const latest = useRef({ settings, sound: values.sound, auto: values.auto, permission });
-  useEffect(() => {
-    latest.current = { settings, sound: values.sound, auto: values.auto, permission };
-  });
-
   function setCycle(next: Cycle) {
     cycleRef.current = next;
     setCycleState(next);
@@ -96,7 +94,7 @@ export default function PomodoroTimer() {
   }
 
   function notify(ended: Phase, next: Phase) {
-    if (latest.current.permission !== 'granted') return;
+    if (permission !== 'granted') return;
     try {
       new Notification(s.notifyTitle(PHASE_LABELS[ended]), {
         body: s.notifyBody(PHASE_LABELS[next]),
@@ -109,61 +107,38 @@ export default function PomodoroTimer() {
 
   const running = cycle.countdown.status === 'running';
 
-  useEffect(() => {
-    if (!running) return;
-    const tick = () => {
-      const time = Date.now();
-      setNow(time);
-      const current = latest.current;
-      if (!current.settings) return;
-      const result = advance(cycleRef.current, time, current.settings, current.auto);
-      const last = result.ended.at(-1);
-      if (last === undefined) return;
-      setCycle(result.cycle);
-      setAnnouncement(s.ended(PHASE_LABELS[last], PHASE_LABELS[result.cycle.phase]));
-      notify(last, result.cycle.phase);
-      if (result.cycle.countdown.status === 'running') {
-        arm(remainingMs(result.cycle.countdown, time), current.sound);
-      } else {
-        disarm();
-      }
-    };
-    const timer = setInterval(tick, 250);
-    document.addEventListener('visibilitychange', tick);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', tick);
-    };
-    // arm, disarm and notify only touch refs and state setters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running]);
+  function tick() {
+    const time = Date.now();
+    setNow(time);
+    if (!settings) return;
+    const result = advance(cycleRef.current, time, settings, values.auto);
+    const last = result.ended.at(-1);
+    if (last === undefined) return;
+    setCycle(result.cycle);
+    setAnnouncement(s.ended(PHASE_LABELS[last], PHASE_LABELS[result.cycle.phase]));
+    notify(last, result.cycle.phase);
+    if (result.cycle.countdown.status === 'running') {
+      arm(remainingMs(result.cycle.countdown, time), values.sound);
+    } else {
+      disarm();
+    }
+  }
+  useInterval(tick, running ? 250 : null);
+  useDocumentEvent('visibilitychange', () => {
+    if (running) tick();
+  });
 
-  useEffect(
-    () => () => {
-      cancelAlarm.current?.();
-      chime.current?.close();
-    },
-    [],
-  );
+  useUnmount(() => {
+    cancelAlarm.current?.();
+    chime.current?.close();
+  });
 
   const idleLength = settings ? phaseMs(cycle.phase, settings) : cycle.countdown.durationMs;
   const left = cycle.countdown.status === 'idle' ? idleLength : remainingMs(cycle.countdown, now);
   const display = formatRemaining(left);
   const phaseLabel = PHASE_LABELS[cycle.phase];
 
-  const originalTitle = useRef<string | null>(null);
-  useEffect(() => {
-    originalTitle.current ??= document.title;
-    document.title = running
-      ? s.tabTitle(display, phaseLabel, originalTitle.current)
-      : originalTitle.current;
-  }, [running, display, phaseLabel]);
-  useEffect(
-    () => () => {
-      if (originalTitle.current !== null) document.title = originalTitle.current;
-    },
-    [],
-  );
+  useTabTitle((base) => (running ? s.tabTitle(display, phaseLabel, base) : base));
 
   function start() {
     if (!settings) return;

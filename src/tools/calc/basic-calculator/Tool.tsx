@@ -1,9 +1,9 @@
 'use client';
 
 import { Delete, ReceiptText, Trash2 } from 'lucide-react';
-import { useEffect, useReducer, useRef, type MouseEvent } from 'react';
+import { useReducer, useRef, type MouseEvent } from 'react';
 import { cx } from '@/lib/cx';
-import { Button, CopyButton, EmptyState, IconButton, Pane, ToolLayout } from '@/ui';
+import { Button, CopyButton, EmptyState, IconButton, Pane, ToolLayout, useWindowEvent } from '@/ui';
 import {
   display,
   formatNumber,
@@ -139,29 +139,20 @@ function step({ state, presses }: Counted, key: Key): Counted {
 
 export default function BasicCalculator() {
   const [{ state, presses }, dispatch] = useReducer(step, { state: initialState, presses: 0 });
-  const tapeEnd = useRef<HTMLOListElement>(null);
+  const lastLines = useRef<readonly TapeLine[] | null>(null);
 
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (belongsElsewhere(event)) return;
-      const key = keyFromKeyboard(event.key);
-      if (!key) return;
-      event.preventDefault();
-      // A held key auto-repeats; only typing and deleting digits should, as a key on a keypad
-      // does not repeat =, %, the sign or a clear.
-      if (event.repeat && key.type !== 'digit' && key.type !== 'backspace') return;
-      dispatch(key);
-    }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  useWindowEvent('keydown', (event) => {
+    if (belongsElsewhere(event)) return;
+    const key = keyFromKeyboard(event.key);
+    if (!key) return;
+    event.preventDefault();
+    // A held key auto-repeats; only typing and deleting digits should, as a key on a keypad
+    // does not repeat =, %, the sign or a clear.
+    if (event.repeat && key.type !== 'digit' && key.type !== 'backspace') return;
+    dispatch(key);
+  });
 
   const lines = state.tape;
-
-  useEffect(() => {
-    const list = tapeEnd.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  }, [lines]);
 
   const fault = state.fault ? (state.fault === 'divideByZero' ? s.divideByZero : s.tooLarge) : null;
   const shown = display(state);
@@ -245,7 +236,12 @@ export default function BasicCalculator() {
             </EmptyState>
           ) : (
             <ol
-              ref={tapeEnd}
+              ref={(node) => {
+                if (node && lastLines.current !== lines) {
+                  lastLines.current = lines;
+                  node.scrollTop = node.scrollHeight;
+                }
+              }}
               aria-label={s.tape}
               className="flex max-h-96 scrollbar-slim flex-col gap-1 overflow-y-auto"
             >

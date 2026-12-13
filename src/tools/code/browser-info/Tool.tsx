@@ -1,9 +1,19 @@
 'use client';
 
 import { RefreshCw } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { ToolError } from '@/lib/errors';
-import { Button, CopyButton, ErrorNotice, Pane, Readout, ToolLayout } from '@/ui';
+import {
+  Button,
+  CopyButton,
+  ErrorNotice,
+  Pane,
+  Readout,
+  ToolLayout,
+  useLiveResult,
+  useUnmount,
+  useWindowEvent,
+} from '@/ui';
 import { collect, parseAgent } from './collect';
 import { browserReadout, readoutText, type ParsedAgent, type Snapshot } from './logic';
 import { s } from './strings';
@@ -21,40 +31,26 @@ function read(): State {
 
 export default function BrowserInfo() {
   const [state, setState] = useState<State>(read);
-  const [agent, setAgent] = useState<ParsedAgent | null>(null);
 
   const refresh = useCallback(() => setState(read()), []);
-
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    // Window size, orientation and connection change while the page is open.
-    const later = () => {
-      clearTimeout(timer);
-      timer = setTimeout(refresh, 200);
-    };
-    window.addEventListener('resize', later);
-    window.addEventListener('online', later);
-    window.addEventListener('offline', later);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('resize', later);
-      window.removeEventListener('online', later);
-      window.removeEventListener('offline', later);
-    };
-  }, [refresh]);
+  const debounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Window size, orientation and connection change while the page is open.
+  const later = () => {
+    clearTimeout(debounce.current);
+    debounce.current = setTimeout(refresh, 200);
+  };
+  useWindowEvent('resize', later);
+  useWindowEvent('online', later);
+  useWindowEvent('offline', later);
+  useUnmount(() => clearTimeout(debounce.current));
 
   const userAgent = 'snapshot' in state ? state.snapshot.userAgent : '';
-  useEffect(() => {
-    if (!userAgent) return;
-    let live = true;
-    parseAgent(userAgent).then(
-      (parsed) => live && setAgent(parsed),
-      () => live && setAgent(null),
-    );
-    return () => {
-      live = false;
-    };
-  }, [userAgent]);
+  const { outcome: agentOutcome } = useLiveResult(
+    userAgent,
+    async (ua) => (ua ? parseAgent(ua) : null),
+    0,
+  );
+  const agent: ParsedAgent | null = agentOutcome?.ok ? agentOutcome.value : null;
 
   const readout = useMemo(
     () => ('snapshot' in state ? browserReadout(state.snapshot, agent) : null),
