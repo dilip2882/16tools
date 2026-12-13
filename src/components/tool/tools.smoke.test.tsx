@@ -15,6 +15,16 @@ const MOUNT_TIMEOUT_MS = 20_000;
 const hosts = [...new Set(TOOLS.map((tool) => tool.host))];
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+/** jsdom lacks ResizeObserver, which every browser the site supports has; mounting needs no sizes. */
+class NoopResizeObserver {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+if (!("ResizeObserver" in globalThis)) {
+  Reflect.set(globalThis, "ResizeObserver", NoopResizeObserver);
+}
 let cleanup: (() => void) | undefined;
 afterEach(() => cleanup?.());
 

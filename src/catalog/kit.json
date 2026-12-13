@@ -1,5 +1,1146 @@
 [
  {
+  "slug": "add-background-to-image",
+  "category": "image",
+  "title": "Add Background to Transparent Image",
+  "description": "Fill the transparent areas of a PNG or cut-out with a solid color, a two-color gradient or a photo, with padding and soft edges.",
+  "keywords": [
+   "png background",
+   "fill transparent",
+   "replace background",
+   "background color",
+   "white background",
+   "gradient background",
+   "product photo",
+   "cutout",
+   "feather edges",
+   "transparent png"
+  ],
+  "host": "image/add-background-to-image"
+ },
+ {
+  "slug": "add-caption-to-image",
+  "category": "image",
+  "title": "Add Caption to Image",
+  "description": "Put a solid caption bar under or over a picture, with wrapped text, adjustable padding and colors of your choosing.",
+  "keywords": [
+   "caption bar",
+   "subtitle photo",
+   "text below picture",
+   "text above picture",
+   "photo label",
+   "banner",
+   "credit line",
+   "describe photo"
+  ],
+  "host": "image/add-text-to-image"
+ },
+ {
+  "slug": "add-logo-to-image",
+  "category": "image",
+  "title": "Add Logo to Image",
+  "description": "Put your logo in the bottom-right corner of one photo or a whole set, at the same relative size on each, and download them together.",
+  "keywords": [
+   "brand photos",
+   "logo on picture",
+   "stamp logo on photos",
+   "business logo overlay",
+   "corner logo",
+   "product photo branding",
+   "batch logo"
+  ],
+  "host": "image/image-watermark"
+ },
+ {
+  "slug": "add-text-to-gif",
+  "category": "image",
+  "title": "Add Text to Animated GIF",
+  "description": "Put a caption or moving text on an animated GIF, on every frame or a range, in your choice of font, size, color and outline, with its timing kept.",
+  "keywords": [
+   "gif caption",
+   "write on gif",
+   "gif text animation",
+   "scrolling text gif",
+   "meme gif",
+   "subtitle gif",
+   "gif overlay",
+   "label animation",
+   "reaction gif"
+  ],
+  "host": "image/add-text-to-gif"
+ },
+ {
+  "slug": "add-text-to-image",
+  "category": "image",
+  "title": "Add Text to Image",
+  "description": "Write text on a photo with your choice of font, size, color, outline, shadow and placement, or set it in a bar above or below.",
+  "keywords": [
+   "write on photo",
+   "text overlay",
+   "label picture",
+   "type on image",
+   "caption",
+   "title on photo",
+   "quote image",
+   "text outline",
+   "text shadow",
+   "annotate"
+  ],
+  "host": "image/add-text-to-image"
+ },
+ {
+  "slug": "app-icon-generator",
+  "category": "image",
+  "title": "App Icon Generator",
+  "description": "Make every iOS and Android launcher icon size, adaptive icon layers and a Contents.json from one image, as a ready-to-use ZIP.",
+  "keywords": [
+   "appiconset",
+   "contents.json",
+   "ios icon sizes",
+   "android launcher icon",
+   "mipmap",
+   "adaptive icon",
+   "xcode icon",
+   "play store icon",
+   "favicon",
+   "icon resizer"
+  ],
+  "host": "image/app-icon-generator"
+ },
+ {
+  "slug": "auto-white-balance",
+  "category": "image",
+  "title": "Auto White Balance for Photos",
+  "description": "Remove yellow, blue or green colour casts from photos automatically, or by naming a colour that should be neutral grey or white.",
+  "keywords": [
+   "color cast",
+   "colour correction",
+   "remove yellow tint",
+   "fix blue photo",
+   "gray world",
+   "white patch",
+   "grey card",
+   "color temperature",
+   "warm photo fix"
+  ],
+  "host": "image/auto-white-balance"
+ },
+ {
+  "slug": "avif-to-jpg",
+  "category": "image",
+  "title": "AVIF to JPG Converter",
+  "description": "Turn AVIF pictures into JPEG files that open in any app, with a quality slider, one or many at a time.",
+  "keywords": [
+   "avif converter",
+   "open avif",
+   "avif to jpeg",
+   "convert avif",
+   "avif photo",
+   "jpeg"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "avif-to-png",
+  "category": "image",
+  "title": "AVIF to PNG Converter",
+  "description": "Decode AVIF images into lossless PNG files that keep their transparency, singly or in batches, for programs that cannot open AVIF.",
+  "keywords": [
+   "avif converter",
+   "avif to png transparent",
+   "convert avif",
+   "lossless",
+   "open avif"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "base64-to-image",
+  "category": "image",
+  "title": "Base64 to Image Decoder",
+  "description": "Turn a Base64 string or data URI back into an image file: the format is detected from the bytes, previewed, and saved with the right extension.",
+  "keywords": [
+   "data uri to image",
+   "data url to png",
+   "decode base64 image",
+   "base64 to png",
+   "base64 to jpg",
+   "base64 to svg",
+   "base64 image viewer",
+   "convert base64 to file",
+   "inline image"
+  ],
+  "host": "image/base64-to-image"
+ },
+ {
+  "slug": "batch-crop-to-ratio",
+  "category": "image",
+  "title": "Batch Crop to Aspect Ratio",
+  "description": "Crop many images to one aspect ratio, such as 1:1, 4:5 or 16:9, around the centre or a point you choose.",
+  "keywords": [
+   "crop multiple images",
+   "bulk crop photos",
+   "square crop",
+   "crop to 16:9",
+   "crop to 4:5",
+   "same aspect ratio",
+   "center crop",
+   "instagram crop",
+   "crop image",
+   "crop photo"
+  ],
+  "host": "image/batch-crop-to-ratio"
+ },
+ {
+  "slug": "batch-image-compressor",
+  "category": "image",
+  "title": "Batch Image Compressor",
+  "description": "Compress many images in one run, at a fixed quality or under a file size you set, and download them as a ZIP.",
+  "keywords": [
+   "compress multiple images",
+   "bulk image compression",
+   "reduce photo size",
+   "compress to 200kb",
+   "image under 100kb",
+   "shrink many photos",
+   "jpeg quality",
+   "target file size"
+  ],
+  "host": "image/batch-image-compressor"
+ },
+ {
+  "slug": "batch-image-converter",
+  "category": "image",
+  "title": "Batch Image Converter",
+  "description": "Turn a whole folder of mixed images into one format at once, then save them together as a single ZIP.",
+  "keywords": [
+   "convert multiple images",
+   "bulk convert photos",
+   "mass image conversion",
+   "convert folder of images",
+   "heic to jpg batch",
+   "png to jpg bulk",
+   "images to zip"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "batch-image-resizer",
+  "category": "image",
+  "title": "Batch Image Resizer",
+  "description": "Apply one size rule to many images at once: fit a width, fit a height, exact pixels or a percentage.",
+  "keywords": [
+   "resize multiple images",
+   "bulk resize photos",
+   "resize folder of images",
+   "mass resize",
+   "same size images",
+   "scale images",
+   "shrink many photos"
+  ],
+  "host": "image/image-resizer"
+ },
+ {
+  "slug": "batch-image-rotate",
+  "category": "image",
+  "title": "Batch Image Rotate",
+  "description": "Turn or mirror a whole set of images by the same amount, each first set upright from its camera tag, and download them together as a ZIP.",
+  "keywords": [
+   "rotate multiple images",
+   "bulk rotate photos",
+   "turn pictures sideways",
+   "rotate 90 degrees",
+   "mirror images",
+   "flip photos",
+   "fix sideways scans"
+  ],
+  "host": "image/batch-image-rotate"
+ },
+ {
+  "slug": "batch-image-transform",
+  "category": "image",
+  "title": "Batch Image Transform",
+  "description": "Rotate, mirror, crop to a ratio and pad a whole batch of images in one pass, then download them as a zip.",
+  "keywords": [
+   "bulk rotate",
+   "crop many photos",
+   "square crop",
+   "aspect ratio",
+   "add border",
+   "padding",
+   "frame",
+   "mirror",
+   "instagram 4:5",
+   "16:9",
+   "zip",
+   "multiple images"
+  ],
+  "host": "image/batch-image-transform"
+ },
+ {
+  "slug": "threshold-image",
+  "category": "image",
+  "title": "Black and White Threshold",
+  "description": "Turn an image into pure black and white at a cutoff you set or one found automatically, with optional dithering for shading.",
+  "keywords": [
+   "bitmap",
+   "1-bit",
+   "monochrome",
+   "binarize",
+   "otsu",
+   "dithering",
+   "floyd steinberg",
+   "stencil",
+   "two colour",
+   "line art"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "blur-image",
+  "category": "image",
+  "title": "Blur Image",
+  "description": "Soften a whole picture with a smooth Gaussian-style blur, from a gentle softening to a wash of colour.",
+  "keywords": [
+   "gaussian",
+   "soften",
+   "defocus",
+   "smooth",
+   "background",
+   "bokeh",
+   "out of focus",
+   "fuzzy",
+   "soft focus"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "bmp-to-png",
+  "category": "image",
+  "title": "BMP to PNG Converter",
+  "description": "Shrink uncompressed BMP bitmaps into PNG files with exactly the same pixels, many files at once, with the size before and after for each.",
+  "keywords": [
+   "bitmap",
+   "bmp converter",
+   "convert bmp",
+   "windows bitmap",
+   "lossless",
+   "compress bmp"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "browser-mockup",
+  "category": "image",
+  "title": "Browser Mockup Generator",
+  "description": "Place a screenshot inside a drawn browser window with an address bar, in a light or dark theme, and save it as a PNG.",
+  "keywords": [
+   "website mockup",
+   "screenshot frame",
+   "browser frame",
+   "chrome window",
+   "address bar",
+   "web app screenshot",
+   "portfolio image",
+   "landing page preview",
+   "device frame"
+  ],
+  "host": "image/browser-mockup"
+ },
+ {
+  "slug": "chroma-key-remover",
+  "category": "image",
+  "title": "Chroma Key Remover",
+  "description": "Remove a green or blue screen from photos, with tolerance, soft edges and spill suppression, and save a transparent PNG.",
+  "keywords": [
+   "green screen",
+   "blue screen",
+   "greenscreen remover",
+   "transparent png",
+   "keying",
+   "cut out",
+   "despill",
+   "background removal",
+   "compositing"
+  ],
+  "host": "image/chroma-key-remover"
+ },
+ {
+  "slug": "circle-crop",
+  "category": "image",
+  "title": "Circle Crop",
+  "description": "Crop a photo to a circle with zoom and position sliders and save it as a transparent PNG for a profile picture.",
+  "keywords": [
+   "avatar",
+   "profile picture",
+   "round photo",
+   "circular image",
+   "pfp",
+   "transparent background",
+   "crop face",
+   "round crop",
+   "discord avatar",
+   "headshot"
+  ],
+  "host": "image/circle-crop"
+ },
+ {
+  "slug": "colorize-image",
+  "category": "image",
+  "title": "Colorize Image",
+  "description": "Wash a picture in one colour of your choice, keeping its light and shade, with a strength slider to let the original colour show through.",
+  "keywords": [
+   "tint",
+   "single color",
+   "monotone",
+   "colour wash",
+   "brand colour",
+   "tone",
+   "cast"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "compress-image-to-size",
+  "category": "image",
+  "title": "Compress Image to a Target Size in KB",
+  "description": "Shrink a photo to fit under an exact size such as 50 KB or 100 KB for an upload form, lowering quality first and then dimensions.",
+  "keywords": [
+   "reduce photo to 50kb",
+   "image under 100kb",
+   "image under 200kb",
+   "resize photo to 20kb",
+   "shrink jpg file size",
+   "photo for upload form",
+   "passport photo size kb",
+   "make image smaller in kb",
+   "target file size",
+   "20kb",
+   "50kb",
+   "100kb",
+   "200kb",
+   "500kb",
+   "1mb"
+  ],
+  "host": "image/compress-image-to-size"
+ },
+ {
+  "slug": "contact-sheet",
+  "category": "image",
+  "title": "Contact Sheet Maker",
+  "description": "Lay out many images as a grid of thumbnails with their file names, on A4 or Letter pages, saved as a PDF or PNG.",
+  "keywords": [
+   "proof sheet",
+   "thumbnail grid",
+   "photo index",
+   "print thumbnails",
+   "image catalog",
+   "photo proofs",
+   "thumbnails to pdf"
+  ],
+  "host": "image/contact-sheet"
+ },
+ {
+  "slug": "image-cropper",
+  "category": "image",
+  "title": "Crop Image",
+  "description": "Crop a picture by dragging a box over it, free or locked to 1:1, 4:3, 16:9 and more, with exact pixel fields, rotate, flip and PNG, JPEG or WebP output.",
+  "keywords": [
+   "image cropper",
+   "photo cropper",
+   "crop photo",
+   "crop picture",
+   "trim image",
+   "cut out part of a photo",
+   "crop to square",
+   "crop to 16:9",
+   "crop screenshot",
+   "crop heic",
+   "aspect ratio crop",
+   "free crop",
+   "rule of thirds",
+   "crop jpg",
+   "crop png"
+  ],
+  "host": "image/image-cropper"
+ },
+ {
+  "slug": "dominant-color-extractor",
+  "category": "image",
+  "title": "Dominant Color Extractor",
+  "description": "Find the main colors in a photo or graphic, with hex and RGB values and how much of the picture each one covers.",
+  "keywords": [
+   "color picker from image",
+   "main colors",
+   "image colors",
+   "hex codes from photo",
+   "color analysis",
+   "k-means",
+   "median cut",
+   "color quantization",
+   "brand colors",
+   "average color"
+  ],
+  "host": "image/dominant-color-extractor"
+ },
+ {
+  "slug": "duotone-effect",
+  "category": "image",
+  "title": "Duotone Effect",
+  "description": "Turn a picture into two colours: one for the shadows, one for the highlights, blended smoothly between.",
+  "keywords": [
+   "two tone",
+   "gradient map",
+   "two colour",
+   "poster",
+   "spotify style",
+   "colour overlay",
+   "graphic"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "edge-detection",
+  "category": "image",
+  "title": "Edge Detection",
+  "description": "Find the outlines in a picture with a Sobel filter and save them as a black and white line image, with a threshold for cleaner lines.",
+  "keywords": [
+   "sobel",
+   "outline",
+   "contour",
+   "line art",
+   "sketch",
+   "trace",
+   "gradient magnitude",
+   "computer vision"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "emboss-effect",
+  "category": "image",
+  "title": "Emboss Effect",
+  "description": "Make a picture look pressed into metal or paper: a grey relief whose edges catch the light, with a light angle and depth you control.",
+  "keywords": [
+   "relief",
+   "stamped",
+   "raised",
+   "debossed",
+   "metal",
+   "letterpress",
+   "bevel",
+   "carved"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "exif-editor",
+  "category": "image",
+  "title": "EXIF Editor for JPEG Photos",
+  "description": "Change the date taken, camera, artist, copyright, caption and GPS location in a JPEG photo’s EXIF, without re-saving the picture.",
+  "keywords": [
+   "change photo date",
+   "edit exif data",
+   "exif date changer",
+   "add copyright to photo",
+   "change gps location photo",
+   "geotag photo",
+   "remove gps from photo",
+   "jpeg metadata editor",
+   "photo caption"
+  ],
+  "host": "image/exif-editor"
+ },
+ {
+  "slug": "favicon-generator",
+  "category": "image",
+  "title": "Favicon Generator",
+  "description": "Turn a logo or a few letters into favicon.ico, PNG icons, an Apple touch icon, manifest icons and the HTML tags to use them.",
+  "keywords": [
+   "ico",
+   "apple touch icon",
+   "site icon",
+   "web app manifest",
+   "tab icon",
+   "android chrome icon",
+   "favicon from logo",
+   "favicon from text",
+   "pwa icons",
+   "browser icon"
+  ],
+  "host": "image/favicon-generator"
+ },
+ {
+  "slug": "film-grain",
+  "category": "image",
+  "title": "Film Grain Effect",
+  "description": "Add analogue-style grain to a digital photo, monochrome or colour, with amount and grain size, from a subtle texture to gritty film stock.",
+  "keywords": [
+   "noise",
+   "analog",
+   "analogue",
+   "texture",
+   "vintage",
+   "gritty",
+   "film look",
+   "add noise"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "gamma-correction",
+  "category": "image",
+  "title": "Gamma Correction",
+  "description": "Brighten or darken the mid-tones of a picture with a gamma curve, without clipping shadows or highlights.",
+  "keywords": [
+   "midtones",
+   "brighten",
+   "darken",
+   "underexposed",
+   "exposure",
+   "tone curve",
+   "levels",
+   "dark photo"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "gif-maker",
+  "category": "image",
+  "title": "GIF Maker",
+  "description": "Turn a series of images into an animated GIF, with frame timing, loop count, size, colors and dithering of your choice.",
+  "keywords": [
+   "animated gif",
+   "gif animation",
+   "images to gif",
+   "slideshow",
+   "make a gif",
+   "frames to gif",
+   "loop",
+   "dithering",
+   "flipbook"
+  ],
+  "host": "image/gif-maker"
+ },
+ {
+  "slug": "gif-speed-changer",
+  "category": "image",
+  "title": "GIF Speed Changer and Reverser",
+  "description": "Speed up or slow down an animated GIF by rewriting its frame delays, with no loss of quality, or play it reversed or as a ping-pong loop.",
+  "keywords": [
+   "speed up gif",
+   "slow down gif",
+   "reverse gif",
+   "boomerang gif",
+   "ping pong gif",
+   "gif delay",
+   "gif frame rate",
+   "gif fps",
+   "animated gif timing",
+   "rewind gif"
+  ],
+  "host": "image/gif-speed-changer"
+ },
+ {
+  "slug": "gif-to-jpg",
+  "category": "image",
+  "title": "GIF to JPG Converter",
+  "description": "Save the first frame of each GIF, animated or still, as a JPG on a background colour you choose, for one file or a whole batch.",
+  "keywords": [
+   "gif to jpeg",
+   "still from gif",
+   "gif thumbnail",
+   "remove gif transparency",
+   "gif background colour",
+   "batch gif",
+   "convert gif"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "gif-to-png",
+  "category": "image",
+  "title": "GIF to PNG Converter",
+  "description": "Save the first frame of each GIF as a PNG still, keeping its transparency, for one file or a batch, with animated GIFs marked in the list.",
+  "keywords": [
+   "gif still",
+   "first frame",
+   "convert gif",
+   "gif converter",
+   "freeze gif",
+   "gif image"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "grayscale-image",
+  "category": "image",
+  "title": "Grayscale Image Converter",
+  "description": "Turn a colour picture into black and white using screen luminance weights, the older Rec. 601 weights, or a channel mix of your own.",
+  "keywords": [
+   "black and white",
+   "monochrome",
+   "desaturate",
+   "b&w",
+   "greyscale",
+   "remove colour",
+   "channel mixer",
+   "luminance"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "halftone-effect",
+  "category": "image",
+  "title": "Halftone Effect",
+  "description": "Turn a picture into a printed dot screen, choosing dot size, screen angle and colours, and save it as PNG or scalable SVG.",
+  "keywords": [
+   "dot screen",
+   "newspaper print",
+   "comic dots",
+   "pop art",
+   "ben day dots",
+   "screen print",
+   "vector dots",
+   "svg dots",
+   "print effect",
+   "dotted portrait"
+  ],
+  "host": "image/halftone-effect"
+ },
+ {
+  "slug": "heic-to-jpg",
+  "category": "image",
+  "title": "HEIC to JPG Converter",
+  "description": "Convert iPhone HEIC and HEIF photos to standard JPG files right in your browser, in bulk, with quality control and zero uploads.",
+  "keywords": [
+   "heic to jpeg",
+   "heif to jpg",
+   "iphone photo converter",
+   "convert heic",
+   "open heic on windows",
+   "heic batch converter",
+   "apple photo to jpg",
+   "offline heic converter"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "heic-to-png",
+  "category": "image",
+  "title": "HEIC to PNG Converter",
+  "description": "Turn iPhone HEIC and HEIF photos into lossless PNG images right in your browser, keeping full pixel detail and upright orientation.",
+  "keywords": [
+   "heif to png",
+   "iphone photo to png",
+   "lossless heic converter",
+   "convert heic to png",
+   "apple heic png",
+   "heic transparent png",
+   "batch heic png"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "heic-to-webp",
+  "category": "image",
+  "title": "HEIC to WebP Converter",
+  "description": "Convert iPhone HEIC and HEIF photos into compact WebP files locally in your browser with quality control, batch zip and no uploads.",
+  "keywords": [
+   "heif to webp",
+   "iphone photo to webp",
+   "convert heic for web",
+   "heic webp converter",
+   "apple photo webp",
+   "smaller heic output",
+   "batch heic to webp"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "hue-shift",
+  "category": "image",
+  "title": "Hue Shift",
+  "description": "Rotate the colours of an image around the colour wheel by any angle, keeping its brightness and saturation.",
+  "keywords": [
+   "change colour",
+   "recolor",
+   "rotate hue",
+   "colour wheel",
+   "hue rotate",
+   "colourway",
+   "swap colors",
+   "tint shift"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "image-border-frame",
+  "category": "image",
+  "title": "Image Border and Frame",
+  "description": "Frame a photo with a colored border, rounded corners, a soft drop shadow and space on a background color of your choice.",
+  "keywords": [
+   "add border",
+   "photo frame",
+   "picture border",
+   "rounded corners",
+   "drop shadow",
+   "padding",
+   "matte",
+   "passe partout",
+   "white border",
+   "polaroid style"
+  ],
+  "host": "image/image-border-frame"
+ },
+ {
+  "slug": "image-color-blindness-preview",
+  "category": "image",
+  "title": "Image Color Blindness Preview",
+  "description": "See a photo, chart or screenshot as people with protanopia, deuteranopia, tritanopia and achromatopsia see it, side by side.",
+  "keywords": [
+   "colorblind simulator",
+   "colour blindness",
+   "protanopia",
+   "deuteranopia",
+   "tritanopia",
+   "achromatopsia",
+   "cvd",
+   "accessibility check",
+   "red green",
+   "daltonism"
+  ],
+  "host": "image/image-color-blindness-preview"
+ },
+ {
+  "slug": "image-color-picker",
+  "category": "image",
+  "title": "Image Color Picker with Magnifier",
+  "description": "Click any point of a photo or screenshot to read its exact colour as HEX, RGB and HSL, with a magnifier for precise picking.",
+  "keywords": [
+   "colour picker",
+   "eyedropper",
+   "pick colour from image",
+   "hex code from image",
+   "rgb from picture",
+   "hsl",
+   "colour from screenshot",
+   "pixel colour",
+   "colour finder"
+  ],
+  "host": "image/image-color-picker"
+ },
+ {
+  "slug": "image-combiner",
+  "category": "image",
+  "title": "Image Combiner",
+  "description": "Join several images into one: side by side, top to bottom or in a grid, with spacing, alignment and a background colour.",
+  "keywords": [
+   "join pictures",
+   "merge photos",
+   "collage",
+   "photo grid",
+   "side by side",
+   "put two pictures together",
+   "append images",
+   "stitch",
+   "stack images"
+  ],
+  "host": "image/image-combiner"
+ },
+ {
+  "slug": "image-compare",
+  "category": "image",
+  "title": "Image Compare",
+  "description": "Compare two images with a before and after slider, side by side, or as a map of every pixel that differs.",
+  "keywords": [
+   "before and after",
+   "image diff",
+   "pixel difference",
+   "spot the difference",
+   "visual regression",
+   "screenshot diff",
+   "compare photos",
+   "image comparison slider"
+  ],
+  "host": "image/image-compare"
+ },
+ {
+  "slug": "image-compressor",
+  "category": "image",
+  "title": "Image Compressor & Converter",
+  "description": "Shrink image file sizes and convert between JPEG, PNG and WebP, with a quality level, an optional size cap and the size before and after.",
+  "keywords": [
+   "compress image",
+   "compress photo",
+   "reduce image size",
+   "image optimizer",
+   "convert image",
+   "png to jpg",
+   "jpg to png",
+   "jpg to webp",
+   "png to webp",
+   "webp to jpg",
+   "shrink photo",
+   "smaller file size",
+   "picture"
+  ],
+  "host": "image/image-compressor"
+ },
+ {
+  "slug": "image-converter",
+  "category": "image",
+  "title": "Image Converter",
+  "description": "Convert images between HEIC, JPEG, PNG, WebP, AVIF and GIF, one file or a whole batch, with quality and colour settings, all in one zip.",
+  "keywords": [
+   "change image format",
+   "convert photo",
+   "heic to jpg",
+   "heif converter",
+   "jpeg",
+   "png",
+   "webp",
+   "avif",
+   "gif",
+   "file type",
+   "batch convert",
+   "save as",
+   "transparent background"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "image-denoise",
+  "category": "image",
+  "title": "Image Denoise with Median or Bilateral Filter",
+  "description": "Reduce grain, speckles and sensor noise in photos with a median or edge-preserving bilateral filter, with adjustable radius and strength.",
+  "keywords": [
+   "noise reduction",
+   "remove grain",
+   "reduce noise",
+   "median filter",
+   "bilateral filter",
+   "salt and pepper",
+   "smooth photo",
+   "clean up scan",
+   "speckle removal",
+   "low light photo"
+  ],
+  "host": "image/image-denoise"
+ },
+ {
+  "slug": "image-dimensions",
+  "category": "image",
+  "title": "Image Dimensions Checker",
+  "description": "See the width, height, aspect ratio, megapixels, file size and real format of one image or hundreds.",
+  "keywords": [
+   "image size",
+   "pixel size",
+   "resolution",
+   "width and height",
+   "aspect ratio",
+   "megapixels",
+   "photo size",
+   "how big is my image",
+   "file format",
+   "batch"
+  ],
+  "host": "image/image-dimensions"
+ },
+ {
+  "slug": "image-dithering",
+  "category": "image",
+  "title": "Image Dithering with Retro Palettes",
+  "description": "Dither photos to 1-bit black and white, four greys, retro greens or your own colours with Floyd–Steinberg, Atkinson or ordered patterns.",
+  "keywords": [
+   "1-bit",
+   "floyd steinberg",
+   "atkinson dither",
+   "bayer",
+   "ordered dither",
+   "retro",
+   "e-ink",
+   "thermal printer",
+   "limited palette",
+   "black and white photo",
+   "8-bit look"
+  ],
+  "host": "image/image-dithering"
+ },
+ {
+  "slug": "image-dpi-changer",
+  "category": "image",
+  "title": "Image DPI Changer for JPEG and PNG",
+  "description": "Set the DPI recorded in a JPEG or PNG file, such as 300 for print, without re-encoding or changing a single pixel.",
+  "keywords": [
+   "change dpi",
+   "300 dpi",
+   "ppi",
+   "pixels per inch",
+   "print resolution",
+   "jfif density",
+   "exif resolution",
+   "phys chunk",
+   "set resolution",
+   "72 dpi to 300 dpi"
+  ],
+  "host": "image/image-dpi-changer"
+ },
+ {
+  "slug": "image-effects",
+  "category": "image",
+  "title": "Image Effects",
+  "description": "Apply one of 19 effects to a picture with a live preview: photo looks, blur, sharpen, sepia, duotone, pixel art, pencil sketch, film grain, vignette and more.",
+  "keywords": [
+   "photo filter",
+   "picture filter",
+   "apply filter",
+   "blur photo",
+   "tint",
+   "duotone",
+   "outline",
+   "emboss",
+   "grain",
+   "gamma",
+   "black and white",
+   "monochrome",
+   "vignette",
+   "sepia",
+   "sharpen",
+   "invert colours",
+   "hue",
+   "posterize",
+   "solarize",
+   "threshold",
+   "pixelate",
+   "pencil sketch"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "image-flipper",
+  "category": "image",
+  "title": "Image Flipper",
+  "description": "Mirror images left to right, top to bottom or both, for a single picture or a whole batch, with JPEG kept as JPEG and PNG as PNG.",
+  "keywords": [
+   "mirror image",
+   "flip photo",
+   "reverse picture",
+   "mirror selfie",
+   "horizontal flip",
+   "vertical flip",
+   "upside down",
+   "reflect",
+   "batch mirror"
+  ],
+  "host": "image/image-flipper"
+ },
+ {
+  "slug": "image-histogram",
+  "category": "image",
+  "title": "Image Histogram Viewer",
+  "description": "See the luminance, red, green and blue histograms of a photo, with clipping warnings and exposure figures such as mean and median.",
+  "keywords": [
+   "exposure",
+   "clipping",
+   "rgb levels",
+   "luminance",
+   "brightness distribution",
+   "blown highlights",
+   "crushed shadows",
+   "tonal range",
+   "photo analysis"
+  ],
+  "host": "image/image-histogram"
+ },
+ {
+  "slug": "image-metadata-viewer",
+  "category": "image",
+  "title": "Image Metadata Viewer",
+  "description": "Read the camera, lens, shutter speed, aperture, ISO, timestamps and GPS coordinates stored inside a photo.",
+  "keywords": [
+   "exif",
+   "exif data",
+   "camera settings",
+   "shutter speed",
+   "aperture",
+   "iso",
+   "lens model",
+   "focal length",
+   "date taken",
+   "gps coordinates",
+   "iptc",
+   "photo info"
+  ],
+  "host": "image/image-metadata-viewer"
+ },
+ {
+  "slug": "image-overlay",
+  "category": "image",
+  "title": "Image Overlay with Blend Modes",
+  "description": "Lay one picture over another with position, size, rotation, opacity and blend modes such as multiply, screen and overlay.",
+  "keywords": [
+   "blend images",
+   "superimpose",
+   "photo overlay",
+   "multiply blend",
+   "screen blend",
+   "overlay blend",
+   "double exposure",
+   "texture overlay",
+   "light leak",
+   "layer pictures"
+  ],
+  "host": "image/image-overlay"
+ },
+ {
+  "slug": "image-resizer",
+  "category": "image",
+  "title": "Image Resizer",
+  "description": "Resize one image or a whole batch to exact pixels, a maximum size, or a percentage, with proportions kept and high-quality resampling.",
+  "keywords": [
+   "resize image",
+   "photo resizer",
+   "scale image",
+   "change image size",
+   "pixels",
+   "dimensions",
+   "shrink image",
+   "batch resize",
+   "reduce image size",
+   "width height",
+   "picture",
+   "1080x1080",
+   "1920x1080",
+   "3000x3000",
+   "4x6",
+   "instagram square",
+   "1080p"
+  ],
+  "host": "image/image-resizer"
+ },
+ {
+  "slug": "image-rotator",
+  "category": "image",
+  "title": "Image Rotator",
+  "description": "Rotate a picture by quarter turns or any angle to level a horizon, with mirroring and automatic cropping.",
+  "keywords": [
+   "rotate photo",
+   "straighten",
+   "level horizon",
+   "tilt",
+   "turn picture",
+   "sideways photo",
+   "upside down",
+   "mirror",
+   "flip",
+   "degrees",
+   "angle",
+   "crop corners"
+  ],
+  "host": "image/image-rotator"
+ },
+ {
   "slug": "image-splitter",
   "category": "image",
   "title": "Image Splitter",
@@ -17,6 +1158,980 @@
    "seamless swipe"
   ],
   "host": "image/image-splitter"
+ },
+ {
+  "slug": "image-to-ascii",
+  "category": "image",
+  "title": "Image to ASCII Art",
+  "description": "Turn a picture into text art made of characters or shading blocks, or a coloured HTML page, at the width you choose.",
+  "keywords": [
+   "ascii art",
+   "text art",
+   "photo to text",
+   "ascii generator",
+   "character art",
+   "terminal art",
+   "unicode blocks",
+   "coloured text"
+  ],
+  "host": "image/image-to-ascii"
+ },
+ {
+  "slug": "image-to-base64",
+  "category": "image",
+  "title": "Image to Base64",
+  "description": "Turn an image into a Base64 data URI with a ready-to-paste HTML img tag, CSS background rule and raw Base64 text.",
+  "keywords": [
+   "data uri",
+   "data url",
+   "base64 encode",
+   "embed image",
+   "inline image",
+   "img src",
+   "css background",
+   "png to base64",
+   "jpg to base64",
+   "svg to base64",
+   "email template"
+  ],
+  "host": "image/image-to-base64"
+ },
+ {
+  "slug": "image-to-ico",
+  "category": "image",
+  "title": "Image to ICO Converter",
+  "description": "Make a multi-size .ico favicon or Windows icon, from 16 to 256 pixels, out of a PNG, JPEG, WebP or SVG image.",
+  "keywords": [
+   "favicon",
+   "favicon.ico",
+   "png to ico",
+   "svg to ico",
+   "jpg to ico",
+   "windows icon",
+   "icon file",
+   "multi-size icon",
+   "shortcut icon",
+   "website icon"
+  ],
+  "host": "image/image-to-ico"
+ },
+ {
+  "slug": "image-to-svg-tracer",
+  "category": "image",
+  "title": "Image to SVG Vectorizer",
+  "description": "Trace a PNG, JPG, WebP, GIF or HEIC logo, icon or drawing into clean, scalable SVG paths in color, grayscale or black and white, right on your device.",
+  "keywords": [
+   "png to svg",
+   "jpg to svg",
+   "jpeg to svg",
+   "webp to svg",
+   "vectorize image",
+   "vectorise",
+   "vectorizer",
+   "trace image to svg",
+   "image tracer",
+   "image trace",
+   "raster to vector",
+   "bitmap to vector",
+   "convert logo to svg",
+   "logo to vector",
+   "autotrace",
+   "line art to svg",
+   "signature to svg",
+   "svg converter",
+   "picture to svg",
+   "make svg from image"
+  ],
+  "host": "image/image-to-svg-tracer"
+ },
+ {
+  "slug": "image-to-text",
+  "category": "image",
+  "title": "Image to Text (OCR)",
+  "description": "Extract the text from a photo, screenshot or scan using on-device text recognition, with its line breaks kept and nothing uploaded.",
+  "keywords": [
+   "ocr",
+   "image to text",
+   "extract text",
+   "text recognition",
+   "picture to text",
+   "screenshot to text",
+   "scan to text",
+   "copy text from image",
+   "photo to text",
+   "read text"
+  ],
+  "host": "image/image-to-text"
+ },
+ {
+  "slug": "image-viewer",
+  "category": "image",
+  "title": "Image Viewer",
+  "description": "Open local images to look at them closely: zoom, pan, rotate, flip and step through a whole folder with the keyboard.",
+  "keywords": [
+   "photo viewer",
+   "view pictures",
+   "open image",
+   "zoom image",
+   "rotate photo",
+   "browse folder",
+   "slideshow",
+   "pixel art viewer",
+   "heic viewer",
+   "picture preview"
+  ],
+  "host": "image/image-viewer"
+ },
+ {
+  "slug": "image-watermark",
+  "category": "image",
+  "title": "Image Watermark",
+  "description": "Stamp your name or logo on one photo or a whole batch, in a corner or tiled across, with opacity and rotation, and download them as a ZIP.",
+  "keywords": [
+   "copyright",
+   "stamp",
+   "logo on photo",
+   "brand images",
+   "protect photos",
+   "batch",
+   "tile",
+   "overlay",
+   "transparent text",
+   "photographer",
+   "zip"
+  ],
+  "host": "image/image-watermark"
+ },
+ {
+  "slug": "polaroid-frame-maker",
+  "category": "image",
+  "title": "Instant Photo Frame Maker",
+  "description": "Put a photo in an instant-film style white frame with a wide bottom edge, an optional caption, a slight tilt and a soft shadow.",
+  "keywords": [
+   "instant film",
+   "instant print",
+   "retro photo frame",
+   "white border",
+   "photo caption",
+   "handwritten caption",
+   "scrapbook",
+   "square photo",
+   "photo card",
+   "vintage frame"
+  ],
+  "host": "image/polaroid-frame-maker"
+ },
+ {
+  "slug": "invert-colors",
+  "category": "image",
+  "title": "Invert Image Colors",
+  "description": "Turn a picture into its negative by flipping every pixel to its opposite colour, with transparency kept or inverted too.",
+  "keywords": [
+   "negative",
+   "invert picture",
+   "reverse colours",
+   "photo negative",
+   "film negative",
+   "complementary colours",
+   "dark mode image",
+   "flip colors"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "jpg-to-gif",
+  "category": "image",
+  "title": "JPG to GIF Converter",
+  "description": "Turn JPG photos into still GIF images with a 256-colour palette and optional dithering, and see when a GIF ends up larger or coarser.",
+  "keywords": [
+   "jpeg to gif",
+   "photo to gif",
+   "convert jpg",
+   "jpg converter",
+   "gif avatar",
+   "dithering",
+   "reduce colours",
+   "256 colours"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "jpg-to-png",
+  "category": "image",
+  "title": "JPG to PNG Converter",
+  "description": "Re-save JPEG photos as PNG files in bulk, for editors, forms and workflows that ask for PNG, with every picture kept on your device.",
+  "keywords": [
+   "jpeg to png",
+   "convert jpg",
+   "photo to png",
+   "jpg converter",
+   "batch png",
+   "jpeg"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "jpg-to-webp",
+  "category": "image",
+  "title": "JPG to WebP Converter",
+  "description": "Convert JPEG photos to smaller WebP files with a quality slider and see the size saved on each one, using your browser’s own encoder.",
+  "keywords": [
+   "jpeg to webp",
+   "webp converter",
+   "smaller images",
+   "web optimisation",
+   "page speed",
+   "compress photos"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "laptop-mockup",
+  "category": "image",
+  "title": "Laptop Mockup Generator",
+  "description": "Place a desktop screenshot on the screen of a generic laptop, face on or with the lid tilted back in perspective.",
+  "keywords": [
+   "macbook mockup",
+   "notebook mockup",
+   "website mockup",
+   "device frame",
+   "perspective mockup",
+   "desktop screenshot",
+   "portfolio image",
+   "product shot"
+  ],
+  "host": "image/browser-mockup"
+ },
+ {
+  "slug": "levels-curves-editor",
+  "category": "image",
+  "title": "Levels and Curves Editor",
+  "description": "Adjust the tones of a photo with Levels and a tone curve, for all channels or red, green and blue separately, with a live preview.",
+  "keywords": [
+   "tone curve",
+   "contrast",
+   "exposure correction",
+   "black point",
+   "white point",
+   "gamma",
+   "brighten photo",
+   "colour grading",
+   "s curve",
+   "fix dark photo"
+  ],
+  "host": "image/levels-curves-editor"
+ },
+ {
+  "slug": "lut-color-grading",
+  "category": "image",
+  "title": "LUT Color Grading for Photos",
+  "description": "Apply a .cube LUT, or one of five built-in looks, to your photos with an intensity slider, and download the graded images.",
+  "keywords": [
+   "cube file",
+   "3d lut",
+   "apply lut to image",
+   "color grade",
+   "film look",
+   "photo preset",
+   "lookup table",
+   "teal and orange",
+   "colour grading"
+  ],
+  "host": "image/lut-color-grading"
+ },
+ {
+  "slug": "mac-window-frame",
+  "category": "image",
+  "title": "Mac Window Frame",
+  "description": "Wrap a screenshot in a Mac-style window with red, yellow and green buttons and a centered title, then save it as a PNG.",
+  "keywords": [
+   "macos window",
+   "traffic light buttons",
+   "title bar",
+   "app screenshot",
+   "window chrome",
+   "screenshot border",
+   "pretty screenshot",
+   "code screenshot"
+  ],
+  "host": "image/browser-mockup"
+ },
+ {
+  "slug": "make-image-square",
+  "category": "image",
+  "title": "Make Image Square Without Cropping",
+  "description": "Pad any photo out to a square with a white or coloured background, so it posts whole instead of being cropped by a square frame.",
+  "keywords": [
+   "square photo no crop",
+   "add white background",
+   "fit photo in square",
+   "post without cropping",
+   "white border",
+   "letterbox",
+   "1:1",
+   "square canvas"
+  ],
+  "host": "image/batch-image-transform"
+ },
+ {
+  "slug": "meme-generator",
+  "category": "image",
+  "title": "Meme Generator",
+  "description": "Turn any picture into a meme with bold outlined top and bottom text that sizes itself to fit, plus an optional middle line.",
+  "keywords": [
+   "meme maker",
+   "caption meme",
+   "impact font",
+   "top text bottom text",
+   "funny picture",
+   "reaction image",
+   "outlined text",
+   "make a meme"
+  ],
+  "host": "image/meme-generator"
+ },
+ {
+  "slug": "palette-from-image",
+  "category": "image",
+  "title": "Palette From Image",
+  "description": "Turn a photo into a ready-to-paste palette of its five main colors as CSS variables, Sass, a Tailwind theme or JSON, ordered light to dark.",
+  "keywords": [
+   "color scheme from photo",
+   "css variables from image",
+   "tailwind colors from image",
+   "design tokens",
+   "mood board",
+   "theme colors",
+   "scss palette",
+   "extract palette"
+  ],
+  "host": "image/dominant-color-extractor"
+ },
+ {
+  "slug": "passport-photo-maker",
+  "category": "image",
+  "title": "Passport Photo Maker with Print Sheet",
+  "description": "Crop a portrait to passport and visa photo sizes with head-size guides, then save it at 300 DPI or as a printable sheet of copies.",
+  "keywords": [
+   "passport photo",
+   "visa photo",
+   "id photo",
+   "2x2 photo",
+   "35x45 mm",
+   "photo for passport",
+   "print passport photos",
+   "passport size photo",
+   "biometric photo",
+   "photo crop guide"
+  ],
+  "host": "image/passport-photo-maker"
+ },
+ {
+  "slug": "phone-mockup",
+  "category": "image",
+  "title": "Phone Mockup Generator",
+  "description": "Put an app or mobile website screenshot on a generic smartphone with your choice of body color and drop shadow.",
+  "keywords": [
+   "iphone mockup",
+   "android mockup",
+   "app screenshot",
+   "mobile mockup",
+   "device frame",
+   "smartphone frame",
+   "app store screenshot",
+   "mobile website preview"
+  ],
+  "host": "image/browser-mockup"
+ },
+ {
+  "slug": "photo-collage-maker",
+  "category": "image",
+  "title": "Photo Collage Maker",
+  "description": "Arrange several photos into one collage as a grid, mosaic, feature or scattered layout, with spacing, borders, rounded corners and a background.",
+  "keywords": [
+   "collage",
+   "photo grid",
+   "picture mosaic",
+   "combine photos",
+   "photo layout",
+   "polaroid collage",
+   "instagram grid",
+   "moodboard",
+   "photo montage"
+  ],
+  "host": "image/photo-collage-maker"
+ },
+ {
+  "slug": "image-filters",
+  "category": "image",
+  "title": "Photo Filters",
+  "description": "Give a photo a ready-made look (noir, warm, matte, fade or vivid) and dial its intensity from subtle to full.",
+  "keywords": [
+   "instagram filter",
+   "noir",
+   "matte look",
+   "faded",
+   "vintage",
+   "warm tone",
+   "vivid colours",
+   "color grading",
+   "preset",
+   "film look"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "photo-to-sketch",
+  "category": "image",
+  "title": "Photo to Pencil Sketch",
+  "description": "Turn a photo into a pencil-drawing look with dark outlines on white paper, with control over how wide the pencil strokes are.",
+  "keywords": [
+   "pencil drawing",
+   "sketch effect",
+   "drawing from photo",
+   "line drawing",
+   "outline",
+   "charcoal",
+   "artistic filter",
+   "colour dodge"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "pixel-art-effect",
+  "category": "image",
+  "title": "Pixel Art Effect",
+  "description": "Give any picture a retro pixel-art look by turning it into large square blocks, with an optional limited colour palette.",
+  "keywords": [
+   "pixelate",
+   "8-bit",
+   "16-bit",
+   "retro game",
+   "mosaic",
+   "blocky",
+   "pixel avatar",
+   "low resolution",
+   "sprite style"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "placeholder-image-generator",
+  "category": "image",
+  "title": "Placeholder Image Generator",
+  "description": "Make filler images at any width and height up to 4096 pixels, with your colors and label, as PNG, JPEG, WebP or SVG.",
+  "keywords": [
+   "dummy image",
+   "filler image",
+   "mockup image",
+   "wireframe",
+   "image of size",
+   "blank image",
+   "svg placeholder",
+   "test image",
+   "banner size"
+  ],
+  "host": "image/placeholder-image-generator"
+ },
+ {
+  "slug": "png-to-gif",
+  "category": "image",
+  "title": "PNG to GIF Converter",
+  "description": "Turn PNG images into still GIFs that keep hard-edged transparency, with a warning when soft edges or extra colours cannot survive.",
+  "keywords": [
+   "transparent gif",
+   "logo to gif",
+   "gif for email signature",
+   "convert png",
+   "png converter",
+   "save as gif",
+   "gif palette",
+   "pngs to gif"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "png-to-ico",
+  "category": "image",
+  "title": "PNG to ICO Converter",
+  "description": "Turn a transparent PNG into a Windows .ico file holding 16, 32, 48 and 256 pixel icons, with its see-through areas kept.",
+  "keywords": [
+   "favicon from png",
+   "transparent icon",
+   "windows icon file",
+   "desktop shortcut icon",
+   "png icon converter",
+   "make ico",
+   "website favicon"
+  ],
+  "host": "image/image-to-ico"
+ },
+ {
+  "slug": "png-to-jpg",
+  "category": "image",
+  "title": "PNG to JPG Converter",
+  "description": "Convert PNG images to JPEG, filling transparent areas with a colour you choose, one or many at once.",
+  "keywords": [
+   "png to jpeg",
+   "remove transparency",
+   "flatten png",
+   "convert png",
+   "png converter",
+   "jpeg"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "png-to-webp",
+  "category": "image",
+  "title": "PNG to WebP Converter",
+  "description": "Convert PNG graphics to WebP with transparency kept, usually at a much smaller size, in batches, with each file’s size before and after.",
+  "keywords": [
+   "png to webp transparent",
+   "webp converter",
+   "convert png",
+   "smaller png",
+   "alpha channel",
+   "web images"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "poster-splitter",
+  "category": "image",
+  "title": "Poster Splitter for Home Printers",
+  "description": "Split a large image across A4 or Letter sheets with overlap, cut marks and labels, as a PDF to print and tape together into a poster.",
+  "keywords": [
+   "tile image",
+   "print large image",
+   "multi page poster",
+   "big poster printing",
+   "banner on a4",
+   "split image into pages",
+   "image tiles pdf",
+   "wall art print",
+   "blow up picture"
+  ],
+  "host": "image/poster-splitter"
+ },
+ {
+  "slug": "posterize-image",
+  "category": "image",
+  "title": "Posterize Image",
+  "description": "Cut each colour channel of an image down to a few levels for a flat, screen-printed poster look, from 8 bold colours upwards.",
+  "keywords": [
+   "poster effect",
+   "reduce colours",
+   "colour levels",
+   "pop art",
+   "screen print look",
+   "flat colours",
+   "banding",
+   "cartoon effect"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "remove-solid-background",
+  "category": "image",
+  "title": "Remove Solid Background",
+  "description": "Make a flat background colour transparent, from the edges inwards or everywhere, and save the result as a PNG.",
+  "keywords": [
+   "transparent background",
+   "make background transparent",
+   "remove backdrop",
+   "cut out logo",
+   "flood fill",
+   "magic wand",
+   "png transparency",
+   "delete background colour",
+   "remove background color"
+  ],
+  "host": "image/remove-solid-background"
+ },
+ {
+  "slug": "remove-white-background",
+  "category": "image",
+  "title": "Remove White Background",
+  "description": "Turn the white or near-white parts of an image transparent, inside letters and shapes too, and download a PNG.",
+  "keywords": [
+   "white to transparent",
+   "transparent png",
+   "remove white",
+   "logo on white",
+   "clear white pixels",
+   "scan cleanup",
+   "knock out white"
+  ],
+  "host": "image/remove-solid-background"
+ },
+ {
+  "slug": "replace-color",
+  "category": "image",
+  "title": "Replace a Color in an Image",
+  "description": "Swap one color in a picture for another, with a tolerance and a soft edge, keeping the light and shadow of the original.",
+  "keywords": [
+   "change color",
+   "recolor",
+   "swap colour",
+   "color changer",
+   "change hue of object",
+   "replace colour",
+   "recolour logo",
+   "color swap"
+  ],
+  "host": "image/replace-color"
+ },
+ {
+  "slug": "gif-resizer-optimizer",
+  "category": "image",
+  "title": "Resize, Crop and Shrink Animated GIFs",
+  "description": "Make an animated GIF smaller: scale it down, crop it, keep fewer frames or fewer colors, with its timing and loop count kept.",
+  "keywords": [
+   "compress gif",
+   "reduce gif size",
+   "make gif smaller",
+   "gif optimizer",
+   "gif file size",
+   "scale down gif",
+   "drop frames",
+   "fewer colors",
+   "gif under size limit",
+   "transparent gif"
+  ],
+  "host": "image/gif-resizer-optimizer"
+ },
+ {
+  "slug": "rounded-corners",
+  "category": "image",
+  "title": "Rounded Corners",
+  "description": "Round the corners of one image or a whole batch by a set radius and save them with transparent corners as PNG or WebP.",
+  "keywords": [
+   "round corners",
+   "corner radius",
+   "border radius",
+   "rounded edges",
+   "soft corners",
+   "transparent corners",
+   "screenshot",
+   "app icon",
+   "pill shape",
+   "bulk"
+  ],
+  "host": "image/rounded-corners"
+ },
+ {
+  "slug": "screenshot-studio",
+  "category": "image",
+  "title": "Screenshot Studio",
+  "description": "Set a screenshot on a gradient with padding, rounded corners and a soft shadow, blur private details, add arrows and numbered steps, and save it.",
+  "keywords": [
+   "screenshot beautifier",
+   "screenshot editor",
+   "screenshot background",
+   "gradient background for screenshot",
+   "annotate screenshot",
+   "blur part of a screenshot",
+   "pixelate text in image",
+   "redact screenshot",
+   "add arrow to screenshot",
+   "numbered steps on image",
+   "screenshot with shadow",
+   "rounded corners screenshot",
+   "screenshot padding",
+   "product screenshot",
+   "documentation screenshot",
+   "social media screenshot"
+  ],
+  "host": "image/screenshot-studio"
+ },
+ {
+  "slug": "sepia-filter",
+  "category": "image",
+  "title": "Sepia Filter",
+  "description": "Give photos a warm brown, old-print look with a sepia tone you can apply fully or blend partly with the original colours.",
+  "keywords": [
+   "vintage photo",
+   "old photo effect",
+   "antique",
+   "brown tone",
+   "retro filter",
+   "warm tone",
+   "aged picture",
+   "toning"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "sharpen-image",
+  "category": "image",
+  "title": "Sharpen Image",
+  "description": "Make soft or slightly blurry photos look crisper with an unsharp mask, with control over amount, radius and threshold.",
+  "keywords": [
+   "unsharp mask",
+   "crisp",
+   "enhance detail",
+   "fix blurry photo",
+   "deblur",
+   "clarity",
+   "sharpness",
+   "focus"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "signature-extractor",
+  "category": "image",
+  "title": "Signature Extractor",
+  "description": "Lift a handwritten signature off a photo or scan of paper into a transparent PNG, trimmed and optionally recolored.",
+  "keywords": [
+   "transparent signature",
+   "signature png",
+   "remove background from signature",
+   "digital signature image",
+   "scan signature",
+   "sign documents",
+   "handwriting",
+   "ink",
+   "e-signature"
+  ],
+  "host": "image/signature-extractor"
+ },
+ {
+  "slug": "signature-generator",
+  "category": "image",
+  "title": "Signature Generator: Draw and Save as PNG or SVG",
+  "description": "Draw your signature with a mouse, finger or stylus and download it as a transparent PNG trimmed to the ink, or as a scalable SVG.",
+  "keywords": [
+   "draw signature",
+   "handwritten signature",
+   "signature pad",
+   "sign online",
+   "transparent signature",
+   "e-signature image",
+   "signature maker",
+   "autograph",
+   "sign with finger"
+  ],
+  "host": "image/signature-generator"
+ },
+ {
+  "slug": "solarize-image",
+  "category": "image",
+  "title": "Solarize Image",
+  "description": "Invert the tones above a threshold you choose for the surreal, half-negative look of a solarized darkroom print.",
+  "keywords": [
+   "sabattier effect",
+   "darkroom effect",
+   "partial negative",
+   "surreal photo",
+   "man ray",
+   "tone reversal",
+   "psychedelic",
+   "retro filter"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "split-image-in-half",
+  "category": "image",
+  "title": "Split Image in Half",
+  "description": "Cut a picture down the middle into a left and a right half, each saved as its own file, or into a top and a bottom half with two rows.",
+  "keywords": [
+   "cut photo in two",
+   "half picture",
+   "split scanned pages",
+   "book spread splitter",
+   "two slide carousel",
+   "divide photo vertically",
+   "left and right halves"
+  ],
+  "host": "image/image-splitter"
+ },
+ {
+  "slug": "sprite-sheet-generator",
+  "category": "image",
+  "title": "Sprite Sheet Generator",
+  "description": "Pack icons or animation frames into one PNG sprite sheet, with matching CSS classes and a JSON frame map.",
+  "keywords": [
+   "css sprites",
+   "texture atlas",
+   "sprite packer",
+   "icon sprite",
+   "maxrects",
+   "animation frames",
+   "spritesheet",
+   "texture packer",
+   "background position",
+   "game sprites"
+  ],
+  "host": "image/sprite-sheet-generator"
+ },
+ {
+  "slug": "stitch-images-horizontal",
+  "category": "image",
+  "title": "Stitch Images Side by Side",
+  "description": "Place two or more images left to right in one strip, scaled to the same height so their edges line up.",
+  "keywords": [
+   "side by side photos",
+   "join images horizontally",
+   "before and after picture",
+   "combine two photos",
+   "horizontal collage",
+   "panorama join",
+   "photo strip"
+  ],
+  "host": "image/image-combiner"
+ },
+ {
+  "slug": "stitch-screenshots-vertical",
+  "category": "image",
+  "title": "Stitch Screenshots Vertically",
+  "description": "Stack screenshots top to bottom into one long image, at a matched width, to share a whole chat, thread or page.",
+  "keywords": [
+   "long screenshot",
+   "scrolling screenshot",
+   "merge screenshots",
+   "combine chat screenshots",
+   "vertical collage",
+   "stack screenshots",
+   "join screenshots",
+   "full page capture"
+  ],
+  "host": "image/image-combiner"
+ },
+ {
+  "slug": "strip-image-metadata",
+  "category": "image",
+  "title": "Strip Image Metadata",
+  "description": "Cut EXIF, GPS, XMP, IPTC and ICC colour profile blocks out of JPEG, PNG and WebP files without re-encoding the pixels.",
+  "keywords": [
+   "remove exif data",
+   "delete gps",
+   "remove icc profile",
+   "strip xmp",
+   "clean photo",
+   "lossless metadata removal",
+   "png chunks",
+   "jpeg app segments",
+   "anonymise image",
+   "before upload"
+  ],
+  "host": "security/exif-remover"
+ },
+ {
+  "slug": "text-favicon",
+  "category": "image",
+  "title": "Text Favicon Maker",
+  "description": "Make a favicon from initials, a single letter or an emoji on a circle, square or rounded tile in your own colors.",
+  "keywords": [
+   "letter favicon",
+   "initials icon",
+   "emoji favicon",
+   "monogram",
+   "text icon",
+   "favicon from text",
+   "circle icon",
+   "tab icon"
+  ],
+  "host": "image/favicon-generator"
+ },
+ {
+  "slug": "tiff-to-png",
+  "category": "image",
+  "title": "TIFF to PNG Converter",
+  "description": "Convert TIFF images to PNG or JPEG in your browser, with each page of a multi-page TIFF saved as an image of its own.",
+  "keywords": [
+   "tif to png",
+   "tiff to jpg",
+   "multi-page tiff",
+   "scanned document",
+   "fax tiff",
+   "lzw tiff",
+   "cmyk tiff",
+   "split tiff pages",
+   "open tiff"
+  ],
+  "host": "image/tiff-to-png"
+ },
+ {
+  "slug": "vignette-effect",
+  "category": "image",
+  "title": "Vignette Effect for Photos",
+  "description": "Darken or lighten the edges of a photo toward a clear centre, with sliders for strength, centre size and softness of the fade.",
+  "keywords": [
+   "darken corners",
+   "dark edges",
+   "fade edges",
+   "white vignette",
+   "lens shading",
+   "edge shadow",
+   "focus on centre",
+   "portrait border"
+  ],
+  "host": "image/image-effects"
+ },
+ {
+  "slug": "web-image-optimizer",
+  "category": "image",
+  "title": "Web Image Optimizer",
+  "description": "Prepare photos for a website in one pass: longest side capped at 1920 px, saved as WebP at quality 80.",
+  "keywords": [
+   "optimize images for website",
+   "webp for web",
+   "page speed images",
+   "remove exif",
+   "blog photos",
+   "lighter images",
+   "core web vitals"
+  ],
+  "host": "image/image-compressor"
+ },
+ {
+  "slug": "webp-to-jpg",
+  "category": "image",
+  "title": "WebP to JPG Converter",
+  "description": "Convert WebP images saved from the web into JPEG files that every program opens, in bulk, with transparency flattened onto a colour you pick.",
+  "keywords": [
+   "webp to jpeg",
+   "open webp",
+   "webp converter",
+   "convert webp",
+   "saved from web",
+   "jpeg"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "webp-to-png",
+  "category": "image",
+  "title": "WebP to PNG Converter",
+  "description": "Turn WebP images into lossless PNG files with transparency intact, one file or a batch, for editors and documents that reject WebP.",
+  "keywords": [
+   "webp to png transparent",
+   "open webp",
+   "webp converter",
+   "convert webp",
+   "lossless"
+  ],
+  "host": "image/image-converter"
+ },
+ {
+  "slug": "windows-window-frame",
+  "category": "image",
+  "title": "Windows Window Frame",
+  "description": "Add a Windows-style title bar with minimize, maximize and close buttons around a screenshot, in light or dark.",
+  "keywords": [
+   "windows 11 window",
+   "caption buttons",
+   "title bar",
+   "desktop app screenshot",
+   "window chrome",
+   "dark mode window",
+   "screenshot border",
+   "software documentation"
+  ],
+  "host": "image/browser-mockup"
  },
  {
   "slug": "gitignore-generator",

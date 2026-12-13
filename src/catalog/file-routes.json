@@ -1,5 +1,531 @@
 [
  {
+  "href": "/tools/add-background-to-image/",
+  "title": "Add Background to Transparent Image",
+  "action": "Add a background",
+  "relevance": 45,
+  "accepts": [
+   "image/png",
+   "image/webp",
+   "image/avif",
+   "image/gif"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/add-text-to-gif/",
+  "title": "Add Text to Animated GIF",
+  "action": "Add text",
+  "relevance": 55,
+  "accepts": [
+   "image/gif"
+  ],
+  "produces": [
+   "image/gif"
+  ]
+ },
+ {
+  "href": "/tools/add-text-to-image/",
+  "title": "Add Text to Image",
+  "action": "Add text",
+  "relevance": 45,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/app-icon-generator/",
+  "title": "App Icon Generator",
+  "action": "Make app icons",
+  "relevance": 30,
+  "accepts": [
+   "image:raster",
+   "image/svg+xml"
+  ],
+  "produces": [
+   "application/zip"
+  ]
+ },
+ {
+  "href": "/tools/auto-white-balance/",
+  "title": "Auto White Balance for Photos",
+  "action": "Fix white balance",
+  "relevance": 25,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "image/webp",
+   "image/avif"
+  ]
+ },
+ {
+  "href": "/tools/batch-crop-to-ratio/",
+  "title": "Batch Crop to Aspect Ratio",
+  "action": "Crop all to a ratio",
+  "relevance": 40,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/batch-image-compressor/",
+  "title": "Batch Image Compressor",
+  "action": "Compress all",
+  "relevance": 60,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/webp",
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/batch-image-rotate/",
+  "title": "Batch Image Rotate",
+  "action": "Rotate all",
+  "relevance": 30,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/batch-image-transform/",
+  "title": "Batch Image Transform",
+  "action": "Apply steps to all",
+  "relevance": 30,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "image/webp",
+   "image/avif"
+  ]
+ },
+ {
+  "href": "/tools/browser-mockup/",
+  "title": "Browser Mockup Generator",
+  "action": "Put in a browser frame",
+  "relevance": 20,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/chroma-key-remover/",
+  "title": "Chroma Key Remover",
+  "action": "Remove green screen",
+  "relevance": 20,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/circle-crop/",
+  "title": "Circle Crop",
+  "action": "Crop to a circle",
+  "relevance": 40,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/compress-image-to-size/",
+  "title": "Compress Image to a Target Size in KB",
+  "action": "Compress to a size",
+  "relevance": 75,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/contact-sheet/",
+  "title": "Contact Sheet Maker",
+  "action": "Make a contact sheet",
+  "relevance": 35,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "application/pdf",
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/image-cropper/",
+  "title": "Crop Image",
+  "action": "Crop",
+  "relevance": 80,
+  "accepts": [
+   "image/*"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/dominant-color-extractor/",
+  "title": "Dominant Color Extractor",
+  "action": "Find main colors",
+  "relevance": 30,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "text/plain",
+   "text/css",
+   "text/x-scss",
+   "application/json",
+   "text/javascript"
+  ]
+ },
+ {
+  "href": "/tools/exif-editor/",
+  "title": "EXIF Editor for JPEG Photos",
+  "action": "Edit photo details",
+  "relevance": 30,
+  "accepts": [
+   "image/jpeg"
+  ],
+  "produces": [
+   "image/jpeg"
+  ]
+ },
+ {
+  "href": "/tools/favicon-generator/",
+  "title": "Favicon Generator",
+  "action": "Make favicons",
+  "relevance": 50,
+  "accepts": [
+   "image:raster",
+   "image/svg+xml"
+  ],
+  "produces": [
+   "application/zip",
+   "image/x-icon",
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/gif-maker/",
+  "title": "GIF Maker",
+  "action": "Make a GIF",
+  "relevance": 45,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/gif"
+  ]
+ },
+ {
+  "href": "/tools/gif-speed-changer/",
+  "title": "GIF Speed Changer and Reverser",
+  "action": "Change speed",
+  "relevance": 40,
+  "accepts": [
+   "image/gif"
+  ],
+  "produces": [
+   "image/gif"
+  ]
+ },
+ {
+  "href": "/tools/halftone-effect/",
+  "title": "Halftone Effect",
+  "action": "Halftone",
+  "relevance": 15,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/svg+xml"
+  ]
+ },
+ {
+  "href": "/tools/image-border-frame/",
+  "title": "Image Border and Frame",
+  "action": "Add a border",
+  "relevance": 30,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/image-color-blindness-preview/",
+  "title": "Image Color Blindness Preview",
+  "action": "Simulate color blindness",
+  "relevance": 15,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg"
+  ]
+ },
+ {
+  "href": "/tools/image-color-picker/",
+  "title": "Image Color Picker with Magnifier",
+  "action": "Pick a colour",
+  "relevance": 30,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/image-combiner/",
+  "title": "Image Combiner",
+  "action": "Combine",
+  "relevance": 50,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/image-compare/",
+  "title": "Image Compare",
+  "action": "Compare",
+  "relevance": 45,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/image-compressor/",
+  "title": "Image Compressor & Converter",
+  "action": "Compress",
+  "relevance": 92,
+  "accepts": [
+   "image/*"
+  ],
+  "produces": [
+   "image/webp",
+   "image/jpeg",
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/image-converter/",
+  "title": "Image Converter",
+  "action": "Convert format",
+  "relevance": 86,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "image/webp",
+   "image/avif",
+   "image/gif"
+  ]
+ },
+ {
+  "href": "/tools/image-denoise/",
+  "title": "Image Denoise with Median or Bilateral Filter",
+  "action": "Reduce noise",
+  "relevance": 20,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "image/webp",
+   "image/avif"
+  ]
+ },
+ {
+  "href": "/tools/image-dimensions/",
+  "title": "Image Dimensions Checker",
+  "action": "Show dimensions",
+  "relevance": 30,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/image-dithering/",
+  "title": "Image Dithering with Retro Palettes",
+  "action": "Dither",
+  "relevance": 10,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/image-dpi-changer/",
+  "title": "Image DPI Changer for JPEG and PNG",
+  "action": "Change DPI",
+  "relevance": 30,
+  "accepts": [
+   "image/jpeg",
+   "image/png"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/image-effects/",
+  "title": "Image Effects",
+  "action": "Apply an effect",
+  "relevance": 40,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/image-flipper/",
+  "title": "Image Flipper",
+  "action": "Flip",
+  "relevance": 40,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "image/webp",
+   "image/avif"
+  ]
+ },
+ {
+  "href": "/tools/image-histogram/",
+  "title": "Image Histogram Viewer",
+  "action": "Show histogram",
+  "relevance": 15,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "text/csv"
+  ]
+ },
+ {
+  "href": "/tools/image-metadata-viewer/",
+  "title": "Image Metadata Viewer",
+  "action": "View photo details",
+  "relevance": 45,
+  "accepts": [
+   "image/jpeg",
+   "image/png",
+   "image/webp",
+   "image/heic",
+   "image/tiff"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/image-overlay/",
+  "title": "Image Overlay with Blend Modes",
+  "action": "Overlay another picture",
+  "relevance": 30,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/image-resizer/",
+  "title": "Image Resizer",
+  "action": "Resize",
+  "relevance": 88,
+  "accepts": [
+   "image/*"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/image-rotator/",
+  "title": "Image Rotator",
+  "action": "Rotate",
+  "relevance": 60,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
   "href": "/tools/image-splitter/",
   "title": "Image Splitter",
   "action": "Split into tiles",
@@ -13,6 +539,296 @@
    "image/webp",
    "image/avif",
    "application/zip"
+  ]
+ },
+ {
+  "href": "/tools/image-to-ascii/",
+  "title": "Image to ASCII Art",
+  "action": "Make ASCII art",
+  "relevance": 10,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/image-to-base64/",
+  "title": "Image to Base64",
+  "action": "Encode as Base64",
+  "relevance": 30,
+  "accepts": [
+   "image:raster",
+   "image/svg+xml"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/image-to-ico/",
+  "title": "Image to ICO Converter",
+  "action": "Make an ICO",
+  "relevance": 40,
+  "accepts": [
+   "image:raster",
+   "image/svg+xml"
+  ],
+  "produces": [
+   "image/x-icon"
+  ]
+ },
+ {
+  "href": "/tools/image-to-svg-tracer/",
+  "title": "Image to SVG Vectorizer",
+  "action": "Trace to SVG",
+  "relevance": 35,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/svg+xml"
+  ]
+ },
+ {
+  "href": "/tools/image-to-text/",
+  "title": "Image to Text (OCR)",
+  "action": "Extract text (OCR)",
+  "relevance": 60,
+  "accepts": [
+   "image/*"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/image-viewer/",
+  "title": "Image Viewer",
+  "action": "View",
+  "relevance": 40,
+  "accepts": [
+   "image:raster",
+   "image/svg+xml"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/image-watermark/",
+  "title": "Image Watermark",
+  "action": "Watermark",
+  "relevance": 50,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/polaroid-frame-maker/",
+  "title": "Instant Photo Frame Maker",
+  "action": "Make an instant photo",
+  "relevance": 25,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/levels-curves-editor/",
+  "title": "Levels and Curves Editor",
+  "action": "Adjust levels and curves",
+  "relevance": 20,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/lut-color-grading/",
+  "title": "LUT Color Grading for Photos",
+  "action": "Apply a LUT",
+  "relevance": 15,
+  "accepts": [
+   "image:raster",
+   "text/x-cube-lut"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "image/webp",
+   "image/avif"
+  ]
+ },
+ {
+  "href": "/tools/meme-generator/",
+  "title": "Meme Generator",
+  "action": "Make a meme",
+  "relevance": 30,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/passport-photo-maker/",
+  "title": "Passport Photo Maker with Print Sheet",
+  "action": "Make a passport photo",
+  "relevance": 40,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/photo-collage-maker/",
+  "title": "Photo Collage Maker",
+  "action": "Make a collage",
+  "relevance": 45,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/poster-splitter/",
+  "title": "Poster Splitter for Home Printers",
+  "action": "Print as a poster",
+  "relevance": 30,
+  "accepts": [
+   "image/*"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/remove-solid-background/",
+  "title": "Remove Solid Background",
+  "action": "Make background transparent",
+  "relevance": 40,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/replace-color/",
+  "title": "Replace a Color in an Image",
+  "action": "Replace a color",
+  "relevance": 15,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "image/webp",
+   "image/avif"
+  ]
+ },
+ {
+  "href": "/tools/gif-resizer-optimizer/",
+  "title": "Resize, Crop and Shrink Animated GIFs",
+  "action": "Resize or shrink",
+  "relevance": 80,
+  "accepts": [
+   "image/gif"
+  ],
+  "produces": [
+   "image/gif"
+  ]
+ },
+ {
+  "href": "/tools/rounded-corners/",
+  "title": "Rounded Corners",
+  "action": "Round the corners",
+  "relevance": 25,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/webp"
+  ]
+ },
+ {
+  "href": "/tools/screenshot-studio/",
+  "title": "Screenshot Studio",
+  "action": "Present a screenshot",
+  "relevance": 35,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/webp",
+   "image/jpeg"
+  ]
+ },
+ {
+  "href": "/tools/signature-extractor/",
+  "title": "Signature Extractor",
+  "action": "Extract a signature",
+  "relevance": 20,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/sprite-sheet-generator/",
+  "title": "Sprite Sheet Generator",
+  "action": "Make a sprite sheet",
+  "relevance": 30,
+  "accepts": [
+   "image:raster",
+   "image/svg+xml"
+  ],
+  "produces": [
+   "image/png",
+   "text/css",
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/tiff-to-png/",
+  "title": "TIFF to PNG Converter",
+  "action": "Convert to PNG",
+  "relevance": 90,
+  "accepts": [
+   "image/tiff"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg"
   ]
  },
  {
