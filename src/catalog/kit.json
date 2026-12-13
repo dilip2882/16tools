@@ -1,5 +1,1511 @@
 [
  {
+  "slug": "gitignore-generator",
+  "category": "code",
+  "title": ".gitignore Generator",
+  "description": "Combine ignore rules for your languages, frameworks, editors and operating systems into one clean, deduplicated .gitignore file.",
+  "keywords": [
+   "gitignore",
+   "git ignore",
+   "ignore file",
+   "ignore node_modules",
+   "gitignore template",
+   "ds_store",
+   "untracked files"
+  ],
+  "host": "code/gitignore-generator"
+ },
+ {
+  "slug": "ascii-table",
+  "category": "code",
+  "title": "ASCII Table",
+  "description": "A searchable chart of all 128 ASCII codes in decimal, hex, octal and binary, with the name of every character and control code.",
+  "keywords": [
+   "ascii chart",
+   "ascii codes",
+   "character codes",
+   "control characters",
+   "ascii hex",
+   "ascii binary",
+   "ascii decimal",
+   "char code lookup",
+   "printable characters"
+  ],
+  "host": "code/ascii-table"
+ },
+ {
+  "slug": "axios-code-generator",
+  "category": "code",
+  "title": "Axios Code Generator",
+  "description": "Turn a method, URL, headers and body into ready-to-paste Axios code, as a shorthand call or a config object.",
+  "keywords": [
+   "axios post example",
+   "axios get request",
+   "axios headers",
+   "javascript http client",
+   "node http request",
+   "rest api call",
+   "request snippet",
+   "axios config"
+  ],
+  "host": "code/fetch-code-generator"
+ },
+ {
+  "slug": "base32-codec",
+  "category": "code",
+  "title": "Base32 Encoder & Decoder",
+  "description": "Encode text or bytes to RFC 4648 Base32, or decode it back, in the standard or extended hex alphabet.",
+  "keywords": [
+   "base32",
+   "base32hex",
+   "rfc 4648",
+   "totp secret",
+   "2fa secret",
+   "authenticator key",
+   "encode",
+   "decode"
+  ],
+  "host": "code/base32-codec"
+ },
+ {
+  "slug": "base58-base85-codec",
+  "category": "code",
+  "title": "Base58, Base62 & Base85 Codec",
+  "description": "Encode and decode Base58 (Bitcoin alphabet), Base62, Ascii85 and Z85, from text or raw hex bytes, in your browser.",
+  "keywords": [
+   "base58 encode",
+   "base58 decode",
+   "bitcoin address",
+   "base62",
+   "ascii85",
+   "z85",
+   "zeromq",
+   "btoa",
+   "short id",
+   "binary to text"
+  ],
+  "host": "code/base58-base85-codec"
+ },
+ {
+  "slug": "base64-decoder",
+  "category": "code",
+  "title": "Base64 Decoder",
+  "description": "Paste a Base64 or Base64URL string and read what it says, even with line breaks or missing padding; binary results are shown as hex.",
+  "keywords": [
+   "decode base64",
+   "base64 to text",
+   "base64url decode",
+   "unbase64",
+   "atob",
+   "read base64",
+   "base64 string",
+   "decode token"
+  ],
+  "host": "code/base64"
+ },
+ {
+  "slug": "base64",
+  "category": "code",
+  "title": "Base64 Encoder & Decoder",
+  "description": "Encode text to Base64 or decode it back as you type, with full Unicode support through UTF-8 and the URL-safe alphabet understood.",
+  "keywords": [
+   "base64",
+   "b64",
+   "encode",
+   "decode",
+   "base64url",
+   "url safe",
+   "binary to text",
+   "data uri",
+   "atob",
+   "btoa"
+  ],
+  "host": "code/base64"
+ },
+ {
+  "slug": "browser-info",
+  "category": "code",
+  "title": "Browser Info",
+  "description": "See what your browser reports about itself: screen and window size, pixel ratio, languages, time zone, features and media formats.",
+  "keywords": [
+   "what is my browser",
+   "user agent",
+   "screen resolution",
+   "viewport size",
+   "device pixel ratio",
+   "my time zone",
+   "browser languages",
+   "codec support",
+   "feature detection",
+   "system info",
+   "webgl renderer"
+  ],
+  "host": "code/browser-info"
+ },
+ {
+  "slug": "chmod-calculator",
+  "category": "code",
+  "title": "Chmod Calculator",
+  "description": "Convert Unix file permissions between checkboxes, octal such as 755 and symbolic rwxr-xr-x, including setuid, setgid, sticky and umask.",
+  "keywords": [
+   "file permissions",
+   "unix permissions",
+   "octal permissions",
+   "rwx",
+   "umask",
+   "setuid",
+   "sticky bit",
+   "linux",
+   "755",
+   "644"
+  ],
+  "host": "code/chmod-calculator"
+ },
+ {
+  "slug": "code-to-image",
+  "category": "code",
+  "title": "Code to Image",
+  "description": "Turn a code snippet into a syntax-highlighted image in a styled window on a gradient, and save it as PNG, JPEG, WebP or SVG.",
+  "keywords": [
+   "code screenshot",
+   "code snippet image",
+   "syntax highlighting",
+   "share code",
+   "code picture",
+   "code slide",
+   "beautiful code"
+  ],
+  "host": "code/code-to-image"
+ },
+ {
+  "slug": "common-ports-reference",
+  "category": "code",
+  "title": "Common Ports Reference",
+  "description": "Look up well-known TCP and UDP port numbers by number, range or service name: SSH, HTTPS, databases, mail, VPNs and more.",
+  "keywords": [
+   "port numbers",
+   "tcp ports",
+   "udp ports",
+   "well-known ports",
+   "firewall ports",
+   "what port does",
+   "default port",
+   "port lookup",
+   "service port list"
+  ],
+  "host": "code/common-ports-reference"
+ },
+ {
+  "slug": "conventional-commit-builder",
+  "category": "code",
+  "title": "Conventional Commit Builder",
+  "description": "Fill in type, scope, description, body and footers to get a commit message that follows the Conventional Commits format.",
+  "keywords": [
+   "commit message",
+   "semantic commit",
+   "git commit",
+   "changelog",
+   "commitlint",
+   "breaking change",
+   "semantic release",
+   "feat fix"
+  ],
+  "host": "code/conventional-commit-builder"
+ },
+ {
+  "slug": "cron-expression-helper",
+  "category": "code",
+  "title": "Cron Expression Helper",
+  "description": "Explain a cron expression in plain English and list its next run times in the time zone you choose, with a field-by-field builder.",
+  "keywords": [
+   "crontab",
+   "cron schedule",
+   "cron syntax",
+   "cron job",
+   "next run",
+   "schedule expression",
+   "cron explainer"
+  ],
+  "host": "code/cron-expression-helper"
+ },
+ {
+  "slug": "css-formatter",
+  "category": "code",
+  "title": "CSS Formatter",
+  "description": "Beautify CSS with consistent indentation and one declaration per line, or minify it in the same place.",
+  "keywords": [
+   "beautify css",
+   "prettify",
+   "pretty print",
+   "indent",
+   "stylesheet",
+   "tidy",
+   "clean up",
+   "unminify",
+   "prettier",
+   "scss"
+  ],
+  "host": "code/css-formatter"
+ },
+ {
+  "slug": "css-minifier",
+  "category": "code",
+  "title": "CSS Minifier",
+  "description": "Shrink a stylesheet for production by stripping comments and whitespace and merging rules, and see how many bytes you saved.",
+  "keywords": [
+   "minify css",
+   "compress css",
+   "shrink stylesheet",
+   "reduce css size",
+   "csso",
+   "optimize",
+   "production build",
+   "remove whitespace"
+  ],
+  "host": "code/css-formatter"
+ },
+ {
+  "slug": "css-playground",
+  "category": "code",
+  "title": "CSS Playground",
+  "description": "Write CSS and watch it restyle a ready-made sample page as you type, at full, tablet or phone width.",
+  "keywords": [
+   "css editor",
+   "live css preview",
+   "test css online",
+   "stylesheet sandbox",
+   "css tester",
+   "try css",
+   "media query preview",
+   "unclosed brace"
+  ],
+  "host": "code/css-playground"
+ },
+ {
+  "slug": "css-specificity-calculator",
+  "category": "code",
+  "title": "CSS Specificity Calculator",
+  "description": "Work out the (A, B, C) specificity of CSS selectors and compare several at once to see which rule wins.",
+  "keywords": [
+   "selector specificity",
+   "specificity checker",
+   "css selector weight",
+   "which css rule wins",
+   "css cascade",
+   "specificity score",
+   "id class type",
+   "css debugging"
+  ],
+  "host": "code/css-specificity-calculator"
+ },
+ {
+  "slug": "curl-generator",
+  "category": "code",
+  "title": "cURL Command Generator",
+  "description": "Fill in a method, URL, headers, body and auth, and get a curl command with every argument quoted safely for bash or zsh.",
+  "keywords": [
+   "curl builder",
+   "build curl",
+   "curl request",
+   "http request",
+   "shell quoting",
+   "bash",
+   "api testing",
+   "rest",
+   "post json",
+   "bearer token"
+  ],
+  "host": "code/curl-generator"
+ },
+ {
+  "slug": "curl-converter",
+  "category": "code",
+  "title": "cURL to Code Converter",
+  "description": "Turn a curl command into JavaScript fetch, Axios, Python requests, Go or PHP code, with headers, body and auth carried over.",
+  "keywords": [
+   "curl to fetch",
+   "curl to python",
+   "curl to axios",
+   "curl to go",
+   "curl to php",
+   "copy as curl",
+   "requests",
+   "http request code",
+   "api snippet",
+   "convert curl"
+  ],
+  "host": "code/curl-converter"
+ },
+ {
+  "slug": "diff-checker",
+  "category": "code",
+  "title": "Diff Checker",
+  "description": "Compare two texts, code files or JSON documents side by side or inline, with the changed characters in each line highlighted.",
+  "keywords": [
+   "compare files",
+   "compare code",
+   "text compare",
+   "side by side",
+   "json diff",
+   "difference",
+   "changes",
+   "merge review",
+   "code review",
+   "what changed"
+  ],
+  "host": "code/diff-checker"
+ },
+ {
+  "slug": "docker-run-to-compose",
+  "category": "code",
+  "title": "Docker Run to Compose Converter",
+  "description": "Turn a docker run command into a docker-compose.yml service, or a Compose file back into docker run commands.",
+  "keywords": [
+   "docker compose",
+   "compose file",
+   "docker-compose.yml",
+   "composerize",
+   "container",
+   "yaml",
+   "compose to docker run",
+   "decomposerize",
+   "podman"
+  ],
+  "host": "code/docker-run-to-compose"
+ },
+ {
+  "slug": "fetch-code-generator",
+  "category": "code",
+  "title": "Fetch Code Generator",
+  "description": "Fill in a method, URL, headers and body and get JavaScript fetch() code, written with async/await or with .then(), or the same request for Axios or HTTPie.",
+  "keywords": [
+   "javascript http request",
+   "fetch api example",
+   "post json javascript",
+   "async await fetch",
+   "request snippet",
+   "rest api call",
+   "urlsearchparams",
+   "browser request code",
+   "http request code generator",
+   "api request snippet"
+  ],
+  "host": "code/fetch-code-generator"
+ },
+ {
+  "slug": "git-branch-name-generator",
+  "category": "code",
+  "title": "Git Branch Name Generator",
+  "description": "Turn a ticket ID and a short description into a clean, lowercase git branch name with a type prefix and a length cap.",
+  "keywords": [
+   "branch naming",
+   "git branch",
+   "slugify",
+   "feature branch",
+   "jira branch",
+   "branch convention",
+   "kebab case"
+  ],
+  "host": "code/git-branch-name-generator"
+ },
+ {
+  "slug": "git-command-reference",
+  "category": "code",
+  "title": "Git Command Reference",
+  "description": "A searchable cheat sheet of everyday git commands grouped by task, including how to undo the most common mistakes.",
+  "keywords": [
+   "git cheat sheet",
+   "git commands",
+   "undo commit",
+   "git reset",
+   "git revert",
+   "git stash",
+   "git rebase",
+   "delete branch",
+   "reflog"
+  ],
+  "host": "code/git-command-reference"
+ },
+ {
+  "slug": "github-url-parser",
+  "category": "code",
+  "title": "GitHub URL Parser",
+  "description": "Split a GitHub link into owner, repository, branch and path, and get its raw, clone and archive download links.",
+  "keywords": [
+   "github link",
+   "raw github",
+   "raw.githubusercontent",
+   "git clone url",
+   "ssh clone",
+   "download repo zip",
+   "repository",
+   "branch",
+   "blob url",
+   "repo url"
+  ],
+  "host": "code/github-url-parser"
+ },
+ {
+  "slug": "graphql-formatter",
+  "category": "code",
+  "title": "GraphQL Formatter & Validator",
+  "description": "Format GraphQL queries, fragments and schema SDL, check the syntax with the line and column of any error, and check schema definitions.",
+  "keywords": [
+   "gql",
+   "sdl",
+   "schema",
+   "query",
+   "mutation",
+   "fragment",
+   "beautify",
+   "pretty print",
+   "prettify",
+   "minify",
+   "lint",
+   "syntax check"
+  ],
+  "host": "code/graphql-formatter"
+ },
+ {
+  "slug": "hex-to-text",
+  "category": "code",
+  "title": "Hex to Text Converter",
+  "description": "Paste hex bytes from a log, packet capture or source file and read them as UTF-8 text, with broken bytes flagged.",
+  "keywords": [
+   "hex decoder",
+   "hex to string",
+   "hex to ascii",
+   "hexadecimal to text",
+   "decode hex",
+   "hex dump reader",
+   "bytes to text",
+   "utf-8 decode"
+  ],
+  "host": "code/text-to-hex"
+ },
+ {
+  "slug": "html-entity-decoder",
+  "category": "code",
+  "title": "HTML Entity Decoder",
+  "description": "Turn &amp;, &eacute;, &#8364; and every other HTML character reference back into the characters they stand for.",
+  "keywords": [
+   "unescape html",
+   "html unescape",
+   "decode html",
+   "html to text",
+   "amp to ampersand",
+   "character reference",
+   "numeric entity",
+   "nbsp",
+   "decode entities"
+  ],
+  "host": "code/html-entity-encoder"
+ },
+ {
+  "slug": "html-entity-encoder",
+  "category": "code",
+  "title": "HTML Entity Encoder",
+  "description": "Escape text for HTML as markup-only, named or numeric entities, or decode entities back to characters.",
+  "keywords": [
+   "html escape",
+   "escape html",
+   "htmlspecialchars",
+   "ampersand",
+   "character reference",
+   "nbsp",
+   "numeric entity",
+   "unescape html",
+   "ascii safe"
+  ],
+  "host": "code/html-entity-encoder"
+ },
+ {
+  "slug": "html-formatter",
+  "category": "code",
+  "title": "HTML Formatter",
+  "description": "Re-indent HTML consistently, with a choice of indent size, line width and how long tags wrap their attributes.",
+  "keywords": [
+   "beautify html",
+   "prettify",
+   "pretty print",
+   "indent html",
+   "tidy markup",
+   "clean up html",
+   "unminify",
+   "prettier",
+   "attribute wrapping"
+  ],
+  "host": "code/html-formatter"
+ },
+ {
+  "slug": "html-validator",
+  "category": "code",
+  "title": "HTML Lint Checker for Common Mistakes",
+  "description": "Checks HTML for unclosed tags, duplicate IDs, missing alt text and other common mistakes, listing each with its line and column.",
+  "keywords": [
+   "html validator",
+   "html lint",
+   "html linter",
+   "unclosed tags",
+   "duplicate id",
+   "missing alt",
+   "check html",
+   "html errors",
+   "markup checker",
+   "accessibility"
+  ],
+  "host": "code/html-validator"
+ },
+ {
+  "slug": "html-minifier",
+  "category": "code",
+  "title": "HTML Minifier",
+  "description": "Make an HTML page smaller by stripping comments and collapsing whitespace, with optional minifying of inline CSS and JavaScript.",
+  "keywords": [
+   "minify html",
+   "compress html",
+   "shrink markup",
+   "remove whitespace",
+   "strip comments",
+   "reduce page size",
+   "terser",
+   "csso"
+  ],
+  "host": "code/html-formatter"
+ },
+ {
+  "slug": "html-table-generator",
+  "category": "code",
+  "title": "HTML Table Generator",
+  "description": "Turn pasted spreadsheet cells or CSV into clean, accessible HTML table code, with a header row, caption and optional styling.",
+  "keywords": [
+   "csv to html",
+   "html table code",
+   "table markup",
+   "spreadsheet to html",
+   "excel to html table",
+   "table maker",
+   "html table builder",
+   "email table"
+  ],
+  "host": "code/html-table-generator"
+ },
+ {
+  "slug": "html-to-jsx",
+  "category": "code",
+  "title": "HTML to JSX Converter",
+  "description": "Convert HTML into JSX for React: className, htmlFor, style objects, self-closing tags and camelCase attributes.",
+  "keywords": [
+   "react",
+   "jsx converter",
+   "classname",
+   "htmlfor",
+   "style object",
+   "html to react",
+   "tsx",
+   "component",
+   "svg to jsx",
+   "markup"
+  ],
+  "host": "code/html-to-jsx"
+ },
+ {
+  "slug": "http-headers-reference",
+  "category": "code",
+  "title": "HTTP Headers Reference",
+  "description": "Search common HTTP request and response headers to see what each one does, an example value and where it is defined.",
+  "keywords": [
+   "request headers",
+   "response headers",
+   "cors headers",
+   "cache-control",
+   "security headers",
+   "content-type",
+   "header list",
+   "http header meaning"
+  ],
+  "host": "code/http-headers-reference"
+ },
+ {
+  "slug": "http-status-codes",
+  "category": "code",
+  "title": "HTTP Status Codes",
+  "description": "Look up any standard HTTP status code by number or keyword: what it means, when servers send it, and what usually causes it.",
+  "keywords": [
+   "status code lookup",
+   "response codes",
+   "error codes",
+   "404",
+   "500 error",
+   "redirect codes",
+   "rest api errors",
+   "rfc 9110"
+  ],
+  "host": "code/http-status-codes"
+ },
+ {
+  "slug": "httpie-command-generator",
+  "category": "code",
+  "title": "HTTPie Command Generator",
+  "description": "Build an HTTPie command from a method, URL, headers and body, quoted correctly for bash and zsh and ready to paste into a terminal.",
+  "keywords": [
+   "httpie",
+   "http cli",
+   "command line http request",
+   "terminal api call",
+   "httpie json",
+   "httpie post",
+   "curl alternative",
+   "shell command"
+  ],
+  "host": "code/fetch-code-generator"
+ },
+ {
+  "slug": "ip-address-converter",
+  "category": "code",
+  "title": "IP Address Converter",
+  "description": "Convert an IPv4 address between dotted decimal, integer, hexadecimal, binary and IPv4-mapped IPv6 forms.",
+  "keywords": [
+   "ip to integer",
+   "ip to decimal",
+   "ip to hex",
+   "ip to binary",
+   "integer to ip",
+   "long to ip",
+   "ipv4 mapped",
+   "in-addr.arpa",
+   "ptr",
+   "ipv4"
+  ],
+  "host": "code/ip-address-converter"
+ },
+ {
+  "slug": "ip-range-to-cidr",
+  "category": "code",
+  "title": "IP Range to CIDR Converter",
+  "description": "Turn a start-to-end IPv4 range into the shortest list of CIDR blocks that covers exactly those addresses.",
+  "keywords": [
+   "range to cidr",
+   "cidr list",
+   "ip range",
+   "address range",
+   "allow list",
+   "firewall rules",
+   "aggregate",
+   "ipv4",
+   "netblock"
+  ],
+  "host": "code/ip-range-to-cidr"
+ },
+ {
+  "slug": "ipv6-calculator",
+  "category": "code",
+  "title": "IPv6 Calculator",
+  "description": "Expand and compress IPv6 addresses, see the network and range of a prefix, the address type and its ip6.arpa name.",
+  "keywords": [
+   "ipv6 subnet",
+   "ipv6 prefix",
+   "expand ipv6",
+   "compress ipv6",
+   "shorten ipv6",
+   "ip6.arpa",
+   "reverse dns",
+   "rfc 5952",
+   "link-local",
+   "unique local",
+   "cidr"
+  ],
+  "host": "code/ipv6-calculator"
+ },
+ {
+  "slug": "javascript-formatter",
+  "category": "code",
+  "title": "JavaScript Formatter",
+  "description": "Beautify JavaScript, TypeScript and JSX with Prettier, choosing indentation, quotes, semicolons and line width.",
+  "keywords": [
+   "beautify js",
+   "prettify",
+   "prettier",
+   "typescript formatter",
+   "jsx",
+   "tsx",
+   "pretty print",
+   "indent",
+   "unminify",
+   "code style"
+  ],
+  "host": "code/javascript-formatter"
+ },
+ {
+  "slug": "javascript-minifier",
+  "category": "code",
+  "title": "JavaScript Minifier",
+  "description": "Minify JavaScript with Terser: compress code, shorten names, keep licence comments and get a source map.",
+  "keywords": [
+   "minify js",
+   "uglify",
+   "terser",
+   "compress javascript",
+   "shrink",
+   "mangle",
+   "source map",
+   "reduce file size",
+   "obfuscate",
+   "es module"
+  ],
+  "host": "code/javascript-minifier"
+ },
+ {
+  "slug": "json-formatter",
+  "category": "code",
+  "title": "JSON Formatter & Validator",
+  "description": "Format, minify and validate JSON, with the exact line and column of any syntax error, optional sorted keys and numbers kept as written.",
+  "keywords": [
+   "json",
+   "beautify",
+   "pretty print",
+   "prettify",
+   "minify",
+   "lint",
+   "validate",
+   "indent",
+   "sort keys",
+   "parse"
+  ],
+  "host": "code/json-formatter"
+ },
+ {
+  "slug": "json-to-typescript",
+  "category": "code",
+  "title": "JSON to TypeScript",
+  "description": "Generate TypeScript interfaces or type aliases from a JSON sample, with array items merged and missing keys made optional.",
+  "keywords": [
+   "generate types",
+   "interface",
+   "type alias",
+   "ts types from json",
+   "api response types",
+   "infer",
+   "quicktype",
+   "json schema",
+   "typings"
+  ],
+  "host": "code/json-to-typescript"
+ },
+ {
+  "slug": "jwt-decoder",
+  "category": "code",
+  "title": "JWT Decoder",
+  "description": "Decode a JSON Web Token to read its header, claims and expiry, with timestamps shown as dates, without sending the token anywhere.",
+  "keywords": [
+   "jwt",
+   "json web token",
+   "bearer token",
+   "decode token",
+   "claims",
+   "oauth",
+   "id token",
+   "access token",
+   "jws"
+  ],
+  "host": "code/jwt-decoder"
+ },
+ {
+  "slug": "keyboard-event-inspector",
+  "category": "code",
+  "title": "Keyboard Event Inspector",
+  "description": "Press any key to see its key, code, keyCode, location and modifier state, with a live keyboard diagram and an event log.",
+  "keywords": [
+   "keycode",
+   "event.key",
+   "event.code",
+   "key code finder",
+   "javascript keydown",
+   "keypress tester",
+   "keyboard tester",
+   "hotkey",
+   "modifier keys",
+   "which key"
+  ],
+  "host": "code/keyboard-event-inspector"
+ },
+ {
+  "slug": "ai-token-counter",
+  "category": "code",
+  "title": "LLM Token & Cost Counter",
+  "description": "Estimate LLM token counts, inspect color-coded BPE token boundaries, check context-window headroom, and calculate API input and output costs offline.",
+  "keywords": [
+   "token counter",
+   "llm token counter",
+   "ai token counter",
+   "prompt token counter",
+   "bpe tokenizer",
+   "token visualizer",
+   "context window calculator",
+   "llm cost calculator",
+   "api token cost",
+   "prompt length estimator",
+   "sentencepiece token counter",
+   "token estimator"
+  ],
+  "host": "code/ai-token-counter"
+ },
+ {
+  "slug": "nanoid-generator",
+  "category": "code",
+  "title": "Nano ID Generator",
+  "description": "Make short, URL-safe random IDs of any length and alphabet, and see how many you can make before a repeat becomes likely, with the odds spelled out.",
+  "keywords": [
+   "nanoid",
+   "nano id",
+   "short id",
+   "random id",
+   "unique id",
+   "url safe id",
+   "slug id",
+   "collision probability",
+   "custom alphabet"
+  ],
+  "host": "code/nanoid-generator"
+ },
+ {
+  "slug": "punycode-converter",
+  "category": "code",
+  "title": "Punycode Converter for Domain Names",
+  "description": "Convert internationalised domain names to their xn-- Punycode form and back, one per line, including the host of a web or e-mail address.",
+  "keywords": [
+   "idn",
+   "internationalized domain name",
+   "xn--",
+   "idna",
+   "ace",
+   "unicode domain",
+   "emoji domain",
+   "homograph",
+   "dns",
+   "decode punycode",
+   "encode punycode"
+  ],
+  "host": "code/punycode-converter"
+ },
+ {
+  "slug": "query-string-builder",
+  "category": "code",
+  "title": "Query String Builder",
+  "description": "Type name=value lines and get a correctly encoded query string or full URL, with lists written in the style your server expects.",
+  "keywords": [
+   "build query string",
+   "url parameters",
+   "encode parameters",
+   "urlsearchparams",
+   "make url with parameters",
+   "query params",
+   "array parameters",
+   "get request url"
+  ],
+  "host": "code/query-string-builder"
+ },
+ {
+  "slug": "query-string-parser",
+  "category": "code",
+  "title": "Query String Parser",
+  "description": "List every parameter in a URL or query string, decoded and in order, repeated names included, as a table or as JSON.",
+  "keywords": [
+   "parse query string",
+   "url parameters",
+   "get parameters",
+   "query params to json",
+   "urlsearchparams",
+   "decode query",
+   "search params",
+   "url arguments"
+  ],
+  "host": "code/query-string-parser"
+ },
+ {
+  "slug": "random-ip-mac-generator",
+  "category": "code",
+  "title": "Random IP and MAC Address Generator",
+  "description": "Generate random IPv4, IPv6 and MAC addresses for test data, from a safe range or inside a CIDR block you choose.",
+  "keywords": [
+   "fake ip address",
+   "random ipv4",
+   "random ipv6",
+   "mac address generator",
+   "test data",
+   "cidr",
+   "private ip",
+   "documentation range",
+   "locally administered",
+   "dummy ip"
+  ],
+  "host": "code/random-ip-mac-generator"
+ },
+ {
+  "slug": "readme-generator",
+  "category": "code",
+  "title": "README.md Generator with Live Preview",
+  "description": "Fill in a short form and get a well-structured README.md with install steps, usage example, badges and license, previewed as you type.",
+  "keywords": [
+   "readme.md",
+   "readme template",
+   "markdown readme",
+   "github readme",
+   "project documentation",
+   "readme maker",
+   "npm readme",
+   "open source readme"
+  ],
+  "host": "code/readme-generator"
+ },
+ {
+  "slug": "redirect-rule-generator",
+  "category": "code",
+  "title": "Redirect Rule Generator",
+  "description": "Turn a list of old and new URLs into ready-to-paste redirect rules for Apache .htaccess, Nginx, Netlify or Vercel.",
+  "keywords": [
+   "301 redirect",
+   "htaccess redirect",
+   "nginx redirect",
+   "netlify redirects",
+   "vercel redirects",
+   "url migration",
+   "site move",
+   "rewrite rule",
+   "seo redirect",
+   "bulk redirects"
+  ],
+  "host": "code/redirect-rule-generator"
+ },
+ {
+  "slug": "regex-escape",
+  "category": "code",
+  "title": "Regex Escape",
+  "description": "Escape the special characters in any text so a regular expression matches it exactly, character for character.",
+  "keywords": [
+   "escape regex",
+   "regexp escape",
+   "quote regex",
+   "literal match",
+   "escape special characters",
+   "re.escape",
+   "pattern quote",
+   "preg_quote",
+   "regex alternation"
+  ],
+  "host": "code/regex-escape"
+ },
+ {
+  "slug": "regex-explainer",
+  "category": "code",
+  "title": "Regex Explainer and Railroad Diagram",
+  "description": "Explains a JavaScript regular expression token by token in plain English and draws it as a railroad diagram you can follow.",
+  "keywords": [
+   "regex explanation",
+   "what does this regex mean",
+   "regular expression",
+   "regexp",
+   "railroad diagram",
+   "syntax diagram",
+   "visualize regex",
+   "regex visualizer",
+   "javascript regex",
+   "capture group",
+   "lookahead"
+  ],
+  "host": "code/regex-explainer"
+ },
+ {
+  "slug": "regex-match-extractor",
+  "category": "code",
+  "title": "Regex Match Extractor",
+  "description": "Pull every match of a regular expression, or one capture group, out of a text as a list, CSV or JSON.",
+  "keywords": [
+   "extract matches",
+   "regex extract",
+   "grep",
+   "capture group",
+   "extract emails",
+   "pull out",
+   "matchall",
+   "find all",
+   "regex to csv",
+   "regex to json"
+  ],
+  "host": "code/regex-match-extractor"
+ },
+ {
+  "slug": "regex-pattern-library",
+  "category": "code",
+  "title": "Regex Pattern Library",
+  "description": "Tested regular expressions for emails, URLs, IPv4, dates, times, hex colors, UUIDs and postcodes, each explained, with a box to try it.",
+  "keywords": [
+   "common regex",
+   "regex examples",
+   "email regex",
+   "url regex",
+   "ip address regex",
+   "date regex",
+   "postcode regex",
+   "zip code regex",
+   "hex color regex",
+   "uuid regex",
+   "phone number regex",
+   "validation pattern"
+  ],
+  "host": "code/regex-pattern-library"
+ },
+ {
+  "slug": "regex-splitter",
+  "category": "code",
+  "title": "Regex Splitter",
+  "description": "Split text wherever a JavaScript regular expression matches and get the pieces as clean lines or a JSON array, trimmed if you like.",
+  "keywords": [
+   "split string",
+   "split text",
+   "tokenize",
+   "delimiter",
+   "separator",
+   "string split",
+   "explode",
+   "text to list",
+   "split to json"
+  ],
+  "host": "code/regex-splitter"
+ },
+ {
+  "slug": "regex-tester",
+  "category": "code",
+  "title": "Regex Tester",
+  "description": "Test a regular expression against sample text and see every match and capture group highlighted, with runaway patterns stopped safely.",
+  "keywords": [
+   "regex",
+   "regexp",
+   "regular expression",
+   "pattern",
+   "match",
+   "capture group",
+   "javascript regex",
+   "test regex",
+   "debug regex"
+  ],
+  "host": "code/regex-tester"
+ },
+ {
+  "slug": "semver-calculator",
+  "category": "code",
+  "title": "Semver Calculator",
+  "description": "Compare semantic versions, work out the next major, minor, patch or prerelease, and test versions against npm ranges.",
+  "keywords": [
+   "semantic versioning",
+   "version compare",
+   "npm version",
+   "version bump",
+   "caret range",
+   "tilde range",
+   "package.json",
+   "dependency range",
+   "prerelease",
+   "node semver"
+  ],
+  "host": "code/semver-calculator"
+ },
+ {
+  "slug": "semver-parser",
+  "category": "code",
+  "title": "Semver Parser & Validator",
+  "description": "Check whether a version string is valid semver and see its major, minor, patch, prerelease and build parts.",
+  "keywords": [
+   "validate version",
+   "version string",
+   "semantic version",
+   "prerelease identifier",
+   "build metadata",
+   "version regex",
+   "is valid semver",
+   "split version"
+  ],
+  "host": "code/semver-calculator"
+ },
+ {
+  "slug": "sql-formatter",
+  "category": "code",
+  "title": "SQL Formatter",
+  "description": "Lay out SQL queries with clauses on their own lines, consistent keyword case and indentation, for 15 dialects.",
+  "keywords": [
+   "beautify sql",
+   "pretty print",
+   "query",
+   "postgresql",
+   "mysql",
+   "sqlite",
+   "t-sql",
+   "bigquery",
+   "snowflake",
+   "oracle",
+   "indent",
+   "uppercase keywords"
+  ],
+  "host": "code/sql-formatter"
+ },
+ {
+  "slug": "sql-minifier",
+  "category": "code",
+  "title": "SQL Minifier",
+  "description": "Fold a SQL query onto a single line, dropping comments and extra whitespace without touching strings or quoted names.",
+  "keywords": [
+   "one line sql",
+   "compress query",
+   "strip comments",
+   "remove whitespace",
+   "single line",
+   "compact sql",
+   "flatten query"
+  ],
+  "host": "code/sql-formatter"
+ },
+ {
+  "slug": "string-escaper",
+  "category": "code",
+  "title": "String Escaper & Unescaper",
+  "description": "Escape text for a JavaScript, Java, C#, Python or SQL string, a CSV field, a shell argument or a regex, or read an escaped string back.",
+  "keywords": [
+   "escape string",
+   "unescape string",
+   "string literal",
+   "escape quotes",
+   "backslash escape",
+   "sql escape",
+   "shell quote",
+   "csv escape",
+   "java string escape",
+   "python string escape",
+   "c# string escape"
+  ],
+  "host": "code/string-escaper"
+ },
+ {
+  "slug": "subnet-calculator",
+  "category": "code",
+  "title": "Subnet Calculator",
+  "description": "Work out the network, broadcast, netmask, wildcard mask and usable host range of any IPv4 address and prefix.",
+  "keywords": [
+   "cidr calculator",
+   "ip subnet",
+   "netmask",
+   "subnet mask",
+   "wildcard mask",
+   "broadcast address",
+   "network address",
+   "host range",
+   "ipv4",
+   "prefix length"
+  ],
+  "host": "code/subnet-calculator"
+ },
+ {
+  "slug": "subnet-splitter",
+  "category": "code",
+  "title": "Subnet Splitter",
+  "description": "Divide an IPv4 network into a number of equal subnets, or into subnets of a chosen prefix length, and list them.",
+  "keywords": [
+   "split subnet",
+   "divide network",
+   "subnetting",
+   "cidr split",
+   "vlsm",
+   "vpc subnets",
+   "network planning",
+   "ipv4",
+   "carve"
+  ],
+  "host": "code/subnet-splitter"
+ },
+ {
+  "slug": "text-to-ascii-codes",
+  "category": "code",
+  "title": "Text to ASCII Codes",
+  "description": "List the decimal code of every character in your text, such as 72 105 for Hi, and turn a list of codes back into text.",
+  "keywords": [
+   "ascii code",
+   "ascii value",
+   "char code",
+   "character code",
+   "decimal code",
+   "ord",
+   "charcodeat",
+   "codes to text"
+  ],
+  "host": "code/text-to-hex"
+ },
+ {
+  "slug": "text-to-binary",
+  "category": "code",
+  "title": "Text to Binary Converter",
+  "description": "Write any text as 8-bit binary, one group of ones and zeros per UTF-8 byte, and decode binary back to text.",
+  "keywords": [
+   "binary code",
+   "binary translator",
+   "ones and zeros",
+   "string to binary",
+   "binary to text",
+   "bits",
+   "8-bit",
+   "ascii binary"
+  ],
+  "host": "code/text-to-hex"
+ },
+ {
+  "slug": "text-to-hex",
+  "category": "code",
+  "title": "Text to Hex Converter",
+  "description": "Turn text into its UTF-8 bytes in hex, binary, octal or decimal, and turn such numbers back into text.",
+  "keywords": [
+   "hexadecimal",
+   "hex encode",
+   "string to hex",
+   "utf-8 bytes",
+   "byte values",
+   "hex dump",
+   "ascii to hex",
+   "0x",
+   "binary",
+   "octal",
+   "decimal"
+  ],
+  "host": "code/text-to-hex"
+ },
+ {
+  "slug": "text-to-octal",
+  "category": "code",
+  "title": "Text to Octal Converter",
+  "description": "Show every UTF-8 byte of your text as a three-digit octal number, and turn octal sequences back into text.",
+  "keywords": [
+   "base 8",
+   "octal escape",
+   "string to octal",
+   "octal to text",
+   "octal to ascii",
+   "c string escape",
+   "byte values"
+  ],
+  "host": "code/text-to-hex"
+ },
+ {
+  "slug": "tracking-link-cleaner",
+  "category": "code",
+  "title": "Tracking Link Cleaner",
+  "description": "Strip utm_, fbclid, gclid and other tracking parameters from one link or a whole list, keeping the parameters the page needs.",
+  "keywords": [
+   "remove utm",
+   "strip tracking parameters",
+   "fbclid remover",
+   "gclid",
+   "clean url",
+   "link tracking",
+   "privacy link",
+   "shorten link",
+   "utm stripper"
+  ],
+  "host": "code/tracking-link-cleaner"
+ },
+ {
+  "slug": "typescript-to-javascript",
+  "category": "code",
+  "title": "TypeScript to JavaScript Converter",
+  "description": "Strip the types from TypeScript to get plain JavaScript, with JSX kept or compiled and ES modules kept or turned into CommonJS.",
+  "keywords": [
+   "ts to js",
+   "tsx to jsx",
+   "strip types",
+   "remove type annotations",
+   "transpile",
+   "compile typescript",
+   "jsx",
+   "commonjs",
+   "esm",
+   "enum"
+  ],
+  "host": "code/typescript-to-javascript"
+ },
+ {
+  "slug": "unicode-character-inspector",
+  "category": "code",
+  "title": "Unicode Character Inspector",
+  "description": "See every character in a text with its code point, name, category, script and bytes, and find invisible or look-alike characters.",
+  "keywords": [
+   "what character is this",
+   "unicode lookup",
+   "character name",
+   "code point",
+   "zero width space detector",
+   "homoglyph",
+   "confusable characters",
+   "invisible characters",
+   "utf-8 bytes",
+   "emoji breakdown",
+   "mixed script",
+   "unicode block"
+  ],
+  "host": "code/unicode-character-inspector"
+ },
+ {
+  "slug": "unicode-code-points",
+  "category": "code",
+  "title": "Unicode Code Point Converter",
+  "description": "Convert text to U+XXXX code points and back, with emoji and other astral characters kept as one code point each.",
+  "keywords": [
+   "code point",
+   "u+",
+   "unicode value",
+   "character code",
+   "emoji code",
+   "utf-32",
+   "unicode lookup",
+   "hex to unicode"
+  ],
+  "host": "code/unicode-code-points"
+ },
+ {
+  "slug": "unicode-escape-converter",
+  "category": "code",
+  "title": "Unicode Escape Converter",
+  "description": "Escape text as \\uXXXX, \\u{…}, HTML numeric references or CSS escapes, or turn such escapes back into readable text.",
+  "keywords": [
+   "unescape",
+   "unicode escape",
+   "escape sequence",
+   "json unicode",
+   "html entity",
+   "numeric character reference",
+   "css escape",
+   "surrogate pair",
+   "non-ascii"
+  ],
+  "host": "code/unicode-escape-converter"
+ },
+ {
+  "slug": "url-decoder",
+  "category": "code",
+  "title": "URL Decoder",
+  "description": "Turn %20, %C3%A9 and other percent-encoded sequences back into readable text, and see exactly which sequences are broken.",
+  "keywords": [
+   "percent decode",
+   "urldecode",
+   "decodeuricomponent",
+   "unescape url",
+   "decode query string",
+   "read encoded link",
+   "url unescape",
+   "%20 to space"
+  ],
+  "host": "code/url-encoder"
+ },
+ {
+  "slug": "url-encoder",
+  "category": "code",
+  "title": "URL Encoder & Decoder",
+  "description": "Percent-encode text as a URL component, a full URI or form data, and decode it back, with a note on what each choice escapes.",
+  "keywords": [
+   "percent encoding",
+   "urlencode",
+   "encodeuricomponent",
+   "encodeuri",
+   "escape url",
+   "query string encode",
+   "form urlencoded",
+   "url escape characters"
+  ],
+  "host": "code/url-encoder"
+ },
+ {
+  "slug": "url-parser",
+  "category": "code",
+  "title": "URL Parser",
+  "description": "Split a URL into protocol, username, password, host, port, path segments, query parameters and fragment, each decoded and copyable.",
+  "keywords": [
+   "parse url",
+   "url breakdown",
+   "url components",
+   "split url",
+   "hostname",
+   "query parameters",
+   "path segments",
+   "url inspector",
+   "punycode"
+  ],
+  "host": "code/url-parser"
+ },
+ {
+  "slug": "user-agent-parser",
+  "category": "code",
+  "title": "User Agent Parser",
+  "description": "Read a user-agent string from a log or header as browser, rendering engine, operating system and device type.",
+  "keywords": [
+   "ua string",
+   "useragent",
+   "browser detection",
+   "what browser",
+   "device detection",
+   "user agent lookup",
+   "crawler",
+   "bot detection",
+   "http header"
+  ],
+  "host": "code/user-agent-parser"
+ },
+ {
+  "slug": "utm-link-builder",
+  "category": "code",
+  "title": "UTM Link Builder",
+  "description": "Build campaign tracking links with utm_source, utm_medium, utm_campaign, term and content, from presets or your own values.",
+  "keywords": [
+   "utm builder",
+   "campaign url",
+   "tracking link",
+   "utm parameters",
+   "google analytics",
+   "utm_source",
+   "utm_campaign",
+   "campaign tagging",
+   "marketing link"
+  ],
+  "host": "code/utm-link-builder"
+ },
+ {
+  "slug": "utm-remover",
+  "category": "code",
+  "title": "UTM Remover",
+  "description": "Take utm_source, utm_medium, utm_campaign and every other utm_ tag off your links, leaving all other parameters in place.",
+  "keywords": [
+   "remove utm parameters",
+   "strip utm tags",
+   "utm_source",
+   "utm_campaign",
+   "clean campaign url",
+   "google analytics tags",
+   "utm cleaner"
+  ],
+  "host": "code/tracking-link-cleaner"
+ },
+ {
+  "slug": "uuid-generator",
+  "category": "code",
+  "title": "UUID Generator",
+  "description": "Generate random (v4) or time-ordered (v7) UUIDs from the browser’s cryptographic random source, one at a time or up to 500 at once.",
+  "keywords": [
+   "uuid",
+   "guid",
+   "unique id",
+   "identifier",
+   "uuid v4",
+   "uuid v7",
+   "random id",
+   "bulk uuid"
+  ],
+  "host": "code/uuid-generator"
+ },
+ {
   "slug": "line-numbers",
   "category": "text",
   "title": "Add Line Numbers",

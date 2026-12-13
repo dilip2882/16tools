@@ -56,6 +56,11 @@ export default defineConfig({
     // Imported tools assert speed on very large inputs (e.g. "under 5 s"); with every file running
     // in parallel the machine is saturated, so a timing failure gets two more tries.
     retry: 2,
+    // Worker threads get a deeper stack than forked processes on Node 26, which json-formatter's
+    // deep-nesting test needs; `src/lib/growth.ts` times each thread's own CPU.
+    pool: "threads",
+    // The imported OpenJellyKit suite is written against its own 15 s default (its vitest.config).
+    testTimeout: 15_000,
   },
   staged: {
     "*.{js,ts,jsx,tsx,json,jsonc,css,md}": "vp check --fix",

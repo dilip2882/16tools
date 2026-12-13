@@ -73,11 +73,12 @@ const SIZE_MS = 1;
  * inflate a ratio of wall-clock times; time spent paused is not processor time.
  */
 function now(): number {
-  if (typeof process !== 'undefined' && typeof process.cpuUsage === 'function') {
-    const { user, system } = process.cpuUsage();
-    return (user + system) / 1000;
-  }
-  return performance.now();
+  // Windows counts processor time in ~15.6 ms ticks, too coarse for a 1 ms sample, and a
+  // process-wide count includes the other test workers' threads, so prefer this thread's own.
+  if (typeof process === 'undefined' || process.platform === 'win32') return performance.now();
+  const usage =
+    typeof process.threadCpuUsage === 'function' ? process.threadCpuUsage() : process.cpuUsage();
+  return (usage.user + usage.system) / 1000;
 }
 
 function timed(run: () => unknown, reps: number): number {

@@ -25,7 +25,7 @@ Read first. Rewrite at the end of every slice or session.
 
 1. **Import the next categories**, one commit and deploy each: code, data, calc, security, design, social, then image, pdf, media, files, business.
    - Skip any tool with `flags.network`.
-   - After each import, run `node lint/ratchet.mjs --list`. A new kit violation must be fixed, or treated as a moved file when it is a re-import.
+   - After each import: fix `tsc` errors and correctness findings, run `node lint/ratchet.mjs --absorb`, then the gate. The import keeps locally edited files (`--overwrite` replaces them).
 2. **Shrink the ratchet** while touching tools. Remove tool effects first (the `house/no-effect-hooks` entries).
 3. **ISS-1:** generate `/file-routes.json` or inline it.
 4. **Per-route JS:** tool pages are about 128.9 KB gzip against a 128,000 B budget. Measure with `node scripts/measure-page-js.mjs`.

@@ -4,7 +4,10 @@
 //   node lint/ratchet.mjs --check             fail on a listed file that no longer violates
 //   node lint/ratchet.mjs --prune             remove those entries
 //   node lint/ratchet.mjs --introduce <rule>…  list today's violators of a rule being introduced
+//   node lint/ratchet.mjs --absorb            list violations in newly imported kit files only
 //
+// `--absorb` is for `scripts/kit-import.mjs`: it adds only files that git does not track yet and
+// that sit in the imported layer, so first-party code can never be listed through it.
 // `--introduce` refuses a rule that is already listed, so a file is never added to an existing
 // ratchet and the list only shrinks.
 import { spawnSync } from "node:child_process";
@@ -15,6 +18,8 @@ import { LINT_RATCHET } from "./ratchet-list.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const listFile = fileURLToPath(new URL("./ratchet-list.ts", import.meta.url));
+/** The OpenJellyKit layer `scripts/kit-import.mjs` writes; nothing else can be absorbed. */
+const KIT_PATH = /^src\/(content|engines|lib|shells|strings|ui|tools\/[^/]+\/[^/]+)\//;
 const DIAGNOSTIC = /^(.+?):\d+:\d+: .* \[(?:Error|Warning)\/([\w-]+)\(([\w-]+)\)\]$/;
 
 /** Every (rule → files) violation with the ratchet off. */
@@ -69,6 +74,31 @@ if (mode === "--list") {
   for (const [rule, files] of [...violations].toSorted(([a], [b]) => a.localeCompare(b))) {
     console.log(`${files.size}\t${rule}`);
   }
+  process.exit(0);
+}
+
+if (mode === "--absorb") {
+  const untracked = spawnSync("git", ["ls-files", "--others", "--exclude-standard", "src"], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const fresh = new Set(untracked.stdout.split(/\r?\n/).filter((file) => KIT_PATH.test(file)));
+  const next = Object.fromEntries(
+    Object.entries(LINT_RATCHET).map(([rule, files]) => [rule, [...files]]),
+  );
+  let added = 0;
+  for (const [rule, files] of violations) {
+    for (const file of files) {
+      if (!fresh.has(file)) continue;
+      next[rule] ??= [];
+      if (next[rule].includes(file)) continue;
+      next[rule].push(file);
+      added++;
+    }
+  }
+  write(next);
+  console.log(`Absorbed ${added} violations from ${fresh.size} newly imported files.`);
   process.exit(0);
 }
 

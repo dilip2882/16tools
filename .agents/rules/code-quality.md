@@ -43,7 +43,10 @@ Every rule is an error everywhere, including the imported OpenJellyKit layer. Th
 - A new rule records today's violators once with `node lint/ratchet.mjs --introduce <rule>`. The script refuses a rule that is already listed. **Never add a file to the list by hand.**
 - `node lint/ratchet.mjs --list` prints the number of files breaking each rule with the ratchet off.
 - A file that moves keeps its entries. Rewrite the path under the same rule in the change that moves it.
-- An imported category is linted like the rest. If a fresh import breaks a rule, fix the code. Treat a re-import of an already-listed file as a move.
+- **An imported category is linted like the rest.** After `scripts/kit-import.mjs`, take these steps:
+  1. The script runs `node lint/ratchet.mjs --absorb` itself, before anything else touches the new files. It lists their violations, but only in files git does not track yet and only under the kit paths, so first-party code can never be absorbed.
+  2. **Never run `vp check --fix` or `vp lint --fix` on unabsorbed kit files.** Some autofixes change behaviour. `unicorn/no-useless-spread` turns `[...text].length` (code points) into `text.length` (UTF-16 units), and `unicorn/catch-error-name` renames a shorthand `cause` into an unknown `error` option.
+  3. Fix the type errors (`bun run check-types`) and correctness findings by hand, run `node lint/ratchet.mjs --prune`, and commit the import with its entries.
 
 ## Vendored code
 

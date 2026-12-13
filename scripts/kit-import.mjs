@@ -3,8 +3,9 @@
 // every shared module they import: engines, lib, shells, ui, strings. Files keep their upstream
 // paths so a later upstream change can be diffed and re-imported with this same command.
 //
-// Usage: node scripts/kit-import.mjs <category|category/slug>... [--from <openjellykit root>] [--dry]
+// Usage: node scripts/kit-import.mjs <category|category/slug>... [--from <openjellykit root>] [--dry] [--overwrite]
 // Prints the bare packages the imported code needs; the coordinator installs them.
+import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
   existsSync,
@@ -24,6 +25,8 @@ const UPSTREAM = path.resolve(
   fromIndex === -1 ? path.join(ROOT, ".internal/reference/openjellykit") : args[fromIndex + 1],
 );
 const dry = args.includes("--dry");
+// A file that exists and differs from upstream carries our fix; keep it unless asked.
+const overwrite = args.includes("--overwrite");
 const targets = args.filter((arg, index) => !arg.startsWith("--") && args[index - 1] !== "--from");
 
 const UPSTREAM_SRC = path.join(UPSTREAM, "src");
@@ -113,11 +116,16 @@ for (const shared of ["shells/index.ts", "ui/index.ts", "ui/tool-runtime.tsx", "
 }
 
 let copied = 0;
+const kept = [];
 for (const file of [...files].toSorted((a, b) => a.localeCompare(b))) {
   const relative = path.relative(UPSTREAM_SRC, file);
   const target = path.join(ROOT, "src", relative);
-  const same = existsSync(target) && readFileSync(target).equals(readFileSync(file));
-  if (same) continue;
+  const exists = existsSync(target);
+  if (exists && readFileSync(target).equals(readFileSync(file))) continue;
+  if (exists && !overwrite) {
+    kept.push(relative);
+    continue;
+  }
   copied++;
   if (!dry) {
     mkdirSync(path.dirname(target), { recursive: true });
@@ -140,6 +148,21 @@ if (!dry && (!existsSync(kitCssPath) || readFileSync(kitCssPath, "utf8") !== kit
 }
 
 console.log(`${dry ? "Would copy" : "Copied"} ${copied} of ${files.size} files from ${UPSTREAM}`);
+// Record the new files' lint findings before anything can autofix them: `vp check --fix` would
+// otherwise rewrite upstream code (and some unicorn fixes change behaviour on strings).
+if (!dry && copied > 0) {
+  const absorb = spawnSync(process.execPath, [path.join(ROOT, "lint/ratchet.mjs"), "--absorb"], {
+    cwd: ROOT,
+    stdio: "inherit",
+  });
+  if (absorb.status !== 0) process.exitCode = 1;
+}
+
+if (kept.length > 0) {
+  console.log(
+    `Kept ${kept.length} local edits (--overwrite replaces them):\n  ${kept.join("\n  ")}`,
+  );
+}
 console.log(`Packages used: ${[...packages].toSorted((a, b) => a.localeCompare(b)).join(" ")}`);
 if (problems.length > 0) {
   console.log(`Problems:\n  ${problems.join("\n  ")}`);
