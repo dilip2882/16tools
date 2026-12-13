@@ -1,13 +1,10 @@
 import { acceptList } from "#/lib/file-kinds";
-import { resolveTool, toolId, type ResolvedTool, type ToolMeta } from "#/lib/tool";
+import { resolveTool, toolId, type ResolvedTool } from "#/lib/tool";
 import type { ToolRuntime } from "#/ui/tool-runtime";
 
 import { TOOLS, findLiveCategory, findTool, toolsIn, type LiveCategory } from "./index";
+import { loadMeta } from "./loaders";
 import type { ToolEntry } from "./types";
-
-// Imported only from the tool route's loader, so each tool's full meta (intro, FAQ, limits) is its
-// own small chunk and no page carries all of them.
-const metas = import.meta.glob<ToolMeta>("/src/tools/*/*/meta.ts", { import: "default" });
 
 const RELATED_LIMIT = 6;
 
@@ -16,11 +13,6 @@ export interface ToolPageData {
   runtime: ToolRuntime;
   category: LiveCategory;
   related: ToolEntry[];
-}
-
-async function loadMeta(id: string): Promise<ToolMeta | undefined> {
-  const load = metas[`/src/tools/${id}/meta.ts`];
-  return load ? load() : undefined;
 }
 
 /** What a tool page hands its tool: plain data from meta.ts, file kinds already expanded. */

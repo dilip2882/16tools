@@ -1,34 +1,39 @@
 import { ClientOnly } from "@tanstack/react-router";
+import { CircleAlert } from "lucide-react";
 import {
   Component,
   Fragment,
   Suspense,
   createElement,
   lazy,
-  type ComponentType,
   type ReactElement,
   type ReactNode,
 } from "react";
 
+import { loadToolComponent } from "#/catalog/loaders";
 import { m } from "#/i18n/messages";
 import { isLoadFailure } from "#/stale-build";
 import { Button } from "#/ui/Button";
-import { Notice, Skeleton } from "#/ui/feedback";
 import { ToolRuntimeProvider, type ToolRuntime } from "#/ui/tool-runtime";
 
-// One lazy chunk per tool, keyed `category/slug`. Elements are created once here, never during
-// render, so a tool keeps its state when the page re-renders.
-const modules = import.meta.glob<{ default: ComponentType }>("/src/tools/*/*/Tool.tsx");
-const PREFIX = "/src/tools/";
-const SUFFIX = "/Tool.tsx";
-const TOOLS: ReadonlyMap<string, ReactElement> = new Map(
-  Object.entries(modules).map(([path, load]) => [
-    path.slice(PREFIX.length, -SUFFIX.length),
-    createElement(lazy(load)),
-  ]),
-);
+// One lazy chunk per tool, keyed `category/slug`. Each element is created once, on first use,
+// never during a re-render, so a tool keeps its state when the page re-renders.
+const TOOLS = new Map<string, ReactElement>();
 
-/** The exact messages browsers give when a chunk never arrived (usually a deploy since load). */
+function toolElement(host: string): ReactElement {
+  const known = TOOLS.get(host);
+  if (known) return known;
+  const element = createElement(lazy(() => loadToolComponent(host)));
+  TOOLS.set(host, element);
+  return element;
+}
+
+// Drawn here rather than with the kit's Skeleton and Notice: those pull its whole feedback module
+// into the first load of every tool page, which the shared JS budget cannot afford.
+function Skeleton({ className }: { className: string }) {
+  return <div aria-hidden="true" className={`animate-pulse rounded-md bg-sunken ${className}`} />;
+}
+
 function ToolSkeleton() {
   return (
     <div className="flex min-h-[26rem] flex-col gap-4" aria-busy="true">
@@ -66,24 +71,32 @@ class ToolBoundary extends Component<BoundaryProps, BoundaryState> {
     // A missing chunk stays missing until the page loads the new deploy; anything else may pass.
     const reload = isLoadFailure(error);
     return (
-      <Notice
-        tone="danger"
+      <div
         role="alert"
-        title={reload ? m.tool__load_failed_title() : m.tool__failed_title()}
-        actions={
-          reload ? (
-            <Button size="sm" onClick={() => window.location.reload()}>
-              {m.tool__reload()}
-            </Button>
-          ) : (
-            <Button size="sm" onClick={() => this.setState({ error: null, attempt: attempt + 1 })}>
-              {m.tool__retry()}
-            </Button>
-          )
-        }
+        className="flex animate-fade gap-2.5 rounded-md border border-danger/35 bg-danger-soft px-3 py-2.5 text-sm text-ink"
       >
-        {m.tool__failed_body()}
-      </Notice>
+        <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-danger" />
+        <div className="min-w-0 flex-1">
+          <p className="font-medium">
+            {reload ? m.tool__load_failed_title() : m.tool__failed_title()}
+          </p>
+          <p className="mt-0.5 text-ink-soft">{m.tool__failed_body()}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {reload ? (
+              <Button size="sm" onClick={() => window.location.reload()}>
+                {m.tool__reload()}
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                onClick={() => this.setState({ error: null, attempt: attempt + 1 })}
+              >
+                {m.tool__retry()}
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
     );
   }
 }
@@ -93,10 +106,7 @@ class ToolBoundary extends Component<BoundaryProps, BoundaryState> {
  * render, so the prerendered page carries a placeholder of the same size instead.
  */
 export function ToolHost({ host, runtime }: { host: string; runtime: ToolRuntime }) {
-  const tool = TOOLS.get(host);
-  if (!tool) {
-    return <Notice tone="danger" role="alert" title={m.tool__unavailable()} />;
-  }
+  const tool = toolElement(host);
   return (
     <ClientOnly fallback={<ToolSkeleton />}>
       <ToolBoundary key={host}>

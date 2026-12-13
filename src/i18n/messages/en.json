@@ -18,6 +18,5 @@
   "tool__load_failed_title": "This tool did not finish loading",
   "tool__failed_body": "Trying again usually helps. Nothing you added has left this device.",
   "tool__retry": "Try again",
-  "tool__reload": "Reload page",
-  "tool__unavailable": "This tool is not available right now."
+  "tool__reload": "Reload page"
 }
