@@ -46,3 +46,31 @@ export function AlertIcon({ className }: { className: string }) {
     </Icon>
   );
 }
+
+export function HomeIcon({ className }: { className: string }) {
+  return (
+    <Icon className={className}>
+      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </Icon>
+  );
+}
+
+export function GridIcon({ className }: { className: string }) {
+  return (
+    <Icon className={className}>
+      <rect width="7" height="7" x="3" y="3" rx="1.5" />
+      <rect width="7" height="7" x="14" y="3" rx="1.5" />
+      <rect width="7" height="7" x="14" y="14" rx="1.5" />
+      <rect width="7" height="7" x="3" y="14" rx="1.5" />
+    </Icon>
+  );
+}
+
+export function SearchIcon({ className }: { className: string }) {
+  return (
+    <Icon className={className}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </Icon>
+  );
+}
