@@ -5,8 +5,7 @@ import { HomePage } from "#/components/home";
 import { ToolList } from "#/components/tool-list";
 import { BASE_LOCALE, isLocale, routeLocale } from "#/i18n/locales";
 import { m } from "#/i18n/messages";
-import { localeLinks } from "#/i18n/seo";
-import { SITE } from "#/site";
+import { publicSeo } from "#/seo/site";
 
 export const Route = createFileRoute("/{-$locale}/(catalog)/$category")({
   loader: ({ params }) => {
@@ -23,16 +22,20 @@ export const Route = createFileRoute("/{-$locale}/(catalog)/$category")({
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) return {};
-    if (loaderData.kind === "home") return { links: localeLinks("/", loaderData.locale) };
+    if (loaderData.kind === "home") {
+      return publicSeo({
+        canonicalPath: "/",
+        locale: loaderData.locale,
+        title: m.home__title({}, { locale: loaderData.locale }),
+      });
+    }
     const locale = routeLocale(params.locale);
-    const title = m.catalog__category_title({ category: loaderData.category.name }, { locale });
-    return {
-      meta: [
-        { title: `${title} · ${SITE.name}` },
-        { name: "description", content: loaderData.category.summary },
-      ],
-      links: localeLinks(`/${loaderData.category.id}/`, locale),
-    };
+    return publicSeo({
+      canonicalPath: `/${loaderData.category.id}/`,
+      locale: params.locale,
+      title: m.catalog__category_title({ category: loaderData.category.name }, { locale }),
+      description: loaderData.category.summary,
+    });
   },
   component: CategoryPage,
 });

@@ -22,8 +22,9 @@ for (const [locale, catalog] of catalogs) {
   }
   for (const [key, value] of Object.entries(catalog)) {
     if (!(key in base)) problems.push(`${locale}: "${key}" is not in ${baseLocale}`);
-    if (typeof value === "string" && value.trim() === "")
+    if (String(value).trim() === "") {
       problems.push(`${locale}: "${key}" is empty`);
+    }
   }
 }
 

@@ -9,10 +9,11 @@ One package. No workspaces, no `packages/*`, no `apps/*`. Shared code is a folde
 ├── public/                  copied verbatim to dist/client: _headers, robots.txt, icons
 ├── src/
 │   ├── routes/              TanStack file routes under {-$locale}/ in route groups (site)/, (catalog)/ — thin pages only
+│   ├── seo/                 head builder ported from edtech (tanstack-start/) + the app seam site.ts
 │   ├── i18n/                Paraglide project, messages/<locale>.json, localized Link, hreflang (see i18n rule)
 │   ├── catalog/             the tool + category registry and prerender paths (source of truth)
 │   ├── tools/<slug>/        one tool: index.tsx (widget, default export) + logic *.ts + *.test.ts
-│   ├── tools/load.ts        lazy widget loader (one chunk per tool)
+│   ├── tools/widget.tsx     lazy widget registry + <ToolWidget> (one chunk per tool)
 │   ├── engines/<name>/      shared engines used by many tools (planned: raster, pdf, media, …)
 │   ├── components/          app-level components (tool list, page shell, file drop, download)
 │   ├── ui/                  design-system components (planned, PRD P01)
@@ -20,7 +21,8 @@ One package. No workspaces, no `packages/*`, no `apps/*`. Shared code is a folde
 │   ├── server.ts            build-time server entry (prerender only): Paraglide locale per page
 │   ├── site.ts              site name and origin
 │   ├── router.tsx, styles.css, routeTree.gen.ts (generated: never edit)
-├── vite.config.ts           Vite+ config: lint, fmt, test, staged, Start prerender + sitemap
+├── lint/                    lint gate: config.ts, vendored anti-slop/ (MIT), house/ rules + tests
+├── vite.config.ts           Vite+ config: fmt, test, staged, Start prerender + sitemap; lint from lint/config.ts
 ├── wrangler.jsonc           assets-only Cloudflare Worker
 └── skills-lock.json         pinned vendored skills
 ```

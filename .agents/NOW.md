@@ -4,7 +4,9 @@ Read first. Rewrite at the end of every slice or session.
 
 ## Now
 
-**2026-12-13: P00 Foundations shipped (local only; not deployed, no git repo yet).**
+**2026-12-13: P00 Foundations shipped and live at https://16tools.dilip2882.com** (repo `dilip2882/16tools`, branch `main`).
+
+- **Deploy:** `bun run deploy` (Wrangler OAuth on the owner's machine), or push to `main`: `.github/workflows/deploy.yml` runs the gate and then deploys. It needs the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (not set yet; `gh` is not signed in). Pull requests run `ci.yml`.
 
 - **Stack:** TanStack Start 1.170 + React 19 + Tailwind 4, Vite+ 1.7 (`vp`), Bun 1.4.5, Node 26. One package. Decision note: [notes/2026-12-13-stack.md](notes/2026-12-13-stack.md).
 - **Static output:** every route is prerendered to `dist/client/**/index.html` with `sitemap.xml` and `404.html`; `wrangler.jsonc` is an assets-only Worker (no `main`). `bun run deploy:check` passes (46 assets, no bindings).
@@ -20,7 +22,7 @@ Read first. Rewrite at the end of every slice or session.
 
 ## Next
 
-1. **Owner decisions:** which languages to ship besides English (each needs translated catalogue copy); brand/primary colour (P01); whether `planned` tools get pages (P02, default no); `git init`; Cloudflare account + domain for the first deploy.
+1. **Owner decisions:** which languages to ship besides English (each needs translated catalogue copy); brand/primary colour (P01); whether `planned` tools get pages (P02, default no); set the two GitHub deploy secrets; buy 16tools.site when ready (then change `SITE.origin`, `robots.txt` and the `wrangler.jsonc` route together).
 2. **P01 Design system** (ready): delegate to Command Code `deepseek/deepseek-v4.1-flash` with the [delegate skill](skills/delegate/SKILL.md) brief.
 3. **P02 Catalogue seed** in parallel (data only, disjoint from P01's files): split into per-category files written by several free models; coordinator merges into `src/catalog/`.
 4. **P03 Tool page template**, then engines in tracker order: E01 text/data and E02 calculators first (≈225 easy tools), then E04 raster, E05 PDF, E03 dev/security, E06 design, E07 files, E08 media.

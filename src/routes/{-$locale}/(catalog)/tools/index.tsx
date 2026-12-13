@@ -4,17 +4,15 @@ import { tools } from "#/catalog";
 import { ToolList } from "#/components/tool-list";
 import { routeLocale } from "#/i18n/locales";
 import { m } from "#/i18n/messages";
-import { localeLinks } from "#/i18n/seo";
-import { SITE } from "#/site";
+import { publicSeo } from "#/seo/site";
 
 export const Route = createFileRoute("/{-$locale}/(catalog)/tools/")({
-  head: ({ params }) => {
-    const locale = routeLocale(params.locale);
-    return {
-      meta: [{ title: `${m.catalog__all_tools_title({}, { locale })} · ${SITE.name}` }],
-      links: localeLinks("/tools/", locale),
-    };
-  },
+  head: ({ params }) =>
+    publicSeo({
+      canonicalPath: "/tools/",
+      locale: params.locale,
+      title: m.catalog__all_tools_title({}, { locale: routeLocale(params.locale) }),
+    }),
   component: AllTools,
 });
 

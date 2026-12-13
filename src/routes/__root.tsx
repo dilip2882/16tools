@@ -7,15 +7,13 @@ import { directionOf, localeFromPathname } from "#/i18n/locales";
 import { m } from "#/i18n/messages";
 import { SITE } from "#/site";
 import { NotFoundPage } from "./(site)/404";
-import appCss from "../styles.css?url";
+import appCss from "#/styles.css?url";
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: SITE.name },
-      { name: "description", content: m.site__description() },
     ],
     links: [{ rel: "stylesheet", href: appCss }],
   }),

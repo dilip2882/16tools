@@ -1,6 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "site__description": "Free online tools that run entirely in your browser. Your files never leave your device.",
+  "home__title": "Free online tools that run in your browser",
   "nav__all_tools": "All tools",
   "not_found__title": "Page not found",
   "not_found__browse": "Browse all tools",

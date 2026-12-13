@@ -1,4 +1,4 @@
-import type { Category, CategoryId } from "./types";
+import type { Category } from "./types";
 
 export const categories: readonly Category[] = [
   { id: "image", name: "Image", summary: "Convert, compress, resize and edit images." },
@@ -23,8 +23,10 @@ export const categories: readonly Category[] = [
   { id: "media", name: "Media", summary: "Trim, convert and record audio and video." },
 ];
 
-const byId = new Map(categories.map((category) => [category.id, category]));
+const byId: ReadonlyMap<string, Category> = new Map(
+  categories.map((category) => [category.id, category]),
+);
 
 export function findCategory(id: string): Category | undefined {
-  return byId.get(id as CategoryId);
+  return byId.get(id);
 }

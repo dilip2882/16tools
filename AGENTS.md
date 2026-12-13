@@ -25,6 +25,7 @@
 | Add a dependency or WASM payload              | [dependencies rule](.agents/rules/dependencies.md)                                                   |
 | A route, page head, SEO copy                  | [frontend rule](.agents/rules/frontend.md), [seo rule](.agents/rules/seo.md)                         |
 | UI text, a new language                       | [i18n rule](.agents/rules/i18n.md)                                                                   |
+| Code quality, lint rules, an `as` exception   | [code-quality rule](.agents/rules/code-quality.md)                                                   |
 | A UI component                                | [design-system rule](.agents/rules/design-system.md), [ui-sdk skill](.agents/skills/ui-sdk/SKILL.md) |
 | Delegate work to a free model                 | [delegate skill](.agents/skills/delegate/SKILL.md)                                                   |
 | Plan a multi-step change                      | [write-plan skill](.agents/skills/write-plan/SKILL.md)                                               |

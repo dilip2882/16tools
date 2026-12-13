@@ -5,6 +5,7 @@ import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 
+import { lintConfig } from "./lint/config";
 import { prerenderPages } from "./src/catalog/paths";
 import { OUTDIR, PROJECT_DIR, compilerConfig, ensureCompiled } from "./src/i18n/scripts/ensure.mjs";
 import { SITE } from "./src/site";
@@ -34,18 +35,7 @@ export default defineConfig({
       ".agents/skills/web-design-guidelines/**",
     ],
   },
-  lint: {
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    rules: { "vite-plus/prefer-vite-plus-imports": "error" },
-    options: { typeAware: true, typeCheck: true },
-    ignorePatterns: [
-      "dist/**",
-      "src/routeTree.gen.ts",
-      "src/i18n/paraglide/**",
-      ".internal/**",
-      ".agents/**",
-    ],
-  },
+  lint: lintConfig,
   // `.internal/` holds reference clones whose suites are not ours to run.
   test: { exclude: [...configDefaults.exclude, ".internal/**", ".agents/**"] },
   staged: {
@@ -69,6 +59,6 @@ export default defineConfig({
       },
       sitemap: { enabled: true, host: SITE.origin },
     }),
-    viteReact(),
+    viteReact({ compiler: true }),
   ]),
 });

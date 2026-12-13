@@ -14,6 +14,7 @@ Short, enforceable contracts. Each file owns one topic. Read the ones that match
 | [design-system.md](design-system.md)       | UI SDK + shadcn (`ui-sdk-mira`), tokens, a11y, ready-made UI sources                       |
 | [i18n.md](i18n.md)                         | Paraglide, locale URLs, `m.*()` text, localized Link, hreflang, adding a locale            |
 | [seo.md](seo.md)                           | Per-page head, canonical, copy, FAQ, JSON-LD, sitemap                                      |
+| [code-quality.md](code-quality.md)         | The lint/type gate: rule sets, anti-slop, house rules (no-network, no `as`), allow-list    |
 | [coding-standards.md](coding-standards.md) | TypeScript, naming, comments, errors                                                       |
 | [testing.md](testing.md)                   | What gets a unit test, fixtures, evidence words, no E2E suite                              |
 | [development.md](development.md)           | Commands, the validation gate, deploys, git policy                                         |

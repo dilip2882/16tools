@@ -1,5 +1,7 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
+  // Vendored unchanged from upstream; oxlint loads it, our stricter compiler options do not apply.
+  "exclude": ["node_modules", "dist", ".internal", "lint/anti-slop"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",
@@ -26,6 +28,9 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    "noUncheckedSideEffectImports": true,
+    "noUncheckedIndexedAccess": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true
   }
 }

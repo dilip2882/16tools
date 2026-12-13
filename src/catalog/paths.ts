@@ -1,6 +1,7 @@
-import settings from "../i18n/project.inlang/settings.json" with { type: "json" };
-import { localizePath, type LocaleRule } from "../i18n/paths";
-import { SITE } from "../site";
+import settings from "#/i18n/project.inlang/settings.json" with { type: "json" };
+import { localizePath, type LocaleRule } from "#/i18n/paths";
+import { generateTanStackStartAlternateLinks } from "#/seo/tanstack-start/utils/generate-tanstack-start-alternate-links";
+import { SITE } from "#/site";
 import { categories } from "./categories";
 import { tools } from "./tools";
 
@@ -9,31 +10,35 @@ import { tools } from "./tools";
 const RULE: LocaleRule = { locales: settings.locales, base: settings.baseLocale };
 
 /** Every indexable page, locale-stripped, with its trailing slash. */
-export function pagePaths(): string[] {
+export function pagePaths(): `/${string}`[] {
   return [
     "/",
     "/tools/",
-    ...categories.map((category) => `/${category.id}/`),
-    ...tools.map((tool) => `/tools/${tool.slug}/`),
+    ...categories.map((category) => `/${category.id}/` as const),
+    ...tools.map((tool) => `/tools/${tool.slug}/` as const),
   ];
 }
 
-/** One prerendered page per path and shipped locale, with `hreflang` sitemap alternates. */
+/** Sitemap `hreflang` alternates, built by the same helper as each page's head links. */
+function alternateRefs(path: `/${string}`) {
+  return generateTanStackStartAlternateLinks({
+    baseUrl: SITE.origin,
+    canonicalPath: path,
+    locale: RULE.base,
+    locales: RULE.locales,
+    baseLocale: RULE.base,
+    trailingSlash: "always",
+  }).flatMap((link) =>
+    link.rel === "alternate" && link.hrefLang ? [{ hreflang: link.hrefLang, href: link.href }] : [],
+  );
+}
+
+/** One prerendered page per path and shipped locale; alternates only once there are two locales. */
 export function prerenderPages() {
-  return pagePaths().flatMap((path) => {
-    const alternateRefs =
-      RULE.locales.length < 2
-        ? undefined
-        : [
-            ...RULE.locales.map((code) => ({
-              hreflang: code,
-              href: `${SITE.origin}${localizePath(path, code, RULE)}`,
-            })),
-            { hreflang: "x-default", href: `${SITE.origin}${localizePath(path, RULE.base, RULE)}` },
-          ];
-    return RULE.locales.map((code) => ({
+  return pagePaths().flatMap((path) =>
+    RULE.locales.map((code) => ({
       path: localizePath(path, code, RULE),
-      sitemap: alternateRefs ? { alternateRefs } : {},
-    }));
-  });
+      sitemap: RULE.locales.length > 1 ? { alternateRefs: alternateRefs(path) } : {},
+    })),
+  );
 }

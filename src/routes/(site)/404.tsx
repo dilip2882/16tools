@@ -2,17 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { Link } from "#/i18n/link";
 import { m } from "#/i18n/messages";
-import { SITE } from "#/site";
+import { noindexSeo } from "#/seo/site";
 
 // Prerendered once to `dist/client/404.html`, which Cloudflare serves for every unknown path
 // (`not_found_handling: "404-page"`), so it sits outside the locale segment.
 export const Route = createFileRoute("/(site)/404")({
-  head: () => ({
-    meta: [
-      { title: `${m.not_found__title()} · ${SITE.name}` },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => noindexSeo(m.not_found__title()),
   component: NotFoundPage,
 });
 
