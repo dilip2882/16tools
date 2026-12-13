@@ -1,5 +1,1609 @@
 [
  {
+  "slug": "add-image-to-pdf",
+  "category": "pdf",
+  "title": "Add an Image or Logo to a PDF",
+  "description": "Place a logo, stamp, signature image or photo on chosen pages of a PDF, at a set position, size and opacity.",
+  "keywords": [
+   "insert picture into pdf",
+   "put logo on pdf",
+   "stamp pdf",
+   "overlay image",
+   "png on pdf",
+   "letterhead",
+   "place signature image",
+   "brand pdf"
+  ],
+  "host": "pdf/add-image-to-pdf"
+ },
+ {
+  "slug": "pdf-header-footer",
+  "category": "pdf",
+  "title": "Add Header and Footer to PDF",
+  "description": "Put text at the top and bottom of PDF pages, left, centre or right, with page numbers, totals, the file name and the date.",
+  "keywords": [
+   "running header",
+   "page header",
+   "page footer",
+   "page x of y",
+   "add text to pdf",
+   "document title on every page",
+   "letterhead",
+   "confidential footer",
+   "stamp file name"
+  ],
+  "host": "pdf/pdf-header-footer"
+ },
+ {
+  "slug": "add-pdf-page-numbers",
+  "category": "pdf",
+  "title": "Add Page Numbers to PDF",
+  "description": "Number the pages of a PDF in any corner or edge, with your own format, start number and choice of pages.",
+  "keywords": [
+   "paginate",
+   "pagination",
+   "page count",
+   "footer number",
+   "number pages",
+   "page x of y",
+   "roman numerals",
+   "insert page numbers",
+   "foliation"
+  ],
+  "host": "pdf/add-pdf-page-numbers"
+ },
+ {
+  "slug": "add-pdf-margins",
+  "category": "pdf",
+  "title": "Add PDF Margins",
+  "description": "Make PDF pages larger with blank space on the sides you choose, for a binding gutter, hole punching or notes.",
+  "keywords": [
+   "gutter",
+   "binding margin",
+   "whitespace",
+   "padding",
+   "border",
+   "note space",
+   "hole punch",
+   "enlarge page"
+  ],
+  "host": "pdf/add-pdf-margins"
+ },
+ {
+  "slug": "change-pdf-password",
+  "category": "pdf",
+  "title": "Change PDF Password",
+  "description": "Replace the password of a protected PDF in one step: give the current one, choose a new one, and keep or change its restrictions.",
+  "keywords": [
+   "new pdf password",
+   "reset pdf password",
+   "update password",
+   "re-encrypt pdf",
+   "replace password",
+   "rotate password",
+   "aes-256"
+  ],
+  "host": "pdf/protect-pdf"
+ },
+ {
+  "slug": "combine-pdf-and-images",
+  "category": "pdf",
+  "title": "Combine PDF and Images into One PDF",
+  "description": "Combine PDFs and JPG, PNG or WebP images into one PDF in the order you set, with image pages sized to match the documents.",
+  "keywords": [
+   "merge image into pdf",
+   "add picture to pdf",
+   "add jpg to pdf",
+   "insert image into pdf",
+   "attach photo to pdf",
+   "png and pdf together",
+   "scan and pdf in one file",
+   "mixed files to pdf"
+  ],
+  "host": "pdf/combine-pdf-and-images"
+ },
+ {
+  "slug": "compare-pdfs",
+  "category": "pdf",
+  "title": "Compare PDFs",
+  "description": "Compare two PDFs page by page: a pixel difference map, side-by-side and split views, and a line-by-line text diff. Nothing is uploaded.",
+  "keywords": [
+   "pdf diff",
+   "diff two pdfs",
+   "pdf comparison",
+   "difference between two pdfs",
+   "compare documents",
+   "document comparison",
+   "side by side pdf",
+   "what changed in a pdf",
+   "compare contract versions",
+   "redline",
+   "visual diff",
+   "pdf text diff",
+   "compare two files"
+  ],
+  "host": "pdf/compare-pdfs"
+ },
+ {
+  "slug": "compress-pdf",
+  "category": "pdf",
+  "title": "Compress PDF",
+  "description": "Make a PDF smaller by re-encoding oversized photos and tidying its structure, with the size before and after measured.",
+  "keywords": [
+   "reduce pdf size",
+   "shrink pdf",
+   "make pdf smaller",
+   "pdf optimizer",
+   "optimize pdf",
+   "pdf for email",
+   "downsample images",
+   "lower resolution",
+   "file size",
+   "smaller file"
+  ],
+  "host": "pdf/compress-pdf"
+ },
+ {
+  "slug": "compress-pdf-to-size",
+  "category": "pdf",
+  "title": "Compress PDF to a Target Size",
+  "description": "Shrink a PDF until it fits under a size you choose by re-encoding its images in steps, and see plainly whether the target was met.",
+  "keywords": [
+   "pdf size limit",
+   "reduce pdf to kb",
+   "pdf under 100kb",
+   "pdf under 200kb",
+   "pdf under 500kb",
+   "pdf under 1mb",
+   "100kb",
+   "200kb",
+   "500kb",
+   "1mb",
+   "pdf too large to upload",
+   "shrink pdf for upload",
+   "make pdf smaller for email",
+   "pdf file size reducer",
+   "maximum file size",
+   "kb",
+   "mb"
+  ],
+  "host": "pdf/compress-pdf-to-size"
+ },
+ {
+  "slug": "crop-pdf",
+  "category": "pdf",
+  "title": "Crop PDF",
+  "description": "Trim the white margins off PDF pages automatically, or cut a set amount from each side, without redrawing them.",
+  "keywords": [
+   "trim margins",
+   "remove white space",
+   "remove borders",
+   "auto crop",
+   "cut pdf",
+   "crop box",
+   "e-reader",
+   "shrink margins"
+  ],
+  "host": "pdf/crop-pdf"
+ },
+ {
+  "slug": "csv-to-pdf",
+  "category": "pdf",
+  "title": "CSV to PDF Converter",
+  "description": "Turn a CSV or TSV file into a tidy PDF table you can print or send, with the header row repeated on every page and shaded rows.",
+  "keywords": [
+   "print csv",
+   "csv file to pdf",
+   "tsv to pdf",
+   "export list to pdf",
+   "csv table",
+   "printable table",
+   "semicolon csv",
+   "tab separated values"
+  ],
+  "host": "pdf/excel-to-pdf"
+ },
+ {
+  "slug": "delete-pdf-pages",
+  "category": "pdf",
+  "title": "Delete PDF Pages",
+  "description": "See every page of a PDF as a thumbnail, tap the ones you do not want, and download a new PDF with the rest.",
+  "keywords": [
+   "remove pages",
+   "pdf page remover",
+   "cut pages out",
+   "drop blank pages",
+   "page thumbnails",
+   "erase a page",
+   "trim pdf",
+   "take out pages"
+  ],
+  "host": "pdf/delete-pdf-pages"
+ },
+ {
+  "slug": "duplicate-pdf-pages",
+  "category": "pdf",
+  "title": "Duplicate PDF Pages",
+  "description": "Repeat chosen pages of a PDF a set number of times, placed right after the original page or gathered as extra sets at the end of the file.",
+  "keywords": [
+   "repeat pages",
+   "copy pages",
+   "clone page",
+   "multiple copies",
+   "insert copies",
+   "double pages"
+  ],
+  "host": "pdf/duplicate-pdf-pages"
+ },
+ {
+  "slug": "pdf-editor",
+  "category": "pdf",
+  "title": "Edit PDF",
+  "description": "Add text, highlights, freehand drawings, shapes, arrows and whiteout boxes to any page of a PDF, then save an edited copy. Nothing is uploaded.",
+  "keywords": [
+   "pdf editor",
+   "annotate pdf",
+   "write on pdf",
+   "type on pdf",
+   "add text to pdf",
+   "highlight pdf",
+   "draw on pdf",
+   "mark up pdf",
+   "pdf markup",
+   "whiteout pdf",
+   "add shapes to pdf",
+   "add arrow to pdf",
+   "fill pdf without fields",
+   "pdf annotator",
+   "correct pdf"
+  ],
+  "host": "pdf/pdf-editor"
+ },
+ {
+  "slug": "excel-to-pdf",
+  "category": "pdf",
+  "title": "Excel to PDF Converter",
+  "description": "Print Excel, ODS or CSV sheets as a PDF table with selectable text, header rows on every page and wide tables fitted or split.",
+  "keywords": [
+   "xlsx to pdf",
+   "xls to pdf",
+   "ods to pdf",
+   "spreadsheet to pdf",
+   "print spreadsheet",
+   "workbook to pdf",
+   "sheet to pdf",
+   "table to pdf",
+   "repeat header rows",
+   "fit columns to page"
+  ],
+  "host": "pdf/excel-to-pdf"
+ },
+ {
+  "slug": "extract-pdf-images",
+  "category": "pdf",
+  "title": "Extract Images from PDF",
+  "description": "Save the photos and pictures embedded in a PDF as separate PNG or JPG files, each named with its page and pixel size.",
+  "keywords": [
+   "pdf image extractor",
+   "get pictures from pdf",
+   "save photos from pdf",
+   "pdf to png",
+   "pdf to jpg",
+   "export images",
+   "pdfimages",
+   "rip images",
+   "pull images out of pdf"
+  ],
+  "host": "pdf/extract-pdf-images"
+ },
+ {
+  "slug": "extract-odd-even-pages",
+  "category": "pdf",
+  "title": "Extract Odd or Even PDF Pages",
+  "description": "Save only the odd or only the even pages of a PDF, optionally reversed, to print both sides on a printer that cannot do it by itself.",
+  "keywords": [
+   "manual duplex",
+   "double sided printing",
+   "print both sides",
+   "alternate pages",
+   "every other page",
+   "front and back"
+  ],
+  "host": "pdf/extract-pdf-pages"
+ },
+ {
+  "slug": "extract-pdf-pages",
+  "category": "pdf",
+  "title": "Extract PDF Pages",
+  "description": "Type the pages you want, such as 2-5, 9 or odd, and get a new PDF holding only those pages, in the order you wrote them.",
+  "keywords": [
+   "pull pages out of pdf",
+   "save pages as new pdf",
+   "page range",
+   "select pages",
+   "copy pages",
+   "pdf subset",
+   "keep pages",
+   "reorder pages"
+  ],
+  "host": "pdf/extract-pdf-pages"
+ },
+ {
+  "slug": "fill-pdf-form",
+  "category": "pdf",
+  "title": "Fill and Flatten PDF Forms",
+  "description": "Fill in the text boxes, checkboxes, radio buttons, dropdowns and lists of a fillable PDF, then save a copy, flattened if you like.",
+  "keywords": [
+   "fillable pdf",
+   "type into pdf",
+   "complete pdf form",
+   "acroform",
+   "flatten pdf form",
+   "pdf checkbox",
+   "save filled pdf",
+   "pdf form filler"
+  ],
+  "host": "pdf/fill-pdf-form"
+ },
+ {
+  "slug": "grayscale-pdf",
+  "category": "pdf",
+  "title": "Grayscale PDF Converter for Printing",
+  "description": "Turn a color PDF into shades of gray for cheaper, predictable printing, keeping its text selectable or redrawing every page as gray images.",
+  "keywords": [
+   "black and white pdf",
+   "greyscale pdf",
+   "remove color from pdf",
+   "monochrome pdf",
+   "b&w pdf",
+   "print without color",
+   "save ink",
+   "desaturate pdf",
+   "gray pdf"
+  ],
+  "host": "pdf/grayscale-pdf"
+ },
+ {
+  "slug": "heic-to-pdf",
+  "category": "pdf",
+  "title": "HEIC to PDF Converter",
+  "description": "Combine one or more iPhone HEIC and HEIF photos into a single PDF locally in your browser, upright on A4 or custom pages, with zero uploads.",
+  "keywords": [
+   "heif to pdf",
+   "iphone photos to pdf",
+   "combine heic into pdf",
+   "convert heic to pdf",
+   "apple photo pdf",
+   "heic receipts to pdf",
+   "offline heic pdf",
+   "batch heic to pdf"
+  ],
+  "host": "pdf/images-to-pdf"
+ },
+ {
+  "slug": "html-to-pdf",
+  "category": "pdf",
+  "title": "HTML to PDF Converter",
+  "description": "Make a PDF from pasted HTML or an .html file, keeping its headings, paragraphs, lists, tables, images and links.",
+  "keywords": [
+   "webpage to pdf",
+   "save html as pdf",
+   "html file",
+   "email template pdf",
+   "convert web page",
+   "html document",
+   "offline html"
+  ],
+  "host": "pdf/text-to-pdf"
+ },
+ {
+  "slug": "images-to-pdf",
+  "category": "pdf",
+  "title": "Images to PDF Converter",
+  "description": "Combine JPG, PNG, HEIC, WebP and other images into one PDF, one per page or several to a page, in the order you choose.",
+  "keywords": [
+   "jpg to pdf",
+   "png to pdf",
+   "photos to pdf",
+   "combine pictures",
+   "scans to pdf",
+   "screenshots to pdf",
+   "heic to pdf",
+   "webp to pdf",
+   "photo album pdf"
+  ],
+  "host": "pdf/images-to-pdf"
+ },
+ {
+  "slug": "insert-blank-pdf-pages",
+  "category": "pdf",
+  "title": "Insert Blank Pages into a PDF",
+  "description": "Add blank pages to a PDF after every page, before or after chosen pages, or at the end to reach an even count for double-sided printing.",
+  "keywords": [
+   "add empty page",
+   "note pages",
+   "duplex printing",
+   "even page count",
+   "booklet padding",
+   "spacer page",
+   "page for notes"
+  ],
+  "host": "pdf/insert-blank-pdf-pages"
+ },
+ {
+  "slug": "interleave-pdf-scans",
+  "category": "pdf",
+  "title": "Interleave PDF Scans",
+  "description": "Weave a fronts PDF and a backs PDF from a one-sided scanner into a single two-sided document, with the reversed backs put back in order.",
+  "keywords": [
+   "double sided scan",
+   "duplex scan",
+   "collate scans",
+   "front and back",
+   "combine odd and even pages",
+   "shuffle pages",
+   "single sided scanner"
+  ],
+  "host": "pdf/interleave-pdf-scans"
+ },
+ {
+  "slug": "invert-pdf-colors",
+  "category": "pdf",
+  "title": "Invert PDF Colors for Dark Mode Reading",
+  "description": "Make a dark-mode copy of a PDF for reading at night: invert its colors or set your own background and text colors for every page.",
+  "keywords": [
+   "dark mode pdf",
+   "night mode pdf",
+   "negative pdf",
+   "black background pdf",
+   "reverse pdf colors",
+   "eye strain",
+   "reading at night",
+   "white text on black",
+   "e-reader"
+  ],
+  "host": "pdf/invert-pdf-colors"
+ },
+ {
+  "slug": "jpg-to-pdf",
+  "category": "pdf",
+  "title": "JPG to PDF Converter",
+  "description": "Turn JPG photos and scans into a single PDF on A4 pages, one picture per page, upright and in the order you set.",
+  "keywords": [
+   "jpeg to pdf",
+   "photos to pdf",
+   "scans to one pdf",
+   "receipts to pdf",
+   "combine jpgs",
+   "camera pictures",
+   "phone photos pdf",
+   "jfif to pdf"
+  ],
+  "host": "pdf/images-to-pdf"
+ },
+ {
+  "slug": "pdf-scan-effect",
+  "category": "pdf",
+  "title": "Make a PDF Look Scanned",
+  "description": "Turn a digital PDF into one that looks scanned: pages slightly tilted, grainy, softened and in grayscale, saved as a picture-only PDF.",
+  "keywords": [
+   "scanned look",
+   "fake scan",
+   "scanner effect",
+   "photocopy look",
+   "flatten pdf to image",
+   "printed and scanned",
+   "grain",
+   "tilted pages"
+  ],
+  "host": "pdf/pdf-scan-effect"
+ },
+ {
+  "slug": "markdown-to-pdf",
+  "category": "pdf",
+  "title": "Markdown to PDF Converter",
+  "description": "Convert a Markdown file or notes into a tidy PDF with headings, lists, tables, code blocks, links and bookmarks.",
+  "keywords": [
+   "md to pdf",
+   "readme to pdf",
+   "github markdown",
+   "gfm",
+   "print markdown",
+   "notes to pdf",
+   "documentation pdf",
+   "export markdown"
+  ],
+  "host": "pdf/text-to-pdf"
+ },
+ {
+  "slug": "merge-pdf",
+  "category": "pdf",
+  "title": "Merge PDF",
+  "description": "Combine several PDF files into one document, in the order you choose, without uploading them; pages are copied exactly, never recompressed.",
+  "keywords": [
+   "merge pdf",
+   "combine pdf",
+   "combine documents",
+   "join pdf",
+   "pdf merger",
+   "concatenate pdf",
+   "append pdf",
+   "pdf binder",
+   "put pdfs together",
+   "document"
+  ],
+  "host": "pdf/merge-pdf"
+ },
+ {
+  "slug": "ocr-pdf",
+  "category": "pdf",
+  "title": "OCR PDF: Make Scanned PDFs Searchable",
+  "description": "Recognise the English text on scanned PDF pages and add it as invisible text, so the file can be searched and copied while every page looks the same.",
+  "keywords": [
+   "searchable pdf",
+   "scanned pdf to text",
+   "text recognition",
+   "optical character recognition",
+   "copy text from scan",
+   "select text in scanned pdf",
+   "search scanned document",
+   "invisible text layer",
+   "tesseract",
+   "scan to searchable pdf"
+  ],
+  "host": "pdf/ocr-pdf"
+ },
+ {
+  "slug": "pdf-accessibility-checker",
+  "category": "pdf",
+  "title": "PDF Accessibility Checker (Quick Check)",
+  "description": "A quick check of a PDF’s tags, language, title, alternative text, tab order and fonts, with what each result means for screen-reader users.",
+  "keywords": [
+   "pdf ua",
+   "tagged pdf",
+   "screen reader pdf",
+   "alt text pdf",
+   "pdf language",
+   "accessible pdf",
+   "pdf tags",
+   "reading order"
+  ],
+  "host": "pdf/pdf-accessibility-checker"
+ },
+ {
+  "slug": "pdf-attachment-extractor",
+  "category": "pdf",
+  "title": "PDF Attachment Extractor",
+  "description": "Find the files hidden inside a PDF, from its attachments panel and its page notes, and save each one.",
+  "keywords": [
+   "embedded files",
+   "extract attachments",
+   "zugferd",
+   "factur-x",
+   "portfolio",
+   "attached spreadsheet",
+   "file annotation",
+   "paperclip",
+   "unpack pdf"
+  ],
+  "host": "pdf/pdf-attachment-extractor"
+ },
+ {
+  "slug": "pdf-bates-numbering",
+  "category": "pdf",
+  "title": "PDF Bates Numbering",
+  "description": "Stamp sequential Bates numbers such as CASE-000101 on every page, continuing across several PDFs, with your own prefix, padding and suffix.",
+  "keywords": [
+   "bates stamp",
+   "bates label",
+   "legal numbering",
+   "document production",
+   "discovery",
+   "litigation",
+   "exhibit numbers",
+   "sequential numbering",
+   "endorse pages"
+  ],
+  "host": "pdf/pdf-bates-numbering"
+ },
+ {
+  "slug": "pdf-booklet",
+  "category": "pdf",
+  "title": "PDF Booklet Maker",
+  "description": "Rearrange a PDF two pages to a side in saddle-stitch order, so the printed sheets fold into a booklet.",
+  "keywords": [
+   "saddle stitch",
+   "imposition",
+   "fold",
+   "zine",
+   "brochure",
+   "pamphlet",
+   "print booklet",
+   "booklet printing",
+   "duplex",
+   "program"
+  ],
+  "host": "pdf/pdf-booklet"
+ },
+ {
+  "slug": "pdf-bookmarks-editor",
+  "category": "pdf",
+  "title": "PDF Bookmarks Editor",
+  "description": "View, add, rename, nest, reorder and delete the bookmarks of a PDF, each pointing at a page, then save an edited copy.",
+  "keywords": [
+   "pdf outline",
+   "pdf table of contents",
+   "add bookmarks to pdf",
+   "rename pdf bookmarks",
+   "delete pdf bookmarks",
+   "nest bookmarks",
+   "pdf navigation",
+   "pdf sidebar"
+  ],
+  "host": "pdf/pdf-bookmarks-editor"
+ },
+ {
+  "slug": "pdf-color-space-inspector",
+  "category": "pdf",
+  "title": "PDF Color Space Inspector",
+  "description": "Check the color spaces of a PDF’s images and artwork (RGB, CMYK, gray, ICC, indexed, spot) and its annotations before sending it to print.",
+  "keywords": [
+   "preflight",
+   "rgb or cmyk",
+   "is my pdf cmyk",
+   "spot colors",
+   "pantone",
+   "icc profile",
+   "output intent",
+   "print ready",
+   "image color mode",
+   "annotations"
+  ],
+  "host": "pdf/pdf-structure-inspector"
+ },
+ {
+  "slug": "pdf-annotations-exporter",
+  "category": "pdf",
+  "title": "PDF Comments and Highlights Exporter",
+  "description": "Export the highlights, comments and sticky notes in a PDF, with the highlighted text, author and page number, to Markdown or CSV.",
+  "keywords": [
+   "export pdf comments",
+   "extract highlights",
+   "pdf notes to text",
+   "review comments",
+   "annotation summary",
+   "highlighted text",
+   "sticky notes",
+   "markup list"
+  ],
+  "host": "pdf/pdf-annotations-exporter"
+ },
+ {
+  "slug": "pdf-date-stamp",
+  "category": "pdf",
+  "title": "PDF Date Stamp",
+  "description": "Print today’s date, or a date you choose, on every page of a PDF in the format and corner you pick, with optional words such as Received.",
+  "keywords": [
+   "received stamp",
+   "add date to pdf",
+   "dated",
+   "approved stamp",
+   "filing date",
+   "timestamp pages",
+   "today’s date",
+   "invoice stamp"
+  ],
+  "host": "pdf/pdf-date-stamp"
+ },
+ {
+  "slug": "pdf-font-inspector",
+  "category": "pdf",
+  "title": "PDF Font Inspector",
+  "description": "List every font a PDF uses, with its type and encoding, and whether it is embedded, subset or left for the reader to substitute.",
+  "keywords": [
+   "embedded fonts",
+   "pdf fonts list",
+   "check fonts in pdf",
+   "font not embedded",
+   "subset fonts",
+   "pdffonts",
+   "missing fonts",
+   "print preflight",
+   "type 3 fonts",
+   "tounicode"
+  ],
+  "host": "pdf/pdf-structure-inspector"
+ },
+ {
+  "slug": "pdf-form-fields-inspector",
+  "category": "pdf",
+  "title": "PDF Form Fields Inspector",
+  "description": "List every fillable field in a PDF form with its name, type, value, default, flags and page, then export the list as JSON or CSV.",
+  "keywords": [
+   "acroform",
+   "list pdf fields",
+   "pdf field names",
+   "form field export",
+   "pdf form to json",
+   "pdf form to csv",
+   "fillable pdf fields",
+   "pdf form automation"
+  ],
+  "host": "pdf/pdf-form-fields-inspector"
+ },
+ {
+  "slug": "pdf-letterhead-overlay",
+  "category": "pdf",
+  "title": "PDF Letterhead Overlay and Underlay",
+  "description": "Put the first page of a letterhead or template PDF behind or in front of every page of another document, sized to fit each page.",
+  "keywords": [
+   "add letterhead to pdf",
+   "pdf background",
+   "pdf template",
+   "stationery",
+   "overlay pdf on pdf",
+   "underlay",
+   "company header",
+   "combine two pdfs on one page",
+   "pdf stamp page"
+  ],
+  "host": "pdf/pdf-letterhead-overlay"
+ },
+ {
+  "slug": "pdf-link-extractor",
+  "category": "pdf",
+  "title": "PDF Link Extractor with CSV Export",
+  "description": "List every link in a PDF with its page number: clickable links, jumps between pages and addresses typed in the text, ready to download as CSV.",
+  "keywords": [
+   "extract urls from pdf",
+   "list hyperlinks",
+   "pdf urls",
+   "check links in pdf",
+   "link audit",
+   "export links csv",
+   "find email addresses in pdf",
+   "pdf references",
+   "link checker"
+  ],
+  "host": "pdf/pdf-link-extractor"
+ },
+ {
+  "slug": "pdf-metadata-editor",
+  "category": "pdf",
+  "title": "PDF Metadata Editor",
+  "description": "See and change a PDF’s title, author, subject, keywords, creator, producer and dates, then save a copy.",
+  "keywords": [
+   "document properties",
+   "change pdf title",
+   "pdf author",
+   "edit properties",
+   "xmp",
+   "creation date",
+   "producer",
+   "keywords",
+   "rename title"
+  ],
+  "host": "pdf/pdf-metadata-editor"
+ },
+ {
+  "slug": "pdf-n-up",
+  "category": "pdf",
+  "title": "PDF N-Up: Several Pages per Sheet",
+  "description": "Put 2, 4, 6, 9 or 16 PDF pages side by side on each sheet, to print handouts or save paper, in the sheet size and order you choose.",
+  "keywords": [
+   "pages per sheet",
+   "multiple pages per page",
+   "handout",
+   "2 up",
+   "4 up",
+   "print slides",
+   "save paper",
+   "thumbnail sheet",
+   "side by side",
+   "imposition"
+  ],
+  "host": "pdf/pdf-n-up"
+ },
+ {
+  "slug": "pdf-page-counter",
+  "category": "pdf",
+  "title": "PDF Page Counter",
+  "description": "Count the pages in one PDF or hundreds at once, with each file’s paper sizes and orientation and a CSV of the totals.",
+  "keywords": [
+   "how many pages",
+   "count pdf pages",
+   "number of pages",
+   "batch page count",
+   "bulk pdf page count",
+   "print quote pages",
+   "pdf page total"
+  ],
+  "host": "pdf/pdf-page-counter"
+ },
+ {
+  "slug": "pdf-page-dimensions",
+  "category": "pdf",
+  "title": "PDF Page Dimensions",
+  "description": "List every page’s size in points, millimetres and inches, its paper name, rotation, and its media, crop, bleed and trim boxes.",
+  "keywords": [
+   "pdf page size",
+   "pdf paper size",
+   "check pdf is a4",
+   "pdf trim box",
+   "pdf bleed box",
+   "pdf crop box",
+   "media box",
+   "pdf page orientation",
+   "pdf points to mm"
+  ],
+  "host": "pdf/pdf-page-dimensions"
+ },
+ {
+  "slug": "pdf-page-organizer",
+  "category": "pdf",
+  "title": "PDF Page Organizer",
+  "description": "Lay out the pages of one or more PDFs as thumbnails, then reorder, rotate, delete, copy and split them.",
+  "keywords": [
+   "rearrange pages",
+   "combine and reorder",
+   "rotate pages",
+   "delete pages",
+   "duplicate page",
+   "insert blank page",
+   "page thumbnails",
+   "split into parts",
+   "sort pages",
+   "pdf editor pages"
+  ],
+  "host": "pdf/pdf-page-organizer"
+ },
+ {
+  "slug": "pdf-size-analyzer",
+  "category": "pdf",
+  "title": "PDF Size Analyzer",
+  "description": "See why a PDF is so large: how many bytes go to images, fonts, page content, attachments and structure.",
+  "keywords": [
+   "why is my pdf so big",
+   "file size breakdown",
+   "large pdf",
+   "reduce size",
+   "heavy pdf",
+   "embedded fonts",
+   "image size",
+   "bloated",
+   "what takes space"
+  ],
+  "host": "pdf/pdf-size-analyzer"
+ },
+ {
+  "slug": "pdf-structure-inspector",
+  "category": "pdf",
+  "title": "PDF Structure Inspector",
+  "description": "One report on what a PDF contains: version, encryption, page sizes, fonts, images, attachments, bookmarks, forms, scripts and tagging.",
+  "keywords": [
+   "pdf info",
+   "pdf properties",
+   "analyze pdf",
+   "pdf internals",
+   "what is in this pdf",
+   "pdf attachments",
+   "pdf javascript",
+   "pdf bookmarks",
+   "pdf forms",
+   "pdfinfo",
+   "pdf audit"
+  ],
+  "host": "pdf/pdf-structure-inspector"
+ },
+ {
+  "slug": "pdf-table-extractor",
+  "category": "pdf",
+  "title": "PDF Table Extractor to CSV and Excel",
+  "description": "Find the tables in a PDF from its text and drawn lines, correct the columns and rows, and save them as CSV files or an Excel workbook.",
+  "keywords": [
+   "extract table from pdf",
+   "pdf to csv",
+   "pdf to excel",
+   "pdf to xlsx",
+   "pdf table to spreadsheet",
+   "copy table from pdf",
+   "bank statement to csv",
+   "pdf data extraction"
+  ],
+  "host": "pdf/pdf-table-extractor"
+ },
+ {
+  "slug": "pdf-to-csv",
+  "category": "pdf",
+  "title": "PDF to CSV Table Converter",
+  "description": "Turn the tables in a text-based PDF into CSV files, one per table, after checking their columns against the page and fixing them with column guides.",
+  "keywords": [
+   "tabular data from pdf",
+   "convert pdf table",
+   "bank statement csv export",
+   "pdf to spreadsheet",
+   "export data from pdf",
+   "comma separated values",
+   "pdf columns",
+   "invoice to csv"
+  ],
+  "host": "pdf/pdf-table-extractor"
+ },
+ {
+  "slug": "pdf-to-epub",
+  "category": "pdf",
+  "title": "PDF to EPUB Converter",
+  "description": "Convert a text-based PDF into a reflowable EPUB e-book, with chapters taken from its bookmarks or headings, for reading on e-readers and phones.",
+  "keywords": [
+   "pdf to ebook",
+   "make an ebook from a pdf",
+   "reflowable pdf",
+   "pdf to e-reader",
+   "reflow pdf for small screens",
+   "read pdf on phone",
+   "ebook converter",
+   "epub 3"
+  ],
+  "host": "pdf/pdf-to-epub"
+ },
+ {
+  "slug": "pdf-to-html",
+  "category": "pdf",
+  "title": "PDF to HTML",
+  "description": "Turn the text of a PDF into a clean HTML page of headings and paragraphs, ready to edit or publish, with broken lines joined back up.",
+  "keywords": [
+   "pdf to web page",
+   "pdf to html converter",
+   "pdf headings paragraphs",
+   "pdf to cms",
+   "republish pdf text",
+   "pdf to semantic html",
+   "extract paragraphs from pdf"
+  ],
+  "host": "pdf/pdf-to-html"
+ },
+ {
+  "slug": "pdf-to-images",
+  "category": "pdf",
+  "title": "PDF to Images",
+  "description": "Convert every page of a PDF into a PNG or JPG image at the resolution you choose, from screen size for sharing to 300 DPI for print.",
+  "keywords": [
+   "pdf to png",
+   "pdf to jpg",
+   "pdf to jpeg",
+   "pdf to image",
+   "convert pdf",
+   "rasterize pdf",
+   "export pages",
+   "pdf pages as pictures",
+   "screenshot pdf",
+   "document"
+  ],
+  "host": "pdf/pdf-to-images"
+ },
+ {
+  "slug": "pdf-to-jpg",
+  "category": "pdf",
+  "title": "PDF to JPG",
+  "description": "Save each page of a PDF as a JPG picture, with a quality slider and a choice of 72, 144 or 300 DPI; several pages download as a zip.",
+  "keywords": [
+   "pdf to jpeg",
+   "pdf page to picture",
+   "save pdf as jpg",
+   "pdf to photo",
+   "export pdf page",
+   "jpg quality",
+   "pdf snapshot"
+  ],
+  "host": "pdf/pdf-to-images"
+ },
+ {
+  "slug": "pdf-to-long-image",
+  "category": "pdf",
+  "title": "PDF to Long Image Converter",
+  "description": "Stitch every page of a PDF into one tall PNG or JPEG to scroll on a phone or post in a chat, split into numbered parts only where a browser must.",
+  "keywords": [
+   "pdf to one image",
+   "stitch pdf pages",
+   "pdf to scrolling image",
+   "pdf to tall jpg",
+   "pdf to long png",
+   "combine pdf pages into one picture",
+   "pdf for chat",
+   "pdf for phone",
+   "vertical image",
+   "page stitcher"
+  ],
+  "host": "pdf/pdf-to-long-image"
+ },
+ {
+  "slug": "pdf-to-markdown",
+  "category": "pdf",
+  "title": "PDF to Markdown Converter",
+  "description": "Convert the text of a PDF into Markdown, with headings guessed from font size, bulleted and numbered lists, and whole paragraphs.",
+  "keywords": [
+   "pdf to md",
+   "convert pdf to markdown",
+   "pdf to readme",
+   "pdf to wiki",
+   "pdf text to markdown",
+   "pdf headings lists",
+   "pdf to notes app"
+  ],
+  "host": "pdf/pdf-to-markdown"
+ },
+ {
+  "slug": "pdf-to-png",
+  "category": "pdf",
+  "title": "PDF to PNG",
+  "description": "Turn every page of a PDF into a lossless PNG image at 72, 144 or 300 DPI, with text and lines kept sharp.",
+  "keywords": [
+   "pdf to png converter",
+   "lossless pdf image",
+   "pdf page as png",
+   "pdf diagram to image",
+   "high resolution pdf image",
+   "pdf for documentation"
+  ],
+  "host": "pdf/pdf-to-images"
+ },
+ {
+  "slug": "pdf-to-pptx",
+  "category": "pdf",
+  "title": "PDF to PowerPoint Converter",
+  "description": "Turn each page of a PDF into a PowerPoint slide that shows the page as a picture, at the resolution you choose, made in your browser.",
+  "keywords": [
+   "pdf to pptx",
+   "pdf to ppt",
+   "pdf to slides",
+   "pdf to presentation",
+   "slide deck from pdf",
+   "present a pdf",
+   "pdf pages as slides",
+   "handout to slides"
+  ],
+  "host": "pdf/pdf-to-pptx"
+ },
+ {
+  "slug": "pdf-to-text",
+  "category": "pdf",
+  "title": "PDF to Text",
+  "description": "Extract the text layer of a PDF into a plain .txt file, page by page, in the file’s order or rebuilt from positions.",
+  "keywords": [
+   "extract text from pdf",
+   "pdf to txt",
+   "copy text from pdf",
+   "pdf text layer",
+   "pdf plain text",
+   "pdftotext",
+   "get words out of pdf"
+  ],
+  "host": "pdf/pdf-to-text"
+ },
+ {
+  "slug": "pdf-to-webp",
+  "category": "pdf",
+  "title": "PDF to WebP",
+  "description": "Export the pages of a PDF as compact WebP images for the web, with a quality setting and a choice of resolution.",
+  "keywords": [
+   "pdf to webp converter",
+   "pdf pages for website",
+   "webp export",
+   "pdf to web image",
+   "smaller page images",
+   "pdf preview images",
+   "pdf page thumbnails"
+  ],
+  "host": "pdf/pdf-to-webp"
+ },
+ {
+  "slug": "pdf-to-docx",
+  "category": "pdf",
+  "title": "PDF to Word Converter",
+  "description": "Convert a PDF into an editable Word document (.docx) with flowing paragraphs, headings, bold, italic, lists and images, in your browser.",
+  "keywords": [
+   "pdf to docx",
+   "edit pdf in word",
+   "pdf to editable text",
+   "pdf to doc",
+   "convert pdf for editing",
+   "pdf to word document",
+   "reuse pdf text"
+  ],
+  "host": "pdf/pdf-to-docx"
+ },
+ {
+  "slug": "pdf-version-checker",
+  "category": "pdf",
+  "title": "PDF Version Checker",
+  "description": "See which PDF version a file is, whether it is encrypted, tagged for accessibility and set up for fast web view.",
+  "keywords": [
+   "pdf version",
+   "which pdf version",
+   "pdf 1.4",
+   "pdf 1.7",
+   "pdf 2.0",
+   "is my pdf encrypted",
+   "tagged pdf",
+   "linearized pdf",
+   "fast web view",
+   "pdf permissions",
+   "pdf/a check"
+  ],
+  "host": "pdf/pdf-structure-inspector"
+ },
+ {
+  "slug": "pdf-word-counter",
+  "category": "pdf",
+  "title": "PDF Word & Character Counter",
+  "description": "Count the words and characters in a PDF, in total and page by page, with an estimated reading time at the reading speed you set.",
+  "keywords": [
+   "count words in pdf",
+   "pdf character count",
+   "pdf reading time",
+   "words per page",
+   "pdf length",
+   "translation word count",
+   "essay word count pdf"
+  ],
+  "host": "pdf/pdf-word-counter"
+ },
+ {
+  "slug": "png-to-pdf",
+  "category": "pdf",
+  "title": "PNG to PDF Converter",
+  "description": "Put PNG screenshots, diagrams and graphics into one PDF, a page each, kept lossless so text and thin lines stay crisp.",
+  "keywords": [
+   "screenshots to pdf",
+   "pngs to one pdf",
+   "diagram to pdf",
+   "lossless pdf",
+   "transparent png",
+   "chart to pdf",
+   "graphics to pdf",
+   "save screenshot as pdf"
+  ],
+  "host": "pdf/images-to-pdf"
+ },
+ {
+  "slug": "pptx-to-pdf",
+  "category": "pdf",
+  "title": "PowerPoint to PDF Converter",
+  "description": "Turn a PowerPoint .pptx into a PDF with one page per slide, keeping text, pictures, simple shapes and tables where the slides put them.",
+  "keywords": [
+   "pptx to pdf",
+   "ppt to pdf",
+   "slides to pdf",
+   "presentation to pdf",
+   "convert slide deck",
+   "speaker notes",
+   "handout",
+   "keynote export",
+   "offline converter"
+  ],
+  "host": "pdf/pptx-to-pdf"
+ },
+ {
+  "slug": "protect-pdf",
+  "category": "pdf",
+  "title": "Protect PDF",
+  "description": "Lock a PDF with a password using AES-256, and optionally limit printing, copying and editing, without uploading it.",
+  "keywords": [
+   "password protect pdf",
+   "encrypt pdf",
+   "lock pdf",
+   "secure pdf",
+   "aes-256",
+   "owner password",
+   "pdf permissions",
+   "add password"
+  ],
+  "host": "pdf/protect-pdf"
+ },
+ {
+  "slug": "rasterize-pdf",
+  "category": "pdf",
+  "title": "Rasterize PDF Pages to Flat Images",
+  "description": "Flatten every page of a PDF into a picture at the resolution you choose, so its text, forms and layers can no longer be edited or copied.",
+  "keywords": [
+   "flatten pdf",
+   "pdf to image pdf",
+   "make pdf uneditable",
+   "non editable pdf",
+   "remove text layer",
+   "flatten form fields",
+   "flatten annotations",
+   "burn in redactions",
+   "image only pdf",
+   "print to image"
+  ],
+  "host": "pdf/rasterize-pdf"
+ },
+ {
+  "slug": "read-pdf-aloud",
+  "category": "pdf",
+  "title": "Read PDF Aloud with On-Device Voices",
+  "description": "Listen to a PDF read aloud by the voices built into your device, with the sentence being spoken highlighted and controls for speed, voice and page.",
+  "keywords": [
+   "pdf to speech",
+   "pdf text to speech",
+   "pdf to audio",
+   "listen to pdf",
+   "pdf reader voice",
+   "speak pdf",
+   "pdf narrator",
+   "dyslexia reading aid"
+  ],
+  "host": "pdf/read-pdf-aloud"
+ },
+ {
+  "slug": "redact-pdf",
+  "category": "pdf",
+  "title": "Redact PDF",
+  "description": "Black out names, numbers and whole passages in a PDF for good: redacted pages are rebuilt as pictures, so the text under a box is gone, not hidden.",
+  "keywords": [
+   "black out text",
+   "blackout pdf",
+   "censor pdf",
+   "hide text in pdf",
+   "remove sensitive information",
+   "permanently remove text",
+   "redaction",
+   "redact document",
+   "white out pdf",
+   "remove personal data",
+   "sanitize pdf",
+   "redact ssn"
+  ],
+  "host": "pdf/redact-pdf"
+ },
+ {
+  "slug": "remove-blank-pdf-pages",
+  "category": "pdf",
+  "title": "Remove Blank Pages from a PDF",
+  "description": "Find the blank or nearly blank pages of a PDF by measuring their ink, review the picks on thumbnails, and save the PDF without them.",
+  "keywords": [
+   "delete empty pages",
+   "blank page detection",
+   "scanner blank pages",
+   "duplex scan cleanup",
+   "remove white pages",
+   "strip empty pages",
+   "clean up scanned pdf",
+   "separator sheets"
+  ],
+  "host": "pdf/remove-blank-pdf-pages"
+ },
+ {
+  "slug": "remove-pdf-metadata",
+  "category": "pdf",
+  "title": "Remove PDF Metadata",
+  "description": "Strip the author, software, dates, XMP packets and document ID from PDFs before you share them, one file or several at once.",
+  "keywords": [
+   "strip author",
+   "anonymize",
+   "scrub",
+   "clean pdf",
+   "xmp",
+   "document properties",
+   "hide author name",
+   "privacy",
+   "producer",
+   "creation date"
+  ],
+  "host": "pdf/remove-pdf-metadata"
+ },
+ {
+  "slug": "remove-pdf-page-ranges",
+  "category": "pdf",
+  "title": "Remove PDF Page Ranges",
+  "description": "Delete pages from a PDF by typing their numbers and ranges, like 2-4, 9, and keep the rest in their original order and quality.",
+  "keywords": [
+   "delete pages",
+   "drop pages",
+   "cut pages from pdf",
+   "remove cover page",
+   "take out pages",
+   "discard pages"
+  ],
+  "host": "pdf/extract-pdf-pages"
+ },
+ {
+  "slug": "reorder-pdf-pages",
+  "category": "pdf",
+  "title": "Reorder PDF Pages",
+  "description": "Drag the page thumbnails of a PDF into a new order, or move them with the keyboard, then download the new PDF.",
+  "keywords": [
+   "rearrange pages",
+   "move pages",
+   "change page order",
+   "sort pages",
+   "drag and drop",
+   "shuffle pages",
+   "page sorter",
+   "reverse order"
+  ],
+  "host": "pdf/reorder-pdf-pages"
+ },
+ {
+  "slug": "resize-pdf-pages",
+  "category": "pdf",
+  "title": "Resize PDF Pages",
+  "description": "Put every page of a PDF on A4, Letter, A3, A5, Legal or a custom paper size, scaled to fit and centred.",
+  "keywords": [
+   "a4 to letter",
+   "letter to a4",
+   "change paper size",
+   "scale pdf",
+   "fit to page",
+   "page size",
+   "legal",
+   "a3",
+   "a5"
+  ],
+  "host": "pdf/resize-pdf-pages"
+ },
+ {
+  "slug": "resize-pdf-to-a4",
+  "category": "pdf",
+  "title": "Resize PDF to A4 Paper Size",
+  "description": "Convert every page of a PDF to A4, 210 × 297 mm, scaled in proportion and centred, ready for European printers and forms.",
+  "keywords": [
+   "convert pdf to a4",
+   "letter to a4",
+   "a4 size pdf",
+   "change page size to a4",
+   "fit pdf on a4",
+   "print on a4",
+   "210 x 297",
+   "iso paper"
+  ],
+  "host": "pdf/resize-pdf-pages"
+ },
+ {
+  "slug": "resize-pdf-to-letter",
+  "category": "pdf",
+  "title": "Resize PDF to US Letter Size",
+  "description": "Fit each page of a PDF onto US Letter, 8.5 × 11 inches, scaled evenly and centred, so A4 documents print whole in North America.",
+  "keywords": [
+   "convert pdf to letter",
+   "a4 to letter",
+   "letter size pdf",
+   "american paper size",
+   "8.5 x 11",
+   "fit pdf on letter",
+   "print a4 in usa",
+   "change page size"
+  ],
+  "host": "pdf/resize-pdf-pages"
+ },
+ {
+  "slug": "restrict-pdf-permissions",
+  "category": "pdf",
+  "title": "Restrict PDF Permissions",
+  "description": "Ask PDF readers to block printing, copying or editing while anyone can still open the file, with an owner password to lift it.",
+  "keywords": [
+   "prevent printing",
+   "disable copy",
+   "no copy pdf",
+   "read only pdf",
+   "block editing",
+   "owner password",
+   "protect without password",
+   "copy protection"
+  ],
+  "host": "pdf/protect-pdf"
+ },
+ {
+  "slug": "reverse-pdf-pages",
+  "category": "pdf",
+  "title": "Reverse PDF Pages",
+  "description": "Flip the page order of a PDF so the last page comes first, for scans fed in backwards, with every page copied exactly as it was.",
+  "keywords": [
+   "flip page order",
+   "backwards scan",
+   "invert order",
+   "last page first",
+   "descending order",
+   "rearrange pdf"
+  ],
+  "host": "pdf/extract-pdf-pages"
+ },
+ {
+  "slug": "rotate-pdf",
+  "category": "pdf",
+  "title": "Rotate PDF",
+  "description": "Turn all or chosen pages of one or more PDFs by 90 or 180 degrees, losslessly and for good, so every reader shows them the same way.",
+  "keywords": [
+   "turn pdf",
+   "sideways pdf",
+   "upside down",
+   "landscape",
+   "portrait",
+   "flip pdf",
+   "fix orientation",
+   "rotate pages"
+  ],
+  "host": "pdf/rotate-pdf"
+ },
+ {
+  "slug": "search-multiple-pdfs",
+  "category": "pdf",
+  "title": "Search Text Across Multiple PDFs",
+  "description": "Search many PDFs at once for a word, a phrase or a regular expression, and see every match in context with its file and page number.",
+  "keywords": [
+   "find in pdfs",
+   "search inside pdf files",
+   "grep pdf",
+   "full text search",
+   "batch search",
+   "keyword finder",
+   "regex",
+   "find phrase"
+  ],
+  "host": "pdf/search-multiple-pdfs"
+ },
+ {
+  "slug": "sign-pdf",
+  "category": "pdf",
+  "title": "Sign PDF",
+  "description": "Draw, type or upload your signature, place it on any page of a PDF, add the date and save a signed copy without the file ever leaving your device.",
+  "keywords": [
+   "esign",
+   "e-signature",
+   "electronic signature",
+   "add signature to pdf",
+   "sign documents",
+   "sign contract",
+   "sign form",
+   "fill and sign",
+   "handwritten signature",
+   "draw signature",
+   "signature with date",
+   "sign without printing",
+   "initials"
+  ],
+  "host": "pdf/sign-pdf"
+ },
+ {
+  "slug": "split-pdf",
+  "category": "pdf",
+  "title": "Split PDF",
+  "description": "Split a PDF into separate files by page range, into single pages, or every few pages, with every page copied without re-encoding.",
+  "keywords": [
+   "split pdf",
+   "extract pages",
+   "separate pdf",
+   "pdf splitter",
+   "page range",
+   "cut pdf",
+   "divide pdf",
+   "remove pages",
+   "pdf pages",
+   "document"
+  ],
+  "host": "pdf/split-pdf"
+ },
+ {
+  "slug": "split-pdf-by-bookmarks",
+  "category": "pdf",
+  "title": "Split PDF by Bookmarks",
+  "description": "Split a PDF into one file per bookmark, such as one per chapter, with each file named after its bookmark title.",
+  "keywords": [
+   "split pdf by chapter",
+   "pdf outline",
+   "split by table of contents",
+   "separate chapters",
+   "pdf sections",
+   "extract chapters",
+   "ebook chapters",
+   "manual sections"
+  ],
+  "host": "pdf/split-pdf-by-bookmarks"
+ },
+ {
+  "slug": "split-pdf-by-size",
+  "category": "pdf",
+  "title": "Split PDF by File Size",
+  "description": "Split a large PDF into parts that each stay under a size you choose, such as an email attachment or upload limit.",
+  "keywords": [
+   "pdf too large",
+   "attachment limit",
+   "upload limit",
+   "split large pdf",
+   "max file size",
+   "email pdf",
+   "chunk pdf",
+   "smaller parts"
+  ],
+  "host": "pdf/split-pdf-by-size"
+ },
+ {
+  "slug": "split-pdf-spreads",
+  "category": "pdf",
+  "title": "Split PDF Spreads into Single Pages",
+  "description": "Cut scanned two-page spreads down the middle into separate left and right pages, in left-to-right or right-to-left order.",
+  "keywords": [
+   "split scanned book",
+   "two pages per sheet",
+   "cut pdf in half",
+   "split double page",
+   "separate facing pages",
+   "book scan",
+   "manga",
+   "divide landscape pages"
+  ],
+  "host": "pdf/split-pdf-spreads"
+ },
+ {
+  "slug": "text-to-pdf",
+  "category": "pdf",
+  "title": "Text to PDF Converter",
+  "description": "Turn plain text into a PDF with real, selectable text: page size, margins, font, line spacing and page numbers.",
+  "keywords": [
+   "txt to pdf",
+   "convert text file",
+   "notepad to pdf",
+   "save text as pdf",
+   "plain text document",
+   "monospace",
+   "page numbers",
+   "selectable text"
+  ],
+  "host": "pdf/text-to-pdf"
+ },
+ {
+  "slug": "unlock-pdf",
+  "category": "pdf",
+  "title": "Unlock PDF",
+  "description": "Take the password off a PDF you can already open, or clear its print and copy restrictions, and save an unlocked copy.",
+  "keywords": [
+   "remove pdf password",
+   "decrypt pdf",
+   "pdf password remover",
+   "remove restrictions",
+   "enable printing",
+   "allow copying",
+   "secured pdf",
+   "open protected pdf"
+  ],
+  "host": "pdf/protect-pdf"
+ },
+ {
+  "slug": "watermark-pdf",
+  "category": "pdf",
+  "title": "Watermark PDF",
+  "description": "Lay text such as DRAFT or CONFIDENTIAL across PDF pages, once or tiled, with your own angle, size, color and opacity.",
+  "keywords": [
+   "draft stamp",
+   "confidential",
+   "copy",
+   "sample",
+   "diagonal text",
+   "stamp pdf",
+   "tiled watermark",
+   "protect document",
+   "mark pages"
+  ],
+  "host": "pdf/watermark-pdf"
+ },
+ {
+  "slug": "docx-to-pdf",
+  "category": "pdf",
+  "title": "Word to PDF Converter",
+  "description": "Convert Word .docx files to PDFs with selectable text, keeping headings, lists, tables, images, links and bold or italic text.",
+  "keywords": [
+   "word to pdf",
+   "convert docx",
+   "doc to pdf",
+   "microsoft word",
+   "save word as pdf",
+   "document converter",
+   "offline converter"
+  ],
+  "host": "pdf/docx-to-pdf"
+ },
+ {
   "slug": "add-background-to-image",
   "category": "image",
   "title": "Add Background to Transparent Image",

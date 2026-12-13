@@ -1,5 +1,864 @@
 [
  {
+  "href": "/tools/add-image-to-pdf/",
+  "title": "Add an Image or Logo to a PDF",
+  "action": "Place an image",
+  "relevance": 35,
+  "accepts": [
+   "application/pdf",
+   "image:raster"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/pdf-header-footer/",
+  "title": "Add Header and Footer to PDF",
+  "action": "Add header and footer",
+  "relevance": 35,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/add-pdf-page-numbers/",
+  "title": "Add Page Numbers to PDF",
+  "action": "Add page numbers",
+  "relevance": 55,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/add-pdf-margins/",
+  "title": "Add PDF Margins",
+  "action": "Add margins",
+  "relevance": 30,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/combine-pdf-and-images/",
+  "title": "Combine PDF and Images into One PDF",
+  "action": "Combine into one PDF",
+  "relevance": 55,
+  "accepts": [
+   "application/pdf",
+   "image/jpeg",
+   "image/png",
+   "image/webp"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/compare-pdfs/",
+  "title": "Compare PDFs",
+  "action": "Compare",
+  "relevance": 45,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "image/png",
+   "text/markdown",
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/compress-pdf/",
+  "title": "Compress PDF",
+  "action": "Compress",
+  "relevance": 90,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/compress-pdf-to-size/",
+  "title": "Compress PDF to a Target Size",
+  "action": "Compress to a size",
+  "relevance": 72,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/crop-pdf/",
+  "title": "Crop PDF",
+  "action": "Crop",
+  "relevance": 45,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/delete-pdf-pages/",
+  "title": "Delete PDF Pages",
+  "action": "Delete pages",
+  "relevance": 62,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/duplicate-pdf-pages/",
+  "title": "Duplicate PDF Pages",
+  "action": "Duplicate pages",
+  "relevance": 20,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/pdf-editor/",
+  "title": "Edit PDF",
+  "action": "Edit",
+  "relevance": 78,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/excel-to-pdf/",
+  "title": "Excel to PDF Converter",
+  "action": "Convert to PDF",
+  "relevance": 70,
+  "accepts": [
+   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "application/vnd.ms-excel",
+   "application/vnd.oasis.opendocument.spreadsheet",
+   "text/csv",
+   "text/tab-separated-values"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/extract-pdf-images/",
+  "title": "Extract Images from PDF",
+  "action": "Extract images",
+  "relevance": 50,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/extract-pdf-pages/",
+  "title": "Extract PDF Pages",
+  "action": "Extract pages",
+  "relevance": 60,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/fill-pdf-form/",
+  "title": "Fill and Flatten PDF Forms",
+  "action": "Fill in the form",
+  "relevance": 60,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/grayscale-pdf/",
+  "title": "Grayscale PDF Converter for Printing",
+  "action": "Make grayscale",
+  "relevance": 30,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/images-to-pdf/",
+  "title": "Images to PDF Converter",
+  "action": "Make a PDF",
+  "relevance": 80,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/insert-blank-pdf-pages/",
+  "title": "Insert Blank Pages into a PDF",
+  "action": "Insert blank pages",
+  "relevance": 20,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/interleave-pdf-scans/",
+  "title": "Interleave PDF Scans",
+  "action": "Interleave scans",
+  "relevance": 30,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/invert-pdf-colors/",
+  "title": "Invert PDF Colors for Dark Mode Reading",
+  "action": "Dark-mode version",
+  "relevance": 15,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/pdf-scan-effect/",
+  "title": "Make a PDF Look Scanned",
+  "action": "Make it look scanned",
+  "relevance": 15,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/merge-pdf/",
+  "title": "Merge PDF",
+  "action": "Merge",
+  "relevance": 92,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/ocr-pdf/",
+  "title": "OCR PDF: Make Scanned PDFs Searchable",
+  "action": "Make searchable (OCR)",
+  "relevance": 70,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/pdf-accessibility-checker/",
+  "title": "PDF Accessibility Checker (Quick Check)",
+  "action": "Check accessibility",
+  "relevance": 40,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/pdf-attachment-extractor/",
+  "title": "PDF Attachment Extractor",
+  "action": "Save attachments",
+  "relevance": 30,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "*"
+  ]
+ },
+ {
+  "href": "/tools/pdf-bates-numbering/",
+  "title": "PDF Bates Numbering",
+  "action": "Add Bates numbers",
+  "relevance": 25,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/pdf-booklet/",
+  "title": "PDF Booklet Maker",
+  "action": "Make a booklet",
+  "relevance": 25,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/pdf-bookmarks-editor/",
+  "title": "PDF Bookmarks Editor",
+  "action": "Edit bookmarks",
+  "relevance": 20,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/pdf-annotations-exporter/",
+  "title": "PDF Comments and Highlights Exporter",
+  "action": "Export comments",
+  "relevance": 20,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "text/markdown",
+   "text/csv"
+  ]
+ },
+ {
+  "href": "/tools/pdf-date-stamp/",
+  "title": "PDF Date Stamp",
+  "action": "Stamp a date",
+  "relevance": 20,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/pdf-form-fields-inspector/",
+  "title": "PDF Form Fields Inspector",
+  "action": "List form fields",
+  "relevance": 15,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/json",
+   "text/csv"
+  ]
+ },
+ {
+  "href": "/tools/pdf-letterhead-overlay/",
+  "title": "PDF Letterhead Overlay and Underlay",
+  "action": "Apply letterhead",
+  "relevance": 25,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/pdf-link-extractor/",
+  "title": "PDF Link Extractor with CSV Export",
+  "action": "List links",
+  "relevance": 20,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "text/csv"
+  ]
+ },
+ {
+  "href": "/tools/pdf-metadata-editor/",
+  "title": "PDF Metadata Editor",
+  "action": "Edit properties",
+  "relevance": 30,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/pdf-n-up/",
+  "title": "PDF N-Up: Several Pages per Sheet",
+  "action": "Put pages side by side",
+  "relevance": 25,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/pdf-page-counter/",
+  "title": "PDF Page Counter",
+  "action": "Count pages",
+  "relevance": 40,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/pdf-page-dimensions/",
+  "title": "PDF Page Dimensions",
+  "action": "Page sizes",
+  "relevance": 20,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/pdf-page-organizer/",
+  "title": "PDF Page Organizer",
+  "action": "Reorder, rotate or delete pages",
+  "relevance": 70,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf",
+   "application/zip"
+  ]
+ },
+ {
+  "href": "/tools/pdf-size-analyzer/",
+  "title": "PDF Size Analyzer",
+  "action": "See what takes space",
+  "relevance": 30,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/pdf-structure-inspector/",
+  "title": "PDF Structure Inspector",
+  "action": "Inspect structure",
+  "relevance": 25,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/pdf-table-extractor/",
+  "title": "PDF Table Extractor to CSV and Excel",
+  "action": "Extract tables",
+  "relevance": 62,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "text/csv",
+   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  ]
+ },
+ {
+  "href": "/tools/pdf-to-epub/",
+  "title": "PDF to EPUB Converter",
+  "action": "Convert to EPUB",
+  "relevance": 40,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/epub+zip"
+  ]
+ },
+ {
+  "href": "/tools/pdf-to-html/",
+  "title": "PDF to HTML",
+  "action": "Convert to HTML",
+  "relevance": 30,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "text/html"
+  ]
+ },
+ {
+  "href": "/tools/pdf-to-images/",
+  "title": "PDF to Images",
+  "action": "Convert to images",
+  "relevance": 70,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg"
+  ]
+ },
+ {
+  "href": "/tools/pdf-to-long-image/",
+  "title": "PDF to Long Image Converter",
+  "action": "Make one long image",
+  "relevance": 35,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "image/jpeg",
+   "image/png",
+   "application/zip"
+  ]
+ },
+ {
+  "href": "/tools/pdf-to-markdown/",
+  "title": "PDF to Markdown Converter",
+  "action": "Convert to Markdown",
+  "relevance": 40,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "text/markdown"
+  ]
+ },
+ {
+  "href": "/tools/pdf-to-pptx/",
+  "title": "PDF to PowerPoint Converter",
+  "action": "Convert to PowerPoint",
+  "relevance": 55,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+  ]
+ },
+ {
+  "href": "/tools/pdf-to-text/",
+  "title": "PDF to Text",
+  "action": "Extract text",
+  "relevance": 70,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/pdf-to-webp/",
+  "title": "PDF to WebP",
+  "action": "Convert to WebP",
+  "relevance": 25,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "image/webp",
+   "image/png"
+  ]
+ },
+ {
+  "href": "/tools/pdf-to-docx/",
+  "title": "PDF to Word Converter",
+  "action": "Convert to Word",
+  "relevance": 80,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/pdf-word-counter/",
+  "title": "PDF Word & Character Counter",
+  "action": "Count words",
+  "relevance": 40,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/pptx-to-pdf/",
+  "title": "PowerPoint to PDF Converter",
+  "action": "Convert to PDF",
+  "relevance": 85,
+  "accepts": [
+   "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/protect-pdf/",
+  "title": "Protect PDF",
+  "action": "Add a password",
+  "relevance": 65,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/rasterize-pdf/",
+  "title": "Rasterize PDF Pages to Flat Images",
+  "action": "Flatten to images",
+  "relevance": 20,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/read-pdf-aloud/",
+  "title": "Read PDF Aloud with On-Device Voices",
+  "action": "Read aloud",
+  "relevance": 35,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/redact-pdf/",
+  "title": "Redact PDF",
+  "action": "Redact",
+  "relevance": 55,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/remove-blank-pdf-pages/",
+  "title": "Remove Blank Pages from a PDF",
+  "action": "Remove blank pages",
+  "relevance": 45,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/remove-pdf-metadata/",
+  "title": "Remove PDF Metadata",
+  "action": "Remove metadata",
+  "relevance": 35,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/reorder-pdf-pages/",
+  "title": "Reorder PDF Pages",
+  "action": "Reorder pages",
+  "relevance": 55,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/resize-pdf-pages/",
+  "title": "Resize PDF Pages",
+  "action": "Resize pages",
+  "relevance": 30,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/rotate-pdf/",
+  "title": "Rotate PDF",
+  "action": "Rotate",
+  "relevance": 70,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/search-multiple-pdfs/",
+  "title": "Search Text Across Multiple PDFs",
+  "action": "Search inside",
+  "relevance": 45,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/sign-pdf/",
+  "title": "Sign PDF",
+  "action": "Sign",
+  "relevance": 75,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/split-pdf/",
+  "title": "Split PDF",
+  "action": "Split",
+  "relevance": 85,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/split-pdf-by-bookmarks/",
+  "title": "Split PDF by Bookmarks",
+  "action": "Split by bookmarks",
+  "relevance": 25,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/split-pdf-by-size/",
+  "title": "Split PDF by File Size",
+  "action": "Split under a size limit",
+  "relevance": 30,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/split-pdf-spreads/",
+  "title": "Split PDF Spreads into Single Pages",
+  "action": "Split two-page spreads",
+  "relevance": 20,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/text-to-pdf/",
+  "title": "Text to PDF Converter",
+  "action": "Convert to PDF",
+  "relevance": 45,
+  "accepts": [
+   "text/plain",
+   "text/markdown",
+   "text/html"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/watermark-pdf/",
+  "title": "Watermark PDF",
+  "action": "Watermark",
+  "relevance": 55,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
+  "href": "/tools/docx-to-pdf/",
+  "title": "Word to PDF Converter",
+  "action": "Convert to PDF",
+  "relevance": 90,
+  "accepts": [
+   "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
+ },
+ {
   "href": "/tools/add-background-to-image/",
   "title": "Add Background to Transparent Image",
   "action": "Add a background",
