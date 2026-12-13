@@ -9517,5 +9517,604 @@
    "video cover image"
   ],
   "host": "social/social-image-maker"
+ },
+ {
+  "slug": "apk-inspector",
+  "category": "files",
+  "title": "Android APK Inspector",
+  "description": "See an Android app’s package name, version, SDK levels, permissions, components and file list by reading its .apk, with no install.",
+  "keywords": [
+   "apk analyzer",
+   "android manifest",
+   "app permissions",
+   "package name",
+   "version code",
+   "target sdk",
+   "apk contents",
+   "androidmanifest.xml"
+  ],
+  "host": "files/apk-inspector"
+ },
+ {
+  "slug": "batch-file-rename",
+  "category": "files",
+  "title": "Batch File Rename",
+  "description": "Rename many files at once with find and replace, regular expressions, numbering and dates, checking every new name before you save.",
+  "keywords": [
+   "bulk rename",
+   "mass rename",
+   "rename multiple files",
+   "sequential numbering",
+   "regex rename",
+   "add prefix",
+   "add date to file name",
+   "file name changer",
+   "renamer"
+  ],
+  "host": "files/batch-file-rename"
+ },
+ {
+  "slug": "batch-image-processor",
+  "category": "files",
+  "title": "Batch Image Processor",
+  "description": "Resize, convert and recompress a whole set of images in one go, and download the results as a single ZIP.",
+  "keywords": [
+   "bulk resize",
+   "resize many photos",
+   "convert images",
+   "compress photos",
+   "jpg",
+   "png",
+   "webp",
+   "bulk",
+   "shrink pictures",
+   "zip"
+  ],
+  "host": "files/batch-image-processor"
+ },
+ {
+  "slug": "bom-remover",
+  "category": "files",
+  "title": "Byte Order Mark (BOM) Remover",
+  "description": "Find and remove the invisible byte order mark at the start of UTF-8, UTF-16 or UTF-32 text files, or add a UTF-8 one where a program expects it.",
+  "keywords": [
+   "bom",
+   "utf-8 bom",
+   "strip bom",
+   "ef bb bf",
+   "zero width no-break space",
+   "utf-8 with signature",
+   "csv encoding",
+   "feff"
+  ],
+  "host": "files/bom-remover"
+ },
+ {
+  "slug": "checksum-file-tool",
+  "category": "files",
+  "title": "Checksum File Creator and Checker",
+  "description": "Create a SHA256SUMS or MD5SUMS list for a batch of files, or check files against one and see which match, changed or are missing.",
+  "keywords": [
+   "sha256sums",
+   "md5sums",
+   "sha256 checksum file",
+   "md5 checksum file",
+   "verify download",
+   "integrity check",
+   "hash list",
+   "checksum verification",
+   "sha512sums",
+   "file hashes"
+  ],
+  "host": "files/checksum-file-tool"
+ },
+ {
+  "slug": "dummy-file-generator",
+  "category": "files",
+  "title": "Dummy File Generator",
+  "description": "Create a test file of an exact size, filled with zeros, random bytes or repeated text, to try upload limits, disks and transfers.",
+  "keywords": [
+   "test file",
+   "fake file",
+   "random file",
+   "file of specific size",
+   "blank file",
+   "large file",
+   "upload limit test",
+   "filler file",
+   "zero file"
+  ],
+  "host": "files/dummy-file-generator"
+ },
+ {
+  "slug": "duplicate-file-finder",
+  "category": "files",
+  "title": "Duplicate File Finder",
+  "description": "Find files with identical content in a folder or a set of files, grouped, with the space the extra copies take.",
+  "keywords": [
+   "duplicates",
+   "identical files",
+   "same content",
+   "dedupe",
+   "clean up folder",
+   "free disk space",
+   "copies",
+   "sha-256"
+  ],
+  "host": "files/duplicate-file-finder"
+ },
+ {
+  "slug": "eml-viewer",
+  "category": "files",
+  "title": "Email Viewer for EML and MBOX Files",
+  "description": "Open .eml messages and .mbox mailboxes to read the headers and body and save attachments, with remote images and trackers blocked.",
+  "keywords": [
+   "open eml file",
+   "mbox reader",
+   "read email file",
+   "email attachments",
+   "extract attachments",
+   "tracking pixel",
+   "email headers",
+   "mailbox export",
+   "saved email",
+   "message rfc822"
+  ],
+  "host": "files/eml-viewer"
+ },
+ {
+  "slug": "file-compare",
+  "category": "files",
+  "title": "File Compare",
+  "description": "Check whether two files are byte-for-byte identical and find the exact offset where they first differ.",
+  "keywords": [
+   "identical",
+   "byte by byte",
+   "binary diff",
+   "checksum",
+   "verify copy",
+   "same file",
+   "sha-256",
+   "first difference"
+  ],
+  "host": "files/file-compare"
+ },
+ {
+  "slug": "file-inspector",
+  "category": "files",
+  "title": "File Inspector",
+  "description": "Find out what any file really is from its bytes, with its size, date, details from inside it and a hex preview of its header.",
+  "keywords": [
+   "what is this file",
+   "file signature",
+   "magic bytes",
+   "file metadata",
+   "unknown file",
+   "file format",
+   "identify file",
+   "file header",
+   "mime type",
+   "wrong extension"
+  ],
+  "host": "files/file-inspector"
+ },
+ {
+  "slug": "file-splitter-joiner",
+  "category": "files",
+  "title": "File Splitter and Joiner",
+  "description": "Split a large file into numbered parts of a chosen size, then join the parts back into the original, checked with SHA-256.",
+  "keywords": [
+   "split file",
+   "join files",
+   "file chopper",
+   "cut large file",
+   "001 file",
+   "combine parts",
+   "chunk file",
+   "email attachment size"
+  ],
+  "host": "files/file-splitter-joiner"
+ },
+ {
+  "slug": "file-type-detector",
+  "category": "files",
+  "title": "File Type Detector",
+  "description": "Check whether a file is what its extension claims by reading its signature bytes, and catch files that were renamed.",
+  "keywords": [
+   "real file type",
+   "check file extension",
+   "renamed file",
+   "fake extension",
+   "magic number",
+   "file signature check",
+   "no extension",
+   "what format is this"
+  ],
+  "host": "files/file-inspector"
+ },
+ {
+  "slug": "folder-overview",
+  "category": "files",
+  "title": "Folder Overview",
+  "description": "Count the files in a folder by extension and by kind, with the total size of each group and its share of the whole.",
+  "keywords": [
+   "count files by type",
+   "file types in folder",
+   "folder inventory",
+   "extension count",
+   "folder summary",
+   "how many photos",
+   "file statistics"
+  ],
+  "host": "files/folder-size-analyzer"
+ },
+ {
+  "slug": "folder-size-analyzer",
+  "category": "files",
+  "title": "Folder Size Analyzer",
+  "description": "Drop a folder to see which files and subfolders take the most space, as sortable tables with each one’s share of the total.",
+  "keywords": [
+   "disk usage",
+   "what is taking up space",
+   "largest files",
+   "big files",
+   "directory size",
+   "storage analyzer",
+   "free up space",
+   "du"
+  ],
+  "host": "files/folder-size-analyzer"
+ },
+ {
+  "slug": "folder-tree-generator",
+  "category": "files",
+  "title": "Folder Tree Diagram Generator",
+  "description": "Drop a folder to get a text tree diagram of its files and subfolders, with patterns to leave things out, ready to paste into docs.",
+  "keywords": [
+   "directory tree",
+   "tree command",
+   "project structure",
+   "file structure diagram",
+   "readme tree",
+   "folder structure",
+   "ascii tree",
+   "list folder contents"
+  ],
+  "host": "files/folder-tree-generator"
+ },
+ {
+  "slug": "gzip-tool",
+  "category": "files",
+  "title": "Gzip Compress and Decompress",
+  "description": "Compress files to .gz, or open .gz, .tgz and zlib files, in your browser. Checksums are verified so a damaged file is caught.",
+  "keywords": [
+   "gunzip",
+   "gz",
+   "tar.gz",
+   "tgz",
+   "deflate",
+   "zlib",
+   "unzip gz",
+   "open gz file",
+   "extract gz",
+   "gzip online"
+  ],
+  "host": "files/gzip-tool"
+ },
+ {
+  "slug": "hex-viewer",
+  "category": "files",
+  "title": "Hex Viewer",
+  "description": "Look at the raw bytes of any file in hex and text, page by page, with offset jumps, byte search and a value inspector.",
+  "keywords": [
+   "hex dump",
+   "hex editor",
+   "binary viewer",
+   "byte viewer",
+   "hexadecimal",
+   "view raw bytes",
+   "find bytes in file",
+   "data inspector",
+   "little endian",
+   "xxd"
+  ],
+  "host": "files/hex-viewer"
+ },
+ {
+  "slug": "ics-calendar-tool",
+  "category": "files",
+  "title": "ICS Calendar Viewer & Builder",
+  "description": "Inspect .ics iCalendar files, read recurrence rules and attendees, export events to CSV or JSON, or build a fresh .ics invite offline.",
+  "keywords": [
+   "ics viewer",
+   "ics file viewer",
+   "ical viewer",
+   "open ics file",
+   "ics to csv",
+   "ics to json",
+   "ical to csv",
+   "calendar file viewer",
+   "ics generator",
+   "create ics file",
+   "ics builder",
+   "icalendar parser",
+   "rrule viewer",
+   "calendar invite viewer"
+  ],
+  "host": "files/ics-calendar-tool"
+ },
+ {
+  "slug": "notebook-viewer",
+  "category": "files",
+  "title": "Jupyter Notebook Viewer",
+  "description": "Read a Jupyter .ipynb notebook as a page: its Markdown text, code and saved outputs, including tables, charts and errors, without running it.",
+  "keywords": [
+   "ipynb viewer",
+   "open ipynb",
+   "jupyter viewer",
+   "python notebook",
+   "ipynb reader",
+   "read notebook without jupyter",
+   "ipynb to python",
+   "notebook preview"
+  ],
+  "host": "files/notebook-viewer"
+ },
+ {
+  "slug": "line-ending-converter",
+  "category": "files",
+  "title": "Line Ending Converter (CRLF, LF, CR)",
+  "description": "See whether text files use Windows CRLF, Unix LF or old Mac CR line breaks, and convert a whole batch to one style.",
+  "keywords": [
+   "crlf to lf",
+   "lf to crlf",
+   "dos2unix",
+   "unix2dos",
+   "newline",
+   "carriage return",
+   "windows line breaks",
+   "eol",
+   "control m"
+  ],
+  "host": "files/line-ending-converter"
+ },
+ {
+  "slug": "mime-type-lookup",
+  "category": "files",
+  "title": "MIME Type Lookup",
+  "description": "Find the MIME type for a file extension, or the extensions for a MIME type, for many lines at once, with outdated names pointed to the right one.",
+  "keywords": [
+   "content type",
+   "media type",
+   "file extension",
+   "content-type header",
+   "extension to mime",
+   "mime to extension",
+   "iana media types",
+   "accept attribute"
+  ],
+  "host": "files/mime-type-lookup"
+ },
+ {
+  "slug": "odt-viewer",
+  "category": "files",
+  "title": "ODT Viewer: Read OpenDocument Text",
+  "description": "Open an OpenDocument text file (.odt) without a word processor, read it with its headings, lists and tables, and save its text.",
+  "keywords": [
+   "open odt",
+   "odt to text",
+   "odt to html",
+   "opendocument",
+   "libreoffice writer",
+   "openoffice document",
+   "view odt online",
+   "without libreoffice",
+   "extract text",
+   "word processor file"
+  ],
+  "host": "files/odt-viewer"
+ },
+ {
+  "slug": "outlook-msg-viewer",
+  "category": "files",
+  "title": "Outlook MSG Viewer and Attachment Saver",
+  "description": "Open Outlook .msg files to read the sender, recipients, date and body and save the attachments, with remote images and trackers blocked.",
+  "keywords": [
+   "open msg file",
+   "msg viewer",
+   "outlook msg",
+   "msg file reader",
+   "msg attachments",
+   "save msg attachments",
+   "msg tracking pixel",
+   "msg internet headers",
+   "msg email file",
+   "vnd.ms-outlook"
+  ],
+  "host": "files/eml-viewer"
+ },
+ {
+  "slug": "encrypted-zip-creator",
+  "category": "files",
+  "title": "Password Protected ZIP Creator (AES-256)",
+  "description": "Put files into a password-protected ZIP archive encrypted with AES-256, built on your device so the files and password never leave it.",
+  "keywords": [
+   "encrypt zip",
+   "zip with password",
+   "password protect files",
+   "zip encryption",
+   "aes zip",
+   "protect folder",
+   "lock files",
+   "encrypted archive"
+  ],
+  "host": "files/encrypted-zip-creator"
+ },
+ {
+  "slug": "pe-elf-inspector",
+  "category": "files",
+  "title": "PE and ELF Executable Inspector",
+  "description": "Read the headers, sections, imports, exports and security flags of Windows .exe and .dll files and Linux ELF programs and libraries.",
+  "keywords": [
+   "exe viewer",
+   "dll exports",
+   "import table",
+   "portable executable",
+   "elf header",
+   "executable sections",
+   "linux binary info",
+   "binary analysis",
+   "shared library dependencies",
+   "aslr check"
+  ],
+  "host": "files/pe-elf-inspector"
+ },
+ {
+  "slug": "plist-viewer",
+  "category": "files",
+  "title": "Plist Viewer and Converter",
+  "description": "Open a binary or XML property list (.plist) from macOS or iOS and read it as tidy XML or as JSON, with its keys, types and nesting.",
+  "keywords": [
+   "binary plist",
+   "bplist",
+   "info.plist",
+   "property list",
+   "plist to xml",
+   "plist to json",
+   "macos preferences",
+   "ios app settings",
+   "nskeyedarchiver",
+   "plutil"
+  ],
+  "host": "files/plist-viewer"
+ },
+ {
+  "slug": "text-encoding-converter",
+  "category": "files",
+  "title": "Text Encoding Converter & Mojibake Fixer",
+  "description": "Detect file encodings (UTF-8, UTF-16, Windows-1252, Latin-1, Shift-JIS), convert charsets with or without BOM, and fix garbled mojibake locally.",
+  "keywords": [
+   "text encoding converter",
+   "charset converter",
+   "utf-8 converter",
+   "windows-1252 to utf-8",
+   "latin-1 to utf-8",
+   "iso-8859-1 to utf-8",
+   "utf-16 to utf-8",
+   "shift-jis to utf-8",
+   "mojibake fixer",
+   "fix garbled text",
+   "detect file encoding",
+   "ansi to utf-8",
+   "character encoding"
+  ],
+  "host": "files/text-encoding-converter"
+ },
+ {
+  "slug": "torrent-file-inspector",
+  "category": "files",
+  "title": "Torrent File Inspector",
+  "description": "Open a .torrent file to see its name, file list, sizes, trackers and info hash, and copy a magnet link that points to the same content.",
+  "keywords": [
+   "torrent viewer",
+   "info hash",
+   "magnet link",
+   "torrent to magnet",
+   "bittorrent",
+   "tracker list",
+   "torrent contents",
+   "bencode"
+  ],
+  "host": "files/torrent-file-inspector"
+ },
+ {
+  "slug": "vcf-contacts-converter",
+  "category": "files",
+  "title": "VCF Contacts Converter (vCard and CSV)",
+  "description": "Convert vCard (.vcf) contacts to CSV and CSV back to vCard, and combine contact files while merging duplicate people.",
+  "keywords": [
+   "vcard to csv",
+   "csv to vcard",
+   "vcf to excel",
+   "contacts to spreadsheet",
+   "merge contacts",
+   "duplicate contacts",
+   "import contacts",
+   "address book export",
+   "vcf file"
+  ],
+  "host": "files/vcf-contacts-converter"
+ },
+ {
+  "slug": "docx-viewer",
+  "category": "files",
+  "title": "Word Document Viewer and Printer",
+  "description": "Open a Word .docx document in your browser to read it page by page and print it, without uploading it or installing a word processor.",
+  "keywords": [
+   "docx reader",
+   "open docx file",
+   "view word file",
+   "print docx",
+   "docx preview",
+   "read word document without word",
+   "docx opener",
+   "word file viewer"
+  ],
+  "host": "files/docx-viewer"
+ },
+ {
+  "slug": "zip-browser",
+  "category": "files",
+  "title": "ZIP Browser",
+  "description": "Look inside a ZIP archive as a folder tree with sizes, compression and dates, and preview single files without unpacking it.",
+  "keywords": [
+   "zip viewer",
+   "list zip contents",
+   "peek inside zip",
+   "archive explorer",
+   "compression ratio",
+   "docx internals",
+   "epub contents",
+   "jar contents",
+   "open zip online",
+   "unzip preview"
+  ],
+  "host": "files/zip-browser"
+ },
+ {
+  "slug": "zip-extractor",
+  "category": "files",
+  "title": "Zip Extractor",
+  "description": "Open a .zip archive in your browser and download the files inside, one by one or all together, with the archive unpacked on your device.",
+  "keywords": [
+   "unzip",
+   "extract zip",
+   "open zip",
+   "unpack",
+   "decompress",
+   "zip viewer",
+   "zip opener",
+   "archive",
+   "uncompress"
+  ],
+  "host": "files/zip-extractor"
+ },
+ {
+  "slug": "zip-maker",
+  "category": "files",
+  "title": "Zip File Maker",
+  "description": "Combine files into a single .zip archive in your browser, with a choice of compression level, that opens on any computer or phone.",
+  "keywords": [
+   "zip",
+   "create zip",
+   "compress files",
+   "archive",
+   "bundle files",
+   "zip folder",
+   "make zip",
+   "compress",
+   "pack files"
+  ],
+  "host": "files/zip-maker"
  }
 ]

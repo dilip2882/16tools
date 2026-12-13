@@ -2111,5 +2111,336 @@
   "produces": [
    "text/plain"
   ]
+ },
+ {
+  "href": "/tools/apk-inspector/",
+  "title": "Android APK Inspector",
+  "action": "Inspect app",
+  "relevance": 95,
+  "accepts": [
+   "application/vnd.android.package-archive"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/batch-file-rename/",
+  "title": "Batch File Rename",
+  "action": "Rename",
+  "relevance": 30,
+  "accepts": [
+   "*"
+  ],
+  "produces": [
+   "application/zip"
+  ]
+ },
+ {
+  "href": "/tools/batch-image-processor/",
+  "title": "Batch Image Processor",
+  "action": "Process all",
+  "relevance": 55,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "application/zip"
+  ]
+ },
+ {
+  "href": "/tools/bom-remover/",
+  "title": "Byte Order Mark (BOM) Remover",
+  "action": "Remove byte order mark",
+  "relevance": 10,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "textual"
+  ]
+ },
+ {
+  "href": "/tools/checksum-file-tool/",
+  "title": "Checksum File Creator and Checker",
+  "action": "Create or check checksums",
+  "relevance": 30,
+  "accepts": [
+   "*"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/duplicate-file-finder/",
+  "title": "Duplicate File Finder",
+  "action": "Find duplicates",
+  "relevance": 20,
+  "accepts": [
+   "*"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/eml-viewer/",
+  "title": "Email Viewer for EML and MBOX Files",
+  "action": "Open email",
+  "relevance": 95,
+  "accepts": [
+   "message/rfc822",
+   "application/mbox",
+   "application/vnd.ms-outlook"
+  ],
+  "produces": [
+   "*"
+  ]
+ },
+ {
+  "href": "/tools/file-compare/",
+  "title": "File Compare",
+  "action": "Check identical",
+  "relevance": 35,
+  "accepts": [
+   "*"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/file-inspector/",
+  "title": "File Inspector",
+  "action": "Inspect file",
+  "relevance": 35,
+  "accepts": [
+   "*"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/file-splitter-joiner/",
+  "title": "File Splitter and Joiner",
+  "action": "Split into parts",
+  "relevance": 15,
+  "accepts": [
+   "*"
+  ],
+  "produces": [
+   "*"
+  ]
+ },
+ {
+  "href": "/tools/folder-size-analyzer/",
+  "title": "Folder Size Analyzer",
+  "action": "Find the biggest files",
+  "relevance": 20,
+  "accepts": [
+   "*"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/folder-tree-generator/",
+  "title": "Folder Tree Diagram Generator",
+  "action": "Draw folder tree",
+  "relevance": 15,
+  "accepts": [
+   "*"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/gzip-tool/",
+  "title": "Gzip Compress and Decompress",
+  "action": "Gzip or gunzip",
+  "relevance": 25,
+  "accepts": [
+   "application/gzip",
+   "*"
+  ],
+  "produces": [
+   "application/gzip",
+   "*"
+  ]
+ },
+ {
+  "href": "/tools/hex-viewer/",
+  "title": "Hex Viewer",
+  "action": "View bytes",
+  "relevance": 20,
+  "accepts": [
+   "*"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/ics-calendar-tool/",
+  "title": "ICS Calendar Viewer & Builder",
+  "action": "Inspect calendar",
+  "relevance": 92,
+  "accepts": [
+   "text/calendar"
+  ],
+  "produces": [
+   "text/calendar",
+   "text/csv",
+   "application/json"
+  ]
+ },
+ {
+  "href": "/tools/notebook-viewer/",
+  "title": "Jupyter Notebook Viewer",
+  "action": "View notebook",
+  "relevance": 95,
+  "accepts": [
+   "application/x-ipynb+json"
+  ],
+  "produces": [
+   "text/plain"
+  ]
+ },
+ {
+  "href": "/tools/line-ending-converter/",
+  "title": "Line Ending Converter (CRLF, LF, CR)",
+  "action": "Change line endings",
+  "relevance": 15,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "textual"
+  ]
+ },
+ {
+  "href": "/tools/odt-viewer/",
+  "title": "ODT Viewer: Read OpenDocument Text",
+  "action": "View document",
+  "relevance": 90,
+  "accepts": [
+   "application/vnd.oasis.opendocument.text"
+  ],
+  "produces": [
+   "text/plain",
+   "text/html"
+  ]
+ },
+ {
+  "href": "/tools/encrypted-zip-creator/",
+  "title": "Password Protected ZIP Creator (AES-256)",
+  "action": "Add to an encrypted ZIP",
+  "relevance": 40,
+  "accepts": [
+   "*"
+  ],
+  "produces": [
+   "application/zip"
+  ]
+ },
+ {
+  "href": "/tools/pe-elf-inspector/",
+  "title": "PE and ELF Executable Inspector",
+  "action": "Inspect executable",
+  "relevance": 90,
+  "accepts": [
+   "application/vnd.microsoft.portable-executable",
+   "application/x-elf"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/plist-viewer/",
+  "title": "Plist Viewer and Converter",
+  "action": "View property list",
+  "relevance": 95,
+  "accepts": [
+   "application/x-plist"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/text-encoding-converter/",
+  "title": "Text Encoding Converter & Mojibake Fixer",
+  "action": "Convert text encoding",
+  "relevance": 25,
+  "accepts": [
+   "textual"
+  ],
+  "produces": [
+   "textual"
+  ]
+ },
+ {
+  "href": "/tools/torrent-file-inspector/",
+  "title": "Torrent File Inspector",
+  "action": "Inspect torrent",
+  "relevance": 95,
+  "accepts": [
+   "application/x-bittorrent"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/vcf-contacts-converter/",
+  "title": "VCF Contacts Converter (vCard and CSV)",
+  "action": "Convert contacts",
+  "relevance": 85,
+  "accepts": [
+   "text/vcard",
+   "text/csv"
+  ],
+  "produces": [
+   "text/vcard",
+   "text/csv"
+  ]
+ },
+ {
+  "href": "/tools/docx-viewer/",
+  "title": "Word Document Viewer and Printer",
+  "action": "View and print",
+  "relevance": 85,
+  "accepts": [
+   "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  ],
+  "produces": []
+ },
+ {
+  "href": "/tools/zip-browser/",
+  "title": "ZIP Browser",
+  "action": "Browse contents",
+  "relevance": 60,
+  "accepts": [
+   "application/zip",
+   "application/epub+zip",
+   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+   "application/java-archive"
+  ],
+  "produces": [
+   "*"
+  ]
+ },
+ {
+  "href": "/tools/zip-extractor/",
+  "title": "Zip Extractor",
+  "action": "Extract",
+  "relevance": 85,
+  "accepts": [
+   "application/zip"
+  ],
+  "produces": [
+   "*"
+  ]
+ },
+ {
+  "href": "/tools/zip-maker/",
+  "title": "Zip File Maker",
+  "action": "Add to a ZIP",
+  "relevance": 50,
+  "accepts": [
+   "*"
+  ],
+  "produces": [
+   "application/zip"
+  ]
  }
 ]
