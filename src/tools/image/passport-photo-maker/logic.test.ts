@@ -177,7 +177,7 @@ describe('sheetLayout', () => {
       expect(cell.y + 45).toBeLessThanOrEqual(sheet.height - SHEET_MARGIN + 1e-9);
     }
     const first = sheet.cells[0];
-    const last = sheet.cells[sheet.cells.length - 1];
+    const last = sheet.cells.at(-1);
     expect(first && last && first.x + (last.x + 35)).toBeCloseTo(sheet.width, 6);
     expect(sheet.cells[1]?.x).toBeCloseTo((first?.x ?? 0) + 35 + SHEET_GAP, 9);
   });

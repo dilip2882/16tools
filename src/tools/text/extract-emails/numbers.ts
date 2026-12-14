@@ -164,7 +164,7 @@ export function extractNumbers(text: string, options: NumberOptions): NumbersRes
   const values = found.map((item) => item.value);
   const sorted = values.toSorted(compareDecimals);
   const min = sorted[0];
-  const max = sorted[sorted.length - 1];
+  const max = sorted.at(-1);
   if (!min || !max) return { output: '', notice: { tone: 'info', text: s.noNumbers } };
   return {
     output: found.map((item) => item.text).join('\n'),

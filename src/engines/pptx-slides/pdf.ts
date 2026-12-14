@@ -296,7 +296,7 @@ function arrowHead(
   ) as [number, number][];
   if (points.length < 2) return [];
   const [tip, from] = atEnd
-    ? [points[points.length - 1] as [number, number], points[points.length - 2] as [number, number]]
+    ? [points.at(-1) as [number, number], points.at(-2) as [number, number]]
     : [points[0] as [number, number], points[1] as [number, number]];
   const kind = atEnd ? stroke.tail : stroke.head;
   if (kind === 'none') return [];
@@ -627,7 +627,7 @@ const line = (x1: number, y1: number, x2: number, y2: number): ShapePath => ({
 async function drawTable(drawing: Drawing, table: TableItem): Promise<void> {
   const { placement } = table;
   const xs = [0];
-  for (const width of table.columns) xs.push((xs[xs.length - 1] as number) + width);
+  for (const width of table.columns) xs.push((xs.at(-1) as number) + width);
   // Rows grow to fit their text, as PowerPoint's do.
   const heights = table.rows.map((row) => {
     let needed = row.height;
@@ -648,12 +648,12 @@ async function drawTable(drawing: Drawing, table: TableItem): Promise<void> {
     return needed;
   });
   const ys = [0];
-  for (const height of heights) ys.push((ys[ys.length - 1] as number) + height);
-  const totalHeight = ys[ys.length - 1] as number;
+  for (const height of heights) ys.push((ys.at(-1) as number) + height);
+  const totalHeight = ys.at(-1) as number;
   const box = {
     x: placement.x,
     y: placement.y,
-    width: xs[xs.length - 1] as number,
+    width: xs.at(-1) as number,
     height: totalHeight,
   };
   const matrix = placementMatrix(box, placement.rotation, false, false, drawing.pageHeight);

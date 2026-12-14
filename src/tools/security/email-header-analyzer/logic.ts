@@ -24,7 +24,7 @@ export function parseHeaderBlock(text: string): Header[] {
       continue;
     }
     if (index === 0 && line.startsWith('From ')) continue;
-    const previous = headers[headers.length - 1];
+    const previous = headers.at(-1);
     if (/^[ \t]/.test(line)) {
       if (previous) previous.value = `${previous.value} ${line.trim()}`;
       continue;
@@ -314,7 +314,7 @@ export function inspectHeaders(text: string, partial = false): Readout {
   });
   const times = hops.flatMap((hop) => (hop.time === null ? [] : [hop.time]));
   const start = sent ?? times[0];
-  const end = times[times.length - 1];
+  const end = times.at(-1);
   const total = start !== undefined && end !== undefined ? end - start : null;
 
   // Authentication: the topmost Authentication-Results is the receiving server's own.

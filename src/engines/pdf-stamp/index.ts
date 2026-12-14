@@ -85,7 +85,7 @@ export function splitRuns(text: string): TextRun[] {
   const runs: TextRun[] = [];
   for (const cluster of line.match(/\P{M}\p{M}*|\p{M}+/gu) ?? []) {
     const kind = isStandardFontText(cluster) ? 'font' : 'image';
-    const last = runs[runs.length - 1];
+    const last = runs.at(-1);
     if (last?.kind === kind) last.text += cluster;
     else runs.push({ text: cluster, kind });
   }

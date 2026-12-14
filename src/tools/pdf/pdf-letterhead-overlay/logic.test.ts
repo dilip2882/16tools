@@ -210,7 +210,7 @@ describe('applyLetterhead', () => {
     for (let index = 0; index < 3; index += 1) {
       const refs = contentRefs(document, index);
       expect(streamText(document, refs[0]!)).toMatch(/^q\s[\s\S]*cm\s+\/Letterhead-?\d*\s+Do\s+Q/);
-      expect(streamText(document, refs[refs.length - 1]!)).not.toMatch(/Letterhead/);
+      expect(streamText(document, refs.at(-1)!)).not.toMatch(/Letterhead/);
       expect(xObjectCount(document, index)).toBe(1);
     }
   });
@@ -225,7 +225,7 @@ describe('applyLetterhead', () => {
     expect(xObjectCount(document, 0)).toBe(0);
     for (const index of [1, 2]) {
       const refs = contentRefs(document, index);
-      expect(streamText(document, refs[refs.length - 1]!)).toMatch(/\/Letterhead-?\d*\s+Do/);
+      expect(streamText(document, refs.at(-1)!)).toMatch(/\/Letterhead-?\d*\s+Do/);
       expect(streamText(document, refs[0]!)).not.toMatch(/Letterhead/);
     }
   });

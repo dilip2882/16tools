@@ -40,7 +40,7 @@ function wholeDigits(text: string, separators: ReadonlySet<string>): string | nu
   }
   groups.push(current);
   const first = groups[0] ?? '';
-  const last = groups[groups.length - 1] ?? '';
+  const last = groups.at(-1) ?? '';
   if (first.length < 1 || first.length > 3 || last.length !== 3) return null;
   if (groups.slice(1, -1).some((group) => group.length < 2 || group.length > 3)) return null;
   return groups.join('');

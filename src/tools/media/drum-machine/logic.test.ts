@@ -128,7 +128,7 @@ describe('sounds', () => {
       }
       expect(peak).toBeGreaterThan(0.2);
       expect(peak).toBeLessThanOrEqual(0.9 + 1e-6);
-      expect(Math.abs(hit[hit.length - 1] ?? 1)).toBe(0);
+      expect(Math.abs(hit.at(-1) ?? 1)).toBe(0);
     }
   });
 

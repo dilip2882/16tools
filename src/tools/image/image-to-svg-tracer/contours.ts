@@ -147,7 +147,7 @@ export function traceContours(labels: Uint8Array, width: number, height: number)
       startVertex: start,
       endVertex: vertex,
     };
-    if (segment.closed && dirs.length > 1 && dirs[0] === dirs[dirs.length - 1]) {
+    if (segment.closed && dirs.length > 1 && dirs[0] === dirs.at(-1)) {
       // The walk began mid-run: start it at the turn before instead.
       const tail = lens.pop()!;
       dirs.pop();
@@ -196,7 +196,7 @@ export function traceContours(labels: Uint8Array, width: number, height: number)
       const at = backwards ? segment.startVertex : segment.endVertex;
       const arriving = backwards
         ? (segment.dirs[0]! + 2) & 3
-        : segment.dirs[segment.dirs.length - 1]!;
+        : segment.dirs.at(-1)!;
       const vx = at % vw;
       const vy = (at - vx) / vw;
       // Hugging the shape: the tightest turn towards it that is one of its edges.
@@ -217,7 +217,7 @@ export function traceContours(labels: Uint8Array, width: number, height: number)
     // (it may have been moved to a turn), and walked backwards it leaves by its last edge.
     const backwards = (first & 1) === 1;
     const at = backwards ? opening.endVertex : opening.startVertex;
-    const leaving = backwards ? (opening.dirs[opening.dirs.length - 1]! + 2) & 3 : opening.dirs[0]!;
+    const leaving = backwards ? (opening.dirs.at(-1)! + 2) & 3 : opening.dirs[0]!;
     const vx = opening.closed ? opening.x : at % vw;
     const vy = opening.closed ? opening.y : (at - (at % vw)) / vw;
     const px = vx - (leaving === 1 || leaving === 2 ? 1 : 0);

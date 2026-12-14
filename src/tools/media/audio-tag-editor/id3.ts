@@ -258,7 +258,7 @@ export function readStrings(bytes: Uint8Array, encoding: number): string[] {
     at = next;
   }
   // A trailing terminator is not an extra empty value.
-  while (out.length > 1 && out[out.length - 1] === '') out.pop();
+  while (out.length > 1 && out.at(-1) === '') out.pop();
   return out;
 }
 

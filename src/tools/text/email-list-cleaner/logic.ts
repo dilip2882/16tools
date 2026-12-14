@@ -58,7 +58,7 @@ export function parseAddress(candidate: string): Address | null {
     if (!LABEL_CHARS.test(label) || bytes(label) > MAX_LABEL_BYTES) return null;
     if (label.startsWith('-') || label.endsWith('-')) return null;
   }
-  if (!TOP_LEVEL.test(labels[labels.length - 1]!)) return null;
+  if (!TOP_LEVEL.test(labels.at(-1)!)) return null;
   return { local, domain };
 }
 

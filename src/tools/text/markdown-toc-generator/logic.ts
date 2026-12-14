@@ -145,7 +145,7 @@ export function buildToc(headings: Heading[], options: Options): TocResult {
   const lines: string[] = [];
 
   for (const heading of chosen) {
-    while (stack.length > 0 && (stack[stack.length - 1] ?? 0) >= heading.level) stack.pop();
+    while (stack.length > 0 && (stack.at(-1) ?? 0) >= heading.level) stack.pop();
     const depth = stack.length;
     stack.push(heading.level);
     counters.length = depth + 1;

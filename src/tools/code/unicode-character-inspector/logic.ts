@@ -172,7 +172,7 @@ export function approximateGraphemes(
       previous === ZWJ ||
       (isRegionalIndicator(cp) && pendingIndicator);
     pendingIndicator = isRegionalIndicator(cp) && !(extend && isRegionalIndicator(previous));
-    const last = clusters[clusters.length - 1];
+    const last = clusters.at(-1);
     if (extend && last) last.push(i);
     else clusters.push([i]);
   }
@@ -478,7 +478,7 @@ export function scriptName(script: string): string {
 function listScripts(scripts: readonly string[]): string {
   const names = scripts.map(scriptName);
   if (names.length < 2) return names.join('');
-  return s.scriptList(names.slice(0, -1).join(s.scriptListSeparator), names[names.length - 1]!);
+  return s.scriptList(names.slice(0, -1).join(s.scriptListSeparator), names.at(-1)!);
 }
 
 function notesFor(info: CharInfo): string {

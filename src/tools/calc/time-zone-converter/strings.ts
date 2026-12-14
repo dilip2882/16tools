@@ -23,7 +23,7 @@ export const s = defineStrings('calc/time-zone-converter', {
   joinList: (items: string[]) =>
     items.length <= 1
       ? (items[0] ?? '')
-      : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1] ?? ''}`,
+      : `${items.slice(0, -1).join(', ')} and ${items.at(-1) ?? ''}`,
   gap: (asked: string, shown: string, city: string) =>
     `${asked} does not exist in ${city} that day: the clocks skip it. The nearest real time, ${shown}, is shown.`,
   ambiguous: (asked: string, city: string) =>

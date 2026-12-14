@@ -180,7 +180,7 @@ export function writeJson(
   };
   open(value, 0);
   while (stack.length > 0 && out.length <= limit) {
-    const top = stack[stack.length - 1]!;
+    const top = stack.at(-1)!;
     const size = top.kind === 'array' ? top.items.length : top.keys.length;
     if (top.i >= size) {
       stack.pop();

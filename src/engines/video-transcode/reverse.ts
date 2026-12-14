@@ -22,7 +22,7 @@ export function pictureGroups(table: SampleTable): { first: number; last: number
   for (let i = 0; i < table.count; i += 1) {
     if (table.sync[i] || groups.length === 0) groups.push({ first: i, last: i });
     else {
-      const group = groups[groups.length - 1];
+      const group = groups.at(-1);
       if (group) group.last = i;
     }
   }

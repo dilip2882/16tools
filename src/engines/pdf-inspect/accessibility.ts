@@ -328,7 +328,7 @@ export function readStructure(
   ];
   let visits = 0;
   while (stack.length > 0) {
-    const frame = stack[stack.length - 1] as Frame;
+    const frame = stack.at(-1) as Frame;
     if (frame.index >= frame.items.length) {
       stack.pop();
       continue;

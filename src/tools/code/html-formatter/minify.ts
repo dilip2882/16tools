@@ -389,7 +389,7 @@ export async function minifyHtml(
   const kept: Token[] = [];
   for (const token of tokens) {
     if (token.kind === 'comment' && options.removeComments && !isConditional(token.raw)) continue;
-    const last = kept[kept.length - 1];
+    const last = kept.at(-1);
     if (token.kind === 'text' && last?.kind === 'text') {
       last.value += token.value;
       continue;

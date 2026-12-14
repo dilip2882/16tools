@@ -240,8 +240,8 @@ export function wrapText(
   if (lines.length <= maxLines) return lines;
   const kept = lines.slice(0, Math.max(0, maxLines));
   if (kept.length === 0) return kept;
-  let last = `${kept[kept.length - 1] as string}…`;
-  const parts = graphemes(kept[kept.length - 1] as string);
+  let last = `${kept.at(-1) as string}…`;
+  const parts = graphemes(kept.at(-1) as string);
   while (parts.length > 0 && measure(last) > maxWidth) {
     parts.pop();
     last = `${parts.join('').trimEnd()}…`;

@@ -101,7 +101,7 @@ function outlineItems(lib: PdfLib, pdf: PDFDocument): { items: Item[]; truncated
     { link: root.get(lib.PDFName.of(N.first)), depth: 0 },
   ];
   while (stack.length > 0) {
-    const top = stack[stack.length - 1];
+    const top = stack.at(-1);
     if (!top) break;
     const link = top.link;
     const ref = link instanceof lib.PDFRef ? link : null;
@@ -354,7 +354,7 @@ export async function writeOutline(
       }
       context.assign(self, dict);
     });
-    return { first: refs[0], last: refs[refs.length - 1] };
+    return { first: refs[0], last: refs.at(-1) };
   };
 
   const oldRoot = pdf.catalog.get(name(N.outlines));

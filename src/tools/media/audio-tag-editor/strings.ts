@@ -80,7 +80,7 @@ export const s = defineStrings('media/audio-tag-editor', {
   renamedIntro:
     'Kept under their ID3v2.4 names, which ID3v2.3 does not have, so a player that reads only ID3v2.3 may not show them:',
   convertedFrom: (ids: string[]) =>
-    `from ${ids.length > 1 ? `${ids.slice(0, -1).join(', ')} and ${ids[ids.length - 1]}` : (ids[0] ?? '')}`,
+    `from ${ids.length > 1 ? `${ids.slice(0, -1).join(', ')} and ${ids.at(-1)}` : (ids[0] ?? '')}`,
   frameLine: (name: string, id: string) => `${name} (${id})`,
   frameLineDetail: (name: string, id: string, detail: string) => `${name} (${id}, ${detail})`,
   lostLine: (what: string, reason: string) => `${what}: ${reason}`,

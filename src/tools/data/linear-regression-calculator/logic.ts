@@ -35,7 +35,7 @@ function splitLine(line: string): string[] {
   );
   // Empty cells after the values (a spreadsheet's unused columns) are dropped; an empty cell
   // between them is kept, so it is reported rather than closed up into a different pair.
-  while (parts.length && parts[parts.length - 1] === '') parts.pop();
+  while (parts.length && parts.at(-1) === '') parts.pop();
   return parts;
 }
 
@@ -188,7 +188,7 @@ function expand(centred: Centred): number[] {
   const { xMean, xScale, yMean, yScale, b } = centred;
   const a0 = -xMean / xScale;
   const a1 = 1 / xScale;
-  let poly = [b[b.length - 1] ?? 0];
+  let poly = [b.at(-1) ?? 0];
   for (let j = b.length - 2; j >= 0; j--) {
     const next = Array.from({ length: poly.length + 1 }, () => 0);
     poly.forEach((c, i) => {

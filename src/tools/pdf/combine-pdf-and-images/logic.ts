@@ -262,7 +262,7 @@ function paperFor(items: readonly SequenceItem[], index: number, options: Option
   if (options.pageSize === 'letter') return LETTER;
   for (let at = index - 1; at >= 0; at -= 1) {
     const item = items[at];
-    const last = item?.kind === 'pdf' ? item.pages[item.pages.length - 1] : undefined;
+    const last = item?.kind === 'pdf' ? item.pages.at(-1) : undefined;
     if (last) return last;
   }
   for (let at = index + 1; at < items.length; at += 1) {

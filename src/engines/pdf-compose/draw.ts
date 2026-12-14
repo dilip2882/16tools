@@ -326,10 +326,10 @@ export function outlineTree(entries: readonly OutlineEntry[]): OutlineNode[] {
   const stack: OutlineNode[] = [];
   for (const entry of entries) {
     const node: OutlineNode = { ...entry, children: [] };
-    while (stack.length > 0 && (stack[stack.length - 1] as OutlineNode).level >= entry.level) {
+    while (stack.length > 0 && (stack.at(-1) as OutlineNode).level >= entry.level) {
       stack.pop();
     }
-    const parent = stack[stack.length - 1];
+    const parent = stack.at(-1);
     if (parent) parent.children.push(node);
     else roots.push(node);
     stack.push(node);
@@ -375,7 +375,7 @@ async function addOutline(
       if (next) dict.set(PDFName.of('Next'), next);
       if (childRefs.length > 0) {
         dict.set(PDFName.of('First'), childRefs[0] as PDFRef);
-        dict.set(PDFName.of('Last'), childRefs[childRefs.length - 1] as PDFRef);
+        dict.set(PDFName.of('Last'), childRefs.at(-1) as PDFRef);
         dict.set(PDFName.of('Count'), PDFNumber.of(countAll(node.children)));
       }
       context.assign(ref, dict);
@@ -388,7 +388,7 @@ async function addOutline(
   const root = context.obj({});
   root.set(PDFName.of('Type'), PDFName.of('Outlines'));
   root.set(PDFName.of('First'), top[0] as PDFRef);
-  root.set(PDFName.of('Last'), top[top.length - 1] as PDFRef);
+  root.set(PDFName.of('Last'), top.at(-1) as PDFRef);
   root.set(PDFName.of('Count'), PDFNumber.of(countAll(tree)));
   context.assign(rootRef, root);
   pdf.catalog.set(PDFName.of('Outlines'), rootRef);

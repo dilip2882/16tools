@@ -234,7 +234,7 @@ function checkReferrer(values: string[] | undefined): Finding {
   // The header may list several policies; browsers use the last one they recognise.
   const tokens = values.flatMap((v) => v.split(',')).map((t) => t.trim().toLowerCase());
   const known = tokens.filter((t) => REFERRER_POLICIES.has(t));
-  const policy = known[known.length - 1];
+  const policy = known.at(-1);
   if (policy === undefined) {
     return { header, status: 'warn', message: s.referrerUnknown(values.join(', ')), fix };
   }

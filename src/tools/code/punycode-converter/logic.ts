@@ -92,7 +92,7 @@ export function convertLine(
 
   const labels = host.split(SEPARATOR);
   // A trailing dot names the DNS root; it is kept.
-  const rooted = labels.length > 1 && labels[labels.length - 1] === '';
+  const rooted = labels.length > 1 && labels.at(-1) === '';
   if (rooted) labels.pop();
   if (labels.some((label) => label === '')) {
     return unchanged({ line: lineNumber, message: s.emptyLabel(lineNumber), blocking: true });
@@ -206,7 +206,7 @@ export async function convertNames(input: string, options: Options): Promise<Con
   const punycode = await loadPunycode();
   const lines = input.split(/\r\n|\r|\n/);
   // Trailing blank lines say nothing; drop them so the output does not grow a tail.
-  while (lines.length > 0 && lines[lines.length - 1]?.trim() === '') lines.pop();
+  while (lines.length > 0 && lines.at(-1)?.trim() === '') lines.pop();
   let converted = 0;
   let unchanged = 0;
   const issues: Issue[] = [];

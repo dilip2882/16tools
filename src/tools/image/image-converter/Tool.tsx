@@ -27,7 +27,7 @@ const FORMAT_TYPE: Readonly<Record<Options['format'], EncodeType | null>> = {
 
 function joinLabels(labels: readonly string[]): string {
   if (labels.length <= 1) return labels[0] ?? '';
-  return s.and(labels.slice(0, -1).join(', '), labels[labels.length - 1] as string);
+  return s.and(labels.slice(0, -1).join(', '), labels.at(-1) as string);
 }
 
 function listFormats(types: readonly EncodeType[]): string {

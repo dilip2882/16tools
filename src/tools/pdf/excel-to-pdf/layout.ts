@@ -524,7 +524,7 @@ export function planSheets(
         const own = band.columns.slice(fit.labelColumns);
         return {
           first: table.columnNames[own[0] ?? 0] ?? '',
-          last: table.columnNames[own[own.length - 1] ?? 0] ?? '',
+          last: table.columnNames[own.at(-1) ?? 0] ?? '',
         };
       }),
       labelColumns: fit.labelColumns,
@@ -697,7 +697,7 @@ export function planSheets(
 
     const own = band.columns.slice(fit.labelColumns);
     const first = table.columnNames[own[0] ?? 0] ?? '';
-    const last = table.columnNames[own[own.length - 1] ?? 0] ?? '';
+    const last = table.columnNames[own.at(-1) ?? 0] ?? '';
     const split = fit.bands.length > 1;
     const named = options.sheetNames && table.name !== '';
     const label = named

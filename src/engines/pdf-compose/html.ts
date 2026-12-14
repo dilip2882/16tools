@@ -116,20 +116,20 @@ export function tidyInlines(inlines: Inline[]): Inline[] {
   let atLineStart = true;
   for (const run of inlines) {
     if (run.text === '\n') {
-      const last = out[out.length - 1];
+      const last = out.at(-1);
       if (last && last.text !== '\n') last.text = last.text.replace(/ +$/, '');
       out.push({ text: '\n' });
       atLineStart = true;
       continue;
     }
     let text = run.text.replaceAll(/[ \t\n\r\f]+/g, ' ');
-    if (atLineStart || out[out.length - 1]?.text.endsWith(' ')) text = text.replace(/^ /, '');
+    if (atLineStart || out.at(-1)?.text.endsWith(' ')) text = text.replace(/^ /, '');
     if (text === '') continue;
     out.push({ ...run, text });
     atLineStart = false;
   }
   while (out.length > 0) {
-    const last = out[out.length - 1] as Inline;
+    const last = out.at(-1) as Inline;
     if (last.text === '\n') {
       out.pop();
       continue;
@@ -404,7 +404,7 @@ class Mapper {
             // Lists nested directly in a list (old editors write this) belong to the item before.
             const nested: Block[] = [];
             await this.block(child, depth + 1, nested);
-            const last = items[items.length - 1];
+            const last = items.at(-1);
             if (last) last.blocks.push(...nested);
             else items.push({ blocks: nested });
           }

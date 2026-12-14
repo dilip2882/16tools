@@ -44,7 +44,7 @@ function unfold(text: string): string[] {
   const physical = text.replaceAll(/\r\n?/g, '\n').split('\n');
   const lines: string[] = [];
   for (const line of physical) {
-    const previous = lines[lines.length - 1];
+    const previous = lines.at(-1);
     if ((line.startsWith(' ') || line.startsWith('\t')) && previous !== undefined) {
       lines[lines.length - 1] = previous + line.slice(1);
     } else if (

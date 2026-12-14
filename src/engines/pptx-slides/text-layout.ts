@@ -65,7 +65,7 @@ function measure(
       missing.add(character);
       continue;
     }
-    const last = chunks[chunks.length - 1];
+    const last = chunks.at(-1);
     if (last && last.face === face) last.text += character;
     else chunks.push({ text: character, face, width: 0 });
   }
@@ -111,7 +111,7 @@ function splitWord(token: Token, avail: number, metrics: FontMetrics): Token[] {
     for (const character of chunk.text) {
       const w = metrics.widthOf(character, chunk.face, token.size);
       if (width + w > avail && width > 0) flush();
-      const last = current[current.length - 1];
+      const last = current.at(-1);
       if (last && last.face === chunk.face) {
         last.text += character;
         last.width += w;
@@ -177,7 +177,7 @@ function breakParagraph(
     // Spaces at the end of a line take no room.
     while (
       line.items.length > 0 &&
-      (line.items[line.items.length - 1] as LineItem).token.kind === 'space'
+      (line.items.at(-1) as LineItem).token.kind === 'space'
     ) {
       line.items.pop();
     }
@@ -200,7 +200,7 @@ function breakParagraph(
     }
     if (token.kind === 'space') {
       // A wrapped line does not start with the space it broke at.
-      if (line.items.length === 0 && lines.length > 0 && !lines[lines.length - 1]?.forced) continue;
+      if (line.items.length === 0 && lines.length > 0 && !lines.at(-1)?.forced) continue;
       place(token);
       continue;
     }
@@ -221,7 +221,7 @@ function breakParagraph(
     }
     place(token);
   }
-  if (line.items.length > 0 || lines.length === 0 || lines[lines.length - 1]?.forced) {
+  if (line.items.length > 0 || lines.length === 0 || lines.at(-1)?.forced) {
     if (line.maxSize === 0) line.maxSize = emptySize;
     lines.push(line);
   }
@@ -313,7 +313,7 @@ function attempt(
       y += height;
     });
     if (index < frame.paragraphs.length - 1) {
-      y += spacingOf(paragraph.spaceAfter, lines[lines.length - 1]?.maxSize ?? firstSize, scale);
+      y += spacingOf(paragraph.spaceAfter, lines.at(-1)?.maxSize ?? firstSize, scale);
     }
   });
   return { pieces: mergePieces(pieces), height: y };
@@ -323,7 +323,7 @@ function attempt(
 function mergePieces(pieces: PlacedPiece[]): PlacedPiece[] {
   const merged: PlacedPiece[] = [];
   for (const piece of pieces) {
-    const last = merged[merged.length - 1];
+    const last = merged.at(-1);
     if (
       last &&
       last.y === piece.y &&

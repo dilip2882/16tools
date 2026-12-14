@@ -464,8 +464,8 @@ export function fitSegment(segment: Segment, options: FitOptions): Curve | null 
     // are put along such a gap: a curve may not bulge where nothing was looking.
     const spacing = 2 * unit;
     const add = (x: number, y: number) => {
-      const lastX = px[px.length - 1]!;
-      const lastY = py[py.length - 1]!;
+      const lastX = px.at(-1)!;
+      const lastY = py.at(-1)!;
       const gap = Math.hypot(x - lastX, y - lastY);
       const parts = Math.ceil(gap / spacing);
       for (let part = 1; part < parts; part += 1) {

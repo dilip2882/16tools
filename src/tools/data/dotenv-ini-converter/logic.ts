@@ -129,7 +129,7 @@ export function parseEnv(text: string): Parsed {
       while (scan.close < 0) {
         i += 1;
         if (i >= lines.length) throw new ToolError(s.envUnclosed(start));
-        const previous = parts[parts.length - 1] ?? '';
+        const previous = parts.at(-1) ?? '';
         const chunk = `\n${lines[i] ?? ''}`;
         parts.push(chunk);
         // An escape that ended the previous line also covers this line's first character.

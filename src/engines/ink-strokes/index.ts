@@ -133,7 +133,7 @@ export function thinPoints(points: InkStroke, tolerance: number): InkPoint[] {
       last = point;
     }
   }
-  const end = points[points.length - 1] ?? first;
+  const end = points.at(-1) ?? first;
   if (end !== last && distance(end, last) > 0) {
     if (kept.length > 1) kept[kept.length - 1] = end;
     else kept.push(end);
@@ -270,7 +270,7 @@ export function centerline(
   const step = Math.max(1e-6, setting(spacing, 0, 'spacing'));
   const first = points[0];
   if (!first) return [];
-  const widthAt = (index: number) => widths[index] ?? widths[widths.length - 1] ?? 0;
+  const widthAt = (index: number) => widths[index] ?? widths.at(-1) ?? 0;
   if (points.length === 1) return [{ x: first.x, y: first.y, width: widthAt(0) }];
 
   const samples: WidePoint[] = [];

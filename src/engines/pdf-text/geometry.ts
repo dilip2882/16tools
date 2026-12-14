@@ -324,7 +324,7 @@ export function findRules(
 
   const box = (points: Point[]) => {
     const first = points[0];
-    const last = points[points.length - 1];
+    const last = points.at(-1);
     // A rectangle drawn back to its starting corner lists that corner twice.
     const repeated =
       points.length > 1 &&
@@ -411,7 +411,7 @@ export function findRules(
         if (stroking.has(paint)) {
           for (let k = 1; k < points.length; k += 1) segment(points[k - 1]!, points[k]!, thickness);
           if (path.closed && points.length > 2) {
-            segment(points[points.length - 1]!, points[0]!, thickness);
+            segment(points.at(-1)!, points[0]!, thickness);
           }
         }
         if (filling.has(paint)) box(points);

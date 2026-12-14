@@ -229,7 +229,7 @@ describe('loopingNoise', () => {
     for (let i = 1; i < loop.length; i++) {
       largestStep = Math.max(largestStep, Math.abs((loop[i] ?? 0) - (loop[i - 1] ?? 0)));
     }
-    expect(Math.abs((loop[0] ?? 0) - (loop[loop.length - 1] ?? 0))).toBeLessThanOrEqual(
+    expect(Math.abs((loop[0] ?? 0) - (loop.at(-1) ?? 0))).toBeLessThanOrEqual(
       largestStep * 1.5,
     );
   });

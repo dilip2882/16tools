@@ -50,7 +50,7 @@ export function findEmails(text: string): Match[] {
     if (start === at) continue;
     const domain = text.slice(at + 1, end);
     const labels = domain.split('.');
-    const tld = labels[labels.length - 1] ?? '';
+    const tld = labels.at(-1) ?? '';
     if (labels.length < 2 || !/^[\p{L}\p{M}]{2,63}$/u.test(tld)) continue;
     if (labels.some((label) => label === '' || label.startsWith('-') || label.endsWith('-'))) {
       continue;
@@ -291,7 +291,7 @@ export function findAll(text: string, options: Options): Match[] {
   ].toSorted((a, b) => a.start - b.start);
   const merged: Match[] = [];
   for (const match of all) {
-    const last = merged[merged.length - 1];
+    const last = merged.at(-1);
     if (last && match.start < last.end) {
       last.end = Math.max(last.end, match.end);
       if (PRIORITY.indexOf(match.kind) < PRIORITY.indexOf(last.kind)) last.kind = match.kind;

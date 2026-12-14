@@ -165,7 +165,7 @@ export function historyPoints(history: readonly number[], width: number, height:
 
 /** The graph in words, for people who cannot see it. */
 export function historySummary(history: readonly number[]): string {
-  const last = history[history.length - 1];
+  const last = history.at(-1);
   if (last === undefined) return s.historyAltEmpty;
   let low = Infinity;
   let high = -Infinity;

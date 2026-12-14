@@ -39,7 +39,7 @@ function cleanJoiners(text: string): string {
       out.push(ch);
       continue;
     }
-    const prev = out[out.length - 1];
+    const prev = out.at(-1);
     const next = chars[i + 1];
     const betweenNonLatin =
       prev !== undefined &&
@@ -101,13 +101,13 @@ export function splitRuns(text: string): TextRun[] {
   let pendingSpace = '';
   for (const grapheme of graphemes(text)) {
     if (/^\s+$/u.test(grapheme) && isStandardText(grapheme)) {
-      const last = runs[runs.length - 1];
+      const last = runs.at(-1);
       if (last) last.text += grapheme;
       else pendingSpace += grapheme;
       continue;
     }
     const standard = isStandardText(grapheme);
-    const last = runs[runs.length - 1];
+    const last = runs.at(-1);
     if (last && last.standard === standard) last.text += grapheme;
     else runs.push({ text: pendingSpace + grapheme, standard });
     pendingSpace = '';

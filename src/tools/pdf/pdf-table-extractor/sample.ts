@@ -40,7 +40,7 @@ export async function buildSamplePdf(): Promise<Uint8Array> {
     const y = top - row * rowHeight;
     page.drawLine({
       start: { x: edges[0]!, y },
-      end: { x: edges[edges.length - 1]!, y },
+      end: { x: edges.at(-1)!, y },
       thickness: 0.6,
       color: ink,
     });

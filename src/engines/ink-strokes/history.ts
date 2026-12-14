@@ -58,7 +58,7 @@ export function canRedo(history: InkHistory): boolean {
 }
 
 export function undo(history: InkHistory): InkHistory {
-  const previous = history.past[history.past.length - 1];
+  const previous = history.past.at(-1);
   if (!previous) return history;
   return Object.freeze({
     past: Object.freeze(history.past.slice(0, -1)),

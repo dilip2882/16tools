@@ -107,7 +107,7 @@ export function formatUnitPrice(value: number): string {
 
 function joinNames(names: string[]): string {
   if (names.length < 2) return names.join('');
-  return s.and(names.slice(0, -1).join(', '), names[names.length - 1] ?? '');
+  return s.and(names.slice(0, -1).join(', '), names.at(-1) ?? '');
 }
 
 export function unitPriceReadout(packs: readonly Pack[], per: PerUnit): Readout {

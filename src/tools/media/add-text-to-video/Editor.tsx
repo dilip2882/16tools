@@ -253,7 +253,7 @@ export default function AddTextEditor({
 
   function add() {
     if (captions.length >= MAX_CAPTIONS) return;
-    const last = captions[captions.length - 1] ?? first;
+    const last = captions.at(-1) ?? first;
     setMore((list) => [...list, { ...last, text: '', start: '0:00', end: '' }]);
   }
 

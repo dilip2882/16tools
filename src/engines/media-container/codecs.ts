@@ -37,7 +37,7 @@ export function fromHvcC(fourcc: string, b: Uint8Array): CodecDetails {
   const level = u8(b, 12);
   const constraints: string[] = [];
   for (let i = 0; i < 6; i++) constraints.push(hex(u8(b, 6 + i), 2));
-  while (constraints.length > 0 && constraints[constraints.length - 1] === '00') constraints.pop();
+  while (constraints.length > 0 && constraints.at(-1) === '00') constraints.pop();
   const parts = [
     fourcc,
     `${['', 'A', 'B', 'C'][space] ?? ''}${profile}`,

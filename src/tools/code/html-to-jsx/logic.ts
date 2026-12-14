@@ -165,14 +165,14 @@ const RAW_CLOSE_RE: Record<string, RegExp> = {
 export function parseHtml(html: string): ElementNode {
   const root: ElementNode = { type: 'element', name: '', attrs: [], children: [] };
   const stack: ElementNode[] = [root];
-  const top = () => stack[stack.length - 1] ?? root;
+  const top = () => stack.at(-1) ?? root;
   let at = 0;
   const length = html.length;
 
   const pushText = (value: string) => {
     if (value === '') return;
     const parent = top();
-    const last = parent.children[parent.children.length - 1];
+    const last = parent.children.at(-1);
     if (last?.type === 'text') last.value += value;
     else parent.children.push({ type: 'text', value });
   };

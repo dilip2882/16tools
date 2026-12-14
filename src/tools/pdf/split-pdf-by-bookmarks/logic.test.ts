@@ -64,7 +64,7 @@ async function makePdf(pageCount: number, entries: Entry[]): Promise<Uint8Array>
       if (entry.children?.length) {
         const kids = build(entry.children, ref);
         dict.set(PDFName.of('First'), kids[0] as PDFRef);
-        dict.set(PDFName.of('Last'), kids[kids.length - 1] as PDFRef);
+        dict.set(PDFName.of('Last'), kids.at(-1) as PDFRef);
         dict.set(PDFName.of('Count'), PDFNumber.of(kids.length));
       }
       context.assign(ref, dict);
@@ -78,7 +78,7 @@ async function makePdf(pageCount: number, entries: Entry[]): Promise<Uint8Array>
     outlinesRef,
     context.obj(
       top.length
-        ? { Type: 'Outlines', First: top[0], Last: top[top.length - 1], Count: top.length }
+        ? { Type: 'Outlines', First: top[0], Last: top.at(-1), Count: top.length }
         : { Type: 'Outlines' },
     ),
   );

@@ -75,7 +75,7 @@ export function compileIgnore(text: string): Matcher {
   const names = patterns.filter((p) => !p.includes('/'));
   const paths = patterns.filter((p) => p.includes('/')).map((p) => p.split('/').filter(Boolean));
   return (path) => {
-    const name = path[path.length - 1] ?? '';
+    const name = path.at(-1) ?? '';
     return (
       names.some((pattern) => pattern === '**' || wildcardMatch(pattern, name)) ||
       paths.some((pattern) => segmentsMatch(pattern, path))

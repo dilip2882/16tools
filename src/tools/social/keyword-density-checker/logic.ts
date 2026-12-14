@@ -164,7 +164,7 @@ export function analyse(
     if (!parts.some((w) => HAS_LETTER.test(w))) continue;
     if (options.common) {
       const first = parts[0] ?? '';
-      const last = parts[parts.length - 1] ?? '';
+      const last = parts.at(-1) ?? '';
       if (isCommonWord(first) || isCommonWord(last)) continue;
     }
     const key = parts.join(' ');

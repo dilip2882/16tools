@@ -136,7 +136,7 @@ export function linesOf(runs: readonly PlacedRun[]): Line[] {
   const sorted = flat.toSorted((a, b) => a.baseline - b.baseline || a.x0 - b.x0);
   const groups: PlacedRun[][] = [];
   for (const run of sorted) {
-    const last = groups[groups.length - 1];
+    const last = groups.at(-1);
     const anchor = last?.[0];
     // Measured against the larger of the two, so a small superscript stays with its line.
     const reach = anchor ? 0.4 * Math.max(anchor.size, run.size) : 0;

@@ -264,7 +264,7 @@ export function splitRuns(
   const runs: { text: string; drawn: LaidRun['drawn'] }[] = [];
   for (const cluster of line.match(CLUSTERS) ?? []) {
     const drawn = Array.from(cluster).every((char) => measure.standard(char)) ? 'font' : 'image';
-    const last = runs[runs.length - 1];
+    const last = runs.at(-1);
     if (last?.drawn === drawn) last.text += cluster;
     else runs.push({ text: cluster, drawn });
   }
@@ -489,7 +489,7 @@ function ellipseSteps(cx: number, cy: number, rx: number, ry: number): PathStep[
 export function inkSteps(points: readonly Point[]): PathStep[] {
   const first = points[0];
   if (!first) return [];
-  const last = points[points.length - 1]!;
+  const last = points.at(-1)!;
   if (points.length === 1) {
     // A line of no length is not painted by every reader; one too short to see is, as a dot.
     return [
@@ -1153,7 +1153,7 @@ export const canUndo = (history: History<unknown>) => history.past.length > 0;
 export const canRedo = (history: History<unknown>) => history.future.length > 0;
 
 export function undo<T>(history: History<T>): History<T> {
-  const previous = history.past[history.past.length - 1];
+  const previous = history.past.at(-1);
   if (previous === undefined) return history;
   return {
     past: history.past.slice(0, -1),
@@ -1201,7 +1201,7 @@ export function zoomPercent(width: number, shown: Size): number {
 /** The next zoom step above or below the zoom on show. */
 export function stepZoom(percent: number, direction: 1 | -1): number {
   if (direction > 0) {
-    return ZOOM_STEPS.find((step) => step > percent + 0.5) ?? ZOOM_STEPS[ZOOM_STEPS.length - 1]!;
+    return ZOOM_STEPS.find((step) => step > percent + 0.5) ?? ZOOM_STEPS.at(-1)!;
   }
   return ZOOM_STEPS.toReversed().find((step) => step < percent - 0.5) ?? ZOOM_STEPS[0];
 }

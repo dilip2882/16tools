@@ -32,7 +32,7 @@ describe('the sample tune', () => {
     // Exactly zero, of either sign: a sample of -0 is silence too.
     for (const channel of [left, right]) {
       expect(Math.abs(channel?.[0] ?? 1)).toBe(0);
-      expect(Math.abs(channel?.[channel.length - 1] ?? 1)).toBe(0);
+      expect(Math.abs(channel?.at(-1) ?? 1)).toBe(0);
     }
   });
 

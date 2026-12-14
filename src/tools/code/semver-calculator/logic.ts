@@ -116,7 +116,7 @@ export function rangeReadout(rangeText: string, versionsText: string): Readout {
   }
   matched.sort(compare);
   const lowest = matched[0];
-  const highest = matched[matched.length - 1];
+  const highest = matched.at(-1);
   if (lines.length) {
     sections.push({
       kind: 'stats',

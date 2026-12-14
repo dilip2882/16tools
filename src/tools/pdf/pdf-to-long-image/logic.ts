@@ -248,7 +248,7 @@ export function longReport(plan: LongPlan, limits: CanvasLimits, bytes: number):
         label: s.partPages(
           at + 1,
           (part.pages[0]?.index ?? 0) + 1,
-          (part.pages[part.pages.length - 1]?.index ?? 0) + 1,
+          (part.pages.at(-1)?.index ?? 0) + 1,
         ),
         value: s.sizeValue(part.width, part.height),
       })),

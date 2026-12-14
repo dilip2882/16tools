@@ -268,7 +268,7 @@ export function SignaturePanel({
         event.clientY,
         stroke.rect,
         event.timeStamp,
-        stroke.points[stroke.points.length - 1]?.pressure,
+        stroke.points.at(-1)?.pressure,
       );
       if (point) stroke.points.push(point);
     }

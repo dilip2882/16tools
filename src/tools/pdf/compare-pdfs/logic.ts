@@ -511,7 +511,7 @@ export function documentRows(comparison: TextComparison, changesOnly: boolean): 
         rows: [],
       });
     }
-    const group = groups[groups.length - 1]!;
+    const group = groups.at(-1)!;
     // Rebuilt with each side's number counted from the top of its own page.
     if (row.kind === 'same' || row.kind === 'change') {
       group.rows.push({ ...row, left: left?.line ?? row.left, right: right?.line ?? row.right });

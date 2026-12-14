@@ -812,8 +812,8 @@ describe('review: detection against hand-built pages', () => {
   }
   /** A ruled grid: every x in xs and y in ys drawn edge to edge. */
   function grid(xs: number[], ys: number[]): Rule[] {
-    const [x0, x1] = [xs[0]!, xs[xs.length - 1]!];
-    const [y0, y1] = [ys[0]!, ys[ys.length - 1]!];
+    const [x0, x1] = [xs[0]!, xs.at(-1)!];
+    const [y0, y1] = [ys[0]!, ys.at(-1)!];
     return [...ys.map((y) => hr(y, x0, x1)), ...xs.map((x) => vr(x, y0, y1))];
   }
 

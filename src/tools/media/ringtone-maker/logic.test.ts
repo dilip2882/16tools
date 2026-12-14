@@ -390,7 +390,7 @@ describe('finishing', () => {
     expect(samples).toHaveLength(24_000);
     // Exactly zero, of either sign: a sample of -0 is silence too.
     expect(Math.abs(samples[0] ?? 1)).toBe(0);
-    expect(Math.abs(samples[samples.length - 1] ?? 1)).toBe(0);
+    expect(Math.abs(samples.at(-1) ?? 1)).toBe(0);
     expect(peak(made)).toBeLessThanOrEqual(dbToGain(-1) + 1e-6);
     // The middle, between the fades, is at the normalized level.
     expect(peak({ sampleRate: 8000, channels: [samples.subarray(8000, 12_000)] })).toBeCloseTo(
@@ -464,7 +464,7 @@ describe('the volume curve of the preview', () => {
     // A hundred points a second, and both ends.
     expect(envelope).toHaveLength(1001);
     expect(envelope[0]).toBe(0);
-    expect(envelope[envelope.length - 1]).toBe(0);
+    expect(envelope.at(-1)).toBe(0);
     expect(envelope[100]).toBe(1);
     expect(envelope[500]).toBe(1);
     expect(envelope[800]).toBe(1);

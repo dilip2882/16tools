@@ -73,7 +73,7 @@ export function measure(roots: unknown[]): Measure {
     };
     open(root);
     while (stack.length > 0) {
-      const top = stack[stack.length - 1];
+      const top = stack.at(-1);
       if (top === undefined) break;
       if (top.next < top.kids.length) {
         const kid = top.kids[top.next++];
@@ -88,7 +88,7 @@ export function measure(roots: unknown[]): Measure {
       stack.pop();
       active.delete(top.node);
       memo.set(top.node, top.m);
-      const parent = stack[stack.length - 1];
+      const parent = stack.at(-1);
       add(parent ? parent.m : total, top.m);
     }
   }

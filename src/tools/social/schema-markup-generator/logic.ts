@@ -185,7 +185,7 @@ export function faqPairs(text: string): { question: string; answer: string }[] {
   }
   const unasked = pairs.find((pair) => !pair.question && pair.answer);
   if (unasked) throw new ToolError(s.faqNoQuestion(unasked.answer));
-  const last = pairs[pairs.length - 1];
+  const last = pairs.at(-1);
   if (last && !last.answer) throw new ToolError(s.faqNoAnswer(last.question));
   if (pairs.length === 0) throw new ToolError(s.noFaq);
   return pairs;

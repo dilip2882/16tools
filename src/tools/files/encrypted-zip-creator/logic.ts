@@ -159,7 +159,7 @@ export async function buildEncryptedZip(
 
     if (!options.hideNames) {
       const archive = await writeAll(options.password);
-      await onProgress?.(1, s.progressFile(names[names.length - 1] ?? ''));
+      await onProgress?.(1, s.progressFile(names.at(-1) ?? ''));
       return archive;
     }
 

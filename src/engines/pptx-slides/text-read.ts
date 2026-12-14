@@ -400,7 +400,7 @@ export function notesText(notes: El | undefined): string[] {
       lines.push(text);
     }
   }
-  while (lines.length > 0 && (lines[lines.length - 1] as string).trim() === '') lines.pop();
+  while (lines.length > 0 && (lines.at(-1) as string).trim() === '') lines.pop();
   while (lines.length > 0 && (lines[0] as string).trim() === '') lines.shift();
   return lines;
 }

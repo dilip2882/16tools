@@ -114,7 +114,7 @@ export function fitText(
   for (const size of sizes) {
     if (measure(text, size) <= maxWidth) return { size, lines: [text] };
   }
-  const size = sizes[sizes.length - 1] ?? 16;
+  const size = sizes.at(-1) ?? 16;
   const lines: string[] = [];
   let line = '';
   for (const character of graphemes(text)) {

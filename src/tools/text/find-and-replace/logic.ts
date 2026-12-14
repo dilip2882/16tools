@@ -114,9 +114,9 @@ export function findAndReplace(text: string, options: Options): ReplaceResult {
   let length = text.length;
 
   const output = text.replace(regex, (...args: unknown[]) => {
-    const hasGroups = typeof args[args.length - 1] === 'object' && args[args.length - 1] !== null;
+    const hasGroups = typeof args.at(-1) === 'object' && args.at(-1) !== null;
     const groups = hasGroups
-      ? (args[args.length - 1] as Record<string, string | undefined>)
+      ? (args.at(-1) as Record<string, string | undefined>)
       : undefined;
     const tail = hasGroups ? 3 : 2;
     const match = args[0] as string;

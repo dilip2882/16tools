@@ -21,7 +21,7 @@ export const ZOOM_STEPS = [
   0.05, 0.1, 0.125, 0.167, 0.25, 0.333, 0.5, 0.667, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 32,
 ] as const;
 export const MIN_ZOOM = ZOOM_STEPS[0];
-export const MAX_ZOOM = ZOOM_STEPS[ZOOM_STEPS.length - 1] ?? 32;
+export const MAX_ZOOM = ZOOM_STEPS.at(-1) ?? 32;
 
 /** The index after moving by `step` through `count` items, wrapping at both ends. */
 export function wrapIndex(index: number, step: number, count: number): number {

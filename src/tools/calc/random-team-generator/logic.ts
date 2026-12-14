@@ -111,7 +111,7 @@ export function describeTeams(options: TeamOptions): string | null {
     const people = parseNames(options.names, options.splitOn, options.merge).length;
     const sizes = teamSizes(people, teamCount(options, people));
     const large = sizes[0] ?? 0;
-    const small = sizes[sizes.length - 1] ?? 0;
+    const small = sizes.at(-1) ?? 0;
     return small === large
       ? s.evenSummary(formatNumber(people), formatNumber(sizes.length), formatNumber(large))
       : s.unevenSummary(

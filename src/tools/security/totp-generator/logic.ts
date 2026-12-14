@@ -177,7 +177,7 @@ export async function hotp(
     ['sign'],
   );
   const mac = new Uint8Array(await subtle.sign('HMAC', key, message));
-  const offset = (mac[mac.length - 1] ?? 0) & 0x0f;
+  const offset = (mac.at(-1) ?? 0) & 0x0f;
   const binary =
     (((mac[offset] ?? 0) & 0x7f) << 24) |
     ((mac[offset + 1] ?? 0) << 16) |

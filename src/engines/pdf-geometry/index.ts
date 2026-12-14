@@ -68,7 +68,7 @@ export function pageNodes(lib: PdfLib, document: PDFDocument): PDFPageLeaf[] {
     { kids: kidsOf(root), next: 0 },
   ];
   while (stack.length > 0) {
-    const top = stack[stack.length - 1] as (typeof stack)[number];
+    const top = stack.at(-1) as (typeof stack)[number];
     if (!top.kids || top.next >= top.kids.size()) {
       stack.pop();
       continue;

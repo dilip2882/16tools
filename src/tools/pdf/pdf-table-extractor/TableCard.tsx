@@ -136,7 +136,7 @@ export function TableCard({
   const down = (v: number) => Math.floor(v * 10) / 10;
   const edgeRange = (edge: Edge): [number, number] => {
     const first = grid.columns[0] ?? grid.right;
-    const last = grid.columns[grid.columns.length - 1] ?? grid.left;
+    const last = grid.columns.at(-1) ?? grid.left;
     if (edge === 'left') return [0, down(first - MIN_CELL)];
     if (edge === 'right') return [up(last + MIN_CELL), down(page.width)];
     if (edge === 'top') return [0, down(grid.bottom - MIN_CELL)];

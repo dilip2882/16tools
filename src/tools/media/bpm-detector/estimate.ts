@@ -142,7 +142,7 @@ export function tapTempo(
   previous: readonly number[],
   now: number,
 ): { taps: number[]; bpm: number | null } {
-  const last = previous[previous.length - 1];
+  const last = previous.at(-1);
   const taps =
     last !== undefined && now - last <= TAP_RESET_MS && now > last
       ? [...previous, now].slice(-TAP_MEMORY)

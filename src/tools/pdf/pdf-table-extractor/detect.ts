@@ -304,7 +304,7 @@ function snap(values: number[]): number[] {
   const result: number[] = [];
   let group: number[] = [];
   for (const value of sorted) {
-    if (group.length > 0 && value - group[group.length - 1]! > GRID_SNAP) {
+    if (group.length > 0 && value - group.at(-1)! > GRID_SNAP) {
       result.push(group.reduce((sum, v) => sum + v, 0) / group.length);
       group = [];
     }
@@ -372,9 +372,9 @@ function ruledBoxes(rules: readonly Rule[]): Box[] {
     const xs2 = snap(group.v.map((v) => v.at));
     if (ys.length < 2 || xs2.length < 2) continue;
     const left = xs2[0]!;
-    const right = xs2[xs2.length - 1]!;
+    const right = xs2.at(-1)!;
     const top = ys[0]!;
-    const bottom = ys[ys.length - 1]!;
+    const bottom = ys.at(-1)!;
     if (right - left < 10 || bottom - top < 5) continue;
     boxes.push({ left, right, top, bottom, xs: xs2.slice(1, -1), ys: ys.slice(1, -1) });
   }
@@ -420,7 +420,7 @@ export function whitespaceColumns(
   let gap: typeof stretches = [];
   const close = () => {
     if (gap.length === 0) return;
-    const width = gap[gap.length - 1]!.to - gap[0]!.from;
+    const width = gap.at(-1)!.to - gap[0]!.from;
     if (width >= minGap) {
       let best = gap[0]!;
       for (const stretch of gap) {
@@ -667,7 +667,7 @@ function whitespaceTable(block: readonly Line[], hRules: readonly Segment[]): Ta
   const ownGap = median(gaps) + 0.5;
   const textRight = boundsOf(lines, 0).right;
   for (const line of after) {
-    const above = lines[lines.length - 1]!;
+    const above = lines.at(-1)!;
     const tolerance = line.size * 0.5;
     const gap = line.top - above.bottom;
     const wraps =

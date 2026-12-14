@@ -161,8 +161,8 @@ export function minifySql(source: string, dialect: Dialect, keepHints: boolean):
   const write = (text: string) => {
     if (text === '') return;
     parts.push(text);
-    prev = text.length >= 2 ? (text[text.length - 2] ?? '') : last;
-    last = text[text.length - 1] ?? '';
+    prev = text.length >= 2 ? (text.at(-2) ?? '') : last;
+    last = text.at(-1) ?? '';
   };
   const emit = (chunk: string) => {
     if (pendingSpace && last !== '' && last !== '\n' && !spaceDroppable(last, chunk[0] ?? '')) {

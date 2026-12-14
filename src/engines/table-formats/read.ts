@@ -333,7 +333,7 @@ export function readAscii(text: string): ReadTable {
     const cells = line.split(CELL_SPLIT);
     const trimmed = line.trim();
     if (CELL_SPLIT.test(trimmed[0] ?? '')) cells.shift();
-    if (CELL_SPLIT.test(trimmed[trimmed.length - 1] ?? '')) cells.pop();
+    if (CELL_SPLIT.test(trimmed.at(-1) ?? '')) cells.pop();
     rows.push(cells.map((cell) => cell.trim()));
     sawFirst = true;
   }

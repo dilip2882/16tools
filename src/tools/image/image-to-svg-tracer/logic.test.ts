@@ -120,12 +120,12 @@ function parsePath(d: string): Command[][] {
     // One decimal place at most, written without a needless zero.
     if (text !== '') expect(text).toMatch(/^-?(\d+|\d*\.\d)( -?(\d+|\d*\.\d))*$/);
     if (letter === 'M') subpaths.push([]);
-    subpaths[subpaths.length - 1]!.push({ letter, values });
+    subpaths.at(-1)!.push({ letter, values });
   }
   expect(consumed).toBe(d.length);
   for (const subpath of subpaths) {
     expect(subpath[0]!.letter).toBe('M');
-    expect(subpath[subpath.length - 1]!.letter).toBe('Z');
+    expect(subpath.at(-1)!.letter).toBe('Z');
   }
   return subpaths;
 }

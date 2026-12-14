@@ -315,7 +315,7 @@ export default function VirtualPiano() {
             <Button
               size="sm"
               onClick={() => shiftOctave(1)}
-              disabled={values.octave === OCTAVES[OCTAVES.length - 1]}
+              disabled={values.octave === OCTAVES.at(-1)}
             >
               {s.octaveUp}
             </Button>

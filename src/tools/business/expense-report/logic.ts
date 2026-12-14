@@ -134,7 +134,7 @@ export function buildReport(options: Options, rows: readonly ExpenseRow[]): Repo
     total: sumMoney(withReferences.map((item) => item.amount)),
     receipts,
     first: withReferences[0]?.date ?? '',
-    last: withReferences[withReferences.length - 1]?.date ?? '',
+    last: withReferences.at(-1)?.date ?? '',
     digits,
   };
 }

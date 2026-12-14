@@ -206,7 +206,7 @@ export function unflatten(flat: JsonValue, style: PathStyle): UnflattenResult {
       if (!isJsonArray(child) && !isJsonObject(child)) return conflict(key);
       container = child;
     }
-    const last = segments[segments.length - 1] as PathSegment;
+    const last = segments.at(-1) as PathSegment;
     if (get(container, last, key) !== undefined) conflict(key);
     put(container, last, value);
   }

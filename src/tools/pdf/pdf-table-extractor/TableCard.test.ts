@@ -35,7 +35,7 @@ const START: Table = {
 
 /** Every table the card has handed back, latest last. */
 const changes: Table[] = [];
-const latest = () => changes[changes.length - 1] ?? START;
+const latest = () => changes.at(-1) ?? START;
 
 function Host({ start = START }: { start?: Table }) {
   const [state, setState] = useState<TableState>({ id: 1, table: start, manual: false });

@@ -102,7 +102,7 @@ export function wordTokens(text: string, options: SegmentOptions = {}): WordToke
 
   const tokens: WordToken[] = [];
   const add = (start: number, end: number) => {
-    const last = tokens[tokens.length - 1];
+    const last = tokens.at(-1);
     if (last && start - last.end === 1 && JOINERS.has(text.charAt(last.end))) {
       last.end = end;
     } else {

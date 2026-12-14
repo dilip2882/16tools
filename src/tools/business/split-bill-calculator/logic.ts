@@ -144,7 +144,7 @@ function splitEvenly(options: Options): Split {
   totals.forEach((t, i) => {
     const f = food[i] ?? 0;
     const share = { count: 1, food: f, extras: t - f, pays: whole ? evenWhole : t };
-    const last = shares[shares.length - 1];
+    const last = shares.at(-1);
     if (last && last.food === share.food && last.extras === share.extras) last.count += 1;
     else shares.push(share);
   });

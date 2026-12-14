@@ -173,7 +173,7 @@ function readPolygon(value: Json, path: string, issues: Collector, state: Geomet
       issues.add('error', ringPath, s.shortRing);
     } else if (ring.length >= 2) {
       const first = ring[0] as Lonlat;
-      const last = ring[ring.length - 1] as Lonlat;
+      const last = ring.at(-1) as Lonlat;
       if (first[0] !== last[0] || first[1] !== last[1]) {
         issues.add('error', ringPath, s.openRing);
       } else {

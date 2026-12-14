@@ -109,7 +109,7 @@ describe('hotp', () => {
     const message = Buffer.alloc(8);
     message.writeBigUInt64BE(BigInt(counter));
     const mac = createHmac('sha256', SEED_SHA256).update(message).digest();
-    const offset = (mac[mac.length - 1] ?? 0) & 0xf;
+    const offset = (mac.at(-1) ?? 0) & 0xf;
     const value = (mac.readUInt32BE(offset) & 0x7fffffff) % 1e7;
     expect(await hotp(SEED_SHA256, counter, 'SHA256', 7)).toBe(String(value).padStart(7, '0'));
   });

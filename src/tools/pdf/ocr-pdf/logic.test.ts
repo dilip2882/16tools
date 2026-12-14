@@ -100,7 +100,7 @@ function line(
   const boxes = words.map(([, x0, x1]) => box(x0, top, x1, bottom));
   return {
     box: box(Math.min(...boxes.map((b) => b.x0)), top, Math.max(...boxes.map((b) => b.x1)), bottom),
-    baseline: box(boxes[0]?.x0 ?? 0, base, boxes[boxes.length - 1]?.x1 ?? 1, base),
+    baseline: box(boxes[0]?.x0 ?? 0, base, boxes.at(-1)?.x1 ?? 1, base),
     words: words.map(([text], index) => ({ text, box: boxes[index] ?? box(0, 0, 1, 1) })),
   };
 }

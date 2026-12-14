@@ -297,7 +297,7 @@ function lastSegment(key: string): string {
 function push(map: Map<string, number[]>, key: string, value: number) {
   const list = map.get(key);
   if (!list) map.set(key, [value]);
-  else if (list[list.length - 1] !== value) list.push(value);
+  else if (list.at(-1) !== value) list.push(value);
 }
 
 function only(list: readonly number[] | undefined): number | undefined {
@@ -570,7 +570,7 @@ export function verifyReport(verification: Verification): string {
 
 export function createReadout(created: CreatedList): Readout {
   const lines = created.text.split('\n');
-  if (lines[lines.length - 1] === '') lines.pop();
+  if (lines.at(-1) === '') lines.pop();
   const sections: ReadoutSection[] = [
     {
       kind: 'stats',

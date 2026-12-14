@@ -232,7 +232,7 @@ describe('layoutBoard', () => {
       .filter((item) => item.kind === 'text' && !item.bold)
       .map((item) => (item.kind === 'text' ? item.size : 0));
     expect(Math.min(...sizes)).toBe(5.5);
-    const last = inside[inside.length - 1];
+    const last = inside.at(-1);
     expect(last?.kind === 'text' && last.text.endsWith('…')).toBe(true);
   });
 

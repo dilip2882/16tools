@@ -69,7 +69,7 @@ const loadDiff = lazyLib(() => import('diff'));
 export function splitLines(text: string): string[] {
   if (text === '') return [];
   const lines = text.split(/\r\n|\r|\n/);
-  if (lines[lines.length - 1] === '') lines.pop();
+  if (lines.at(-1) === '') lines.pop();
   return lines;
 }
 
@@ -106,7 +106,7 @@ function lineKey(line: string, options: LineDiffOptions): string {
 
 function pushSegment(segments: Segment[], text: string, changed: boolean): void {
   if (text === '') return;
-  const last = segments[segments.length - 1];
+  const last = segments.at(-1);
   if (last && last.changed === changed) last.text += text;
   else segments.push({ text, changed });
 }

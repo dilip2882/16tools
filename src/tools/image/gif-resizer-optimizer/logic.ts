@@ -51,7 +51,7 @@ export interface SourceFacts {
 /** How a GIF ends: properly, without its end marker (or with junk after it), or cut short. */
 export function endingOf(gif: GifFile): Ending {
   if (!gif.truncated) return 'complete';
-  const last = gif.frames[gif.frames.length - 1];
+  const last = gif.frames.at(-1);
   if (!last) return 'cutShort';
   try {
     return frameIndices(last).written >= last.width * last.height ? 'unmarked' : 'cutShort';
@@ -188,7 +188,7 @@ export function groupFrames(delaysMs: readonly number[], keepEvery: number): Fra
   const groups: FrameGroup[] = [];
   delaysMs.forEach((delay, index) => {
     const shown = shownDelayMs(delay);
-    const last = groups[groups.length - 1];
+    const last = groups.at(-1);
     if (!last || index % keepEvery === 0 || last.delayMs + shown > MAX_DELAY_MS) {
       groups.push({ first: index, delayMs: shown });
     } else {
@@ -606,7 +606,7 @@ export async function shrinkGif(
     });
   }
   const { width, height } = plan;
-  const lastNeeded = groups[groups.length - 1]?.first ?? 0;
+  const lastNeeded = groups.at(-1)?.first ?? 0;
   const stageShare = { compose: [0, 0.45], frames: [0.45, 0.9], write: [0.9, 1] } as const;
   const report = (stage: Stage, done: number, total: number) => {
     const [from, to] = stageShare[stage];

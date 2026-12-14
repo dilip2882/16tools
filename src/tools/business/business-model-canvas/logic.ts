@@ -370,7 +370,7 @@ export function wrapText(
       else {
         const pieces = splitWord(word, fits);
         lines.push(...pieces.slice(0, -1));
-        line = pieces[pieces.length - 1] ?? '';
+        line = pieces.at(-1) ?? '';
       }
     }
     lines.push(line);
@@ -441,7 +441,7 @@ function layoutCell(
         }
         const baseline = cursor + size;
         const last = cursor + 2 * step > bottom + 0.01;
-        const more = index < lines.length - 1 || lines !== wrapped[wrapped.length - 1];
+        const more = index < lines.length - 1 || lines !== wrapped.at(-1);
         const text = !fits && last && more ? withEllipsis(line, width, size, measure) : line;
         if (index === 0) {
           items.push({
@@ -499,7 +499,7 @@ export function layoutBoard(
   const totalWeight = def.rows.reduce((sum, weight) => sum + weight, 0);
   const rowTops: number[] = [top];
   for (const weight of def.rows) {
-    rowTops.push((rowTops[rowTops.length - 1] ?? top) + (gridHeight * weight) / totalWeight);
+    rowTops.push((rowTops.at(-1) ?? top) + (gridHeight * weight) / totalWeight);
   }
 
   let overflowed = 0;

@@ -21,7 +21,7 @@ export function splitLines(text: string): SplitText {
   const found = BREAK.exec(text);
   const eol = (found?.[0] ?? '\n') as LineEnding;
   const lines = text.split(/\r\n|\r|\n/);
-  const trailingNewline = lines.length > 1 && lines[lines.length - 1] === '';
+  const trailingNewline = lines.length > 1 && lines.at(-1) === '';
   if (trailingNewline) lines.pop();
   return { lines, eol, trailingNewline };
 }

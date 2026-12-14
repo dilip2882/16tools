@@ -114,7 +114,7 @@ export function parseNumber(input: string): ParsedNumber {
 
   const marks: ParsedNumber['marks'] = [];
   const push = (ch: string, role: DigitRole) => {
-    const last = marks[marks.length - 1];
+    const last = marks.at(-1);
     if (last && last.role === role) last.text += ch;
     else marks.push({ text: ch, role });
   };

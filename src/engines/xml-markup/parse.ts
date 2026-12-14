@@ -234,7 +234,7 @@ function parse(text: string): XmlParseResult {
   };
 
   const append = (node: XmlNode) => {
-    const top = stack[stack.length - 1];
+    const top = stack.at(-1);
     if (top) top.element.children.push(node);
     else nodes.push(node);
   };
@@ -455,7 +455,7 @@ function parse(text: string): XmlParseResult {
     i = at;
   }
 
-  const open = stack[stack.length - 1];
+  const open = stack.at(-1);
   if (open) {
     throw new Failure('unclosedTag', open.element.start, {
       name: open.element.name,

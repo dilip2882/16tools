@@ -507,7 +507,7 @@ export function parseIcs(input: string): ParseResult {
       continue;
     }
 
-    const top = stack[stack.length - 1];
+    const top = stack.at(-1);
 
     if (top === 'VALARM' && currentAlarm && currentEvent) {
       currentEvent.rawLines.push(rawLine);

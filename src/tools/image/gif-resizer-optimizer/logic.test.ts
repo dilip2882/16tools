@@ -453,7 +453,7 @@ describe('shrinkGif with unusual files', () => {
     expect(play(outcome.bytes).frames.map((f) => f.pixels)).toEqual(
       play(source).frames.map((f) => f.pixels),
     );
-    expect(outcome.bytes[outcome.bytes.length - 1]).toBe(0x3b);
+    expect(outcome.bytes.at(-1)).toBe(0x3b);
     expect(outcome.notes[0]).toBe(
       'This GIF has no end marker, or unreadable bytes after its last frame. Browsers play it anyway, and so does this tool: all 5 frames were read, and the new GIF ends properly.',
     );
@@ -508,7 +508,7 @@ describe('shrinkGif with unusual files', () => {
     await shrinkGif(source, options(), { onProgress: (fraction) => seen.push(fraction) });
     expect(seen.length).toBeGreaterThan(5);
     expect(seen.every((f, i) => i === 0 || f >= (seen[i - 1] ?? 0))).toBe(true);
-    expect(seen[seen.length - 1]).toBe(1);
+    expect(seen.at(-1)).toBe(1);
 
     const controller = new AbortController();
     const run = shrinkGif(source, options(), {

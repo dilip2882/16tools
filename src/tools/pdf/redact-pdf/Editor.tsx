@@ -283,7 +283,7 @@ export default function RedactEditor({
   }
 
   function undo() {
-    const before = past[past.length - 1];
+    const before = past.at(-1);
     if (!before) return;
     lastEdit.current = { id: '', at: 0 };
     setPast(past.slice(0, -1));

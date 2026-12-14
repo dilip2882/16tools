@@ -75,7 +75,7 @@ function parseHeaderBlock(
   const headers: EmailHeader[] = [];
   for (const line of block.split(/\r?\n/)) {
     if (line === '') continue;
-    const last = headers[headers.length - 1];
+    const last = headers.at(-1);
     if (/^[ \t]/.test(line) && last) {
       last.value += ` ${line.trim()}`;
       continue;

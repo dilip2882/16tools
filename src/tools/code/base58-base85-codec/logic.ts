@@ -116,8 +116,8 @@ function encodeBigIntRadix(value: bigint, alphabet: string): string {
   const zeroChar = alphabet[0] ?? '';
 
   const powers: bigint[] = [chunkBase];
-  while (powers[powers.length - 1]! <= value) {
-    const last = powers[powers.length - 1]!;
+  while (powers.at(-1)! <= value) {
+    const last = powers.at(-1)!;
     powers.push(last * last);
   }
 

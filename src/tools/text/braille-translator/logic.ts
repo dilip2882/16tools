@@ -155,7 +155,7 @@ export function decodeBraille(braille: string): { output: string; unknown: strin
   let capitalNext = false;
   let i = 0;
   const previousOut = () => {
-    const last = out[out.length - 1];
+    const last = out.at(-1);
     return last === undefined ? undefined : last.slice(-1);
   };
 

@@ -20,7 +20,7 @@ export function degree(p: Poly): number {
 }
 
 function lead(p: Poly): Rational {
-  return p[p.length - 1] ?? ZERO;
+  return p.at(-1) ?? ZERO;
 }
 
 export function derivative(p: Poly): Poly {
@@ -136,8 +136,8 @@ export function countNegativeRoots(p: Poly): number {
 function sturmChain(p: Poly): Poly[] {
   const chain: Poly[] = [trim(p), derivative(p)];
   for (;;) {
-    const previous = chain[chain.length - 2] ?? [];
-    const current = chain[chain.length - 1] ?? [];
+    const previous = chain.at(-2) ?? [];
+    const current = chain.at(-1) ?? [];
     if (current.length === 0) break;
     const r = divMod(previous, current).remainder;
     if (r.length === 0) break;

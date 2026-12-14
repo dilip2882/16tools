@@ -308,7 +308,7 @@ function tidy(values: readonly number[], low: number, high: number): number[] {
     .toSorted((p, q) => p - q);
   const result: number[] = [];
   for (const value of sorted) {
-    if (result.length === 0 || value - result[result.length - 1]! >= MIN_CELL / 2) {
+    if (result.length === 0 || value - result.at(-1)! >= MIN_CELL / 2) {
       result.push(value);
     }
   }

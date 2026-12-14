@@ -1284,7 +1284,7 @@ export function appendSampleCommand(
     copy.push({ type: 'M', values: [10, 50] });
   }
   const analysis = analyzePath(copy);
-  const lastSeg = analysis.segments[analysis.segments.length - 1];
+  const lastSeg = analysis.segments.at(-1);
   const end = lastSeg?.end ?? { x: 10, y: 50 };
   const step = Math.max(
     12,

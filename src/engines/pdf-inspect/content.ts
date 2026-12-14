@@ -65,7 +65,7 @@ export function scanContent(
   let operands: Operand[] = [];
   let i = 0;
 
-  const coverage = (): Coverage => stack[stack.length - 1] ?? initial;
+  const coverage = (): Coverage => stack.at(-1) ?? initial;
 
   // Collection state for a dictionary or array operand being skipped.
   let dictDepth = 0;
@@ -197,11 +197,11 @@ export function scanContent(
     if (TEXT_OPERATORS.has(word)) {
       handlers.text(coverage());
     } else if (word === 'Do') {
-      const name = args[args.length - 1];
+      const name = args.at(-1);
       if (name?.type === 'name') handlers.xobject(name.value, coverage());
     } else if (word === 'BMC' || word === 'BDC') {
-      const tag = word === 'BMC' ? args[args.length - 1] : args[args.length - 2];
-      const properties = word === 'BDC' ? args[args.length - 1] : undefined;
+      const tag = word === 'BMC' ? args.at(-1) : args.at(-2);
+      const properties = word === 'BDC' ? args.at(-1) : undefined;
       let own: Coverage = 'none';
       if (tag?.type === 'name' && tag.value === 'Artifact') own = 'artifact';
       else if (properties?.type === 'dict' && properties.mcid) own = 'tagged';

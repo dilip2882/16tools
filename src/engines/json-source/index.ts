@@ -408,7 +408,7 @@ export function parseJsonSource(text: string, options: JsonParseOptions = {}): J
     throw new Failure(error);
   };
 
-  const top = (): Frame | undefined => stack[stack.length - 1];
+  const top = (): Frame | undefined => stack.at(-1);
 
   /** The path of the value being parsed now. */
   const currentPath = (): string => {

@@ -116,7 +116,7 @@ export async function drawPart(
       onPage(placed);
       await drawPage(pdf, placed, context, signal);
     }
-    const last = part.pages[part.pages.length - 1];
+    const last = part.pages.at(-1);
     if (
       !last ||
       !holds(context, last.x + last.width - 1, last.y + last.height - 1) ||

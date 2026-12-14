@@ -48,7 +48,7 @@ function words(random: Random, count: number): string[] {
   const out: string[] = [];
   while (out.length < count) {
     const word = pick(random);
-    if (word !== out[out.length - 1]) out.push(word);
+    if (word !== out.at(-1)) out.push(word);
   }
   return out;
 }

@@ -226,7 +226,7 @@ class LineBuilder {
 
   add(pieces: readonly Piece[], width: number, isSpace: boolean): void {
     for (const piece of pieces) {
-      const last = this.pieces[this.pieces.length - 1];
+      const last = this.pieces.at(-1);
       if (last && samePieceStyle(last, piece)) {
         this.pieces[this.pieces.length - 1] = {
           ...last,
@@ -245,7 +245,7 @@ class LineBuilder {
   finish(): void {
     // Spaces at the end of a line are not drawn and take no room.
     while (this.trailing > 0 && this.pieces.length > 0) {
-      const last = this.pieces[this.pieces.length - 1] as Piece;
+      const last = this.pieces.at(-1) as Piece;
       const trimmed = last.text.replace(/ +$/, '');
       if (trimmed === last.text) break;
       if (trimmed === '') this.pieces.pop();

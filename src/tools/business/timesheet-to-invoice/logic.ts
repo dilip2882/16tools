@@ -154,7 +154,7 @@ export function groupEntries(
   return ordered.map((group) => {
     const dates = group.dates.toSorted();
     const first = dates[0] ?? '';
-    const last = dates[dates.length - 1] ?? '';
+    const last = dates.at(-1) ?? '';
     const description =
       grouping === 'entry'
         ? s.entryLine(first, group.tasks[0] ?? '')
@@ -332,7 +332,7 @@ export function invoiceReadout(invoice: Invoice, options: Options): Readout {
       {
         kind: 'stats',
         stats: [
-          { label: totals[totals.length - 1]?.label ?? '', value: money(invoice.total) },
+          { label: totals.at(-1)?.label ?? '', value: money(invoice.total) },
           { label: s.totalHours, value: formatHours(invoice.minutes) },
           { label: s.subtotal, value: money(invoice.subtotal) },
         ],

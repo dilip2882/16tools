@@ -194,7 +194,7 @@ function run<R, K>(
         break;
       }
       case 'Do': {
-        const last = operands[operands.length - 1];
+        const last = operands.at(-1);
         if (!last || typeof last !== 'object') throw new Unreliable();
         const target = host.xobject(last.name, resources);
         if (target?.kind === 'image') {

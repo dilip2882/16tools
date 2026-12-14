@@ -433,7 +433,7 @@ export default function EditorDesk({
     // A box left empty is not an edit. Made and left in one go, it is as if it never was.
     const tag = typingTag(id);
     setHistory((before) => {
-      const earlier = before.past[before.past.length - 1];
+      const earlier = before.past.at(-1);
       if (before.tag === tag && earlier && !earlier.some((item) => item.id === id)) {
         return discard(before);
       }
@@ -742,7 +742,7 @@ export default function EditorDesk({
                   <IconButton
                     label={s.zoomIn}
                     icon={<ZoomIn aria-hidden="true" />}
-                    disabled={percent >= ZOOM_STEPS[ZOOM_STEPS.length - 1]!}
+                    disabled={percent >= ZOOM_STEPS.at(-1)!}
                     onClick={() => setZoom(stepZoom(percent, 1))}
                   />
                   <Button

@@ -125,7 +125,7 @@ describe('convertPresentation', () => {
     expect(result.converted).toBe(3);
     expect(result.pages).toBe(4);
     expect(result.title).toBe('Quarterly update');
-    expect(progress[progress.length - 1]).toBe(1);
+    expect(progress.at(-1)).toBe(1);
     const pdf = await PDFDocument.load(result.bytes);
     expect(pdf.getPageCount()).toBe(4);
     expect(pdf.getPage(0).getSize()).toEqual({ width: 960, height: 540 });

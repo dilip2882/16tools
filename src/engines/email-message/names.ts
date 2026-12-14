@@ -79,7 +79,7 @@ function truncate(name: string): string {
 export function cleanFileName(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const segments = raw.normalize('NFC').split(/[/\\]/);
-  let name = (segments[segments.length - 1] ?? '')
+  let name = (segments.at(-1) ?? '')
     .replaceAll(INVISIBLE, '')
     .replaceAll(FORBIDDEN, '_')
     .replaceAll(/\s+/g, ' ')

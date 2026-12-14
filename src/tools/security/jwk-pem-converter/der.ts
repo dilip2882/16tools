@@ -105,7 +105,7 @@ export function readOid(element: Element | undefined): string {
       value = 0;
     }
   }
-  if ((content[content.length - 1] ?? 0) & 0x80) throw new ToolError(s.badDer);
+  if ((content.at(-1) ?? 0) & 0x80) throw new ToolError(s.badDer);
   const [head = 0, ...rest] = parts;
   const first = head < 80 ? Math.floor(head / 40) : 2;
   return [first, head - first * 40, ...rest].join('.');

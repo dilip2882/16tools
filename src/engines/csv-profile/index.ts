@@ -443,7 +443,7 @@ function profileColumn(table: Table, index: number, options: ProfileOptions): Co
   if (type === 'number') {
     const sorted = Float64Array.from(numbers).toSorted();
     const min = sorted[0] as number;
-    const max = sorted[sorted.length - 1] as number;
+    const max = sorted.at(-1) as number;
     // Unique by value, so 1, 1.0 and 1e0 are one value.
     let unique = 0;
     for (let i = 0; i < sorted.length; i += 1) if (i === 0 || sorted[i] !== sorted[i - 1]) unique++;

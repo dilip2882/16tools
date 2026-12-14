@@ -87,7 +87,7 @@ export function liftPoint(
   time: number,
   stroke: readonly InkPoint[],
 ): InkPoint | null {
-  return surfacePoint(clientX, clientY, rect, time, stroke[stroke.length - 1]?.pressure);
+  return surfacePoint(clientX, clientY, rect, time, stroke.at(-1)?.pressure);
 }
 
 export function drawingShapes(drawing: InkDrawing, style: StrokeStyle): StrokeShape[] {

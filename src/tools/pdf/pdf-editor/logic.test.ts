@@ -844,7 +844,7 @@ describe('draftInk', () => {
     });
     expect(at(draft.points[0]!).x).toBeCloseTo(120, 1);
     expect(at(draft.points[0]!).y).toBeCloseTo(400, 1);
-    expect(at(draft.points[draft.points.length - 1]!).x).toBeCloseTo(360, 1);
+    expect(at(draft.points.at(-1)!).x).toBeCloseTo(360, 1);
   });
 
   it('never moves the line further than its own thickness when smoothing it', () => {

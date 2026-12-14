@@ -67,7 +67,7 @@ export function findEmails(text: string): string[] {
     if (!local || local.endsWith('.') || local.includes('..')) continue;
     const labels = domain.split('.');
     if (labels.length < 2 || !labels.every((label) => LABEL.test(label))) continue;
-    if (!TOP_LEVEL.test(labels[labels.length - 1]!)) continue;
+    if (!TOP_LEVEL.test(labels.at(-1)!)) continue;
     found.push(`${local}@${domain}`);
     resumeAt = at + 1 + domain.length;
   }
