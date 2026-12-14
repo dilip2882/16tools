@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { createFileRoute, useHydrated, useLocation } from "@tanstack/react-router";
 
 import { filterToolsByQuery, parseToolSearch } from "#/catalog/search-params";
 import { ToolRow, toolListClass } from "#/components/catalog/tool-list";
@@ -31,7 +31,10 @@ function AllTools() {
   const { groups } = Route.useLoaderData();
   const searchStr = useLocation({ select: (location) => location.searchStr });
   const pathname = useLocation({ select: (location) => location.pathname });
-  const q = parseToolSearch(searchStr).q ?? "";
+  // The page is prerendered without ?q, so the first render after load must not filter: a list
+  // that differs from the HTML would throw it away and render all 845 rows again.
+  const hydrated = useHydrated();
+  const q = hydrated ? (parseToolSearch(searchStr).q ?? "") : "";
   const action = localizePath("/tools/", localeFromPathname(pathname));
 
   const visibleGroups = groups.flatMap(({ category, tools }) => {

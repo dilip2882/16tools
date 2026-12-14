@@ -410,24 +410,13 @@ export function useTabTitle(build: (baseTitle: string) => string): void {
   });
 }
 
-/**
- * Runs `draw(canvas)` after every render where `deps` changed, with the same cleanup timing as
- * an effect: the previous draw's returned cleanup runs before the next draw and on unmount.
- * The canvas is read from `ref`, which the tool attaches to its `<canvas>`.
- */
+/** `useElementEffect` for a `<canvas>`: `draw(canvas)` runs after every render where `deps` changed. */
 export function useCanvasDraw(
   ref: RefObject<HTMLCanvasElement | null>,
   draw: (canvas: HTMLCanvasElement) => void | (() => void),
   deps: readonly unknown[],
 ): void {
-  const savedDraw = useEffectEvent(draw);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    return savedDraw(canvas);
-    // The caller passes the drawing inputs as `deps`, like an effect's dependency array.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  useElementEffect(ref, draw, deps);
 }
 
 /**
