@@ -26,9 +26,24 @@ interface DetectorClass {
  * and macOS, Safari on iOS 17). Firefox and most desktops have none, so every
  * picture also goes through the bundled decoder when this finds nothing.
  */
+function isDetectorClass(value: unknown): value is DetectorClass {
+  if (typeof value !== 'function') return false;
+  if (
+    typeof Object.getOwnPropertyDescriptor(value, 'getSupportedFormats')?.value !== 'function'
+  ) {
+    return false;
+  }
+  const prototype: unknown = Object.getOwnPropertyDescriptor(value, 'prototype')?.value;
+  return (
+    typeof prototype === 'object' &&
+    prototype !== null &&
+    typeof Object.getOwnPropertyDescriptor(prototype, 'detect')?.value === 'function'
+  );
+}
+
 async function nativeDetector(): Promise<Detector | null> {
-  const Native = (globalThis as { BarcodeDetector?: DetectorClass }).BarcodeDetector;
-  if (typeof Native !== 'function') return null;
+  const Native = Object.getOwnPropertyDescriptor(globalThis, 'BarcodeDetector')?.value;
+  if (!isDetectorClass(Native)) return null;
   try {
     const formats = await Native.getSupportedFormats();
     return formats.includes('qr_code') ? new Native({ formats: ['qr_code'] }) : null;

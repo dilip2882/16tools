@@ -856,9 +856,17 @@ export type Edits = Partial<Record<FieldKey, string>>;
 
 /** The values to export: what the person typed where they typed something, else what was read. */
 export function currentValues(draft: ReceiptDraft | null, edits: Edits): Record<FieldKey, string> {
-  const values = {} as Record<FieldKey, string>;
-  for (const key of FIELD_KEYS) values[key] = edits[key] ?? draft?.fields[key]?.value ?? '';
-  return values;
+  const value = (key: FieldKey) => edits[key] ?? draft?.fields[key]?.value ?? '';
+  return {
+    merchant: value('merchant'),
+    date: value('date'),
+    currency: value('currency'),
+    subtotal: value('subtotal'),
+    tax: value('tax'),
+    tip: value('tip'),
+    total: value('total'),
+    payment: value('payment'),
+  };
 }
 
 /**

@@ -45,19 +45,30 @@ import { s } from './strings';
 
 const TOKEN_HUES = [187, 250, 145, 70, 315, 25] as const;
 
-const TOKENIZER_OPTIONS = (Object.keys(TOKENIZER_LABELS) as TokenizerProfile[]).map((value) => ({
+const TOKENIZER_OPTIONS = (
+  ['modern-bpe', 'classic-bpe', 'sentencepiece', 'code-bpe'] as const satisfies readonly TokenizerProfile[]
+).map((value) => ({
   value,
   label: TOKENIZER_LABELS[value],
 }));
 
-const CONTEXT_OPTIONS = (Object.keys(CONTEXT_WINDOW_LABELS) as ContextWindowChoice[]).map(
-  (value) => ({
-    value,
-    label: CONTEXT_WINDOW_LABELS[value],
-  }),
-);
+const CONTEXT_OPTIONS = (
+  [
+    '8192',
+    '32768',
+    '128000',
+    '200000',
+    '1000000',
+    'custom',
+  ] as const satisfies readonly ContextWindowChoice[]
+).map((value) => ({
+  value,
+  label: CONTEXT_WINDOW_LABELS[value],
+}));
 
-const PRICING_OPTIONS = (Object.keys(PRICING_PRESET_LABELS) as PricingPreset[]).map((value) => ({
+const PRICING_OPTIONS = (
+  ['economy', 'standard', 'flagship', 'reasoning', 'custom'] as const satisfies readonly PricingPreset[]
+).map((value) => ({
   value,
   label: PRICING_PRESET_LABELS[value],
 }));

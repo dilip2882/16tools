@@ -1,6 +1,43 @@
 import { pluralize } from '@/lib/format';
 import { defineStrings, plural } from '@/lib/strings';
 
+const CATEGORY_NAMES = {
+  Lu: 'Uppercase letter',
+  Ll: 'Lowercase letter',
+  Lt: 'Titlecase letter',
+  Lm: 'Modifier letter',
+  Lo: 'Other letter',
+  Mn: 'Nonspacing mark',
+  Mc: 'Spacing mark',
+  Me: 'Enclosing mark',
+  Nd: 'Decimal number',
+  Nl: 'Letter number',
+  No: 'Other number',
+  Pc: 'Connector punctuation',
+  Pd: 'Dash punctuation',
+  Ps: 'Open punctuation',
+  Pe: 'Close punctuation',
+  Pi: 'Initial punctuation',
+  Pf: 'Final punctuation',
+  Po: 'Other punctuation',
+  Sm: 'Math symbol',
+  Sc: 'Currency symbol',
+  Sk: 'Modifier symbol',
+  So: 'Other symbol',
+  Zs: 'Space separator',
+  Zl: 'Line separator',
+  Zp: 'Paragraph separator',
+  Cc: 'Control',
+  Cf: 'Format',
+  Cs: 'Surrogate',
+  Co: 'Private use',
+  Cn: 'Unassigned',
+} as const;
+
+function isCategoryCode(code: string): code is keyof typeof CATEGORY_NAMES {
+  return Object.hasOwn(CATEGORY_NAMES, code);
+}
+
 /** Every word this tool shows. Use them as s.<key>; lint rejects text written anywhere else. */
 export const s = defineStrings('code/unicode-character-inspector', {
   view: 'Show',
@@ -111,39 +148,6 @@ export const s = defineStrings('code/unicode-character-inspector', {
   scriptUnknown: 'Unknown',
 
   categoryName: (code: string): string =>
-    (
-      ({
-        Lu: 'Uppercase letter',
-        Ll: 'Lowercase letter',
-        Lt: 'Titlecase letter',
-        Lm: 'Modifier letter',
-        Lo: 'Other letter',
-        Mn: 'Nonspacing mark',
-        Mc: 'Spacing mark',
-        Me: 'Enclosing mark',
-        Nd: 'Decimal number',
-        Nl: 'Letter number',
-        No: 'Other number',
-        Pc: 'Connector punctuation',
-        Pd: 'Dash punctuation',
-        Ps: 'Open punctuation',
-        Pe: 'Close punctuation',
-        Pi: 'Initial punctuation',
-        Pf: 'Final punctuation',
-        Po: 'Other punctuation',
-        Sm: 'Math symbol',
-        Sc: 'Currency symbol',
-        Sk: 'Modifier symbol',
-        So: 'Other symbol',
-        Zs: 'Space separator',
-        Zl: 'Line separator',
-        Zp: 'Paragraph separator',
-        Cc: 'Control',
-        Cf: 'Format',
-        Cs: 'Surrogate',
-        Co: 'Private use',
-        Cn: 'Unassigned',
-      }) as Record<string, string>
-    )[code] ?? code,
+    isCategoryCode(code) ? CATEGORY_NAMES[code] : code,
   categoryLabel: (name: string, code: string) => `${name} (${code})`,
 });

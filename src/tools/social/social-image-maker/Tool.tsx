@@ -23,7 +23,6 @@ import {
   SIZES,
   weakestContrast,
   ZIP_NAME,
-  type FixedSizeId,
   type SizePreset,
 } from './logic';
 import { fields, type Options } from './options';
@@ -81,7 +80,9 @@ export default function SocialImageMaker() {
 
   async function buildAllSizes(values: Options): Promise<Blob> {
     const files: OutputFile[] = [];
-    for (const id of Object.keys(SIZES) as FixedSizeId[]) {
+    for (const id of Object.keys(SIZES).filter(
+      (key): key is keyof typeof SIZES => Object.hasOwn(SIZES, key),
+    )) {
       const size = SIZES[id];
       const canvas = createCanvas(size.width, size.height);
       try {

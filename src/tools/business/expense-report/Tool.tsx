@@ -213,7 +213,7 @@ export default function ExpenseReport() {
       const bytes = await worker.run((api) => api.build(doc), signal);
       if (buildJob.current !== controller || signal.aborted) return;
       downloadBlob(
-        new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }),
+        new Blob([bytes.slice()], { type: 'application/pdf' }),
         `${fileStem(report)}.pdf`,
       );
     } catch (error) {

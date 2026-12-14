@@ -21,7 +21,7 @@ interface Node {
   type: string;
   value?: unknown;
   name?: string;
-  fn?: unknown;
+  fn?: string | Node;
   args?: Node[];
   content?: Node;
 }
@@ -156,7 +156,7 @@ class Evaluator {
 
   private settle(result: unknown): Value {
     if (typeof result === 'number') return result;
-    if (this.math.isComplex(result)) return result as Complex;
+    if (this.math.isComplex(result)) return result;
     throw new ToolError(s.notAllowed, { detail: s.notAllowedDetail });
   }
 
@@ -180,12 +180,12 @@ class Evaluator {
         return this.symbol(node.name ?? '');
       case 'OperatorNode':
         return this.operator(
-          String(node.fn),
+          typeof node.fn === 'string' ? node.fn : '',
           (node.args ?? []).map((arg) => this.evaluate(arg)),
         );
       case 'FunctionNode': {
-        const fn = node.fn as Node | undefined;
-        if (!fn || fn.type !== 'SymbolNode' || !fn.name) {
+        const fn = node.fn;
+        if (!fn || typeof fn !== 'object' || fn.type !== 'SymbolNode' || !fn.name) {
           throw new ToolError(s.notAllowed, { detail: s.notAllowedDetail });
         }
         const name = fn.name;
@@ -308,7 +308,7 @@ export async function evaluateExpression(
   try {
     tree = math.parse(source) as unknown as Node;
   } catch (error) {
-    const position = (error as { char?: unknown }).char;
+    const position = error instanceof Error && 'char' in error ? error.char : undefined;
     throw new ToolError(s.syntax, {
       detail: typeof position === 'number' ? s.syntaxAt(position) : undefined,
     });

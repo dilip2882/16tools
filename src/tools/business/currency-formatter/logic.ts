@@ -110,6 +110,10 @@ function localeTag(raw: string): string {
   }
 }
 
+function numericLiteral(value: string): value is `${number}` {
+  return /^-?(?:\d+\.?\d*|\.\d+)$/.test(value);
+}
+
 export interface Formatter {
   format: (amount: Amount) => string;
   /** The locale the browser really used, which differs when it lacks the one asked for. */
@@ -142,7 +146,9 @@ export function makeFormatter(options: Options): Formatter {
     const decimal = zero ? amount.decimal.replace(/^-/, '') : amount.decimal;
     // Formatting the decimal string keeps every digit exact where the browser supports it; where
     // it does not, the string becomes a number, which is exact for MAX_DIGITS digits.
-    const text = intl.format(decimal as Intl.StringNumericLiteral);
+    const text = numericLiteral(decimal)
+      ? intl.format(decimal)
+      : intl.format(Number(decimal));
     return options.plainSpaces ? text.replaceAll(/[  ]/g, ' ') : text;
   };
   return { format, locale: resolved.locale, asked, fractionDigits };

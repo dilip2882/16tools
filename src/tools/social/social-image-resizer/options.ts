@@ -2,12 +2,25 @@ import { field, type Fields } from '@/lib/fields';
 import { PRESETS, type PresetId } from './logic';
 import { s } from './strings';
 
-const presetOptions = Object.fromEntries(
-  Object.entries(PRESETS).map(([id, preset]) => [
-    id,
-    `${preset.label} (${preset.width} × ${preset.height})`,
-  ]),
-) as Record<PresetId, string>;
+function presetOption(id: PresetId): string {
+  const preset = PRESETS[id];
+  return `${preset.label} (${preset.width} × ${preset.height})`;
+}
+
+const presetOptions: Record<PresetId, string> = {
+  'instagram-square': presetOption('instagram-square'),
+  'instagram-portrait': presetOption('instagram-portrait'),
+  'instagram-story': presetOption('instagram-story'),
+  'x-post': presetOption('x-post'),
+  'x-header': presetOption('x-header'),
+  'facebook-post': presetOption('facebook-post'),
+  'facebook-cover': presetOption('facebook-cover'),
+  'linkedin-post': presetOption('linkedin-post'),
+  'linkedin-banner': presetOption('linkedin-banner'),
+  'youtube-thumbnail': presetOption('youtube-thumbnail'),
+  'pinterest-pin': presetOption('pinterest-pin'),
+  'link-preview': presetOption('link-preview'),
+};
 
 export const fields = {
   preset: field.select(s.size, presetOptions, 'instagram-square'),

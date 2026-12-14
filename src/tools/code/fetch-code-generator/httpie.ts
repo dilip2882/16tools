@@ -56,25 +56,22 @@ function bodyArguments(body: RequestBody): Body {
     };
   }
   const value = body.value;
+  const rawJson = () => ({
+    flags: [code`--raw`, minifyJson(body.raw)],
+    items: [],
+    contentType: code`application/json`,
+    note: s.httpieRawJson,
+  });
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return rawJson();
   const flat =
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value) &&
     Object.keys(value).length > 0 &&
     !hasUnsafeIntegers(body.raw) &&
     Object.entries(value).every(
       ([key, item]) => PLAIN_KEY.test(key) && (typeof item !== 'string' || plainValue(item)),
     );
-  if (!flat) {
-    return {
-      flags: [code`--raw`, minifyJson(body.raw)],
-      items: [],
-      contentType: code`application/json`,
-      note: s.httpieRawJson,
-    };
-  }
+  if (!flat) return rawJson();
   // key=value sends a string; key:=json sends any other JSON value as written.
-  const items = Object.entries(value as Record<string, unknown>).map(([key, item]) =>
+  const items = Object.entries(value).map(([key, item]) =>
     typeof item === 'string' ? code`${key}=${item}` : code`${key}:=${JSON.stringify(item)}`,
   );
   return { flags: [], items };

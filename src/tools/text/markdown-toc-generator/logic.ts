@@ -85,17 +85,31 @@ function plainText(tokens: Token[]): string {
   return out;
 }
 
+function isToken(value: unknown): value is Token {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'type' in value &&
+    typeof value.type === 'string' &&
+    'raw' in value &&
+    typeof value.raw === 'string'
+  );
+}
+
 function collect(tokens: Token[], topLevel: boolean, slug: (t: string) => string, out: Heading[]) {
   for (const token of tokens) {
     if (token.type === 'heading') {
       const text = plainText(token.tokens ?? []).trim();
-      out.push({ level: token.depth as number, text, slug: slug(text), topLevel });
-    } else if (token.type === 'list') {
-      for (const item of token.items as Token[]) {
-        if ('tokens' in item && item.tokens) collect(item.tokens, false, slug, out);
+      const level = typeof token.depth === 'number' ? token.depth : 1;
+      out.push({ level, text, slug: slug(text), topLevel });
+    } else if (token.type === 'list' && Array.isArray(token.items)) {
+      for (const item of token.items.filter(isToken)) {
+        if ('tokens' in item && item.tokens && Array.isArray(item.tokens)) {
+          collect(item.tokens.filter(isToken), false, slug, out);
+        }
       }
     } else if ('tokens' in token && Array.isArray(token.tokens) && token.type === 'blockquote') {
-      collect(token.tokens, false, slug, out);
+      collect(token.tokens.filter(isToken), false, slug, out);
     }
   }
 }

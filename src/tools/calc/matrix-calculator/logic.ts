@@ -44,8 +44,8 @@ function read(text: string, name: string): Matrix {
 export function formatPolynomial(coefficients: Rational[], variable = 'λ'): string {
   const terms: string[] = [];
   for (let i = coefficients.length - 1; i >= 0; i--) {
-    const c = coefficients[i] as Rational;
-    if (c.num === 0n) continue;
+    const c = coefficients[i];
+    if (!c || c.num === 0n) continue;
     const negative = c.num < 0n;
     const magnitude = formatFraction(rational(negative ? -c.num : c.num, c.den));
     const power = i === 0 ? '' : i === 1 ? variable : `${variable}${superscript(i)}`;

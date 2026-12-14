@@ -224,9 +224,9 @@ const WORDS: Record<string, string> = {
 /** What is printed on the cap for a physical key code. */
 export function capLabel(keyCode: string): string {
   const letter = /^Key([A-Z])$/.exec(keyCode);
-  if (letter) return letter[1] as string;
+  if (letter) return letter[1] ?? '';
   const digit = /^Digit(\d)$/.exec(keyCode);
-  if (digit) return digit[1] as string;
+  if (digit) return digit[1] ?? '';
   if (/^F\d{1,2}$/.test(keyCode)) return keyCode;
   return (
     (Object.hasOwn(SYMBOLS, keyCode) ? SYMBOLS[keyCode] : undefined) ??

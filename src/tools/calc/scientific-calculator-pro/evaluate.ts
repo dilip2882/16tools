@@ -248,7 +248,9 @@ const CONSTANTS: ConstantTable = {
   phi: (1 + Math.sqrt(5)) / 2,
 };
 
-const REGISTERS = new Set(['a', 'b', 'c', 'm']);
+function isRegister(value: string): value is keyof Registers {
+  return value === 'a' || value === 'b' || value === 'c' || value === 'm';
+}
 
 function arityText(arity: [number, number]): string {
   if (arity[0] === 2) return s.twoValues;
@@ -417,9 +419,8 @@ class Parser {
       return checked(fn.run(args, this.context), token.text);
     }
     if (Object.hasOwn(CONSTANTS, token.value)) return CONSTANTS[token.value] ?? 0;
-    if (REGISTERS.has(token.value)) {
-      const key = token.value as keyof Registers;
-      return checked(this.context.registers[key], token.text);
+    if (isRegister(token.value)) {
+      return checked(this.context.registers[token.value], token.text);
     }
     throw new ToolError(s.unknownName(token.text));
   }

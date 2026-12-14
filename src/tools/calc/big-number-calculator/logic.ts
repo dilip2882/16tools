@@ -97,10 +97,7 @@ export class BigDecimal {
     const negA = this.coeff < 0n;
     const negB = b.coeff < 0n;
     if (negA !== negB) return negA ? -1 : 1;
-    if (this.e !== b.e) {
-      const mag = this.e > b.e ? 1 : -1;
-      return negA ? (-mag as -1 | 1) : (mag as -1 | 1);
-    }
+    if (this.e !== b.e) return (this.e > b.e) !== negA ? 1 : -1;
     let aScaled = this.coeff;
     let bScaled = b.coeff;
     if (this.exp > b.exp) aScaled *= pow10(this.exp - b.exp);

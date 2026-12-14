@@ -151,8 +151,9 @@ export interface HeaderEntry {
 }
 
 function purposeOf(name: string): string {
-  const value = s[code`p${name.replaceAll('-', '')}` as keyof typeof s];
-  return typeof value === 'string' ? value : '';
+  const key = code`p${name.replaceAll('-', '')}`;
+  const found = Object.entries(s).find(([entry]) => entry === key);
+  return typeof found?.[1] === 'string' ? found[1] : '';
 }
 
 /** Every header, sorted by name, read from the strings table each time so a change of language applies. */

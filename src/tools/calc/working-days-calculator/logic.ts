@@ -101,7 +101,7 @@ export function holidayListText(inputs: Inputs): string | undefined {
   try {
     const a = toDayNumber(parseDate(inputs.start));
     const b = toDayNumber(parseDate(inputs.end));
-    const lines = countryHolidays(inputs.country as Country, Math.min(a, b), Math.max(a, b)).map(
+    const lines = countryHolidays(inputs.country, Math.min(a, b), Math.max(a, b)).map(
       (holiday) => `${formatDate(holiday.date)} ${holiday.name}`,
     );
     if (lines.length === 0) return undefined;

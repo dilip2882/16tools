@@ -230,7 +230,9 @@ export function browserReadout(snap: Snapshot, agent: ParsedAgent | null): Reado
   ];
   if (agent) sections.push({ kind: 'note', tone: 'info', text: s.uaCaveat });
 
-  const featureIds = Object.keys(FEATURES) as FeatureId[];
+  const featureIds = Object.keys(FEATURES).filter(
+    (id): id is FeatureId => Object.hasOwn(FEATURES, id),
+  );
   sections.push({
     kind: 'table',
     title: s.apis,
@@ -241,7 +243,9 @@ export function browserReadout(snap: Snapshot, agent: ParsedAgent | null): Reado
   });
   sections.push({ kind: 'note', tone: 'info', text: s.featureCaveat });
 
-  const codecIds = Object.keys(CODECS) as CodecId[];
+  const codecIds = Object.keys(CODECS).filter(
+    (id): id is CodecId => Object.hasOwn(CODECS, id),
+  );
   sections.push({
     kind: 'table',
     title: s.codecs,
@@ -259,6 +263,8 @@ export function browserReadout(snap: Snapshot, agent: ParsedAgent | null): Reado
 
   return { summary: { tone: 'info', text: s.stayedLocal }, sections };
 }
+
+
 
 /** The readout as plain text, for the "Copy report" button. */
 export function readoutText(readout: Readout): string {

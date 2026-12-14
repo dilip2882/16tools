@@ -82,6 +82,17 @@ function classify(token: Token): FoundLink | null {
   return { kind: image ? 'reference-image' : 'reference', text, target, title, label };
 }
 
+function isToken(value: unknown): value is Token {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'type' in value &&
+    typeof value.type === 'string' &&
+    'raw' in value &&
+    typeof value.raw === 'string'
+  );
+}
+
 function walk(tokens: Token[], links: FoundLink[], definitions: Definition[]): void {
   for (const token of tokens) {
     if (token.type === 'def') {
@@ -95,14 +106,30 @@ function walk(tokens: Token[], links: FoundLink[], definitions: Definition[]): v
     }
     const found = classify(token);
     if (found) links.push(found);
-    if (token.type === 'list') walk(token.items as Token[], links, definitions);
-    if (token.type === 'table') {
-      const cells = [token.header, ...(token.rows as unknown[][])].flat() as {
-        tokens: Token[];
-      }[];
-      for (const cell of cells) walk(cell.tokens, links, definitions);
+    if (token.type === 'list' && Array.isArray(token.items)) {
+      walk(token.items.filter(isToken), links, definitions);
     }
-    if ('tokens' in token && Array.isArray(token.tokens)) walk(token.tokens, links, definitions);
+    if (token.type === 'table') {
+      const cells: unknown[] = Array.isArray(token.header) ? [...token.header] : [];
+      if (Array.isArray(token.rows)) {
+        for (const row of token.rows) {
+          if (Array.isArray(row)) cells.push(...row);
+        }
+      }
+      for (const cell of cells) {
+        if (
+          cell &&
+          typeof cell === 'object' &&
+          'tokens' in cell &&
+          Array.isArray(cell.tokens)
+        ) {
+          walk(cell.tokens.filter(isToken), links, definitions);
+        }
+      }
+    }
+    if ('tokens' in token && Array.isArray(token.tokens)) {
+      walk(token.tokens.filter(isToken), links, definitions);
+    }
   }
 }
 

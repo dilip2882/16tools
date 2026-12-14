@@ -3,9 +3,13 @@ import { s } from './strings';
 
 export const SIZES = [256, 400, 512, 800, 1080] as const;
 
-const sizeOptions = Object.fromEntries(
-  SIZES.map((pixels) => [String(pixels), s.sizeOption(pixels)]),
-) as Record<`${(typeof SIZES)[number]}`, string>;
+const sizeOptions: Record<`${(typeof SIZES)[number]}`, string> = {
+  256: s.sizeOption(256),
+  400: s.sizeOption(400),
+  512: s.sizeOption(512),
+  800: s.sizeOption(800),
+  1080: s.sizeOption(1080),
+};
 
 export const fields = {
   shape: field.segmented(

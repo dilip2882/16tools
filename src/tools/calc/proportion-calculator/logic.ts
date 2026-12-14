@@ -34,10 +34,12 @@ export interface Solution {
  * Exact: the numbers typed are read as the decimals they are, not as binary
  * approximations, so 0.1 : 0.3 = 1 : x gives exactly 3.
  */
+const TERMS = ['a', 'b', 'c', 'd'] as const satisfies readonly Term[];
+
 export function solveProportion(inputs: Inputs): Solution {
   const term = inputs.unknown;
   const raw = { a: inputs.a, b: inputs.b, c: inputs.c, d: inputs.d };
-  const known = (Object.keys(raw) as Term[]).filter((key) => key !== term);
+  const known = TERMS.filter((key) => key !== term);
   if (known.some((key) => !Number.isFinite(raw[key]))) throw new ToolError(s.enterAll);
   const value = (key: Term) => fromNumber(key === term ? 0 : raw[key]);
   const a = value('a');
@@ -58,7 +60,8 @@ export function solveProportion(inputs: Inputs): Solution {
   if ((term === 'b' || term === 'd') && answer.num === 0n) {
     throw new ToolError(s.noSolution, { detail: s.noSolutionDetail });
   }
-  const terms = { a, b, c, d, [term]: answer } as Record<Term, Rational>;
+  const terms: Record<Term, Rational> = { a, b, c, d };
+  terms[term] = answer;
   return { term, value: answer, terms, divisor, product };
 }
 

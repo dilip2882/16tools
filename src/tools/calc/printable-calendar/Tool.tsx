@@ -29,10 +29,15 @@ import { s } from './strings';
  * address on purpose: they can be personal, and the options alone make a link.
  */
 
+function isMonth(value: string): value is Options['month'] {
+  return /^(?:[1-9]|1[0-2])$/.test(value);
+}
+
 /** Opens on the current month; the field coerces the value, so the cast cannot produce a bad one. */
 function startingMonth(): Partial<Options> {
   const now = new Date();
-  return { year: now.getFullYear(), month: String(now.getMonth() + 1) as Options['month'] };
+  const month = String(now.getMonth() + 1);
+  return { year: now.getFullYear(), month: isMonth(month) ? month : '1' };
 }
 
 export default function PrintableCalendar() {

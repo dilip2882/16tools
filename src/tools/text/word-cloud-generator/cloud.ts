@@ -83,12 +83,11 @@ export async function layoutCloud(
   // Beyond the picture's diagonal from where the search starts, nothing fits.
   const reach = Math.hypot(width, height);
 
-  for (let index = 0; index < words.length; index += 1) {
+  for (const [index, word] of words.entries()) {
     if (index % BATCH === 0 && index > 0) {
       await new Promise((resolve) => setTimeout(resolve, 0));
       throwIfAborted(signal);
     }
-    const word = words[index] as WordCount;
     const rotate = rotationFor(options.rotation, random);
     const color = colorFor(options.palette, random);
     // Where the search starts: near the middle, but not always at it.

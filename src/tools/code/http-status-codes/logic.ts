@@ -79,8 +79,9 @@ export interface StatusCode {
 }
 
 function word(prefix: 'n' | 'm' | 'u' | 'c', status: number): string {
-  const value = s[code`${prefix}${status}` as keyof typeof s];
-  return typeof value === 'string' ? value : '';
+  const key = code`${prefix}${status}`;
+  const found = Object.entries(s).find(([entry]) => entry === key);
+  return typeof found?.[1] === 'string' ? found[1] : '';
 }
 
 /** Every code, read from the strings table each time so a change of language applies. */

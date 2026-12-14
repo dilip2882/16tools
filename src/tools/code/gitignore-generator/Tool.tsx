@@ -28,9 +28,11 @@ export default function GitignoreGenerator() {
   const { values, set, patch } = useFieldValues(fields, { persist: 'hash' });
   const runtime = useToolRuntime();
   const [query, setQuery] = useState('');
-  const flags = values as unknown as Record<string, boolean | string>;
-
-  const selected = TEMPLATES.filter((template) => flags[template.id] === true).map(
+  const flags = new Set<string>();
+  for (const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(values))) {
+    if (descriptor.value === true) flags.add(key);
+  }
+  const selected = TEMPLATES.filter((template) => flags.has(template.id)).map(
     (template) => template.id,
   );
   const selectedKey = selected.join(',');
@@ -76,7 +78,7 @@ export default function GitignoreGenerator() {
                     <Toggle
                       key={template.id}
                       label={template.label}
-                      checked={flags[template.id] === true}
+                      checked={flags.has(template.id)}
                       onChange={(checked) => {
                         // A template was picked: the bar that holds the file is fetched now.
                         preloadResultBar();

@@ -30,6 +30,10 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
+function isCategory(value: string): value is Category {
+  return CATEGORIES.some((category) => category === value);
+}
+
 export function categoryLabel(category: Category): string {
   return s[category];
 }
@@ -146,9 +150,7 @@ export function sampleRows(text: string, id: (index: number) => string): Expense
     return {
       id: id(index),
       date,
-      category: (CATEGORIES as readonly string[]).includes(category)
-        ? (category as Category)
-        : 'other',
+      category: isCategory(category) ? category : 'other',
       description,
       amount,
       receipt: null,

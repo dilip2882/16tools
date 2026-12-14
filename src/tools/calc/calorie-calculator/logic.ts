@@ -80,7 +80,9 @@ export function calorieReadout(options: Options): Readout {
   const energy = dailyEnergy(options);
   const maintaining = options.goal === 'maintain';
   const bmr = energy.bmr;
-  const rows = (Object.keys(ACTIVITY_FACTORS) as Activity[]).map((activity) => {
+  const rows = (
+    ['sedentary', 'light', 'moderate', 'active', 'extra'] as const satisfies readonly Activity[]
+  ).map((activity) => {
     const label = ACTIVITY_LABELS[activity];
     return [
       activity === options.activity ? s.you(label) : label,

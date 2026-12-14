@@ -9,6 +9,14 @@ export const MAX_OUTPUT_LENGTH = 64 * 1024 * 1024;
 
 const WORD = /[\p{L}\p{N}\p{M}_]/u;
 
+function isGroups(value: unknown): value is Record<string, string | undefined> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    Object.values(value).every((item) => item === undefined || typeof item === 'string')
+  );
+}
+
 function escapeRegex(text: string): string {
   return text.replaceAll(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 }
@@ -114,14 +122,16 @@ export function findAndReplace(text: string, options: Options): ReplaceResult {
   let length = text.length;
 
   const output = text.replace(regex, (...args: unknown[]) => {
-    const hasGroups = typeof args.at(-1) === 'object' && args.at(-1) !== null;
-    const groups = hasGroups
-      ? (args.at(-1) as Record<string, string | undefined>)
-      : undefined;
+    const last = args.at(-1);
+    const groups = isGroups(last) ? last : undefined;
+    const hasGroups = groups !== undefined;
     const tail = hasGroups ? 3 : 2;
-    const match = args[0] as string;
-    const offset = args[args.length - tail] as number;
-    const captures = args.slice(1, args.length - tail) as (string | undefined)[];
+    const match = typeof args[0] === 'string' ? args[0] : '';
+    const offsetValue = args[args.length - tail];
+    const offset = typeof offsetValue === 'number' ? offsetValue : 0;
+    const captures = args
+      .slice(1, args.length - tail)
+      .map((item) => (typeof item === 'string' ? item : undefined));
 
     // A match may not continue a word on either side: "cat" is not found in "concat" or "cats".
     if (

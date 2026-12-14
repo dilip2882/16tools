@@ -168,6 +168,10 @@ class TextWriter {
 
 interface Frame { node: Node; leaving: boolean; linkStart?: number }
 
+function isElement(node: Node): node is Element {
+  return node.nodeType === ELEMENT;
+}
+
 function isSafeToShow(href: string): boolean {
   const trimmed = href.trim();
   return trimmed !== '' && !trimmed.startsWith('#') && !/^javascript:/i.test(trimmed);
@@ -189,7 +193,8 @@ export function stripHtml(html: string, options: Options, parse: ParseHtml = par
   }
 
   while (stack.length > 0) {
-    const frame = stack.pop() as Frame;
+    const frame = stack.pop();
+    if (!frame) break;
     const node = frame.node;
 
     if (node.nodeType === TEXT || node.nodeType === CDATA) {
@@ -198,9 +203,9 @@ export function stripHtml(html: string, options: Options, parse: ParseHtml = par
       else writer.text(value);
       continue;
     }
-    if (node.nodeType !== ELEMENT) continue;
+    if (!isElement(node)) continue;
 
-    const element = node as Element;
+    const element = node;
     const tag = element.localName;
 
     if (frame.leaving) {

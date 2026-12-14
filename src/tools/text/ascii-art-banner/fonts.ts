@@ -105,8 +105,21 @@ export const FONTS: Record<FontId, FontInfo> = {
   },
 };
 
-export const FONT_IDS = Object.keys(FONTS) as FontId[];
+export const FONT_IDS = Object.keys(FONTS).filter((key): key is FontId =>
+  Object.hasOwn(FONTS, key),
+);
 
-export const FONT_LABELS = Object.fromEntries(
-  FONT_IDS.map((id) => [id, FONTS[id].label]),
-) as Record<FontId, string>;
+export const FONT_LABELS: Record<FontId, string> = {
+  'ansi-compact': FONTS['ansi-compact'].label,
+  classy: FONTS.classy.label,
+  'coder-mini': FONTS['coder-mini'].label,
+  emboss: FONTS.emboss.label,
+  'emboss-2': FONTS['emboss-2'].label,
+  future: FONTS.future.label,
+  'future-smooth': FONTS['future-smooth'].label,
+  'future-thin': FONTS['future-thin'].label,
+  pagga: FONTS.pagga.label,
+  'small-block': FONTS['small-block'].label,
+  'small-braille': FONTS['small-braille'].label,
+  letter: FONTS.letter.label,
+};

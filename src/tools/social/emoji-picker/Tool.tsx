@@ -42,10 +42,8 @@ import {
   withTone,
   type Catalog,
   type Emoji,
-  type EmojiData,
   type Group,
   type NavKey,
-  type ToneKey,
 } from './logic';
 import { fields } from './options';
 import { s } from './strings';
@@ -59,7 +57,7 @@ const PLACEHOLDER_GROUPS: Group[] = GROUP_KEYS.map((key) => ({ key, name: key, e
 /** The emoji data, loaded once per visit (about 30 KB) and kept. */
 function loadCatalog(): Promise<Catalog> {
   catalogLoad ??= import('unicode-emoji-json/data-by-emoji.json').then((module) =>
-    buildCatalog(module.default as EmojiData),
+    buildCatalog(module.default),
   );
   catalogLoad.catch(() => {
     catalogLoad = null;
@@ -77,6 +75,10 @@ const NAV_KEYS = new Set<string>([
   'PageUp',
   'PageDown',
 ]);
+
+function isNavKey(key: string): key is NavKey {
+  return NAV_KEYS.has(key);
+}
 
 /** Signs that someone is about to use the page; the data loads on the first of them. */
 const INTENT_EVENTS = [
@@ -102,7 +104,7 @@ type LoadState = 'idle' | 'loading' | 'ready' | 'failed';
 export default function EmojiPicker() {
   const { values, set } = useFieldValues(fields);
   const { checkText } = useInputLimits();
-  const tone = values.tone as ToneKey;
+  const tone = values.tone;
 
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loadState, setLoadState] = useState<LoadState>('idle');
@@ -230,9 +232,9 @@ export default function EmojiPicker() {
   }
 
   function onGridKey(event: KeyboardEvent<HTMLDivElement>) {
-    if (NAV_KEYS.has(event.key)) {
+    if (isNavKey(event.key)) {
       event.preventDefault();
-      const next = nextIndex(activeIndex, event.key as NavKey, items.length, columns());
+      const next = nextIndex(activeIndex, event.key, items.length, columns());
       if (next >= 0) moveFocus(next);
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -241,7 +243,8 @@ export default function EmojiPicker() {
   }
 
   function onGridClick(event: MouseEvent<HTMLDivElement>) {
-    const cell = (event.target as HTMLElement).closest<HTMLElement>('[data-index]');
+    if (!(event.target instanceof Element)) return;
+    const cell = event.target.closest<HTMLElement>('[data-index]');
     if (!cell) return;
     choose(Number(cell.dataset.index));
   }

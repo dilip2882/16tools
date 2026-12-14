@@ -78,19 +78,20 @@ describe('extractLinks', () => {
 
   it('finds links in lists, quotes, tables and headings, and images inside links', async () => {
     const md =
-      '# [Home](/)\n\n- [a](/a)\n  - [b](/b)\n\n> [c](/c)\n\n| x | y |\n|---|---|\n| [d](/d) | ![e](/e.png) |\n\n[![badge](/b.svg)](/ci)\n';
+      '# [Home](/)\n\n- [a](/a)\n  - [b](/b)\n\n> [c](/c)\n\n| [x](/x) | y |\n|---|---|\n| [d](/d) | ![e](/e.png) |\n\n[![badge](/b.svg)](/ci)\n';
     const { links } = await extractLinks(md);
     expect(links.map((l) => l.target)).toEqual([
       '/',
       '/a',
       '/b',
       '/c',
+      '/x',
       '/d',
       '/e.png',
       '/ci',
       '/b.svg',
     ]);
-    expect(links[6]?.text).toBe('badge');
+    expect(links[7]?.text).toBe('badge');
   });
 
   it('removes markup from link text', async () => {

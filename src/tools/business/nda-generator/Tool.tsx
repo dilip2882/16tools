@@ -114,7 +114,7 @@ export default function NdaGenerator() {
           filename: fileName(values, 'docx'),
           build: async () => {
             const { agreementToDocx } = await import('./export');
-            return new Blob([(await agreementToDocx(buildAgreement(values))) as BlobPart], {
+            return new Blob([(await agreementToDocx(buildAgreement(values))).slice()], {
               type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
             });
           },
@@ -125,7 +125,7 @@ export default function NdaGenerator() {
           build: async () => {
             const { agreementToPdf } = await import('./export');
             return new Blob(
-              [(await agreementToPdf(buildAgreement(values), values.pageSize)) as BlobPart],
+              [(await agreementToPdf(buildAgreement(values), values.pageSize)).slice()],
               {
                 type: 'application/pdf',
               },

@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { monthName } from '@/engines/calendar-date';
 import type { CalendarSheet, MonthSheet } from './logic';
 import type { Options } from './options';
@@ -21,7 +20,12 @@ function WeekHeader({ label }: { label: string }) {
 function MonthGrid({ month, sheet, options }: ViewProps & { month: MonthSheet }) {
   const rowMm = PRINT_GRID_MM[options.orientation] / month.weeks.length;
   return (
-    <table className="pc-grid" style={{ '--pc-row': `${rowMm.toFixed(2)}mm` } as CSSProperties}>
+    <table
+      className="pc-grid"
+      ref={(table) => {
+        table?.style.setProperty('--pc-row', `${rowMm.toFixed(2)}mm`);
+      }}
+    >
       <thead>
         <tr>
           {options.weekNumbers ? <WeekHeader label={s.weekColumn} /> : null}

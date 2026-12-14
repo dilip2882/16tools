@@ -1,5 +1,5 @@
 import { ToolError } from '@/lib/errors';
-import type { Readout, ReadoutSection, Tone } from '@/lib/readout';
+import type { Readout, ReadoutSection } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import { charCount } from '@/lib/text';
 import type { Inputs } from './options';
@@ -168,7 +168,7 @@ export function commitReadout(inputs: Inputs): Readout {
       title: s.details,
       rows: [{ label: s.command, value: commitCommand(commit), mono: true, copy: true }],
     },
-    ...commit.advice.map((text) => ({ kind: 'note' as const, tone: 'warn' as Tone, text })),
+    ...commit.advice.map((text) => ({ kind: 'note', tone: 'warn', text }) satisfies ReadoutSection),
   ];
   return {
     summary: {

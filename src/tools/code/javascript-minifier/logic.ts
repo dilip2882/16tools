@@ -46,8 +46,6 @@ export function terserOptions(options: Options): MinifyOptions {
   return settings;
 }
 
-interface TerserParseError { message?: string; line?: number; col?: number }
-
 /** Minifies JavaScript with Terser, reporting the size saved. */
 export async function minifyJavaScript(
   source: string,
@@ -61,12 +59,31 @@ export async function minifyJavaScript(
   try {
     result = await terser.minify({ [SOURCE_NAME]: source }, terserOptions(options));
   } catch (error) {
-    const parse = error as TerserParseError;
-    const reason = parse.message ?? '';
-    if (typeof parse.line === 'number' && typeof parse.col === 'number') {
+    const reason =
+      typeof error === 'object' &&
+      error !== null &&
+      'message' in error &&
+      typeof error.message === 'string'
+        ? error.message
+        : '';
+    const line =
+      typeof error === 'object' &&
+      error !== null &&
+      'line' in error &&
+      typeof error.line === 'number'
+        ? error.line
+        : undefined;
+    const col =
+      typeof error === 'object' &&
+      error !== null &&
+      'col' in error &&
+      typeof error.col === 'number'
+        ? error.col
+        : undefined;
+    if (line !== undefined && col !== undefined) {
       // Terser counts columns from 0; editors count from 1.
       throw new ToolError(s.invalid, {
-        detail: s.atLineColumn(parse.line, parse.col + 1, reason),
+        detail: s.atLineColumn(line, col + 1, reason),
         cause: error,
       });
     }

@@ -209,15 +209,18 @@ function stepPrerelease(current: Identifier[], preid: string): Identifier[] {
     next = [...current];
     let i = next.length - 1;
     while (i >= 0 && typeof next[i] !== 'number') i--;
-    if (i >= 0) next[i] = bumpNumber(next[i] as number, s.partPrerelease);
+    const part = i >= 0 ? next[i] : undefined;
+    if (typeof part === 'number') next[i] = bumpNumber(part, s.partPrerelease);
     else next.push(0);
   }
   if (preid) {
     const ids = preid.split('.').map((p) => (NUMERIC.test(p) ? Number(p) : p));
+    const firstId = ids[0];
     const sameLabel =
       ids.length === 1 &&
       next[0] !== undefined &&
-      compareIdentifiers(next[0], ids[0] as Identifier) === 0 &&
+      firstId !== undefined &&
+      compareIdentifiers(next[0], firstId) === 0 &&
       typeof next[1] === 'number';
     if (!sameLabel) next = [...ids, 0];
   }
@@ -229,7 +232,7 @@ export function increment(v: SemVer, type: ReleaseType, preidInput = ''): SemVer
   const preid = validatePreid(preidInput);
   const { major, minor, patch, prerelease } = v;
   const hasPre = prerelease.length > 0;
-  const base = { major, minor, patch, prerelease: [] as Identifier[], build: [] as string[] };
+  const base: SemVer = { major, minor, patch, prerelease: [], build: [] };
   const pre = (p: Identifier[]) => stepPrerelease(p, preid);
   switch (type) {
     case 'major':
@@ -414,10 +417,23 @@ function simple(token: string): Comparator[] {
   const rest = match?.[2] ?? '';
   if (rest === '') throw rangeError(token);
   const p = parsePartial(rest);
-  if (op === '~' || op === '~>') return tilde(p);
-  if (op === '^') return caret(p);
-  if (op === '') return xRange(p);
-  return primitive(op as Operator, p);
+  switch (op) {
+    case '~':
+    case '~>':
+      return tilde(p);
+    case '^':
+      return caret(p);
+    case '':
+      return xRange(p);
+    case '<':
+    case '<=':
+    case '>':
+    case '>=':
+    case '=':
+      return primitive(op, p);
+    default:
+      throw rangeError(token);
+  }
 }
 
 /** Splits one alternative into tokens, joining an operator written apart from its version. */
@@ -425,7 +441,8 @@ function tokens(text: string): string[] {
   const words = text.split(/\s+/).filter(Boolean);
   const out: string[] = [];
   for (let i = 0; i < words.length; i++) {
-    const word = words[i] as string;
+    const word = words[i];
+    if (word === undefined) continue;
     if (/^(<=|>=|<|>|=|~>|~|\^)$/.test(word)) {
       const following = words[i + 1];
       if (following === undefined) throw rangeError(word);
@@ -446,7 +463,7 @@ export function parseRange(input: string): RangeSet {
     const part = alternative.trim();
     if (part === '') return [ANY];
     const hyphenMatch = /^(\S+)\s+-\s+(\S+)$/.exec(part);
-    if (hyphenMatch) return hyphen(hyphenMatch[1] as string, hyphenMatch[2] as string);
+    if (hyphenMatch) return hyphen(hyphenMatch[1] ?? '', hyphenMatch[2] ?? '');
     const comparators = tokens(part).flatMap(simple);
     const specific = comparators.filter((c) => c.operator !== 'any');
     return specific.length > 0 ? specific : [ANY];

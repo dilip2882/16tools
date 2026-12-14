@@ -152,7 +152,8 @@ export function schedule(drafts: readonly TaskDraft[], workdays: boolean): Sched
   const resolve = (index: number, path: number[]): Task => {
     const done = tasks[index];
     if (done) return done;
-    const draft = drafts[index] as TaskDraft;
+    const draft = drafts[index];
+    if (!draft) throw new ToolError(s.unknownDependency('', String(index)));
     if (state[index] === 1) {
       const loop = [...path.slice(path.indexOf(index)), index].map((at) => drafts[at]?.name);
       throw new ToolError(s.cycle(loop.join(' → ')));
@@ -182,8 +183,10 @@ export function schedule(drafts: readonly TaskDraft[], workdays: boolean): Sched
     if (draft.length !== null) {
       end = endOf(start, draft.length, workdays);
     } else {
-      end = draft.end as number;
-      if (end < start) throw new ToolError(s.endBeforeStart(draft.name));
+      if (draft.end === null || draft.end < start) {
+        throw new ToolError(s.endBeforeStart(draft.name));
+      }
+      end = draft.end;
     }
     const task: Task = {
       name: draft.name,

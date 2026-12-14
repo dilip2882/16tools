@@ -38,17 +38,23 @@ import {
 } from './options';
 import { s } from './strings';
 
-const HORIZON_OPTIONS = (Object.keys(HORIZON_LABELS) as HorizonChoice[]).map((value) => ({
+const HORIZON_OPTIONS = (
+  ['6', '12', '18', '24'] as const satisfies readonly HorizonChoice[]
+).map((value) => ({
   value,
   label: HORIZON_LABELS[value],
 }));
 
-const CURRENCY_OPTIONS = (Object.keys(CURRENCY_LABELS) as CurrencyCode[]).map((value) => ({
+const CURRENCY_OPTIONS = (
+  ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'JPY', 'INR'] as const satisfies readonly CurrencyCode[]
+).map((value) => ({
   value,
   label: CURRENCY_LABELS[value],
 }));
 
-const EXPORT_OPTIONS = (Object.keys(EXPORT_LABELS) as ExportFormat[]).map((value) => ({
+const EXPORT_OPTIONS = (
+  ['csv', 'json'] as const satisfies readonly ExportFormat[]
+).map((value) => ({
   value,
   label: EXPORT_LABELS[value],
 }));
@@ -307,7 +313,7 @@ function LineEditorCard({
           label={s.colFrequency}
           options={FREQUENCY_OPTIONS}
           value={line.frequency}
-          onChange={(frequency) => onUpdate({ frequency: frequency as LineFrequency })}
+          onChange={(frequency) => onUpdate({ frequency })}
         />
       </div>
 
@@ -455,14 +461,14 @@ export default function CashFlowForecastTool() {
               label={s.horizonLabel}
               options={HORIZON_OPTIONS}
               value={values.horizon}
-              onChange={(h) => set('horizon', h as HorizonChoice)}
+              onChange={(h) => set('horizon', h)}
             />
             <div className="w-32">
               <Select
                 label={s.currencyLabel}
                 options={CURRENCY_OPTIONS}
                 value={values.currency}
-                onChange={(c) => set('currency', c as CurrencyCode)}
+                onChange={(c) => set('currency', c)}
               />
             </div>
           </div>
@@ -614,7 +620,7 @@ export default function CashFlowForecastTool() {
                   label={s.exportFormatLabel}
                   options={EXPORT_OPTIONS}
                   value={values.exportFormat}
-                  onChange={(fmt) => set('exportFormat', fmt as ExportFormat)}
+                  onChange={(fmt) => set('exportFormat', fmt)}
                 />
 
                 <div

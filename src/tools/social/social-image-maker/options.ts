@@ -1,16 +1,28 @@
 import { field, type Fields, type FieldValues } from '@/lib/fields';
-import { MAX_SIDE, MIN_SIDE, SIZES, type SizeId } from './logic';
+import { MAX_SIDE, MIN_SIDE, SIZES, type FixedSizeId, type SizeId } from './logic';
 import { s } from './strings';
 
-const sizeOptions = {
-  ...Object.fromEntries(
-    Object.entries(SIZES).map(([id, size]) => [
-      id,
-      s.sizeOption(size.label, size.width, size.height),
-    ]),
-  ),
+function sizeOption(id: FixedSizeId): string {
+  const size = SIZES[id];
+  return s.sizeOption(size.label, size.width, size.height);
+}
+
+const sizeOptions: Record<SizeId, string> = {
+  'instagram-square': sizeOption('instagram-square'),
+  'instagram-portrait': sizeOption('instagram-portrait'),
+  'instagram-story': sizeOption('instagram-story'),
+  'x-post': sizeOption('x-post'),
+  'x-header': sizeOption('x-header'),
+  'facebook-post': sizeOption('facebook-post'),
+  'facebook-cover': sizeOption('facebook-cover'),
+  'linkedin-post': sizeOption('linkedin-post'),
+  'linkedin-banner': sizeOption('linkedin-banner'),
+  'youtube-thumbnail': sizeOption('youtube-thumbnail'),
+  'youtube-banner': sizeOption('youtube-banner'),
+  'pinterest-pin': sizeOption('pinterest-pin'),
+  'link-preview': sizeOption('link-preview'),
   custom: s.customSize,
-} as Record<SizeId, string>;
+};
 
 const isCustom = (v: Record<string, unknown>) => v.size === 'custom';
 const isGradient = (v: Record<string, unknown>) => v.background === 'gradient';

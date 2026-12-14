@@ -31,8 +31,8 @@ export interface GraphqlResult {
   warnings: string[];
 }
 
-function reasonOf(error: GraphQLError): string {
-  return error.message.replace(/^Syntax Error:\s*/, '');
+function reasonOf(message: string): string {
+  return message.replace(/^Syntax Error:\s*/, '');
 }
 
 /** Out of stack: V8 and JavaScriptCore throw a RangeError, SpiderMonkey an InternalError. */
@@ -44,17 +44,26 @@ function readError(error: unknown): ToolError | undefined {
   if (isStackOverflow(error)) {
     return new ToolError(s.tooDeep, { detail: s.tooDeepDetail, cause: error });
   }
-  const graphqlError = error as Partial<GraphQLError>;
-  if (typeof graphqlError.message !== 'string' || !Array.isArray(graphqlError.locations)) {
-    return undefined;
-  }
-  if (/more than \d+ tokens/.test(graphqlError.message)) {
+  if (typeof error !== 'object' || error === null) return undefined;
+  if (!('message' in error) || typeof error.message !== 'string') return undefined;
+  if (!('locations' in error) || !Array.isArray(error.locations)) return undefined;
+  const message = error.message;
+  if (/more than \d+ tokens/.test(message)) {
     return new ToolError(s.tooManyTokens(MAX_TOKENS), { cause: error });
   }
-  const location = graphqlError.locations[0];
-  const reason = reasonOf(graphqlError as GraphQLError);
+  const location: unknown = error.locations[0];
+  const reason = reasonOf(message);
+  const position =
+    typeof location === 'object' &&
+    location !== null &&
+    'line' in location &&
+    typeof location.line === 'number' &&
+    'column' in location &&
+    typeof location.column === 'number'
+      ? { line: location.line, column: location.column }
+      : null;
   return new ToolError(s.invalid, {
-    detail: location ? s.atLineColumn(location.line, location.column, reason) : reason,
+    detail: position ? s.atLineColumn(position.line, position.column, reason) : reason,
     cause: error,
   });
 }

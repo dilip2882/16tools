@@ -1,5 +1,5 @@
 import { code } from '@/lib/strings';
-import { CODECS, type CodecId, type FeatureId, type ParsedAgent, type Snapshot } from './logic';
+import { CODECS, type FeatureId, type ParsedAgent, type Snapshot } from './logic';
 
 /*
  * Reads what this browser reports about itself. Every probe checks that an API exists before
@@ -7,15 +7,6 @@ import { CODECS, type CodecId, type FeatureId, type ParsedAgent, type Snapshot }
  */
 
 const LOSE_CONTEXT = code`WEBGL_lose_context`;
-
-type Nav = Navigator & {
-  deviceMemory?: number;
-  gpu?: unknown;
-  bluetooth?: unknown;
-  usb?: unknown;
-  serial?: unknown;
-  wakeLock?: unknown;
-};
 
 function media(query: string): boolean {
   return typeof matchMedia === 'function' && matchMedia(query).matches;
@@ -64,8 +55,7 @@ let stable: {
 /** Features and codecs do not change while the page is open, so they are probed once. */
 function probeStable() {
   if (stable) return stable;
-  const nav = navigator as Nav;
-  const g = globalThis as Record<string, unknown>;
+  const nav = navigator;
   const gl = probeGl();
   const features: Record<FeatureId, boolean> = {
     serviceWorker: 'serviceWorker' in nav,
@@ -80,21 +70,23 @@ function probeStable() {
     indexedDb: typeof indexedDB === 'object' && indexedDB !== null,
     clipboard: typeof nav.clipboard?.writeText === 'function',
     share: typeof nav.share === 'function',
-    webrtc: typeof g.RTCPeerConnection === 'function',
-    notifications: typeof g.Notification === 'function',
+    webrtc: typeof globalThis.RTCPeerConnection === 'function',
+    notifications: typeof globalThis.Notification === 'function',
     geolocation: 'geolocation' in nav,
     bluetooth: 'bluetooth' in nav,
     usb: 'usb' in nav,
     serial: 'serial' in nav,
-    filePicker: typeof g.showOpenFilePicker === 'function',
-    compression: typeof g.CompressionStream === 'function',
+    filePicker:
+      typeof Object.getOwnPropertyDescriptor(globalThis, 'showOpenFilePicker')?.value ===
+      'function',
+    compression: typeof globalThis.CompressionStream === 'function',
     wakeLock: 'wakeLock' in nav,
     vibrate: typeof nav.vibrate === 'function',
-    webauthn: typeof g.PublicKeyCredential === 'function',
-    payment: typeof g.PaymentRequest === 'function',
-    segmenter: typeof (Intl as Record<string, unknown>).Segmenter === 'function',
+    webauthn: typeof globalThis.PublicKeyCredential === 'function',
+    payment: typeof globalThis.PaymentRequest === 'function',
+    segmenter: 'Segmenter' in Intl && typeof Intl.Segmenter === 'function',
     viewTransitions:
-      typeof (document as unknown as Record<string, unknown>).startViewTransition === 'function',
+      'startViewTransition' in document && typeof document.startViewTransition === 'function',
     webpEncode: canvasEncodes('image/webp'),
     avifEncode: canvasEncodes('image/avif'),
   };
@@ -102,7 +94,9 @@ function probeStable() {
   const codecs: Snapshot['codecs'] = {};
   const video = document.createElement('video');
   const recorder = typeof MediaRecorder === 'function' ? MediaRecorder : null;
-  for (const id of Object.keys(CODECS) as CodecId[]) {
+  for (const id of Object.keys(CODECS).filter(
+    (key): key is keyof typeof CODECS => Object.hasOwn(CODECS, key),
+  )) {
     const { mime, record } = CODECS[id];
     let play: '' | 'maybe' | 'probably' = '';
     try {
@@ -134,7 +128,7 @@ function pointerKind(): Snapshot['pointer'] {
 }
 
 export function collect(now = new Date()): Snapshot {
-  const nav = navigator as Nav;
+  const nav = navigator;
   const { features, codecs, gpu } = probeStable();
   const resolved = Intl.DateTimeFormat().resolvedOptions();
   const hoverKnown = typeof matchMedia === 'function';
@@ -168,7 +162,8 @@ export function collect(now = new Date()): Snapshot {
       timeStyle: 'short',
     }).format(now),
     cores: typeof nav.hardwareConcurrency === 'number' ? nav.hardwareConcurrency : null,
-    memoryGb: typeof nav.deviceMemory === 'number' ? nav.deviceMemory : null,
+    memoryGb:
+      'deviceMemory' in nav && typeof nav.deviceMemory === 'number' ? nav.deviceMemory : null,
     touchPoints: nav.maxTouchPoints ?? 0,
     gpu,
     cookies: nav.cookieEnabled,

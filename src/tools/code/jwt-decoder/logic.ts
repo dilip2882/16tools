@@ -37,10 +37,12 @@ function decodeSegment(segment: string, name: string): Record<string, unknown> {
       cause: error,
     });
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    throw new ToolError(s.theIsNotAJson(name));
-  }
-  return value as Record<string, unknown>;
+  if (!isRecord(value)) throw new ToolError(s.theIsNotAJson(name));
+  return value;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 export function decodeJwt(token: string): DecodedJwt {

@@ -71,7 +71,7 @@ function solveSSS(x: number, y: number, z: number): [number, number, number] {
   // acos of a cosine near 1 loses every digit of a thin angle, so each angle comes from
   // atan2(4 × area, y² + z² − x²) instead, with the area from Kahan's stable form of Heron's
   // formula and the cosine term written as (big − x)(big + x) + small² to avoid cancellation.
-  const [p, q, r] = [x, y, z].toSorted((u, v) => v - u) as [number, number, number];
+  const [p = 0, q = 0, r = 0] = [x, y, z].toSorted((u, v) => v - u);
   const fourArea = Math.sqrt((p + (q + r)) * (r - (p - q)) * (r + (p - q)) * (p + (q - r)));
   const opposite = (side: number, u: number, v: number) => {
     const big = Math.max(u, v);
@@ -103,14 +103,15 @@ function sss(sides: number[]): Triangle {
  */
 export function solveTriangle(options: Options): Solution {
   const { sides, angles } = readKnown(options);
-  const sideCount = sides.filter((v) => v !== undefined).length;
+  const knownSides = sides.filter((v): v is number => v !== undefined);
+  const sideCount = knownSides.length;
   const angleCount = angles.filter((v) => v !== undefined).length;
   if (sideCount === 0 && angleCount === 3) throw new ToolError(s.needSide);
   if (sideCount + angleCount !== 3 || sideCount === 0) throw new ToolError(s.needThree);
   const angleSum = angles.reduce<number>((sum, v) => sum + (v ?? 0), 0);
   if (angleSum >= 180 - ANGLE_TOLERANCE) throw new ToolError(s.angleSum);
 
-  if (sideCount === 3) return { method: 'SSS', triangles: [sss(sides as number[])] };
+  if (sideCount === 3) return { method: 'SSS', triangles: [sss(knownSides)] };
 
   if (sideCount === 1) {
     // One side and two angles: the third angle, then the law of sines.
@@ -129,7 +130,7 @@ export function solveTriangle(options: Options): Solution {
     // The angle lies between the two known sides.
     // Law of cosines with 1 − cos θ written as 2 sin²(θ/2), so that neither a thin angle nor
     // one close to 180° loses its digits to cancellation. The given angle is kept as typed.
-    const [i, j] = [0, 1, 2].filter((n) => n !== k) as [number, number];
+    const [i = 0, j = 1] = [0, 1, 2].filter((n) => n !== k);
     const p = sides[i] ?? 0;
     const q = sides[j] ?? 0;
     const halfSine = sin(given / 2);
@@ -316,10 +317,10 @@ export interface Drawing {
  * bottom left, B at the bottom right along side c, and C above them.
  */
 export function layout(t: Triangle, size = 240, pad = 24): Drawing {
-  const raw = {
-    A: [0, 0] as [number, number],
-    B: [t.c, 0] as [number, number],
-    C: [t.b * cos(t.A), t.b * sin(t.A)] as [number, number],
+  const raw: Drawing['points'] = {
+    A: [0, 0],
+    B: [t.c, 0],
+    C: [t.b * cos(t.A), t.b * sin(t.A)],
   };
   const xs = [raw.A[0], raw.B[0], raw.C[0]];
   const ys = [raw.A[1], raw.B[1], raw.C[1]];

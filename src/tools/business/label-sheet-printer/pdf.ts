@@ -4,9 +4,6 @@ import { labelText, layoutLabels, readLabels, withCopies } from './logic';
 import type { Options } from './options';
 import { s } from './strings';
 
-type FontFiles = Parameters<typeof fontkitMetrics>[0];
-interface FontkitModule { create(bytes: Uint8Array): unknown }
-
 const MAX_LISTED = 12;
 
 export interface LabelPdf { bytes: Uint8Array; sheets: number; labels: number; overflowed: number }
@@ -32,9 +29,9 @@ export async function labelPdf(
     import('pdf-lib'),
     import('@pdf-lib/fontkit'),
   ]);
-  const fontkit = fontkitImport.default as unknown as FontkitModule;
+  const fontkit = fontkitImport.default;
   const fontBytes = await loadFont(SANS_FILES.sans);
-  const metrics = fontkitMetrics({ sans: fontkit.create(fontBytes) } as FontFiles);
+  const metrics = fontkitMetrics({ sans: fontkit.create(fontBytes) });
   const missing = new Set<string>();
   for (const character of all) {
     if (/\s/u.test(character)) continue;

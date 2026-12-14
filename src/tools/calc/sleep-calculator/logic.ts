@@ -59,8 +59,9 @@ export function formatLength(ms: number): string {
 
 export function calculate(inputs: Inputs): Readout {
   const list = suggestions(inputs);
-  const five = list.find((entry) => entry.cycles === 5) as Suggestion;
-  const six = list.find((entry) => entry.cycles === 6) as Suggestion;
+  const five = list.find((entry) => entry.cycles === 5);
+  const six = list.find((entry) => entry.cycles === 6);
+  if (!five || !six) throw new ToolError(s.cycleRange);
   const wakeMode = inputs.mode === 'wake';
   const time = (entry: Suggestion) => formatClock(entry.time, inputs.clock);
   const length = formatLength(five.sleepMs);

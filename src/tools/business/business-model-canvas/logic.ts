@@ -146,19 +146,20 @@ export const TEMPLATES: Readonly<Record<TemplateId, TemplateDef>> = {
   },
 };
 
-export const TEMPLATE_IDS = Object.keys(TEMPLATES) as TemplateId[];
+const TEMPLATE_LIST = ['business', 'lean', 'swot'] as const satisfies readonly TemplateId[];
+export const TEMPLATE_IDS: readonly TemplateId[] = TEMPLATE_LIST;
 
 /** A board's content: a title and, per section key, its notes in order. */
 export interface Board { title: string; notes: Readonly<Record<string, readonly string[]>> }
 
 export function emptyBoard(template: TemplateId): Board {
-  const notes: Record<string, string[]> = Object.create(null) as Record<string, string[]>;
+  const notes: Record<string, string[]> = Object.create(null);
   for (const section of TEMPLATES[template].sections) notes[section.key] = [];
   return { title: '', notes };
 }
 
 export function sampleBoard(template: TemplateId): Board {
-  const notes: Record<string, string[]> = Object.create(null) as Record<string, string[]>;
+  const notes: Record<string, string[]> = Object.create(null);
   for (const section of TEMPLATES[template].sections) {
     notes[section.key] = section.sample.split('\n');
   }
@@ -274,8 +275,7 @@ export function parseBoardMarkdown(text: string): { template: TemplateId; board:
   }
   if (best === null) throw new ToolError(s.notMarkdown);
 
-  const board = emptyBoard(best);
-  const notes = board.notes as Record<string, string[]>;
+  const notes: Record<string, string[]> = Object.create(null);
   for (const section of TEMPLATES[best].sections) {
     const heading = normalHeading(section.heading);
     const taken = found

@@ -133,10 +133,13 @@ export function jsEscape(codePoint: number): string {
   return code`\\u${codePoint.toString(16).toUpperCase().padStart(4, '0')}`;
 }
 
+function isCharacterId(id: string): id is CharacterId {
+  return Object.hasOwn(CHARACTERS, id);
+}
+
 function characterOf(id: string): BlankCharacter {
-  const found = (CHARACTERS as Record<string, BlankCharacter>)[id];
-  if (!found || !Object.hasOwn(CHARACTERS, id)) throw new ToolError(s.unknownCharacter);
-  return found;
+  if (!isCharacterId(id)) throw new ToolError(s.unknownCharacter);
+  return CHARACTERS[id];
 }
 
 /** The chosen character repeated `count` times (rounded, at least 1, at most MAX_COUNT). */

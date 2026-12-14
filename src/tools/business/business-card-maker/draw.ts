@@ -25,13 +25,10 @@ let measuring: Context | null = null;
 
 /** Measures text with the browser's own fonts, in millimetres. */
 export const measureText: Measure = (text, size, weight, font) => {
-  if (!measuring) {
-    const canvas =
-      typeof OffscreenCanvas !== 'undefined'
-        ? new OffscreenCanvas(1, 1)
-        : document.createElement('canvas');
-    measuring = canvas.getContext('2d') as Context | null;
-  }
+  measuring ??=
+    typeof OffscreenCanvas !== 'undefined'
+      ? new OffscreenCanvas(1, 1).getContext('2d')
+      : document.createElement('canvas').getContext('2d');
   if (!measuring) return text.length * size * 0.55;
   // Measured at 100 units per millimetre for precision, then scaled back.
   measuring.font = cssFont(size * 100, weight, font);

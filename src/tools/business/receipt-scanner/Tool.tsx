@@ -20,7 +20,7 @@ import {
   useToolRuntime,
   useUnmount,
 } from '@/ui';
-import { currentValues, parseReceipt, type Edits, type FieldKey, type ReceiptDraft } from './logic';
+import { currentValues, parseReceipt, type FieldKey, type ReceiptDraft } from './logic';
 import { readReceipt } from './ocr';
 import { fields } from './options';
 import { ReceiptCard, type EditableItem, type ReceiptState } from './ReceiptCard';
@@ -218,7 +218,7 @@ export default function ReceiptScanner() {
               draft={drafts.get(r.id) ?? null}
               items={itemsOf(r, drafts.get(r.id) ?? null)}
               onEdit={(key: FieldKey, value: string) =>
-                update(r.id, { edits: { ...r.edits, [key]: value } as Edits })
+                update(r.id, { edits: { ...r.edits, [key]: value } })
               }
               onOrder={(order) => {
                 // The other reading replaces the date, including one typed over it.

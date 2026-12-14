@@ -43,7 +43,7 @@ export const METRES: Record<Exclude<Unit, 'none'>, number> = {
 export const LITRES_PER_US_GALLON = 3.785411784;
 
 export function is3d(shape: Shape): boolean {
-  return (SHAPES_3D as readonly string[]).includes(shape);
+  return SHAPES_3D.some((candidate) => candidate === shape);
 }
 
 function positive(value: number, label: string): number {
@@ -179,7 +179,7 @@ export function measure(o: Options): Measure[] {
       const longest = Math.max(a, b, c);
       if (longest >= (a + b + c - longest) * (1 - 1e-12)) throw new ToolError(s.triangleInequality);
       // Heron's formula in the form that stays accurate for needle-thin triangles.
-      const [x, y, z] = [a, b, c].toSorted((p, q) => q - p) as [number, number, number];
+      const [x = 0, y = 0, z = 0] = [a, b, c].toSorted((p, q) => q - p);
       const area = 0.25 * sqrt((x + (y + z)) * (z - (x - y)) * (z + (x - y)) * (x + (y - z)));
       return [m('area', area, 2), m('perimeter', a + b + c, 1), m('heightTo', (2 * area) / a, 1)];
     }

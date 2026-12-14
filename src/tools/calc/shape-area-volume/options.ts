@@ -33,7 +33,8 @@ export const CIRCLE_FROM = ['radius', 'diameter', 'circumference', 'area'] as co
 export type CircleFrom = (typeof CIRCLE_FROM)[number];
 
 const on = (...shapes: Shape[]) => ({
-  when: (values: Record<string, FieldValue>) => shapes.includes(values.shape as Shape),
+  when: (values: Record<string, FieldValue>) =>
+    shapes.some((shape) => shape === values.shape),
 });
 
 const size = (label: string, initial: number, ...shapes: Shape[]) =>
@@ -115,7 +116,7 @@ export const fields = {
   radius: field.number(s.radius, 3, {
     min: 0,
     when: (values) =>
-      RADIUS_SHAPES.includes(values.shape as Shape) &&
+      RADIUS_SHAPES.some((shape) => shape === values.shape) &&
       (values.shape !== 'circle' || knownCircle(values) === 'radius'),
   }),
   diameter: circleFrom('diameter', s.diameter, 6),

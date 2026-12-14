@@ -49,7 +49,9 @@ const ZONES = {
 } as const;
 /* eslint-enable toolbox/no-hardcoded-strings */
 
-export const ZONE_IDS = Object.keys(ZONES) as (keyof typeof ZONES)[];
+export const ZONE_IDS = Object.keys(ZONES).filter(
+  (key): key is keyof typeof ZONES => Object.hasOwn(ZONES, key),
+);
 
 export const fields = {
   expression: field.text(s.expression, '', {

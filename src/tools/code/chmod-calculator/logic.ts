@@ -16,11 +16,21 @@ export function modeOf(values: Pick<Inputs, BitKey>): number {
 }
 
 export function bitsOf(mode: number): Record<BitKey, boolean> {
-  const bits = {} as Record<BitKey, boolean>;
-  BIT_KEYS.forEach((key, index) => {
-    bits[key] = (mode & (1 << (11 - index))) !== 0;
-  });
-  return bits;
+  const bit = (index: number) => (mode & (1 << (11 - index))) !== 0;
+  return {
+    setuid: bit(0),
+    setgid: bit(1),
+    sticky: bit(2),
+    ur: bit(3),
+    uw: bit(4),
+    ux: bit(5),
+    gr: bit(6),
+    gw: bit(7),
+    gx: bit(8),
+    or: bit(9),
+    ow: bit(10),
+    ox: bit(11),
+  };
 }
 
 /** 755, or 4755 when a special bit is set. */

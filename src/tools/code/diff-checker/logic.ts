@@ -29,16 +29,20 @@ function tooDeep(side: Side): ToolError {
 }
 
 /** JSON text with sorted keys and two-space indentation, built without an intermediate object. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function canonical(value: unknown, depth: number, side: Side, indent: string): string {
   if (depth > MAX_JSON_DEPTH) throw tooDeep(side);
-  if (value === null || typeof value !== 'object') return JSON.stringify(value);
   const inner = `${indent}  `;
   if (Array.isArray(value)) {
     if (value.length === 0) return '[]';
     const items = value.map((item) => inner + canonical(item, depth + 1, side, inner));
     return `[\n${items.join(',\n')}\n${indent}]`;
   }
-  const record = value as Record<string, unknown>;
+  if (!isRecord(value)) return JSON.stringify(value);
+  const record = value;
   const keys = Object.keys(record).toSorted();
   if (keys.length === 0) return '{}';
   const entries = keys.map(

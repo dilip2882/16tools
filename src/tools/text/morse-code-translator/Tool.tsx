@@ -26,11 +26,25 @@ const WATCH_MS = 100;
 
 type AudioContextConstructor = new () => AudioContext;
 
+function isAudioContextConstructor(value: unknown): value is AudioContextConstructor {
+  if (typeof value !== 'function') return false;
+  const prototype: unknown = Object.getOwnPropertyDescriptor(value, 'prototype')?.value;
+  return (
+    typeof prototype === 'object' &&
+    prototype !== null &&
+    'createOscillator' in prototype &&
+    'close' in prototype &&
+    'destination' in prototype
+  );
+}
+
 function audioContextClass(): AudioContextConstructor | null {
-  const scope = globalThis as typeof globalThis & { webkitAudioContext?: AudioContextConstructor };
-  return typeof scope.AudioContext === 'function'
-    ? scope.AudioContext
-    : (scope.webkitAudioContext ?? null);
+  if (typeof AudioContext === 'function') return AudioContext;
+  const fallback: unknown = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'webkitAudioContext',
+  )?.value;
+  return isAudioContextConstructor(fallback) ? fallback : null;
 }
 
 export default function MorseCodeTranslator() {

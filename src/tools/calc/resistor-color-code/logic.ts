@@ -21,7 +21,9 @@ export const DIGIT: Record<DigitColor, number> = {
   white: 9,
 };
 
-const DIGIT_COLORS = Object.keys(DIGIT) as DigitColor[];
+const DIGIT_COLORS = Object.keys(DIGIT).filter(
+  (key): key is DigitColor => Object.hasOwn(DIGIT, key),
+);
 
 /** The power of ten each multiplier color stands for. */
 export const MULTIPLIER: Record<MultiplierColor, number> = {
@@ -170,7 +172,11 @@ export type BandCount = Inputs['bands'];
 const SIGNIFICANT: Record<BandCount, number> = { '4': 2, '5': 3, '6': 3 };
 
 export type BandRole = 'digit' | 'multiplier' | 'tolerance' | 'tempco';
-export interface Band { color: Color; role: BandRole }
+export type Band =
+  | { color: DigitColor; role: 'digit' }
+  | { color: MultiplierColor; role: 'multiplier' }
+  | { color: ToleranceColor; role: 'tolerance' }
+  | { color: TempcoColor; role: 'tempco' };
 
 export interface Reading {
   resistance: Resistance;
@@ -182,9 +188,9 @@ export interface Reading {
 /** The multiplier band for a power of ten from -2 to 9 (the caller checks the range). */
 function multiplierColor(exponent: number): MultiplierColor {
   return (
-    (Object.keys(MULTIPLIER) as MultiplierColor[]).find(
-      (color) => MULTIPLIER[color] === exponent,
-    ) ?? 'black'
+    Object.keys(MULTIPLIER)
+      .filter((key): key is MultiplierColor => Object.hasOwn(MULTIPLIER, key))
+      .find((color) => MULTIPLIER[color] === exponent) ?? 'black'
   );
 }
 
@@ -245,15 +251,15 @@ export function encode(inputs: Inputs): Reading {
 function meaning(band: Band): string {
   switch (band.role) {
     case 'digit':
-      return s.digitMeaning(DIGIT[band.color as DigitColor]);
+      return s.digitMeaning(DIGIT[band.color]);
     case 'multiplier': {
-      const exponent = MULTIPLIER[band.color as MultiplierColor];
+      const exponent = MULTIPLIER[band.color];
       return s.multiplierMeaning(formatFactor(exponent));
     }
     case 'tolerance':
-      return s.toleranceMeaning(String(TOLERANCE[band.color as ToleranceColor]));
+      return s.toleranceMeaning(String(TOLERANCE[band.color]));
     case 'tempco':
-      return s.tempcoMeaning(TEMPCO[band.color as TempcoColor]);
+      return s.tempcoMeaning(TEMPCO[band.color]);
   }
 }
 

@@ -91,16 +91,6 @@ export interface LintResult {
   rules: number;
 }
 
-interface Hint {
-  type: string;
-  message: string;
-  raw: string;
-  evidence: string;
-  line: number;
-  col: number;
-  rule: { id: string };
-}
-
 /** The library's finding, in this tool's words. Its own sentence only supplies the details. */
 export function describeHint(rule: string, message: string, raw: string): string {
   switch (rule) {
@@ -252,7 +242,7 @@ export async function lintHtml(
   // A fresh object each time: the linter may write to the rule set it is given.
   const ruleset: Record<string, boolean> = {};
   for (const id of known) ruleset[id] = true;
-  const hints = HTMLHint.verify(html, ruleset) as unknown as Hint[];
+  const hints = HTMLHint.verify(html, ruleset);
 
   let errors = 0;
   for (const hint of hints) if (hint.type === 'error') errors += 1;

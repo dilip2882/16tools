@@ -587,7 +587,9 @@ export function buildReadout(analysis: Analysis, data: UnicodeData, options: Opt
   for (const info of analysis.chars) {
     const c = concerns(info);
     let any = false;
-    for (const key of Object.keys(totals) as (keyof typeof totals)[]) {
+    for (const key of Object.keys(totals).filter(
+      (entry): entry is keyof typeof totals => Object.hasOwn(totals, entry),
+    )) {
       if (c[key]) {
         totals[key]++;
         any = true;

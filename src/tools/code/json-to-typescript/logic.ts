@@ -23,7 +23,7 @@ type Shape =
 
 export const MAX_DEPTH = 256;
 
-const ORDER = ['object', 'array', 'string', 'number', 'boolean', 'null'] as const;
+const PRIMITIVE_KINDS = ['string', 'number', 'boolean', 'null'] as const;
 
 function members(shape: Shape): Shape[] {
   if (shape.k === 'union') return shape.members;
@@ -80,10 +80,10 @@ export function mergeAll(shapes: Shape[]): Shape {
   const array: ArrayShape | undefined =
     arrays.length > 1 ? { k: 'array', of: mergeAll(arrays.map((item) => item.of)) } : arrays[0];
   const result: Shape[] = [];
-  for (const kind of ORDER) {
-    if (kind === 'object' && object) result.push(object);
-    else if (kind === 'array' && array) result.push(array);
-    else if (primitives.has(kind)) result.push({ k: kind } as Shape);
+  if (object) result.push(object);
+  if (array) result.push(array);
+  for (const kind of PRIMITIVE_KINDS) {
+    if (primitives.has(kind)) result.push({ k: kind });
   }
   if (result.length === 0) return { k: 'never' };
   if (result.length === 1) return result[0] ?? { k: 'never' };
@@ -102,11 +102,10 @@ export function infer(value: unknown, depth = 0): Shape {
     return { k: 'array', of: mergeAll(value.map((item: unknown) => infer(item, depth + 1))) };
   }
   const fields = new Map<string, Field>();
-  for (const key of Object.keys(value as object)) {
-    fields.set(key, {
-      shape: infer((value as Record<string, unknown>)[key], depth + 1),
-      count: 1,
-    });
+  if (typeof value === 'object' && value !== null) {
+    for (const [key, item] of Object.entries(value)) {
+      fields.set(key, { shape: infer(item, depth + 1), count: 1 });
+    }
   }
   return { k: 'object', fields, count: 1 };
 }

@@ -4,14 +4,11 @@ import { boardText, layoutBoard, PAGE, type Board } from './logic';
 import type { TemplateId } from './options';
 import { s } from './strings';
 
-type FontFiles = Parameters<typeof fontkitMetrics>[0];
-interface FontkitModule { create(bytes: Uint8Array): unknown }
-
 const MAX_LISTED = 12;
 
 /** The board with the text cleaned the way the PDF holds it: composed accents, no invisible controls. */
 function cleanBoard(board: Board): Board {
-  const notes: Record<string, string[]> = Object.create(null) as Record<string, string[]>;
+  const notes: Record<string, string[]> = Object.create(null);
   for (const [key, list] of Object.entries(board.notes)) {
     notes[key] = list.map((note) => cleanText(note));
   }
@@ -38,7 +35,7 @@ export async function boardPdf(
     import('pdf-lib'),
     import('@pdf-lib/fontkit'),
   ]);
-  const fontkit = fontkitImport.default as unknown as FontkitModule;
+  const fontkit = fontkitImport.default;
   const [regularBytes, boldBytes] = await Promise.all([
     loadFont(SANS_FILES.sans),
     loadFont(SANS_FILES['sans-bold']),
@@ -46,7 +43,7 @@ export async function boardPdf(
   const metrics = fontkitMetrics({
     sans: fontkit.create(regularBytes),
     'sans-bold': fontkit.create(boldBytes),
-  } as FontFiles);
+  });
 
   const missing = new Set<string>();
   for (const character of text) {

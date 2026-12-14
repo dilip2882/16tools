@@ -46,8 +46,10 @@ export function secureRandomInt(max: number): number {
 export function shuffle<T>(items: T[], random: RandomInt = secureRandomInt): T[] {
   for (let index = items.length - 1; index > 0; index -= 1) {
     const other = random(index + 1);
-    const held = items[index] as T;
-    items[index] = items[other] as T;
+    const held = items[index];
+    const displaced = items[other];
+    if (held === undefined || displaced === undefined) continue;
+    items[index] = displaced;
     items[other] = held;
   }
   return items;

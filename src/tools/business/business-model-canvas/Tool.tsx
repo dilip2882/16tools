@@ -91,7 +91,7 @@ let lastId = 0;
 const nextId = () => (lastId += 1);
 
 function toDraft(board: Board): Draft {
-  const notes: Record<string, Note[]> = Object.create(null) as Record<string, Note[]>;
+  const notes: Record<string, Note[]> = Object.create(null);
   for (const [key, list] of Object.entries(board.notes)) {
     notes[key] = list.map((text) => ({ id: nextId(), text }));
   }
@@ -99,15 +99,17 @@ function toDraft(board: Board): Draft {
 }
 
 function toBoard(draft: Draft): Board {
-  const notes: Record<string, string[]> = Object.create(null) as Record<string, string[]>;
+  const notes: Record<string, string[]> = Object.create(null);
   for (const [key, list] of Object.entries(draft.notes)) notes[key] = list.map((note) => note.text);
   return { title: draft.title, notes };
 }
 
 function emptyDrafts(): Record<TemplateId, Draft> {
-  const drafts = {} as Record<TemplateId, Draft>;
-  for (const id of TEMPLATE_IDS) drafts[id] = toDraft(emptyBoard(id));
-  return drafts;
+  return {
+    business: toDraft(emptyBoard('business')),
+    lean: toDraft(emptyBoard('lean')),
+    swot: toDraft(emptyBoard('swot')),
+  };
 }
 
 export default function BusinessModelCanvas() {
@@ -219,7 +221,7 @@ export default function BusinessModelCanvas() {
     try {
       const result = await worker.run((api) => api.pdf(template, board), abort.signal);
       downloadBlob(
-        new Blob([result.bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }),
+        new Blob([result.bytes.slice()], { type: 'application/pdf' }),
         `${exportName(template, board)}.pdf`,
       );
       setJob({ state: 'done', message: s.saved(count), overflowed: result.overflowed });

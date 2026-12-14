@@ -4,17 +4,19 @@ import { s } from './strings';
 export type JsonIndent = '2' | '4' | 'tab' | 'min';
 export interface JsonOptions { indent: JsonIndent; sortKeys: boolean }
 
-interface RawJson { rawJSON: string }
-interface JsonWithSource {
-  parse(
-    text: string,
-    reviver: (key: string, value: unknown, context?: { source?: string }) => unknown,
-  ): unknown;
-  rawJSON?: (text: string) => RawJson;
-  isRawJSON?: (value: unknown) => boolean;
+function isFunction(value: unknown): value is (...args: unknown[]) => unknown {
+  return typeof value === 'function';
 }
 
-const json = JSON as unknown as JsonWithSource;
+function jsonFunction(key: string): ((...args: unknown[]) => unknown) | null {
+  const value: unknown = Object.getOwnPropertyDescriptor(JSON, key)?.value;
+  return isFunction(value) ? value : null;
+}
+
+function isRawJsonValue(value: unknown): boolean {
+  const isRaw = jsonFunction('isRawJSON');
+  return isRaw !== null && Boolean(isRaw(value));
+}
 
 export interface ParsedJson {
   value: unknown;
@@ -32,13 +34,13 @@ export interface ParsedJson {
  * that came out differently.
  */
 export function parseJsonLossless(text: string): ParsedJson {
-  const raw = json.rawJSON;
-  if (typeof raw !== 'function' || typeof json.isRawJSON !== 'function') {
+  const raw = jsonFunction('rawJSON');
+  if (raw === null || jsonFunction('isRawJSON') === null) {
     return { value: JSON.parse(text), exactNumbers: false };
   }
   let exactNumbers = true;
   try {
-    const value = json.parse(text, (_key, item, context) => {
+    const value: unknown = JSON.parse(text, (_key, item, context?: { source?: string }) => {
       if (typeof item !== 'number') return item;
       if (typeof context?.source === 'string') return raw(context.source);
       exactNumbers = false;
@@ -116,7 +118,7 @@ export function scanJson(text: string, options: { numbers?: boolean } = {}): Jso
     const start = index;
     index += 1;
     while (index < text.length) {
-      const char = text[index] as string;
+      const char = text.charAt(index);
       if (char === '"') {
         index += 1;
         return null;
@@ -174,7 +176,7 @@ export function scanJson(text: string, options: { numbers?: boolean } = {}): Jso
       return fail(
         text[index] === '}'
           ? 'trailing comma: remove the comma before }'
-          : s.expectedAPropertyName(shown(text[index] as string)),
+          : s.expectedAPropertyName(shown(text.charAt(index))),
       );
     }
     const start = index;
@@ -182,7 +184,9 @@ export function scanJson(text: string, options: { numbers?: boolean } = {}): Jso
     if (nameError) return nameError;
     const source = text.slice(start, index);
     // Escapes are resolved before comparing: one name can be written with or without them.
-    const name = source.includes('\\') ? (JSON.parse(source) as string) : source.slice(1, -1);
+    const parsedName: unknown = source.includes('\\') ? JSON.parse(source) : undefined;
+    const name =
+      typeof parsedName === 'string' ? parsedName : source.slice(1, -1);
     if (!names.has(name)) names.add(name);
     else if (duplicateKeys) duplicateKeys.count += 1;
     else duplicateKeys = { count: 1, position: start, source };
@@ -191,7 +195,7 @@ export function scanJson(text: string, options: { numbers?: boolean } = {}): Jso
       return fail(
         index >= text.length
           ? s.theDocumentEndsBefore
-          : s.expectedAfterThePropertyName(shown(text[index] as string)),
+          : s.expectedAfterThePropertyName(shown(text.charAt(index))),
       );
     }
     index += 1;
@@ -225,7 +229,7 @@ export function scanJson(text: string, options: { numbers?: boolean } = {}): Jso
       // A value starts here. A container that has contents stays open on the stack.
       skipSpace();
       if (index >= text.length) return fail(s.theDocumentEndsBefore);
-      const char = text[index] as string;
+      const char = text.charAt(index);
       if (char === '{') {
         index += 1;
         skipSpace();
@@ -316,7 +320,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
     value !== null &&
     !Array.isArray(value) &&
     // Not `'rawJSON' in value`: a document is free to have a key of that name.
-    !json.isRawJSON?.(value)
+    !isRawJsonValue(value)
   );
 }
 

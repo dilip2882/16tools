@@ -274,22 +274,28 @@ export async function composeToDockerRun(
       schema: yaml.CORE_SCHEMA.withTags(yaml.mergeTag),
     });
   } catch (error) {
-    const mark = (error as { mark?: { line?: number } } | null)?.mark;
-    const reason = (error as { reason?: unknown } | null)?.reason;
+    const mark = error instanceof Error && 'mark' in error ? error.mark : undefined;
+    const reason = error instanceof Error && 'reason' in error ? error.reason : undefined;
+    const line =
+      mark && typeof mark === 'object' && 'line' in mark && typeof mark.line === 'number'
+        ? mark.line
+        : undefined;
     const detail =
-      typeof mark?.line === 'number' && typeof reason === 'string'
-        ? s.atLine(mark.line + 1, reason)
+      line !== undefined && typeof reason === 'string'
+        ? s.atLine(line + 1, reason)
         : undefined;
     throw new ToolError(s.notYaml, { detail, cause: error });
   }
   if (!isRecord(document) || !isRecord(document.services)) throw new ToolError(s.noServices);
-  const services = Object.entries(document.services).filter(([, value]) => isRecord(value));
+  const services = Object.entries(document.services).filter(
+    (entry): entry is [string, Record_] => isRecord(entry[1]),
+  );
   if (services.length === 0) throw new ToolError(s.noServices);
   const volumeNames = nameMap(document.volumes);
   const networkNames = nameMap(document.networks);
   const notes: string[] = [];
   const commands = services.map(([name, service]) =>
-    serviceToRun(name, service as Record_, volumeNames, networkNames, notes),
+    serviceToRun(name, service, volumeNames, networkNames, notes),
   );
   return { output: `${commands.join('\n\n')}\n`, notes };
 }

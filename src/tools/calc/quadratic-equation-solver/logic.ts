@@ -174,10 +174,12 @@ export function quadraticReadout(inputs: Inputs): Readout {
   const minusB = showRational(rational(-b.num, b.den));
 
   if (solution.kind === 'two') {
-    const [x1, x2] = solution.roots.map(show) as [string, string];
+    const [first, second] = solution.roots;
+    const x1 = show(first);
+    const x2 = show(second);
     stats.push(
-      { label: s.root1, value: x1, hint: hint(solution.roots[0]) },
-      { label: s.root2, value: x2, hint: hint(solution.roots[1]) },
+      { label: s.root1, value: x1, hint: hint(first) },
+      { label: s.root2, value: x2, hint: hint(second) },
     );
     steps.push({
       label: s.stepFormula,

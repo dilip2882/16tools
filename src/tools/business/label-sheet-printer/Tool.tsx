@@ -209,7 +209,7 @@ export default function LabelSheetPrinter() {
                   variant="primary"
                   filename={code`labels.pdf`}
                   content={() =>
-                    new Blob([built.bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' })
+                    new Blob([built.bytes.slice()], { type: 'application/pdf' })
                   }
                 />
               ) : null

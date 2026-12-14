@@ -73,7 +73,7 @@ export function buildUtmUrl(options: Options): string {
   const kept = url.search
     .slice(1)
     .split('&')
-    .filter((pair) => pair !== '' && !(UTM_KEYS as readonly string[]).includes(keyOf(pair)));
+    .filter((pair) => pair !== '' && !UTM_KEYS.some((key) => key === keyOf(pair)));
   const added = UTM_KEYS.flatMap((key, index) => {
     const value = values[index];
     return value ? [code`${key}=${encodeURIComponent(value)}`] : [];

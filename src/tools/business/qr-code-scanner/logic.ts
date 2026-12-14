@@ -268,22 +268,20 @@ function sectionsFor(text: string, decoded: Decoded, title?: string): ReadoutSec
 
 /** The readout for the codes found in one picture, in the order the reader returned them. */
 export function scanReadout(texts: readonly string[]): Readout {
-  const decoded = texts.map((text) => classifyPayload(text));
-  if (texts.length === 1) {
-    const only = decoded[0] as Decoded;
-    return {
-      summary: { tone: 'ok', text: s.found(only.kind) },
-      sections: sectionsFor(texts[0] ?? '', only),
-    };
+  const decoded = texts.map((text) => ({ text, payload: classifyPayload(text) }));
+  if (decoded.length === 1) {
+    const [only] = decoded;
+    if (only) {
+      return {
+        summary: { tone: 'ok', text: s.found(only.payload.kind) },
+        sections: sectionsFor(only.text, only.payload),
+      };
+    }
   }
   return {
     summary: { tone: 'ok', text: s.foundMany(texts.length) },
-    sections: texts.flatMap((text, index) =>
-      sectionsFor(
-        text,
-        decoded[index] as Decoded,
-        s.codeOf(index + 1, texts.length, (decoded[index] as Decoded).kind),
-      ),
+    sections: decoded.flatMap(({ text, payload }, index) =>
+      sectionsFor(text, payload, s.codeOf(index + 1, texts.length, payload.kind)),
     ),
   };
 }
