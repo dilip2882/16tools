@@ -17,10 +17,12 @@ The main session is the **coordinator**: it fixes requirements, writes briefs, i
 | Research, review           | OpenCode     | `opencode/muse-ember-1.1-free`                  | `variant: high`                            |
 | Research, small builds     | Command Code | `reflection/beam-contributor:free`              | `effort: high`, `_t3/session-mode: bypass` |
 | Overflow                   | Command Code | `stealth/glyph-cluster:free`, other `:free` ids | `effort: high`                             |
-| Paused                     | OpenCode Go  | `opencode-go/*`                                 | monthly limit hit 2026-12-13               |
+| Builder (dated snapshot)   | OpenCode Go  | `opencode-go/deepseek-v4.1-flash` ("1214")      | `variant: high`; Go plan limits apply      |
 
 - The `opencode/*-free` models share one workspace free limit; spread work across providers.
 - Command Code ids **without** `:free` (except `deepseek/deepseek-v4.1-flash`) draw on a paid limit: do not use them.
+- **Never a Fast variant (owner, 2026-12-14):** not `deepseek-v4.1-flash-fast`, `-ultrafast` or `deepseek-v4-flash-fast`. Plain DeepSeek V4.1 Flash only.
+- Command Code labels `deepseek/deepseek-v4.1-flash` "(latest)": an alias with no dated snapshot in its catalog. OpenCode Go names the 1214 snapshot. Use OpenCode Go when the snapshot must be pinned.
 
 ## Roles
 
