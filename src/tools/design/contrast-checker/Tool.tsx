@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowUpDown } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { loadParseCssColor } from '@/engines/css-color';
 import { ToolError } from '@/lib/errors';
 import { CalculatorShell } from '@/shells';
@@ -78,29 +78,26 @@ export default function ContrastChecker() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
 
-  const handleParserLoaded = useCallback((parser: ColorParser) => {
+  const handleParserLoaded = (parser: ColorParser) => {
     setFullParser(() => parser);
     setLoadFailed(false);
-  }, []);
+  };
 
-  const handleParserFailed = useCallback(() => {
+  const handleParserFailed = () => {
     setLoadFailed(true);
-  }, []);
+  };
 
-  const handleRetry = useCallback(() => {
+  const handleRetry = () => {
     setLoadFailed(false);
     setLoadAttempt((count) => count + 1);
-  }, []);
+  };
 
-  const compute = useCallback(
-    (values: Inputs) => {
-      if (!fullParser && inputsNeedFullParser(values)) {
-        return { sections: [] };
-      }
-      return contrastReadout(values, fullParser ?? undefined);
-    },
-    [fullParser],
-  );
+  const compute = (values: Inputs) => {
+    if (!fullParser && inputsNeedFullParser(values)) {
+      return { sections: [] };
+    }
+    return contrastReadout(values, fullParser ?? undefined);
+  };
 
   return (
     <CalculatorShell

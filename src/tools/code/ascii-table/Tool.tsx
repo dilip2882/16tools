@@ -1,6 +1,6 @@
 'use client';
 
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { Pane, Readout, TextInput, ToolLayout } from '@/ui';
 import { asciiReadout } from './logic';
 import { s } from './strings';
@@ -8,7 +8,7 @@ import { s } from './strings';
 export default function AsciiTable() {
   const [query, setQuery] = useState('');
   const deferred = useDeferredValue(query);
-  const readout = useMemo(() => asciiReadout(deferred), [deferred]);
+  const readout = asciiReadout(deferred);
 
   return (
     <ToolLayout>

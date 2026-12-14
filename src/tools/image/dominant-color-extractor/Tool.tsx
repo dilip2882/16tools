@@ -1,7 +1,7 @@
 'use client';
 
 import { Palette } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { Quantized } from '@/engines/color-quantize';
 import { decodeImage, releaseCanvas, renderToCanvas } from '@/engines/image-canvas';
 import { context2d } from '@/lib/files';
@@ -72,10 +72,7 @@ export default function DominantColorExtractor() {
   const [refusal, setRefusal] = useState<unknown>(null);
   const preview = useObjectUrl(file);
 
-  const job = useMemo(
-    () => (file ? { file, count: values.count, method: values.method } : null),
-    [file, values.count, values.method],
-  );
+  const job = file ? { file, count: values.count, method: values.method } : null;
   const { outcome, pending } = useLiveResult(
     job,
     (current, signal) =>
@@ -92,10 +89,7 @@ export default function DominantColorExtractor() {
   }
 
   const result = file && outcome?.ok ? outcome.value : null;
-  const colors = useMemo(
-    () => (result ? sortSwatches(result.colors, values.order) : []),
-    [result, values.order],
-  );
+  const colors = result ? sortSwatches(result.colors, values.order) : [];
   const exported = colors.length ? exportPalette(colors, values.format, values.name) : '';
   const target = exportFile(values.format, values.name);
   const warning = file ? warnFile(file) : null;

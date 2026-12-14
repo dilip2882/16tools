@@ -1,7 +1,7 @@
 'use client';
 
 import { Link2, RotateCcw } from 'lucide-react';
-import { useMemo, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { copyText } from '@/lib/clipboard';
 import type { Fields, FieldValues } from '@/lib/fields';
 import { currentShareUrl } from '@/lib/hash-state';
@@ -113,15 +113,15 @@ export function CalculatorShell<F extends Fields>({
   const { values, set, reset, pristine } = state;
   const runtime = useToolRuntime();
 
-  const outcome = useMemo(() => {
+  const outcome = (() => {
     try {
       return { ok: true as const, value: compute(values) };
     } catch (error) {
       return { ok: false as const, error };
     }
-  }, [compute, values]);
+  })();
 
-  const inputs = useMemo(() => inputLines(fields, values), [fields, values]);
+  const inputs = inputLines(fields, values);
 
   /** The calculation as plain text. Read when it is asked for, so the link is the current one. */
   function summary(): string {

@@ -1,7 +1,7 @@
 'use client';
 
 import { Trash2, Type } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { createWorkerClient } from '@/lib/worker';
@@ -138,13 +138,9 @@ export default function FontPreview() {
   };
 
   const settled = result?.view;
-  const readout = useMemo(
-    () =>
-      settled?.status === 'ready'
-        ? buildReadout(settled.report, settled.file.name, settled.file.size)
-        : null,
-    [settled],
-  );
+  const readout = settled?.status === 'ready'
+    ? buildReadout(settled.report, settled.file.name, settled.file.size)
+    : null;
 
   const fontStyle =
     view.status === 'ready' && view.family

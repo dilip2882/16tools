@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, Sparkles, Spline } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { ToolError } from '@/lib/errors';
 import {
   EmptyState,
@@ -136,10 +136,7 @@ export default function RegexExplainer() {
     if (!tooLarge) set('pattern', next);
   }
 
-  const job = useMemo(
-    () => readInput(values.pattern, values.flags),
-    [values.pattern, values.flags],
-  );
+  const job = readInput(values.pattern, values.flags);
   const { outcome, pending } = useLiveResult(
     job,
     async (current) => (current.source === '' ? null : explainRegex(current.source, current.flags)),

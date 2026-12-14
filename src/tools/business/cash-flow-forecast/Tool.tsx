@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus, Sparkles, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Badge,
   Button,
@@ -391,20 +391,14 @@ export default function CashFlowForecastTool() {
     setLines((prev) => prev.filter((line) => line.id !== id));
   };
 
-  const summary = useMemo(
-    () => computeForecast(startingCash, horizonNum, lines),
-    [startingCash, horizonNum, lines],
-  );
+  const summary = computeForecast(startingCash, horizonNum, lines);
 
-  const exportedText = useMemo(
-    () => exportForecast(summary, values.currency, values.exportFormat),
-    [summary, values.currency, values.exportFormat],
-  );
+  const exportedText = exportForecast(summary, values.currency, values.exportFormat);
 
-  const inflows = useMemo(() => lines.filter((l) => l.kind === 'inflow'), [lines]);
-  const outflows = useMemo(() => lines.filter((l) => l.kind === 'outflow'), [lines]);
+  const inflows = lines.filter((l) => l.kind === 'inflow');
+  const outflows = lines.filter((l) => l.kind === 'outflow');
 
-  const runwayDisplay = useMemo(() => {
+  const runwayDisplay = (() => {
     if (summary.zeroCrossingMonth !== null) {
       return {
         value: s.statRunwayDepleted(summary.zeroCrossingMonth),
@@ -424,7 +418,7 @@ export default function CashFlowForecastTool() {
       detail: s.statRunwaySustainable,
       tone: 'ok' as const,
     };
-  }, [summary]);
+  })();
 
   const exportExt = values.exportFormat === 'json' ? 'json' : 'csv';
   const exportMime =

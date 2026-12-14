@@ -1,7 +1,7 @@
 'use client';
 
 import { Moon, RotateCcw, Sun, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { localZone, supportedZones, zoneLabel } from '@/engines/time-zones';
 import {
   Button,
@@ -75,7 +75,7 @@ function Clock({ zone, now, onRemove }: { zone: string; now: number; onRemove?: 
 
 export default function WorldClock() {
   const { values, set, reset, pristine } = useFieldValues(fields, { persist: 'hash' });
-  const zones = useMemo(() => parseZoneList(values.zones), [values.zones]);
+  const zones = parseZoneList(values.zones);
   const [choice, setChoice] = useState(ZONE_OPTIONS[0]?.value ?? 'UTC');
   const [refusal, setRefusal] = useState<string | undefined>();
   const [now, setNow] = useState(() => Date.now());

@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight, Eraser, Map as MapIcon, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ToolError } from '@/lib/errors';
 import { formatBytes } from '@/lib/format';
 import {
@@ -36,12 +36,12 @@ export default function GeojsonViewer() {
   const [selected, setSelected] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
 
-  const job = useMemo(() => ({ text }), [text]);
+  const job = { text };
   const { outcome } = useLiveResult(job, (current) =>
     current.text.trim() ? parseGeoJson(current.text) : null,
   );
   const parsed = outcome?.ok ? outcome.value : null;
-  const summary = useMemo(() => (parsed ? summaryReadout(parsed) : null), [parsed]);
+  const summary = parsed ? summaryReadout(parsed) : null;
 
   const total = parsed?.features.length ?? 0;
   const position =

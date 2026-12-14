@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import type { DiffRow, Segment } from '@/engines/line-diff';
 import { cx } from '@/lib/cx';
 import {
@@ -200,18 +199,14 @@ export function TextPane({
   verdicts: readonly PageVerdict[];
 }) {
   const all = values.scope === 'all';
-  const { rows, total } = useMemo(
-    () =>
-      capRows(
-        !text
-          ? []
-          : all
-            ? documentRows(text, values.changesOnly)
-            : pageRows(text, page, values.changesOnly),
-      ),
-    [text, all, page, values.changesOnly],
+  const { rows, total } = capRows(
+    !text
+      ? []
+      : all
+        ? documentRows(text, values.changesOnly)
+        : pageRows(text, page, values.changesOnly),
   );
-  const totals = useMemo(() => (text ? textTotals(text) : null), [text]);
+  const totals = text ? textTotals(text) : null;
   const count = all ? totals : (text?.pages[page - 1] ?? null);
   const identical = count !== null && count.added + count.removed + count.changed === 0;
   const ignoring = values.ignoreCase || values.ignoreWhitespace;

@@ -1,7 +1,7 @@
 'use client';
 
 import { FolderOpen } from 'lucide-react';
-import { useMemo, useState, type RefObject } from 'react';
+import { useState, type RefObject } from 'react';
 import { formatAddresses, type EmailMessage, type MailboxEntry } from '@/engines/email-message';
 import { formatBytes } from '@/lib/format';
 import { Button, EmptyState, ErrorNotice, Pane, ProgressBar, TextInput } from '@/ui';
@@ -31,7 +31,7 @@ export function MailboxView({
 }) {
   const [filter, setFilter] = useState('');
   const [limit, setLimit] = useState(PAGE_ROWS);
-  const visible = useMemo(() => filterEntries(entries, filter), [entries, filter]);
+  const visible = filterEntries(entries, filter);
 
   return (
     <>

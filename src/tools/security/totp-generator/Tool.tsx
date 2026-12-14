@@ -1,7 +1,7 @@
 'use client';
 
 import { KeyRound, RefreshCw, ShieldCheck } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Button,
   Card,
@@ -69,13 +69,13 @@ function useTotp(config: TotpConfig | null) {
 
 function QrCode({ text, label }: { text: string; label: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const matrix = useMemo(() => {
+  const matrix = (() => {
     try {
       return { ok: true as const, value: qrMatrix(text) };
     } catch (error) {
       return { ok: false as const, error };
     }
-  }, [text]);
+  })();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -113,13 +113,13 @@ function QrCode({ text, label }: { text: string; label: string }) {
 export default function TotpGenerator() {
   const { values, set } = useFieldValues(fields);
 
-  const resolved = useMemo(() => {
+  const resolved = (() => {
     try {
       return { config: resolveConfig(values), error: null };
     } catch (error) {
       return { config: null, error };
     }
-  }, [values]);
+  })();
   const config = resolved.config;
   const { value, error: runError } = useTotp(config);
   const link = config ? buildOtpauth(config) : '';

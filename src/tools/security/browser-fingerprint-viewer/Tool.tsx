@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Readout as ReadoutData } from '@/lib/readout';
 import { Button, ErrorNotice, Pane, Readout, Spinner, ToolLayout } from '@/ui';
 import { collectSignals } from './collect';
@@ -14,7 +14,7 @@ export default function BrowserFingerprintViewer() {
   const mounted = useRef(true);
   const runToken = useRef(0);
 
-  const settle = useCallback((work: Promise<ReadoutData>) => {
+  const settle = (work: Promise<ReadoutData>) => {
     const token = ++runToken.current;
     work
       .then((next) => {
@@ -30,16 +30,18 @@ export default function BrowserFingerprintViewer() {
         if (!mounted.current || runToken.current !== token) return;
         setBusy(false);
       });
-  }, []);
+  };
+
+  const readOnMount = useEffectEvent(() => settle(collectSignals().then(fingerprintReadout)));
 
   useEffect(() => {
     mounted.current = true;
-    settle(collectSignals().then(fingerprintReadout));
+    readOnMount();
     return () => {
       mounted.current = false;
       runToken.current += 1;
     };
-  }, [settle]);
+  }, []);
 
   function read() {
     setBusy(true);

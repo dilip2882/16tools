@@ -1,7 +1,7 @@
 'use client';
 
 import { ClipboardPaste, Eraser, Sparkles } from 'lucide-react';
-import { type ClipboardEvent, type DragEvent, useMemo, useState } from 'react';
+import { type ClipboardEvent, type DragEvent, useState } from 'react';
 import type { ToolError } from '@/lib/errors';
 import {
   Card,
@@ -73,7 +73,7 @@ export default function RichTextToMarkdown() {
     takeHtml(html, event.dataTransfer.getData('text/plain'));
   }
 
-  const job = useMemo(() => ({ pasted: source.pasted, values }), [source.pasted, values]);
+  const job = { pasted: source.pasted, values };
   const { outcome, pending } = useLiveResult(
     job,
     async (current, signal) => {

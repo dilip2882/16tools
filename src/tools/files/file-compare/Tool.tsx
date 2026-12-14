@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeftRight, FileSearch, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { formatBytes } from '@/lib/format';
 import { createWorkerClient, workerCallback } from '@/lib/worker';
 import {
@@ -54,7 +54,7 @@ export default function FileCompare() {
     setFiles((current) => (second ? { a: first, b: second } : { ...current, [side]: first }));
   }
 
-  const job = useMemo(() => ({ ...files, values }), [files, values]);
+  const job = { ...files, values };
   const { outcome, pending } = useLiveResult(
     job,
     async (current, signal) => {

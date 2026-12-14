@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, Sparkles, Type } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { ToolError } from '@/lib/errors';
 import {
   CopyButton,
@@ -43,7 +43,7 @@ export default function AsciiArtBanner() {
   const [text, setText] = useState(s.sample);
   const [refusal, setRefusal] = useState<ToolError | null>(null);
 
-  const job = useMemo(() => ({ text, values }), [text, values]);
+  const job = { text, values };
   const { outcome, pending } = useLiveResult(job, (current) =>
     makeBanner(current.text, current.values),
   );

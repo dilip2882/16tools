@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, ImageIcon, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   DownloadButton,
   EmptyState,
@@ -37,10 +37,7 @@ export default function Base64ToImage() {
 
   const { outcome } = useLiveResult(text, (current) => decodeImageText(current), 150);
   const decoded = outcome?.ok && text.trim() ? outcome.value : null;
-  const blob = useMemo(
-    () => (decoded ? new Blob([decoded.bytes], { type: decoded.mime }) : null),
-    [decoded],
-  );
+  const blob = decoded ? new Blob([decoded.bytes], { type: decoded.mime }) : null;
   const url = useObjectUrl(blob);
   const shown = drawn && drawn.url === url ? drawn : null;
   const readout = decoded

@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight, Eye, SkipForward, Type } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cx } from '@/lib/cx';
 import { isAbortError } from '@/lib/errors';
 import { assertCanvasTrustworthy } from '@/lib/files';
@@ -249,16 +249,16 @@ export default function Workbench({
   }, [texts, ignoreCase, ignoreWhitespace]);
 
   const tolerance = TOLERANCE[values.sensitivity];
-  const verdicts = useMemo(
-    () => pageVerdicts(a.pageCount, b.pageCount, scans, text?.pages ?? null, tolerance),
-    [a.pageCount, b.pageCount, scans, text, tolerance],
+  const verdicts = pageVerdicts(
+    a.pageCount,
+    b.pageCount,
+    scans,
+    text?.pages ?? null,
+    tolerance,
   );
-  const summary = useMemo(() => summarize(verdicts), [verdicts]);
-  const totals = useMemo(() => (text ? textTotals(text) : null), [text]);
-  const listed = useMemo(
-    () => listedPages(verdicts, values.changedPagesOnly),
-    [verdicts, values.changedPagesOnly],
-  );
+  const summary = summarize(verdicts);
+  const totals = text ? textTotals(text) : null;
+  const listed = listedPages(verdicts, values.changedPagesOnly);
   const verdict = verdicts[page - 1];
   const next = nextChangedPage(verdicts, page);
   const previous = stepPage(listed, page, -1);

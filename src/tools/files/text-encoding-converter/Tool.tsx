@@ -1,7 +1,7 @@
 'use client';
 
 import { Binary, CheckCircle2, FileCode2, FileUp, Sparkles, Trash2 } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { code } from '@/lib/strings';
 import {
   Badge,
@@ -216,29 +216,29 @@ export default function TextEncodingConverterTool() {
     set('sourceEncoding', 'auto');
   };
 
-  const detection = useMemo(() => (rawBytes ? detectEncoding(rawBytes) : null), [rawBytes]);
+  const detection = rawBytes ? detectEncoding(rawBytes) : null;
 
-  const effectiveSource: DetectedEncodingId = useMemo(() => {
+  const effectiveSource: DetectedEncodingId = (() => {
     if (values.sourceEncoding !== 'auto') return values.sourceEncoding;
     return detection?.encoding ?? 'utf-8';
-  }, [values.sourceEncoding, detection]);
+  })();
 
-  const decoded = useMemo(() => {
+  const decoded = (() => {
     if (!rawBytes) return null;
     return decodeBytes(rawBytes, effectiveSource);
-  }, [rawBytes, effectiveSource]);
+  })();
 
-  const encoded = useMemo(() => {
+  const encoded = (() => {
     if (!decoded) return null;
     return encodeText(decoded.text, values.targetEncoding, values.fallback);
-  }, [decoded, values.targetEncoding, values.fallback]);
+  })();
 
-  const stats = useMemo(() => (decoded ? analyzeTextStats(decoded.text) : null), [decoded]);
+  const stats = decoded ? analyzeTextStats(decoded.text) : null;
 
-  const sourceHex = useMemo(() => (rawBytes ? formatHexPreview(rawBytes, 64) : []), [rawBytes]);
-  const targetHex = useMemo(() => (encoded ? formatHexPreview(encoded.bytes, 64) : []), [encoded]);
+  const sourceHex = rawBytes ? formatHexPreview(rawBytes, 64) : [];
+  const targetHex = encoded ? formatHexPreview(encoded.bytes, 64) : [];
 
-  const sourceSelectOptions = useMemo(() => {
+  const sourceSelectOptions = (() => {
     const detectedName = detection
       ? detection.isPureAscii
         ? s.encAscii
@@ -248,12 +248,9 @@ export default function TextEncodingConverterTool() {
       value,
       label: value === 'auto' ? s.autoOption(detectedName) : SOURCE_ENCODING_LABELS[value],
     }));
-  }, [detection]);
+  })();
 
-  const outputFilename = useMemo(
-    () => buildOutputFilename(filename, values.targetEncoding),
-    [filename, values.targetEncoding],
-  );
+  const outputFilename = buildOutputFilename(filename, values.targetEncoding);
 
   const isLossyTarget =
     values.targetEncoding !== 'utf-8' &&
@@ -265,13 +262,13 @@ export default function TextEncodingConverterTool() {
     values.targetEncoding !== 'utf-32le-bom' &&
     values.targetEncoding !== 'utf-32be-bom';
 
-  const mojibakeCandidates = useMemo(() => analyzeMojibake(mojibakeInput), [mojibakeInput]);
+  const mojibakeCandidates = analyzeMojibake(mojibakeInput);
 
-  const activeMojibake = useMemo(() => {
+  const activeMojibake = (() => {
     if (mojibakeCandidates.length === 0) return null;
     const picked = mojibakeCandidates.find((c) => c.id === selectedCandidateId);
     return picked ?? mojibakeCandidates[0];
-  }, [mojibakeCandidates, selectedCandidateId]);
+  })();
 
   return (
     <ToolLayout>

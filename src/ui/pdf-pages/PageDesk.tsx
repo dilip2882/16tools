@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, lazy, useCallback, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useState, type ReactNode } from 'react';
 import { Button } from '../Button';
 import { Dropzone } from '../Dropzone';
 import { ErrorNotice, Notice, Skeleton } from '../feedback';
@@ -43,10 +43,7 @@ export type PageDeskProps = {
 /** A live region and the function that speaks through it. */
 function useAnnouncer(): { announce: (message: string) => void; region: ReactNode } {
   const [spoken, setSpoken] = useState({ text: '', turn: 0 });
-  const announce = useCallback(
-    (text: string) => setSpoken((last) => ({ text, turn: last.turn + 1 })),
-    [],
-  );
+  const announce = (text: string) => setSpoken((last) => ({ text, turn: last.turn + 1 }));
   return {
     announce,
     region: (
@@ -78,18 +75,15 @@ export function PageDesk({ desk, features, emptyTitle, emptyHint, children }: Pa
   const opening = desk.intake.filter((item) => item.status === 'opening' && !item.asked);
   const failed = desk.intake.filter((item) => item.status === 'failed');
 
-  const take = useCallback(
-    (files: File[]) => {
-      const intake = admit(many ? files : files.slice(0, 1), desk.held);
-      setRefused(intake.refused);
-      setWarnings(intake.warnings);
-      if (intake.accepted.length === 0) return;
-      // Fetched while the file is being opened, so the grid is there when its pages are.
-      void loadWorkspace();
-      desk.addFiles(intake.accepted);
-    },
-    [admit, many, desk],
-  );
+  const take = (files: File[]) => {
+    const intake = admit(many ? files : files.slice(0, 1), desk.held);
+    setRefused(intake.refused);
+    setWarnings(intake.warnings);
+    if (intake.accepted.length === 0) return;
+    // Fetched while the file is being opened, so the grid is there when its pages are.
+    void loadWorkspace();
+    desk.addFiles(intake.accepted);
+  };
 
   const accept = runtime?.files?.accept;
   const notices = (

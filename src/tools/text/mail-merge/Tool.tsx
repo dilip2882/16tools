@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, Mails, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ToolError } from '@/lib/errors';
 import { extensionOf, readText } from '@/lib/files';
 import { zipFiles } from '@/lib/download';
@@ -44,7 +44,7 @@ export default function MailMerge() {
   const [template, setTemplate] = useState('');
   const [data, setData] = useState('');
 
-  const job = useMemo(() => ({ template, data, values }), [template, data, values]);
+  const job = { template, data, values };
   const { outcome } = useLiveResult(
     job,
     async (current) => {

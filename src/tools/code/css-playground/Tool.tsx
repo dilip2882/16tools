@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ToolError } from '@/lib/errors';
 import { readText } from '@/lib/files';
 import {
@@ -36,8 +36,8 @@ export default function CssPlayground() {
   const [refusal, setRefusal] = useState<unknown>(null);
 
   const settled = useDebouncedValue(css, PREVIEW_DELAY_MS);
-  const preview = useMemo(() => buildDocument(values.page, settled, true), [values.page, settled]);
-  const check = useMemo(() => checkCss(settled), [settled]);
+  const preview = buildDocument(values.page, settled, true);
+  const check = checkCss(settled);
   const frameWidth = PREVIEW_WIDTHS[values.width];
 
   /** Takes a text unless it is over the limit in meta.ts, and says so when it is. */

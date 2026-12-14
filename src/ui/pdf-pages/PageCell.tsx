@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, ImageOff, Scissors, Trash2 } from 'lucide-react';
-import { memo, useCallback, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import type { PageEntry } from '@/engines/pdf-pages';
 import { cx } from '@/lib/cx';
 import { code } from '@/lib/strings';
@@ -64,7 +64,7 @@ export type PageCellProps = {
  * page's size (`--aspect`, set by the renderer; the file's first page until
  * then), and a turn is shown by rotating the canvas, not by drawing it again.
  */
-export const PageCell = memo(function PageCell({
+export const PageCell = function PageCell({
   entry,
   number,
   total,
@@ -85,14 +85,11 @@ export const PageCell = memo(function PageCell({
   const sourceId = entry.source;
   const pageIndex = entry.pageIndex;
 
-  const attach = useCallback(
-    (cell: HTMLDivElement | null) => {
-      if (!cell || sourceId === null) return undefined;
-      thumbnails.watch(cell, { source: sourceId, pageIndex });
-      return () => thumbnails.unwatch(cell);
-    },
-    [thumbnails, sourceId, pageIndex],
-  );
+  const attach = (cell: HTMLDivElement | null) => {
+    if (!cell || sourceId === null) return undefined;
+    thumbnails.watch(cell, { source: sourceId, pageIndex });
+    return () => thumbnails.unwatch(cell);
+  };
 
   const aspect = blank
     ? (entry.blank?.width ?? 612) / (entry.blank?.height ?? 792)
@@ -238,4 +235,4 @@ export const PageCell = memo(function PageCell({
       </span>
     </div>
   );
-});
+};

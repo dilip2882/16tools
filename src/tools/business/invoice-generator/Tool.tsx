@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, FileText, Plus, Printer, Save, Sparkles, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   MAX_LINES,
@@ -63,7 +63,7 @@ export default function InvoiceGenerator() {
   const kind = values.kind;
   const profile = profileOf(kind);
 
-  const outcome = useMemo(() => {
+  const outcome = (() => {
     try {
       return {
         ok: true as const,
@@ -72,7 +72,7 @@ export default function InvoiceGenerator() {
     } catch (error) {
       return { ok: false as const, error };
     }
-  }, [kind, values.taxMode, values.currency, draft]);
+  })();
 
   const view = outcome.ok ? outcome.view : null;
   const hasContent = Boolean(view && (view.rows.length > 0 || view.parties.length > 0));

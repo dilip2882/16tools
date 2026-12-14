@@ -1,7 +1,7 @@
 'use client';
 
 import { Calculator, Sparkles, Trash2 } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { cx } from '@/lib/cx';
 import { ToolError } from '@/lib/errors';
 import { createWorkerClient } from '@/lib/worker';
@@ -83,10 +83,7 @@ export default function ScientificCalculator() {
   const [refusal, setRefusal] = useState<ToolError | null>(null);
   const caret = useRef<number | null>(null);
 
-  const job = useMemo(
-    () => ({ expression, angle: values.angle, ans }),
-    [expression, values.angle, ans],
-  );
+  const job = { expression, angle: values.angle, ans };
   const { outcome, pending } = useLiveResult(
     job,
     async (current, signal) =>

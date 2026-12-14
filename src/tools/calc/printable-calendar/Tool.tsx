@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, Printer, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Button,
@@ -42,13 +42,13 @@ export default function PrintableCalendar() {
   const [eventsText, setEventsText] = useState('');
   const [refusal, setRefusal] = useState<unknown>(null);
 
-  const outcome = useMemo(() => {
+  const outcome = (() => {
     try {
       return { ok: true as const, sheet: buildCalendar(values, parseEvents(eventsText)) };
     } catch (error) {
       return { ok: false as const, error };
     }
-  }, [values, eventsText]);
+  })();
 
   function takeEvents(next: string) {
     const tooLarge = checkText(next);

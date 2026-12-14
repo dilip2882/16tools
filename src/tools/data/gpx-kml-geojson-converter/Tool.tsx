@@ -1,7 +1,7 @@
 'use client';
 
 import { FileUp, Sparkles, Trash2 } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { readText } from '@/lib/files';
 import {
   Button,
@@ -70,7 +70,7 @@ function OfflineVectorPreview({
 }) {
   const [minLon, minLat, maxLon, maxLat] = bbox;
 
-  const { polygons, linePath, points } = useMemo(() => {
+  const { polygons, linePath, points } = (() => {
     const midLat = (minLat + maxLat) / 2;
     const cosLat = Math.max(0.15, Math.cos((midLat * Math.PI) / 180));
     const rawW = (maxLon - minLon) * cosLat;
@@ -217,7 +217,7 @@ function OfflineVectorPreview({
       linePath: nextLines.join(' '),
       points: nextPoints,
     };
-  }, [collection, minLon, minLat, maxLon, maxLat]);
+  })();
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -354,16 +354,13 @@ export default function GpxKmlGeojsonConverter() {
     },
   });
 
-  const job = useMemo(
-    () => ({
-      text,
-      targetFormat: values.targetFormat,
-      precision: values.precision,
-      pretty: values.pretty,
-      includeElevation: values.includeElevation,
-    }),
-    [text, values.targetFormat, values.precision, values.pretty, values.includeElevation],
-  );
+  const job = {
+    text,
+    targetFormat: values.targetFormat,
+    precision: values.precision,
+    pretty: values.pretty,
+    includeElevation: values.includeElevation,
+  };
 
   const { outcome, pending } = useLiveResult(
     job,

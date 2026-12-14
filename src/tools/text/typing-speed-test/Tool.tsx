@@ -1,7 +1,7 @@
 'use client';
 
 import { Keyboard, RotateCcw, Shuffle } from 'lucide-react';
-import { type SyntheticEvent, useMemo, useRef, useState } from 'react';
+import { type SyntheticEvent, useRef, useState } from 'react';
 import { secureRandomInt } from '@/engines/secure-random';
 import { cx } from '@/lib/cx';
 import {
@@ -70,13 +70,9 @@ export default function TypingSpeedTest() {
   const { values, set } = useFieldValues(fields);
   const durationMs = Number(values.duration) * 1000;
   const [start, setStart] = useState(() => secureRandomInt(passages().length));
-  const target = useMemo(
-    () =>
-      values.source === 'custom'
-        ? practiceText(values.customText)
-        : buildText(passages(), start, wordsFor(durationMs / 1000)),
-    [values.source, values.customText, start, durationMs],
-  );
+  const target = values.source === 'custom'
+    ? practiceText(values.customText)
+    : buildText(passages(), start, wordsFor(durationMs / 1000));
   const key = `${durationMs}:${target}`;
 
   const [run, setRun] = useState<Run>(() => fresh(key));
@@ -147,7 +143,7 @@ export default function TypingSpeedTest() {
       ? 0
       : Math.min(Math.max(0, now - startedAt), durationMs);
   const live = score({ ...active, target, elapsedMs });
-  const segments = useMemo(() => segmentsOf(target, active.typed), [target, active.typed]);
+  const segments = segmentsOf(target, active.typed);
 
   return (
     <ToolLayout>

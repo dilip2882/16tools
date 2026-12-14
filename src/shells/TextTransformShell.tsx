@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowLeftRight, ClipboardPaste, Eraser, FileUp, Sparkles } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { readClipboardText } from '@/lib/clipboard';
 import { ToolError } from '@/lib/errors';
 import type { Fields, FieldValues } from '@/lib/fields';
@@ -103,7 +103,7 @@ export type TextTransformShellProps<F extends Fields = NoFields> = {
 const NO_FIELDS: Fields = {};
 
 function StatLine({ text }: { text: string }) {
-  const stats = useMemo(() => textStats(text), [text]);
+  const stats = textStats(text);
   return (
     <>
       <span>{s.chars(stats.chars)}</span>
@@ -154,7 +154,7 @@ export function TextTransformShell<F extends Fields = NoFields>({
     };
   }, []);
 
-  const job = useMemo(() => ({ text, values }), [text, values]);
+  const job = { text, values };
   const { outcome, pending } = useLiveResult(
     job,
     async (current, signal) => {

@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import { channelStats, type FileHistogram } from '@/engines/image-tone';
 import type { Readout as ReadoutData } from '@/lib/readout';
 import {
@@ -44,24 +43,21 @@ export default function HistogramView({
 }) {
   const { values, set } = useFieldValues(fields);
 
-  const report = useMemo((): { readout: ReadoutData } | { error: unknown } => {
+  const report = ((): { readout: ReadoutData } | { error: unknown } => {
     try {
       return { readout: buildReadout(result.histogram, result) };
     } catch (error) {
       return { error };
     }
-  }, [result]);
+  })();
 
   // Memoize stats across all 4 channels so toggling linear/log scale never recomputes them.
-  const statsByChannel = useMemo(
-    () => ({
-      luma: channelStats(result.histogram.luma),
-      red: channelStats(result.histogram.red),
-      green: channelStats(result.histogram.green),
-      blue: channelStats(result.histogram.blue),
-    }),
-    [result],
-  );
+  const statsByChannel = {
+    luma: channelStats(result.histogram.luma),
+    red: channelStats(result.histogram.red),
+    green: channelStats(result.histogram.green),
+    blue: channelStats(result.histogram.blue),
+  };
 
   if ('error' in report) return <ErrorNotice error={report.error} />;
 

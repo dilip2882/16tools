@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import type { Readout as ReadoutData } from '@/lib/readout';
 import { readoutText } from '@/lib/summary';
 import { s } from '@/strings/shells/inspector';
@@ -28,7 +27,7 @@ export function InspectorReportBar({
   reportName: string;
   next?: readonly NextTool[];
 }) {
-  const reportText = useMemo(() => readoutText(shown), [shown]);
+  const reportText = readoutText(shown);
   if (!reportText) return null;
   return (
     <LazyResultBar

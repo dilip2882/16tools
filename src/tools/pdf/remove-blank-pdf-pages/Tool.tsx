@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
 import {
   Button,
@@ -84,10 +84,7 @@ function BlankCheck({ desk }: { desk: PageDeskState }) {
   }, [reader, run]);
 
   const scans = check.status === 'done' ? check.scans : null;
-  const picks = useMemo(
-    () => (scans ? blankPages(scans, values.threshold) : null),
-    [scans, values.threshold],
-  );
+  const picks = scans ? blankPages(scans, values.threshold) : null;
 
   // A finished check, or a new setting, marks the pages afresh from the measurements.
   useEffect(() => {

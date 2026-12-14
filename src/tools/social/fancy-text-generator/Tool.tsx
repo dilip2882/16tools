@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, Sparkles, Type } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { ToolError } from '@/lib/errors';
 import {
   Card,
@@ -33,7 +33,7 @@ export default function FancyTextGenerator() {
   const [text, setText] = useState('');
   const [refusal, setRefusal] = useState<ToolError | null>(null);
   const settled = useDebouncedValue(text, 80);
-  const results = useMemo(() => renderStyles(settled, values.group), [settled, values.group]);
+  const results = renderStyles(settled, values.group);
 
   function take(next: string) {
     const tooLarge = checkText(next);

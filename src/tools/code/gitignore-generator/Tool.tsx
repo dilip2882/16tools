@@ -1,7 +1,7 @@
 'use client';
 
 import { ListChecks } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   Button,
   CopyButton,
@@ -34,10 +34,7 @@ export default function GitignoreGenerator() {
     (template) => template.id,
   );
   const selectedKey = selected.join(',');
-  const result = useMemo(
-    () => buildGitignore(selectedKey ? selectedKey.split(',') : [], values.custom),
-    [selectedKey, values.custom],
-  );
+  const result = buildGitignore(selectedKey ? selectedKey.split(',') : [], values.custom);
   const visible = filterTemplates(query);
   const summary = s.summary(result.sections, result.patterns, result.removed);
 

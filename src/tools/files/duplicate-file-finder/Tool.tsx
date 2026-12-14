@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, FolderOpen, Files } from 'lucide-react';
-import { useMemo, useRef, useState, type DragEvent } from 'react';
+import { useRef, useState, type DragEvent } from 'react';
 import { isAbortError } from '@/lib/errors';
 import { formatBytes } from '@/lib/format';
 import { createWorkerClient, workerCallback } from '@/lib/worker';
@@ -139,7 +139,7 @@ export default function DuplicateFileFinder() {
       });
   }
 
-  const job = useMemo(() => ({ items, values }), [items, values]);
+  const job = { items, values };
   const { outcome, pending } = useLiveResult(
     job,
     async (current, signal) => {

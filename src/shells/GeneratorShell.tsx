@@ -1,7 +1,7 @@
 'use client';
 
 import { RefreshCw } from 'lucide-react';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Fields, FieldValues } from '@/lib/fields';
 import { s } from '@/strings/shells/generator';
 import {
@@ -87,7 +87,7 @@ export function GeneratorShell<F extends Fields = NoFields>({
   const [round, setRound] = useState(0);
   const amount = Math.min(maxCount, Math.max(1, Math.floor(count) || 1));
 
-  const job = useMemo(() => ({ values, amount, round }), [values, amount, round]);
+  const job = { values, amount, round };
   const { outcome } = useLiveResult(
     job,
     async (current, signal) => {

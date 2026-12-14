@@ -1,7 +1,7 @@
 'use client';
 
 import { FileText, Printer, X } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
 import { readBytes } from '@/lib/files';
 import type { Readout as ReadoutData } from '@/lib/readout';
@@ -56,14 +56,14 @@ export default function DocxViewer() {
   const pages = useRef<HTMLDivElement>(null);
   const naturalWidth = useRef(0);
 
-  const begin = useCallback(() => {
+  const begin = () => {
     controller.current?.abort();
     const next = new AbortController();
     controller.current = next;
     setFailure(null);
     setStopped(false);
     return next.signal;
-  }, []);
+  };
 
   function fail(error: unknown, signal: AbortSignal) {
     if (signal !== controller.current?.signal) return;

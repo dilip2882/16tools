@@ -20,7 +20,6 @@ import {
   Table,
 } from 'lucide-react';
 import {
-  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -101,12 +100,9 @@ export default function MarkdownEditor() {
 
   const showEditor = values.view !== 'preview';
   const showPreview = values.view !== 'write';
-  const options = useMemo(
-    () => ({ gfm: values.gfm, breaks: values.breaks }),
-    [values.gfm, values.breaks],
-  );
+  const options = { gfm: values.gfm, breaks: values.breaks };
 
-  const job = useMemo(() => ({ text, options, on: showPreview }), [text, options, showPreview]);
+  const job = { text, options, on: showPreview };
   const { outcome, pending } = useLiveResult(
     job,
     async (current) =>

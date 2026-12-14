@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight, Plus, Undo2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { zipFiles } from '@/lib/download';
 import type { PDFDocumentProxy } from '@/lib/vendor/pdfjs';
 import { Button, DownloadButton, FieldsForm, IconButton, Notice, Pane, Select } from '@/ui';
@@ -58,14 +58,10 @@ export default function Results({ name, doc, found, update, values, set }: Resul
   const page = found.pages[current] ?? null;
   const pageTables = page ? (found.tables[page.number] ?? []) : [];
   const tableCount = found.pages.reduce((sum, p) => sum + (found.tables[p.number]?.length ?? 0), 0);
-  const pageOptions = useMemo(
-    () =>
-      found.pages.map((p, index) => ({
-        value: String(index),
-        label: s.pageOption(p.number, found.tables[p.number]?.length ?? 0),
-      })),
-    [found],
-  );
+  const pageOptions = found.pages.map((p, index) => ({
+    value: String(index),
+    label: s.pageOption(p.number, found.tables[p.number]?.length ?? 0),
+  }));
 
   function updateTables(number: number, change: (list: TableState[]) => TableState[]) {
     update((previous) => ({

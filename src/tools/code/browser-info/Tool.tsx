@@ -1,7 +1,7 @@
 'use client';
 
 import { RefreshCw } from 'lucide-react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ToolError } from '@/lib/errors';
 import {
   Button,
@@ -32,7 +32,7 @@ function read(): State {
 export default function BrowserInfo() {
   const [state, setState] = useState<State>(read);
 
-  const refresh = useCallback(() => setState(read()), []);
+  const refresh = () => setState(read());
   const debounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // Window size, orientation and connection change while the page is open.
   const later = () => {
@@ -52,10 +52,7 @@ export default function BrowserInfo() {
   );
   const agent: ParsedAgent | null = agentOutcome?.ok ? agentOutcome.value : null;
 
-  const readout = useMemo(
-    () => ('snapshot' in state ? browserReadout(state.snapshot, agent) : null),
-    [state, agent],
-  );
+  const readout = 'snapshot' in state ? browserReadout(state.snapshot, agent) : null;
 
   return (
     <ToolLayout>

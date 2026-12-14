@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import type { ToolError } from '@/lib/errors';
 import {
   admitFiles,
@@ -46,7 +45,7 @@ export type InputLimits = {
  */
 export function useInputLimits(): InputLimits {
   const runtime = useToolRuntime();
-  return useMemo(() => {
+  return (() => {
     const limits = resolveLimits(runtime?.limits, runtime?.files);
     return {
       limits,
@@ -56,5 +55,5 @@ export function useInputLimits(): InputLimits {
       warnFile: (file) => fileWarning(file, limits),
       admit: (incoming, held) => admitFiles(incoming, limits, held),
     };
-  }, [runtime]);
+  })();
 }

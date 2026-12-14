@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, FileKey, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { baseName } from '@/lib/files';
 import {
   Card,
@@ -39,13 +39,13 @@ export default function PemDerConverter() {
   const [problem, setProblem] = useState<unknown>(null);
   const settled = useDebouncedValue(text, 150);
 
-  const outcome = useMemo(() => {
+  const outcome = (() => {
     try {
       return { ok: true as const, value: convert(settled, values) };
     } catch (error) {
       return { ok: false as const, error };
     }
-  }, [settled, values]);
+  })();
 
   function take(next: string) {
     const tooLarge = checkText(next);

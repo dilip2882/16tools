@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import { createWorkerClient } from '@/lib/worker';
 import {
   Card,
@@ -53,10 +52,7 @@ function Comparison({ found, fromAnyColor }: { found: Found; fromAnyColor: boole
 
 export default function CssFilterFromColor() {
   const { values, set } = useFieldValues(fields, { persist: 'hash' });
-  const request = useMemo(
-    () => ({ color: values.color, attempt: values.attempt }),
-    [values.color, values.attempt],
-  );
+  const request = { color: values.color, attempt: values.attempt };
   const live = useLiveResult(
     request,
     (input, signal) => worker.run((api) => api.solveColor(input.color, input.attempt), signal),

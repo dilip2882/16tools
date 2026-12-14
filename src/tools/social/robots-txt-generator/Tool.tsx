@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   Button,
   CopyButton,
@@ -63,11 +63,8 @@ export default function RobotsTxtGenerator() {
   const [address, setAddress] = useState(s.sampleTestUrl);
   const [crawler, setCrawler] = useState(s.sampleTestAgent);
 
-  const output = useMemo(() => attempt(() => buildRobots(groups, sitemaps)), [groups, sitemaps]);
-  const verdict = useMemo(
-    () => attempt(() => testUrl(readGroups(groups), crawler, address)),
-    [groups, crawler, address],
-  );
+  const output = attempt(() => buildRobots(groups, sitemaps));
+  const verdict = attempt(() => testUrl(readGroups(groups), crawler, address));
 
   function update(id: number, change: Partial<GroupDraft>) {
     setGroups((current) =>

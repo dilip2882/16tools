@@ -7,7 +7,7 @@
  * answers from too) runs once per visit and is light enough for any page that exports an image.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { narrowSelect, type Fields, type SelectField } from '@/lib/fields';
 import {
   likelyWritableImageTypes,
@@ -66,7 +66,7 @@ export function useWritableFormat<F extends Fields>(
 ): WritableFormat<F> {
   const writable = useEncodeTypes();
   const asked = useToolRuntime()?.initialValues?.[key];
-  return useMemo(() => {
+  return (() => {
     const choice = fields[key] as SelectField | undefined;
     if (!writable || !choice || choice.kind !== 'select') {
       return { fields: writable ? fields : null, unwritable: [], replaced: null };
@@ -88,7 +88,7 @@ export function useWritableFormat<F extends Fields>(
         ? { asked: askedType, used: used.label }
         : null;
     return { fields: { ...fields, [key]: narrowed }, unwritable, replaced };
-  }, [fields, key, typeOf, preferred, writable, asked]);
+  })();
 }
 
 /** What a format is called ("WebP"). */

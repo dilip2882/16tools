@@ -1,7 +1,7 @@
 'use client';
 
 import { Sheet, Sparkles, X } from 'lucide-react';
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ToolError } from '@/lib/errors';
 import { createWorkerClient } from '@/lib/worker';
 import {
@@ -50,7 +50,7 @@ export default function ExcelViewer() {
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const baseId = useId();
 
-  const job = useMemo(() => (source ? { source, values: values.values } : null), [source, values]);
+  const job = source ? { source, values: values.values } : null;
   const { outcome, pending } = useLiveResult(
     job,
     async (current, signal): Promise<WorkbookPreview | null> => {

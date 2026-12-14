@@ -1,7 +1,7 @@
 'use client';
 
 import { Layers, Sparkles, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { formatBytes } from '@/lib/format';
 import { readText } from '@/lib/files';
 import { createWorkerClient } from '@/lib/worker';
@@ -70,7 +70,7 @@ export default function SvgSpriteBuilder() {
     setIcons(SAMPLE_ICONS.map((icon) => ({ ...icon, size: icon.text.length })));
   };
 
-  const request = useMemo(() => ({ icons, values }), [icons, values]);
+  const request = { icons, values };
   const live = useLiveResult(
     request,
     (input, signal) =>

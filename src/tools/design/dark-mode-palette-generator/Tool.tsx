@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { loadParseCssColor } from '@/engines/css-color';
 import { ToolError } from '@/lib/errors';
 import { VisualShell } from '@/shells';
@@ -118,19 +118,19 @@ export default function DarkModePaletteGenerator() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
 
-  const handleParserLoaded = useCallback((parser: ColorParser) => {
+  const handleParserLoaded = (parser: ColorParser) => {
     setFullParser(() => parser);
     setLoadFailed(false);
-  }, []);
+  };
 
-  const handleParserFailed = useCallback(() => {
+  const handleParserFailed = () => {
     setLoadFailed(true);
-  }, []);
+  };
 
-  const handleRetry = useCallback(() => {
+  const handleRetry = () => {
     setLoadFailed(false);
     setLoadAttempt((count) => count + 1);
-  }, []);
+  };
 
   return (
     <VisualShell

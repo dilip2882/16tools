@@ -1,7 +1,7 @@
 'use client';
 
 import { RefreshCw } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   Button,
   Card,
@@ -34,17 +34,13 @@ export default function KeyPairGenerator() {
   const { values, set } = useFieldValues(fields);
   const [round, setRound] = useState(0);
 
-  const keyRequest = useMemo<KeyRequest>(
-    () => ({ algorithm: values.algorithm, round }),
-    [values.algorithm, round],
-  );
+  const keyRequest: KeyRequest = { algorithm: values.algorithm, round };
   const keys = useLiveResult(keyRequest, (request) => generateKeyMaterial(request.algorithm), 0);
   const material = keys.outcome?.ok ? keys.outcome.value : null;
 
-  const textRequest = useMemo<TextRequest>(
-    () => (material ? { material, format: values.format, comment: values.comment } : null),
-    [material, values.format, values.comment],
-  );
+  const textRequest: TextRequest = material
+    ? { material, format: values.format, comment: values.comment }
+    : null;
   const text = useLiveResult(
     textRequest,
     (request) =>

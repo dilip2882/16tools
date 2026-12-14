@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, Keyboard as KeyboardIcon } from 'lucide-react';
-import { useMemo, useState, type KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { cx } from '@/lib/cx';
 import {
   Card,
@@ -101,7 +101,7 @@ export default function KeyboardEventInspector() {
   }
 
   const last = log[0];
-  const readout = useMemo(() => (last ? eventReadout(last) : null), [last]);
+  const readout = last ? eventReadout(last) : null;
 
   return (
     <ToolLayout>

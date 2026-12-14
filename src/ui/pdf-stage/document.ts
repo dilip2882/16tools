@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ToolError } from '@/lib/errors';
 import { readBytes } from '@/lib/files';
 import { openPdf, type PDFDocumentProxy } from '@/lib/vendor/pdfjs';
@@ -142,18 +142,15 @@ export function usePdfFile(file: File): PdfFile {
     };
   }, [file]);
 
-  const unlock = useCallback(
-    (password: string) => {
-      const run = session.current;
-      if (!run?.live) return;
-      const turn = (run.attempt += 1);
-      setState({ status: 'locked', wrongPassword: false, trying: true });
-      void attempt(run, file, turn, password).then((next) => {
-        if (next && run.live && run.attempt === turn) setState(next);
-      });
-    },
-    [file],
-  );
+  const unlock = (password: string) => {
+    const run = session.current;
+    if (!run?.live) return;
+    const turn = (run.attempt += 1);
+    setState({ status: 'locked', wrongPassword: false, trying: true });
+    void attempt(run, file, turn, password).then((next) => {
+      if (next && run.live && run.attempt === turn) setState(next);
+    });
+  };
 
   return { state, unlock };
 }

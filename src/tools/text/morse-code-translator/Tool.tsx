@@ -1,7 +1,7 @@
 'use client';
 
 import { Play, Square } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { contextClock } from '@/engines/tone-synth';
 import { ToolError } from '@/lib/errors';
 import { TextTransformShell } from '@/shells';
@@ -41,7 +41,7 @@ export default function MorseCodeTranslator() {
   const context = useRef<AudioContext | null>(null);
   const watch = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
-  const timing = useMemo(() => measureMorse(playable.morse), [playable.morse]);
+  const timing = measureMorse(playable.morse);
   const seconds = timing.units * unitSeconds(playable.wpm);
 
   function stop(message: string) {

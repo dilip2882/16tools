@@ -1,7 +1,7 @@
 'use client';
 
 import { Paperclip } from 'lucide-react';
-import { useMemo, useState, type Ref } from 'react';
+import { useState, type Ref } from 'react';
 import {
   headerLines,
   preferredBody,
@@ -42,7 +42,7 @@ export function MessageView({
   fileName: string;
   headingRef?: Ref<HTMLHeadingElement>;
 }) {
-  const header = useMemo(() => headerReadout(message), [message]);
+  const header = headerReadout(message);
   const files = [...message.attachments, ...message.inlineImages];
   return (
     <div className="space-y-4">
@@ -184,7 +184,7 @@ function BodyPane({ message }: { message: EmailMessage }) {
 }
 
 function HtmlBody({ html, inline }: { html: string; inline: EmailFile[] }) {
-  const secured = useMemo(() => secureEmailHtml(html, inline), [html, inline]);
+  const secured = secureEmailHtml(html, inline);
   return (
     <div className="space-y-3">
       <Notice

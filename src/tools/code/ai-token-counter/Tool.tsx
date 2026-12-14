@@ -1,7 +1,7 @@
 'use client';
 
 import { FileUp, Sparkles, Trash2 } from 'lucide-react';
-import { Fragment, useMemo, useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { cx } from '@/lib/cx';
 import { readText } from '@/lib/files';
 import { formatBytes } from '@/lib/format';
@@ -88,39 +88,24 @@ export default function AiTokenCounter() {
 
   const debouncedText = useDebouncedValue(text, 75);
 
-  const textAnalysis = useMemo(
-    () => analyzePromptText(debouncedText, values.tokenizer),
-    [debouncedText, values.tokenizer],
-  );
+  const textAnalysis = analyzePromptText(debouncedText, values.tokenizer);
 
-  const analysis = useMemo(
-    () =>
-      computePromptEstimates(textAnalysis, {
-        contextWindow: values.contextWindow,
-        customContext: values.customContext,
-        expectedOutputTokens: values.expectedOutputTokens,
-        inputRate: values.inputRate,
-        outputRate: values.outputRate,
-        requests: values.requests,
-      }),
-    [
-      textAnalysis,
-      values.contextWindow,
-      values.customContext,
-      values.expectedOutputTokens,
-      values.inputRate,
-      values.outputRate,
-      values.requests,
-    ],
-  );
+  const analysis = computePromptEstimates(textAnalysis, {
+    contextWindow: values.contextWindow,
+    customContext: values.customContext,
+    expectedOutputTokens: values.expectedOutputTokens,
+    inputRate: values.inputRate,
+    outputRate: values.outputRate,
+    requests: values.requests,
+  });
 
   const activeTokenIndex = hoveredTokenIndex ?? pinnedTokenIndex;
-  const selectedToken: TokenSpan | null = useMemo(() => {
+  const selectedToken: TokenSpan | null = (() => {
     if (activeTokenIndex === null) return null;
     return analysis.tokens.find((tok) => tok.index === activeTokenIndex) ?? null;
-  }, [analysis.tokens, activeTokenIndex]);
+  })();
 
-  const summaryReport = useMemo(() => buildSummaryReport(analysis), [analysis]);
+  const summaryReport = buildSummaryReport(analysis);
 
   async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];

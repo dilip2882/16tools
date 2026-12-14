@@ -14,7 +14,7 @@ import {
   User,
   Users,
 } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { readText } from '@/lib/files';
 import {
   Badge,
@@ -137,10 +137,7 @@ function EventCard({
   method?: string;
 }) {
   const status = statusBadge(event.status);
-  const singleIcs = useMemo(
-    () => exportEventsToIcs([event], calName, method),
-    [event, calName, method],
-  );
+  const singleIcs = exportEventsToIcs([event], calName, method);
   const singleFilename = `${slugifyFilename(event.summary, 'event')}.ics`;
 
   return (
@@ -314,10 +311,10 @@ export default function IcsCalendarTool() {
     },
   });
 
-  const parsed = useMemo(() => parseIcs(icsText), [icsText]);
+  const parsed = parseIcs(icsText);
   const calendar = parsed.ok ? parsed.calendar : null;
 
-  const filteredEvents = useMemo(() => {
+  const filteredEvents = (() => {
     if (!calendar) return [];
     const q = query.trim().toLowerCase();
     if (!q) return calendar.events;
@@ -334,14 +331,14 @@ export default function IcsCalendarTool() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [calendar, query]);
+  })();
 
-  const exportOutput = useMemo(() => {
+  const exportOutput = (() => {
     if (!calendar) return null;
     return exportCalendar(calendar, values.exportFormat);
-  }, [calendar, values.exportFormat]);
+  })();
 
-  const built = useMemo(() => buildIcsFromDraft(draft), [draft]);
+  const built = buildIcsFromDraft(draft);
 
   async function handleFileInputChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];

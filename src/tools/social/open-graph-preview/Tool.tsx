@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, ImageIcon, ScanSearch, Sparkles } from 'lucide-react';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { ToolError } from '@/lib/errors';
 import { readText } from '@/lib/files';
 import {
@@ -115,7 +115,7 @@ export default function OpenGraphPreview() {
   const [html, setHtml] = useState('');
   const [refusal, setRefusal] = useState<ToolError | null>(null);
 
-  const job = useMemo(() => ({ html }), [html]);
+  const job = { html };
   const { outcome } = useLiveResult(
     job,
     (current) => (current.html.trim() ? readCard(current.html) : null),

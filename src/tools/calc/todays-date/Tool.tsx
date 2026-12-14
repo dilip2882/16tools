@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   Pane,
   Readout,
@@ -49,7 +49,7 @@ function useDeviceDay(): number {
 
 export default function TodaysDate() {
   const now = useDeviceDay();
-  const readout = useMemo(() => todayReadout(todayFacts(now)), [now]);
+  const readout = todayReadout(todayFacts(now));
   return (
     <ToolLayout>
       <Pane title={s.title}>

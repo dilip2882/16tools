@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight, Plus, Trash2, X } from 'lucide-react';
-import { useMemo, useRef, useState, type ComponentProps } from 'react';
+import { useRef, useState, type ComponentProps } from 'react';
 import { flushSync } from 'react-dom';
 import { parseNumberText } from '@/lib/number-text';
 import { Badge, Button, DownloadButton, IconButton, Notice, NumberInput, Pane } from '@/ui';
@@ -127,7 +127,7 @@ export function TableCard({
 }) {
   const { table } = state;
   const { grid } = table;
-  const { cells, rowLines } = useMemo(() => cellsOf(page.lines, grid), [page.lines, grid]);
+  const { cells, rowLines } = cellsOf(page.lines, grid);
   const setGrid = (next: Table['grid']) => onChange({ ...table, grid: next });
   // A removed guide takes its buttons with it; focus goes on to the add button.
   const addGuideRef = useRef<HTMLButtonElement>(null);

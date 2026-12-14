@@ -4,7 +4,6 @@ import { Eraser, ImageUp, Redo2, Undo2 } from 'lucide-react';
 import {
   useEffect,
   useImperativeHandle,
-  useMemo,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -127,12 +126,9 @@ export function SignaturePanel({
   const previewUrl = useObjectUrl(uploaded?.blob);
 
   const color = INKS[values.ink];
-  const style = useMemo(() => penStyle(values.thickness), [values.thickness]);
-  const shapes = useMemo(
-    () => history.present.map((stroke) => strokeShape(stroke, style)),
-    [history.present, style],
-  );
-  const paths = useMemo(() => shapes.map((shape) => new Path2D(shapePath(shape))), [shapes]);
+  const style = penStyle(values.thickness);
+  const shapes = history.present.map((stroke) => strokeShape(stroke, style));
+  const paths = shapes.map((shape) => new Path2D(shapePath(shape)));
   const strokes = history.present.length;
   const scene = useRef<Scene>({ paths, color, style });
 
