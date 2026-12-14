@@ -1026,7 +1026,7 @@ export async function readContainer(source: ByteSource): Promise<ContainerInfo> 
     } else if (!parseAdts(at, 0, info)) {
       await parseMpeg(source, start, info);
     }
-    if (info.format === 'mp3' && !info.tags.length) {
+    if (info.format === 'mp3' && info.tags.length === 0) {
       parseId3v1(await source.read(Math.max(0, source.size - 128), 128), info);
     }
   } catch {

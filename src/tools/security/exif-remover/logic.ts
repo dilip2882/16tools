@@ -19,7 +19,7 @@ export function describeMetadata(bytes: Uint8Array): string {
   const labels = metadataKinds(bytes)
     .map((kind) => KIND_LABELS[kind])
     .filter((label): label is string => Boolean(label));
-  return labels.length ? s.found(labels.join(s.listJoin)) : s.clean;
+  return labels.length > 0 ? s.found(labels.join(s.listJoin)) : s.clean;
 }
 
 /** The file without its metadata, in the same format, with the picture data untouched. */

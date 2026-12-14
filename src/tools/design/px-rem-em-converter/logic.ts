@@ -55,7 +55,7 @@ export function convertReadout(inputs: Inputs): Readout {
           { label: s.inEm, value: em, mono: true, copy: true },
         ],
       },
-      ...(list.length
+      ...(list.length > 0
         ? [
             {
               kind: 'table' as const,

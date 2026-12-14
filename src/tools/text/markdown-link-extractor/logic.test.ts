@@ -222,7 +222,7 @@ describe('inspectLinks', () => {
     const md = Array.from({ length: 1200 }, (_, i) => `[l${i}](/p/${i})`).join('\n\n');
     const readout = await inspectLinks(md, all);
     const table = readout.sections.find((x) => x.kind === 'table');
-    expect(table?.kind === 'table' && table.rows.length).toBe(TABLE_ROWS);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(TABLE_ROWS);
     expect(readout.sections).toContainEqual({
       kind: 'note',
       tone: 'info',

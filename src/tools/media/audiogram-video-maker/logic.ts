@@ -186,7 +186,7 @@ export function captionTrack(cues: readonly Cue[]): (time: number) => string | n
       if (time - cue.start > longest) break;
       if (cue.end > time) showing.unshift(cue.text);
     }
-    return showing.length ? showing.join('\n') : null;
+    return showing.length > 0 ? showing.join('\n') : null;
   };
 }
 

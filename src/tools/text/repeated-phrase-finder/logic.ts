@@ -44,7 +44,7 @@ export function findPhrases(text: string, options: Options): Readout {
   if (!options.includeCommon) sections.push({ kind: 'note', tone: 'info', text: s.commonHidden });
 
   return {
-    summary: found.length
+    summary: found.length > 0
       ? { tone: 'info', text: s.found(found.length) }
       : { tone: 'ok', text: s.none },
     sections,

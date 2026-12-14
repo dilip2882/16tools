@@ -158,7 +158,7 @@ export function simplify(
   keep[last] = 1;
   const limit = tolerance * tolerance;
   const stack = [0, last];
-  while (stack.length) {
+  while (stack.length > 0) {
     const to = stack.pop()!;
     const from = stack.pop()!;
     let worst = -1;

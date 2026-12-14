@@ -177,7 +177,7 @@ const shiftText = (value: number) =>
 
 export function inspect(text: string, options: Options): Readout {
   const lines = splitLines(text);
-  if (!lines.length) throw new ToolError(s.empty);
+  if (lines.length === 0) throw new ToolError(s.empty);
   if (lines.length > MAX_COLORS) throw new ToolError(s.tooMany(lines.length, MAX_COLORS));
 
   if (lines.length === 1) {

@@ -42,7 +42,7 @@ export function sumDurations(inputs: Inputs): DurationSum {
     running += ms;
     lines.push({ line: index + 1, text, ms, running });
   });
-  if (!lines.length) throw new ToolError(s.enterDurations);
+  if (lines.length === 0) throw new ToolError(s.enterDurations);
   if (Math.abs(running) > MAX_SPAN_MS) throw new ToolError(s.totalTooLong);
   return { totalMs: running, lines };
 }

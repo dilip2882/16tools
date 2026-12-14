@@ -140,7 +140,7 @@ export function readJson(text: string): ReadTable {
     if (!isObject(item) && !Array.isArray(item)) throw new ToolError(s.jsonBadRow(index + 1));
   });
   const objects = value.filter(isObject);
-  if (objects.length !== 0 && objects.length !== value.length) {
+  if (objects.length > 0 && objects.length !== value.length) {
     throw new ToolError(s.jsonMixedRows);
   }
 

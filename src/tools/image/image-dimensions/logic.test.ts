@@ -110,7 +110,7 @@ describe('buildReadout', () => {
     const readout = buildReadout(many, 500);
     expect(readout.summary?.text).toBe('Measured 500 images');
     const table = readout.sections[0];
-    expect(table?.kind === 'table' && table.rows.length).toBe(500);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(500);
   });
 });
 

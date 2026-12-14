@@ -222,7 +222,7 @@ describe('calculate', () => {
     // Day fell on 1 or 8 May and the two holidays share a day.
     const readout = calculate({ ...base, country: 'fr', start: '1900-01-01', end: '1999-12-31' });
     const table = readout.sections.find((section) => section.kind === 'table');
-    expect(table?.kind === 'table' && table.rows.length).toBe(300);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(300);
     expect(readout.sections).toContainEqual({
       kind: 'note',
       tone: 'info',

@@ -59,13 +59,13 @@ export function generateFetch(inputs: Inputs): Generated {
     headers.push({ name: CONTENT_TYPE, value: code`application/json` });
     notes.push(s.contentTypeAdded);
   }
-  if (merged.length) notes.push(s.merged(merged.join(LIST)));
+  if (merged.length > 0) notes.push(s.merged(merged.join(LIST)));
   const forbidden = browserForbiddenHeaders(headers);
-  if (forbidden.length) notes.push(s.forbidden(forbidden.join(LIST)));
+  if (forbidden.length > 0) notes.push(s.forbidden(forbidden.join(LIST)));
 
   const init: string[] = [];
   if (request.method !== 'GET') init.push(code`  method: ${jsString(request.method)},`);
-  if (headers.length) {
+  if (headers.length > 0) {
     const lines = headers.map(
       (header) => code`    ${jsKey(header.name, true)}: ${jsString(header.value)},`,
     );
@@ -73,7 +73,7 @@ export function generateFetch(inputs: Inputs): Generated {
   }
   if (body) init.push(code`  body: ${bodyExpression(body, notes)},`);
 
-  const call = init.length
+  const call = init.length > 0
     ? code`fetch(${jsString(request.url)}, {\n${init.join('\n')}\n})`
     : code`fetch(${jsString(request.url)})`;
 

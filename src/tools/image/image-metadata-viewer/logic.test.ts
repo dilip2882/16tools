@@ -302,7 +302,7 @@ describe('buildReadout', () => {
 
   it('lists every field, with binary values marked', () => {
     const table = buildReadout(full).sections.find((x) => x.kind === 'table');
-    expect(table?.kind === 'table' && table.rows.length).toBe(full.tags.length);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(full.tags.length);
     expect(table?.kind === 'table' && table.rows.at(-1)).toEqual(['EXIF', 'MakerNote', s.binary]);
     expect(table?.kind === 'table' && table.rows.find((r) => r[1] === 'City')?.[0]).toBe('IPTC');
   });
@@ -375,7 +375,7 @@ describe('buildReadout', () => {
     );
     const readout = buildReadout({ ...EMPTY, tags: many });
     const table = readout.sections.find((x) => x.kind === 'table');
-    expect(table?.kind === 'table' && table.rows.length).toBe(MAX_TABLE_ROWS);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(MAX_TABLE_ROWS);
     expect(readout.sections).toContainEqual({
       kind: 'note',
       tone: 'info',

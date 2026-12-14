@@ -144,7 +144,7 @@ export async function zipOutputs(
   items: readonly ZipItem[],
   signal?: AbortSignal,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  if (!items.length) throw new ToolError(s.noImages);
+  if (items.length === 0) throw new ToolError(s.noImages);
   throwIfAborted(signal);
   const { zip } = await import('fflate');
   throwIfAborted(signal);

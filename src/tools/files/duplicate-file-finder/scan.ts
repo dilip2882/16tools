@@ -165,7 +165,7 @@ export function scanReadout(items: readonly ScanItem[], result: ScanResult): Rea
       ],
     },
   ];
-  if (rows.length) {
+  if (rows.length > 0) {
     sections.push({
       kind: 'table',
       title: s.duplicateFiles,
@@ -178,7 +178,7 @@ export function scanReadout(items: readonly ScanItem[], result: ScanResult): Rea
   if (result.skipped) {
     sections.push({ kind: 'note', tone: 'info', text: s.skipped(result.skipped) });
   }
-  if (result.unreadable.length) {
+  if (result.unreadable.length > 0) {
     sections.push({
       kind: 'note',
       tone: 'warn',
@@ -187,7 +187,7 @@ export function scanReadout(items: readonly ScanItem[], result: ScanResult): Rea
   }
 
   return {
-    summary: result.groups.length
+    summary: result.groups.length > 0
       ? { tone: 'warn', text: s.found(result.groups.length, copies, formatBytes(reclaim)) }
       : { tone: 'ok', text: s.noneFound(result.scanned - result.skipped) },
     sections,

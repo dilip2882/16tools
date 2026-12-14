@@ -139,7 +139,7 @@ describe('lines report', () => {
   it('quotes only the start of a very long line', () => {
     const readout = run('x'.repeat(5000), { report: 'lines' });
     const code = readout.sections.find((section) => section.kind === 'code');
-    expect(code?.kind === 'code' && code.text.length).toBe(2001);
+    expect(code?.kind === 'code' ? code.text.length : 0).toBe(2001);
   });
 
   it('reports a single line without an ending', () => {

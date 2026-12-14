@@ -89,12 +89,12 @@ export function parseVersion(input: string): SemVer {
 /** The version without build metadata, as it is written for ordering. */
 export function formatVersion(v: SemVer): string {
   const core = `${v.major}.${v.minor}.${v.patch}`;
-  return v.prerelease.length ? `${core}-${v.prerelease.join('.')}` : core;
+  return v.prerelease.length > 0 ? `${core}-${v.prerelease.join('.')}` : core;
 }
 
 export function formatFull(v: SemVer): string {
   const base = formatVersion(v);
-  return v.build.length ? `${base}+${v.build.join('.')}` : base;
+  return v.build.length > 0 ? `${base}+${v.build.join('.')}` : base;
 }
 
 function compareNumbers(a: number, b: number): number {
@@ -403,7 +403,7 @@ function hyphen(fromText: string, toText: string): Comparator[] {
   }
   else high = [cmp('<=', full(to))];
   const all = [...low, ...high];
-  return all.length ? all : [ANY];
+  return all.length > 0 ? all : [ANY];
 }
 
 const OPERATOR = /^(<=|>=|<|>|=|~>|~|\^)?\s*(.*)$/s;
@@ -449,7 +449,7 @@ export function parseRange(input: string): RangeSet {
     if (hyphenMatch) return hyphen(hyphenMatch[1] as string, hyphenMatch[2] as string);
     const comparators = tokens(part).flatMap(simple);
     const specific = comparators.filter((c) => c.operator !== 'any');
-    return specific.length ? specific : [ANY];
+    return specific.length > 0 ? specific : [ANY];
   });
 }
 

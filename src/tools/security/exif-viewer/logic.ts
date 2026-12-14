@@ -98,10 +98,10 @@ export function buildReadout(meta: PhotoMetadata): Readout {
       : { tone: 'ok' as const, text: s.summaryClean };
 
   const sections: ReadoutSection[] = [];
-  if (rows.length) sections.push({ kind: 'rows', title: s.privacySummary, rows });
+  if (rows.length > 0) sections.push({ kind: 'rows', title: s.privacySummary, rows });
 
   const others = meta.blocks.map((kind) => BLOCK_LABELS[kind]).filter((l): l is string => !!l);
-  if (others.length) {
+  if (others.length > 0) {
     sections.push({ kind: 'note', tone: 'info', text: s.otherBlocks(others.join(s.listJoin)) });
   }
 
@@ -110,7 +110,7 @@ export function buildReadout(meta: PhotoMetadata): Readout {
     tag.name,
     tag.value ?? s.binary,
   ]);
-  if (tableRows.length) {
+  if (tableRows.length > 0) {
     sections.push({
       kind: 'table',
       title: s.allFields,
@@ -128,7 +128,7 @@ export function buildReadout(meta: PhotoMetadata): Readout {
     sections.push({ kind: 'note', tone: 'ok', text: s.noFields });
   }
 
-  if (summary.tone !== 'ok' || others.length) {
+  if (summary.tone !== 'ok' || others.length > 0) {
     const strippable =
       meta.container === 'jpeg' || meta.container === 'png' || meta.container === 'webp';
     sections.push({ kind: 'note', tone: 'info', text: strippable ? s.removeAdvice : s.heicNote });

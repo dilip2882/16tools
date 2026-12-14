@@ -63,7 +63,7 @@ describe('calculate', () => {
       '1.95×',
     ]);
     const table = readout.sections.find((part) => part.kind === 'table');
-    expect(table?.kind === 'table' && table.rows.length).toBe(6);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(6);
     expect(table?.kind === 'table' && table.rows[3]).toEqual(['3', '14,928.66']);
     expect(table?.kind === 'table' && table.rows[5]).toEqual(['5', '19,500.00']);
   });

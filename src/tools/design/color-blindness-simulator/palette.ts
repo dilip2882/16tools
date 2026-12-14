@@ -22,7 +22,7 @@ export type ColorParser = (token: string) => Srgb;
  */
 export function parsePaletteWith(text: string, parseColor: ColorParser): Srgb[] {
   const tokens = text.match(TOKEN) ?? [];
-  if (!tokens.length) throw new ToolError(s.emptyPalette);
+  if (tokens.length === 0) throw new ToolError(s.emptyPalette);
   if (tokens.length > MAX_COLORS) throw new ToolError(s.tooMany(tokens.length));
   return tokens.map((token, index) => {
     try {
@@ -40,7 +40,7 @@ export function parsePaletteWith(text: string, parseColor: ColorParser): Srgb[] 
  */
 export function tryParseHexPalette(text: string): Srgb[] | null {
   const tokens = text.match(TOKEN) ?? [];
-  if (!tokens.length) throw new ToolError(s.emptyPalette);
+  if (tokens.length === 0) throw new ToolError(s.emptyPalette);
   if (tokens.length > MAX_COLORS) throw new ToolError(s.tooMany(tokens.length));
   const colors: Srgb[] = [];
   for (const token of tokens) {

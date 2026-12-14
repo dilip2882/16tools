@@ -128,8 +128,8 @@ describe('inspectQuery', () => {
     const query = Array.from({ length: 5000 }, (_, index) => `k${index}=${index}`).join('&');
     const table = inspectQuery(query, { view: 'table', plusAsSpace: true });
     const rows = section(table, 'table');
-    expect(rows?.kind === 'table' && rows.rows.length).toBe(1000);
+    expect(rows?.kind === 'table' ? rows.rows.length : 0).toBe(1000);
     const json = section(inspectQuery(query, { view: 'json', plusAsSpace: true }), 'code');
-    expect(json?.kind === 'code' && Object.keys(JSON.parse(json.text)).length).toBe(5000);
+    expect(json?.kind === 'code' ? Object.keys(JSON.parse(json.text)).length : 0).toBe(5000);
   });
 });

@@ -19,7 +19,7 @@ export function splitValue(value: string, separator: string, parts: number): str
   const pieces = value.split(separator);
   const head = pieces.slice(0, parts - 1);
   const rest = pieces.slice(parts - 1);
-  const result = rest.length ? [...head, rest.join(separator)] : head;
+  const result = rest.length > 0 ? [...head, rest.join(separator)] : head;
   while (result.length < parts) result.push('');
   return result;
 }
@@ -206,11 +206,11 @@ export function cleanCsv(input: string, options: Options): Cleaned {
 
   const columns = output[0]?.length ?? 0;
   const summary = [s.rowsWritten(kept.length, columns)];
-  if (table.blankLines.length) summary.push(s.blankLinesRemoved(table.blankLines.length));
+  if (table.blankLines.length > 0) summary.push(s.blankLinesRemoved(table.blankLines.length));
   if (emptyRemoved) summary.push(s.emptyRemoved(emptyRemoved));
   if (duplicates) summary.push(s.duplicatesRemoved(duplicates));
-  if (dropped.size) summary.push(s.dropped(dropped.size));
-  if (renames.size) summary.push(s.renamed(renames.size));
+  if (dropped.size > 0) summary.push(s.dropped(dropped.size));
+  if (renames.size > 0) summary.push(s.renamed(renames.size));
   if (split !== null) {
     summary.push(s.split(headers?.[split] ?? s.columnLabel(split + 1), parts));
   }

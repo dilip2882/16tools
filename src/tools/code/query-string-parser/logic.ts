@@ -124,7 +124,7 @@ export function inspectQuery(text: string, options: ParserOptions): Readout {
   ];
   if (options.view === 'json') {
     sections.push({ kind: 'code', title: s.jsonTitle, text: toJson(parameters), wrap: true });
-    if (repeated.length) sections.push({ kind: 'note', tone: 'info', text: s.jsonHint });
+    if (repeated.length > 0) sections.push({ kind: 'note', tone: 'info', text: s.jsonHint });
   } else {
     sections.push({
       kind: 'table',
@@ -143,7 +143,7 @@ export function inspectQuery(text: string, options: ParserOptions): Readout {
       });
     }
   }
-  if (repeated.length) {
+  if (repeated.length > 0) {
     sections.push({ kind: 'note', tone: 'info', text: s.repeated(repeated.join(', ')) });
   }
   if (malformed) sections.push({ kind: 'note', tone: 'warn', text: s.malformed(malformed) });

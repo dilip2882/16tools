@@ -550,7 +550,7 @@ export function checkIndexedImage(image: IndexedImage): void {
   if (!wholeIn(width, 1, MAX_GIF_SIDE) || !wholeIn(height, 1, MAX_GIF_SIDE)) {
     throw new ToolError(s.badSize(MAX_GIF_SIDE));
   }
-  if (palette.length < 1 || palette.length > 256) throw new ToolError(s.badPaletteSize);
+  if (palette.length === 0 || palette.length > 256) throw new ToolError(s.badPaletteSize);
   for (const entry of palette) {
     if (entry.length !== 3 || !entry.every((channel) => wholeIn(channel, 0, 255))) {
       throw new ToolError(s.badPaletteEntry);

@@ -96,12 +96,12 @@ export function comparisonReadout(
         rows: [
           {
             label: names.a,
-            value: result.contextA.length ? hexBytes(result.contextA, mark) : s.endOfFile,
+            value: result.contextA.length > 0 ? hexBytes(result.contextA, mark) : s.endOfFile,
             mono: true,
           },
           {
             label: names.b,
-            value: result.contextB.length ? hexBytes(result.contextB, mark) : s.endOfFile,
+            value: result.contextB.length > 0 ? hexBytes(result.contextB, mark) : s.endOfFile,
             mono: true,
           },
         ],

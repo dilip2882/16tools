@@ -527,7 +527,7 @@ function certificateSection(certificate: Certificate): ReadoutSection[] {
     { label: s.serial, value: certificate.serial, mono: true },
     {
       label: s.principals,
-      value: certificate.principals.length ? certificate.principals.join(', ') : s.anyPrincipal,
+      value: certificate.principals.length > 0 ? certificate.principals.join(', ') : s.anyPrincipal,
     },
     { label: s.validFrom, value: certificateTime(certificate.validAfter, false), mono: true },
     { label: s.validUntil, value: certificateTime(certificate.validBefore, true), mono: true },

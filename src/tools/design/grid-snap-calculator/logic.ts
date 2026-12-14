@@ -104,7 +104,7 @@ export function snapReadout(inputs: Inputs): Readout {
         ]),
         numeric: [1, 2],
       },
-      ...(list.length
+      ...(list.length > 0
         ? [
             {
               kind: 'table' as const,

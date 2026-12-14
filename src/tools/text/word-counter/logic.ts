@@ -114,7 +114,7 @@ function measure(text: string, words: string[]): TextMetrics {
     sentences: countSentences(text),
     paragraphs: text.split(/\n\s*\n/).filter((block) => block.trim()).length,
     lines: text ? text.split('\n').length : 0,
-    averageWordLength: words.length ? letters / words.length : 0,
+    averageWordLength: words.length > 0 ? letters / words.length : 0,
     longestWord,
     readingSeconds: (words.length / READING_WPM) * 60,
     speakingSeconds: (words.length / SPEAKING_WPM) * 60,

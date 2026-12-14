@@ -184,7 +184,7 @@ export default function ColorBlindnessSimulator() {
         const palette = safePalette(values);
         if (!palette || palette.length < 2) return null;
         const pairs = confusablePairs(palette);
-        return pairs.length ? (
+        return pairs.length > 0 ? (
           <Notice tone="warn">
             {s.confusable(pairs.map(([a, b]) => s.pair(a, b)).join(', '))}
           </Notice>

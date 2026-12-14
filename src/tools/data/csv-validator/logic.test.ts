@@ -87,7 +87,7 @@ describe('validateCsv', () => {
     const { readout, problems } = validate(text);
     expect(problems).toHaveLength(MAX_LISTED + 20);
     const table = readout.sections.find((section) => section.kind === 'table');
-    expect(table?.kind === 'table' && table.rows.length).toBe(MAX_LISTED);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(MAX_LISTED);
     expect(readout.sections).toContainEqual({
       kind: 'note',
       tone: 'info',

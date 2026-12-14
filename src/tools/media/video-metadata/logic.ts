@@ -475,10 +475,10 @@ export function buildReadout(
       ? s.docTypeHint(info.docType.name, info.docType.version)
       : undefined;
   overview.push({ label: s.container, value: container, hint: containerHint });
-  if (videos.length) {
+  if (videos.length > 0) {
     overview.push({ label: s.video, value: listOf(videos.map((t) => codecLabel(t.codec))) });
   }
-  if (audios.length) overview.push({ label: s.audio, value: listOf(audios.map(audioLabel)) });
+  if (audios.length > 0) overview.push({ label: s.audio, value: listOf(audios.map(audioLabel)) });
   overview.push({
     label: s.fileSize,
     value: s.bytesExact(formatBytes(file.size), formatNumber(file.size, 0)),
@@ -504,7 +504,7 @@ export function buildReadout(
 
   info.tracks.forEach((track, index) => {
     const rows = trackRows(track);
-    if (rows.length) {
+    if (rows.length > 0) {
       sections.push({
         kind: 'rows',
         title: s.trackTitle(index + 1, KIND_LABELS[track.kind]),
@@ -513,7 +513,7 @@ export function buildReadout(
     }
   });
 
-  if (info.tags.length) {
+  if (info.tags.length > 0) {
     sections.push({
       kind: 'rows',
       title: s.tags,
@@ -534,7 +534,7 @@ export function buildReadout(
 
   if (browser) {
     const rows = browserRows(browser);
-    if (rows.length) {
+    if (rows.length > 0) {
       sections.push({ kind: 'rows', title: s.browser, rows });
       sections.push({ kind: 'note', tone: 'neutral', text: s.browserNote });
     } else {

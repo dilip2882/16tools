@@ -29,7 +29,7 @@ const withEffect = (effect: Options['effect'], extra: Partial<Options> = {}): Op
 function px(colors: number[][]): Pixels {
   return {
     width: colors.length,
-    height: colors.length ? 1 : 0,
+    height: colors.length > 0 ? 1 : 0,
     data: Uint8ClampedArray.from(colors.flat()),
   };
 }

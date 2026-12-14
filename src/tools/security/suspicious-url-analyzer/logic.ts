@@ -885,7 +885,7 @@ export function analysisReadout(analysis: UrlAnalysis): Readout {
       });
       rows.push({
         label: s.subdomains,
-        value: analysis.subdomains.length ? visible(analysis.subdomains.join('.')) : s.noSubdomains,
+        value: analysis.subdomains.length > 0 ? visible(analysis.subdomains.join('.')) : s.noSubdomains,
         mono: analysis.subdomains.length > 0,
       });
     }

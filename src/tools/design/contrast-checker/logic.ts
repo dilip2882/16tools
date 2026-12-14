@@ -252,7 +252,7 @@ export function contrastReadout(inputs: Inputs, fallbackParser?: ColorParser): R
           { ...grade(ratio, LEVELS.ui), label: s.ui },
         ],
       },
-      suggestions.length
+      suggestions.length > 0
         ? { kind: 'rows', title: s.suggestions, rows: suggestions }
         : { kind: 'note', tone: 'ok', text: s.allPass },
       ...(pair.textAlpha < 1

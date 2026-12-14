@@ -35,7 +35,7 @@ export function findDuplicates(input: string, options: Options): Deduplicated {
   };
   const keyOf = (row: TableRow) =>
     JSON.stringify(
-      keys.length ? keys.map((index) => normal(row.cells[index] ?? '')) : row.cells.map(normal),
+      keys.length > 0 ? keys.map((index) => normal(row.cells[index] ?? '')) : row.cells.map(normal),
     );
 
   const groups = new Map<string, Group>();
@@ -60,7 +60,7 @@ export function findDuplicates(input: string, options: Options): Deduplicated {
     };
   }
 
-  const shown = keys.length ? keys : Array.from({ length: width }, (_, index) => index);
+  const shown = keys.length > 0 ? keys : Array.from({ length: width }, (_, index) => index);
   const names = shown.map((index) => header?.cells[index] ?? s.columnName(index + 1));
   const rows = [
     [s.countColumn, s.linesColumn, ...names],

@@ -62,7 +62,7 @@ export async function completeFacts(
 export function playbackMime(file: Blob, facts: SourceFacts): string[] {
   const codecs = [facts.video?.codec, facts.audio?.codec].filter((c): c is string => Boolean(c));
   const withCodecs = (base: string) =>
-    codecs.length ? `${base}; codecs="${codecs.join(', ')}"` : base;
+    codecs.length > 0 ? `${base}; codecs="${codecs.join(', ')}"` : base;
   const types = [file.type];
   if (facts.container === 'webm' || facts.container === 'matroska') {
     types.push(withCodecs('video/webm'));

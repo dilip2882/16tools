@@ -154,7 +154,7 @@ export async function parseTorrent(bytes: Uint8Array): Promise<Torrent> {
     for (const entry of fileList.items) {
       const fields = dict(entry);
       if (!fields) continue;
-      const parts = list(fields.get('path.utf-8')).length
+      const parts = list(fields.get('path.utf-8')).length > 0
         ? list(fields.get('path.utf-8'))
         : list(fields.get('path'));
       const attr = text(fields.get('attr')) ?? '';

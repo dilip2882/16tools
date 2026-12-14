@@ -131,7 +131,7 @@ export default function ChecksumFileTool() {
       { count: items.length, bytes: held },
     );
     setRefused(intake.refused);
-    if (intake.accepted.length) {
+    if (intake.accepted.length > 0) {
       setItems([...items, ...intake.accepted.map(({ file, path }) => ({ file, path }))]);
     }
   }
@@ -224,7 +224,7 @@ export default function ChecksumFileTool() {
         <IconButton
           label={s.clearAll}
           icon={<Eraser aria-hidden="true" />}
-          disabled={!items.length || running}
+          disabled={items.length === 0 || running}
           onClick={() => {
             setItems([]);
             setRefused([]);
@@ -235,7 +235,7 @@ export default function ChecksumFileTool() {
       <div className={verifying ? 'grid gap-4 lg:grid-cols-2' : undefined}>
         <Pane
           title={s.files}
-          footer={items.length ? s.filesHeld(items.length, formatBytes(total)) : undefined}
+          footer={items.length > 0 ? s.filesHeld(items.length, formatBytes(total)) : undefined}
         >
           <Dropzone
             accept={runtime?.files?.accept}
@@ -271,7 +271,7 @@ export default function ChecksumFileTool() {
         ) : null}
       </div>
 
-      {refused.length ? (
+      {refused.length > 0 ? (
         <Notice tone="warn" role="alert">
           {refused.join(' ')}
         </Notice>

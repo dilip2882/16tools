@@ -192,7 +192,7 @@ export function layoutCard(size: Size, input: LayoutInput, measure: Measure): La
     ? wrapText(bylineText, textWidth, (t) => measure(t, bylineFont))
     : [];
   const bylineHeight = bylineLines.length * bylinePx * 1.3;
-  const bylineGap = bylineLines.length ? Math.round(bylinePx * 1.6) : 0;
+  const bylineGap = bylineLines.length > 0 ? Math.round(bylinePx * 1.6) : 0;
 
   const maxPx = Math.max(12, width * style.scale * (input.textSize / 100));
   const minPx = Math.max(12, width * 0.022);

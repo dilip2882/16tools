@@ -77,7 +77,7 @@ async function makePdf(pageCount: number, entries: Entry[]): Promise<Uint8Array>
   context.assign(
     outlinesRef,
     context.obj(
-      top.length
+      top.length > 0
         ? { Type: 'Outlines', First: top[0], Last: top.at(-1), Count: top.length }
         : { Type: 'Outlines' },
     ),

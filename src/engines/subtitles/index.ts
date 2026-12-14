@@ -244,7 +244,7 @@ export function writeSubtitles(cues: readonly Cue[], format: OutputFormat): stri
       const line = toPlainText(cue.text);
       return line !== '' ? [line] : [];
     });
-    return lines.length ? `${lines.join('\n')}\n` : '';
+    return lines.length > 0 ? `${lines.join('\n')}\n` : '';
   }
   if (format === 'ass') {
     const events = cues.map(

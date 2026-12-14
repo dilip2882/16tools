@@ -62,7 +62,7 @@ export function checkSpec(spec: SynthSpec): void {
   if (!(seconds > 0 && seconds <= MAX_SECONDS)) {
     throw new ToolError(s.badLength(MAX_SECONDS / 60));
   }
-  if (channels.length < 1 || channels.length > MAX_CHANNELS) throw new ToolError(s.badChannels);
+  if (channels.length === 0 || channels.length > MAX_CHANNELS) throw new ToolError(s.badChannels);
   const nyquist = sampleRate / 2;
   let toneCount = 0;
   for (const channel of channels) {

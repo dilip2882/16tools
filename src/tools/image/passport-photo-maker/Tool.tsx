@@ -72,7 +72,7 @@ function Footer({ values }: { values: Options }) {
   if (spec && values.layout === 'sheet') {
     const sheet = sheetLayout(PAPERS[values.paper], spec);
     notes.push(
-      sheet.cells.length
+      sheet.cells.length > 0
         ? {
             tone: 'info',
             text: s.sheetCount(

@@ -168,7 +168,7 @@ describe('inspectIbans', () => {
     const readout = inspectIbans('GB82WEST12345698765432\n\nGB82WEST12345698765433\n');
     expect(readout.summary).toEqual({ tone: 'warn', text: s.manySummary(1, 2) });
     const tableSection = readout.sections.find((section) => section.kind === 'table');
-    expect(tableSection?.kind === 'table' && tableSection.rows.length).toBe(2);
+    expect(tableSection?.kind === 'table' ? tableSection.rows.length : 0).toBe(2);
   });
 
   it('notes countries whose national part is not broken down', () => {

@@ -425,7 +425,7 @@ export function layoutDesign(size: SizePreset, design: DesignText, measure: Meas
       (text) => measure(text, hPx, 'bold') <= textArea.width,
     );
     const used =
-      headlineLines.length * hPx * HEADLINE_LEADING + (headlineLines.length ? hPx * 0.45 : 0);
+      headlineLines.length * hPx * HEADLINE_LEADING + (headlineLines.length > 0 ? hPx * 0.45 : 0);
     const subtitleRoom = Math.floor((textArea.height - used) / (sPx * SUBTITLE_LEADING));
     subtitleLines = truncate(
       subtitleLines,
@@ -456,7 +456,7 @@ export function layoutDesign(size: SizePreset, design: DesignText, measure: Meas
       return line;
     });
   const headline = { lines: place(headlineLines, hPx, HEADLINE_LEADING), px: hPx };
-  if (headlineLines.length && subtitleLines.length) y += hPx * 0.45;
+  if (headlineLines.length > 0 && subtitleLines.length > 0) y += hPx * 0.45;
   const subtitle = { lines: place(subtitleLines, sPx, SUBTITLE_LEADING), px: sPx };
 
   const smallPrint: TextBlock = { lines: [], px: smallPx };
@@ -496,7 +496,7 @@ function truncateToWidth(text: string, maxWidth: number, px: number, measure: Me
   if (measure(text, px, 'normal') <= maxWidth) return text;
   const parts = graphemes(text);
   while (parts.length > 0 && measure(`${parts.join('')}…`, px, 'normal') > maxWidth) parts.pop();
-  return parts.length ? `${parts.join('')}…` : '';
+  return parts.length > 0 ? `${parts.join('')}…` : '';
 }
 
 // ---------------------------------------------------------------- painting maths

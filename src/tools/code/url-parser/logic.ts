@@ -129,7 +129,7 @@ export function inspectUrl(text: string): Readout {
         text: s.tooManyParameters(MAX_ROWS, parameters.length),
       });
     }
-    if (repeated.length) {
+    if (repeated.length > 0) {
       sections.push({ kind: 'note', tone: 'info', text: s.repeated(repeated.join(', ')) });
     }
   }

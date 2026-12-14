@@ -193,7 +193,7 @@ describe('roundingReadout', () => {
     const stats = readout.sections[0];
     expect(stats?.kind === 'stats' && stats.stats.map((stat) => stat.value)).toEqual(['3', '0.5']);
     const table = readout.sections.find((section) => section.kind === 'table');
-    expect(table?.kind === 'table' && table.rows.length).toBe(RULES.length);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(RULES.length);
     expect(table?.kind === 'table' && table.rows.map((row) => row[1])).toEqual([
       '3',
       '2',

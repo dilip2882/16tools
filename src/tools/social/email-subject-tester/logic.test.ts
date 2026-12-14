@@ -181,7 +181,7 @@ describe('inspect', () => {
       text: s.moreLines(MAX_SUBJECTS, MAX_SUBJECTS + 5),
     });
     const table = r.sections.find((x) => x.kind === 'table');
-    expect(table?.kind === 'table' && table.rows.length).toBe(MAX_SUBJECTS);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(MAX_SUBJECTS);
     expect(r.sections.filter((x) => x.kind === 'stats')).toHaveLength(MAX_DETAILED);
   });
 

@@ -80,7 +80,7 @@ export function formatHashtags(input: string, options: Options) {
   return {
     output: result.tags.join(options.separator === 'line' ? '\n' : ' '),
     notice: {
-      tone: details.length ? ('warn' as const) : ('ok' as const),
+      tone: details.length > 0 ? ('warn' as const) : ('ok' as const),
       text: s.summary(s.hashtags(result.tags.length), s.joinDetails(details)),
     },
   };

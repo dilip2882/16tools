@@ -327,7 +327,7 @@ describe('inspect', () => {
     const r = inspect(s.sample, { order: 'feed' });
     expect(r.summary?.tone).toBe('warn');
     const table = r.sections.find((x) => x.kind === 'table' && x.title === s.itemsTitle);
-    expect(table?.kind === 'table' && table.rows.length).toBe(3);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(3);
   });
 
   it('orders newest first, undated last', () => {
@@ -350,7 +350,7 @@ describe('inspect', () => {
     const r = inspect(rss(many), { order: 'newest' });
     expect(performance.now() - start).toBeLessThan(3000);
     const table = r.sections.find((x) => x.kind === 'table' && x.title === s.itemsTitle);
-    expect(table?.kind === 'table' && table.rows.length).toBe(MAX_TABLE_ROWS);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(MAX_TABLE_ROWS);
     expect(r.sections).toContainEqual({
       kind: 'note',
       tone: 'info',

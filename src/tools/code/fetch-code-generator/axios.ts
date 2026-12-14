@@ -72,24 +72,24 @@ export function generateAxios(inputs: Inputs): Generated {
     notes.push(s.axiosBodyOnGet(request.method));
   }
   const data = request.body ? dataExpression(request.body, headers, notes) : null;
-  if (merged.length) notes.push(s.merged(merged.join(LIST)));
+  if (merged.length > 0) notes.push(s.merged(merged.join(LIST)));
   const forbidden = browserForbiddenHeaders(headers);
-  if (forbidden.length) notes.push(s.axiosForbidden(forbidden.join(LIST)));
+  if (forbidden.length > 0) notes.push(s.axiosForbidden(forbidden.join(LIST)));
 
   let call: string;
   if (inputs.call === 'config') {
     const lines = [code`  method: ${jsString(method)},`, code`  url: ${url},`];
-    if (headers.length) lines.push(headersBlock(headers));
+    if (headers.length > 0) lines.push(headersBlock(headers));
     if (data) lines.push(code`  data,`);
     call = code`axios({\n${lines.join('\n')}\n})`;
   } else {
     const config: string[] = [];
-    if (headers.length) config.push(headersBlock(headers));
+    if (headers.length > 0) config.push(headersBlock(headers));
     const args = [url];
     if (WITH_DATA.has(method)) {
-      if (data || config.length) args.push(data ? code`data` : code`null`);
+      if (data || config.length > 0) args.push(data ? code`data` : code`null`);
     } else if (data) config.push(code`  data,`);
-    if (config.length) args.push(code`{\n${config.join('\n')}\n}`);
+    if (config.length > 0) args.push(code`{\n${config.join('\n')}\n}`);
     call = code`axios.${method}(${args.join(', ')})`;
   }
 

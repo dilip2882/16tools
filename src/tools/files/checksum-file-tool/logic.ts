@@ -83,7 +83,7 @@ export async function createList(
   onProgress?: OnProgress,
   signal?: AbortSignal,
 ): Promise<CreatedList> {
-  if (!files.length) throw new ToolError(s.addFilesFirst);
+  if (files.length === 0) throw new ToolError(s.addFilesFirst);
   const total = files.reduce((sum, file) => sum + file.size, 0);
   const lines: string[] = [];
   const seen = new Set<string>();
@@ -259,8 +259,8 @@ export function parseList(text: string): ParsedList {
     }
     entries.push({ line: index + 1, ...line });
   }
-  if (!entries.length) {
-    throw new ToolError(s.noChecksumLines, malformed.length ? { detail: s.notAList } : {});
+  if (entries.length === 0) {
+    throw new ToolError(s.noChecksumLines, malformed.length > 0 ? { detail: s.notAList } : {});
   }
   return { entries, malformed, repeated, conflicting: [...conflicting], signed };
 }
@@ -386,7 +386,7 @@ export async function verifyList(
   onProgress?: OnProgress,
   signal?: AbortSignal,
 ): Promise<Verification> {
-  if (!files.length) throw new ToolError(s.addFilesToCheck);
+  if (files.length === 0) throw new ToolError(s.addFilesToCheck);
   const { fileOf, unlisted } = matchFiles(
     list.entries,
     files.map((file) => file.path),
@@ -510,7 +510,7 @@ export function verifyReadout(list: ParsedList, verification: Verification): Rea
       ],
     },
   ];
-  if (list.conflicting.length) {
+  if (list.conflicting.length > 0) {
     sections.push({
       kind: 'note',
       tone: 'warn',
@@ -520,7 +520,7 @@ export function verifyReadout(list: ParsedList, verification: Verification): Rea
       ),
     });
   }
-  if (list.malformed.length) {
+  if (list.malformed.length > 0) {
     const shown = list.malformed.slice(0, 10).map((line) => formatNumber(line, 0));
     sections.push({
       kind: 'note',
@@ -581,7 +581,7 @@ export function createReadout(created: CreatedList): Readout {
       ],
     },
   ];
-  if (created.repeatedNames.length) {
+  if (created.repeatedNames.length > 0) {
     sections.push({
       kind: 'note',
       tone: 'warn',

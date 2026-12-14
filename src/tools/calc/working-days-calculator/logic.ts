@@ -104,7 +104,7 @@ export function holidayListText(inputs: Inputs): string | undefined {
     const lines = countryHolidays(inputs.country as Country, Math.min(a, b), Math.max(a, b)).map(
       (holiday) => `${formatDate(holiday.date)} ${holiday.name}`,
     );
-    if (!lines.length) return undefined;
+    if (lines.length === 0) return undefined;
     const existing = inputs.holidays.trim();
     const text = [...lines, ...(existing ? [existing] : [])].join('\n');
     return text.length <= MAX_HOLIDAY_TEXT ? text : undefined;
@@ -137,7 +137,7 @@ export function calculate(inputs: Inputs, locale?: string): Readout {
     }
   }
   const shown = result.holidays.slice(0, MAX_TABLE_ROWS);
-  const table: ReadoutSection[] = shown.length
+  const table: ReadoutSection[] = shown.length > 0
     ? [
         {
           kind: 'table',

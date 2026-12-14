@@ -91,7 +91,7 @@ export default function DuplicateFileFinder() {
       { count: current.length, bytes: held },
     );
     setRefused(intake.refused);
-    if (intake.accepted.length) {
+    if (intake.accepted.length > 0) {
       const next = [...current, ...intake.accepted.map(({ file, path }) => ({ file, path }))];
       itemsRef.current = next;
       setItems(next);
@@ -195,7 +195,7 @@ export default function DuplicateFileFinder() {
           <IconButton
             label={s.clearAll}
             icon={<Eraser aria-hidden="true" />}
-            disabled={!items.length && !walking}
+            disabled={items.length === 0 && !walking}
             onClick={() => {
               walkController.current?.abort();
               walkController.current = null;
@@ -230,7 +230,7 @@ export default function DuplicateFileFinder() {
       <div onDropCapture={onDropCapture}>
         <Pane
           title={s.files}
-          footer={items.length ? s.filesHeld(items.length, formatBytes(total)) : undefined}
+          footer={items.length > 0 ? s.filesHeld(items.length, formatBytes(total)) : undefined}
         >
           <Dropzone
             accept={runtime?.files?.accept}
@@ -254,7 +254,7 @@ export default function DuplicateFileFinder() {
           {s.folderUnreadable}
         </Notice>
       ) : null}
-      {refused.length ? (
+      {refused.length > 0 ? (
         <Notice tone="warn" role="alert">
           {refused.join(' ')}
         </Notice>

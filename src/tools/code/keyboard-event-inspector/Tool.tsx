@@ -151,7 +151,7 @@ export default function KeyboardEventInspector() {
               />
             }
           >
-            {log.length ? (
+            {log.length > 0 ? (
               <Readout
                 data={{
                   sections: [

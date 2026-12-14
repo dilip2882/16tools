@@ -91,7 +91,7 @@ export function paintSheet(context: Context, source: Source, options: Options): 
   const sheet = sheetLayout(PAPERS[options.paper], spec);
   context.fillStyle = '#ffffff';
   context.fillRect(0, 0, mmToPx(sheet.width), mmToPx(sheet.height));
-  if (!sheet.cells.length) return;
+  if (sheet.cells.length === 0) return;
   const photo = renderPhoto(source, options);
   const w = photo.width;
   const h = photo.height;

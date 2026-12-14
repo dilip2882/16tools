@@ -228,7 +228,7 @@ describe('inspect', () => {
   it('caps the findings table', () => {
     const readout = inspect('​'.repeat(MAX_ROWS + 5));
     const table = readout.sections.find((x) => x.kind === 'table');
-    expect(table?.kind === 'table' && table.rows.length).toBe(MAX_ROWS);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(MAX_ROWS);
     expect(readout.sections).toContainEqual({
       kind: 'note',
       tone: 'neutral',

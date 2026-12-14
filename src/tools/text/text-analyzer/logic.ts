@@ -189,13 +189,13 @@ function fullReport(text: string, options: Options): Readout {
       rows: [
         {
           label: s.averageWordLength,
-          value: s.charactersValue(one(tokens.length ? letters / tokens.length : 0)),
+          value: s.charactersValue(one(tokens.length > 0 ? letters / tokens.length : 0)),
         },
         ...(longest ? [{ label: s.longestWord, value: longest }] : []),
       ],
     },
   ];
-  if (frequent.length) {
+  if (frequent.length > 0) {
     sections.push({
       kind: 'table',
       title: options.includeCommon ? s.topWordsTitle : s.topWordsTitleExcluding,
@@ -210,8 +210,8 @@ function fullReport(text: string, options: Options): Readout {
   }
   return {
     summary: {
-      tone: tokens.length ? 'info' : 'neutral',
-      text: tokens.length ? s.summaryFull(tokens.length, sentences) : s.noWords,
+      tone: tokens.length > 0 ? 'info' : 'neutral',
+      text: tokens.length > 0 ? s.summaryFull(tokens.length, sentences) : s.noWords,
     },
     sections,
   };
@@ -320,7 +320,7 @@ function paragraphsReport(text: string): Readout {
           { label: s.words, value: count(tokens.length) },
           {
             label: s.averageWordsPerParagraph,
-            value: one(spans.length ? tokens.length / spans.length : 0),
+            value: one(spans.length > 0 ? tokens.length / spans.length : 0),
           },
         ],
       },
@@ -379,7 +379,7 @@ function sentencesReport(text: string): Readout {
           { label: s.words, value: count(tokens.length) },
           {
             label: s.wordsPerSentence,
-            value: one(spans.length ? tokens.length / spans.length : 0),
+            value: one(spans.length > 0 ? tokens.length / spans.length : 0),
           },
           ...(scores
             ? [
@@ -393,7 +393,7 @@ function sentencesReport(text: string): Readout {
             : []),
         ],
       },
-      ...(extremes.length ? [{ kind: 'rows' as const, rows: extremes }] : []),
+      ...(extremes.length > 0 ? [{ kind: 'rows' as const, rows: extremes }] : []),
       ...spanTable(s.sentenceTableTitle, s.sentenceNumber, spans, groups),
       { kind: 'note', tone: 'info', text: s.sentencesNote },
     ],

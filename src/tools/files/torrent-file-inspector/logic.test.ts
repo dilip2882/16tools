@@ -60,7 +60,7 @@ describe('decodeBencode', () => {
     expect(value.end).toBe(bytes.length);
     expect(value.entries.get('a')).toEqual({ kind: 'int', value: -42 });
     const b = value.entries.get('b');
-    expect(b?.kind === 'list' && b.items.length).toBe(2);
+    expect(b?.kind === 'list' ? b.items.length : 0).toBe(2);
   });
 
   it('keeps a key named __proto__ as data', () => {
@@ -276,7 +276,7 @@ describe('magnetLink and readout', () => {
     const table = readout.sections.find(
       (section) => section.kind === 'table' && section.title === s.fileList,
     );
-    expect(table?.kind === 'table' && table.rows.length).toBe(MAX_LISTED_FILES);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(MAX_LISTED_FILES);
     expect(readout.sections).toContainEqual({ kind: 'note', tone: 'info', text: s.moreFiles(5) });
     expect(readout.sections).toContainEqual({ kind: 'note', tone: 'info', text: s.noTrackers });
     const details = readout.sections.find((section) => section.kind === 'rows');

@@ -137,7 +137,7 @@ describe('shoeReadout', () => {
     expect(firstColumn[0]).toBe('4C');
     expect(firstColumn.at(-1)).toBe('7Y');
     const men = shoeReadout(base).sections[2];
-    expect(men?.kind === 'table' && men.rows.length).toBe(11);
+    expect(men?.kind === 'table' ? men.rows.length : 0).toBe(11);
   });
 
   it('names big kids input in the summary', () => {

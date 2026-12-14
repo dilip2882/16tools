@@ -77,7 +77,7 @@ describe('the traced file as XML', () => {
     // Groups of paths and nothing else: no script, no style, no link, no embedded picture.
     const elements = [...root.querySelectorAll('*')];
     expect(new Set(elements.map((element) => element.localName))).toEqual(
-      new Set(elements.length ? ['g', 'path'] : []),
+      new Set(elements.length > 0 ? ['g', 'path'] : []),
     );
     for (const element of elements) expect(element.namespaceURI).toBe(SVG_NS);
 

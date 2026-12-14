@@ -131,7 +131,7 @@ export function toTailwind(palette: Palette): string {
  */
 export function toJson(palette: Palette): string {
   const entries = palette.colors.map((color) => {
-    if (!color.scale.length) return [color.name, color.hex] as const;
+    if (color.scale.length === 0) return [color.name, color.hex] as const;
     const scale: Record<string, string> = { DEFAULT: color.hex };
     for (const step of color.scale) scale[String(step.step)] = step.hex;
     return [color.name, scale] as const;

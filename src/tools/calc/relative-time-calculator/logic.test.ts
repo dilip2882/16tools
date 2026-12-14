@@ -102,7 +102,7 @@ describe('calculate', () => {
       'In the past',
     ]);
     expect(table?.kind === 'table' && table.rows[0]).toEqual(['English', 'yesterday']);
-    expect(table?.kind === 'table' && table.rows.length).toBe(16);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(16);
   });
 
   it('describes the exact difference', () => {

@@ -129,7 +129,7 @@ export default function FileCompare() {
         {sidePane('b')}
       </div>
 
-      {refused.length ? (
+      {refused.length > 0 ? (
         <Notice tone="warn" role="alert">
           {refused.join(' ')}
         </Notice>

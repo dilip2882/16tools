@@ -33,7 +33,7 @@ export default function PaletteGenerator() {
                   <span>{color.name}</span>
                   <span>{color.hex}</span>
                 </div>
-                {color.scale.length ? (
+                {color.scale.length > 0 ? (
                   <ol
                     aria-label={s.scaleOf(color.name)}
                     className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-1"

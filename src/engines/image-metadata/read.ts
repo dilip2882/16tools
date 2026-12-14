@@ -60,7 +60,7 @@ function show(value: unknown): string | null {
 function toDegrees(value: unknown, ref: unknown): number | null {
   let degrees: number | null = null;
   if (typeof value === 'number') degrees = value;
-  else if (Array.isArray(value) && value.length >= 1 && value.every((v) => typeof v === 'number')) {
+  else if (Array.isArray(value) && value.length > 0 && value.every((v) => typeof v === 'number')) {
     const [d = 0, m = 0, sec = 0] = value as number[];
     degrees = d + m / 60 + sec / 3600;
   }

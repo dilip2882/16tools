@@ -133,7 +133,7 @@ export function findDuplicates(text: string, options: Options): Readout {
   );
 
   return {
-    summary: found.length
+    summary: found.length > 0
       ? { tone: 'warn', text: s.foundDoubled(found.length) }
       : { tone: 'ok', text: s.noneDoubled },
     sections,

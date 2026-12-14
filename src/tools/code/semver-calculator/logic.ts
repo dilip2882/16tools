@@ -81,7 +81,7 @@ export function bumpReadout(versionText: string, type: ReleaseType, preid: strin
       ]),
     },
   ];
-  if (version.build.length) sections.push({ kind: 'note', tone: 'info', text: s.buildDropped });
+  if (version.build.length > 0) sections.push({ kind: 'note', tone: 'info', text: s.buildDropped });
   return {
     summary: { tone: 'ok', text: s.bumpedTo(from, result, RELEASE_LABELS[type]) },
     sections,
@@ -117,7 +117,7 @@ export function rangeReadout(rangeText: string, versionsText: string): Readout {
   matched.sort(compare);
   const lowest = matched[0];
   const highest = matched.at(-1);
-  if (lines.length) {
+  if (lines.length > 0) {
     sections.push({
       kind: 'stats',
       stats: [
@@ -127,7 +127,7 @@ export function rangeReadout(rangeText: string, versionsText: string): Readout {
     });
   }
   sections.push({ kind: 'code', title: s.normalised, text: means, wrap: true });
-  if (lines.length) {
+  if (lines.length > 0) {
     sections.push({
       kind: 'table',
       columns: [s.versionColumn, s.satisfiesColumn],
@@ -139,10 +139,10 @@ export function rangeReadout(rangeText: string, versionsText: string): Readout {
   if (lines.some((line) => line.includes('-'))) {
     sections.push({ kind: 'note', tone: 'info', text: s.prereleaseRule });
   }
-  if (!lines.length) return { sections };
+  if (lines.length === 0) return { sections };
   return {
     summary: {
-      tone: matched.length ? 'ok' : 'warn',
+      tone: matched.length > 0 ? 'ok' : 'warn',
       text: s.matchesSome(matched.length, lines.length),
     },
     sections,
@@ -158,16 +158,16 @@ export function parseReadout(text: string): Readout {
     { label: s.major, value: String(version.major), mono: true },
     { label: s.minor, value: String(version.minor), mono: true },
     { label: s.patch, value: String(version.patch), mono: true },
-    { label: s.prereleaseIds, value: pre.length ? pre.join('.') : s.emptyPart, mono: true },
+    { label: s.prereleaseIds, value: pre.length > 0 ? pre.join('.') : s.emptyPart, mono: true },
     {
       label: s.buildMetadata,
-      value: version.build.length ? version.build.join('.') : s.emptyPart,
+      value: version.build.length > 0 ? version.build.join('.') : s.emptyPart,
       mono: true,
     },
     {
       label: s.stability,
-      value: pre.length ? s.isPrerelease : version.major === 0 ? s.initialDevelopment : s.stable,
-      tone: pre.length || version.major === 0 ? 'warn' : 'ok',
+      value: pre.length > 0 ? s.isPrerelease : version.major === 0 ? s.initialDevelopment : s.stable,
+      tone: pre.length > 0 || version.major === 0 ? 'warn' : 'ok',
     },
   ];
   const sections: Readout['sections'] = [{ kind: 'rows', rows }];
@@ -183,7 +183,7 @@ export function parseReadout(text: string): Readout {
       /^\d+$/.test(id) ? s.numeric : s.alphanumeric,
     ]),
   ];
-  if (ids.length) {
+  if (ids.length > 0) {
     sections.push({
       kind: 'table',
       title: s.identifiers,

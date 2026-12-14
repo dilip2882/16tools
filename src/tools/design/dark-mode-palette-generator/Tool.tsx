@@ -182,7 +182,7 @@ export default function DarkModePaletteGenerator() {
         const translucent = result.palette.tokens.some((t) => t.translucent);
         return (
           <div className="flex flex-col gap-2">
-            {capped.length ? <Notice tone="warn">{s.capped(capped)}</Notice> : null}
+            {capped.length > 0 ? <Notice tone="warn">{s.capped(capped)}</Notice> : null}
             {translucent ? <Notice tone="info">{s.translucent}</Notice> : null}
             <Notice tone="info">{s.how}</Notice>
           </div>

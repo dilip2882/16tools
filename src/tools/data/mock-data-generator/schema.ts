@@ -113,7 +113,7 @@ function range(
   args: string[],
   whole: boolean,
 ): [number, number] {
-  if (args.length !== 0 && args.length !== 2) throw new ToolError(s.needsRange(line));
+  if (args.length > 0 && args.length !== 2) throw new ToolError(s.needsRange(line));
   const [min, max] = args.length === 2 ? args.map((arg) => parseNumber(arg, line)) : defaults;
   if (min === undefined || max === undefined || min > max) throw new ToolError(s.minAboveMax(line));
   if (whole && (!Number.isInteger(min) || !Number.isInteger(max))) {
@@ -123,7 +123,7 @@ function range(
 }
 
 function dateRange(args: string[], line: number, defaults: [string, string]): [number, number] {
-  if (args.length !== 0 && args.length !== 2) throw new ToolError(s.needsDates(line));
+  if (args.length > 0 && args.length !== 2) throw new ToolError(s.needsDates(line));
   const [from, to] = (args.length === 2 ? args : defaults).map((arg) => parseDay(arg, line));
   if (from === undefined || to === undefined || from > to) throw new ToolError(s.minAboveMax(line));
   return [from, to];

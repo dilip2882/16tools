@@ -179,7 +179,7 @@ export function browserReadout(snap: Snapshot, agent: ParsedAgent | null): Reado
         { label: s.language, value: orUnknown(snap.language), mono: true },
         {
           label: s.languages,
-          value: snap.languages.length ? snap.languages.join(', ') : s.unknown,
+          value: snap.languages.length > 0 ? snap.languages.join(', ') : s.unknown,
           mono: true,
         },
         { label: s.locale, value: orUnknown(snap.locale), mono: true },

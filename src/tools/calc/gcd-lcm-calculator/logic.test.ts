@@ -100,7 +100,7 @@ describe('gcdLcmReadout', () => {
     const b = fib[897] ?? 0n;
     const readout = gcdLcmReadout({ numbers: `${a}, ${b}` });
     const table = readout.sections.find((section) => section.kind === 'table');
-    expect(table?.kind === 'table' && table.rows.length).toBe(MAX_STEPS);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(MAX_STEPS);
     expect(readout.sections.some((section) => section.kind === 'code')).toBe(true);
   });
 });

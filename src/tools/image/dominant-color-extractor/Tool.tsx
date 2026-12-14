@@ -90,7 +90,7 @@ export default function DominantColorExtractor() {
 
   const result = file && outcome?.ok ? outcome.value : null;
   const colors = result ? sortSwatches(result.colors, values.order) : [];
-  const exported = colors.length ? exportPalette(colors, values.format, values.name) : '';
+  const exported = colors.length > 0 ? exportPalette(colors, values.format, values.name) : '';
   const target = exportFile(values.format, values.name);
   const warning = file ? warnFile(file) : null;
 

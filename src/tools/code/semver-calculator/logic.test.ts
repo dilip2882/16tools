@@ -308,7 +308,7 @@ describe('readouts', () => {
     const r = bumpReadout('1.9.4', 'minor', '');
     expect(r.summary?.text).toBe('Minor: 1.9.4 becomes 1.10.0');
     const table = r.sections[1];
-    expect(table?.kind === 'table' && table.rows.length).toBe(7);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(7);
   });
 
   it('tests a list of versions against a range, reporting invalid lines', () => {

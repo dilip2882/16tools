@@ -58,7 +58,7 @@ export function formatCsv(input: string, options: Options): Formatted {
   if (padded) parts.push(s.padded(padded));
   if (cut) parts.push(lostValues ? s.cut(cut, lostValues) : s.cutEmpty(cut));
   if (trimmed) parts.push(s.trimmed(trimmed));
-  if (table.blankLines.length) parts.push(s.blankLines(table.blankLines.length));
+  if (table.blankLines.length > 0) parts.push(s.blankLines(table.blankLines.length));
   const fault = table.issues[0];
   if (fault) parts.push(s.quoteFaults(table.issues.length, fault.line));
   return {

@@ -249,7 +249,7 @@ describe('inspect', () => {
     // 1 problem (unsafe-inline) and 8 warnings: 100 - 15 - 40 = 45.
     expect(readout.summary).toEqual({ tone: 'danger', text: s.summary('D', 1, 8) });
     const table = readout.sections.find((section) => section.kind === 'table');
-    expect(table?.kind === 'table' && table.rows.length).toBeGreaterThan(8);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBeGreaterThan(8);
     expect(readout.sections.some((section) => section.kind === 'code')).toBe(true);
   });
 

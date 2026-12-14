@@ -133,7 +133,7 @@ function rawElement(element: SchemaElement): SchemaElement {
 function leafCount(node: SchemaTree): number {
   let count = 0;
   const stack = [node];
-  while (stack.length) {
+  while (stack.length > 0) {
     const next = stack.pop();
     if (!next) break;
     if (next.children.length === 0) count++;
@@ -194,7 +194,7 @@ export async function openParquet(source: AsyncBuffer): Promise<ParquetFile> {
         node,
         blocked: codecs,
         external: outside,
-        readable: !outside && !codecs.length,
+        readable: !outside && codecs.length === 0,
       };
     });
     if (columns.some((column) => leafCount(column.node) === 0)) {
@@ -581,7 +581,7 @@ export function logicalLabel(element: SchemaElement): string {
 export function typeLabel(node: SchemaTree): string {
   const { element } = node;
   const logical = logicalLabel(element);
-  const base = node.children.length
+  const base = node.children.length > 0
     ? logical || s.groupType
     : [element.type ?? '', logical].filter(Boolean).join(' · ');
   return element.repetition_type === 'REPEATED' ? s.repeatedType(base) : base;
@@ -610,7 +610,7 @@ async function compressors(file: ParquetFile): Promise<Compressors | undefined> 
 function unreadableReason(file: ParquetFile): string | null {
   if (file.columns.some((column) => column.readable)) return null;
   const codecs = [...new Set(file.columns.flatMap((column) => column.blocked))];
-  return codecs.length ? s.noReadableColumns(codecs.join(', ')) : s.externalOnly;
+  return codecs.length > 0 ? s.noReadableColumns(codecs.join(', ')) : s.externalOnly;
 }
 
 function readableColumns(file: ParquetFile): TopColumn[] {
@@ -740,7 +740,7 @@ export async function exportCsv(
       const end = Math.min(groupEnd, start + EXPORT_BATCH_ROWS);
       const rows = await readRows(file, source, columns, start, end);
       throwIfAborted(options.signal);
-      if (rows.length) {
+      if (rows.length > 0) {
         const text = writeTable(
           rows.map((row) =>
             columns.map((column, index) => cellText(row[index], column.node) ?? ''),
@@ -832,7 +832,7 @@ export function summarize(file: ParquetFile, fileBytes: number): ParquetSummary 
 
   const schemaRows: string[][] = [];
   const stack = file.tree.children.toReversed();
-  while (stack.length) {
+  while (stack.length > 0) {
     const node = stack.pop();
     if (!node) break;
     schemaRows.push([
@@ -873,7 +873,7 @@ export function summarize(file: ParquetFile, fileBytes: number): ParquetSummary 
       ],
     },
   ];
-  if (blocked.length) {
+  if (blocked.length > 0) {
     sections.push({
       kind: 'note',
       tone: 'warn',
@@ -884,7 +884,7 @@ export function summarize(file: ParquetFile, fileBytes: number): ParquetSummary 
       ),
     });
   }
-  if (external.length) {
+  if (external.length > 0) {
     sections.push({
       kind: 'note',
       tone: 'warn',
@@ -936,7 +936,7 @@ export function summarize(file: ParquetFile, fileBytes: number): ParquetSummary 
   }
 
   const pairs = metadata.key_value_metadata ?? [];
-  if (pairs.length) {
+  if (pairs.length > 0) {
     const { shown, rest } = capped(pairs);
     sections.push({
       kind: 'rows',
@@ -957,7 +957,7 @@ export function summarize(file: ParquetFile, fileBytes: number): ParquetSummary 
     unreadable: unreadableReason(file),
     readout: {
       summary: {
-        tone: blocked.length || external.length ? 'warn' : 'ok',
+        tone: blocked.length > 0 || external.length > 0 ? 'warn' : 'ok',
         text: s.summary(file.rows, file.columns.length, groups.length),
       },
       sections,

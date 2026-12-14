@@ -81,9 +81,9 @@ export default function FancyTextGenerator() {
 
       <Pane title={s.results}>
         <p role="status" className="sr-only">
-          {results.length ? s.ready(results.length) : ''}
+          {results.length > 0 ? s.ready(results.length) : ''}
         </p>
-        {results.length ? (
+        {results.length > 0 ? (
           <ul aria-label={s.results} className="divide-y divide-line">
             {results.map((result) => (
               <li key={result.style} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
@@ -92,7 +92,7 @@ export default function FancyTextGenerator() {
                   <p className="mt-1 text-lg break-words whitespace-pre-wrap text-ink">
                     {result.text}
                   </p>
-                  {result.keptAsTyped.length ? (
+                  {result.keptAsTyped.length > 0 ? (
                     <p className="mt-1 text-xs text-ink-faint">
                       {s.keptAsTyped(result.keptAsTyped)}
                     </p>

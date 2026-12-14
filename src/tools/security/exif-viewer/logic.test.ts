@@ -106,7 +106,7 @@ describe('buildReadout', () => {
     }));
     const readout = buildReadout({ ...EMPTY, tags });
     const table = readout.sections.find((x) => x.kind === 'table');
-    expect(table?.kind === 'table' && table.rows.length).toBe(MAX_TABLE_ROWS);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(MAX_TABLE_ROWS);
     expect(table?.kind === 'table' && table.rows[0]).toEqual(['XMP', 'field0', s.binary]);
     expect(readout.sections).toContainEqual({
       kind: 'note',

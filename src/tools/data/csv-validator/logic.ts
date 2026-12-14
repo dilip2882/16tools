@@ -243,7 +243,7 @@ export function validateCsv(decoded: Decoded, options: Options): Validation {
     },
   ];
 
-  if (problems.length) {
+  if (problems.length > 0) {
     const listed = problems.slice(0, MAX_LISTED);
     sections.push({
       kind: 'table',
@@ -274,7 +274,7 @@ export function validateCsv(decoded: Decoded, options: Options): Validation {
       {
         label: s.blankLines,
         value: formatNumber(table.blankLines.length),
-        hint: table.blankLines.length ? s.blankLinesHint : undefined,
+        hint: table.blankLines.length > 0 ? s.blankLinesHint : undefined,
       },
     ],
   });
@@ -285,7 +285,7 @@ export function validateCsv(decoded: Decoded, options: Options): Validation {
     dataRows,
     columns: expected,
     readout: {
-      summary: problems.length
+      summary: problems.length > 0
         ? { tone: errors ? 'danger' : 'warn', text: s.problemsFound(errors, warnings) }
         : { tone: 'ok', text: s.allClear(dataRows, expected) },
       sections,

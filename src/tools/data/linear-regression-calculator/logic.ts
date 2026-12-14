@@ -35,7 +35,7 @@ function splitLine(line: string): string[] {
   );
   // Empty cells after the values (a spreadsheet's unused columns) are dropped; an empty cell
   // between them is kept, so it is reported rather than closed up into a different pair.
-  while (parts.length && parts.at(-1) === '') parts.pop();
+  while (parts.length > 0 && parts.at(-1) === '') parts.pop();
   return parts;
 }
 
@@ -304,7 +304,7 @@ export function equationText(coefficients: readonly number[], variable = 'x'): s
     if (terms.length === 0) terms.push(negative ? code`−${body}` : body);
     else terms.push(negative ? code`− ${body}` : code`+ ${body}`);
   }
-  return code`y = ${terms.length ? terms.join(' ') : '0'}`;
+  return code`y = ${terms.length > 0 ? terms.join(' ') : '0'}`;
 }
 
 const shown = (value: number | null) => (value === null ? s.notDefined : formatStat(value));

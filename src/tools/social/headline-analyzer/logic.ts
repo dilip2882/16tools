@@ -141,7 +141,7 @@ export function analyseHeadline(raw: string, goal: Options['goal']): Analysis {
     form += 4;
     notes.push(s.formYou);
   }
-  parts.push(part('form', Math.min(15, form), 15, notes.length ? notes.join(' ') : s.formNone));
+  parts.push(part('form', Math.min(15, form), 15, notes.length > 0 ? notes.join(' ') : s.formNone));
 
   const warnings: string[] = [];
   let penalty = 0;

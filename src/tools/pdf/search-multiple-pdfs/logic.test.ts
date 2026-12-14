@@ -230,7 +230,7 @@ describe('searchReadout', () => {
     const many: IndexedPdf[] = [{ name: 'm.pdf', pages: ['x '.repeat(MAX_SHOWN + 20)] }];
     const readout = searchReadout(many, searchPdfs(many, options({ query: 'x' })));
     const shown = readout.sections[0];
-    expect(shown?.kind === 'segments' && shown.segments.length).toBe(MAX_SHOWN * 3);
+    expect(shown?.kind === 'segments' ? shown.segments.length : 0).toBe(MAX_SHOWN * 3);
     expect(readout.sections).toContainEqual({
       kind: 'note',
       tone: 'info',

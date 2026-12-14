@@ -53,7 +53,7 @@ export function parseTokens(text: string): { name: string; color: string; line: 
     seen.add(name);
     out.push({ name, color, line: i + 1 });
   }
-  if (!out.length) throw new ToolError(s.empty);
+  if (out.length === 0) throw new ToolError(s.empty);
   if (out.length > MAX_TOKENS) throw new ToolError(s.tooMany(out.length, MAX_TOKENS));
   return out;
 }

@@ -162,7 +162,7 @@ describe('cookingReadout', () => {
   it('lists every other unit in the table', () => {
     const readout = cookingReadout(base);
     const table = readout.sections.find((section) => section.kind === 'table');
-    expect(table?.kind === 'table' && table.rows.length).toBe(UNITS.length - 1);
+    expect(table?.kind === 'table' ? table.rows.length : 0).toBe(UNITS.length - 1);
     expect(
       table?.kind === 'table' && table.rows.find((row) => row[0] === 'tablespoons (US)'),
     ).toEqual(['tablespoons (US)', '32', '32']);

@@ -390,7 +390,7 @@ export function toDms(value: number): [Rational, Rational, Rational] {
 }
 
 function fromDms(value: unknown, ref: unknown, negative: string): number | null {
-  if (!Array.isArray(value) || value.length < 1) return null;
+  if (!Array.isArray(value) || value.length === 0) return null;
   let total = 0;
   for (let i = 0; i < Math.min(3, value.length); i += 1) {
     const part: unknown = value[i];

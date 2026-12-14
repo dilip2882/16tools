@@ -683,7 +683,7 @@ export function summaryReadout(parsed: Parsed): Readout {
       },
       {
         label: s.propertyKeys,
-        value: parsed.propertyKeys.length ? parsed.propertyKeys.slice(0, 40).join(', ') : s.none,
+        value: parsed.propertyKeys.length > 0 ? parsed.propertyKeys.slice(0, 40).join(', ') : s.none,
         mono: parsed.propertyKeys.length > 0,
       },
     ],
