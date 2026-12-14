@@ -175,8 +175,9 @@ export function scanReadout(items: readonly ScanItem[], result: ScanResult): Rea
     });
   }
   if (truncated) sections.push({ kind: 'note', tone: 'info', text: s.truncated(MAX_TABLE_ROWS) });
-  if (result.skipped)
+  if (result.skipped) {
     sections.push({ kind: 'note', tone: 'info', text: s.skipped(result.skipped) });
+  }
   if (result.unreadable.length) {
     sections.push({
       kind: 'note',
@@ -199,7 +200,7 @@ export function scanReadout(items: readonly ScanItem[], result: ScanResult): Rea
  */
 function csvCell(value: string): string {
   const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
 export function scanCsv(items: readonly ScanItem[], result: ScanResult): string {

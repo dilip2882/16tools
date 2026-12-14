@@ -158,11 +158,11 @@ function fillLayout(
     lines
       .map((line) =>
         line
-          .replace(PLACEHOLDER, (_, name: string) => (row[columns.get(name) ?? -1] ?? '').trim())
-          .replace(/\s+/g, ' ')
+          .replaceAll(PLACEHOLDER, (_, name: string) => (row[columns.get(name) ?? -1] ?? '').trim())
+          .replaceAll(/\s+/g, ' ')
           .trim()
           // A line left with only the punctuation between empty columns says nothing.
-          .replace(/^[,;\s]+|[,;\s]+$/g, ''),
+          .replaceAll(/^[,;\s]+|[,;\s]+$/g, ''),
       )
       .filter((line) => line !== '');
 }

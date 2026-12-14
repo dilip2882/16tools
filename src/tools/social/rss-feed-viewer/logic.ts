@@ -68,7 +68,7 @@ function itemRows(item: FeedItem): ReadoutRow[] {
   if (item.link) rows.push({ label: s.link, value: item.link, mono: true, copy: true });
   if (item.author) rows.push({ label: s.author, value: item.author });
   if (item.summary) rows.push({ label: s.summary, value: clip(item.summary, SUMMARY_CHARS) });
-  if (item.enclosure)
+  if (item.enclosure) {
     rows.push({
       label: s.enclosure,
       value: s.enclosureValue(
@@ -78,6 +78,7 @@ function itemRows(item: FeedItem): ReadoutRow[] {
       ),
       mono: true,
     });
+  }
   if (item.id && item.id !== item.link) rows.push({ label: s.id, value: item.id, mono: true });
   return rows;
 }
@@ -116,8 +117,9 @@ export function inspect(text: string, options: Options): Readout {
 
   const channel: ReadoutRow[] = [{ label: s.feedTitle, value: feed.title || s.untitled }];
   if (feed.link) channel.push({ label: s.link, value: feed.link, mono: true, copy: true });
-  if (feed.description)
+  if (feed.description) {
     channel.push({ label: s.description, value: clip(feed.description, SUMMARY_CHARS) });
+  }
   if (feed.language) channel.push({ label: s.language, value: feed.language, mono: true });
   if (feed.updated !== null) channel.push({ label: s.updated, value: formatDate(feed.updated) });
   if (feed.generator) channel.push({ label: s.generator, value: feed.generator });
@@ -135,12 +137,13 @@ export function inspect(text: string, options: Options): Readout {
         p.message,
       ]),
     });
-    if (feed.problems.length > shown.length)
+    if (feed.problems.length > shown.length) {
       sections.push({
         kind: 'note',
         tone: 'info',
         text: s.moreProblems(shown.length, feed.problems.length),
       });
+    }
   }
 
   const items = orderItems(feed.items, options.order);
@@ -162,12 +165,13 @@ export function inspect(text: string, options: Options): Readout {
     ]),
     numeric: [0],
   });
-  if (items.length > tableItems.length)
+  if (items.length > tableItems.length) {
     sections.push({
       kind: 'note',
       tone: 'info',
       text: s.moreItems(tableItems.length, items.length),
     });
+  }
   for (const item of items.slice(0, MAX_DETAILED_ITEMS)) {
     sections.push({
       kind: 'rows',

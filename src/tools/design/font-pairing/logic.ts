@@ -68,7 +68,7 @@ export function parseFontList(text: string, fallback = 'sans-serif'): ParsedStac
   if (parts.length > MAX_FAMILIES) throw new ToolError(s.tooManyFonts(MAX_FAMILIES));
   const families = parts.map((part) => {
     const quoted = /^(["'])(.*)\1$/.exec(part);
-    const name = (quoted ? quoted[2]! : part).trim().replace(/\s+/g, ' ');
+    const name = (quoted ? quoted[2]! : part).trim().replaceAll(/\s+/g, ' ');
     if (!FAMILY_NAME.test(name) || name.length > 100) throw new ToolError(s.badFontName(part));
     return name;
   });

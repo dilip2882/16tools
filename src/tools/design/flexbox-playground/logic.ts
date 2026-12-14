@@ -80,8 +80,9 @@ export function parseItems(text: string): Map<number, Item> {
       const value = part.slice(1);
       if (key === 'g' && /^\d{1,2}$/.test(value)) item.grow = clampInt(Number(value), 0, 10);
       else if (key === 's' && /^\d{1,2}$/.test(value)) item.shrink = clampInt(Number(value), 0, 10);
-      else if (key === 'o' && /^-?\d{1,2}$/.test(value))
+      else if (key === 'o' && /^-?\d{1,2}$/.test(value)) {
         item.order = clampInt(Number(value), -12, 12);
+      }
       else if (key === 'a' && (ALIGN_SELF as readonly string[]).includes(value)) {
         item.alignSelf = value as AlignSelf;
       } else if (key === 'b') {

@@ -137,7 +137,7 @@ describe('readFontTable', () => {
     for (const char of ['é', 'ß', 'Ÿ', '“', '—', '™', '~']) {
       expect(Object.hasOwn(table.sans.widths, char), char).toBe(true);
     }
-    for (const char of ['✓', 'ж', '中', '\u0080', '\u009f', '\n', 'Ω']) {
+    for (const char of ['✓', 'ж', '中', '\u0080', '\u009F', '\n', 'Ω']) {
       expect(Object.hasOwn(table.sans.widths, char), char).toBe(false);
     }
   });
@@ -167,7 +167,7 @@ describe('cleanText', () => {
   it('makes every line break a plain one and drops control characters', () => {
     expect(cleanText('a\r\nb\rc\u2028d\u2029e\u0085f')).toBe('a\nb\nc\nd\ne\nf');
     expect(cleanText('a\tb')).toBe('a    b');
-    expect(cleanText('a\u0000b\u0007c\u009fd\u007f')).toBe('abcd');
+    expect(cleanText('a\u0000b\u0007c\u009Fd\u007F')).toBe('abcd');
   });
 
   it('composes characters', () => {

@@ -36,8 +36,9 @@ const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: tr
 export function orderTally(items: readonly Tallied[], order: TallyOrder): Tallied[] {
   const copy = [...items];
   if (order === 'frequency') copy.sort((a, b) => b.count - a.count || a.first - b.first);
-  else if (order === 'alpha')
+  else if (order === 'alpha') {
     copy.sort((a, b) => collator.compare(a.text, b.text) || a.first - b.first);
+  }
   else copy.sort((a, b) => a.first - b.first);
   return copy;
 }
@@ -83,8 +84,9 @@ export function scanHashtags(text: string, mergeCase: boolean): Found[] {
     // /[…]+$/ retries at every joiner of a long run and is quadratic.
     let body = match[1] ?? '';
     let end = body.length;
-    while (end > 0 && (body.charAt(end - 1) === '\u200c' || body.charAt(end - 1) === '\u200d'))
+    while (end > 0 && (body.charAt(end - 1) === '\u200C' || body.charAt(end - 1) === '\u200D')) {
       end -= 1;
+    }
     body = body.slice(0, end);
     if (!/[\p{L}\p{M}]/u.test(body)) continue;
     found.push({ key: foldKey(body, mergeCase), text: `#${body.normalize('NFC')}` });

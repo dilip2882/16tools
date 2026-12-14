@@ -102,7 +102,7 @@ export function defaultFileName(amount: number, unit: Unit, fill: Fill): string 
 
 /** The name to save under: the person's, cleaned of path separators, or the default. */
 export function fileName(requested: string, amount: number, unit: Unit, fill: Fill): string {
-  const cleaned = requested.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim();
+  const cleaned = requested.replaceAll(/[\\/:*?"<>|\u0000-\u001F]/g, '').trim();
   return cleaned || defaultFileName(amount, unit, fill);
 }
 

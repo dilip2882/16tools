@@ -67,8 +67,8 @@ describe('encoding', () => {
       encoded: 3,
       loneSurrogates: 0,
     });
-    const broken = encodeEntities('x\ud800y', { mode: 'numeric', base: 'decimal', quotes: true });
-    expect(broken).toEqual({ output: 'x\ud800y', encoded: 0, loneSurrogates: 1 });
+    const broken = encodeEntities('x\uD800y', { mode: 'numeric', base: 'decimal', quotes: true });
+    expect(broken).toEqual({ output: 'x\uD800y', encoded: 0, loneSurrogates: 1 });
   });
 
   it('encodes empty text to nothing and plain ASCII to itself', () => {
@@ -217,7 +217,7 @@ describe('round trips', () => {
       for (const numbers of ['decimal', 'hex'] as const) {
         const encoded = enc(text, { mode, base: numbers });
         expect(dec(encoded)).toBe(text);
-        if (mode !== 'minimal') expect(/^[\x00-\x7f]*$/.test(encoded)).toBe(true);
+        if (mode !== 'minimal') expect(/^[\x00-\x7F]*$/.test(encoded)).toBe(true);
       }
     }
   });

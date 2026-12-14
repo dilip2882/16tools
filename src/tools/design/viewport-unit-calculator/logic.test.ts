@@ -16,8 +16,9 @@ describe('pixelsPerUnit', () => {
   });
 
   it('treats a square viewport alike in every unit', () => {
-    for (const unit of ['vw', 'vh', 'vmin', 'vmax'] as const)
+    for (const unit of ['vw', 'vh', 'vmin', 'vmax'] as const) {
       expect(pixelsPerUnit(unit, 500, 500)).toBe(5);
+    }
   });
 
   it('refuses an empty viewport', () => {
@@ -38,11 +39,12 @@ describe('conversions', () => {
   });
 
   it('round-trips', () => {
-    for (const { width, height } of COMMON_VIEWPORTS)
+    for (const { width, height } of COMMON_VIEWPORTS) {
       for (const value of [0, 1, 33.3, 100, -5])
         expect(
           pxToUnits(unitsToPx(value, 'vmax', width, height), 'vmax', width, height),
         ).toBeCloseTo(value, 10);
+    }
   });
 });
 

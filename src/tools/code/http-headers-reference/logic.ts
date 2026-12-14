@@ -151,7 +151,7 @@ export type HeaderEntry = {
 };
 
 function purposeOf(name: string): string {
-  const value = s[code`p${name.replace(/-/g, '')}` as keyof typeof s];
+  const value = s[code`p${name.replaceAll('-', '')}` as keyof typeof s];
   return typeof value === 'string' ? value : '';
 }
 
@@ -181,7 +181,7 @@ export function findHeaders(query: string, direction: Inputs['direction']): Head
       return false;
     }
     const haystack =
-      `${entry.name} ${entry.name.replace(/-/g, ' ')} ${entry.purpose}`.toLowerCase();
+      `${entry.name} ${entry.name.replaceAll('-', ' ')} ${entry.purpose}`.toLowerCase();
     return words.every((word) => haystack.includes(word));
   });
 }

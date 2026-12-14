@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { codePoints, inspectNormalization, MAX_ROWS, normalize, visible } from './logic';
 
-const E_ACUTE = '\u00e9';
+const E_ACUTE = '\u00E9';
 const E_COMBINING = 'e\u0301';
 
 describe('normalize', () => {
@@ -19,7 +19,7 @@ describe('normalize', () => {
   });
 
   it('replaces compatibility characters only in the K forms', () => {
-    const text = '\ufb01 \uff21 \u2460 x\u00b2 \u00bd';
+    const text = '\uFB01 \uFF21 \u2460 x\u00B2 \u00BD';
     expect(normalize(text, 'NFC').changed).toBe(0);
     const nfkc = normalize(text, 'NFKC');
     expect(nfkc.output).toBe('fi A 1 x2 1\u20442');
@@ -28,9 +28,9 @@ describe('normalize', () => {
 
   it('maps canonical singletons in every form', () => {
     // The Kelvin and Angstrom signs are canonically the letters K and \u00c5.
-    expect(normalize('\u212a', 'NFC').output).toBe('K');
-    expect(normalize('\u212b', 'NFC').output).toBe('\u00c5');
-    expect(normalize('\u212b', 'NFD').output).toBe('A\u030a');
+    expect(normalize('\u212A', 'NFC').output).toBe('K');
+    expect(normalize('\u212B', 'NFC').output).toBe('\u00C5');
+    expect(normalize('\u212B', 'NFD').output).toBe('A\u030A');
   });
 
   it('puts combining marks in canonical order', () => {
@@ -41,8 +41,8 @@ describe('normalize', () => {
   });
 
   it('composes and decomposes Hangul', () => {
-    expect(normalize('\u1112\u1161\u11ab', 'NFC').output).toBe('\ud55c');
-    expect(normalize('\ud55c', 'NFD').output).toBe('\u1112\u1161\u11ab');
+    expect(normalize('\u1112\u1161\u11AB', 'NFC').output).toBe('\uD55C');
+    expect(normalize('\uD55C', 'NFD').output).toBe('\u1112\u1161\u11AB');
   });
 
   it('groups repeated changes and orders them by frequency', () => {
@@ -50,7 +50,7 @@ describe('normalize', () => {
     expect(result.changed).toBe(4);
     expect(result.changes.map((change) => [change.to, change.count])).toEqual([
       [E_ACUTE, 3],
-      ['\u00e4', 1],
+      ['\u00E4', 1],
     ]);
   });
 
@@ -78,7 +78,7 @@ describe('normalize', () => {
   });
 
   it('is fast on large input', () => {
-    const big = `Caf${E_COMBINING} \ufb01 `.repeat(50_000);
+    const big = `Caf${E_COMBINING} \uFB01 `.repeat(50_000);
     const started = performance.now();
     const result = normalize(big, 'NFKC');
     expect(result.changed).toBe(100_000);
@@ -95,7 +95,7 @@ describe('codePoints and visible', () => {
   });
 
   it('puts a lone mark on a dotted circle', () => {
-    expect(visible('\u0301')).toBe('\u25cc\u0301');
+    expect(visible('\u0301')).toBe('\u25CC\u0301');
     expect(visible('e')).toBe('e');
   });
 });

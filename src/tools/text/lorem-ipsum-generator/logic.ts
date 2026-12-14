@@ -115,12 +115,14 @@ export function generateBlocks(options: Options, random: Random = Math.random): 
 export function formatBlocks(blocks: readonly LoremBlock[], format: Options['format']): string {
   const items = blocks.every((block) => block.kind === 'item');
   if (format === 'html') {
-    if (items)
+    if (items) {
       return code`<ul>\n${blocks.map((b) => code`  <li>${b.text}</li>`).join('\n')}\n</ul>`;
+    }
     return blocks.map((b) => code`<p>${b.text}</p>`).join('\n');
   }
-  if (items)
+  if (items) {
     return blocks.map((b) => (format === 'markdown' ? code`- ${b.text}` : b.text)).join('\n');
+  }
   return blocks.map((b) => b.text).join('\n\n');
 }
 

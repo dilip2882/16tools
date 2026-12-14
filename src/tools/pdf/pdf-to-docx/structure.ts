@@ -126,7 +126,7 @@ export function fontStyle(
   if (typeof name === 'string' && name !== '') {
     const bare = name.replace(SUBSET_PREFIX, '');
     const words = bare
-      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replaceAll(/([a-z])([A-Z])/g, '$1 $2')
       .toLowerCase()
       .split(/[^a-z0-9]+/)
       .filter((word) => word !== '');
@@ -149,12 +149,12 @@ export function fontStyle(
 // Characters XML 1.0 forbids (C0 controls other than tab, line feed and
 // carriage return; U+FFFE and U+FFFF; lone surrogate halves), and the C1
 // controls, which no word processor shows.
-const FORBIDDEN = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f￾￿]|\p{Cs}/gu;
+const FORBIDDEN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F￾￿]|\p{Cs}/gu;
 const LINE_SPACE = /[\t\n\r]/g;
 
 /** Text that is safe to write into a document: nothing XML forbids, no line breaks. */
 export function cleanText(text: string): string {
-  return text.replace(FORBIDDEN, '').replace(LINE_SPACE, ' ');
+  return text.replaceAll(FORBIDDEN, '').replaceAll(LINE_SPACE, ' ');
 }
 
 function finite(value: number): boolean {
@@ -336,7 +336,7 @@ type Draft = { parts: string[]; tail: string; bold: boolean; italic: boolean };
 
 /** Appends text to a list of spans, merging equal styles and collapsing spaces. */
 function appendSpan(spans: Draft[], text: string, bold: boolean, italic: boolean): void {
-  let piece = text.replace(/\s+/gu, ' ');
+  let piece = text.replaceAll(/\s+/gu, ' ');
   const last = spans.at(-1);
   if (!last || last.tail.endsWith(' ')) piece = piece.replace(/^ /, '');
   if (piece === '') return;

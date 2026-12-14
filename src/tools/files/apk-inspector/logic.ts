@@ -213,8 +213,9 @@ export async function inspectApk(read: ReadRange, size: number): Promise<ApkRepo
     .filter((feature) => feature.name);
 
   const signatures: string[] = [];
-  if (entries.some((entry) => /^META-INF\/[^/]+\.(RSA|DSA|EC)$/i.test(entry.name)))
+  if (entries.some((entry) => /^META-INF\/[^/]+\.(RSA|DSA|EC)$/i.test(entry.name))) {
     signatures.push('v1');
+  }
   const ids = await readSigningBlockIds(read, directoryOffset);
   if (ids?.includes(SIGNATURE_IDS.v2)) signatures.push('v2');
   if (ids?.includes(SIGNATURE_IDS.v3)) signatures.push('v3');
@@ -279,8 +280,9 @@ export function apkReadout(report: ApkReport): Readout {
   ];
   if (report.label) app.push({ label: s.appName, value: report.label });
   if (report.versionName) app.push({ label: s.versionName, value: report.versionName, mono: true });
-  if (report.versionCode)
+  if (report.versionCode) {
     app.push({ label: s.versionCodeLabel, value: report.versionCode, mono: true });
+  }
   if (report.maxSdk !== null) app.push({ label: s.maxSdk, value: sdk(report.maxSdk) });
   if (report.compileSdk !== null) app.push({ label: s.compileSdk, value: sdk(report.compileSdk) });
   if (report.launcher) app.push({ label: s.launcher, value: report.launcher, mono: true });
@@ -292,16 +294,19 @@ export function apkReadout(report: ApkReport): Readout {
   });
   app.push({ label: s.abis, value: report.abis.length > 0 ? report.abis.join(', ') : s.noNative });
   app.push({ label: s.dexFiles, value: formatNumber(report.dexCount, 0) });
-  if (report.debuggable)
+  if (report.debuggable) {
     app.push({ label: s.debuggable, value: s.yes, tone: 'warn', hint: s.debuggableHint });
-  if (report.allowBackup !== null)
+  }
+  if (report.allowBackup !== null) {
     app.push({ label: s.allowBackup, value: report.allowBackup === 'false' ? s.no : s.yes });
-  if (report.cleartext !== null)
+  }
+  if (report.cleartext !== null) {
     app.push({
       label: s.cleartext,
       value: report.cleartext === 'true' ? s.yes : s.no,
       tone: report.cleartext === 'true' ? 'warn' : 'neutral',
     });
+  }
   sections.push({ kind: 'rows', title: s.app, rows: app });
 
   if (report.permissions.length > 0) {
@@ -354,12 +359,13 @@ export function apkReadout(report: ApkReport): Readout {
     ]),
     numeric: [1, 2],
   });
-  if (report.entries.length > listed.length)
+  if (report.entries.length > listed.length) {
     sections.push({
       kind: 'note',
       tone: 'info',
       text: s.moreEntries(report.entries.length - listed.length),
     });
+  }
 
   return {
     summary: { tone: 'ok', text: s.summary(report.label ?? report.packageName, version) },

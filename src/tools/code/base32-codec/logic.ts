@@ -44,7 +44,7 @@ function variantName(variant: Variant): string {
  * lost: an unknown character, padding in the middle or an impossible length.
  */
 export function decodeBase32(text: string, variant: Variant): Uint8Array {
-  const cleaned = text.replace(/[\s-]+/g, '').toUpperCase();
+  const cleaned = text.replaceAll(/[\s-]+/g, '').toUpperCase();
   const body = cleaned.replace(/=+$/, '');
   if (body.includes('=')) throw new ToolError(s.misplacedPadding);
   const alphabet = ALPHABETS[variant];

@@ -511,8 +511,9 @@ async function decompress(
   size: number,
 ): Promise<Uint8Array> {
   const c = page.compression;
-  if (c === CCITT_T4 || c === CCITT_T6 || c === JPEG)
+  if (c === CCITT_T4 || c === CCITT_T6 || c === JPEG) {
     return viaUtif(page, chunk, width, rows, size);
+  }
   const data = page.fillOrder === 2 ? reverseBits(chunk) : chunk;
   if (c === 1) {
     if (data.length < size) throw new Error('short');

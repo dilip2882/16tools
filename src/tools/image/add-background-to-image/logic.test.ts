@@ -175,8 +175,9 @@ describe('featherAlpha', () => {
 
   it('leaves colour channels alone', () => {
     const data = featherAlpha(strip(), 21, 1, 3);
-    for (let x = 0; x < 21; x += 1)
+    for (let x = 0; x < 21; x += 1) {
       expect(Array.from(data.slice(x * 4, x * 4 + 3))).toEqual([10, 20, 30]);
+    }
   });
 
   it('keeps an opaque picture opaque', () => {

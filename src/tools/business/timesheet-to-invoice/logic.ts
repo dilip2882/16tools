@@ -139,7 +139,7 @@ export function groupEntries(
         ? String(index)
         : grouping === 'day'
           ? entry.date
-          : entry.task.toLowerCase().replace(/\s+/g, ' ');
+          : entry.task.toLowerCase().replaceAll(/\s+/g, ' ');
     const key = `${base}\u0000${rate}`;
     const group = groups.get(key) ?? { key, dates: [], tasks: [], minutes: 0, rate };
     if (!group.dates.includes(entry.date)) group.dates.push(entry.date);
@@ -314,8 +314,8 @@ export function invoiceCsv(invoice: Invoice, options: Options): string {
 export function fileStem(invoice: Invoice, options: Options): string {
   const base = options.invoiceNumber.trim() || invoice.issued;
   const safe = base
-    .replace(/[^a-z0-9._-]+/gi, '-')
-    .replace(/^-+|-+$/g, '')
+    .replaceAll(/[^a-z0-9._-]+/gi, '-')
+    .replaceAll(/^-+|-+$/g, '')
     .slice(0, 60);
   return code`invoice-${safe || invoice.issued}`;
 }

@@ -647,9 +647,9 @@ export function xmpTitle(xmp: string): string | null {
   const item = /<rdf:li\b[^>]*>([^<]{0,4000})<\/rdf:li>/.exec(block[1]);
   if (!item?.[1]) return null;
   const text = item[1]
-    .replace(/&(amp|lt|gt|quot|apos);/g, (_, name: string) => XML_ENTITIES[name] ?? '')
-    .replace(/&#x([0-9a-fA-F]{1,6});/g, (_, hex: string) => safeCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d{1,7});/g, (_, dec: string) => safeCodePoint(Number(dec)))
+    .replaceAll(/&(amp|lt|gt|quot|apos);/g, (_, name: string) => XML_ENTITIES[name] ?? '')
+    .replaceAll(/&#x([0-9a-fA-F]{1,6});/g, (_, hex: string) => safeCodePoint(parseInt(hex, 16)))
+    .replaceAll(/&#(\d{1,7});/g, (_, dec: string) => safeCodePoint(Number(dec)))
     .trim();
   return text || null;
 }

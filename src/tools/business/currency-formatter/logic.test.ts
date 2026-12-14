@@ -121,7 +121,7 @@ describe('formatAmounts', () => {
   it('follows the locale: German euros, Swiss francs, Indian rupees, yen', () => {
     expect(run('1234.5', { locale: 'de-DE', currency: 'EUR' }).output).toBe('1.234,50 €');
     expect(run('1234567.891', { locale: 'de-CH', currency: 'CHF' }).output).toBe(
-      "CHF\u00a01'234'567.89",
+      "CHF\u00A01'234'567.89",
     );
     expect(run('12345678.5', { locale: 'en-IN', currency: 'INR' }).output).toBe('₹1,23,45,678.50');
     expect(run('1234.5', { locale: 'ja-JP', currency: 'JPY' }).output).toBe('￥1,235');

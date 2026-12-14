@@ -18,7 +18,7 @@ export function safeDecode(text: string): string {
   try {
     return decodeURIComponent(text);
   } catch {
-    return text.replace(/(%[0-9A-Fa-f]{2})+/g, (run) => {
+    return text.replaceAll(/(%[0-9A-Fa-f]{2})+/g, (run) => {
       try {
         return decodeURIComponent(run);
       } catch {

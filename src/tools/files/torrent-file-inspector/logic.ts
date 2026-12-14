@@ -246,10 +246,12 @@ export function torrentReadout(torrent: Torrent, options: Options): Readout {
   ];
 
   const rows: ReadoutRow[] = [{ label: s.name, value: torrent.name || s.unnamed, copy: true }];
-  if (torrent.infoHashV1)
+  if (torrent.infoHashV1) {
     rows.push({ label: s.infoHashV1, value: torrent.infoHashV1, mono: true, copy: true });
-  if (torrent.infoHashV2)
+  }
+  if (torrent.infoHashV2) {
     rows.push({ label: s.infoHashV2, value: torrent.infoHashV2, mono: true, copy: true });
+  }
   rows.push({ label: s.version, value: s.versionName(torrent.version) });
   rows.push({ label: s.pieceSize, value: formatBytes(torrent.pieceLength), mono: true });
   rows.push({
@@ -258,8 +260,9 @@ export function torrentReadout(torrent: Torrent, options: Options): Readout {
     hint: torrent.isPrivate ? s.privateHint : undefined,
   });
   if (torrent.createdBy) rows.push({ label: s.createdBy, value: torrent.createdBy });
-  if (torrent.creationDate !== null)
+  if (torrent.creationDate !== null) {
     rows.push({ label: s.createdOn, value: formatDate(torrent.creationDate), mono: true });
+  }
   if (torrent.comment) rows.push({ label: s.comment, value: torrent.comment });
   if (torrent.source) rows.push({ label: s.source, value: torrent.source });
   sections.push({ kind: 'rows', title: s.details, rows });
@@ -300,14 +303,16 @@ export function torrentReadout(torrent: Torrent, options: Options): Readout {
     rows: content.slice(0, MAX_LISTED_FILES).map((file) => [file.path, formatBytes(file.size)]),
     numeric: [1],
   });
-  if (content.length > MAX_LISTED_FILES)
+  if (content.length > MAX_LISTED_FILES) {
     sections.push({
       kind: 'note',
       tone: 'info',
       text: s.moreFiles(content.length - MAX_LISTED_FILES),
     });
-  if (torrent.paddingFiles > 0)
+  }
+  if (torrent.paddingFiles > 0) {
     sections.push({ kind: 'note', tone: 'info', text: s.paddingNote(torrent.paddingFiles) });
+  }
 
   return {
     summary: {

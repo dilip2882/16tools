@@ -337,6 +337,6 @@ export function alignOffset(line: Line, width: number, align: Alignment = 'left'
 /** Plain text of runs, for outline titles and alt text. */
 export function plainText(inlines: readonly Inline[]): string {
   return cleanText(inlines.map((run) => run.text).join(''))
-    .replace(/\s+/g, ' ')
+    .replaceAll(/\s+/g, ' ')
     .trim();
 }

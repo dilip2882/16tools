@@ -39,7 +39,7 @@ export function parseMoney(text: string, digits: number): bigint {
   const spaced = trimmed
     .replace(/^[-−–]\s*/, '-')
     .replace(/^(-?)[$€£₹¥]/, '$1')
-    .replace(/[\s_  ]/g, '');
+    .replaceAll(/[\s_  ]/g, '');
   // A comma counts only as Western or Indian digit grouping; "12,50" or "1.000,00" is a decimal comma.
   const [wholeText = '', ...afterPoint] = spaced.replace(/^-/, '').split('.');
   const badComma =
@@ -48,7 +48,7 @@ export function parseMoney(text: string, digits: number): bigint {
       !/^\d{1,3}(,\d{3})+$/.test(wholeText) &&
       !/^\d{1,2}(,\d{2})*,\d{3}$/.test(wholeText));
   if (badComma) throw new ToolError(s.notAnAmount(trimmed), { detail: s.notAnAmountDetail });
-  const cleaned = spaced.replace(/,/g, '');
+  const cleaned = spaced.replaceAll(',', '');
   const match = /^(-)?(\d*)(?:\.(\d*))?$/.exec(cleaned);
   const whole = match?.[2] ?? '';
   const fraction = match?.[3] ?? '';
@@ -67,7 +67,7 @@ export function parseMoney(text: string, digits: number): bigint {
 export function formatMoney(minor: bigint, digits: number): string {
   const negative = minor < 0n;
   const text = (negative ? -minor : minor).toString().padStart(digits + 1, '0');
-  const whole = text.slice(0, text.length - digits).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const whole = text.slice(0, text.length - digits).replaceAll(/\B(?=(\d{3})+(?!\d))/g, ',');
   const fraction = digits > 0 ? `.${text.slice(text.length - digits)}` : '';
   return `${negative ? '-' : ''}${whole}${fraction}`;
 }

@@ -157,7 +157,7 @@ export function splitThread(input: string, options: SplitOptions): SplitResult {
   const { limit, counting } = platformRule(options);
   if (!Number.isFinite(limit) || limit < MIN_LIMIT) throw new ToolError(s.limitTooSmall(limit));
   const cappedLimit = Math.min(limit, MAX_LIMIT);
-  const text = input.replace(/\r\n?/gu, '\n').trim();
+  const text = input.replaceAll(/\r\n?/gu, '\n').trim();
   if (!text) return { posts: [], limit: cappedLimit, split: false, length: 0 };
 
   const length = measure(text, counting);

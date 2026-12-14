@@ -465,8 +465,9 @@ function prepare(rgba: Uint8ClampedArray, palette: FramePalette, delayMs: number
   for (let p = 0; p < count; p += 1) {
     if (rgba[p * 4 + 3] === 0) {
       // Every palette is built with a see-through entry when its frames have see-through pixels.
-      if (palette.slot === undefined)
+      if (palette.slot === undefined) {
         throw new Error('No see-through entry for a see-through pixel.');
+      }
       indices[p] = palette.slot;
       continue;
     }

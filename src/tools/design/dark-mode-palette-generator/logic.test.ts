@@ -185,8 +185,9 @@ describe('buildDarkPalette', () => {
 
   it('handles the largest palette quickly', () => {
     const lines = ['background: #ffffff'];
-    for (let i = 1; i < MAX_TOKENS; i += 1)
+    for (let i = 1; i < MAX_TOKENS; i += 1) {
       lines.push(`t${i}: oklch(${(i * 1.5) % 100}% 0.15 ${i * 6})`);
+    }
     const started = Date.now();
     const palette = buildDarkPalette({ ...base, palette: lines.join('\n') });
     expect(Date.now() - started).toBeLessThan(3000);

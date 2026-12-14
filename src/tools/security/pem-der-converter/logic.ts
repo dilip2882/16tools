@@ -337,7 +337,7 @@ const BEGIN_LINE = /-----BEGIN ([^-\n]{1,64})-----/;
 const HEX_ONLY = /^(?:[0-9a-fA-F]{2}[\s:]*)+$/;
 
 function hexToBytes(text: string): Uint8Array {
-  const digits = text.replace(/[\s:]/g, '');
+  const digits = text.replaceAll(/[\s:]/g, '');
   const out = new Uint8Array(digits.length / 2);
   for (let index = 0; index < out.length; index += 1) {
     out[index] = parseInt(digits.slice(index * 2, index * 2 + 2), 16);
@@ -377,8 +377,9 @@ export function readInput(text: string): Block[] {
     }
     return blocks;
   }
-  if (/^30/.test(trimmed) && HEX_ONLY.test(trimmed))
+  if (/^30/.test(trimmed) && HEX_ONLY.test(trimmed)) {
     return [{ label: null, der: hexToBytes(trimmed) }];
+  }
   try {
     return [{ label: null, der: base64ToBytes(trimmed) }];
   } catch {
@@ -466,17 +467,20 @@ function convertBlock(block: Block, index: number, options: Options): Converted 
   if (identity.signatureAlgorithm) {
     rows.push({ label: s.signatureAlgorithm, value: identity.signatureAlgorithm, mono: true });
   }
-  if (identity.encryption)
+  if (identity.encryption) {
     rows.push({ label: s.encryption, value: identity.encryption, mono: true });
+  }
   if (pemLabel) rows.push({ label: s.label, value: pemLabel, mono: true });
   rows.push({ label: s.derSize, value: s.bytes(block.der.length) });
 
   const sections: ReadoutSection[] = [{ kind: 'rows', rows }];
-  if (PRIVATE.has(identity.kind))
+  if (PRIVATE.has(identity.kind)) {
     sections.push({ kind: 'note', tone: 'warn', text: s.privateWarning });
+  }
   if (identity.kind === 'pkcs12') sections.push({ kind: 'note', tone: 'info', text: s.pkcs12Note });
-  if (identity.kind === 'unknown')
+  if (identity.kind === 'unknown') {
     sections.push({ kind: 'note', tone: 'info', text: s.unknownNote });
+  }
   if (block.label && natural && block.label !== natural && !chosen) {
     sections.push({ kind: 'note', tone: 'warn', text: s.labelMismatch(block.label, natural) });
   }

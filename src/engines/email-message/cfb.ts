@@ -78,8 +78,9 @@ export function writeCompoundFile(entries: readonly CompoundEntry[]): Uint8Array
     }
     start[index] = miniFat.length;
     const sectors = Math.ceil(size / MINI_SECTOR);
-    for (let k = 0; k < sectors; k += 1)
+    for (let k = 0; k < sectors; k += 1) {
       miniFat.push(k === sectors - 1 ? END_OF_CHAIN : miniFat.length + 1);
+    }
   });
 
   const directorySectors = Math.ceil(count / ENTRIES_PER_SECTOR);
@@ -104,8 +105,9 @@ export function writeCompoundFile(entries: readonly CompoundEntry[]): Uint8Array
   let next = fatSectors;
   const chain = (sectors: number): number => {
     const first = next;
-    for (let k = 0; k < sectors; k += 1)
+    for (let k = 0; k < sectors; k += 1) {
       fat[first + k] = k === sectors - 1 ? END_OF_CHAIN : first + k + 1;
+    }
     next += sectors;
     return sectors > 0 ? first : END_OF_CHAIN;
   };
@@ -133,8 +135,9 @@ export function writeCompoundFile(entries: readonly CompoundEntry[]): Uint8Array
   view.setUint32(64, miniFatSectors, true);
   view.setUint32(68, END_OF_CHAIN, true);
   view.setUint32(72, 0, true);
-  for (let slot = 0; slot < HEADER_FAT_SLOTS; slot += 1)
+  for (let slot = 0; slot < HEADER_FAT_SLOTS; slot += 1) {
     view.setUint32(76 + slot * 4, slot < fatSectors ? slot : FREE, true);
+  }
 
   fat.forEach((value, index) => view.setUint32(SECTOR + index * 4, value, true));
 
@@ -145,8 +148,9 @@ export function writeCompoundFile(entries: readonly CompoundEntry[]): Uint8Array
     view.setUint32(at + 72, entry ? (right[index] ?? NO_ENTRY) : NO_ENTRY, true);
     view.setUint32(at + 76, entry ? (child[index] ?? NO_ENTRY) : NO_ENTRY, true);
     if (!entry) continue;
-    for (let k = 0; k < entry.name.length; k += 1)
+    for (let k = 0; k < entry.name.length; k += 1) {
       view.setUint16(at + k * 2, entry.name.charCodeAt(k), true);
+    }
     view.setUint16(at + 64, (entry.name.length + 1) * 2, true);
     out[at + 66] = TYPE[entry.kind];
     out[at + 67] = 1;
@@ -159,8 +163,9 @@ export function writeCompoundFile(entries: readonly CompoundEntry[]): Uint8Array
     }
   }
 
-  for (let index = 0; index < miniFatSectors * IDS_PER_SECTOR; index += 1)
+  for (let index = 0; index < miniFatSectors * IDS_PER_SECTOR; index += 1) {
     view.setUint32(sectorOffset(miniFatStart) + index * 4, miniFat[index] ?? FREE, true);
+  }
 
   entries.forEach((entry, index) => {
     const bytes = entry.kind === 'stream' ? entry.bytes : undefined;

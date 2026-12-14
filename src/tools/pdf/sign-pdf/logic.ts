@@ -138,8 +138,8 @@ export function typedFont(style: Options['style'], pixels: number): string {
 export function cleanName(text: string): string {
   const name = text
     .normalize('NFC')
-    .replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ')
-    .replace(/\s+/g, ' ')
+    .replaceAll(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ')
+    .replaceAll(/\s+/g, ' ')
     .trim();
   if (name === '') throw new ToolError(s.noNameTyped);
   if ([...name].length > MOST_NAME_CHARACTERS) {
@@ -382,8 +382,9 @@ export function checkPlacements(
   imageCount: number,
 ): void {
   if (placements.length === 0) throw new ToolError(s.nothingPlacedYet);
-  if (placements.length > MOST_PLACEMENTS)
+  if (placements.length > MOST_PLACEMENTS) {
     throw new ToolError(s.tooManyPlacements(MOST_PLACEMENTS));
+  }
   for (const placement of placements) {
     if (!Number.isInteger(placement.page) || placement.page < 1 || placement.page > pageCount) {
       throw new ToolError(s.noSuchPage(placement.page, pageCount));

@@ -137,7 +137,7 @@ export async function readBookmarks(document: PDFDocument): Promise<Bookmark[]> 
       throw new ToolError(s.tooManyBookmarks(MAX_BOOKMARKS), { detail: s.tooManyBookmarksDetail });
     }
     bookmarks.push({
-      title: (textOf(item.get(PDFName.of('Title'))) ?? '').replace(/\s+/g, ' ').trim(),
+      title: (textOf(item.get(PDFName.of('Title'))) ?? '').replaceAll(/\s+/g, ' ').trim(),
       depth,
       page: destinationOf(item),
     });

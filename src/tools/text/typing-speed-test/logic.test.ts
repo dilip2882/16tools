@@ -140,7 +140,7 @@ describe('text helpers', () => {
   it('has enough built-in text for the longest test at 200 words per minute', () => {
     const text = buildText(passages(), 0, wordsFor(120));
     expect(text.split(' ').length).toBeGreaterThanOrEqual(400);
-    for (const passage of passages()) expect(passage).toMatch(/^[\x20-\x7e]+$/);
+    for (const passage of passages()) expect(passage).toMatch(/^[\x20-\x7E]+$/);
   });
 });
 

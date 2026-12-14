@@ -93,7 +93,7 @@ describe('placeholderSvg', () => {
 
   it('is well-formed XML, whatever the label', async () => {
     const { XMLValidator } = await import('fast-xml-parser');
-    for (const label of ['a & b < c', ']]>', '\u0000\u001f', '&amp;', '👩‍💻 ünï']) {
+    for (const label of ['a & b < c', ']]>', '\u0000\u001F', '&amp;', '👩‍💻 ünï']) {
       expect(XMLValidator.validate(placeholderSvg({ ...defaults, label }))).toBe(true);
     }
   });

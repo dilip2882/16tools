@@ -578,7 +578,7 @@ const SENSITIVITY_WORD: Record<Sensitivity, string> = {
 
 /** A file name on one line: no line breaks or other control characters. */
 function oneLine(name: string): string {
-  return name.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').trim();
+  return name.replaceAll(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').trim();
 }
 
 const joined = (segments: readonly Segment[]) => segments.map((part) => part.text).join('');
@@ -737,7 +737,7 @@ export function buildReport(input: ReportInput, texts: readonly TextCount[] | nu
 function stem(name: string, fallback: string): string {
   const base = oneLine(name)
     .replace(/\.[^.]*$/, '')
-    .replace(/[\\/:*?"<>|]+/g, '-')
+    .replaceAll(/[\\/:*?"<>|]+/g, '-')
     .trim();
   // By code point, so the cut never falls inside an emoji.
   return [...base].slice(0, 40).join('').trim() || fallback;

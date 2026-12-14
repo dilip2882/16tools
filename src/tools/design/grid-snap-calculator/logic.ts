@@ -46,8 +46,9 @@ export function nearbyValues(
   const centre = Math.round(nearest / grid);
   const each = Math.min(MAX_NEARBY, Math.max(1, Math.trunc(count) || 1));
   const rows: { multiple: number; px: number }[] = [];
-  for (let multiple = centre - each; multiple <= centre + each; multiple++)
+  for (let multiple = centre - each; multiple <= centre + each; multiple++) {
     rows.push({ multiple, px: roundTo(multiple * grid, 6) });
+  }
   return rows;
 }
 

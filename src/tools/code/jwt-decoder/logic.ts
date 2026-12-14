@@ -47,7 +47,7 @@ export function decodeJwt(token: string): DecodedJwt {
   const compact = token
     .trim()
     .replace(/^Bearer\s+/i, '')
-    .replace(/\s+/g, '');
+    .replaceAll(/\s+/g, '');
   const parts = compact.split('.');
   if (parts.length === 5) {
     throw new ToolError(s.thisIsAnEncryptedToken, {

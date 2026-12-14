@@ -17,7 +17,7 @@ const MAX_ISSUES_SHOWN = 6;
 
 // The full stop and the three Unicode full stops that IDNA treats as label separators.
 const SEPARATOR = /[.。．｡]/;
-const ASCII_ONLY = /^[\x00-\x7f]*$/;
+const ASCII_ONLY = /^[\x00-\x7F]*$/;
 // What an ASCII label may hold: letters, digits, hyphens, and the underscore of service names (_dmarc).
 const ASCII_LABEL_CHAR = /^[a-z0-9_-]$/i;
 // Controls, surrogates and spaces of any script never belong in a label.

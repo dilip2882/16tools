@@ -404,8 +404,9 @@ export function* composeGif(
       for (let y = rect.y0; y < rect.y1; y += 1) {
         const start = (y * width + rect.x0) * 4;
         if (disposal === 2) canvas.fill(0, start, start + rowBytes);
-        else if (saved)
+        else if (saved) {
           canvas.set(saved.subarray((y - rect.y0) * rowBytes, (y - rect.y0 + 1) * rowBytes), start);
+        }
       }
       pending = null;
     }

@@ -81,8 +81,9 @@ function matrixSections(m: Matrix, style: NumberStyle): ReadoutSection[] {
     { kind: 'code', title: s.result, text: formatMatrix(m, style, { places: PLACES }) },
     { kind: 'stats', stats: [{ label: s.size, value: s.sizeValue(rows, columns) }] },
   ];
-  if (style === 'decimal')
+  if (style === 'decimal') {
     sections.push({ kind: 'note', tone: 'info', text: s.roundedNote(PLACES) });
+  }
   return sections;
 }
 
@@ -132,8 +133,9 @@ function eigenReadout(a: Matrix, style: NumberStyle): Readout {
     },
     { kind: 'note', tone: 'info', text: s.eigenNote },
   ];
-  if (values.some((e) => e.ungrouped))
+  if (values.some((e) => e.ungrouped)) {
     sections.push({ kind: 'note', tone: 'warn', text: s.approxNote });
+  }
   const ungrouped = values.some((e) => e.ungrouped);
   const summary = ungrouped ? s.summaryEigenAll(values.length) : s.summaryEigen(values.length);
   return { summary: { tone: 'ok', text: summary }, sections };
@@ -153,8 +155,9 @@ export function calculate(inputs: Inputs): Readout {
       return matrixReadout(transpose(a), style);
     case 'power': {
       const k = inputs.exponent;
-      if (!Number.isInteger(k) || k < 0 || k > MAX_POWER)
+      if (!Number.isInteger(k) || k < 0 || k > MAX_POWER) {
         throw new ToolError(s.badExponent(MAX_POWER));
+      }
       return matrixReadout(power(a, k), style);
     }
     case 'inverse': {

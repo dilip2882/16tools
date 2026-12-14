@@ -21,7 +21,7 @@ const NOT_SLUG = /[^\p{L}\p{M}\p{N}\p{Pc} -]/gu;
 
 /** The anchor GitHub derives from a heading's text, before duplicates are numbered. */
 export function githubSlug(text: string): string {
-  return text.toLowerCase().replace(NOT_SLUG, '').replace(/ /g, '-');
+  return text.toLowerCase().replaceAll(NOT_SLUG, '').replaceAll(' ', '-');
 }
 
 /** Numbers repeated slugs the way GitHub does: intro, intro-1, intro-2. */
@@ -50,7 +50,7 @@ const NAMED_ENTITIES: Record<string, string> = {
 };
 
 function decodeEntities(text: string): string {
-  return text.replace(/&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|[a-z]+);/gi, (match, body: string) => {
+  return text.replaceAll(/&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|[a-z]+);/gi, (match, body: string) => {
     if (body[0] === '#') {
       const hex = body[1] === 'x' || body[1] === 'X';
       const code = Number.parseInt(body.slice(hex ? 2 : 1), hex ? 16 : 10);
@@ -77,8 +77,9 @@ function plainText(tokens: Token[]): string {
         break;
       default:
         if ('tokens' in token && Array.isArray(token.tokens)) out += plainText(token.tokens);
-        else if ('text' in token && typeof token.text === 'string')
+        else if ('text' in token && typeof token.text === 'string') {
           out += decodeEntities(token.text);
+        }
     }
   }
   return out;
@@ -105,7 +106,7 @@ const FRONT_MATTER = /^---[ \t]*\n[\s\S]*?\n(?:---|\.\.\.)[ \t]*(?:\n|$)/;
 /** Every heading in the document, in order, with the ids GitHub would give them. */
 export async function findHeadings(markdown: string): Promise<Heading[]> {
   const { Lexer } = await import('marked');
-  const text = markdown.replace(/^﻿/, '').replace(/\r\n?/g, '\n').replace(FRONT_MATTER, '');
+  const text = markdown.replace(/^﻿/, '').replaceAll(/\r\n?/g, '\n').replace(FRONT_MATTER, '');
   const tokens = new Lexer({ gfm: true }).lex(text);
   const headings: Heading[] = [];
   collect(tokens, true, createSlugger(), headings);
@@ -114,7 +115,7 @@ export async function findHeadings(markdown: string): Promise<Heading[]> {
 
 /** Escapes what would otherwise be read as Markdown inside link text. */
 export function escapeLinkText(text: string): string {
-  return text.replace(/[\\`*[\]<>]|_/g, (char, offset: number) => {
+  return text.replaceAll(/[\\`*[\]<>]|_/g, (char, offset: number) => {
     if (char !== '_') return `\\${char}`;
     const before = text[offset - 1] ?? '';
     const after = text[offset + 1] ?? '';

@@ -25,7 +25,7 @@ export function toCodePoints(text: string, options: Options): string {
  * separated by spaces, commas or new lines.
  */
 export function fromCodePointText(text: string): string {
-  return fromCodePoints(parseCodePoints(text.replace(/\\u\{?/gi, ' '), 'hex'));
+  return fromCodePoints(parseCodePoints(text.replaceAll(/\\u\{?/gi, ' '), 'hex'));
 }
 
 export function convertCodePoints(input: string, options: Options): string {

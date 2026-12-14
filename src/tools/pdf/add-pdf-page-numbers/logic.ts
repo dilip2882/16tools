@@ -52,7 +52,7 @@ const TOKEN = /\{([^{}]*)\}/g;
 export function fillTemplate(template: string, page: string, total: string): string {
   if (template.trim() === '') throw new ToolError(s.emptyTemplate, { detail: s.formatExample });
   let hasNumber = false;
-  const text = template.replace(TOKEN, (token, name: string) => {
+  const text = template.replaceAll(TOKEN, (token, name: string) => {
     const key = name.trim().toLowerCase();
     if (key === 'n') {
       hasNumber = true;

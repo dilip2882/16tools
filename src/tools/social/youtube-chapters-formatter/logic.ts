@@ -37,13 +37,14 @@ export function formatTime(seconds: number, style: TimeStyle, withHours = false)
   const m = Math.floor((seconds % 3600) / 60);
   const sec = seconds % 60;
   const hours = h > 0 || (style !== 'short' && withHours);
-  if (style === 'padded')
+  if (style === 'padded') {
     return hours ? `${two(h)}:${two(m)}:${two(sec)}` : `${two(m)}:${two(sec)}`;
+  }
   return hours ? `${h}:${two(m)}:${two(sec)}` : `${m}:${two(sec)}`;
 }
 
 function cleanTitle(text: string): string {
-  const title = text.replace(/\s+/gu, ' ').replace(LEADING_PUNCTUATION, '');
+  const title = text.replaceAll(/\s+/gu, ' ').replace(LEADING_PUNCTUATION, '');
   let end = title.length;
   while (end > 0 && TRAILING_PUNCTUATION.test(title.charAt(end - 1))) end -= 1;
   return title.slice(0, end).trim();

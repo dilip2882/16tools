@@ -318,7 +318,7 @@ function setValue(lib: PdfLib, field: PDFField, fill: FieldFill): void {
   if (field instanceof lib.PDFTextField) {
     if (typeof value !== 'string' && value !== null) throw wrong();
     let text = value ?? '';
-    if (!field.isMultiline()) text = text.replace(/\r\n|[\r\n]/g, ' ');
+    if (!field.isMultiline()) text = text.replaceAll(/\r\n|[\r\n]/g, ' ');
     const max = field.getMaxLength();
     // Counted in UTF-16 units, as pdf-lib and form scripts in readers count.
     if (max !== undefined && text.length > max) throw new ToolError(s.tooLong(name, max));

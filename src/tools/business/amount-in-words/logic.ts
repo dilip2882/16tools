@@ -65,7 +65,7 @@ export function parseAmount(text: string, code: string, digits: number): Amount 
   if (trimmed === '') throw new ToolError(s.enterAmount);
   const spaced = trimmed
     .replace(/^[$€£₹¥]|^[A-Z]{3}(?=[\s\d.,])/i, '')
-    .replace(/[\s_  ]/g, '')
+    .replaceAll(/[\s_  ]/g, '')
     .replace(/^[−–]/, '-');
   // A comma counts only as Western or Indian digit grouping; "12,50" or "1.000,00" is a decimal comma.
   const [wholeText = '', ...afterPoint] = spaced.replace(/^[+-]/, '').split('.');
@@ -75,7 +75,7 @@ export function parseAmount(text: string, code: string, digits: number): Amount 
       !/^\d{1,3}(,\d{3})+$/.test(wholeText) &&
       !/^\d{1,2}(,\d{2})*,\d{3}$/.test(wholeText));
   if (badComma) throw new ToolError(s.notAnAmount(trimmed), { detail: s.notAnAmountDetail });
-  const cleaned = spaced.replace(/,/g, '');
+  const cleaned = spaced.replaceAll(',', '');
   const match = /^([+-])?(\d*)(?:\.(\d*))?$/.exec(cleaned);
   const wholeDigits = match?.[2] ?? '';
   const fraction = match?.[3] ?? '';
@@ -116,9 +116,9 @@ export function indianWords(value: bigint, and = false): string {
 /** Groups digits as 1,234,567 or, in Indian numbering, 12,34,567. */
 export function groupDigits(digits: string, numbering: Options['numbering']): string {
   if (numbering === 'western' || digits.length <= 3) {
-    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return digits.replaceAll(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
-  const head = digits.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+  const head = digits.slice(0, -3).replaceAll(/\B(?=(\d{2})+(?!\d))/g, ',');
   return `${head},${digits.slice(-3)}`;
 }
 
@@ -133,7 +133,7 @@ export function applyCase(text: string, letterCase: Options['letterCase']): stri
     case 'lower':
       return text.toLowerCase();
     case 'title':
-      return text.replace(
+      return text.replaceAll(
         /(^|[\s-])(\p{L})/gu,
         (_, before: string, letter: string) => before + letter.toUpperCase(),
       );

@@ -126,7 +126,7 @@ export function archiveName(input: string): string {
   const cleaned = input
     .trim()
     .replace(/\.zip$/i, '')
-    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-')
+    .replaceAll(/[<>:"/\\|?*\u0000-\u001F]/g, '-')
     .replace(/^\.+/, '')
     .replace(/[. ]+$/, '')
     .slice(0, 120);

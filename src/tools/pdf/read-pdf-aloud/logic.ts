@@ -71,7 +71,7 @@ function endsSentence(text: string, start: number, at: number, after: number): b
 
 /** Splits one paragraph's text into sentences, before any chunking. */
 function rawSentences(paragraph: string): string[] {
-  const text = paragraph.replace(/\s+/gu, ' ').trim();
+  const text = paragraph.replaceAll(/\s+/gu, ' ').trim();
   const out: string[] = [];
   let start = 0;
   let i = 0;
@@ -243,7 +243,7 @@ export function voiceId(voice: { voiceURI: string; name: string; lang: string })
   return [voice.voiceURI, voice.name, voice.lang].join('\u0000');
 }
 
-const tag = (language: string) => language.trim().replace(/_/g, '-').toLowerCase();
+const tag = (language: string) => language.trim().replaceAll('_', '-').toLowerCase();
 const primary = (language: string) => tag(language).split('-')[0] ?? '';
 
 /** Whether two language tags name the same language, regions aside ("en-GB", "en_us"). */

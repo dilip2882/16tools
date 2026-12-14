@@ -65,7 +65,7 @@ export async function formatMarkdown(input: string, options: Options): Promise<F
   const [prettier, markdown] = await loadPrettier();
   // The parser drops a byte order mark, so its offsets would be one short; it is put back after.
   const bom = input.startsWith('﻿') ? '﻿' : '';
-  let source = input.slice(bom.length).replace(/\r\n?/g, '\n');
+  let source = input.slice(bom.length).replaceAll(/\r\n?/g, '\n');
   let headingsConverted = 0;
 
   try {

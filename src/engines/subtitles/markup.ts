@@ -35,7 +35,7 @@ export function balanceTags(text: string): string {
   }
   out += text.slice(last);
   for (let k = open.length - 1; k >= 0; k -= 1) out += `</${open[k]}>`;
-  return out.replace(/<([ibu])><\/\1>/g, '');
+  return out.replaceAll(/<([ibu])><\/\1>/g, '');
 }
 
 const ENTITIES: Record<string, string> = {
@@ -50,7 +50,7 @@ const ENTITIES: Record<string, string> = {
 };
 
 function decodeEntities(text: string): string {
-  return text.replace(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]+));/gi, (whole, dec, hex, name) => {
+  return text.replaceAll(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]+));/gi, (whole, dec, hex, name) => {
     if (typeof name === 'string') return ENTITIES[name.toLowerCase()] ?? whole;
     const code = dec ? Number(dec) : Number.parseInt(String(hex), 16);
     return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff)
@@ -60,7 +60,7 @@ function decodeEntities(text: string): string {
 }
 
 function keepOnlyBasicTags(text: string): string {
-  return text.replace(ANY_TAG, (_whole, slash: string | undefined, name: string | undefined) => {
+  return text.replaceAll(ANY_TAG, (_whole, slash: string | undefined, name: string | undefined) => {
     const lower = name?.toLowerCase();
     return lower && KEPT.has(lower) ? `<${slash ?? ''}${lower}>` : '';
   });
@@ -68,7 +68,7 @@ function keepOnlyBasicTags(text: string): string {
 
 /** SubRip cue text: HTML-like tags, sometimes ASS override blocks such as `{\an8}`. */
 export function fromSrtText(lines: readonly string[]): string {
-  const text = lines.join('\n').replace(/\{\\[^{}]*\}/g, '');
+  const text = lines.join('\n').replaceAll(/\{\\[^{}]*\}/g, '');
   return balanceTags(keepOnlyBasicTags(text));
 }
 
@@ -100,10 +100,10 @@ export function fromAssText(text: string): string {
     }
     if (drawing) continue;
     out += part
-      .replace(/\\N/g, '\n')
-      .replace(/\\n/g, ' ')
-      .replace(/\\h/g, ' ')
-      .replace(/\\([{}])/g, '$1');
+      .replaceAll('\\N', '\n')
+      .replaceAll('\\n', ' ')
+      .replaceAll('\\h', ' ')
+      .replaceAll(/\\([{}])/g, '$1');
   }
   const lines = balanceTags(out)
     .split('\n')
@@ -113,12 +113,12 @@ export function fromAssText(text: string): string {
 
 /** Lines of a cue with nothing but whitespace removed: SRT and WebVTT end a cue at a blank line. */
 function solidLines(text: string): string[] {
-  return text.split('\n').filter((line) => line.replace(/<\/?[ibu]>/g, '').trim() !== '');
+  return text.split('\n').filter((line) => line.replaceAll(/<\/?[ibu]>/g, '').trim() !== '');
 }
 
 export function toSrtText(text: string): string {
   return solidLines(text)
-    .map((line) => line.replace(/-->/g, '->'))
+    .map((line) => line.replaceAll('-->', '->'))
     .join('\n');
 }
 
@@ -130,7 +130,7 @@ export function toVttText(text: string): string {
         .map((part, index) =>
           index % 2 === 1
             ? part
-            : part.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
+            : part.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
         )
         .join(''),
     )
@@ -139,8 +139,8 @@ export function toVttText(text: string): string {
 
 export function toAssText(text: string): string {
   return text
-    .replace(/[{}]/g, (c) => `\\${c}`)
-    .replace(/<(\/?)([ibu])>/g, (_whole, slash: string, name: string) =>
+    .replaceAll(/[{}]/g, (c) => `\\${c}`)
+    .replaceAll(/<(\/?)([ibu])>/g, (_whole, slash: string, name: string) =>
       slash ? `{\\${name}0}` : `{\\${name}1}`,
     )
     .split('\n')
@@ -150,9 +150,9 @@ export function toAssText(text: string): string {
 /** The words alone: tags removed, each cue on one line. */
 export function toPlainText(text: string): string {
   return text
-    .replace(/<\/?[ibu]>/g, '')
+    .replaceAll(/<\/?[ibu]>/g, '')
     .split('\n')
-    .map((line) => line.replace(/ /g, ' ').trim())
+    .map((line) => line.replaceAll('\xA0', ' ').trim())
     .filter((line) => line !== '')
     .join(' ');
 }

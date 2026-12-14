@@ -72,8 +72,8 @@ function cleanJoiners(text: string): string {
 export function cleanStampText(text: string): string {
   const stripped = text
     .normalize('NFC')
-    .replace(/[\u200B\u2060\uFEFF\u00AD]/g, '')
-    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ');
+    .replaceAll(/[\u200B\u2060\uFEFF\u00AD]/g, '')
+    .replaceAll(/[\u0000-\u001F\u007F-\u009F\u2028\u2029]/g, ' ');
   return cleanJoiners(stripped).trim();
 }
 
@@ -131,7 +131,7 @@ export function nonStandardCharacters(text: string): string[] {
  */
 export function expandTokens(template: string, values: Record<string, string>): string {
   const lookup = new Map(Object.entries(values).map(([key, value]) => [key.toLowerCase(), value]));
-  return template.replace(/\{\{|\}\}|\{([^{}]*)\}/g, (match, name: string | undefined) => {
+  return template.replaceAll(/\{\{|\}\}|\{([^{}]*)\}/g, (match, name: string | undefined) => {
     if (match === '{{') return '{';
     if (match === '}}') return '}';
     const value = lookup.get((name ?? '').trim().toLowerCase());
@@ -160,7 +160,7 @@ export function parseCalendarDate(text: string): CalendarDate {
   const trimmed = text
     .normalize('NFKC')
     .trim()
-    .replace(/[‐-―−]/g, '-');
+    .replaceAll(/[‐-―−]/g, '-');
   if (!trimmed) throw new ToolError(s.enterDate, { detail: s.dateHelp });
   const match = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(trimmed);
   if (!match) throw new ToolError(s.notADate(trimmed), { detail: s.dateHelp });

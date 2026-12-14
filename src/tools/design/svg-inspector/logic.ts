@@ -91,14 +91,14 @@ function localName(name: string): string {
 }
 
 function shorten(value: string): string {
-  const flat = value.replace(/\s+/g, ' ').trim();
+  const flat = value.replaceAll(/\s+/g, ' ').trim();
   const chars = [...flat];
   return chars.length > MAX_VALUE ? `${chars.slice(0, MAX_VALUE - 1).join('')}…` : flat;
 }
 
 /** Browsers ignore ASCII whitespace and control characters inside a URL's scheme. */
 function schemeOf(value: string): string {
-  const compact = value.replace(/[\u0000- ]/g, '').toLowerCase();
+  const compact = value.replaceAll(/[\u0000- ]/g, '').toLowerCase();
   const match = /^([a-z][a-z0-9+.-]*):/.exec(compact);
   return match?.[1] ?? '';
 }
@@ -109,7 +109,7 @@ function isScriptUrl(value: string): boolean {
 }
 
 function isHtmlDataUrl(value: string): boolean {
-  const compact = value.replace(/[\u0000- ]/g, '').toLowerCase();
+  const compact = value.replaceAll(/[\u0000- ]/g, '').toLowerCase();
   return /^data:(text\/html|application\/xhtml\+xml)/.test(compact);
 }
 

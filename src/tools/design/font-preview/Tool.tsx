@@ -53,8 +53,9 @@ async function registerFace(
   family: string,
   bytes: Uint8Array<ArrayBuffer>,
 ): Promise<FontFace | null> {
-  if (typeof FontFace !== 'function' || typeof document === 'undefined' || !document.fonts)
+  if (typeof FontFace !== 'function' || typeof document === 'undefined' || !document.fonts) {
     return null;
+  }
   try {
     const face = new FontFace(family, bytes);
     await face.load();

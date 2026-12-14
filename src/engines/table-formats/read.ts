@@ -68,13 +68,13 @@ function splitMarkdownRow(line: string): string[] {
     } else current += char;
   }
   cells.push(current);
-  return cells.map((cell) => cell.trim().replace(/<br\s*\/?>/gi, '\n'));
+  return cells.map((cell) => cell.trim().replaceAll(/<br\s*\/?>/gi, '\n'));
 }
 
 export function isSeparatorRow(line: string): boolean {
   if (!line.includes('-')) return false;
   const cells = splitMarkdownRow(line);
-  return cells.length > 0 && cells.every((cell) => SEPARATOR_CELL.test(cell.replace(/\s+/g, '')));
+  return cells.length > 0 && cells.every((cell) => SEPARATOR_CELL.test(cell.replaceAll(/\s+/g, '')));
 }
 
 /** The first pipe table in Markdown text: a header row, a separator row, then body rows. */
@@ -86,7 +86,7 @@ export function readMarkdown(text: string): ReadTable {
     if (!head.includes('|') || !isSeparatorRow(separator)) continue;
     const headers = splitMarkdownRow(head);
     const alignments: Alignment[] = splitMarkdownRow(separator).map((cell) => {
-      const c = cell.replace(/\s+/g, '');
+      const c = cell.replaceAll(/\s+/g, '');
       const left = c.startsWith(':');
       const right = c.endsWith(':');
       return left && right ? 'center' : right ? 'right' : left ? 'left' : null;
@@ -229,7 +229,7 @@ function latexCell(raw: string): string[] {
   FORMATTING.lastIndex = 0;
   cell = cell
     // One pass, so a character that was escaped is never read a second time.
-    .replace(
+    .replaceAll(
       /\\(?:textbackslash|textasciitilde|textasciicircum)(?:\{\})?|\\[&%$#_{}]|\\(?:newline|linebreak)(?![a-zA-Z])\s*|~/g,
       (m) => {
         if (m === '~') return ' ';
@@ -289,8 +289,8 @@ export function readLatex(text: string): ReadTable {
   if (end < 0) throw new ToolError(s.unclosedLatexTable(name));
   const body = text
     .slice(at, end)
-    .replace(/(^|[^\\])%[^\n]*/g, '$1')
-    .replace(RULES, '');
+    .replaceAll(/(^|[^\\])%[^\n]*/g, '$1')
+    .replaceAll(RULES, '');
   const rows = body
     .split(/\\\\(?:\s*\[[^\]]*\])?/)
     .map((line) => line.trim())

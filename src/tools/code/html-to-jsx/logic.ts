@@ -115,7 +115,7 @@ const ENTITIES: Record<string, string> = {
   gt: '>',
   quot: '"',
   apos: "'",
-  nbsp: '\u00a0',
+  nbsp: '\u00A0',
   copy: '©',
   reg: '®',
   trade: '™',
@@ -136,14 +136,14 @@ const ENTITIES: Record<string, string> = {
 
 /** Decodes numeric references and the common named ones; others are left as written. */
 export function decodeEntities(text: string): string {
-  return text.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (whole, body: string) => {
+  return text.replaceAll(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (whole, body: string) => {
     if (body.startsWith('#')) {
       const value =
         body[1] === 'x' || body[1] === 'X'
           ? Number.parseInt(body.slice(2), 16)
           : Number.parseInt(body.slice(1), 10);
       const valid = value > 0 && value <= 0x10ffff && (value < 0xd800 || value > 0xdfff);
-      return valid ? String.fromCodePoint(value) : '\ufffd';
+      return valid ? String.fromCodePoint(value) : '\uFFFD';
     }
     return own(ENTITIES, body) ?? whole;
   });
@@ -313,13 +313,13 @@ export function parseHtml(html: string): ElementNode {
 // ─── Attributes ─────────────────────────────────────────────────────────────
 
 function camelCase(name: string): string {
-  return name.replace(/[-:]+([a-z0-9])/gi, (_, letter: string) => letter.toUpperCase());
+  return name.replaceAll(/[-:]+([a-z0-9])/gi, (_, letter: string) => letter.toUpperCase());
 }
 
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 
 function jsString(text: string): string {
-  return `'${text.replace(/[\\']/g, '\\$&').replace(/\n/g, '\\n').replace(/\r/g, '\\r')}'`;
+  return `'${text.replaceAll(/[\\']/g, '\\$&').replaceAll('\n', '\\n').replaceAll('\r', '\\r')}'`;
 }
 
 /** Splits a declaration list on semicolons that are not inside quotes or brackets. */
@@ -425,14 +425,14 @@ function convertAttributes(element: ElementNode, context: Context): string {
 // ─── Printing ───────────────────────────────────────────────────────────────
 
 function escapeText(text: string): string {
-  return text.replace(/[{}<>]/g, (character) => {
+  return text.replaceAll(/[{}<>]/g, (character) => {
     if (character === '{') return '&#123;';
     if (character === '}') return '&#125;';
     return character === '<' ? '&lt;' : '&gt;';
   });
 }
 
-const collapse = (text: string) => text.replace(/[ \t\n\r\f]+/g, ' ');
+const collapse = (text: string) => text.replaceAll(/[ \t\n\r\f]+/g, ' ');
 
 function isInlineNode(node: Node): boolean {
   if (node.type === 'text') return true;
@@ -443,11 +443,11 @@ function isInlineNode(node: Node): boolean {
 }
 
 function templateLiteral(text: string): string {
-  return `{\`${text.replace(/[\\`]/g, '\\$&').replace(/\$\{/g, '\\${')}\`}`;
+  return `{\`${text.replaceAll(/[\\`]/g, '\\$&').replaceAll('${', '\\${')}\`}`;
 }
 
 function commentLine(text: string): string {
-  return `{/* ${text.trim().replace(/\*\//g, '* /')} */}`;
+  return `{/* ${text.trim().replaceAll('*/', '* /')} */}`;
 }
 
 /** Prints an element on one line; `preserve` keeps whitespace exactly, as <pre> needs. */
@@ -461,8 +461,9 @@ function printInline(element: ElementNode, context: Context, preserve: boolean):
           ? `{${JSON.stringify(decodeEntities(child.value))}}`
           : escapeText(collapse(child.value));
       }
-      if (child.type === 'comment')
+      if (child.type === 'comment') {
         return context.options.keepComments ? commentLine(child.value) : '';
+      }
       return printInline(child, context, preserve);
     })
     .join('');

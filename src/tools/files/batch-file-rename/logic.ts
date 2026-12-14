@@ -32,7 +32,7 @@ export function splitName(name: string): { base: string; extension: string } {
 }
 
 function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /**
@@ -101,7 +101,7 @@ export function orderFiles(files: readonly SourceFile[], order: Options['order']
   return indexes;
 }
 
-const FORBIDDEN = /[<>:"/\\|?*\u0000-\u001f\u007f]/gu;
+const FORBIDDEN = /[<>:"/\\|?*\u0000-\u001F\u007F]/gu;
 const RESERVED = /^(?:con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])$/i;
 const encoder = new TextEncoder();
 

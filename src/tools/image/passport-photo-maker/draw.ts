@@ -128,7 +128,7 @@ export async function sheetPdf(source: Source, options: Options): Promise<Blob> 
     const x = mmToPt(cell.x);
     const y = pageHeight - mmToPt(cell.y + spec.height);
     page.drawImage(image, { x, y, width: mmToPt(spec.width), height: mmToPt(spec.height) });
-    if (options.cutLines)
+    if (options.cutLines) {
       page.drawRectangle({
         x,
         y,
@@ -137,6 +137,7 @@ export async function sheetPdf(source: Source, options: Options): Promise<Blob> 
         borderColor: rgb(0.6, 0.6, 0.6),
         borderWidth: 0.25,
       });
+    }
   }
   const bytes = await pdf.save();
   return new Blob([bytes.slice().buffer], { type: 'application/pdf' });

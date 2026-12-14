@@ -219,8 +219,9 @@ function failure(job: QpdfJob, run: QpdfRun, password?: string): never {
   }
   // qpdf answers a malformed command with its usage text. The arguments are
   // built here, so that is a bug, not something the person can fix.
-  if (/--help/.test(said))
+  if (/--help/.test(said)) {
     throw new Error(`qpdf refused its arguments: ${lastMessage(run.stderr)}`);
+  }
   if (run.code === 2) {
     throw new ToolError(s.damaged, { detail: s.damagedDetail(lastMessage(run.stderr)) });
   }

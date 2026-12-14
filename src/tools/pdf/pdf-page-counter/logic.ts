@@ -119,7 +119,7 @@ export function countsReadout(results: readonly CountResult[]): Readout | null {
 function csvCell(value: string): string {
   // A leading quote stops a spreadsheet from running a file name as a formula.
   const safe = looksLikeFormula(value) ? `'${value}` : value;
-  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
 /** Every file as a CSV row: name, pages, sizes, encrypted, error. */

@@ -86,12 +86,13 @@ function u64(bytes: Uint8Array, at: number): number {
 }
 
 /** Code page 437, the encoding ZIP names use when the UTF-8 flag is not set: bytes 0x80 to 0xFF. */
-const CP437_HIGH = code`ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0`;
+const CP437_HIGH = code`ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00A0`;
 
 export function decodeCp437(bytes: Uint8Array): string {
   let out = '';
-  for (const byte of bytes)
+  for (const byte of bytes) {
     out += byte < 0x80 ? String.fromCharCode(byte) : CP437_HIGH[byte - 0x80];
+  }
   return out;
 }
 
@@ -310,7 +311,7 @@ function parseDirectory(
     }
 
     const raw = decodeName(directory.subarray(nameStart, extraStart), (flags & 0x0800) !== 0);
-    const normalised = raw.replace(/\\/g, '/');
+    const normalised = raw.replaceAll('\\', '/');
     // A trailing slash marks a folder; so does the DOS directory attribute on an empty entry.
     const isFolder =
       normalised.endsWith('/') || (entrySize === 0 && (externalAttributes & 0x10) !== 0);
@@ -483,8 +484,9 @@ export function filterRows(rows: readonly TreeRow[], filter: string): TreeRow[] 
   for (const row of rows) {
     if (!row.path.toLowerCase().includes(needle)) continue;
     const parts = row.path.split('/');
-    for (let length = 1; length < parts.length; length++)
+    for (let length = 1; length < parts.length; length++) {
       keep.add(parts.slice(0, length).join('/'));
+    }
     keep.add(row.path);
   }
   return rows.filter((row) =>
@@ -720,8 +722,9 @@ export function describePreview(
     try {
       const text = utf8Strict.decode(body);
       const totalChars = text.length;
-      if (totalChars <= limits.maxTextChars)
+      if (totalChars <= limits.maxTextChars) {
         return { kind: 'text', text, truncated: false, totalChars };
+      }
       // Do not cut a surrogate pair in half.
       let cut = limits.maxTextChars;
       const code = text.charCodeAt(cut - 1);

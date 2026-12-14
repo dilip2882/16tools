@@ -409,9 +409,9 @@ describe('path helpers', () => {
     expect(decodeEntryName(text('naïve 文.txt'), true)).toBe('naïve 文.txt');
     // Known code page 437 values: 0x80 Ç, 0x81 ü, 0x9C £, 0xE1 ß, 0xF6 ÷, 0xFE ■.
     expect(decodeEntryName(bytes(0x80, 0x81, 0x9c, 0xe1, 0xf6, 0xfe), false)).toBe('Çü£ß÷■');
-    expect(decodeEntryName(bytes(0x41, 0xb0, 0xdb, 0xff), false)).toBe('A░█\u00a0');
+    expect(decodeEntryName(bytes(0x41, 0xb0, 0xdb, 0xff), false)).toBe('A░█\u00A0');
     // Flagged as UTF-8 but invalid: the bad byte is replaced, never reinterpreted.
-    expect(decodeEntryName(bytes(0x61, 0x82, 0x62), true)).toBe('a\ufffdb');
+    expect(decodeEntryName(bytes(0x61, 0x82, 0x62), true)).toBe('a\uFFFDb');
     expect(decodeEntryName(new Uint8Array(0), false)).toBe('');
   });
 

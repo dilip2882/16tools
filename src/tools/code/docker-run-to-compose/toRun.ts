@@ -130,8 +130,9 @@ function serviceToRun(
   );
   for (const item of Array.isArray(service.volumes) ? service.volumes : []) {
     if (isRecord(item)) options.push([code`--mount`, mountSpec(item, volumeNames)]);
-    else if (text(item) !== undefined)
+    else if (text(item) !== undefined) {
       options.push([code`-v`, volumeSpec(text(item) ?? '', volumeNames)]);
+    }
   }
   addAll(code`--tmpfs`, texts(service.tmpfs));
   add(code`-w`, service.working_dir);

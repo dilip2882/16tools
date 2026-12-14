@@ -138,7 +138,7 @@ describe('inspectStructure on real files', () => {
   it('does not take /EncryptMetadata false on trust', async () => {
     // Not XMP: the stream is ciphertext whatever the flag says.
     const garbled = await inspectStructure(
-      await encryptedPdf({ clearXmp: true, xmpText: '\u00e9\u0001\u00ff\u0010' }),
+      await encryptedPdf({ clearXmp: true, xmpText: '\u00E9\u0001\u00FF\u0010' }),
     );
     expect(rows(garbled, 'Standards claimed')['PDF/A']).toBe('Cannot be read: encrypted');
     // RC4 (/V 2) defines no such flag: the XMP is ciphertext.
@@ -462,7 +462,7 @@ describe('the Version report', () => {
     it('does not take /EncryptMetadata false on trust', async () => {
       // Not XMP: the stream is ciphertext whatever the flag says.
       const garbled = await checkVersion(
-        await encryptedPdf({ clearXmp: true, xmpText: '\u00e9\u0001\u00ff\u0010' }),
+        await encryptedPdf({ clearXmp: true, xmpText: '\u00E9\u0001\u00FF\u0010' }),
       );
       expect(rows(garbled, 'Standards claimed')['PDF/A (archiving)']).toBe(
         'Cannot be read: encrypted',

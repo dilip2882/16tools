@@ -301,8 +301,9 @@ describe('decodeFeedBytes', () => {
   it('reads UTF-16 marked by a byte order mark', () => {
     const text = '<rss>é 😀</rss>';
     const le = [0xff, 0xfe];
-    for (let i = 0; i < text.length; i++)
+    for (let i = 0; i < text.length; i++) {
       le.push(text.charCodeAt(i) & 0xff, text.charCodeAt(i) >> 8);
+    }
     expect(decodeFeedBytes(Uint8Array.from(le))).toBe(text);
   });
 

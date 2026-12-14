@@ -90,8 +90,9 @@ export function modularScale(options: {
   if (!Number.isFinite(ratio) || ratio <= 1) throw new ToolError(s.ratioAboveOne);
   const below = Math.trunc(options.below);
   const above = Math.trunc(options.above);
-  if (!(below >= 0 && below <= MAX_STEPS && above >= 0 && above <= MAX_STEPS))
+  if (!(below >= 0 && below <= MAX_STEPS && above >= 0 && above <= MAX_STEPS)) {
     throw new ToolError(s.tooManySteps(MAX_STEPS));
+  }
   const steps: ScaleStep[] = [];
   for (let step = 0 - below; step <= above; step++) steps.push({ step, px: base * ratio ** step });
   return steps;

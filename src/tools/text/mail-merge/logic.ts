@@ -96,10 +96,10 @@ export function fill(
 /** A name every operating system accepts, without the path separators a cell might contain. */
 export function safeFileName(raw: string, rowNumber: number): string {
   const cleaned = raw
-    .replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, '-')
-    .replace(/\s+/g, ' ')
+    .replaceAll(/[\\/:*?"<>|\u0000-\u001F\u007F]/g, '-')
+    .replaceAll(/\s+/g, ' ')
     .replace(/\.txt$/i, '')
-    .replace(/^[\s.]+|[\s.]+$/g, '')
+    .replaceAll(/^[\s.]+|[\s.]+$/g, '')
     .slice(0, 100)
     .trim();
   return `${cleaned || code`letter-${rowNumber}`}.txt`;

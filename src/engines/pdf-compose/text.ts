@@ -30,7 +30,7 @@ const LINES_PER_BLOCK = 200;
  */
 export function plainTextToBlocks(text: string, options: PlainTextOptions): Block[] {
   const blocks: Block[] = [];
-  const pages = text.replace(/\r\n?/g, '\n').split('\f');
+  const pages = text.replaceAll(/\r\n?/g, '\n').split('\f');
   pages.forEach((page, pageIndex) => {
     if (pageIndex > 0) blocks.push({ type: 'pageBreak' });
     if (options.keepLineBreaks) {

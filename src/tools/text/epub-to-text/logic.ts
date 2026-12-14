@@ -118,8 +118,9 @@ export function readPackage(source: string): PackageInfo {
       else if (token.name === 'item') {
         const id = token.attrs.get('id');
         const href = token.attrs.get('href');
-        if (id && href)
+        if (id && href) {
           manifest.set(id, { href, type: (token.attrs.get('media-type') ?? '').toLowerCase() });
+        }
       } else if (token.name === 'itemref') {
         const idref = token.attrs.get('idref');
         if (idref) spine.push(idref);
@@ -134,7 +135,7 @@ export function readPackage(source: string): PackageInfo {
     } else if (token.name === 'metadata') {
       inMetadata = false;
     } else if (collecting && token.name === collecting) {
-      const value = text.replace(/\s+/g, ' ').trim();
+      const value = text.replaceAll(/\s+/g, ' ').trim();
       if (value && collecting === 'title' && !title) title = value;
       if (value && collecting === 'creator') authors.push(value);
       collecting = null;
@@ -230,9 +231,9 @@ function byline(authors: readonly string[]): string {
 /** A file name made from a title: no path separators or characters file systems refuse. */
 export function safeName(title: string): string {
   return title
-    .replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/^[\s.]+|[\s.]+$/g, '')
+    .replaceAll(/[\\/:*?"<>|\u0000-\u001F\u007F]/g, '')
+    .replaceAll(/\s+/g, ' ')
+    .replaceAll(/^[\s.]+|[\s.]+$/g, '')
     .slice(0, 60)
     .trim();
 }

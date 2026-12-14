@@ -53,7 +53,7 @@ export function propName(attribute: string): string | null {
   // Event handlers are script, and a component should not carry them in from a file.
   if (/^on/i.test(attribute)) return null;
   if (/^(?:data|aria)-/.test(lower)) return lower;
-  return attribute.replace(/[-:]([a-z])/g, (_, letter: string) => letter.toUpperCase());
+  return attribute.replaceAll(/[-:]([a-z])/g, (_, letter: string) => letter.toUpperCase());
 }
 
 /** CSS property to the key React's style object uses. Custom properties keep their name. */
@@ -65,7 +65,7 @@ function styleKey(property: string): string {
     .replace(/^-(webkit|moz|ms)-/, (_, vendor: string) =>
       vendor === 'ms' ? 'ms-' : `${vendor[0]?.toUpperCase()}${vendor.slice(1)}-`,
     )
-    .replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+    .replaceAll(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
 }
 
 /** Splits a style attribute on semicolons that are outside quotes and parentheses. */
@@ -107,12 +107,12 @@ export function parseStyle(text: string): [string, string][] {
 /** A JavaScript string literal in single quotes. */
 function jsString(value: string): string {
   return `'${value
-    .replace(/\\/g, '\\\\')
-    .replace(/'/g, "\\'")
-    .replace(/\n/g, '\\n')
-    .replace(/\r/g, '\\r')
-    .replace(/\u2028/g, '\\u2028')
-    .replace(/\u2029/g, '\\u2029')}'`;
+    .replaceAll('\\', '\\\\')
+    .replaceAll('\'', "\\'")
+    .replaceAll('\n', '\\n')
+    .replaceAll('\r', '\\r')
+    .replaceAll('\u2028', '\\u2028')
+    .replaceAll('\u2029', '\\u2029')}'`;
 }
 
 /** A JSX attribute value: a plain quoted string when that is safe, an expression otherwise. */
@@ -122,19 +122,19 @@ function jsxValue(value: string): string {
 
 /** A JSX text child. Text that JSX would read as markup or code goes in an expression. */
 function jsxText(value: string): string {
-  const collapsed = value.replace(/\s+/g, ' ').trim();
+  const collapsed = value.replaceAll(/\s+/g, ' ').trim();
   return /[{}<>&]/.test(collapsed) ? `{${jsString(collapsed)}}` : collapsed;
 }
 
 function templateLiteral(value: string): string {
-  return `{\`${value.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${')}\`}`;
+  return `{\`${value.replaceAll('\\', '\\\\').replaceAll('`', '\\`').replaceAll('${', '\\${')}\`}`;
 }
 
 function isUnsafeLink(name: string, value: string): boolean {
   const lower = localName(name).toLowerCase();
   if (lower !== 'href') return false;
   // Browsers ignore control characters and whitespace in a scheme; so does this check.
-  return /^javascript:/i.test(value.replace(/[\u0000-\u0020]/g, ''));
+  return /^javascript:/i.test(value.replaceAll(/[\u0000-\u0020]/g, ''));
 }
 
 function paint(value: string, options: Options): string {
@@ -226,7 +226,7 @@ function renderChildren(element: XmlElement, depth: number, context: Context): s
       .trim()
       // Exported icons often color their shapes through classes, so the color
       // prop has to reach the style sheet as well as the attributes.
-      .replace(
+      .replaceAll(
         /(^|[{;\s])(fill|stroke)(\s*:\s*)([^;}!]+)/gi,
         (_, before: string, property: string, colon: string, value: string) => {
           const color = value.trimEnd();

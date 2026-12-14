@@ -158,12 +158,14 @@ export default function ParquetViewer() {
     reader
       .run((api) => api.page(opened.id, opened.blob, start, size), controller.signal)
       .then((page) => {
-        if (!controller.signal.aborted)
+        if (!controller.signal.aborted) {
           setLoaded({ key: pageKey, state: { status: 'ready', page } });
+        }
       })
       .catch((caught: unknown) => {
-        if (!controller.signal.aborted && !isAbortError(caught))
+        if (!controller.signal.aborted && !isAbortError(caught)) {
           setLoaded({ key: pageKey, state: { status: 'error', error: caught } });
+        }
       });
     return () => {
       controller.abort();
@@ -184,8 +186,9 @@ export default function ParquetViewer() {
             opened.id,
             opened.blob,
             workerCallback((fraction: number) => {
-              if (!controller.signal.aborted && mounted.current)
+              if (!controller.signal.aborted && mounted.current) {
                 setExportState({ status: 'running', fraction });
+              }
             }),
           ),
         controller.signal,
@@ -375,12 +378,13 @@ function ExportPanel({ state, onCancel }: { state: ExportState | null; onCancel:
 
 function PageBody({ state }: { state: PageState }) {
   if (state.status === 'loading') return <ProgressBar label={s.loadingRows} className="m-3" />;
-  if (state.status === 'error')
+  if (state.status === 'error') {
     return (
       <div className="p-3">
         <ErrorNotice error={state.error} />
       </div>
     );
+  }
   const { page } = state;
   return (
     <div

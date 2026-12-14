@@ -166,8 +166,9 @@ export async function convert(input: string, options: Options): Promise<Conversi
     const value = documents.length === 1 ? documents[0] : documents;
     if (documents.length > 1) warnings.push(s.multipleToArray(documents.length));
     output = `${JSON.stringify(options.sortKeys ? sortedCopy(value) : value, null, indent)}\n`;
-    if (size.nonFinite + size.unsafe > 0)
+    if (size.nonFinite + size.unsafe > 0) {
       warnings.push(s.lossyNumbers(size.nonFinite + size.unsafe));
+    }
   } else if (options.yamlStyle === 'keep') {
     let ast: YamlDocument[];
     try {

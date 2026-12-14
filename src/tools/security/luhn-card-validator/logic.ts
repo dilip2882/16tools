@@ -159,7 +159,7 @@ export function groupDigits(digits: string): string {
     }
     return parts.join(' ');
   }
-  return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+  return digits.replaceAll(/(\d{4})(?=\d)/g, '$1 ');
 }
 
 export type CardCheck = {
@@ -192,7 +192,7 @@ export function parseNumbers(text: string): string[] {
     const trimmed = line.trim();
     if (trimmed === '') return;
     if (!/^[\d\s.-]+$/.test(trimmed)) throw new ToolError(s.notDigits(index + 1));
-    const digits = trimmed.replace(/[\s.-]/g, '');
+    const digits = trimmed.replaceAll(/[\s.-]/g, '');
     if (digits === '') throw new ToolError(s.notDigits(index + 1));
     if (digits.length > MAX_DIGITS) throw new ToolError(s.tooLong(index + 1, MAX_DIGITS));
     numbers.push(digits);

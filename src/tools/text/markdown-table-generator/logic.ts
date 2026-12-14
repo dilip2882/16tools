@@ -50,7 +50,7 @@ function isWide(cp: number): boolean {
 
 /** How many columns a monospaced font gives the text, so padded tables line up. */
 export function displayWidth(text: string): number {
-  if (/^[\x00-\x7f]*$/.test(text)) return text.length;
+  if (/^[\x00-\x7F]*$/.test(text)) return text.length;
   let width = 0;
   for (const cluster of graphemes(text)) {
     const cp = cluster.codePointAt(0) ?? 0;
@@ -63,8 +63,8 @@ export function displayWidth(text: string): number {
 export function escapeCell(cell: string): string {
   return cell
     .trim()
-    .replace(/\r\n|\r|\n/g, code`<br>`)
-    .replace(/\|/g, code`\\|`);
+    .replaceAll(/\r\n|\r|\n/g, code`<br>`)
+    .replaceAll('|', code`\\|`);
 }
 
 function delimiterCell(align: Options['align'], width: number): string {

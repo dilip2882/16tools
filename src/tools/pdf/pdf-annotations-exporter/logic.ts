@@ -116,13 +116,13 @@ export function cleanComment(value: unknown): string | null {
   const text = textOf(value);
   if (text === null) return null;
   const clean = text
-    .replace(/\r\n?/g, '\n')
+    .replaceAll(/\r\n?/g, '\n')
     // Old writers leave stray control characters in comments.
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+    .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
     .split('\n')
     .map((line) => line.trimEnd())
     .join('\n')
-    .replace(/\n{3,}/g, '\n\n')
+    .replaceAll(/\n{3,}/g, '\n\n')
     .trim();
   return clean === '' ? null : clean;
 }
@@ -132,8 +132,8 @@ export function cleanHighlighted(value: unknown): string | null {
   const text = textOf(value);
   if (text === null) return null;
   const clean = text
-    .replace(/(\p{L})-\s*\n\s*(?=\p{Ll})/gu, '$1')
-    .replace(/\s+/g, ' ')
+    .replaceAll(/(\p{L})-\s*\n\s*(?=\p{Ll})/gu, '$1')
+    .replaceAll(/\s+/g, ' ')
     .trim();
   return clean === '' ? null : clean;
 }
@@ -247,7 +247,7 @@ const SETEXT_LINE = /^(\s*)(-+|=+)(\s*)$/;
 
 export function escapeMarkdown(text: string): string {
   return text
-    .replace(MARKDOWN_SPECIAL, '\\$1')
+    .replaceAll(MARKDOWN_SPECIAL, '\\$1')
     .replace(BULLET_START, '$1\\$2')
     .replace(NUMBER_START, '$1\\$2')
     .replace(SETEXT_LINE, '$1\\$2$3');
@@ -299,7 +299,7 @@ export function toMarkdown(fileName: string, list: readonly Annotation[]): strin
 function csvCell(value: string): string {
   // A leading quote stops a spreadsheet from running a comment as a formula.
   const safe = looksLikeFormula(value) ? `'${value}` : value;
-  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
 /** RFC 4180 CSV with a byte order mark, so spreadsheet programs read it as UTF-8. */
@@ -312,7 +312,7 @@ export function toCsv(list: readonly Annotation[]): string {
       item.author ?? '',
       item.date ?? '',
       item.highlighted ?? '',
-      (item.comment ?? '').replace(/\n/g, '\r\n'),
+      (item.comment ?? '').replaceAll('\n', '\r\n'),
     ]);
   }
   return `﻿${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}\r\n`;

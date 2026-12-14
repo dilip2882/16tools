@@ -64,8 +64,9 @@ describe('removeScreen', () => {
     const width = 1920;
     const height = 1080;
     const data = new Uint8ClampedArray(width * height * 4);
-    for (let i = 0; i < data.length; i += 4)
+    for (let i = 0; i < data.length; i += 4) {
       data.set(i % 8 ? [0, 177, 64, 255] : [200, 150, 120, 255], i);
+    }
     const started = performance.now();
     const stats = removeScreen(data, width, height, { ...base, softness: 20, spill: 50 });
     expect(performance.now() - started).toBeLessThan(2000);

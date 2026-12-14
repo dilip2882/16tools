@@ -163,7 +163,7 @@ async function findProblems(
     }
     let holdsValues: boolean;
     try {
-      holdsValues = typesOnly(source.slice(start, end)).replace(/[\s;]/g, '') !== '';
+      holdsValues = typesOnly(source.slice(start, end)).replaceAll(/[\s;]/g, '') !== '';
     } catch {
       holdsValues = true;
     }
@@ -216,7 +216,7 @@ export async function convertTypeScript(
     (body) => transform(body, { ...config, transforms: ['typescript'] }).code,
   );
   signal?.throwIfAborted();
-  if (code.replace(/[\s;]/g, '') === '') return { output: '', notes: [s.onlyTypes, ...notes] };
+  if (code.replaceAll(/[\s;]/g, '') === '') return { output: '', notes: [s.onlyTypes, ...notes] };
   if (options.layout === 'reformat') {
     try {
       code = await reformat(code, source);

@@ -63,7 +63,7 @@ function part(key: PartKey, got: number, max: number, note: string): Part {
 }
 
 export function analyseHeadline(raw: string, goal: Options['goal']): Analysis {
-  const headline = raw.trim().replace(/\s+/g, ' ');
+  const headline = raw.trim().replaceAll(/\s+/g, ' ');
   const tokens = wordTokens(headline).filter(
     (t) => HAS_LETTER.test(t.word) || HAS_DIGIT.test(t.word),
   );
@@ -144,7 +144,7 @@ export function analyseHeadline(raw: string, goal: Options['goal']): Analysis {
 
   const warnings: string[] = [];
   let penalty = 0;
-  const letters = headline.replace(/[^\p{L}]/gu, '');
+  const letters = headline.replaceAll(/[^\p{L}]/gu, '');
   if (
     letters.length >= 6 &&
     letters === letters.toUpperCase() &&

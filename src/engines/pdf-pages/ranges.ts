@@ -61,8 +61,8 @@ export function parsePageRanges(
     const plain = token
       .normalize('NFKC')
       .toLowerCase()
-      .replace(/[‐-―−]/g, '-')
-      .replace(/\s+/g, ' ');
+      .replaceAll(/[‐-―−]/g, '-')
+      .replaceAll(/\s+/g, ' ');
 
     if (KEYWORDS.has(plain)) {
       const first = plain === 'even' ? 2 : 1;

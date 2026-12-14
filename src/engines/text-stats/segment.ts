@@ -180,7 +180,7 @@ const HAS_CONTENT = /[\p{L}\p{N}]/u;
  * one space, so positions stay valid.
  */
 function unwrap(text: string): string {
-  return text.replace(/\r?\n(?=[ \t]*\p{Ll})/gu, (match) => ' '.repeat(match.length));
+  return text.replaceAll(/\r?\n(?=[ \t]*\p{Ll})/gu, (match) => ' '.repeat(match.length));
 }
 
 /** Sentences, as spans of the text. Pieces without a letter or digit are dropped. */

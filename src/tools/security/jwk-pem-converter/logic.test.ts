@@ -237,7 +237,7 @@ describe('PEM to JWK matches OpenSSL', () => {
   });
 
   it('accepts Windows line endings and text around the block', async () => {
-    const block = pem(KEYS.rsa!.publicKey, 'spki').replace(/\n/g, '\r\n');
+    const block = pem(KEYS.rsa!.publicKey, 'spki').replaceAll('\n', '\r\n');
     const parsed = JSON.parse(await out(`Here is my key:\r\n${block}\r\nThanks`)) as { n: string };
     expect(parsed.n).toBe(jwkOf(KEYS.rsa!.publicKey).n);
   });

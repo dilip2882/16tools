@@ -7,7 +7,7 @@ export const s = defineStrings('text/whitespace-visualizer', {
   placeholder:
     'Paste text that behaves oddly: a name that will not match, code that will not compile…',
   sample:
-    'Order\u00a0#4521 ships\u2009today.\nTotal:\t42.00 €  \nContact:\u200b support@example.com\nAll good\u2060here \u200e(really)\ufeff',
+    'Order\u00A0#4521 ships\u2009today.\nTotal:\t42.00 €  \nContact:\u200B support@example.com\nAll good\u2060here \u200E(really)\uFEFF',
   fileTitle: 'Or open a text file',
   resultTitle: 'What is hidden',
   emptyHint: 'Paste or type text, or open a file, to see its hidden characters.',

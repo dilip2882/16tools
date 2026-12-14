@@ -61,15 +61,15 @@ function keepOnSymbol(name: string): boolean {
 }
 
 function escapeAttribute(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 }
 
 /** Letters, digits, hyphens and underscores only: what an ID needs to work in a URL and a CSS selector. */
 export function cleanPrefix(prefix: string): string {
   return prefix
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^A-Za-z0-9_-]+/g, '');
+    .replaceAll(/[̀-ͯ]/g, '')
+    .replaceAll(/[^A-Za-z0-9_-]+/g, '');
 }
 
 /** A symbol ID from a file name: lower case, accents dropped, anything else turned into hyphens. */
@@ -78,10 +78,10 @@ export function idFromName(name: string, prefix: string): string {
     .replace(/^.*[\\/]/, '')
     .replace(/\.svgz?$/i, '')
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
+    .replaceAll(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9_]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replaceAll(/[^a-z0-9_]+/g, '-')
+    .replaceAll(/^-+|-+$/g, '');
   const id = `${cleanPrefix(prefix)}${stem || 'icon'}`;
   // An ID that starts with a digit or a hyphen is awkward in CSS selectors.
   return /^[0-9-]/.test(id) ? `icon-${id.replace(/^-+/, '')}` : id;

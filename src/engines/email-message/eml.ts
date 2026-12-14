@@ -39,8 +39,9 @@ export function toAddresses(list: Address | Address[] | undefined | null): Email
   for (const entry of Array.isArray(list) ? list : [list]) {
     if (entry.group) {
       for (const member of entry.group) {
-        if (member.address || member.name)
+        if (member.address || member.name) {
           out.push({ name: member.name, address: member.address, group: entry.name });
+        }
       }
     } else if (entry.address || entry.name) {
       out.push({ name: entry.name, address: entry.address ?? '' });
@@ -51,7 +52,7 @@ export function toAddresses(list: Address | Address[] | undefined | null): Email
 
 /** Content-ID without its angle brackets and surrounding space, or null. */
 export function cleanContentId(value: string | null | undefined): string | null {
-  const id = (value ?? '').trim().replace(/^<|>$/g, '').trim();
+  const id = (value ?? '').trim().replaceAll(/^<|>$/g, '').trim();
   return id || null;
 }
 
@@ -155,8 +156,9 @@ export async function readEml(input: Uint8Array): Promise<EmailMessage> {
   let start = leadingJunk(input);
   if (kind === 'mbox') start = lineEnd(input, start);
   const bytes = input.subarray(start);
-  if (kind === 'unknown' || detectEmailFile(bytes) !== 'eml')
+  if (kind === 'unknown' || detectEmailFile(bytes) !== 'eml') {
     throw new ToolError(s.notEmail, { detail: s.notEmailDetail });
+  }
 
   const { default: PostalMime, decodeWords } = await loadPostalMime();
   let email;

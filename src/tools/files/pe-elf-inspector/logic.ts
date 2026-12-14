@@ -262,8 +262,9 @@ export function peReadout(pe: PeFile): Readout {
       { kind: 'table', title: s.importedFunctions, columns: [s.dll, s.functionName], rows },
       ...notes,
     );
-    if (pe.importsTruncated)
+    if (pe.importsTruncated) {
       sections.push({ kind: 'note', tone: 'warn', text: s.importsCapped(MAX_IMPORTS) });
+    }
   } else {
     sections.push({ kind: 'note', tone: 'info', text: s.noImports });
   }
@@ -287,8 +288,9 @@ export function peReadout(pe: PeFile): Readout {
       },
       ...notes,
     );
-    if (pe.ordinalOnlyExports > 0)
+    if (pe.ordinalOnlyExports > 0) {
       sections.push({ kind: 'note', tone: 'info', text: s.ordinalOnly(pe.ordinalOnlyExports) });
+    }
   }
 
   sections.push({

@@ -27,7 +27,7 @@ function encoder(spaces: BuilderOptions['spaces']) {
     } catch {
       throw new ToolError(s.loneSurrogate(line));
     }
-    return spaces === 'plus' ? encoded.replace(/%20/g, '+') : encoded;
+    return spaces === 'plus' ? encoded.replaceAll('%20', '+') : encoded;
   };
 }
 

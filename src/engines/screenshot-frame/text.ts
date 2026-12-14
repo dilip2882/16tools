@@ -15,7 +15,7 @@ export function graphemes(text: string): string[] {
  * Returns an empty string when not even the ellipsis fits.
  */
 export function fitText(text: string, maxWidth: number, measure: (text: string) => number): string {
-  const clean = text.replace(/\s+/g, ' ').trim();
+  const clean = text.replaceAll(/\s+/g, ' ').trim();
   if (!clean || !(maxWidth > 0)) return '';
   if (measure(clean) <= maxWidth) return clean;
   if (measure(ELLIPSIS) > maxWidth) return '';

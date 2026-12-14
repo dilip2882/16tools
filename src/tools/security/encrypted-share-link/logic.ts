@@ -106,8 +106,9 @@ export function parseFragment(fragment: string): ParsedLink | null {
     throw new ToolError(s.damagedLink);
   }
   if (key.length !== KEY_BYTES) throw new ToolError(s.damagedLink);
-  if (prefix === KEY_PREFIX && data.length < IV_BYTES + TAG_BYTES)
+  if (prefix === KEY_PREFIX && data.length < IV_BYTES + TAG_BYTES) {
     throw new ToolError(s.damagedLink);
+  }
   return { needsPassword: prefix === PASSWORD_PREFIX, key, data };
 }
 

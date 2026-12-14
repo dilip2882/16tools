@@ -42,7 +42,7 @@ export function megapixels(width: number, height: number): string {
 }
 
 function csvCell(value: string): string {
-  return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+  return /[",\n\r]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 }
 
 function sized(m: Measurement): m is Measurement & { width: number; height: number } {
@@ -92,8 +92,9 @@ export function buildReadout(measurements: readonly Measurement[], total: number
     sections.push({ kind: 'note', tone: 'warn', text: s.storedNote(stored.join(', ')) });
   }
   for (const m of measurements) {
-    if (m.error)
+    if (m.error) {
       sections.push({ kind: 'note', tone: 'danger', text: s.failedNote(m.name, m.error) });
+    }
   }
   sections.push({ kind: 'code', title: s.csv, text: csv });
 

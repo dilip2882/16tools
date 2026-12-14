@@ -40,7 +40,7 @@ export type ParsedNumber = {
 export function parseNumber(text: string): ParsedNumber {
   const trimmed = text.trim();
   if (trimmed === '') throw new ToolError(s.enterANumber);
-  const cleaned = trimmed.replace(/[\s,_]/g, '').replace(/^−/, '-');
+  const cleaned = trimmed.replaceAll(/[\s,_]/g, '').replace(/^−/, '-');
   const match = /^([+-])?(\d*)(?:\.(\d*))?$/.exec(cleaned);
   const wholeDigits = match?.[2] ?? '';
   const fraction = match?.[3] ?? '';

@@ -436,7 +436,7 @@ export default function AiTokenCounter() {
                           style={tokenChipStyle(tok.index, isSelected)}
                           className="inline-flex min-h-7 max-w-full min-w-[25px] cursor-pointer items-center justify-center rounded-[4px] px-1 py-0.5 text-left break-all whitespace-pre-wrap transition-transform hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
                         >
-                          {visible.replace(/\n/g, '')}
+                          {visible.replaceAll('\n', '')}
                         </button>
                         {endsWithNewline ? (
                           <span className="h-0 basis-full" aria-hidden="true" />

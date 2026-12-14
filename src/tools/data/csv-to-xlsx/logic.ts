@@ -34,7 +34,7 @@ export function cellValue(text: string, types: Options['types']): WriteValue {
   // Excel keeps 15 significant digits; a longer value would lose its last ones.
   const mantissa = text
     .replace(/[eE].*$/, '')
-    .replace(/[-.]/g, '')
+    .replaceAll(/[-.]/g, '')
     .replace(/^0+/, '');
   if (mantissa.length > 15) return text;
   const value = Number(text);

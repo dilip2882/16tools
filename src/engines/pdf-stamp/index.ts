@@ -46,7 +46,7 @@ export function mmToPt(mm: number): number {
 /** "#1a2b3c" (or "1A2B3C", or "#abc") to channels from 0 to 1. */
 export function parseHexColor(value: string): Rgb {
   const hex = value.trim().replace(/^#/, '');
-  const full = /^[0-9a-f]{3}$/i.test(hex) ? hex.replace(/./g, (digit) => digit + digit) : hex;
+  const full = /^[0-9a-f]{3}$/i.test(hex) ? hex.replaceAll(/./g, (digit) => digit + digit) : hex;
   if (!/^[0-9a-f]{6}$/i.test(full)) throw new ToolError(s.badColor(value));
   const channel = (at: number) => parseInt(full.slice(at, at + 2), 16) / 255;
   return { r: channel(0), g: channel(2), b: channel(4) };
@@ -79,7 +79,7 @@ const RTL = /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaan
  * Line breaks and control characters become spaces.
  */
 export function splitRuns(text: string): TextRun[] {
-  const line = text.normalize('NFC').replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, ' ');
+  const line = text.normalize('NFC').replaceAll(/[\p{Cc}\p{Zl}\p{Zp}]/gu, ' ');
   if (line === '') return [];
   if (RTL.test(line)) return [{ text: line, kind: 'image' }];
   const runs: TextRun[] = [];

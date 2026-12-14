@@ -15,8 +15,8 @@ export const MAX_TABLE_ROWS = 1000;
 
 /** Decodes runs of %XX; a run that is not valid UTF-8 stays as written and is counted. */
 function decodePart(text: string, plusAsSpace: boolean, bad: { count: number }): string {
-  const spaced = plusAsSpace ? text.replace(/\+/g, ' ') : text;
-  return spaced.replace(/(?:%[0-9A-Fa-f]{2})+/g, (run) => {
+  const spaced = plusAsSpace ? text.replaceAll('+', ' ') : text;
+  return spaced.replaceAll(/(?:%[0-9A-Fa-f]{2})+/g, (run) => {
     try {
       return decodeURIComponent(run);
     } catch {
@@ -53,8 +53,9 @@ function decodeSalvaging(run: string, bad: { count: number }): string {
 export function queryPart(text: string): { query: string; hasQuery: boolean } {
   const trimmed = text.trim();
   const question = trimmed.indexOf('?');
-  if (question < 0 && /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed))
+  if (question < 0 && /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) {
     return { query: '', hasQuery: false };
+  }
   let query = question < 0 ? trimmed : trimmed.slice(question + 1);
   const hash = query.indexOf('#');
   if (hash >= 0) query = query.slice(0, hash);

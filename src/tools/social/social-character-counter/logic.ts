@@ -193,7 +193,7 @@ function quoteChars(chars: string[]): string {
 }
 
 export function inspect(text: string): Readout {
-  const normalized = text.replace(/\r\n?/gu, '\n');
+  const normalized = text.replaceAll(/\r\n?/gu, '\n');
   const counts = countAll(normalized);
   const rows = checkLimits(counts);
   const sms = smsInfo(normalized);

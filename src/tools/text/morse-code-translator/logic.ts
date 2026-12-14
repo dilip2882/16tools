@@ -81,7 +81,7 @@ export function encodeMorse(text: string): { output: string; skipped: string[] }
   const skipped = new Set<string>();
   const lines = text
     .normalize('NFD')
-    .replace(/\p{M}/gu, '')
+    .replaceAll(/\p{M}/gu, '')
     .toUpperCase()
     .split(/\r\n|\r|\n/);
   const output = lines.map((line) =>
@@ -104,7 +104,7 @@ export function encodeMorse(text: string): { output: string; skipped: string[] }
 
 /** Rewrites look-alike dots and dashes as ASCII and checks nothing else is there. */
 export function normaliseMorse(morse: string): string {
-  const plain = morse.replace(DOT_LIKE, '.').replace(DASH_LIKE, '-');
+  const plain = morse.replaceAll(DOT_LIKE, '.').replaceAll(DASH_LIKE, '-');
   const bad = NOT_MORSE.exec(plain);
   if (bad) throw new ToolError(s.notMorse(bad[0]));
   return plain;

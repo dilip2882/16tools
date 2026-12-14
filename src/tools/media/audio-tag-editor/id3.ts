@@ -126,8 +126,9 @@ export function readFrames(
   let at = 0;
   while (at + headerLength <= body.length) {
     if (body[at] === 0) return { frames, unreadable: 0, truncated: false };
-    if (!validId(body, at, idLength))
+    if (!validId(body, at, idLength)) {
       return { frames, unreadable: body.length - at, truncated: false };
+    }
     if (frames.length >= MAX_FRAMES) return { frames, unreadable: 0, truncated: true };
     const id = idAt(body, at, idLength);
     let size: number;
@@ -151,8 +152,9 @@ export function readFrames(
       }
     }
     const start = at + headerLength;
-    if (start + size > body.length)
+    if (start + size > body.length) {
       return { frames, unreadable: body.length - at, truncated: false };
+    }
     frames.push({
       id,
       status: version === 2 ? 0 : (body[at + 8] ?? 0),
@@ -206,10 +208,12 @@ function decoder(label: string): TextDecoder {
  */
 export function decodeText(bytes: Uint8Array, encoding: number): string {
   if (encoding === 1) {
-    if (bytes[0] === 0xfe && bytes[1] === 0xff)
+    if (bytes[0] === 0xfe && bytes[1] === 0xff) {
       return decoder('utf-16be').decode(bytes.subarray(2));
-    if (bytes[0] === 0xff && bytes[1] === 0xfe)
+    }
+    if (bytes[0] === 0xff && bytes[1] === 0xfe) {
       return decoder('utf-16le').decode(bytes.subarray(2));
+    }
     return decoder('utf-16le').decode(bytes);
   }
   if (encoding === 2) return decoder('utf-16be').decode(bytes);
@@ -220,8 +224,9 @@ export function decodeText(bytes: Uint8Array, encoding: number): string {
 /** Where the string that starts at `at` ends (its terminator), or the end of the bytes. */
 function terminator(bytes: Uint8Array, at: number, encoding: number): number {
   if (encoding === 1 || encoding === 2) {
-    for (let i = at; i + 1 < bytes.length; i += 2)
+    for (let i = at; i + 1 < bytes.length; i += 2) {
       if (bytes[i] === 0 && bytes[i + 1] === 0) return i;
+    }
     return bytes.length;
   }
   const found = bytes.indexOf(0, at);

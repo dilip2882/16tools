@@ -94,12 +94,12 @@ describe('diffTables', () => {
 
   it('treats differently encoded accents as a change and empty-key rows as rows', async () => {
     const diff = await diffTables(
-      'id,name\n1,caf\u00e9\n,blank\n2,x',
+      'id,name\n1,caf\u00E9\n,blank\n2,x',
       'id,name\n1,cafe\u0301\n,blank\n2,x\n2,y',
       opts({ key: 'id' }),
     );
     expect(diff.changes).toEqual([
-      { kind: 'changed', key: '1', column: 'name', before: 'caf\u00e9', after: 'cafe\u0301' },
+      { kind: 'changed', key: '1', column: 'name', before: 'caf\u00E9', after: 'cafe\u0301' },
       { kind: 'added', key: '2', cells: ['2', 'y'] },
     ]);
     expect(diff.unchanged).toBe(2);

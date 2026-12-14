@@ -63,9 +63,9 @@ export function activeRules(options: Options): string[] {
  */
 export function prepareHtml(text: string): string {
   return text
-    .replace(/\r\n?/g, '\n')
+    .replaceAll(/\r\n?/g, '\n')
     .replace(/^\uFEFF/, ' ')
-    .replace(
+    .replaceAll(
       /<!--(\s*)h(tmlhint)/gi,
       (_all, space: string, rest: string) => `<!--${space}x${rest}`,
     );
@@ -180,8 +180,8 @@ export function excerptAt(line: string, column: number): string {
   const end = start + EXCERPT_LENGTH;
   let piece = line
     .slice(start, end)
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '\uFFFD');
-  piece = piece.replace(/\t/g, ' ').trim();
+    .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '\uFFFD');
+  piece = piece.replaceAll('	', ' ').trim();
   return `${start > 0 ? '…' : ''}${piece}${end < line.length ? '…' : ''}`;
 }
 

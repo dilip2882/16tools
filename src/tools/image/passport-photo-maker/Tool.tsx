@@ -111,11 +111,12 @@ export default function PassportPhotoMaker() {
         formats: ['jpeg', 'png'],
         alt: (values) => {
           const spec = safeSpec(values);
-          if (values.layout === 'sheet' && spec)
+          if (values.layout === 'sheet' && spec) {
             return s.altSheet(
               sheetLayout(PAPERS[values.paper], spec).cells.length,
               SPEC_LABEL[values.spec],
             );
+          }
           return s.alt(SPEC_LABEL[values.spec]);
         },
         draw: (context, values, { width, height, source }) => {

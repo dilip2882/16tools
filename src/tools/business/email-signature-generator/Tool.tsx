@@ -19,8 +19,9 @@ const REACT_ATTRIBUTES: Record<string, string> = {
 
 function cssObject(style: Readonly<Record<string, string>> | undefined): CSSProperties {
   const result: Record<string, string> = {};
-  for (const [property, value] of Object.entries(style ?? {}))
-    result[property.replace(/-([a-z])/gu, (_, letter: string) => letter.toUpperCase())] = value;
+  for (const [property, value] of Object.entries(style ?? {})) {
+    result[property.replaceAll(/-([a-z])/gu, (_, letter: string) => letter.toUpperCase())] = value;
+  }
   return result;
 }
 
@@ -50,8 +51,9 @@ function render(node: SigNode | string, key: number): ReactNode {
     );
   }
   const props: Record<string, unknown> = { key, style };
-  for (const [name, value] of Object.entries(node.attrs ?? {}))
+  for (const [name, value] of Object.entries(node.attrs ?? {})) {
     props[REACT_ATTRIBUTES[name] ?? name] = value;
+  }
   if (node.tag === 'a') {
     props.target = '_blank';
     props.rel = code`noopener noreferrer`;

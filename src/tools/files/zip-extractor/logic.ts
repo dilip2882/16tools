@@ -42,7 +42,7 @@ const METHOD_DEFLATED = 8;
  */
 const CP437_HIGH =
   // eslint-disable-next-line toolbox/no-hardcoded-strings -- a character table, not text anyone reads.
-  'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0';
+  'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00A0';
 
 /** Throws on bytes that are not UTF-8, where the lenient decoder substitutes U+FFFD. */
 const STRICT_UTF8 = new TextDecoder('utf-8', { fatal: true });
@@ -65,7 +65,7 @@ const tooLarge = (reason: string) =>
  */
 export function safeEntryPath(raw: string): string {
   return raw
-    .replace(/\\/g, '/')
+    .replaceAll('\\', '/')
     .replace(/^[a-zA-Z]:/, '')
     .split('/')
     .filter((segment) => segment && segment !== '.' && segment !== '..')

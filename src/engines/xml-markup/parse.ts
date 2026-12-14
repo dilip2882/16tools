@@ -419,8 +419,9 @@ function parse(text: string): XmlParseResult {
       at++;
       while (at < length && isSpace(text.charCodeAt(at))) at++;
       const quote = text[at];
-      if (quote !== '"' && quote !== "'")
+      if (quote !== '"' && quote !== "'") {
         throw new Failure('unquotedAttribute', at, { name: attribute });
+      }
       const valueEnd = text.indexOf(quote, at + 1);
       if (valueEnd < 0) throw new Failure('unfinishedTag', i, { name });
       const value = text.slice(at + 1, valueEnd);

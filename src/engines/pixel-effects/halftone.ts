@@ -218,8 +218,9 @@ export function halftoneSvg(
   result: Halftone,
   colors: { ink: string; paper: string | null },
 ): string {
-  if (result.count > MAX_SVG_DOTS)
+  if (result.count > MAX_SVG_DOTS) {
     throw new ToolError(s.tooManySvgDots(result.count, MAX_SVG_DOTS));
+  }
   const ink = checkColor(colors.ink);
   const paper = colors.paper === null ? null : checkColor(colors.paper);
   const { width: w, height: h, dots } = result;

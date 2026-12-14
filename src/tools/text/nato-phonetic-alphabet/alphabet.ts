@@ -2,7 +2,7 @@
 
 /** A word as the decoder looks it up: lower case, letters and digits only. */
 export function keyOf(word: string): string {
-  return word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  return word.toLowerCase().replaceAll(/[^\p{L}\p{N}]/gu, '');
 }
 
 /*

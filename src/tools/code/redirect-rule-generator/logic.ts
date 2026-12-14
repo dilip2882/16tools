@@ -38,7 +38,7 @@ const ABSOLUTE = /^https?:\/\//i;
 
 function splitLine(line: string): string[] {
   return line
-    .replace(/(?:->|=>|→)/g, ' ')
+    .replaceAll(/(?:->|=>|→)/g, ' ')
     .split(/[\s,]+/)
     .filter((part) => part !== '');
 }
@@ -112,12 +112,12 @@ export function parseRedirects(input: string): Redirect[] {
 }
 
 const REGEX_SPECIAL = /[\\^$.*+?()[\]{}|]/g;
-const escapeRegex = (text: string) => text.replace(REGEX_SPECIAL, '\\$&');
+const escapeRegex = (text: string) => text.replaceAll(REGEX_SPECIAL, '\\$&');
 
 /** Apache and nginx split arguments on spaces; quote any that holds one. */
 function configArgument(text: string, special: RegExp): string {
   if (!special.test(text)) return text;
-  return `"${text.replace(/["\\]/g, '\\$&')}"`;
+  return `"${text.replaceAll(/["\\]/g, '\\$&')}"`;
 }
 
 function hasQuery(url: string): boolean {
@@ -132,7 +132,7 @@ function apacheRules(redirects: Redirect[], options: Options): string[] {
     const optional = options.trailingSlash && !redirect.path.endsWith('/') ? '/?' : '';
     const pattern = configArgument(`^${body}${optional}$`, /[\s"]/);
     // $ and % start back-references in a substitution.
-    const target = configArgument(redirect.to.replace(/[$%]/g, '\\$&'), /[\s"]/);
+    const target = configArgument(redirect.to.replaceAll(/[$%]/g, '\\$&'), /[\s"]/);
     // NE: the target is already encoded and must not be encoded twice.
     // QSD: a rule that matched a query string should not pass it on.
     const flags = [`R=${options.status}`, 'L', 'NE'];
@@ -153,7 +153,7 @@ function nginxRules(redirects: Redirect[], options: Options): string[] {
   const out = [s.nginxHeader];
   for (const redirect of redirects) {
     // nginx expands $variables in return; %24 is the same URL without that risk.
-    const target = configArgument(redirect.to.replace(/\$/g, '%24'), NGINX_SPECIAL);
+    const target = configArgument(redirect.to.replaceAll('$', '%24'), NGINX_SPECIAL);
     out.push('');
     if (redirect.query !== '') {
       // Locations never see the query string; $request_uri is the request line as sent.
@@ -165,7 +165,7 @@ function nginxRules(redirects: Redirect[], options: Options): string[] {
     }
     // Pass the visitor's query string on, unless the new URL brings its own.
     const keep = hasQuery(redirect.to) ? '' : code`$is_args$args`;
-    const destination = configArgument(redirect.to.replace(/\$/g, '%24') + keep, NGINX_SPECIAL);
+    const destination = configArgument(redirect.to.replaceAll('$', '%24') + keep, NGINX_SPECIAL);
     const paths = [redirect.path];
     if (options.trailingSlash && !redirect.path.endsWith('/')) paths.push(`${redirect.path}/`);
     for (const path of paths) {
@@ -180,7 +180,7 @@ function nginxRules(redirects: Redirect[], options: Options): string[] {
 
 /** Netlify reads ":name" at the start of a segment and "*" as placeholders. */
 function netlifyPath(path: string): string {
-  return path.replace(/\*/g, '%2A').replace(/\/:/g, '/%3A');
+  return path.replaceAll('*', '%2A').replaceAll('/:', '/%3A');
 }
 
 function netlifyRules(
@@ -209,7 +209,7 @@ function netlifyRules(
 
 /** Vercel's sources are path-to-regexp patterns, where these characters mean something. */
 function vercelSource(path: string): string {
-  return path.replace(/[:*+?()[\]{}\\]/g, '\\$&');
+  return path.replaceAll(/[:*+?()[\]{}\\]/g, '\\$&');
 }
 
 type VercelRedirect = {

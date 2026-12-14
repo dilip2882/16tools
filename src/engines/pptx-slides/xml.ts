@@ -30,7 +30,7 @@ const NAMED: Readonly<Record<string, string>> = {
 /** Decodes the predefined entities and numeric character references; nothing else. */
 export function decodeEntities(text: string): string {
   if (!text.includes('&')) return text;
-  return text.replace(/&(#[xX][0-9a-fA-F]{1,8}|#[0-9]{1,10}|amp|lt|gt|quot|apos);/g, (all, ref) => {
+  return text.replaceAll(/&(#[xX][0-9a-fA-F]{1,8}|#[0-9]{1,10}|amp|lt|gt|quot|apos);/g, (all, ref) => {
     const name = String(ref);
     if (name.startsWith('#')) {
       const point =

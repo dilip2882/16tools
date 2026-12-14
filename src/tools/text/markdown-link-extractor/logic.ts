@@ -38,7 +38,7 @@ const KIND_LABELS: Record<LinkKind, string> = {
  * Upper-casing first folds "ß" to "ss" as the parser does, so uses are counted against the right definition.
  */
 function normaliseLabel(label: string): string {
-  return label.trim().replace(/\s+/g, ' ').toLowerCase().toUpperCase().toLowerCase();
+  return label.trim().replaceAll(/\s+/g, ' ').toLowerCase().toUpperCase().toLowerCase();
 }
 
 /** The visible text of inline tokens, with images contributing their alternative text. */
@@ -47,8 +47,9 @@ function plainText(tokens: Token[] | undefined): string {
   for (const token of tokens ?? []) {
     if (token.type === 'html') continue;
     if (token.type === 'image') out += token.text;
-    else if ('tokens' in token && Array.isArray(token.tokens) && token.tokens.length > 0)
+    else if ('tokens' in token && Array.isArray(token.tokens) && token.tokens.length > 0) {
       out += plainText(token.tokens);
+    }
     else if ('text' in token && typeof token.text === 'string') out += token.text;
   }
   return out;
@@ -108,7 +109,7 @@ function walk(tokens: Token[], links: FoundLink[], definitions: Definition[]): v
 /** Finds every link, image and reference definition, in document order. */
 export async function extractLinks(markdown: string): Promise<Extraction> {
   const { Lexer } = await import('marked');
-  const text = markdown.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+  const text = markdown.replace(/^﻿/, '').replaceAll(/\r\n?/g, '\n');
   const links: FoundLink[] = [];
   const definitions: Definition[] = [];
   try {

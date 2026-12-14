@@ -67,16 +67,16 @@ export function shrinkToWidth(fontSize: number, measured: number, width: number)
 
 function escapeXml(text: string): string {
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\'', '&apos;');
 }
 
 /** Characters XML 1.0 does not allow at all, even escaped. */
 function stripInvalidXml(text: string): string {
-  return text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, '');
+  return text.replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '');
 }
 
 /** The placeholder as an SVG document that scales to any size. */

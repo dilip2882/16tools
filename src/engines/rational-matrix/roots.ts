@@ -255,8 +255,9 @@ export function rootsOf(poly: Poly, exact = true): Root[] {
     let best = 0;
     lower.forEach((b, j) => {
       const mate = lower[best] as C;
-      if (Math.hypot(b.re - a.re, b.im + a.im) < Math.hypot(mate.re - a.re, mate.im + a.im))
+      if (Math.hypot(b.re - a.re, b.im + a.im) < Math.hypot(mate.re - a.re, mate.im + a.im)) {
         best = j;
+      }
     });
     const b = lower.splice(best, 1)[0] ?? { re: a.re, im: -a.im };
     return { re: (a.re + b.re) / 2, im: (a.im - b.im) / 2 };

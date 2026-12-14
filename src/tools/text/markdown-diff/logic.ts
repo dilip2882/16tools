@@ -26,12 +26,12 @@ export const DIFF_LIMITS: DiffLimits = { timeoutMs: 5000, maxEdits: Infinity };
 
 /** Line endings made uniform and a final newline added, so the last line compares like the others. */
 function normalise(text: string): string {
-  const unix = text.replace(/\r\n?/g, '\n');
+  const unix = text.replaceAll(/\r\n?/g, '\n');
   return unix === '' || unix.endsWith('\n') ? unix : `${unix}\n`;
 }
 
 function itemKey(item: string, ignoreWhitespace: boolean): string {
-  return ignoreWhitespace ? item.replace(/\s+/g, ' ').trim() : item;
+  return ignoreWhitespace ? item.replaceAll(/\s+/g, ' ').trim() : item;
 }
 
 function sharedTokens(ids: number[], other: Set<number>): { at: number[]; ids: number[] } {
@@ -112,8 +112,9 @@ async function diffByKey(
   while (oldAt < before.length || newAt < after.length) {
     const removedFrom = oldAt;
     while (oldAt < before.length && !keptBefore[oldAt]) oldAt += 1;
-    if (oldAt > removedFrom)
+    if (oldAt > removedFrom) {
       runs.push({ kind: 'removed', items: before.slice(removedFrom, oldAt) });
+    }
 
     const addedFrom = newAt;
     while (newAt < after.length && !keptAfter[newAt]) newAt += 1;

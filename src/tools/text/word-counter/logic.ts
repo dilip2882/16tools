@@ -110,7 +110,7 @@ function measure(text: string, words: string[]): TextMetrics {
   return {
     words: words.length,
     characters: graphemeCount(text),
-    charactersNoSpaces: graphemeCount(text.replace(/\s+/gu, '')),
+    charactersNoSpaces: graphemeCount(text.replaceAll(/\s+/gu, '')),
     sentences: countSentences(text),
     paragraphs: text.split(/\n\s*\n/).filter((block) => block.trim()).length,
     lines: text ? text.split('\n').length : 0,

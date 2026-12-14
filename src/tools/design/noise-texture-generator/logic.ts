@@ -50,8 +50,9 @@ export function renderNoise(
     height < 1 ||
     width > MAX_EDGE ||
     height > MAX_EDGE
-  )
+  ) {
     throw new ToolError(s.badSize(MAX_EDGE));
+  }
   const grain = Math.min(8, Math.max(1, Math.round(options.grain) || 1));
   const strength = Math.min(100, Math.max(0, options.opacity || 0)) / 100;
   const random = seededRandom(Math.round(options.seed) || 0);

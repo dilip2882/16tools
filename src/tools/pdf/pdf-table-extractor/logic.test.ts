@@ -444,8 +444,9 @@ describe('pages', () => {
     ];
     const expected = tablesOf(page(runs));
     expect(expected).toHaveLength(2);
-    for (const seed of [1, 2, 3, 99])
+    for (const seed of [1, 2, 3, 99]) {
       expect(tablesOf(page(shuffled(runs, seed)))).toEqual(expected);
+    }
     expect(tablesOf(page([...runs].reverse()))).toEqual(expected);
   });
 

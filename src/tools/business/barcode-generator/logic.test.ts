@@ -16,7 +16,7 @@ const allBits = (format: Parameters<typeof encodeBarcode>[0], value: string) =>
     .segments.map((segment) => segment.bits)
     .join('');
 
-const trimSpaces = (bits: string) => bits.replace(/^0+|0+$/g, '');
+const trimSpaces = (bits: string) => bits.replaceAll(/^0+|0+$/g, '');
 
 const layoutOptions = { moduleWidth: 2, barHeight: 100, margin: 10, showText: true, fontSize: 20 };
 

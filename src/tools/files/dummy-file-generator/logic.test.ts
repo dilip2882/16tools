@@ -73,8 +73,9 @@ describe('contentSource', () => {
     const size = CHUNK_BYTES * 2 + 5;
     const bytes = whole(contentSource(size, 'text', pattern));
     const expected = new Uint8Array(size);
-    for (let index = 0; index < size; index++)
+    for (let index = 0; index < size; index++) {
       expected[index] = pattern[index % pattern.length] as number;
+    }
     expect(bytes).toEqual(expected);
     // A small file is the first copies of the text, cut at the size.
     const small = whole(contentSource(15, 'text', patternBytes('abc\n')));

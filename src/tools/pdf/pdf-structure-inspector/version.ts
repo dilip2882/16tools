@@ -45,8 +45,9 @@ function encryptionSections(encryption: EncryptionFacts): ReadoutSection[] {
       ],
     },
   ];
-  if (encryption.method === 'rc4')
+  if (encryption.method === 'rc4') {
     sections.push({ kind: 'note', tone: 'warn', text: s.versionRc4Weak });
+  }
   const p = encryption.permissions;
   if (p) {
     const row = (label: string, value: boolean | null): ReadoutRow[] =>
@@ -166,16 +167,18 @@ export function buildVersionReadout(result: PdfInspection): Readout {
         },
       ],
     });
-    if (document.suspectTags)
+    if (document.suspectTags) {
       sections.push({ kind: 'note', tone: 'warn', text: s.versionSuspects });
+    }
   } else {
     sections.push({ kind: 'note', tone: 'info', text: s.versionLockedNote });
   }
 
   const webRows: ReadoutRow[] = [];
   if (!linearization) webRows.push({ label: s.versionLinearized, value: s.versionLinearizedNo });
-  else if (fastWebView)
+  else if (fastWebView) {
     webRows.push({ label: s.versionLinearized, value: s.versionLinearizedYes, tone: 'ok' });
+  }
   else webRows.push({ label: s.versionLinearized, value: s.versionLinearizedStale, tone: 'warn' });
   if (linearization?.pageCount != null) {
     webRows.push({ label: s.versionPagesDeclared, value: String(linearization.pageCount) });
@@ -201,8 +204,9 @@ export function buildVersionReadout(result: PdfInspection): Readout {
         { label: s.versionPdfua, value: pdfua ? s.versionPdfuaValue(pdfua) : noClaim },
       ],
     });
-    if (pdfa || pdfx || pdfua)
+    if (pdfa || pdfx || pdfua) {
       sections.push({ kind: 'note', tone: 'info', text: s.versionClaimsNote });
+    }
   }
 
   return {

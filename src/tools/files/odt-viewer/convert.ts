@@ -76,10 +76,10 @@ const SKIPPED = new Set([
 
 export function escapeHtml(text: string): string {
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 }
 
 function readLook(part: OdfPart, properties: XmlElement): TextLook {
@@ -320,8 +320,9 @@ export function convertBody(part: OdfPart, body: XmlElement, styles: StyleSheet)
         const kind = part.name(child.name);
         if (kind === 'table:table-row') rows.push({ row: child, header });
         else if (kind === 'table:table-header-rows') collect(child, true);
-        else if (kind === 'table:table-rows' || kind === 'table:table-row-group')
+        else if (kind === 'table:table-rows' || kind === 'table:table-row-group') {
           collect(child, header);
+        }
       }
     };
     collect(element, false);
@@ -377,7 +378,7 @@ export function convertBody(part: OdfPart, body: XmlElement, styles: StyleSheet)
   function inline(element: XmlElement, look: TextLook, out: Inline) {
     for (const node of element.children) {
       if (node.kind === 'text') {
-        const text = decodeEntities(node.raw).replace(/[ \t\r\n]+/g, ' ');
+        const text = decodeEntities(node.raw).replaceAll(/[ \t\r\n]+/g, ' ');
         if (text) push(out, look, escapeHtml(text), text);
         continue;
       }

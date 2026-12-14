@@ -35,7 +35,7 @@ export function lookupOne(line: string): Lookup {
         };
       }
       const standard = Object.hasOwn(ALIASES, bare) ? ALIASES[bare] : undefined;
-      if (standard)
+      if (standard) {
         return {
           query,
           kind: 'type',
@@ -43,6 +43,7 @@ export function lookupOne(line: string): Lookup {
           alias: bare,
           exts: extsByType.get(standard) ?? [],
         };
+      }
       const exts = extsByType.get(bare);
       if (exts) return { query, kind: 'type', type: bare, exts };
       // "photos/a.png" also fits the type pattern; read it as a path when its extension is known.
@@ -95,8 +96,9 @@ export function lookup(text: string): Readout {
         rows.push([item.query, s.notFound, '']);
         notes.push({ kind: 'note', tone: 'warn', text: s.unknownNote(item.query) });
       } else {
-        for (const type of item.types)
+        for (const type of item.types) {
           rows.push([item.query, type, extList(extsByType.get(type) ?? [])]);
+        }
       }
     } else if (item.kind === 'type') {
       if (item.exts === null) {
@@ -104,8 +106,9 @@ export function lookup(text: string): Readout {
         notes.push({ kind: 'note', tone: 'warn', text: s.unknownNote(item.query) });
       } else {
         rows.push([item.query, item.type, extList(item.exts)]);
-        if (item.alias)
+        if (item.alias) {
           notes.push({ kind: 'note', tone: 'info', text: s.aliasNote(item.alias, item.type) });
+        }
       }
     } else if (item.types.length === 0) {
       rows.push([item.query, s.notFound, '']);

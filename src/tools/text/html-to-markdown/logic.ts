@@ -43,7 +43,7 @@ function pipeTable(table: Element, cellToMarkdown: (html: string) => string): st
         .map((line) => line.trim())
         .filter(Boolean)
         .join('<br>')
-        .replace(/\|/g, '\\|');
+        .replaceAll('|', '\\|');
       cells.push({ text, align: (cell.getAttribute('align') ?? '').toLowerCase() });
       const span = Math.min(Number(cell.getAttribute('colspan')) || 1, 1000);
       for (let i = 1; i < span; i += 1) cells.push({ text: '', align: '' });

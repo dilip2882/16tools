@@ -97,7 +97,7 @@ function openWithNode(
     const local = archive.readUInt32LE(at + 42);
     const name = archive.subarray(at + 46, at + 46 + nameLength).toString('utf8');
     // Names beyond ASCII are flagged as UTF-8, so every archive program reads them alike.
-    if (/[^\x20-\x7e]/.test(name)) expect(flags & 0x0800).toBe(0x0800);
+    if (/[^\x20-\x7E]/.test(name)) expect(flags & 0x0800).toBe(0x0800);
     expect(flags & 1).toBe(1); // encrypted
     const extra = archive.subarray(at + 46 + nameLength, at + 46 + nameLength + extraLength);
     let strength = 0;
@@ -191,7 +191,7 @@ describe('entryNames', () => {
 
 describe('entryNames: control characters', () => {
   it('replaces line breaks, tabs and other control characters', () => {
-    expect(entryNames(['a\nb.txt', 'tab\there', 'del\u007f', 'c\u0085d', 'ok.txt'])).toEqual([
+    expect(entryNames(['a\nb.txt', 'tab\there', 'del\u007F', 'c\u0085d', 'ok.txt'])).toEqual([
       'a_b.txt',
       'tab_here',
       'del_',

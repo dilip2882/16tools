@@ -82,10 +82,12 @@ export function gcdLcmReadout(inputs: Inputs): Readout {
       ],
     },
   ];
-  if (numbers.every((n) => n === 0n))
+  if (numbers.every((n) => n === 0n)) {
     sections.push({ kind: 'note', tone: 'info', text: s.allZero });
-  else if (numbers.some((n) => n === 0n))
+  }
+  else if (numbers.some((n) => n === 0n)) {
     sections.push({ kind: 'note', tone: 'info', text: s.someZero });
+  }
   if (result.gcd === 1n) sections.push({ kind: 'note', tone: 'info', text: s.coprime });
   if (numbers.some((n) => n < 0n)) sections.push({ kind: 'note', tone: 'info', text: s.negatives });
   if (digitCount(result.gcd) > SHORT_DIGITS) {

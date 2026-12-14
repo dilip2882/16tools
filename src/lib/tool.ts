@@ -691,7 +691,7 @@ export function fieldValueProblem(definition: Field, value: unknown): string | n
 function normaliseCopy(text: string): string[] {
   return text
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replaceAll(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
     .split(' ')
     .filter(Boolean);

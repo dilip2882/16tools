@@ -27,7 +27,7 @@ const LIST_MARKER = /^(\s*(?:[-*+]|\d+[.)])\s+)/;
 /** Splits footer text into footers. Indented lines continue the footer above them. */
 export function parseFooters(text: string): Footer[] {
   const footers: Footer[] = [];
-  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const lines = text.replaceAll(/\r\n?/g, '\n').split('\n');
   lines.forEach((raw, index) => {
     const line = raw.replace(/\s+$/, '');
     if (line.trim() === '') return;
@@ -80,7 +80,7 @@ function wrapLine(line: string, width: number): string[] {
  */
 export function wrapText(text: string, width = WRAP_WIDTH): string {
   return text
-    .replace(/\r\n?/g, '\n')
+    .replaceAll(/\r\n?/g, '\n')
     .split('\n')
     .flatMap((line) => wrapLine(line.replace(/\s+$/, ''), width))
     .join('\n');
@@ -88,11 +88,11 @@ export function wrapText(text: string, width = WRAP_WIDTH): string {
 
 /** Quotes a value for a POSIX shell. */
 export function shellQuote(value: string): string {
-  return `'${value.replace(/'/g, `'\\''`)}'`;
+  return `'${value.replaceAll('\'', `'\\''`)}'`;
 }
 
 export function buildCommit(inputs: Inputs): Commit {
-  const description = inputs.description.replace(/\s+/g, ' ').trim();
+  const description = inputs.description.replaceAll(/\s+/g, ' ').trim();
   if (description === '') throw new ToolError(s.needDescription);
   const scope = inputs.scope.trim();
   if (/[():\r\n]/.test(scope)) throw new ToolError(s.badScope);
@@ -109,7 +109,7 @@ export function buildCommit(inputs: Inputs): Commit {
     );
 
   const header = code`${inputs.type}${scope ? code`(${scope})` : ''}${inputs.breaking ? '!' : ''}: ${description}`;
-  const rawBody = inputs.body.replace(/\r\n?/g, '\n').replace(/^\n+|\s+$/g, '');
+  const rawBody = inputs.body.replaceAll(/\r\n?/g, '\n').replaceAll(/^\n+|\s+$/g, '');
   const body = inputs.wrapBody ? wrapText(rawBody) : rawBody;
   const footerText = footers
     .map((footer) => `${footer.token}${footer.separator}${footer.value}`)

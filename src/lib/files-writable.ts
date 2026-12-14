@@ -14,7 +14,7 @@ export function startsAs(type: CanvasImageType, head: Uint8Array): boolean {
     case 'image/jpeg':
       return head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
     case 'image/png':
-      return ascii(head, 0, 8) === '\x89PNG\r\n\x1a\n';
+      return ascii(head, 0, 8) === '\x89PNG\r\n\x1A\n';
     case 'image/webp':
       return ascii(head, 0, 4) === 'RIFF' && ascii(head, 8, 4) === 'WEBP';
     case 'image/avif':

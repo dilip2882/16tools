@@ -168,9 +168,9 @@ describe('readInput', () => {
     for (const text of [
       pem(rsa.publicKey, { type: 'spki' }),
       bytesToBase64(bytes),
-      bytesToBase64(bytes).replace(/(.{60})/g, '$1\n'),
+      bytesToBase64(bytes).replaceAll(/(.{60})/g, '$1\n'),
       hex,
-      hex.toUpperCase().replace(/(..)/g, '$1:'),
+      hex.toUpperCase().replaceAll(/(..)/g, '$1:'),
     ]) {
       expect(readInput(text)[0]?.der).toEqual(bytes);
     }
@@ -231,7 +231,7 @@ describe('convert', () => {
   it('warns about private keys and about a label that does not match the data', () => {
     const key = convert(pem(ed.privateKey, { type: 'pkcs8' }), AUTO).blocks[0]!;
     expect(JSON.stringify(key.readout)).toContain(s.privateWarning);
-    const mislabelled = pem(ed.publicKey, { type: 'spki' }).replace(/PUBLIC KEY/g, 'CERTIFICATE');
+    const mislabelled = pem(ed.publicKey, { type: 'spki' }).replaceAll('PUBLIC KEY', 'CERTIFICATE');
     const block = convert(mislabelled, AUTO).blocks[0]!;
     expect(block.pemLabel).toBe('PUBLIC KEY');
     expect(JSON.stringify(block.readout)).toContain(s.labelMismatch('CERTIFICATE', 'PUBLIC KEY'));

@@ -236,10 +236,10 @@ export function layoutBarcode(encoded: EncodedBarcode, options: LayoutOptions): 
 
 function escapeXml(text: string): string {
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 }
 
 /** A standalone SVG of the layout. Colors are the field's #rrggbb values. */

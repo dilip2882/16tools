@@ -96,7 +96,7 @@ export function numberText(value: number, decimal: ',' | '.' = localeDecimalSepa
  * either ("250,000").
  */
 export function parseNumberText(text: string, group: string = localeGroupSeparator()): NumberText {
-  const cleaned = text.trim().replace(MINUS_SIGNS, '-').replace(GROUPING_MARKS, '$1');
+  const cleaned = text.trim().replace(MINUS_SIGNS, '-').replaceAll(GROUPING_MARKS, '$1');
   const shape = SHAPE.exec(cleaned);
   if (!shape) return INVALID;
   const [, sign = '', body = '', exponentSign, exponentDigits] = shape;

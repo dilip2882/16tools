@@ -122,7 +122,7 @@ export function tidyInlines(inlines: Inline[]): Inline[] {
       atLineStart = true;
       continue;
     }
-    let text = run.text.replace(/[ \t\n\r\f]+/g, ' ');
+    let text = run.text.replaceAll(/[ \t\n\r\f]+/g, ' ');
     if (atLineStart || out[out.length - 1]?.text.endsWith(' ')) text = text.replace(/^ /, '');
     if (text === '') continue;
     out.push({ ...run, text });
@@ -205,7 +205,7 @@ class Mapper {
     if (depth > MAX_NESTING) throw new ToolError(s.tooDeep);
     if (isText(node)) {
       // A newline in the source is only whitespace; a run of exactly "\n" means <br>.
-      const text = (node.textContent ?? '').replace(/\n/g, ' ');
+      const text = (node.textContent ?? '').replaceAll('\n', ' ');
       if (text !== '') into.push({ text, ...style });
       return;
     }

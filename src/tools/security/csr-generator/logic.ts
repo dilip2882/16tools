@@ -155,8 +155,8 @@ export function fileBase(commonName: string): string {
     .trim()
     .toLowerCase()
     .replace(/^\*\./, 'wildcard.')
-    .replace(/[^a-z0-9.-]+/g, '-')
-    .replace(/^[-.]+|[-.]+$/g, '')
+    .replaceAll(/[^a-z0-9.-]+/g, '-')
+    .replaceAll(/^[-.]+|[-.]+$/g, '')
     .slice(0, 64);
   return base === '' ? code`request` : base;
 }

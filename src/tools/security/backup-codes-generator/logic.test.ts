@@ -81,8 +81,9 @@ describe('generateCode', () => {
   it('spreads digits evenly', () => {
     const counts = new Array<number>(10).fill(0);
     for (let n = 0; n < 2000; n += 1) {
-      for (const digit of generateCode({ ...BASE, length: 10, grouping: 'none' }))
+      for (const digit of generateCode({ ...BASE, length: 10, grouping: 'none' })) {
         counts[Number(digit)]! += 1;
+      }
     }
     // 20,000 digits: each should be near 2,000.
     for (const count of counts) expect(Math.abs(count - 2000)).toBeLessThan(250);

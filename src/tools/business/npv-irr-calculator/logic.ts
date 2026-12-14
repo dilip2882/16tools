@@ -27,7 +27,7 @@ function parseAmount(token: string, position: number): number {
   } else if (text.startsWith('+')) {
     text = text.slice(1);
   }
-  if (GROUPED.test(text)) text = text.replace(/,/g, '');
+  if (GROUPED.test(text)) text = text.replaceAll(',', '');
   if (!NUMBER.test(text)) {
     throw new ToolError(s.notAnAmount(token, position), { detail: s.amountHint });
   }

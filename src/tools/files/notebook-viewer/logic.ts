@@ -49,16 +49,17 @@ function own(object: Obj, key: string): Json | undefined {
 /** nbformat stores multi-line strings either whole or as a list of lines. */
 export function joinText(value: Json | undefined): string {
   if (typeof value === 'string') return value;
-  if (Array.isArray(value))
+  if (Array.isArray(value)) {
     return value.map((line) => (typeof line === 'string' ? line : '')).join('');
+  }
   return '';
 }
 
-const ANSI = /\u001b\[[0-9;?]*[ -/]*[@-~]|\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)/g;
+const ANSI = /\u001B\[[0-9;?]*[ -/]*[@-~]|\u001B\][^\u0007\u001B]*(?:\u0007|\u001B\\)/g;
 
 /** Terminal colour codes, which tracebacks are full of, removed. */
 export function stripAnsi(text: string): string {
-  return text.replace(ANSI, '');
+  return text.replaceAll(ANSI, '');
 }
 
 function cut(text: string): { text: string; truncated: boolean } {
@@ -74,7 +75,7 @@ function imageUrl(mime: string, value: Json | undefined): string | null {
     // Shown through <img>, where an SVG cannot run scripts or load anything.
     return data.trim() ? code`data:image/svg+xml;base64,${encodeText(data)}` : null;
   }
-  const compact = data.replace(/\s+/g, '');
+  const compact = data.replaceAll(/\s+/g, '');
   if (!compact || !BASE64.test(compact)) return null;
   return code`data:${mime};base64,${compact}`;
 }

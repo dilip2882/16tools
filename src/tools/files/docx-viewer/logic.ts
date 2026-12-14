@@ -330,7 +330,7 @@ export type LinkVerdict = { kind: 'web' | 'mail'; href: string } | { kind: 'anch
  */
 export function judgeLink(raw: string): LinkVerdict {
   // Browsers ignore tabs and line breaks inside a URL, and controls and spaces around it.
-  const value = raw.replace(/[\t\n\r]/g, '').replace(/^[\u0000- ]+|[\u0000- ]+$/g, '');
+  const value = raw.replaceAll(/[\t\n\r]/g, '').replaceAll(/^[\u0000- ]+|[\u0000- ]+$/g, '');
   if (value.startsWith('#')) return value.length > 1 ? { kind: 'anchor' } : { kind: 'blocked' };
   let url: URL;
   try {
@@ -348,12 +348,12 @@ export function judgeLink(raw: string): LinkVerdict {
 /** Decodes CSS escapes and drops comments, so a hidden "url(" cannot slip past a check. */
 export function normaliseCss(text: string): string {
   return text
-    .replace(/\/\*[\s\S]*?(?:\*\/|$)/g, ' ')
-    .replace(/\\([0-9a-f]{1,6})[ \t\n\r\f]?/gi, (_, hex: string) => {
+    .replaceAll(/\/\*[\s\S]*?(?:\*\/|$)/g, ' ')
+    .replaceAll(/\\([0-9a-f]{1,6})[ \t\n\r\f]?/gi, (_, hex: string) => {
       const code = Number.parseInt(hex, 16);
       return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '�';
     })
-    .replace(/\\([^\n0-9a-f])/gi, '$1')
+    .replaceAll(/\\([^\n0-9a-f])/gi, '$1')
     .toLowerCase();
 }
 
@@ -361,7 +361,7 @@ export function normaliseCss(text: string): string {
 function allowedTarget(target: string): boolean {
   const value = target
     .trim()
-    .replace(/^['"]|['"]$/g, '')
+    .replaceAll(/^['"]|['"]$/g, '')
     .trim();
   return /^data:/i.test(value) || value.startsWith('#');
 }
@@ -388,8 +388,8 @@ export function cssReachesOut(text: string): boolean {
 export function cleanCss(text: string): string | null {
   if (!cssReachesOut(text)) return text;
   const cleaned = text
-    .replace(/@import[^;]*;?/gi, '')
-    .replace(/url\s*\(\s*(['"]?)([\s\S]*?)\1\s*\)/gi, (whole, _quote, target: string) =>
+    .replaceAll(/@import[^;]*;?/gi, '')
+    .replaceAll(/url\s*\(\s*(['"]?)([\s\S]*?)\1\s*\)/gi, (whole, _quote, target: string) =>
       allowedTarget(target) ? whole : 'none',
     );
   return cssReachesOut(cleaned) ? null : cleaned;
@@ -405,7 +405,7 @@ const ABSURD_LENGTH = 100_000;
  */
 export function absurdSize(value: string): boolean {
   const lengths = value
-    .replace(/url\([^)]*\)|"[^"]*"|'[^']*'|#[0-9a-f]+/gi, ' ')
+    .replaceAll(/url\([^)]*\)|"[^"]*"|'[^']*'|#[0-9a-f]+/gi, ' ')
     .matchAll(
       /(-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(px|pt|pc|in|cm|mm|q|em|rem|ex|ch|vw|vh|vmin|vmax|%)?/gi,
     );

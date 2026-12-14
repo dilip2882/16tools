@@ -102,14 +102,15 @@ export function buildGitignore(selected: Iterable<string>, custom = ''): Gitigno
       kept.push(line);
       patterns += 1;
     }
-    if (kept.some((line) => !line.startsWith('#')))
+    if (kept.some((line) => !line.startsWith('#'))) {
       blocks.push([heading(label), ...kept].join('\n'));
+    }
   };
 
   for (const template of TEMPLATES) {
     if (chosen.has(template.id)) addSection(template.label, template.lines);
   }
-  addSection(s.customSection, custom.replace(/\r\n?/g, '\n').split('\n'));
+  addSection(s.customSection, custom.replaceAll(/\r\n?/g, '\n').split('\n'));
 
   return {
     text: blocks.length > 0 ? `${blocks.join('\n\n')}\n` : '',

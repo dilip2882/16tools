@@ -91,8 +91,9 @@ export function deviationReadout(inputs: DeviationInputs): Readout {
       }),
     },
   ];
-  if (n > TABLE_ROWS)
+  if (n > TABLE_ROWS) {
     sections.push({ kind: 'note', tone: 'info', text: s.tableCut(TABLE_ROWS, n) });
+  }
 
   return {
     summary: {

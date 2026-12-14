@@ -44,13 +44,13 @@ export function compilePattern(source: string, flags: string): RegExp {
 export function groupCount(regex: RegExp): number {
   // An empty alternative always matches, and the result has one slot per group.
   return (
-    (new RegExp(`${regex.source}|`, regex.flags.replace(/[gy]/g, '')).exec('')?.length ?? 1) - 1
+    (new RegExp(`${regex.source}|`, regex.flags.replaceAll(/[gy]/g, '')).exec('')?.length ?? 1) - 1
   );
 }
 
 /** Names of the named groups, in the order they appear. */
 export function groupNames(regex: RegExp): string[] {
-  const groups = new RegExp(`${regex.source}|`, regex.flags.replace(/[gy]/g, '')).exec('')?.groups;
+  const groups = new RegExp(`${regex.source}|`, regex.flags.replaceAll(/[gy]/g, '')).exec('')?.groups;
   return groups ? Object.keys(groups) : [];
 }
 

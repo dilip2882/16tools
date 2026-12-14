@@ -8,8 +8,9 @@ const base: Inputs = { ...defaultValues(fields) };
 describe('STACKS', () => {
   it('ends every stack in a generic family matching its kind', () => {
     const generic = { serif: 'serif', sans: 'sans-serif', mono: 'monospace' } as const;
-    for (const stack of Object.values(STACKS))
+    for (const stack of Object.values(STACKS)) {
       expect(familiesOf(stack.css).at(-1)).toBe(generic[stack.kind]);
+    }
   });
 
   it('offers every stack as a choice, plus custom', () => {
@@ -75,8 +76,9 @@ describe('parseFontList', () => {
       '"Arial',
       'Arial\\',
       '😀 Font',
-    ])
+    ]) {
       expect(() => parseFontList(text), text).toThrow('is not a font name this tool can use');
+    }
   });
 
   it('refuses an empty list and an overlong one', () => {

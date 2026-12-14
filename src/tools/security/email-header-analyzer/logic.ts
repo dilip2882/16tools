@@ -104,8 +104,9 @@ export function formatDelay(ms: number): string {
   let text: string;
   if (total < 60) text = s.seconds(total);
   else if (total < 3600) text = s.minutes(Math.floor(total / 60), total % 60);
-  else if (total < 86_400)
+  else if (total < 86_400) {
     text = s.hours(Math.floor(total / 3600), Math.floor((total % 3600) / 60));
+  }
   else text = s.days(Math.floor(total / 86_400), Math.floor((total % 86_400) / 3600));
   return negative ? s.negative(text) : text;
 }
@@ -184,7 +185,7 @@ export function parseAuthResults(value: string, arc = false): AuthResult[] {
       source,
       method: (match[1] ?? '').toLowerCase(),
       result: (match[2] ?? '').toLowerCase(),
-      detail: (match[3] ?? '').replace(/\s+/g, ' ').trim(),
+      detail: (match[3] ?? '').replaceAll(/\s+/g, ' ').trim(),
     });
   }
   return results;
@@ -202,8 +203,9 @@ export function parseDkimSignature(value: string): DkimSignature {
   const tags = new Map<string, string>();
   for (const part of value.split(';')) {
     const eq = part.indexOf('=');
-    if (eq > 0)
-      tags.set(part.slice(0, eq).trim().toLowerCase(), part.slice(eq + 1).replace(/\s+/g, ''));
+    if (eq > 0) {
+      tags.set(part.slice(0, eq).trim().toLowerCase(), part.slice(eq + 1).replaceAll(/\s+/g, ''));
+    }
   }
   return {
     domain: tags.get('d') ?? '',
@@ -225,7 +227,7 @@ function decodeWord(charset: string, encoding: string, text: string): string | n
     }
   } else {
     const out: number[] = [];
-    const q = text.replace(/_/g, ' ');
+    const q = text.replaceAll('_', ' ');
     for (let index = 0; index < q.length; index += 1) {
       const char = q[index] ?? '';
       if (char === '=' && /^[0-9A-Fa-f]{2}$/.test(q.slice(index + 1, index + 3))) {
@@ -247,8 +249,8 @@ function decodeWord(charset: string, encoding: string, text: string): string | n
 export function decodeEncodedWords(value: string): string {
   // White space between two encoded words is not part of the text.
   return value
-    .replace(/(\?=)\s+(=\?)/g, '$1$2')
-    .replace(
+    .replaceAll(/(\?=)\s+(=\?)/g, '$1$2')
+    .replaceAll(
       /=\?([^?\s]+)\?([BbQq])\?([^?\s]*)\?=/g,
       (whole, charset: string, encoding: string, text: string) =>
         decodeWord(charset, encoding, text) ?? whole,
@@ -337,10 +339,12 @@ export function inspectHeaders(text: string, partial = false): Readout {
   );
   const names = (list: [string, string | undefined][]) =>
     list.map(([m]) => m.toUpperCase()).join(', ');
-  if (failed.length > 0)
+  if (failed.length > 0) {
     notes.push({ kind: 'note', tone: 'danger', text: s.authFailed(names(failed)) });
-  else if (weak.length > 0)
+  }
+  else if (weak.length > 0) {
     notes.push({ kind: 'note', tone: 'warn', text: s.authWeak(names(weak)) });
+  }
   else if (checks.spf === 'pass' && checks.dkim === 'pass' && checks.dmarc === 'pass') {
     notes.push({ kind: 'note', tone: 'ok', text: s.authPassed });
   }

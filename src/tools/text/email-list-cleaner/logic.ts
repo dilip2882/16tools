@@ -70,7 +70,7 @@ export function parseAddress(candidate: string): Address | null {
  */
 export function splitEntries(input: string): string[] {
   const entries: string[] = [];
-  for (const piece of input.replace(INVISIBLE, '').split(ENTRY_BREAK)) {
+  for (const piece of input.replaceAll(INVISIBLE, '').split(ENTRY_BREAK)) {
     const trimmed = piece.trim();
     if (!trimmed) continue;
     const named = NAMED.exec(trimmed);

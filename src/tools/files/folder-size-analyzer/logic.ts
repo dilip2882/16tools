@@ -69,7 +69,7 @@ export type Summary = {
 };
 
 function normalise(path: string): string {
-  return path.replace(/\\/g, '/').replace(/^\/+/, '');
+  return path.replaceAll('\\', '/').replace(/^\/+/, '');
 }
 
 /**
@@ -145,8 +145,9 @@ export function share(part: number, total: number): string {
 
 /** The report for a set of files, as the chosen view. */
 export function analyze(entries: readonly Entry[], options: Options): Readout {
-  if (entries.length === 0)
+  if (entries.length === 0) {
     return { summary: { tone: 'neutral', text: s.emptyFolder }, sections: [] };
+  }
   const summary = summarise(entries);
   const limit = Number(options.top);
   const total = summary.totalSize;

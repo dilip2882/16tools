@@ -45,7 +45,7 @@ const DELIMITER = new Set([0x28, 0x29, 0x3c, 0x3e, 0x5b, 0x5d, 0x7b, 0x7d, 0x2f,
  * still matches.
  */
 export function plainName(written: string): string {
-  return written.replace(/#([0-9a-fA-F]{2})/g, (_escape, pair: string) =>
+  return written.replaceAll(/#([0-9a-fA-F]{2})/g, (_escape, pair: string) =>
     String.fromCharCode(Number.parseInt(pair, 16)),
   );
 }

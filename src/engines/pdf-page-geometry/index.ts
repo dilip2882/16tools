@@ -238,8 +238,9 @@ export async function reshapePage(
     }
     // RD holds distances, not positions: it scales but does not move.
     const rd = annot.lookup(PDFName.of(RD));
-    if (rd instanceof PDFArray && transform.scale !== 1)
+    if (rd instanceof PDFArray && transform.scale !== 1) {
       rd.scalePDFNumbers(transform.scale, transform.scale);
+    }
   }
 
   page.setMediaBox(box.x, box.y, box.width, box.height);

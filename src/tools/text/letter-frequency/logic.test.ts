@@ -85,7 +85,7 @@ describe('index of coincidence', () => {
 
   it('is unchanged by a substitution cipher', () => {
     const plain = 'It was the best of times, it was the worst of times';
-    const shifted = plain.replace(/[a-z]/gi, (c) =>
+    const shifted = plain.replaceAll(/[a-z]/gi, (c) =>
       String.fromCharCode(((c.toLowerCase().charCodeAt(0) - 97 + 7) % 26) + 97),
     );
     expect(indexOfCoincidence(countLetters(shifted, 'latin'))).toBeCloseTo(

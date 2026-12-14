@@ -47,11 +47,12 @@ export function parseInstant(input: string, nowMs: number = Date.now()): ParsedI
     if (digits <= 11) parsed = { ms: value * 1000, source: 'seconds' };
     else if (digits <= 14) parsed = { ms: value, source: 'milliseconds' };
     else if (digits <= 17) parsed = { ms: value / 1000, source: 'microseconds' };
-    else
+    else {
       parsed = {
         ms: Number(BigInt(text.split('.')[0] ?? '0') / 1_000_000n),
         source: 'nanoseconds',
       };
+    }
     return check(parsed);
   }
 

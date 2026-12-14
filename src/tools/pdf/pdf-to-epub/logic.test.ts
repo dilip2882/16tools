@@ -57,7 +57,7 @@ const para = (text: string, page: number, heading = 0, y = 700): Para => ({
 });
 
 /** A word for a number, so lines differ by more than their digits (which running-line keys ignore). */
-const word = (n: number) => String(n).replace(/\d/g, (d) => 'abcdefghij'[Number(d)] ?? '');
+const word = (n: number) => String(n).replaceAll(/\d/g, (d) => 'abcdefghij'[Number(d)] ?? '');
 
 const none: Vocabulary = { plain: new Set(), compound: new Set() };
 const options = (extra: Partial<Options> = {}): Options => ({
@@ -69,7 +69,7 @@ const options = (extra: Partial<Options> = {}): Options => ({
 
 describe('cleanText and escapeXml', () => {
   it('removes every character XML forbids and keeps the rest, astral ones included', () => {
-    expect(cleanText('\u0000a\u0008b\u000bc\u001f d￾￿ e\ud800 f😀 \u0085g')).toBe('abc d e f😀 g');
+    expect(cleanText('\u0000a\u0008b\u000Bc\u001F d￾￿ e\uD800 f😀 \u0085g')).toBe('abc d e f😀 g');
   });
 
   it('turns tabs and line breaks into single spaces and trims', () => {

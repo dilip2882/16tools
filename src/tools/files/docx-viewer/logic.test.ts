@@ -271,8 +271,9 @@ describe('unpackDocx', () => {
     // Same length: one more part named word/document.xml.
     const from = strToU8('word/documenX.xml');
     for (let at = 0; at + from.length <= zip.length; at += 1) {
-      if (from.every((byte, index) => zip[at + index] === byte))
+      if (from.every((byte, index) => zip[at + index] === byte)) {
         zip.set(strToU8('word/document.xml'), at);
+      }
     }
     const result = await unpackDocx(zip, 'twice.docx');
     const repacked = unzipSync(result.bytes);

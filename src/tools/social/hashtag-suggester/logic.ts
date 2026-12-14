@@ -25,7 +25,7 @@ const CLAUSE_BREAK = /[.!?;:,()[\]{}"“”«»…–—|/\\\n\r\t•·]+/u;
 const WORD = /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’][\p{L}\p{M}\p{N}]+)*/gu;
 
 function keyOf(word: string): string {
-  return word.normalize('NFC').toLowerCase().replace(/'/g, '’');
+  return word.normalize('NFC').toLowerCase().replaceAll('\'', '’');
 }
 
 /** Drops an English possessive: "Sam’s" -> "Sam". */
@@ -52,7 +52,7 @@ export function suggest(
 ): { suggestions: Suggestion[]; existing: number } {
   const existingTags = scanHashtags(text, true);
   const existingKeys = new Set(existingTags.map((t) => keyOf(t.key)));
-  const cleaned = text.replace(NOT_WORDS, '\n');
+  const cleaned = text.replaceAll(NOT_WORDS, '\n');
 
   const singles = new Map<string, Suggestion>();
   const pairs = new Map<string, Suggestion>();
@@ -114,7 +114,7 @@ export function toTag(suggestion: Suggestion, letterCase: Options['letterCase'])
     letterCase === 'lower'
       ? suggestion.words.map((w) => w.toLowerCase()).join('')
       : suggestion.words.map(capitalise).join('');
-  return `#${body.replace(/['’]/g, '')}`;
+  return `#${body.replaceAll(/['’]/g, '')}`;
 }
 
 export function suggestHashtags(

@@ -246,7 +246,7 @@ const SHEET_FORBIDDEN = /[[\]:*?/\\]/gu;
 export function sheetNames(names: readonly string[]): string[] {
   const seen = new Set<string>();
   return names.map((name) => {
-    const clean = name.replace(SHEET_FORBIDDEN, ' ').trim().slice(0, 31) || code`Sheet`;
+    const clean = name.replaceAll(SHEET_FORBIDDEN, ' ').trim().slice(0, 31) || code`Sheet`;
     let candidate = clean;
     for (let n = 2; seen.has(candidate.toLowerCase()); n += 1) {
       const suffix = code` (${n})`;

@@ -92,8 +92,8 @@ export function splitCharacters(text: string, segmenter = segmenterFor('grapheme
 
 function collapseSpaces(text: string): string {
   return text
-    .replace(/[^\S\n]+/g, ' ')
-    .replace(/ *\n */g, '\n')
+    .replaceAll(/[^\S\n]+/g, ' ')
+    .replaceAll(/ *\n */g, '\n')
     .trim();
 }
 
@@ -109,7 +109,7 @@ function tokenKey(token: string, options: DiffOptions): string {
   // rather than by rewriting the text first.
   const text =
     options.level === 'lines' && options.ignoreWhitespace
-      ? token.trim().replace(/\s+/g, ' ')
+      ? token.trim().replaceAll(/\s+/g, ' ')
       : token;
   return options.ignoreCase ? text.toLowerCase() : text;
 }

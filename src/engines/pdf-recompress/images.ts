@@ -577,8 +577,9 @@ async function shrinkMask(
     const colors = numberOf(lib, context, filter.params.get(N.Colors)) ?? 1;
     const columns = numberOf(lib, context, filter.params.get(N.Columns)) ?? 1;
     const bpc = numberOf(lib, context, filter.params.get(N.BitsPerComponent)) ?? 8;
-    if (predictor.predictor !== 1 && (colors !== 1 || columns !== from.width || bpc !== 8))
+    if (predictor.predictor !== 1 && (colors !== 1 || columns !== from.width || bpc !== 8)) {
       return 0;
+    }
   }
   let data: Uint8Array | null = stream.contents;
   if (filter.filter === N.FlateDecode) {

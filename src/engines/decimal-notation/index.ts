@@ -54,7 +54,7 @@ function digitCount(n: bigint): number {
 
 function readMantissa(text: string): string | null {
   let m = text;
-  if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(m)) m = m.replace(/,/g, '');
+  if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(m)) m = m.replaceAll(',', '');
   else if (/^\d*,\d*$/.test(m)) m = m.replace(',', '.');
   return /^(\d+(?:\.\d*)?|\.\d+)$/.test(m) ? m : null;
 }
@@ -69,9 +69,9 @@ export function parseNumber(input: string): ParsedNumber {
   if (raw === '') throw new ToolError(s.empty);
   if (raw.length > MAX_LENGTH) throw new ToolError(s.tooLong(MAX_LENGTH));
   const text = raw
-    .replace(/[−‒–]/g, '-')
-    .replace(/[\s   _']/g, '')
-    .replace(/\^?([⁺⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, sup: string) => `^${fromSuperscript(sup)}`);
+    .replaceAll(/[−‒–]/g, '-')
+    .replaceAll(/[\s   _']/g, '')
+    .replaceAll(/\^?([⁺⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, sup: string) => `^${fromSuperscript(sup)}`);
   const invalid = () => {
     const shown = raw.length > 40 ? `${raw.slice(0, 40)}…` : raw;
     return new ToolError(s.notANumber(shown), { detail: s.forms });

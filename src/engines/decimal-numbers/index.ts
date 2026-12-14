@@ -16,7 +16,7 @@ const NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
  * hex and numbers too large for a double, gives `undefined`.
  */
 export function readNumber(token: string): number | undefined {
-  const normal = token.replace(/−/g, '-');
+  const normal = token.replaceAll('−', '-');
   if (!NUMBER.test(normal)) return undefined;
   const value = Number(normal);
   return Number.isFinite(value) ? value : undefined;
@@ -32,7 +32,7 @@ export function tidy(value: number): number {
 export function decimalPlaces(value: number): number {
   if (!Number.isFinite(value) || value === 0) return 0;
   const [mantissa = '', exponent = '0'] = value.toExponential().split('e');
-  const digits = mantissa.replace(/[-.]/g, '').length;
+  const digits = mantissa.replaceAll(/[-.]/g, '').length;
   return Math.max(0, digits - 1 - Number(exponent));
 }
 

@@ -92,8 +92,9 @@ describe('parseMode', () => {
     expect(() => parseMode('888')).toThrow(
       '“888” is not a mode. Use octal such as 755, a listing such as rwxr-xr-x, or an expression such as u+x.',
     );
-    for (const bad of ['17777', 'rwxrwxrw', 'u+q', 'z+x', 'u', '٧٥٥', '__proto__', 'u+x,'])
+    for (const bad of ['17777', 'rwxrwxrw', 'u+q', 'z+x', 'u', '٧٥٥', '__proto__', 'u+x,']) {
       expect(() => parseMode(bad), bad).toThrow(ToolError);
+    }
   });
 
   it('copes with a huge expression quickly', () => {

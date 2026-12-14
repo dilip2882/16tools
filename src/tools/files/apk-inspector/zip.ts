@@ -130,12 +130,14 @@ export async function readEntry(
   // Even the worst deflate encoder grows data by under an eighth, so a larger
   // compressed size is a damaged or hostile directory: reading it could pull
   // gigabytes of the file into memory.
-  if (entry.compressedSize > entry.size + Math.ceil(entry.size / 8) + 1024)
+  if (entry.compressedSize > entry.size + Math.ceil(entry.size / 8) + 1024) {
     throw new ToolError(s.badEntry(entry.name));
+  }
   const header = await read(entry.localOffset, 30);
   const hv = view(header);
-  if (header.length < 30 || hv.getUint32(0, true) !== LOCAL)
+  if (header.length < 30 || hv.getUint32(0, true) !== LOCAL) {
     throw new ToolError(s.badEntry(entry.name));
+  }
   const dataAt = entry.localOffset + 30 + hv.getUint16(26, true) + hv.getUint16(28, true);
   const data = await read(dataAt, entry.compressedSize);
   if (data.length < entry.compressedSize) throw new ToolError(s.badEntry(entry.name));

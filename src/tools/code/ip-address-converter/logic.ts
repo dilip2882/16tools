@@ -32,9 +32,9 @@ export function readAnyIpv4(text: string): { value: number; form: InputForm } {
     return { value: Number(value & 0xffffffffn), form: 'mapped' };
   }
 
-  const compact = trimmed.replace(/[\s_]/g, '');
+  const compact = trimmed.replaceAll(/[\s_]/g, '');
   const binary = /^0b/i.test(compact) ? compact.slice(2) : compact;
-  const binaryDigits = binary.replace(/\./g, '');
+  const binaryDigits = binary.replaceAll('.', '');
   const looksBinary =
     /^0b/i.test(compact) ||
     /^[01]{8}(\.[01]{8}){3}$/.test(binary) ||

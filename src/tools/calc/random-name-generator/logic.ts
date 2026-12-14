@@ -170,7 +170,7 @@ const UNFORTUNATE = [
 ] as const;
 
 export function isUnfortunate(name: string): boolean {
-  const letters = name.toLowerCase().replace(/[^a-z]/g, '');
+  const letters = name.toLowerCase().replaceAll(/[^a-z]/g, '');
   return UNFORTUNATE.some((word) => letters.includes(word));
 }
 

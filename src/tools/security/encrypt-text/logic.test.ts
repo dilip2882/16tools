@@ -59,7 +59,7 @@ describe('encryptText / decryptText', () => {
 
   it('accepts a block broken over lines or padded with spaces', async () => {
     const block = await encryptText('wrapped', 'pw', FAST);
-    const wrapped = `  ${block.replace(/(.{20})/g, '$1\n')}  \n`;
+    const wrapped = `  ${block.replaceAll(/(.{20})/g, '$1\n')}  \n`;
     expect(await decryptText(wrapped, 'pw')).toBe('wrapped');
   });
 

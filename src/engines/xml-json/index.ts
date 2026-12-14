@@ -72,7 +72,7 @@ const REFERENCE = /&(?:#(\d+)|#x([0-9a-fA-F]+)|([^\s&;]+));/g;
 
 /** Expands character references and the predefined entities; counts the rest. */
 function decode(raw: string, counter: { custom: number }): string {
-  return raw.replace(REFERENCE, (whole, decimal?: string, hex?: string, name?: string) => {
+  return raw.replaceAll(REFERENCE, (whole, decimal?: string, hex?: string, name?: string) => {
     if (decimal !== undefined) return String.fromCodePoint(Number.parseInt(decimal, 10));
     if (hex !== undefined) return String.fromCodePoint(Number.parseInt(hex, 16));
     const known = name === undefined ? undefined : PREDEFINED[name];
@@ -91,7 +91,7 @@ export function typedValue(text: string): string | number | boolean {
   if (!PLAIN_NUMBER.test(text) || text === '-0') return text;
   const digits = text
     .replace(/[eE].*$/, '')
-    .replace(/[-.]/g, '')
+    .replaceAll(/[-.]/g, '')
     .replace(/^0+/, '');
   if (digits.length > 15) return text;
   const value = Number(text);
@@ -114,7 +114,7 @@ function convertElement(
     const target = options.attributes === 'group' ? bag() : out;
     for (const attribute of element.attributes) {
       // Attribute values are normalised as an XML parser does: each line break or tab is a space.
-      const normalised = attribute.value.replace(/\r\n?/g, '\n').replace(/[\t\n]/g, ' ');
+      const normalised = attribute.value.replaceAll(/\r\n?/g, '\n').replaceAll(/[\t\n]/g, ' ');
       const name =
         options.attributes === 'group' ? attribute.name : options.prefix + attribute.name;
       put(target, name, scalar(decode(normalised, counter)), false);
@@ -129,9 +129,9 @@ function convertElement(
       put(out, child.name, convertElement(child, options, counter), options.arrays === 'always');
       hasKeys = true;
     } else if (child.kind === 'text') {
-      texts.push(decode(child.raw.replace(/\r\n?/g, '\n'), counter));
+      texts.push(decode(child.raw.replaceAll(/\r\n?/g, '\n'), counter));
     } else if (child.kind === 'cdata') {
-      texts.push(child.raw.slice('<![CDATA['.length, -']]>'.length).replace(/\r\n?/g, '\n'));
+      texts.push(child.raw.slice('<![CDATA['.length, -']]>'.length).replaceAll(/\r\n?/g, '\n'));
     }
   }
 
@@ -225,7 +225,7 @@ type WriteState = {
 };
 
 function clean(text: string, state: WriteState): string {
-  return text.replace(NOT_XML_CHAR, (_match, pair?: string) => {
+  return text.replaceAll(NOT_XML_CHAR, (_match, pair?: string) => {
     if (pair !== undefined) return pair;
     state.replaced++;
     return '\uFFFD';
@@ -233,17 +233,17 @@ function clean(text: string, state: WriteState): string {
 }
 
 function escapeText(text: string, state: WriteState): string {
-  return clean(text, state).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return clean(text, state).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 function escapeAttribute(text: string, state: WriteState): string {
   return clean(text, state)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/"/g, '&quot;')
-    .replace(/\t/g, '&#9;')
-    .replace(/\n/g, '&#10;')
-    .replace(/\r/g, '&#13;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('	', '&#9;')
+    .replaceAll('\n', '&#10;')
+    .replaceAll('\r', '&#13;');
 }
 
 function scalarText(value: unknown): string {
@@ -320,8 +320,9 @@ function writeElement(name: string, value: unknown, depth: number, state: WriteS
     return;
   }
   writeOpen(name, attributes, pad, state, false);
-  if (text !== null && text !== '')
+  if (text !== null && text !== '') {
     state.lines.push(`${pad}${options.indent}${escapeText(text, state)}`);
+  }
   for (const [key, child] of children) {
     const childName = elementName(key, state);
     if (Array.isArray(child)) {

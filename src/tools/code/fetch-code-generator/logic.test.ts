@@ -510,7 +510,7 @@ describe('generateHttpie', () => {
     ]) {
       const { code, notes } = generateHttpie(httpieInputs({ body, headers: '' }));
       const words = shellWords(code);
-      expect(words.slice(1, 3)).toEqual(['--raw', body.replace(/ (?=[\d"[\]])/g, '')]);
+      expect(words.slice(1, 3)).toEqual(['--raw', body.replaceAll(/ (?=[\d"[\]])/g, '')]);
       expect(words).toContain('Content-Type:application/json');
       expect(notes[0]).toContain('--raw');
     }

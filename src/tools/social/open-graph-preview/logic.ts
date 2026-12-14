@@ -40,7 +40,7 @@ export type ParseHtml = (html: string) => Document;
 const parseWithDom: ParseHtml = (html) => new DOMParser().parseFromString(html, 'text/html');
 
 function tidy(text: string | null | undefined): string {
-  return (text ?? '').replace(/\s+/g, ' ').trim();
+  return (text ?? '').replaceAll(/\s+/g, ' ').trim();
 }
 
 function isAbsolute(address: string): boolean {

@@ -90,8 +90,9 @@ export function convertEndings(bytes: Uint8Array, name: string, options: Options
   const others = (['lf', 'crlf', 'cr'] as const).filter((style) => style !== target);
   const breaks = counts.lf + counts.crlf + counts.cr;
   if (breaks === 0) throw new ToolError(s.noBreaksToChange(name));
-  if (others.every((style) => counts[style] === 0))
+  if (others.every((style) => counts[style] === 0)) {
     throw new ToolError(s.alreadyStyle(name, target));
+  }
 
   const w = layout.width;
   const oldUnits = counts.lf + counts.cr + 2 * counts.crlf;

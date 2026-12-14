@@ -108,7 +108,7 @@ export function showDistance(m: number, unit: DistanceUnit): string {
 export function showTime(seconds: number, unit: TimeUnit): string {
   const value = seconds / TIME_IN_S[unit];
   const text = figure(value);
-  return s.withUnit(text, timeUnitLabel(unit, Number(text.replace(/,/g, ''))));
+  return s.withUnit(text, timeUnitLabel(unit, Number(text.replaceAll(',', ''))));
 }
 
 /** h:mm:ss, rounded to the nearest second. */

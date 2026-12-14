@@ -80,7 +80,7 @@ function shorten(text: string, max: number): string {
 }
 
 function collapse(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
+  return text.replaceAll(/\s+/g, ' ').trim();
 }
 
 /** The element's name as the expression would have to write it. */
@@ -167,7 +167,7 @@ export function locationPath(
 function markupOf(node: Node, serializer: XMLSerializer): string {
   if (node.nodeType === 2) {
     const attr = node as Attr;
-    return code`${attr.name}="${attr.value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`;
+    return code`${attr.name}="${attr.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"`;
   }
   if (isTextLike(node)) return node.nodeValue ?? '';
   return serializer.serializeToString(node);

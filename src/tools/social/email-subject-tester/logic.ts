@@ -46,7 +46,7 @@ export const PROMO_PHRASES: readonly string[] = s.promoPhrases.split('|');
 export const RISKY_PHRASES: readonly string[] = s.riskyPhrases.split('|');
 
 function normalizeQuotes(text: string): string {
-  return text.replace(/[’‘`]/g, "'");
+  return text.replaceAll(/[’‘`]/g, "'");
 }
 
 /** Cut `text` to `max` characters as people count them, with an ellipsis when cut. */
@@ -91,7 +91,7 @@ function capsWords(text: string): { words: string[]; all: boolean } {
   const words = text.match(WORD) ?? [];
   const cased = words.filter((w) => w.toLowerCase() !== w.toUpperCase());
   const shouting = cased.filter(
-    (w) => w === w.toUpperCase() && Array.from(w.replace(/[^\p{L}]/gu, '')).length >= 3,
+    (w) => w === w.toUpperCase() && Array.from(w.replaceAll(/[^\p{L}]/gu, '')).length >= 3,
   );
   return {
     words: [...new Set(shouting)],
@@ -108,29 +108,34 @@ export function analyzeSubject(subject: string): SubjectReport {
   const checks: Check[] = [];
 
   if (characters === 0) checks.push({ label: s.lengthLabel, tone: 'danger', text: s.lengthEmpty });
-  else if (characters < SHORT_SUBJECT_CHARS)
+  else if (characters < SHORT_SUBJECT_CHARS) {
     checks.push({ label: s.lengthLabel, tone: 'warn', text: s.lengthShort(characters) });
-  else if (characters <= PHONE_SUBJECT_CHARS)
+  }
+  else if (characters <= PHONE_SUBJECT_CHARS) {
     checks.push({ label: s.lengthLabel, tone: 'ok', text: s.lengthGood(characters) });
-  else if (characters <= DESKTOP_SUBJECT_CHARS)
+  }
+  else if (characters <= DESKTOP_SUBJECT_CHARS) {
     checks.push({
       label: s.lengthLabel,
       tone: 'info',
       text: s.lengthPhoneCut(characters, PHONE_SUBJECT_CHARS),
     });
+  }
   else checks.push({ label: s.lengthLabel, tone: 'warn', text: s.lengthLong(characters) });
 
   const caps = capsWords(subject);
   if (caps.all) checks.push({ label: s.capsLabel, tone: 'danger', text: s.capsAll });
-  else if (caps.words.length > 0)
+  else if (caps.words.length > 0) {
     checks.push({ label: s.capsLabel, tone: 'warn', text: s.capsSome(caps.words.join(', ')) });
+  }
   else checks.push({ label: s.capsLabel, tone: 'ok', text: s.capsNone });
 
   const run = /[!?¡¿]{2,}/.exec(subject);
   const bangs = (subject.match(/[!¡]/g) ?? []).length;
   if (run) checks.push({ label: s.punctuationLabel, tone: 'warn', text: s.punctuationRun(run[0]) });
-  else if (bangs > 1)
+  else if (bangs > 1) {
     checks.push({ label: s.punctuationLabel, tone: 'warn', text: s.punctuationMany(bangs) });
+  }
   else checks.push({ label: s.punctuationLabel, tone: 'ok', text: s.punctuationOk });
 
   if (emoji === 0) checks.push({ label: s.emojiLabel, tone: 'neutral', text: s.emojiNone });
@@ -139,24 +144,29 @@ export function analyzeSubject(subject: string): SubjectReport {
 
   const promo = findPhrases(subject, PROMO_PHRASES);
   const risky = findPhrases(subject, RISKY_PHRASES);
-  if (risky.length > 0)
+  if (risky.length > 0) {
     checks.push({ label: s.phrasesLabel, tone: 'warn', text: s.phrasesRisky(s.joinList(risky)) });
-  if (promo.length > 0)
+  }
+  if (promo.length > 0) {
     checks.push({ label: s.phrasesLabel, tone: 'info', text: s.phrasesPromo(s.joinList(promo)) });
-  if (risky.length === 0 && promo.length === 0)
+  }
+  if (risky.length === 0 && promo.length === 0) {
     checks.push({ label: s.phrasesLabel, tone: 'ok', text: s.phrasesNone });
+  }
 
   const reply = REPLY_PREFIX.exec(subject);
   if (reply?.[1]) checks.push({ label: s.replyLabel, tone: 'warn', text: s.replyFake(reply[1]) });
 
-  if (/[$€£¥₹]{2,}/u.test(subject))
+  if (/[$€£¥₹]{2,}/u.test(subject)) {
     checks.push({ label: s.currencyLabel, tone: 'warn', text: s.currencyRun });
+  }
 
   const merge = MERGE_TAG.exec(subject);
   if (merge) checks.push({ label: s.mergeLabel, tone: 'info', text: s.mergeFound(merge[0]) });
 
-  if (characters > 0 && (subject !== subject.trim() || /\s{2,}/u.test(subject)))
+  if (characters > 0 && (subject !== subject.trim() || /\s{2,}/u.test(subject))) {
     checks.push({ label: s.spacingLabel, tone: 'info', text: s.spacingIssue });
+  }
 
   return {
     subject,
@@ -226,7 +236,7 @@ function detailSections(
 export function subjectLines(text: string): string[] {
   return text
     .split(/\r?\n/)
-    .map((line) => line.replace(/[\t\v\f\r]/g, ' '))
+    .map((line) => line.replaceAll(/[\t\v\f\r]/g, ' '))
     .filter((line) => line.trim() !== '');
 }
 
@@ -234,7 +244,7 @@ export function inspect(text: string, options: Pick<Options, 'preheader'>): Read
   const all = subjectLines(text);
   if (all.length === 0) throw new ToolError(s.noSubject);
   const lines = all.slice(0, MAX_SUBJECTS);
-  const preheader = options.preheader.replace(/\s+/gu, ' ');
+  const preheader = options.preheader.replaceAll(/\s+/gu, ' ');
   const reports = lines.map(analyzeSubject);
   const caveat: ReadoutSection = { kind: 'note', tone: 'info', text: s.caveat };
 
@@ -250,8 +260,9 @@ export function inspect(text: string, options: Pick<Options, 'preheader'>): Read
   }
 
   const sections: ReadoutSection[] = [];
-  if (all.length > lines.length)
+  if (all.length > lines.length) {
     sections.push({ kind: 'note', tone: 'warn', text: s.moreLines(lines.length, all.length) });
+  }
   sections.push({
     kind: 'table',
     title: s.compareTitle,

@@ -432,8 +432,9 @@ async function readWithSheetJs(
     });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : '';
-    if (/password|encrypt/i.test(message))
+    if (/password|encrypt/i.test(message)) {
       throw new ToolError(s.passwordProtected(name), { cause });
+    }
     throw new ToolError(s.unreadable(name), { cause });
   }
   const states = workbook.Workbook?.Sheets ?? [];

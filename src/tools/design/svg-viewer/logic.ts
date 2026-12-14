@@ -72,10 +72,11 @@ function viewBoxSize(value: string | null): { width: number; height: number } | 
 async function checkWellFormed(text: string): Promise<void> {
   const { XMLValidator } = await import('fast-xml-parser');
   const result = XMLValidator.validate(text);
-  if (result !== true)
+  if (result !== true) {
     throw new ToolError(s.notWellFormed, {
       detail: s.parseProblem(result.err.line, result.err.col, result.err.msg),
     });
+  }
 }
 
 export async function inspectSvg(input: string): Promise<SvgInfo> {
@@ -94,7 +95,7 @@ export async function inspectSvg(input: string): Promise<SvgInfo> {
     // Without the namespace an <img> shows nothing at all; adding it is what an editor would do.
     // The root is the first <svg outside the comments, declarations and doctype that may precede it.
     let done = false;
-    source = text.replace(PROLOG_OR_ROOT, (match) => {
+    source = text.replaceAll(PROLOG_OR_ROOT, (match) => {
       if (done || match !== '<svg') return match;
       done = true;
       return code`<svg xmlns="${SVG_NS}"`;
@@ -180,16 +181,19 @@ function round(value: number): string {
 export function svgReadout(info: SvgInfo): Readout {
   const active = info.scripts + info.handlers + info.scriptLinks;
   const notes: Readout['sections'] = [];
-  if (active)
+  if (active) {
     notes.push({
       kind: 'note',
       tone: 'warn',
       text: s.activeContent(info.scripts, info.handlers + info.scriptLinks),
     });
-  if (info.external)
+  }
+  if (info.external) {
     notes.push({ kind: 'note', tone: 'warn', text: s.externalContent(info.external) });
-  if (info.foreignObjects)
+  }
+  if (info.foreignObjects) {
     notes.push({ kind: 'note', tone: 'info', text: s.foreignObjects(info.foreignObjects) });
+  }
   if (info.addedNamespace) notes.push({ kind: 'note', tone: 'info', text: s.addedNamespace });
   if (!info.sized) notes.push({ kind: 'note', tone: 'info', text: s.noSize });
 

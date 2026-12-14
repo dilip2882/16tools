@@ -151,8 +151,9 @@ function slideFaces(slide: Slide): Set<Face> {
   const faces = new Set<Face>(['sans']);
   for (const item of slide.items) {
     if (item.kind === 'shape') facesOf(item.text, faces);
-    else if (item.kind === 'table')
+    else if (item.kind === 'table') {
       for (const row of item.rows) for (const cell of row.cells) facesOf(cell.text, faces);
+    }
   }
   return faces;
 }
@@ -160,13 +161,15 @@ function slideFaces(slide: Slide): Set<Face> {
 function slideTexts(slide: Slide): string[] {
   const texts: string[] = [...slide.notes];
   const add = (frame: TextFrame | null) => {
-    for (const paragraph of frame?.paragraphs ?? [])
+    for (const paragraph of frame?.paragraphs ?? []) {
       for (const run of paragraph.runs) texts.push(run.text);
+    }
   };
   for (const item of slide.items) {
     if (item.kind === 'shape') add(item.text);
-    else if (item.kind === 'table')
+    else if (item.kind === 'table') {
       for (const row of item.rows) for (const cell of row.cells) add(cell.text);
+    }
   }
   return texts;
 }
@@ -356,8 +359,9 @@ function drawPaths(
   const state = opacity(drawing, fill?.alpha ?? 1, stroke?.paint.alpha ?? 1);
   if (state) ops.push(state);
   if (fill) ops.push(lib.setFillingRgbColor(...rgbOf(fill)));
-  if (stroke)
+  if (stroke) {
     ops.push(lib.setStrokingRgbColor(...rgbOf(stroke.paint)), lib.setLineWidth(stroke.width));
+  }
   for (const shape of paths) {
     const doFill = fill !== null && shape.fill;
     const doStroke = stroke !== null && shape.stroke;
@@ -388,11 +392,12 @@ function pngSize(bytes: Uint8Array): { width: number; height: number } {
 async function pictureFor(drawing: Drawing, image: ImageRef): Promise<PDFImage | null> {
   if (drawing.images.has(image.key)) {
     const cached = drawing.images.get(image.key) ?? null;
-    if (!cached)
+    if (!cached) {
       count(
         drawing.features,
         PDF_LIB_FORMATS.has(image.format) ? 'damagedPicture' : 'otherPicture',
       );
+    }
     return cached;
   }
   let data = image.bytes;
@@ -543,7 +548,7 @@ async function drawItem(drawing: Drawing, item: SlideItem): Promise<void> {
   if (item.kind === 'picture') {
     const image = await pictureFor(drawing, item.image);
     enter(drawing, matrix);
-    if (image)
+    if (image) {
       await drawImageClipped(
         drawing,
         image,
@@ -552,6 +557,7 @@ async function drawItem(drawing: Drawing, item: SlideItem): Promise<void> {
         item.clip,
         item.crop,
       );
+    }
     if (item.stroke) {
       const outline = item.clip ?? [
         {
@@ -651,8 +657,9 @@ async function drawTable(drawing: Drawing, table: TableItem): Promise<void> {
     stroke: false,
   });
   for (const { cell, left, right, top, bottom } of cells) {
-    if (cell.fill)
+    if (cell.fill) {
       drawPaths(drawing, [rect(left, top, right, bottom)], totalHeight, cell.fill, null);
+    }
   }
   for (const { cell, left, right, top, bottom } of cells) {
     if (cell.text.paragraphs.length === 0) continue;
@@ -680,14 +687,18 @@ async function drawTable(drawing: Drawing, table: TableItem): Promise<void> {
   });
   for (const { cell, left, right, top, bottom } of cells) {
     const { borders } = cell;
-    if (borders.top)
+    if (borders.top) {
       drawPaths(drawing, [line(left, top, right, top)], totalHeight, null, borders.top);
-    if (borders.bottom)
+    }
+    if (borders.bottom) {
       drawPaths(drawing, [line(left, bottom, right, bottom)], totalHeight, null, borders.bottom);
-    if (borders.left)
+    }
+    if (borders.left) {
       drawPaths(drawing, [line(left, top, left, bottom)], totalHeight, null, borders.left);
-    if (borders.right)
+    }
+    if (borders.right) {
       drawPaths(drawing, [line(right, top, right, bottom)], totalHeight, null, borders.right);
+    }
   }
   leave(drawing);
 }
@@ -830,8 +841,9 @@ export async function presentationToPdf(
   let pages = 0;
   const addPage = () => {
     pages += 1;
-    if (pages > MAX_OUTPUT_PAGES)
+    if (pages > MAX_OUTPUT_PAGES) {
       throw new ToolError(s.tooManyPages(formatNumber(MAX_OUTPUT_PAGES, 0)));
+    }
     return pdf.addPage([width, height]);
   };
   const base = {
@@ -873,8 +885,9 @@ export async function presentationToPdf(
           height,
           addPage,
         );
-      } else if (options.notes === 'end')
+      } else if (options.notes === 'end') {
         deferredNotes.push({ slide: index + 1, notes: slide.notes });
+      }
     }
     options.onProgress?.((position + 1) / options.slides.length);
   }

@@ -27,7 +27,7 @@ export function splitValue(value: string, separator: string, parts: number): str
 export function titleCase(value: string): string {
   return value
     .toLowerCase()
-    .replace(/(^|[\s\-/(.])(\p{L})/gu, (_, before: string, letter: string) => {
+    .replaceAll(/(^|[\s\-/(.])(\p{L})/gu, (_, before: string, letter: string) => {
       return before + letter.toUpperCase();
     });
 }
@@ -45,13 +45,13 @@ const COMMA_NUMBER = /^(\d+|\d{1,3}(?:\.\d{3})+)?(?:,(\d+))?$/;
  * value is not a number written that way. Digits are copied, never rounded.
  */
 export function cleanNumber(value: string, decimalMark: 'dot' | 'comma'): string | null {
-  const compact = value.trim().replace(GROUP_SPACES, '$1');
+  const compact = value.trim().replaceAll(GROUP_SPACES, '$1');
   const sign = compact.startsWith('-') || compact.startsWith('+') ? compact.slice(0, 1) : '';
   const parts = (decimalMark === 'dot' ? DOT_NUMBER : COMMA_NUMBER).exec(
     compact.slice(sign.length),
   );
   if (!parts || (!parts[1] && !parts[2])) return null;
-  const whole = (parts[1] ?? '0').replace(/[.,]/g, '');
+  const whole = (parts[1] ?? '0').replaceAll(/[.,]/g, '');
   const fraction = parts[2];
   return `${sign === '-' ? '-' : ''}${whole}${fraction ? `.${fraction}` : ''}`;
 }
@@ -88,7 +88,7 @@ export function cleanCsv(input: string, options: Options): Cleaned {
   if (table.rows.length === 0) throw new ToolError(s.noRows);
 
   const tidy = (cell: string) => {
-    let value = options.collapseSpaces ? cell.replace(/[ \t ]{2,}/g, ' ') : cell;
+    let value = options.collapseSpaces ? cell.replaceAll(/[ \t ]{2,}/g, ' ') : cell;
     if (options.trim) value = value.trim();
     return value;
   };

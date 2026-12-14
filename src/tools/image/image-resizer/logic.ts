@@ -168,8 +168,9 @@ export function outputFormat(
   writable: readonly EncodeType[] = ['image/jpeg', 'image/png', 'image/webp'],
   transparent: () => boolean = () => true,
 ): { mime: EncodeType; extension: string } {
-  if (format !== 'same')
+  if (format !== 'same') {
     return SAVEABLE[`image/${format}`] as { mime: EncodeType; extension: string };
+  }
   const kept = SAVEABLE[inputType.toLowerCase()];
   if (!kept) return PNG;
   if (writable.includes(kept.mime)) return kept;

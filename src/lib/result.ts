@@ -38,7 +38,7 @@ const MAX_STEM = 120;
  */
 export function renameFile(original: string, typed: string): string | null {
   const { extension } = splitFileName(fileNameOf(original));
-  let stem = safeCharacters(typed).replace(/\s+/g, ' ').trim();
+  let stem = safeCharacters(typed).replaceAll(/\s+/g, ' ').trim();
   if (extension && stem.toLowerCase().endsWith(extension.toLowerCase())) {
     stem = stem.slice(0, -extension.length);
   }

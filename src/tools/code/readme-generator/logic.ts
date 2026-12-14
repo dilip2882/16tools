@@ -35,13 +35,13 @@ export function headingAnchor(heading: string): string {
   return heading
     .trim()
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-    .replace(/\s/g, '-');
+    .replaceAll(/[^\p{L}\p{N}\s_-]/gu, '')
+    .replaceAll(/\s/g, '-');
 }
 
 /** shields.io static badges use - and _ as separators, so literal ones are doubled. */
 export function shieldsText(text: string): string {
-  return encodeURIComponent(text.replace(/-/g, '--').replace(/_/g, '__'));
+  return encodeURIComponent(text.replaceAll('-', '--').replaceAll('_', '__'));
 }
 
 /** An npm package name in a URL path: a scope's @ and / stay readable. */
@@ -182,5 +182,5 @@ export function buildReadme(options: Options): string {
 
 /** Markdown links in the tool's own sentences, as their text, for the preview. */
 export function linkText(text: string): string {
-  return text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+  return text.replaceAll(/\[([^\]]*)\]\([^)]*\)/g, '$1');
 }

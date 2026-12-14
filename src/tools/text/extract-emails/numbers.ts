@@ -62,7 +62,7 @@ export function findNumbers(text: string, style: Style, readNegatives: boolean):
     const exp = exponent === undefined ? 0 : Number(exponent);
     if (Math.abs(exp) > MAX_EXPONENT) continue;
 
-    const integerDigits = (intPart ?? '').replace(/[^\d]/g, '');
+    const integerDigits = (intPart ?? '').replaceAll(/[^\d]/g, '');
     const fraction = fracPart ?? dotFrac ?? '';
     let fractionEnd = fraction.length;
     while (fractionEnd > 0 && fraction.charCodeAt(fractionEnd - 1) === 48) fractionEnd -= 1;

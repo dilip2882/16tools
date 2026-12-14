@@ -357,7 +357,7 @@ function directiveTable(directives: Directive[]): ReadoutSection {
 }
 
 function escapeAttribute(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }
 
 export function cspReadout(options: Options): Readout {
@@ -389,13 +389,13 @@ export function cspReadout(options: Options): Readout {
     {
       kind: 'code',
       title: s.nginx,
-      text: code`add_header Content-Security-Policy "${value.replace(/"/g, '\\"')}" always;`,
+      text: code`add_header Content-Security-Policy "${value.replaceAll('"', '\\"')}" always;`,
       wrap: true,
     },
     {
       kind: 'code',
       title: s.apache,
-      text: code`Header always set Content-Security-Policy "${value.replace(/"/g, '\\"')}"`,
+      text: code`Header always set Content-Security-Policy "${value.replaceAll('"', '\\"')}"`,
       wrap: true,
     },
   );

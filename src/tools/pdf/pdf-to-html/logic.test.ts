@@ -74,7 +74,7 @@ describe('documentSections', () => {
   });
 
   it('strips control characters and lone surrogates', () => {
-    const sections = documentSections([{ number: 1, runs: [run('a\u0000b\u0007c\ud800d', 700)] }], {
+    const sections = documentSections([{ number: 1, runs: [run('a\u0000b\u0007c\uD800d', 700)] }], {
       headings: true,
     });
     expect(sections[0]).toEqual([{ kind: 'paragraph', text: 'abcd' }]);

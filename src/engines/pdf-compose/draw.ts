@@ -285,7 +285,7 @@ export async function drawImageInBox(
 
 /** A URL as PDF string bytes: anything outside printable ASCII percent-encoded. */
 function asciiUrl(url: string): string {
-  return url.replace(/[^\x20-\x7e]/gu, (character) => encodeURIComponent(character));
+  return url.replaceAll(/[^\x20-\x7E]/gu, (character) => encodeURIComponent(character));
 }
 
 async function addLink(

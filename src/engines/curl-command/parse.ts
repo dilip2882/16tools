@@ -253,8 +253,9 @@ function addHeader(state: State, raw: string): void {
 
 function addData(state: State, option: string, value: string): void {
   const readsFile = option !== 'data-raw' && option !== 'data-urlencode' && value.startsWith('@');
-  if (readsFile)
+  if (readsFile) {
     state.notes.push({ kind: 'reads-file', option: `--${option}`, path: value.slice(1) });
+  }
   if (option === 'data-urlencode') {
     state.data.push({ text: urlencodeArgument(state, value), join: '&' });
     return;
@@ -283,7 +284,7 @@ function urlencodeArgument(state: State, value: string): string {
 
 function unquoteFormValue(value: string): string {
   if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
-    return value.slice(1, -1).replace(/\\(["\\])/g, '$1');
+    return value.slice(1, -1).replaceAll(/\\(["\\])/g, '$1');
   }
   return value;
 }
@@ -307,11 +308,12 @@ function splitFormParams(spec: string): { value: string; params: Map<string, str
   }
   for (const piece of rest.split(';')) {
     const equals = piece.indexOf('=');
-    if (equals > 0)
+    if (equals > 0) {
       params.set(
         piece.slice(0, equals).trim().toLowerCase(),
         unquoteFormValue(piece.slice(equals + 1)),
       );
+    }
   }
   return { value: unquoteFormValue(value), params };
 }

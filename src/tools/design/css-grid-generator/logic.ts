@@ -147,7 +147,7 @@ export function parseAreaText(text: string): AreaGrid {
     .map((line) =>
       line
         .trim()
-        .replace(/^["']|["'],?;?$/g, '')
+        .replaceAll(/^["']|["'],?;?$/g, '')
         .trim(),
     )
     .filter((line) => line !== '')

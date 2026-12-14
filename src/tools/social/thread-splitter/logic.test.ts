@@ -8,7 +8,7 @@ import { s } from './strings';
 const defaults = defaultValues(fields) as Options;
 const opts = (patch: Partial<Options> = {}): Options => ({ ...defaults, ...patch });
 
-const squash = (text: string) => text.replace(/\s+/gu, ' ').trim();
+const squash = (text: string) => text.replaceAll(/\s+/gu, ' ').trim();
 const stripNumber = (post: string) => post.replace(/ \(?\d+\/\d+\)?$/u, '');
 
 function assertWithin(posts: string[], options: SplitOptions) {

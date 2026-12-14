@@ -41,7 +41,7 @@ const NOISE_TYPES = new Set(['internet', 'x400', 'voice', 'pref', 'msg']);
 
 /** Joins folded lines: a line starting with a space or tab continues the one before. */
 function unfold(text: string): string[] {
-  const physical = text.replace(/\r\n?/g, '\n').split('\n');
+  const physical = text.replaceAll(/\r\n?/g, '\n').split('\n');
   const lines: string[] = [];
   for (const line of physical) {
     const previous = lines[lines.length - 1];
@@ -95,7 +95,7 @@ function parseLine(raw: string): Line | null {
     const key = (eq < 0 ? 'TYPE' : part.slice(0, eq)).trim().toUpperCase();
     const rawValue = eq < 0 ? part : part.slice(eq + 1);
     const values = rawValue
-      .replace(/"/g, '')
+      .replaceAll('"', '')
       .split(',')
       .map((v) => v.trim());
     params.set(key, [...(params.get(key) ?? []), ...values.filter(Boolean)]);
@@ -132,7 +132,7 @@ function decodeQuotedPrintable(value: string, charset: string): string {
 
 /** Text value escapes: \n, \, \; and \\. */
 export function unescapeText(value: string): string {
-  return value.replace(/\\([nN,;:\\])/g, (_, char: string) =>
+  return value.replaceAll(/\\([nN,;:\\])/g, (_, char: string) =>
     char === 'n' || char === 'N' ? '\n' : char,
   );
 }
@@ -277,19 +277,19 @@ export type VcardVersion = '3.0' | '4.0';
 
 function escapeText(value: string): string {
   return value
-    .replace(/\\/g, '\\\\')
-    .replace(/\r\n|\r|\n/g, '\\n')
-    .replace(/,/g, '\\,')
-    .replace(/;/g, '\\;');
+    .replaceAll('\\', '\\\\')
+    .replaceAll(/\r\n|\r|\n/g, '\\n')
+    .replaceAll(',', '\\,')
+    .replaceAll(';', '\\;');
 }
 
 /** A component of N or ADR: commas inside are kept as list separators in 3.0 readers' eyes. */
 function escapeComponent(value: string): string {
   return value
-    .replace(/\\/g, '\\\\')
-    .replace(/\r\n|\r|\n/g, '\\n')
-    .replace(/;/g, '\\;')
-    .replace(/,/g, '\\,');
+    .replaceAll('\\', '\\\\')
+    .replaceAll(/\r\n|\r|\n/g, '\\n')
+    .replaceAll(';', '\\;')
+    .replaceAll(',', '\\,');
 }
 
 /**
@@ -352,7 +352,7 @@ export function writeVcard(contact: Contact, version: VcardVersion, keepExtra: b
     lines.push(`ADR${typeParam(a.types, version)}:${parts.map(escapeComponent).join(';')}`);
   }
   for (const url of contact.urls) {
-    lines.push(`URL${typeParam(url.types, version)}:${url.value.replace(/\r?\n/g, '')}`);
+    lines.push(`URL${typeParam(url.types, version)}:${url.value.replaceAll(/\r?\n/g, '')}`);
   }
   if (contact.note) lines.push(`NOTE:${escapeText(contact.note)}`);
   if (keepExtra) lines.push(...contact.extra);

@@ -223,8 +223,9 @@ function errorReadout(text: string, result: JsonParseResult & { ok: false }): Re
     sections.push({ kind: 'note', tone: 'info', text: s.onlyFirstError });
   }
   const warnings = totalWarnings(result);
-  if (warnings > 0)
+  if (warnings > 0) {
     sections.push({ kind: 'note', tone: 'warn', text: s.warningsBeforeError(warnings) });
+  }
   return {
     summary: { tone: 'danger', text: s.invalid(error.at.line, error.at.column) },
     sections,

@@ -56,8 +56,8 @@ function decimal(random: Random, min: number, max: number, places: number): numb
 const ASCII = (text: string) =>
   text
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^A-Za-z]/g, '');
+    .replaceAll(/[̀-ͯ]/g, '')
+    .replaceAll(/[^A-Za-z]/g, '');
 
 function hex(random: Random, length: number): string {
   let out = '';
@@ -116,8 +116,9 @@ function range(
   if (args.length !== 0 && args.length !== 2) throw new ToolError(s.needsRange(line));
   const [min, max] = args.length === 2 ? args.map((arg) => parseNumber(arg, line)) : defaults;
   if (min === undefined || max === undefined || min > max) throw new ToolError(s.minAboveMax(line));
-  if (whole && (!Number.isInteger(min) || !Number.isInteger(max)))
+  if (whole && (!Number.isInteger(min) || !Number.isInteger(max))) {
     throw new ToolError(s.wholeNumbers(line));
+  }
   return [min, max];
 }
 
@@ -214,8 +215,9 @@ export const TYPES: Record<string, Factory> = {
     build: (args, line) => {
       if (args.length === 3) {
         const places = parseNumber(args[2] ?? '', line);
-        if (!Number.isInteger(places) || places < 0 || places > 6)
+        if (!Number.isInteger(places) || places < 0 || places > 6) {
           throw new ToolError(s.badPlaces(line));
+        }
         const [min, max] = range([0, 0], line, args.slice(0, 2), false);
         return ({ random }) => decimal(random, min, max, places);
       }
@@ -287,10 +289,11 @@ function column(
   const lowered = typeText.toLowerCase();
   const type = TYPE_NAMES.find((candidate) => candidate.toLowerCase() === lowered);
   const factory = type === undefined ? undefined : TYPES[type];
-  if (type === undefined || factory === undefined)
+  if (type === undefined || factory === undefined) {
     throw new ToolError(s.unknownType(typeText, line), {
       detail: s.knownTypes(TYPE_NAMES.join(', ')),
     });
+  }
   return {
     name,
     type,
@@ -317,8 +320,9 @@ export function parseSchema(text: string): Column[] {
         detail: error instanceof Error ? error.message : undefined,
       });
     }
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
       throw new ToolError(s.badJsonSchema);
+    }
     let line = 0;
     for (const [name, value] of Object.entries(parsed)) {
       line++;

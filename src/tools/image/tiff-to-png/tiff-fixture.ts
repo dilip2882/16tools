@@ -53,8 +53,9 @@ export function buildTiff(pages: FixturePage[], littleEndian = true): Uint8Array
       { tag: 262, type: 3, values: [page.photometric] },
       { tag: 277, type: 3, values: [page.bitsPerSample.length] },
     ];
-    if (page.subfileType !== undefined)
+    if (page.subfileType !== undefined) {
       entries.push({ tag: 254, type: 4, values: [page.subfileType] });
+    }
     if (page.planar !== undefined) entries.push({ tag: 284, type: 3, values: [page.planar] });
     if (page.predictor !== undefined) entries.push({ tag: 317, type: 3, values: [page.predictor] });
     if (page.colorMap) entries.push({ tag: 320, type: 3, values: page.colorMap });

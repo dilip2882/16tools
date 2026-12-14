@@ -651,8 +651,9 @@ describe('what happens to a PNG, as the page says', () => {
   function png16(width: number, height: number): Uint8Array {
     const raw = Buffer.alloc((width * 6 + 1) * height);
     for (let y = 0; y < height; y += 1) {
-      for (let x = 0; x < width * 3; x += 1)
+      for (let x = 0; x < width * 3; x += 1) {
         raw.writeUInt16BE(0x1234, y * (width * 6 + 1) + 1 + x * 2);
+      }
     }
     const header = Buffer.alloc(13);
     header.writeUInt32BE(width, 0);

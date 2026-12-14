@@ -512,9 +512,10 @@ function layoutList(flow: Flow, block: Extract<Block, { type: 'list' }>, ctx: Co
       const x = right - r;
       const level = ctx.listDepth % 3;
       if (level === 0) page.items.push({ kind: 'circle', x, y: middle, r, fill: flow.color });
-      else if (level === 1)
+      else if (level === 1) {
         page.items.push({ kind: 'circle', x, y: middle, r, stroke: flow.color });
-      else
+      }
+      else {
         page.items.push({
           kind: 'rect',
           x: x - r,
@@ -523,6 +524,7 @@ function layoutList(flow: Flow, block: Extract<Block, { type: 'list' }>, ctx: Co
           height: r * 2,
           fill: flow.color,
         });
+      }
     }
   });
   flow.gap(paragraphGap(flow, ctx.listDepth));
@@ -831,7 +833,7 @@ function layoutMargins(flow: Flow) {
   const total = flow.pages.length;
   const place = (template: string | undefined, page: LaidOutPage, number: number, top: boolean) => {
     if (!template || template.trim() === '') return;
-    const text = pageText(template, number, total).replace(/\n/g, ' ');
+    const text = pageText(template, number, total).replaceAll('\n', ' ');
     const prepared = prepareInlines(
       [{ text }],
       { size, lineHeight: 1.2, color: 'muted' },

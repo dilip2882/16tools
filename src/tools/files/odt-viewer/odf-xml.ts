@@ -93,7 +93,7 @@ const ENTITY = /&(?:#(\d+)|#x([0-9a-fA-F]+)|(amp|lt|gt|quot|apos));/g;
 const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
 export function decodeEntities(raw: string): string {
-  return raw.replace(
+  return raw.replaceAll(
     ENTITY,
     (whole, dec: string | undefined, hexa: string | undefined, named?: string) => {
       if (named) return NAMED[named] ?? whole;

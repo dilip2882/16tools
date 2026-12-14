@@ -73,16 +73,16 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 function escapeXml(value: string): string {
   return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\'', '&apos;');
 }
 
 function escapeCsvCell(value: string): string {
   if (/[",\r\n]/.test(value)) {
-    return `"${value.replace(/"/g, '""')}"`;
+    return `"${value.replaceAll('"', '""')}"`;
   }
   return value;
 }
@@ -296,7 +296,7 @@ const XML_ENTITIES: Record<string, string> = {
 const XML_ENTITY_RE = /&(?:#(\d+)|#x([0-9a-fA-F]+)|([^\s&;]+));/g;
 
 function decodeXmlText(raw: string): string {
-  return raw.replace(XML_ENTITY_RE, (whole, dec?: string, hex?: string, name?: string) => {
+  return raw.replaceAll(XML_ENTITY_RE, (whole, dec?: string, hex?: string, name?: string) => {
     if (dec !== undefined) return String.fromCodePoint(Number.parseInt(dec, 10));
     if (hex !== undefined) return String.fromCodePoint(Number.parseInt(hex, 16));
     return name !== undefined && Object.hasOwn(XML_ENTITIES, name) ? XML_ENTITIES[name]! : whole;

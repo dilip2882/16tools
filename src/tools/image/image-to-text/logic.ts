@@ -123,9 +123,9 @@ function trimTrailingHorizontalSpace(line: string): string {
  */
 export function cleanText(raw: string, options: OcrOptions = { joinLines: false }): string {
   const lines = raw
-    .replace(/\r\n?/g, '\n')
+    .replaceAll(/\r\n?/g, '\n')
     .split('\n')
-    .map((line) => trimTrailingHorizontalSpace(line).replace(/[ \t]{2,}/g, ' '))
+    .map((line) => trimTrailingHorizontalSpace(line).replaceAll(/[ \t]{2,}/g, ' '))
     // A line with no letter or digit is almost always noise from a border or smudge.
     .filter((line) => line === '' || /[\p{L}\p{N}]/u.test(line));
 

@@ -36,8 +36,9 @@ export function spacingSizes(inputs: Inputs): number[] {
   requireNumber(base);
   let sizes: number[];
   if (inputs.method === 'linear') sizes = Array.from({ length: count }, (_, i) => base * (i + 1));
-  else if (inputs.method === 'progressive')
+  else if (inputs.method === 'progressive') {
     sizes = progressiveMultipliers(count).map((multiple) => base * multiple);
+  }
   else {
     sizes = modularScale({ base, ratio: inputs.ratio, below: 0, above: count - 1 }).map(
       (step) => step.px,
@@ -63,7 +64,8 @@ export function buildSpacingScale(inputs: Inputs): SpacingStep[] {
       value: inputs.unit === 'rem' ? formatLength(px / root, 'rem') : formatLength(px, 'px', 2),
     };
   });
-  if (new Set(steps.map((step) => step.name)).size !== steps.length)
+  if (new Set(steps.map((step) => step.name)).size !== steps.length) {
     throw new ToolError(s.duplicateNames);
+  }
   return steps;
 }

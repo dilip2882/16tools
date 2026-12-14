@@ -27,7 +27,7 @@ function capitalize(word: string): string {
 
 /** One entry ("summer holiday") to the body of its hashtag ("SummerHoliday"). */
 export function hashtagBody(entry: string, letterCase: Options['letterCase']): string {
-  const words = entry.replace(APOSTROPHES, '').replace(EMOJI_PARTS, ' ').match(WORD) ?? [];
+  const words = entry.replaceAll(APOSTROPHES, '').replaceAll(EMOJI_PARTS, ' ').match(WORD) ?? [];
   if (letterCase === 'camel') return words.map(capitalize).join('');
   const joined = words.join('');
   return letterCase === 'lower' ? joined.toLowerCase() : joined;

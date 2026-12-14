@@ -56,8 +56,9 @@ describe('iOS icon set', () => {
     const paths = new Set(
       planIcons({ ...options, platforms: 'ios' }).images.map((image) => image.path),
     );
-    for (const image of json.images)
+    for (const image of json.images) {
       expect(paths.has(`ios/AppIcon.appiconset/${image.filename}`)).toBe(true);
+    }
   });
 
   it('makes each pixel size once, opaque and square', () => {

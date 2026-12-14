@@ -37,7 +37,7 @@ export function paintTiles(context: CanvasRenderingContext2D, plan: TileDrawing)
   }
   context.fillStyle = plan.foreground;
   context.strokeStyle = plan.foreground;
-  for (let row = 0; row < plan.count; row += 1)
+  for (let row = 0; row < plan.count; row += 1) {
     for (let column = 0; column < plan.count; column += 1) {
       context.save();
       context.translate(column * plan.tile, row * plan.tile);
@@ -47,4 +47,5 @@ export function paintTiles(context: CanvasRenderingContext2D, plan: TileDrawing)
       for (const shape of plan.shapes) paintShape(context, shape);
       context.restore();
     }
+  }
 }

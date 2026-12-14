@@ -341,8 +341,9 @@ export function buildReadout(meta: PhotoMetadata): Readout {
   }
   if (timesSection) {
     sections.push(timesSection);
-    if (taken || digitized || modified)
+    if (taken || digitized || modified) {
       sections.push({ kind: 'note', tone: 'info', text: s.timesHint });
+    }
   }
 
   if (meta.gps) {
@@ -422,8 +423,9 @@ export function buildReadout(meta: PhotoMetadata): Readout {
   // The engine finds XMP blocks but does not yet decode their fields, so say so rather than imply
   // the file has nothing in it.
   const hasXmp = meta.blocks.includes('xmp');
-  if (hasXmp && tags.length > 0)
+  if (hasXmp && tags.length > 0) {
     sections.push({ kind: 'note', tone: 'info', text: s.xmpNotListed });
+  }
 
   return {
     summary:

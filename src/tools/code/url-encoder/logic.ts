@@ -35,8 +35,8 @@ function checkWellFormed(text: string): void {
  */
 function encodeForm(text: string): string {
   return encodeURIComponent(text)
-    .replace(/[!'()~]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`)
-    .replace(/%20/g, '+');
+    .replaceAll(/[!'()~]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`)
+    .replaceAll('%20', '+');
 }
 
 export function encode(text: string, scope: UrlCodecOptions['scope']): string {

@@ -78,7 +78,7 @@ export function cellText(root: Node): string {
       continue;
     }
     if (node.nodeType === 3) {
-      out += (node.nodeValue ?? '').replace(/[ \t\n\r\f]+/g, ' ');
+      out += (node.nodeValue ?? '').replaceAll(/[ \t\n\r\f]+/g, ' ');
       continue;
     }
     if (node.nodeType !== 1) continue;
@@ -96,7 +96,7 @@ export function cellText(root: Node): string {
     for (let child = node.lastChild; child; child = child.previousSibling) stack.push(child);
   }
   return out
-    .replace(/ /g, ' ')
+    .replaceAll('\xA0', ' ')
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => line !== '')

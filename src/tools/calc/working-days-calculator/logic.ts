@@ -132,8 +132,9 @@ export function calculate(inputs: Inputs, locale?: string): Readout {
   const notes: ReadoutSection[] = [];
   if (inputs.country !== 'none') {
     notes.push({ kind: 'note', tone: 'neutral', text: COUNTRY_NOTE[inputs.country] });
-    if (inputs.country !== 'gb')
+    if (inputs.country !== 'gb') {
       notes.push({ kind: 'note', tone: 'neutral', text: s.observedNote });
+    }
   }
   const shown = result.holidays.slice(0, MAX_TABLE_ROWS);
   const table: ReadoutSection[] = shown.length

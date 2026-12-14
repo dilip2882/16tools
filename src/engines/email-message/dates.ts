@@ -35,8 +35,8 @@ const PATTERN =
 export function parseEmailDate(text: string | null | undefined): string | null {
   if (!text) return null;
   const clean = text
-    .replace(/\([^()]*\)/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replaceAll(/\([^()]*\)/g, ' ')
+    .replaceAll(/\s+/g, ' ')
     .trim();
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/i.test(clean)) {
     const time = Date.parse(clean);
@@ -71,7 +71,8 @@ export function parseEmailDate(text: string | null | undefined): string | null {
     check.getUTCFullYear() !== year ||
     check.getUTCMonth() !== month ||
     check.getUTCDate() !== day
-  )
+  ) {
     return null;
+  }
   return new Date(local - offset * 60_000).toISOString();
 }

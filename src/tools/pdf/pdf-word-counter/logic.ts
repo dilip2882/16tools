@@ -22,7 +22,7 @@ const hyphenBreak = /(\p{L})-\n(?=\p{Ll})/gu;
  * a line end are closed up, and each line break counts as a space.
  */
 export function countableText(page: PdfTextPage): string {
-  return streamText(page.runs).replace(hyphenBreak, '$1').replace(/\n+/g, ' ');
+  return streamText(page.runs).replaceAll(hyphenBreak, '$1').replaceAll(/\n+/g, ' ');
 }
 
 /** Words and characters (as people see them) on one page. */

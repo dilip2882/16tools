@@ -133,7 +133,7 @@ export async function htmlToMarkdown(
       const body = content
         .replace(/^\n+/, '')
         .replace(/\n+$/, '\n')
-        .replace(/\n(?=.)/g, `\n${indent}`);
+        .replaceAll(/\n(?=.)/g, `\n${indent}`);
       return marker + body + (node.nextSibling && !body.endsWith('\n') ? '\n' : '');
     },
   });
@@ -145,11 +145,11 @@ export async function htmlToMarkdown(
       const src = (element.getAttribute('src') ?? '').trim();
       if (!src) return '';
       const alt = (element.getAttribute('alt') ?? '')
-        .replace(/[[\]\\]/g, '\\$&')
-        .replace(/\s+/g, ' ');
+        .replaceAll(/[[\]\\]/g, '\\$&')
+        .replaceAll(/\s+/g, ' ');
       const title = element.getAttribute('title');
-      const titlePart = title ? ` "${title.replace(/"/g, '\\"').replace(/\s+/g, ' ')}"` : '';
-      const address = /[\s()<>]/.test(src) ? `<${src.replace(/[<>]/g, encodeURIComponent)}>` : src;
+      const titlePart = title ? ` "${title.replaceAll('"', '\\"').replaceAll(/\s+/g, ' ')}"` : '';
+      const address = /[\s()<>]/.test(src) ? `<${src.replaceAll(/[<>]/g, encodeURIComponent)}>` : src;
       return code`![${alt}](${address}${titlePart})`;
     },
   });

@@ -33,7 +33,7 @@ const LANGUAGE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$/;
 
 /** A BCP 47 language tag as an EPUB wants it: "en_us" -> "en-us". Throws when it is not one. */
 export function normalizeLanguage(language: string): string {
-  const tag = language.trim().replace(/_/g, '-');
+  const tag = language.trim().replaceAll('_', '-');
   if (!LANGUAGE.test(tag) || tag.length > 35) throw new ToolError(s.badLanguage);
   return tag;
 }

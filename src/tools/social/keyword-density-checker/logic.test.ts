@@ -121,7 +121,7 @@ describe('htmlToText', () => {
   it('keeps visible words and drops markup, scripts, styles and comments', () => {
     const html =
       '<!doctype html><html><head><title>T</title><style>p{color:red}</style></head><body><p>Hello <b>world</b> &amp; friends&nbsp;&#8212;&#x41;</p><script>var hidden = 1;</script><!-- secret --></body></html>';
-    expect(htmlToText(html).replace(/\s+/g, ' ').trim()).toBe('Hello world & friends —A');
+    expect(htmlToText(html).replaceAll(/\s+/g, ' ').trim()).toBe('Hello world & friends —A');
   });
 
   it('leaves a lone less-than sign and unknown entities alone', () => {
@@ -137,9 +137,9 @@ describe('htmlToText', () => {
   it('keeps the body when the optional </head> is left out, or an SVG closes itself', () => {
     const noHeadEnd =
       '<html><head><title>Hidden</title><style>p{}</style><body><p>Solar panels work</p>';
-    expect(htmlToText(noHeadEnd).replace(/\s+/g, ' ').trim()).toBe('Solar panels work');
+    expect(htmlToText(noHeadEnd).replaceAll(/\s+/g, ' ').trim()).toBe('Solar panels work');
     const selfClosing = '<p>A <svg viewBox="0 0 1 1"/> solar panel</p>';
-    expect(htmlToText(selfClosing).replace(/\s+/g, ' ').trim()).toBe('A solar panel');
+    expect(htmlToText(selfClosing).replaceAll(/\s+/g, ' ').trim()).toBe('A solar panel');
   });
 
   it('stays fast on hostile markup', () => {

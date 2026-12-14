@@ -82,8 +82,9 @@ export function fromLog10(log10: number, negative = false, digits = DEFAULT_DIGI
     exponent += 1;
   }
   const sign = negative ? '-' : '';
-  if (exponent > -6 && exponent < 15)
+  if (exponent > -6 && exponent < 15) {
     return formatReal((negative ? -1 : 1) * mantissa * 10 ** exponent, digits);
+  }
   return `${sign}${timesTenTo(trimMantissa(mantissa.toPrecision(kept)), exponent)}`;
 }
 

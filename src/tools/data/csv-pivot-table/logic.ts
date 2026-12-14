@@ -25,11 +25,11 @@ const GROUPED = /^[-+]?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
 export function readNumber(cell: string): number | null {
   const text = cell
     .trim()
-    .replace(/−/g, '-')
+    .replaceAll('−', '-')
     .replace(/^([-+]?)[$€£¥]\s?/, '$1');
   if (text === '') return null;
   if (PLAIN.test(text)) return Number(text);
-  if (GROUPED.test(text)) return Number(text.replace(/,/g, ''));
+  if (GROUPED.test(text)) return Number(text.replaceAll(',', ''));
   return Number.NaN;
 }
 
@@ -182,8 +182,9 @@ export async function pivot(input: string, options: Options): Promise<PivotResul
   }
 
   const valueName = valueColumn === null ? '' : (headers[valueColumn] ?? '');
-  if (aggregate !== 'count' && grand.numbers.length === 0)
+  if (aggregate !== 'count' && grand.numbers.length === 0) {
     throw new ToolError(s.noNumbers(valueName));
+  }
   if (aggregate !== 'count' && skipped > 0) warnings.push(s.skipped(skipped, valueName));
 
   const counting = valueColumn === null ? 'rows' : 'filled';

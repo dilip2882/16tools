@@ -24,7 +24,7 @@ describe('escaping', () => {
   it('leaves ASCII, tabs and new lines alone unless asked to escape everything', () => {
     expect(esc('a b\tc\n')).toBe('a b\tc\n');
     expect(esc('ab', { scope: 'all' })).toBe('\\u0061\\u0062');
-    expect(esc('\u0000\u007f', { style: 'htmlDec' })).toBe('&#0;&#127;');
+    expect(esc('\u0000\u007F', { style: 'htmlDec' })).toBe('&#0;&#127;');
   });
 
   it('always escapes the escape character itself', () => {

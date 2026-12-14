@@ -38,8 +38,9 @@ describe('convertColor', () => {
     expect(convertColor('#000').cmyk).toBe('cmyk(0% 0% 0% 100%)');
     expect(convertColor('#fff').oklch).toBe('oklch(100% 0 0)');
     expect(convertColor('#808080').hwb).toBe('hwb(0 50.2% 49.8%)');
-    for (const value of Object.values(convertColor('#777')))
+    for (const value of Object.values(convertColor('#777'))) {
       expect(String(value)).not.toMatch(/NaN|undefined/);
+    }
   });
 
   it('carries alpha into every notation', () => {
@@ -70,9 +71,10 @@ describe('convertColor', () => {
       'rgb(1 15 255)',
       'rgb(8 12 255)',
     ];
-    for (let r = 0; r <= 255; r += 15)
+    for (let r = 0; r <= 255; r += 15) {
       for (let g = 0; g <= 255; g += 15)
         for (let b = 0; b <= 255; b += 15) inputs.push(`rgb(${r} ${g} ${b})`);
+    }
 
     const failures: string[] = [];
     for (const input of inputs) {
@@ -168,8 +170,9 @@ describe('convertColor', () => {
       'hwb(0 -20% 0%)': '#ff0000',
       'hwb(0 150% 0%)': '#ffffff',
     };
-    for (const [input, hex] of Object.entries(cases))
+    for (const [input, hex] of Object.entries(cases)) {
       expect(convertColor(input), input).toMatchObject({ hex, inGamut: true });
+    }
     expect(convertColor('rgba(300, 0, 0, 0.5)')).toMatchObject({ hex: '#ff000080', inGamut: true });
     expect(convertColor('rgb(300 0 0)').contrastWhite).toBeCloseTo(4, 2);
   });
@@ -207,9 +210,10 @@ describe('convertColor', () => {
       'lch(none 10 10)',
       'color(display-p3 none 1 1)',
     ];
-    for (const input of inputs)
+    for (const input of inputs) {
       for (const value of Object.values(convertColor(input)))
         expect(String(value), input).not.toMatch(/NaN|undefined|null/);
+    }
   });
 
   it('reads a none alpha as fully transparent', () => {
@@ -293,8 +297,9 @@ describe('colorReadout', () => {
   });
 
   it('does not warn about values that only look out of range', () => {
-    for (const input of ['lab(100 0 0)', 'rgb(300 0 0)', 'hsl(0 150% 50%)', 'rgb(none 0 0)'])
+    for (const input of ['lab(100 0 0)', 'rgb(300 0 0)', 'hsl(0 150% 50%)', 'rgb(none 0 0)']) {
       expect(colorReadout(input).sections[0]?.kind, input).toBe('rows');
+    }
   });
 
   const contrastRows = (input: string) =>

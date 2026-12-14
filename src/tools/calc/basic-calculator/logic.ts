@@ -123,7 +123,7 @@ function value(entry: string): string {
 }
 
 function groupThousands(digits: string): string {
-  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return digits.replaceAll(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
 /**
@@ -166,7 +166,7 @@ export function plainValue(state: CalcState): string {
 
 function countDigits(entry: string): number {
   // Zeros after the point count: only the leading zeros of the whole part are free.
-  const [whole = '', fraction = ''] = entry.replace(/[^0-9.]/g, '').split('.');
+  const [whole = '', fraction = ''] = entry.replaceAll(/[^0-9.]/g, '').split('.');
   return whole.replace(/^0+/, '').length + fraction.length;
 }
 

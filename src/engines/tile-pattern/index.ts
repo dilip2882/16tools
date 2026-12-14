@@ -64,8 +64,9 @@ export function num(value: number): string {
 }
 
 function checkSize(size: number): number {
-  if (!Number.isFinite(size) || size < MIN_TILE || size > MAX_TILE)
+  if (!Number.isFinite(size) || size < MIN_TILE || size > MAX_TILE) {
     throw new ToolError(s.badSize(MIN_TILE, MAX_TILE));
+  }
   return size;
 }
 
@@ -116,8 +117,9 @@ function wavePath(size: number): string {
   const lift = size / 2;
   const parts = [code`M ${num(-size)} ${num(mid)}`];
   parts.push(code`Q ${num(-size * 0.75)} ${num(mid - lift)} ${num(-size / 2)} ${num(mid)}`);
-  for (let step = 0; step <= 4; step += 1)
+  for (let step = 0; step <= 4; step += 1) {
     parts.push(code`T ${num(size * (step / 2))} ${num(mid)}`);
+  }
   return parts.join(' ');
 }
 
@@ -130,7 +132,7 @@ export function tileShapes(spec: PatternSpec): TileShape[] {
     case 'dots': {
       const r = dotRadius(spec);
       const dots: TileShape[] = [{ type: 'circle', cx: half, cy: half, r }];
-      if (spec.stagger)
+      if (spec.stagger) {
         for (const [cx, cy] of [
           [0, 0],
           [size, 0],
@@ -138,6 +140,7 @@ export function tileShapes(spec: PatternSpec): TileShape[] {
           [size, size],
         ] as const)
           dots.push({ type: 'circle', cx, cy, r });
+      }
       return dots;
     }
     case 'stripes':
@@ -230,8 +233,9 @@ function tileBody(spec: PatternSpec, colors: Colors): string {
  * ready to be used as a repeating background image.
  */
 export function patternSvg(spec: PatternSpec, colors: Colors, repeat = 1): string {
-  if (!Number.isInteger(repeat) || repeat < 1 || repeat > MAX_REPEAT)
+  if (!Number.isInteger(repeat) || repeat < 1 || repeat > MAX_REPEAT) {
     throw new ToolError(s.badRepeat(MAX_REPEAT));
+  }
   const size = checkSize(spec.size);
   const body = tileBody(spec, colors);
   const tile = num(size);
@@ -307,11 +311,13 @@ export function patternCss(spec: PatternSpec, foreground: string): CssPattern {
 export function patternCssBlock(spec: PatternSpec, colors: Colors): string {
   const css = patternCss(spec, colors.foreground);
   const lines: string[] = [];
-  if (colors.background !== null)
+  if (colors.background !== null) {
     lines.push(code`background-color: ${checkColor(colors.background)};`);
+  }
   lines.push(code`background-image: ${css.image};`);
   lines.push(code`background-size: ${css.size};`);
-  if (css.position.split(', ').some((position) => position !== '0 0'))
+  if (css.position.split(', ').some((position) => position !== '0 0')) {
     lines.push(code`background-position: ${css.position};`);
+  }
   return lines.join('\n');
 }

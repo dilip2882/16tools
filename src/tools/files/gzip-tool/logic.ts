@@ -141,7 +141,7 @@ export function gzipStoredName(bytes: Uint8Array): string | null {
     if (byte === 0) {
       // Keep only the last path segment, and nothing that could not be a file name.
 
-      const clean = (name.split(/[\\/]/).pop() ?? '').replace(/[\u0000-\u001f\u007f]/g, '');
+      const clean = (name.split(/[\\/]/).pop() ?? '').replaceAll(/[\u0000-\u001F\u007F]/g, '');
       return clean && clean !== '.' && clean !== '..' ? clean : null;
     }
     name += String.fromCharCode(byte);

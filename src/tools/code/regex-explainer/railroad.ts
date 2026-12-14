@@ -256,10 +256,12 @@ export function diagramSize(root: DiagramNode): { nodes: number; depth: number }
     depth = Math.max(depth, next.level);
     const { node, level } = next;
     if (node.kind === 'seq') for (const item of node.items) stack.push({ node: item, level });
-    else if (node.kind === 'choice')
+    else if (node.kind === 'choice') {
       for (const branch of node.branches) stack.push({ node: branch, level: level + 1 });
-    else if (node.kind === 'repeat' || node.kind === 'frame')
+    }
+    else if (node.kind === 'repeat' || node.kind === 'frame') {
       stack.push({ node: node.item, level: level + 1 });
+    }
   }
   return { nodes, depth };
 }

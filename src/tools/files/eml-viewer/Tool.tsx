@@ -107,8 +107,9 @@ export default function EmlViewer() {
             : api.open(
                 file,
                 workerCallback((fraction: number) => {
-                  if (!controller.signal.aborted && mounted.current)
+                  if (!controller.signal.aborted && mounted.current) {
                     setBusy({ label: s.readingMailbox(Math.round(fraction * 100)), fraction });
+                  }
                 }),
               ),
         controller.signal,

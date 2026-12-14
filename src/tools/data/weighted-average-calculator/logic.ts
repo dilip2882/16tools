@@ -75,7 +75,7 @@ export function parseItems(text: string): Item[] {
     }
     if (items.length >= MAX_ITEMS) throw new ToolError(s.tooMany(MAX_ITEMS));
     items.push({
-      label: labelTokens.join(' ').replace(/\s+/gu, ' '),
+      label: labelTokens.join(' ').replaceAll(/\s+/gu, ' '),
       line,
       value,
       weight: weight === 0 ? 0 : weight,

@@ -88,7 +88,7 @@ class Parser {
   }
 
   isNameChar(char: string): boolean {
-    return /[A-Za-z0-9_-]/.test(char) || char > '\x7f';
+    return /[A-Za-z0-9_-]/.test(char) || char > '\x7F';
   }
 
   /** Name characters, as after # (an ID may not start with a digit, but browsers report that). */
@@ -113,7 +113,7 @@ class Parser {
       if (char === '-') return true;
     }
     if (char === '\\') return this.peek(ahead + 1) !== '\n' && this.peek(ahead + 1) !== '';
-    return /[A-Za-z_]/.test(char) || char > '\x7f';
+    return /[A-Za-z_]/.test(char) || char > '\x7F';
   }
 
   readIdent(): string {

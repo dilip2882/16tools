@@ -64,12 +64,12 @@ const SMALL_WORDS = new Set([
  */
 export function splitWords(text: string): string[] {
   const spaced = text
-    .replace(/[’']/g, '')
-    .replace(/((?:\p{Ll}|\p{N})\p{M}*)(\p{Lu})/gu, '$1 $2')
+    .replaceAll(/[’']/g, '')
+    .replaceAll(/((?:\p{Ll}|\p{N})\p{M}*)(\p{Lu})/gu, '$1 $2')
     // The acronym boundary is found by looking ahead from each capital, not by
     // matching the whole run of capitals and backing off, which took quadratic
     // time on a long run.
-    .replace(/(\p{Lu}\p{M}*)(?=\p{Lu}\p{M}*\p{Ll})/gu, '$1 ');
+    .replaceAll(/(\p{Lu}\p{M}*)(?=\p{Lu}\p{M}*\p{Ll})/gu, '$1 ');
   return spaced.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu) ?? [];
 }
 
@@ -97,11 +97,11 @@ function precedingChar(text: string, offset: number): string {
 export function sentenceCase(text: string): string {
   const lower = text.toLocaleLowerCase();
   return lower
-    .replace(
+    .replaceAll(
       /(^|[.!?…]\s+|\n\s*)(\p{L})/gu,
       (_match, lead: string, letter: string) => lead + letter.toLocaleUpperCase(),
     )
-    .replace(PRONOUN_I, (match, offset: number, source: string) =>
+    .replaceAll(PRONOUN_I, (match, offset: number, source: string) =>
       WORD_BEFORE_I.test(precedingChar(source, offset)) ? match : 'I',
     );
 }

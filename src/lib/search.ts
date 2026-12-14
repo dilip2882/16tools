@@ -131,9 +131,9 @@ const FAMILY_WORDS: Readonly<Record<string, string>> = {
 export function normalise(text: string): string {
   return text
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
+    .replaceAll(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replaceAll(/[^a-z0-9]+/g, ' ')
     .trim();
 }
 
@@ -151,8 +151,9 @@ export function editDistance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   // Three rows, reused from call to call: this runs for many words on every key typed.
   const width = b.length + 1;
-  if (rows[0].length < width)
+  if (rows[0].length < width) {
     rows = [new Int32Array(width), new Int32Array(width), new Int32Array(width)];
+  }
   let [previous2, previous, current] = rows;
   for (let j = 0; j < width; j += 1) previous[j] = j;
   for (let i = 1; i <= a.length; i += 1) {
@@ -271,8 +272,9 @@ type Prepared<D extends SearchDoc> = {
 export function singular(word: string): string {
   if (word.length > 4 && word.endsWith('ies')) return `${word.slice(0, -3)}y`;
   if (word.length > 4 && /(?:ss|x|z|ch|sh)es$/.test(word)) return word.slice(0, -2);
-  if (word.length > 3 && word.endsWith('s') && !/(?:ss|us|is)$/.test(word))
+  if (word.length > 3 && word.endsWith('s') && !/(?:ss|us|is)$/.test(word)) {
     return word.slice(0, -1);
+  }
   return word;
 }
 

@@ -102,7 +102,7 @@ function scanQuote(text: string, quote: string, from: number): { close: number; 
  * into line breaks, and quoted values may run over several lines.
  */
 export function parseEnv(text: string): Parsed {
-  const lines = text.replace(/^\ufeff/, '').split(/\r\n|\r|\n/);
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/);
   const data = settings();
   const seen = new Map<string, number[]>();
   let comments = false;
@@ -140,7 +140,7 @@ export function parseEnv(text: string): Parsed {
       const close = offset + scan.close;
       value = body.slice(0, close);
       if (body.slice(close + 1).includes('#')) comments = true;
-      if (quote === '"') value = value.replace(/\\n/g, '\n').replace(/\\r/g, '\r');
+      if (quote === '"') value = value.replaceAll('\\n', '\n').replaceAll('\\r', '\r');
     } else {
       const hash = rest.indexOf('#');
       if (hash >= 0) comments = true;
@@ -167,7 +167,7 @@ function iniValue(raw: string): string {
     if (close >= 0) {
       const inner = text.slice(1, close + 1);
       return quote === '"'
-        ? inner.replace(/\\(["\\nrt])/g, (_, c: string) =>
+        ? inner.replaceAll(/\\(["\\nrt])/g, (_, c: string) =>
             c === 'n' ? '\n' : c === 'r' ? '\r' : c === 't' ? '\t' : c,
           )
         : inner;
@@ -183,7 +183,7 @@ function iniValue(raw: string): string {
  * sit at the top level. Section names are kept as written, dots included.
  */
 export function parseIni(text: string, types: boolean): Parsed {
-  const lines = text.replace(/^\ufeff/, '').split(/\r\n|\r|\n/);
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/);
   const data = settings();
   const seen = new Map<string, number[]>();
   const sections = new Map<string, number[]>();
@@ -283,9 +283,10 @@ function asSettings(value: Value): Settings {
 }
 
 function parseJson(text: string): Parsed {
-  const parsed = parseJsonSource(text.replace(/^\ufeff/, ''), { maxWarnings: 50 });
-  if (!parsed.ok)
+  const parsed = parseJsonSource(text.replace(/^\uFEFF/, ''), { maxWarnings: 50 });
+  if (!parsed.ok) {
     throw new ToolError(s.invalidJsonAt(parsed.error.at.line, parsed.error.at.column));
+  }
   if (parsed.stats.maxDepth > MAX_DEPTH) throw new ToolError(s.tooDeep(MAX_DEPTH));
   const { data, count } = normalize(parsed.value);
   const duplicates = parsed.warnings.filter((warning) => warning.code === 'duplicateKey');
@@ -330,7 +331,7 @@ async function parseYaml(text: string): Promise<Parsed> {
  * a line reads NAME=value, YAML otherwise.
  */
 export function detectFormat(text: string): Format {
-  const t = text.replace(/^\ufeff/, '').trim();
+  const t = text.replace(/^\uFEFF/, '').trim();
   if ((t.startsWith('{') || t.startsWith('[')) && parseJsonSource(t, { keepValue: false }).ok) {
     return 'json';
   }
@@ -352,10 +353,10 @@ function envQuote(value: string): string {
   if (/^[A-Za-z0-9_./:@%+,=-]*$/.test(value)) return value;
   if (!value.includes('\n') && !value.includes('\r') && !value.includes("'")) return `'${value}'`;
   if (!value.includes('"') && !value.includes('\\')) {
-    return `"${value.replace(/\n/g, '\\n').replace(/\r/g, '\\r')}"`;
+    return `"${value.replaceAll('\n', '\\n').replaceAll('\r', '\\r')}"`;
   }
   if (!value.includes('`')) return `\`${value}\``;
-  return `"${value.replace(/\n/g, '\\n').replace(/\r/g, '\\r')}"`;
+  return `"${value.replaceAll('\n', '\\n').replaceAll('\r', '\\r')}"`;
 }
 
 function writeEnv(data: Settings, warnings: string[]): string {
@@ -372,7 +373,7 @@ function writeEnv(data: Settings, warnings: string[]): string {
       }
       return;
     }
-    let safe = name.replace(/[^A-Za-z0-9_.-]/g, '_');
+    let safe = name.replaceAll(/[^A-Za-z0-9_.-]/g, '_');
     if (!/^[A-Za-z_]/.test(safe)) safe = `_${safe}`;
     if (safe !== name) renamed.push(`${name} → ${safe}`);
     lines.push(`${safe}=${envQuote(scalarText(value))}`);
@@ -385,9 +386,10 @@ function writeEnv(data: Settings, warnings: string[]): string {
 
 function iniQuote(value: Scalar): string {
   const text = scalarText(value);
-  if (text === '' || (/^[^\s"';#=\\][^"';#=\\\r\n]*$/.test(text) && text.trim() === text))
+  if (text === '' || (/^[^\s"';#=\\][^"';#=\\\r\n]*$/.test(text) && text.trim() === text)) {
     return text;
-  return `"${text.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, '\\r').replace(/\t/g, '\\t')}"`;
+  }
+  return `"${text.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\n').replaceAll('\r', '\\r').replaceAll('	', '\\t')}"`;
 }
 
 function writeIni(data: Settings, warnings: string[]): string {

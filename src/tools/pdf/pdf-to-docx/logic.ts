@@ -212,12 +212,14 @@ export function findImageDraws(
         break;
       }
       case ops.paintImageXObject:
-        if (typeof list[0] === 'string')
+        if (typeof list[0] === 'string') {
           draws.push({ kind: 'object', id: list[0], box: unitSquareBox(ctm) });
+        }
         break;
       case ops.paintInlineImageXObject:
-        if (list[0] !== undefined)
+        if (list[0] !== undefined) {
           draws.push({ kind: 'inline', image: list[0], box: unitSquareBox(ctm) });
+        }
         break;
       default:
         break;
@@ -427,8 +429,9 @@ export function notesFileName(pdfName: string): string {
 export function notesText(model: DocumentModel, skippedImages: number): string | null {
   const lines: string[] = [];
   if (skippedImages > 0) lines.push(s.notesImagesSkipped(skippedImages));
-  if (model.pagesWithoutText.length > 0)
+  if (model.pagesWithoutText.length > 0) {
     lines.push(s.notesPagesWithoutText(pageList(model.pagesWithoutText)));
+  }
   if (lines.length === 0) return null;
   return [s.notesHeading, '', ...lines, ''].join('\n');
 }

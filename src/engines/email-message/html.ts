@@ -146,7 +146,7 @@ function isTrackingPixel(element: Element): boolean {
   const width = pixels(element.getAttribute('width'));
   const height = pixels(element.getAttribute('height'));
   if ((width !== null && width <= 2) || (height !== null && height <= 2)) return true;
-  const style = (element.getAttribute('style') ?? '').toLowerCase().replace(/\s+/g, '');
+  const style = (element.getAttribute('style') ?? '').toLowerCase().replaceAll(/\s+/g, '');
   return (
     /display:none|visibility:hidden|opacity:0(?![.\d])/.test(style) ||
     /(?:^|;)(?:max-)?(?:width|height):[0-2](?:px)?(?:;|$)/.test(style)
@@ -188,8 +188,9 @@ export function isMismatchedLink(text: string, href: string): boolean {
   if (
     !/^(?:https?:\/\/|www\.)/i.test(text.trim()) &&
     !/\.(?:com|org|net|[a-z]{2})$/i.test(textHost)
-  )
+  ) {
     return false;
+  }
   const host = hostOf(href);
   if (host === null) return /^(?:https?:\/\/|www\.)/i.test(text.trim());
   return unrelated(textHost, host);
@@ -202,7 +203,7 @@ function inlineSource(src: string, inline: Map<string, EmailFile>): string | nul
   } catch {
     // Keep the id as written when it is not valid percent-encoding.
   }
-  const file = inline.get(id.replace(/^<|>$/g, '').toLowerCase());
+  const file = inline.get(id.replaceAll(/^<|>$/g, '').toLowerCase());
   if (!file || !INLINE_TYPES.test(file.type)) return null;
   return code`data:${file.type};base64,${bytesToBase64(file.bytes)}`;
 }
@@ -237,8 +238,9 @@ function neutralise(document: Document, inline: Map<string, EmailFile>, counts: 
     if (
       (element.getAttribute('type') ?? '').toLowerCase() === 'image' &&
       element.hasAttribute('src')
-    )
+    ) {
       counts.blockedImages += 1;
+    }
   }
   for (const element of Array.from(document.querySelectorAll(REMOVE.join(',')))) {
     const name = element.localName;
@@ -341,7 +343,7 @@ function collectLinks(document: Document): {
     const href = (anchor.getAttribute('href') ?? '').trim();
     // The address shows on hover too, so where a link goes is never hidden.
     anchor.setAttribute('title', href);
-    const text = shorten((anchor.textContent ?? '').replace(/\s+/g, ' ').trim(), 200);
+    const text = shorten((anchor.textContent ?? '').replaceAll(/\s+/g, ' ').trim(), 200);
     const mismatch = isMismatchedLink(text, href);
     if (mismatch) mismatchedLinks += 1;
     if (links.length < MAX_LINKS) links.push({ href, text, host: hostOf(href), mismatch });
@@ -383,8 +385,9 @@ export function secureEmailHtml(
   let out = document.body?.innerHTML ?? '';
   for (let round = 0; round < 3; round += 1) {
     document = parse(out);
-    if (leftovers(document) === 0)
+    if (leftovers(document) === 0) {
       return { html: out, ...counts, links, linkCount, mismatchedLinks };
+    }
     neutralise(document, byId, { ...counts });
     out = document.body?.innerHTML ?? '';
   }

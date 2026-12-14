@@ -23,7 +23,7 @@ export function archiveFileName(input: string): string {
     .trim()
     .replace(/\.zip$/i, '')
     // Characters that are illegal in file names on at least one major system.
-    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-')
+    .replaceAll(/[<>:"/\\|?*\u0000-\u001F]/g, '-')
     .replace(/^\.+/, '')
     .replace(/[. ]+$/, '')
     .slice(0, 120);
@@ -36,7 +36,7 @@ export function archiveFileName(input: string): string {
  * as an entry or segment name.
  */
 export function sanitizeEntryName(name: string): string {
-  const normalized = name.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').replace(/\\/g, '/');
+  const normalized = name.replaceAll(/[\u0000-\u001F\u007F-\u009F]/g, '').replaceAll('\\', '/');
   const segments: string[] = [];
   for (let part of normalized.split('/')) {
     if (segments.length === 0) part = part.replace(/^[a-zA-Z]:+/, '');

@@ -81,14 +81,14 @@ type MathModule = Awaited<ReturnType<typeof loadMath>>;
  */
 export function normalise(text: string): string {
   return text
-    .replace(/×/g, '*')
-    .replace(/÷/g, '/')
-    .replace(/[−–]/g, '-')
-    .replace(/π/g, 'pi')
-    .replace(/√\s*([\d.]+|pi(?![a-z(])|e(?![a-z(]))/g, 'sqrt($1)')
-    .replace(/∛\s*([\d.]+|pi(?![a-z(])|e(?![a-z(]))/g, 'cbrt($1)')
-    .replace(/√/g, 'sqrt')
-    .replace(/∛/g, 'cbrt');
+    .replaceAll('×', '*')
+    .replaceAll('÷', '/')
+    .replaceAll(/[−–]/g, '-')
+    .replaceAll('π', 'pi')
+    .replaceAll(/√\s*([\d.]+|pi(?![a-z(])|e(?![a-z(]))/g, 'sqrt($1)')
+    .replaceAll(/∛\s*([\d.]+|pi(?![a-z(])|e(?![a-z(]))/g, 'cbrt($1)')
+    .replaceAll('√', 'sqrt')
+    .replaceAll('∛', 'cbrt');
 }
 
 const DEG = Math.PI / 180;

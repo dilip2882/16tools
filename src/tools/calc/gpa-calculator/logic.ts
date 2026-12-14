@@ -91,7 +91,7 @@ export function parseCourse(text: string, line: number, scale: Scale): Course {
     throw new ToolError(s.badCredits(line, creditsText));
   }
   const credits = Number(creditsText);
-  const grade = rawGrade.toUpperCase().replace(/[−–—]/g, '-');
+  const grade = rawGrade.toUpperCase().replaceAll(/[−–—]/g, '-');
 
   let points: number | undefined;
   if (NOT_COUNTED.has(grade)) {
@@ -236,8 +236,9 @@ export function calculate(inputs: Inputs): Readout {
       }),
     },
   ];
-  if (inputs.scale === 'percent')
+  if (inputs.scale === 'percent') {
     sections.push({ kind: 'note', tone: 'info', text: s.percentNote });
+  }
   if (result.courses.some((course) => course.points === undefined)) {
     sections.push({ kind: 'note', tone: 'info', text: s.passNote });
   }

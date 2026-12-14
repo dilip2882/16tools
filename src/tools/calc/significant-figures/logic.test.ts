@@ -45,8 +45,9 @@ describe('counting', () => {
       ['1200', '2 to 4'],
       ['-0.00700', '3'],
     ];
-    for (const [text, count] of cases)
+    for (const [text, count] of cases) {
       expect([text, stats(run({ number: text }))[0]]).toEqual([text, count]);
+    }
   });
 
   it('summarises, including ranges and zero', () => {

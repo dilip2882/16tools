@@ -64,8 +64,9 @@ export function playbackMime(file: Blob, facts: SourceFacts): string[] {
   const withCodecs = (base: string) =>
     codecs.length ? `${base}; codecs="${codecs.join(', ')}"` : base;
   const types = [file.type];
-  if (facts.container === 'webm' || facts.container === 'matroska')
+  if (facts.container === 'webm' || facts.container === 'matroska') {
     types.push(withCodecs('video/webm'));
+  }
   else if (READABLE.has(facts.container)) types.push(withCodecs('video/mp4'));
   return types.filter(Boolean);
 }

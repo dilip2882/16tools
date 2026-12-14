@@ -58,15 +58,17 @@ export function intervalTimes(start: number, end: number, every: number, max: nu
   if (!(every > 0) || !Number.isFinite(every)) return [tidy(start)];
   if (end < start) throw new ToolError(s.emptyRange);
   const count = Math.floor(tidy((end - start) / every)) + 1;
-  if (count > max)
+  if (count > max) {
     throw new ToolError(s.tooManyFrames(count, max), { detail: s.tooManyFramesDetail });
+  }
   return Array.from({ length: count }, (_, i) => tidy(start + i * every));
 }
 
 /** Throws the plain "too many frames" `ToolError` when `count` is over `max`. */
 export function checkFrameCount(count: number, max: number): void {
-  if (count > max)
+  if (count > max) {
     throw new ToolError(s.tooManyFrames(count, max), { detail: s.tooManyFramesDetail });
+  }
 }
 
 /** The part of the video to use, from options in seconds; an end of 0 or less means the end. */

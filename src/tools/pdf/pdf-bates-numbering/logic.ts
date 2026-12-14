@@ -56,7 +56,7 @@ export function planBates(pageCounts: readonly number[], options: Options): File
 /** A file name with the Bates range in it; characters file systems refuse become "_". */
 export function outputName(original: string, options: Options, plan: FilePlan): string {
   const range = `${batesLabel(options, plan.first)}-${batesLabel(options, plan.last)}`;
-  return pdfFileName(original, range.replace(/[\\/:*?"<>|\p{Cc}]/gu, '_'));
+  return pdfFileName(original, range.replaceAll(/[\\/:*?"<>|\p{Cc}]/gu, '_'));
 }
 
 export async function countPages(data: Uint8Array | ArrayBuffer, name?: string): Promise<number> {

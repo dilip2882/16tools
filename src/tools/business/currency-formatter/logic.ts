@@ -67,7 +67,7 @@ export function parseAmount(line: string, mark: Options['inputDecimal']): Amount
   text = text.slice(0, text.length - trail.length);
   const minuses = (lead + trail).split('').filter((char) => MINUS.test(char)).length;
   // A currency code or symbol may sit either side; a word that is longer is not an amount.
-  if ((lead + trail).replace(/[^\p{L}]/gu, '').length > 3) return null;
+  if ((lead + trail).replaceAll(/[^\p{L}]/gu, '').length > 3) return null;
   if (minuses > 1 || (negative && minuses > 0)) return null;
   if (minuses === 1) negative = true;
   if (text === '') return null;
@@ -141,7 +141,7 @@ export function makeFormatter(options: Options): Formatter {
     // Formatting the decimal string keeps every digit exact where the browser supports it; where
     // it does not, the string becomes a number, which is exact for MAX_DIGITS digits.
     const text = intl.format(decimal as Intl.StringNumericLiteral);
-    return options.plainSpaces ? text.replace(/[  ]/g, ' ') : text;
+    return options.plainSpaces ? text.replaceAll(/[  ]/g, ' ') : text;
   };
   return { format, locale: resolved.locale, asked, fractionDigits };
 }

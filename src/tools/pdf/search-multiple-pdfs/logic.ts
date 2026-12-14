@@ -48,12 +48,12 @@ const hyphenBreak = /(\p{L})-\n(?=\p{Ll})/gu;
  * onto the next line is still found.
  */
 export function pageText(runs: readonly TextRun[]): string {
-  return streamText(runs).replace(hyphenBreak, '$1').replace(/\s+/g, ' ').trim();
+  return streamText(runs).replaceAll(hyphenBreak, '$1').replaceAll(/\s+/g, ' ').trim();
 }
 
 /** Characters that have a meaning in a pattern, escaped so they match themselves. */
 export function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+  return text.replaceAll(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 }
 
 /**
@@ -67,7 +67,7 @@ export function buildMatcher(options: Options): RegExp | null {
     // Without the u flag, so patterns behave as in most editors and \- stays legal.
     return compilePattern(options.query, flags);
   }
-  const words = options.query.trim().replace(/\s+/g, ' ');
+  const words = options.query.trim().replaceAll(/\s+/g, ' ');
   if (words === '') return null;
   // A space in the query matches any run of white space in the text.
   return compilePattern(words.split(' ').map(escapeRegExp).join('\\s+'), `${flags}u`);
@@ -237,7 +237,7 @@ export function searchReadout(docs: readonly IndexedPdf[], result: SearchResult)
 function csvCell(value: string): string {
   // A leading quote stops a spreadsheet from running a match as a formula.
   const safe = looksLikeFormula(value) ? `'${value}` : value;
-  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
 /** Every kept match as CSV: file, page, before, match, after. UTF-8 with a byte order mark. */

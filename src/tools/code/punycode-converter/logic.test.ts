@@ -131,24 +131,24 @@ describe('problems', () => {
   });
 
   it('refuses characters a domain name cannot hold, and empty labels', async () => {
-    const result = await toAscii('foo bar.com\nmünchen..de\n.example\nmün\u00a0chen.de');
-    expect(result.output).toBe('foo bar.com\nmünchen..de\n.example\nmün\u00a0chen.de');
+    const result = await toAscii('foo bar.com\nmünchen..de\n.example\nmün\u00A0chen.de');
+    expect(result.output).toBe('foo bar.com\nmünchen..de\n.example\nmün\u00A0chen.de');
     expect(result.issues.map((issue) => issue.message)).toEqual([
       s.badCharacter(1, ' '),
       s.emptyLabel(2),
       s.emptyLabel(3),
-      s.badCharacter(4, '\u00a0'),
+      s.badCharacter(4, '\u00A0'),
     ]);
   });
 
   it('accepts a wildcard as the leftmost label only', async () => {
-    const result = await toAscii('*.b\u00fccher.de\nwww.*.b\u00fccher.de\n*');
-    expect(result.output).toBe('*.xn--bcher-kva.de\nwww.*.b\u00fccher.de\n*');
+    const result = await toAscii('*.b\u00FCcher.de\nwww.*.b\u00FCcher.de\n*');
+    expect(result.output).toBe('*.xn--bcher-kva.de\nwww.*.b\u00FCcher.de\n*');
     expect(result.issues.map((issue) => issue.message)).toEqual([
       s.badCharacter(2, '*'),
       s.badCharacter(3, '*'),
     ]);
-    expect((await toUnicode('*.xn--bcher-kva.de')).output).toBe('*.b\u00fccher.de');
+    expect((await toUnicode('*.xn--bcher-kva.de')).output).toBe('*.b\u00FCcher.de');
   });
 
   it('warns about a label over 63 octets but still converts it', async () => {

@@ -50,12 +50,13 @@ export default function RichTextToMarkdown() {
   function takeTyped(text: string) {
     const tooLarge = checkText(text);
     setRefusal(tooLarge);
-    if (!tooLarge)
+    if (!tooLarge) {
       setSource((current) => ({
         pasted: { kind: 'text', text },
         shown: text,
         edited: current.pasted.kind === 'html',
       }));
+    }
   }
 
   function onPaste(event: ClipboardEvent<HTMLTextAreaElement>) {

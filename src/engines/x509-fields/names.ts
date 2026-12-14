@@ -75,8 +75,8 @@ export function nameTypeOid(type: string): string | null {
 
 const PRINTABLE = /^[A-Za-z0-9 '()+,\-./:=?]*$/;
 const PRINTABLE_CHAR = /[^A-Za-z0-9 '()+,\-./:=?]/;
-const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
-const NOT_ASCII = /[^\u0000-\u007f]/u;
+const CONTROL = /[\u0000-\u001F\u007F-\u009F]/;
+const NOT_ASCII = /[^\u0000-\u007F]/u;
 
 /** Length in code points: the limits count characters, not UTF-16 units. */
 function characters(value: string): number {

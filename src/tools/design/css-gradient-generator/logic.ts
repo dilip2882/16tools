@@ -22,8 +22,9 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 
 function stops(options: GradientOptions): string {
   const list = [`${options.start} 0%`];
-  if (options.useMiddle)
+  if (options.useMiddle) {
     list.push(`${options.middle} ${Math.round(clamp(options.middleAt, 0, 100))}%`);
+  }
   list.push(`${options.end} 100%`);
   return list.join(', ');
 }

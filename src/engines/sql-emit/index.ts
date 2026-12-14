@@ -136,13 +136,15 @@ export function inferColumn(values: readonly SqlCell[], detectTypes = true): Col
     else if (
       (shape === 'integer' && next === 'decimal') ||
       (shape === 'decimal' && next === 'integer')
-    )
+    ) {
       shape = 'decimal';
+    }
     else if (
       (shape === 'date' && next === 'timestamp') ||
       (shape === 'timestamp' && next === 'date')
-    )
+    ) {
       shape = 'timestamp';
+    }
     else shape = 'text';
   }
   if (shape === null || shape === 'text') return { ...profile, kind: 'text', scale: 0 };

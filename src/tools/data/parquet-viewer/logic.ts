@@ -72,8 +72,9 @@ async function checkFooter(source: AsyncBuffer): Promise<void> {
   if (String.fromCharCode(...head) !== 'PAR1') throw new ToolError(s.notParquet);
   const length = new DataView(tail.buffer, tail.byteOffset).getUint32(0, true);
   if (length > size - 12) throw new ToolError(s.damaged, { detail: s.footerTooLong });
-  if (length > MAX_METADATA_BYTES)
+  if (length > MAX_METADATA_BYTES) {
     throw new ToolError(s.metadataTooLarge(formatBytes(length), formatBytes(MAX_METADATA_BYTES)));
+  }
 }
 
 /** Turns what the reader throws into a sentence for the person. */
@@ -147,14 +148,16 @@ export async function openParquet(source: AsyncBuffer): Promise<ParquetFile> {
   try {
     const metadata = await parquetMetadataAsync(source);
     const rows = Number(metadata.num_rows);
-    if (!Number.isSafeInteger(rows) || rows < 0)
+    if (!Number.isSafeInteger(rows) || rows < 0) {
       throw new ToolError(s.damaged, { detail: s.badRowCount });
+    }
     // Paging and the export walk the row groups' counts, so they must add up to the file's.
     let groupTotal = 0;
     for (const group of metadata.row_groups) {
       const count = Number(group.num_rows);
-      if (!Number.isSafeInteger(count) || count < 0)
+      if (!Number.isSafeInteger(count) || count < 0) {
         throw new ToolError(s.damaged, { detail: s.badRowCount });
+      }
       groupTotal += count;
     }
     if (groupTotal !== rows) throw new ToolError(s.damaged, { detail: s.rowCountsDisagree });
@@ -194,8 +197,9 @@ export async function openParquet(source: AsyncBuffer): Promise<ParquetFile> {
         readable: !outside && !codecs.length,
       };
     });
-    if (columns.some((column) => leafCount(column.node) === 0))
+    if (columns.some((column) => leafCount(column.node) === 0)) {
       throw new ToolError(s.damaged, { detail: s.emptyGroup });
+    }
     return {
       metadata,
       readMetadata: { ...metadata, schema: metadata.schema.map(rawElement) },
@@ -224,20 +228,23 @@ function leafKind(element: SchemaElement): LeafKind {
   if (logical?.type === 'DECIMAL') return { kind: 'decimal', scale: logical.scale };
   if (converted === 'DECIMAL') return { kind: 'decimal', scale: element.scale ?? 0 };
   if (logical?.type === 'DATE' || converted === 'DATE') return { kind: 'date' };
-  if (logical?.type === 'TIME' || logical?.type === 'TIMESTAMP')
+  if (logical?.type === 'TIME' || logical?.type === 'TIMESTAMP') {
     return {
       kind: logical.type === 'TIME' ? 'time' : 'timestamp',
       unit: logical.unit,
       utc: logical.isAdjustedToUTC,
     };
-  if (converted === 'TIME_MILLIS' || converted === 'TIME_MICROS')
+  }
+  if (converted === 'TIME_MILLIS' || converted === 'TIME_MICROS') {
     return { kind: 'time', unit: converted === 'TIME_MILLIS' ? 'MILLIS' : 'MICROS', utc: true };
-  if (converted === 'TIMESTAMP_MILLIS' || converted === 'TIMESTAMP_MICROS')
+  }
+  if (converted === 'TIMESTAMP_MILLIS' || converted === 'TIMESTAMP_MICROS') {
     return {
       kind: 'timestamp',
       unit: converted === 'TIMESTAMP_MILLIS' ? 'MILLIS' : 'MICROS',
       utc: true,
     };
+  }
   if (element.type === 'INT96') return { kind: 'int96' };
   if (converted === 'INTERVAL' || logical?.type === 'INTERVAL') return { kind: 'interval' };
   if (logical?.type === 'GEOMETRY' || logical?.type === 'GEOGRAPHY') return { kind: 'geo' };
@@ -248,10 +255,12 @@ function leafKind(element: SchemaElement): LeafKind {
     converted === 'UTF8' ||
     converted === 'ENUM' ||
     converted === 'JSON'
-  )
+  ) {
     return { kind: 'text' };
-  if (element.type === 'BYTE_ARRAY' || element.type === 'FIXED_LEN_BYTE_ARRAY')
+  }
+  if (element.type === 'BYTE_ARRAY' || element.type === 'FIXED_LEN_BYTE_ARRAY') {
     return { kind: 'binary' };
+  }
   return { kind: 'plain' };
 }
 
@@ -372,10 +381,11 @@ function scalarText(value: unknown, kind: LeafKind): string {
     case 'timestamp':
     case 'time': {
       const units = value instanceof Uint8Array ? null : asBigInt(value);
-      if (units !== null)
+      if (units !== null) {
         return kind.kind === 'time'
           ? formatTime(units, kind.unit, kind.utc)
           : formatTimestamp(units, kind.unit, kind.utc);
+      }
       break;
     }
     case 'int96':
@@ -404,18 +414,22 @@ function anyJson(value: unknown, depth: number): string {
   if (value === null || value === undefined) return 'null';
   if (typeof value === 'boolean') return value ? 'true' : 'false';
   if (typeof value === 'bigint') return value.toString();
-  if (typeof value === 'number')
+  if (typeof value === 'number') {
     return Number.isFinite(value) ? numberText(value) : JSON.stringify(numberText(value));
+  }
   if (typeof value === 'string') return JSON.stringify(value);
   if (value instanceof Uint8Array) return JSON.stringify(bytesToBase64(value));
-  if (value instanceof Date)
+  if (value instanceof Date) {
     return JSON.stringify(Number.isNaN(value.getTime()) ? null : value.toISOString());
-  if (Array.isArray(value))
+  }
+  if (Array.isArray(value)) {
     return code`[${value.map((item) => anyJson(item, depth + 1)).join(',')}]`;
-  if (typeof value === 'object')
+  }
+  if (typeof value === 'object') {
     return code`{${Object.entries(value)
       .map(([key, item]) => code`${JSON.stringify(key)}:${anyJson(item, depth + 1)}`)
       .join(',')}}`;
+  }
   return 'null';
 }
 
@@ -443,8 +457,9 @@ export function isListLike(node: SchemaTree): boolean {
 export function isMapLike(node: SchemaTree): boolean {
   if (node.element.converted_type !== 'MAP' || node.children.length > 1) return false;
   const first = node.children[0];
-  if (!first || first.children.length !== 2 || first.element.repetition_type !== 'REPEATED')
+  if (!first || first.children.length !== 2 || first.element.repetition_type !== 'REPEATED') {
     return false;
+  }
   const key = first.children.find((child) => child.element.name === 'key');
   const value = first.children.find((child) => child.element.name === 'value');
   return (
@@ -462,8 +477,9 @@ function member(record: unknown, name: string): unknown {
 function nodeJson(value: unknown, node: SchemaTree, depth: number, unwrap = false): string {
   if (depth > MAX_DEPTH) throw new ToolError(s.tooComplex);
   if (value === null || value === undefined) return 'null';
-  if (node.element.repetition_type === 'REPEATED' && Array.isArray(value))
+  if (node.element.repetition_type === 'REPEATED' && Array.isArray(value)) {
     return code`[${value.map((item) => elementJson(item, node, depth + 1, unwrap)).join(',')}]`;
+  }
   return elementJson(value, node, depth, unwrap);
 }
 
@@ -498,8 +514,9 @@ function elementJson(value: unknown, node: SchemaTree, depth: number, unwrap: bo
  */
 export function cellText(value: unknown, node: SchemaTree): string | null {
   if (value === null || value === undefined) return null;
-  if (node.children.length > 0 || node.element.repetition_type === 'REPEATED')
+  if (node.children.length > 0 || node.element.repetition_type === 'REPEATED') {
     return nodeJson(value, node, 0);
+  }
   return scalarText(value, leafKind(node.element));
 }
 
@@ -529,8 +546,9 @@ export function logicalLabel(element: SchemaElement): string {
         return logical.type;
     }
   }
-  if (element.converted_type === 'DECIMAL')
+  if (element.converted_type === 'DECIMAL') {
     return code`DECIMAL(${element.precision ?? '?'}, ${element.scale ?? 0})`;
+  }
   return element.converted_type ?? '';
 }
 
@@ -587,8 +605,9 @@ export function readCost(file: ParquetFile, names: string[], start: number, end:
       let bytes = 0;
       for (const chunk of group.columns) {
         const meta = chunk.meta_data;
-        if (meta && wanted.has(meta.path_in_schema[0] ?? ''))
+        if (meta && wanted.has(meta.path_in_schema[0] ?? '')) {
           bytes += Number(meta.total_uncompressed_size);
+        }
       }
       largest = Math.max(largest, bytes);
     }
@@ -606,8 +625,9 @@ async function readRows(
 ): Promise<unknown[][]> {
   const names = columns.map((column) => column.name);
   const cost = readCost(file, names, start, end);
-  if (cost > MAX_READ_BYTES)
+  if (cost > MAX_READ_BYTES) {
     throw new ToolError(s.rowGroupTooLarge(formatBytes(cost), formatBytes(MAX_READ_BYTES)));
+  }
   const { parquetRead } = await loadHyparquet();
   let rows: unknown[][] = [];
   try {
@@ -628,8 +648,9 @@ async function readRows(
     throw readError(error);
   }
   // The reader pads rows its column chunks do not hold with undefined; a valid file has none.
-  if (rows.length !== end - start || rows.some((row) => row.includes(undefined)))
+  if (rows.length !== end - start || rows.some((row) => row.includes(undefined))) {
     throw new ToolError(s.damaged, { detail: s.rowsMissing });
+  }
   return rows;
 }
 
@@ -677,10 +698,11 @@ export async function exportCsv(
   options: ExportOptions = {},
 ): Promise<Blob> {
   const columns = readableColumns(file);
-  if (file.rows > MAX_EXPORT_ROWS)
+  if (file.rows > MAX_EXPORT_ROWS) {
     throw new ToolError(
       s.exportTooManyRows(formatNumber(file.rows), formatNumber(MAX_EXPORT_ROWS)),
     );
+  }
   const header = writeTable([columns.map((column) => column.name)], { delimiter: 'comma' });
   const parts: string[] = [header, '\n'];
   let characters = header.length + 1;
@@ -701,8 +723,9 @@ export async function exportCsv(
           { delimiter: 'comma' },
         );
         characters += text.length + 1;
-        if (characters > MAX_EXPORT_CHARS)
+        if (characters > MAX_EXPORT_CHARS) {
           throw new ToolError(s.exportTooLarge(formatBytes(MAX_EXPORT_CHARS)));
+        }
         parts.push(text, '\n');
       }
       done += end - start;
@@ -825,7 +848,7 @@ export function summarize(file: ParquetFile, fileBytes: number): ParquetSummary 
       ],
     },
   ];
-  if (blocked.length)
+  if (blocked.length) {
     sections.push({
       kind: 'note',
       tone: 'warn',
@@ -835,12 +858,14 @@ export function summarize(file: ParquetFile, fileBytes: number): ParquetSummary 
         readable.length,
       ),
     });
-  if (external.length)
+  }
+  if (external.length) {
     sections.push({
       kind: 'note',
       tone: 'warn',
       text: s.externalColumns(external.map((column) => column.name).join(', ')),
     });
+  }
   sections.push({
     kind: 'rows',
     title: s.fileTitle,

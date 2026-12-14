@@ -52,7 +52,7 @@ const LENGTH = /^([+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*([a-z]*)$/i;
 
 /** Decodes the five predefined XML entities and character references; leaves others as written. */
 export function decodeXmlEntities(value: string): string {
-  return value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (whole, body: string) => {
+  return value.replaceAll(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (whole, body: string) => {
     const lower = body.toLowerCase();
     if (lower === 'amp') return '&';
     if (lower === 'lt') return '<';
@@ -215,7 +215,7 @@ export function intrinsicSize(root: RootTag): IntrinsicSize {
 }
 
 function escapeAttribute(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }
 
 /**

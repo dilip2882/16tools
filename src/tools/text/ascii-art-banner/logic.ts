@@ -97,8 +97,8 @@ export function splitInput(text: string): string[] {
   if (charCount(text) > MAX_CHARS) throw new ToolError(s.tooLong(MAX_CHARS));
   const normal = text
     .normalize('NFC')
-    .replace(/\r\n?/g, '\n')
-    .replace(/[^\S\n]/gu, ' ');
+    .replaceAll(/\r\n?/g, '\n')
+    .replaceAll(/[^\S\n]/gu, ' ');
   if (normal.trim() === '') return [];
   const lines = normal.split('\n');
   // Blank lines at either end draw nothing worth keeping.
@@ -132,7 +132,7 @@ export function drawBanner(lines: string[], font: BannerFont, options: Options):
   // Each input line becomes one or more blocks of `font.height` rows.
   const blocks: string[][] = [];
   for (const line of kept) {
-    const rows = font.draw(line, options.layout, width).replace(/\r/g, '').split('\n');
+    const rows = font.draw(line, options.layout, width).replaceAll('\r', '').split('\n');
     for (let start = 0; start < rows.length; start += font.height) {
       blocks.push(rows.slice(start, start + font.height).map((row) => row.trimEnd()));
     }
@@ -144,7 +144,7 @@ export function drawBanner(lines: string[], font: BannerFont, options: Options):
   return {
     art,
     missing,
-    reading: kept.join(' ').replace(/\s+/gu, ' ').trim(),
+    reading: kept.join(' ').replaceAll(/\s+/gu, ' ').trim(),
     lines: artLines.length,
     columns: Math.max(...artLines.map(columnsOf)),
   };
@@ -188,9 +188,9 @@ export function wrapInComment(rows: string[], style: Options['comment']): string
     case 'hash':
       return rows.map((row) => (row === '' ? '#' : `# ${row}`)).join('\n');
     case 'block':
-      return ['/*', ...rows.map((row) => row.replace(/\*\//g, '* /')), '*/'].join('\n');
+      return ['/*', ...rows.map((row) => row.replaceAll('*/', '* /')), '*/'].join('\n');
     case 'html':
-      return ['<!--', ...rows.map((row) => row.replace(/--(?=!?>)/g, '- -')), '-->'].join('\n');
+      return ['<!--', ...rows.map((row) => row.replaceAll(/--(?=!?>)/g, '- -')), '-->'].join('\n');
     default:
       return rows.join('\n');
   }

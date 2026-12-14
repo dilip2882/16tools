@@ -205,8 +205,9 @@ describe('a document that tries to restyle the page', () => {
     const found: string[] = [];
     const walk = (rules: CSSRuleList) => {
       for (const rule of rules) {
-        if (rule instanceof CSSStyleRule)
-          found.push(rule.selectorText.replace(/::?(?:before|after)/g, ''));
+        if (rule instanceof CSSStyleRule) {
+          found.push(rule.selectorText.replaceAll(/::?(?:before|after)/g, ''));
+        }
         else if (rule instanceof CSSMediaRule) walk(rule.cssRules);
       }
     };

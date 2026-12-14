@@ -72,7 +72,7 @@ describe('listMarker', () => {
   it('knows bullets, numbers and what is not a list', () => {
     expect(listMarker('• Item')).toEqual({ ordered: false, number: 0, length: 2 });
     expect(listMarker('•Item')).toEqual({ ordered: false, number: 0, length: 1 });
-    expect(listMarker('\uf0b7 Word bullet')?.ordered).toBe(false);
+    expect(listMarker('\uF0B7 Word bullet')?.ordered).toBe(false);
     expect(listMarker('- Item')?.length).toBe(2);
     expect(listMarker('– Item')?.ordered).toBe(false);
     expect(listMarker('12. Item')).toEqual({ ordered: true, number: 12, length: 4 });
@@ -173,7 +173,7 @@ describe('documentSections', () => {
   });
 
   it('drops control characters and lone surrogates', () => {
-    const pages: PdfTextPage[] = [{ number: 1, runs: [run('Bad\u0001 text \ud800here', 700)] }];
+    const pages: PdfTextPage[] = [{ number: 1, runs: [run('Bad\u0001 text \uD800here', 700)] }];
     expect(documentSections(pages, all)).toEqual([[{ kind: 'paragraph', text: 'Bad text here' }]]);
   });
 });

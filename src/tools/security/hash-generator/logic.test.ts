@@ -73,8 +73,9 @@ describe('streaming', () => {
     const whole = hashBytes(data);
     for (const size of [1, 7, 64, 4096, 9999]) {
       const hasher = createMultiHasher();
-      for (let offset = 0; offset < data.length; offset += size)
+      for (let offset = 0; offset < data.length; offset += size) {
         hasher.add(data.subarray(offset, offset + size));
+      }
       const chunked = hasher.finish();
       for (const algorithm of ALGORITHMS) {
         expect(toHex(chunked[algorithm.id]), `${algorithm.name} in chunks of ${size}`).toBe(

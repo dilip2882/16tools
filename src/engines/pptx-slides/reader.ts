@@ -419,8 +419,9 @@ export function sniffImage(bytes: Uint8Array, name: string): ImageFormat {
     b[3] === 0x46 &&
     b[8] === 0x57 &&
     b[9] === 0x45
-  )
+  ) {
     return 'webp';
+  }
   if (
     b[0] === 0x01 &&
     b[1] === 0x00 &&
@@ -428,8 +429,9 @@ export function sniffImage(bytes: Uint8Array, name: string): ImageFormat {
     b[3] === 0x00 &&
     b[40] === 0x20 &&
     b[41] === 0x45
-  )
+  ) {
     return 'emf';
+  }
   if (b[0] === 0xd7 && b[1] === 0xcd && b[2] === 0xc6 && b[3] === 0x9a) return 'wmf';
   const extension = name.toLowerCase().split('.').pop() ?? '';
   if (extension === 'emf' || extension === 'emz') return 'emf';
@@ -490,13 +492,14 @@ function geometryOf(
 ): ShapePath[] | null | 'none' {
   for (const element of properties) {
     const preset = child(element, 'a:prstGeom');
-    if (preset)
+    if (preset) {
       return presetPaths(
         attr(preset, 'prst') ?? 'rect',
         width,
         height,
         adjustments(child(preset, 'a:avLst')),
       );
+    }
     const custom = child(element, 'a:custGeom');
     if (custom) return customPaths(custom, width, height);
   }
@@ -623,8 +626,9 @@ function mediaKind(picture: El, source: Source): 'video' | 'audio' | null {
   const nvPr = child(child(picture, 'p:nvPicPr'), 'p:nvPr');
   if (!nvPr) return null;
   if (child(nvPr, 'a:videoFile') || child(nvPr, 'a:quickTimeFile')) return 'video';
-  if (child(nvPr, 'a:audioFile') || child(nvPr, 'a:wavAudioFile') || child(nvPr, 'a:audioCd'))
+  if (child(nvPr, 'a:audioFile') || child(nvPr, 'a:wavAudioFile') || child(nvPr, 'a:audioCd')) {
     return 'audio';
+  }
   const stack = [...nvPr.children];
   while (stack.length > 0) {
     const item = stack.pop() as El;
@@ -797,20 +801,22 @@ function readTable(
         if (!txStyle) continue;
         textPaint ??=
           colorIn(txStyle, state.colors) ?? colorIn(child(txStyle, 'a:fontRef'), state.colors);
-        if (textBold === undefined && attr(txStyle, 'b') !== undefined)
+        if (textBold === undefined && attr(txStyle, 'b') !== undefined) {
           textBold = attr(txStyle, 'b') === 'on';
+        }
       }
 
       const lastColumn = at + span >= columns.length;
       const lastRow = rowIndex + rowSpan >= rowsXml.length;
       const border = (own: string, styleSide: string): Stroke | null => {
         const ln = child(tcPr, own);
-        if (ln)
+        if (ln) {
           return strokeOf([ln], undefined, {
             colors: state.colors,
             theme: parts.theme,
             features: {},
           });
+        }
         if (style) return styleBorder(partsList, styleSide) ?? null;
         return found === 'missing' ? GREY_GRID : null;
       };
@@ -1072,7 +1078,7 @@ export async function openPptx(data: Uint8Array): Promise<Presentation> {
   let title: string | null = null;
   const core = relOfType(pkg.rels(''), 'core-properties');
   if (core?.target && pkg.has(core.target)) {
-    const text = child(pkg.xml(core.target), 'dc:title')?.text.replace(/\s+/g, ' ').trim();
+    const text = child(pkg.xml(core.target), 'dc:title')?.text.replaceAll(/\s+/g, ' ').trim();
     if (text) title = text.slice(0, 300);
   }
 
@@ -1158,13 +1164,15 @@ export async function openPptx(data: Uint8Array): Promise<Presentation> {
       attr(element, 'showMasterSp') !== '0' && attr(element, 'showMasterSp') !== 'false';
     if (master && layout && showMaster(slide) && showMaster(layout.element)) {
       const tree = path(master.element, 'p:cSld', 'p:spTree');
-      if (tree)
+      if (tree) {
         readTree(tree, { part: master.part, rels: master.rels }, [], state, partsForSlide, false);
+      }
     }
     if (layout && showMaster(slide)) {
       const tree = path(layout.element, 'p:cSld', 'p:spTree');
-      if (tree)
+      if (tree) {
         readTree(tree, { part: layout.part, rels: layout.rels }, [], state, partsForSlide, false);
+      }
     }
     const tree = path(slide, 'p:cSld', 'p:spTree');
     if (tree) readTree(tree, { part, rels }, [], state, partsForSlide, true);
@@ -1187,8 +1195,9 @@ export async function openPptx(data: Uint8Array): Promise<Presentation> {
     let notes: string[] = [];
     if (options.notes) {
       const notesRel = relOfType(rels, 'notesSlide');
-      if (notesRel?.target && pkg.has(notesRel.target))
+      if (notesRel?.target && pkg.has(notesRel.target)) {
         notes = notesText(pkg.xml(notesRel.target, false));
+      }
     }
     const show = attr(slide, 'show');
     const hidden = show === '0' || show === 'false';

@@ -34,7 +34,7 @@ function encryptedObjectStreamPdf(): Uint8Array {
     [5, { dict: '', data: cipher.slice(0, 40) }],
     [6, { dict: '/Type /ObjStm /N 8 /First 40 /Filter /FlateDecode', data: cipher }],
   ];
-  const parts: Uint8Array[] = [latin1('%PDF-1.6\n%\xe2\xe3\xcf\xd3\n')];
+  const parts: Uint8Array[] = [latin1('%PDF-1.6\n%\xE2\xE3\xCF\xD3\n')];
   let offset = parts[0]?.length ?? 0;
   const offsets = new Map<number, number>();
   const push = (bytes: Uint8Array) => {
@@ -83,7 +83,7 @@ type Obj = string | { dict: string; stream: string | Uint8Array };
 
 /** Objects are numbered from 1 in the order given; the first is the catalog. */
 function pdf(objects: Obj[], trailer = ''): Uint8Array {
-  const parts: Uint8Array[] = [latin1('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n')];
+  const parts: Uint8Array[] = [latin1('%PDF-1.7\n%\xE2\xE3\xCF\xD3\n')];
   let offset = parts[0]!.length;
   const offsets: number[] = [];
   const add = (bytes: Uint8Array) => {
@@ -456,7 +456,7 @@ describe('the content-stream scanner reads tokens, not bytes', () => {
   });
 
   it('skips inline image data that looks like operators', async () => {
-    const bytes = tagged('/Artifact BMC BI /W 4 /H 1 /BPC 8 /CS /G ID EMC\xff Tj\nEI EMC');
+    const bytes = tagged('/Artifact BMC BI /W 4 /H 1 /BPC 8 /CS /G ID EMC\xFF Tj\nEI EMC');
     const found = await checks(bytes);
     expect(found.get('text')?.status).toBe('pass');
     expect(found.get('images')?.status).toBe('pass');

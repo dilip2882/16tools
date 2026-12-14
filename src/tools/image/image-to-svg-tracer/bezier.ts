@@ -232,8 +232,9 @@ export function fitCubics(
     // Cut at the worst point; past a certain depth, in the middle, so the cutting must end.
     const cut = depth > 40 ? from + (count >> 1) : worstAt;
     let [mx, my] = directionAt(cut, from, to);
-    if (mx === 0 && my === 0)
+    if (mx === 0 && my === 0) {
       [mx, my] = unit(px[cut - 1]! - px[cut + 1]!, py[cut - 1]! - py[cut + 1]!);
+    }
     fit(from, cut, t1x, t1y, mx, my, depth + 1);
     fit(cut, to, -mx, -my, t2x, t2y, depth + 1);
   };

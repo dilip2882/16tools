@@ -156,8 +156,9 @@ export async function placeImage(
     // A contents array shared with another page would carry the image onto that page too.
     const contents = page.node.get(lib.PDFName.of(code`Contents`));
     const shared = contents instanceof lib.PDFRef ? document.context.lookup(contents) : undefined;
-    if (shared instanceof lib.PDFArray)
+    if (shared instanceof lib.PDFArray) {
       page.node.set(lib.PDFName.of(code`Contents`), shared.clone());
+    }
     const name = page.node.newXObject(code`Image`, embedded.ref);
     page.pushOperators(
       lib.pushGraphicsState(),

@@ -57,8 +57,9 @@ function readExponent(text: string): Rational {
   try {
     return parseRational(text, 60);
   } catch (error) {
-    if (isToolError(error))
+    if (isToolError(error)) {
       throw new ToolError(s.exponentError(error.message), { detail: error.detail });
+    }
     throw error;
   }
 }
@@ -235,8 +236,9 @@ export function exponentReadout(inputs: Inputs): Readout {
       ],
     },
   ];
-  if (outcome.full)
+  if (outcome.full) {
     sections.push({ kind: 'code', title: s.fullValue, text: outcome.full, wrap: true });
+  }
   const rows = [...outcome.rules];
   if (check) rows.push({ label: s.check, value: check, mono: true });
   if (rows.length > 0) sections.push({ kind: 'rows', title: s.working, rows });

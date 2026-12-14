@@ -383,7 +383,7 @@ function readRfc4716(body: string, line: number): SshKey {
   for (let index = 0; index < lines.length; index += 1) {
     let text = lines[index] ?? '';
     if (!text) continue;
-    if (data.length === 0 && /^[\x21-\x39\x3b-\x7e]{1,64}:/.test(text)) {
+    if (data.length === 0 && /^[\x21-\x39\x3B-\x7E]{1,64}:/.test(text)) {
       while (text.endsWith('\\') && index + 1 < lines.length) {
         index += 1;
         text = text.slice(0, -1) + (lines[index] ?? '');
@@ -410,7 +410,7 @@ export type ParseResult = { keys: SshKey[]; problems: string[]; total: number };
  * names in front, and RFC 4716 blocks.
  */
 export function parseKeys(text: string): ParseResult {
-  const normalized = text.replace(/\r\n?/g, '\n');
+  const normalized = text.replaceAll(/\r\n?/g, '\n');
   if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(normalized)) throw new ToolError(s.privateKey);
 
   const keys: SshKey[] = [];
@@ -510,8 +510,9 @@ export function certificateTime(seconds: bigint, end: boolean): string {
 
 function notesFor(key: SshKey): ReadoutSection[] {
   const notes: { tone: Tone; text: string }[] = [];
-  if (key.label === 'RSA' && key.bits < 2048)
+  if (key.label === 'RSA' && key.bits < 2048) {
     notes.push({ tone: 'danger', text: s.rsaWeak(key.bits) });
+  }
   if (key.label === 'DSA') notes.push({ tone: 'danger', text: s.dsaWeak });
   if (key.label.endsWith('-SK')) notes.push({ tone: 'info', text: s.securityKey });
   return notes.map((note) => ({ kind: 'note', ...note }));

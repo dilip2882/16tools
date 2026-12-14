@@ -54,7 +54,7 @@ const SECONDS = /^(\d+(?:[.,]\d+)?|[.,]\d+)s?$/i;
  * (`-00:00:01,200`, `1:02.5`). Returns milliseconds.
  */
 export function parseTimeInput(text: string): number {
-  const trimmed = text.trim().replace(/\s+/g, '');
+  const trimmed = text.trim().replaceAll(/\s+/g, '');
   if (trimmed === '') throw new ToolError(s.emptyTime);
   const sign = /^[-−]/.test(trimmed) ? -1 : 1;
   const body = trimmed.replace(/^[-+−]/, '');

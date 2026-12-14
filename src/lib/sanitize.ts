@@ -14,8 +14,9 @@ const loadPurifier = lazyLib(async () => {
   const { default: createDOMPurify } = await import('dompurify');
   const purifier = createDOMPurify(window);
   // Where DOMPurify cannot run it returns its input untouched. Fail closed instead.
-  if (!purifier.isSupported)
+  if (!purifier.isSupported) {
     throw new Error('HTML sanitising is not supported in this environment.');
+  }
   // Links may not carry the opener or leak the page address, and scripts,
   // forms and embedded documents never survive. An SVG link keeps a lowercase
   // tag name and may carry its address as xlink:href, so both are checked.

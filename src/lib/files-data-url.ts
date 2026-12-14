@@ -18,8 +18,9 @@ export function dataUrlToBlob(dataUrl: string): Blob {
     if (!base64) return new Blob([bytes], { type: mime });
     const binary = atob(latin1(bytes));
     const decoded = new Uint8Array(binary.length);
-    for (let index = 0; index < binary.length; index += 1)
+    for (let index = 0; index < binary.length; index += 1) {
       decoded[index] = binary.charCodeAt(index);
+    }
     return new Blob([decoded], { type: mime });
   } catch (cause) {
     throw new ToolError(s.damagedDataUrl, { cause });
@@ -29,8 +30,9 @@ export function dataUrlToBlob(dataUrl: string): Blob {
 /** Bytes as a string of one character per byte, in slices short enough to spread. */
 function latin1(bytes: Uint8Array): string {
   let text = '';
-  for (let start = 0; start < bytes.length; start += 0x8000)
+  for (let start = 0; start < bytes.length; start += 0x8000) {
     text += String.fromCharCode(...bytes.subarray(start, start + 0x8000));
+  }
   return text;
 }
 

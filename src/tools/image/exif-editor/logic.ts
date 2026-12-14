@@ -365,7 +365,7 @@ export function parseDateTaken(text: string): string {
 
 /** A signed decimal number of degrees, with a dot or a comma for the decimal sign. */
 function parseDegrees(text: string, limit: number, error: string): number {
-  let cleaned = text.trim().replace(/−/g, '-');
+  let cleaned = text.trim().replaceAll('−', '-');
   if (!cleaned.includes('.')) cleaned = cleaned.replace(',', '.');
   if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(cleaned)) throw new ToolError(error);
   const value = Number(cleaned);

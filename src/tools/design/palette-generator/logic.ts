@@ -53,10 +53,10 @@ function swatch(color: Srgb): Swatch {
 export function slugName(input: string): string {
   const slug = input
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
+    .replaceAll(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replaceAll(/[^a-z0-9]+/g, '-')
+    .replaceAll(/^-+|-+$/g, '')
     .slice(0, 32)
     .replace(/-+$/, '');
   if (!slug) return 'color';

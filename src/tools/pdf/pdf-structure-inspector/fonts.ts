@@ -120,8 +120,9 @@ export function buildFontsReadout(result: PdfInspection): Readout {
       text: s.fontListSubstitutedNote(substituted.length),
     });
   }
-  if (standard.length > 0)
+  if (standard.length > 0) {
     sections.push({ kind: 'note', tone: 'info', text: s.fontListStandardNote });
+  }
   if (noUnicode.length > 0) {
     sections.push({ kind: 'note', tone: 'warn', text: s.fontListNoUnicodeNote(noUnicode.length) });
   }
@@ -132,8 +133,9 @@ export function buildFontsReadout(result: PdfInspection): Readout {
       text: s.fontListRowsCapped(MAX_FONT_ROWS, fonts.length),
     });
   }
-  if (resources.truncated)
+  if (resources.truncated) {
     sections.push({ kind: 'note', tone: 'warn', text: s.fontListTruncatedNote });
+  }
   sections.push({ kind: 'note', tone: 'info', text: s.fontListScopeNote });
 
   return {

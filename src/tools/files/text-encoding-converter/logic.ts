@@ -654,7 +654,7 @@ export function formatByteSize(bytes: number): string {
 export function buildOutputFilename(inputName: string, target: TargetEncodingId): string {
   const clean = inputName.trim() || 'converted.txt';
   const dot = clean.lastIndexOf('.');
-  const suffix = target.replace(/[^a-z0-9]+/gi, '');
+  const suffix = target.replaceAll(/[^a-z0-9]+/gi, '');
   if (dot > 0 && dot < clean.length - 1) {
     return `${clean.slice(0, dot)}-${suffix}${clean.slice(dot)}`;
   }

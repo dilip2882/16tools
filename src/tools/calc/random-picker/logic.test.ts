@@ -70,8 +70,9 @@ describe('pickEntries', () => {
     for (let i = 0; i < 6000; i++) if (pickEntries(options)[0] === 'A') a++;
     expect(Math.abs(a - 4000)).toBeLessThan(250);
     let merged = 0;
-    for (let i = 0; i < 6000; i++)
+    for (let i = 0; i < 6000; i++) {
       if (pickEntries({ ...options, merge: true })[0] === 'A') merged++;
+    }
     expect(Math.abs(merged - 3000)).toBeLessThan(250);
   });
 

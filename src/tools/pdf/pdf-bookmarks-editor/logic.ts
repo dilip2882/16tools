@@ -206,7 +206,7 @@ function targetPage(
 
 function cleanTitle(text: string): string {
   // Line breaks and other controls in a title only confuse readers' sidebars.
-  return text.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
+  return text.replaceAll(/[\u0000-\u001F\u007F]+/g, ' ').trim();
 }
 
 /** Reads the PDF's bookmarks. A file without an outline gives an empty list. */

@@ -70,8 +70,9 @@ export function contactsToCsv(contacts: readonly Contact[]): string {
 
   const typed = (list: readonly Typed[], count: number) => {
     const cells: string[] = [];
-    for (let i = 0; i < count; i++)
+    for (let i = 0; i < count; i++) {
       cells.push(list[i]?.value ?? '', list[i]?.types.join(', ') ?? '');
+    }
     return cells;
   };
   const rows = contacts.map((c) => {
@@ -175,11 +176,11 @@ const ADDRESS_GROUP_NOISE =
 
 /** "businesscountryregion" and "businessstreet" both belong to the address "business". */
 function addressGroup(h: string, number: string): string {
-  return h.replace(ADDRESS_GROUP_NOISE, '') || number;
+  return h.replaceAll(ADDRESS_GROUP_NOISE, '') || number;
 }
 
 function normalise(heading: string): string {
-  return heading.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return heading.toLowerCase().replaceAll(/[^a-z0-9]/g, '');
 }
 
 function typesFromWords(h: string): string[] {

@@ -65,10 +65,10 @@ export function sortSwatches(colors: readonly Swatch[], order: Options['order'])
 export function variableName(name: string): string {
   const clean = name
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
+    .replaceAll(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replaceAll(/[^a-z0-9]+/g, '-')
+    .replaceAll(/^-+|-+$/g, '')
     .slice(0, 40)
     .replace(/-+$/, '');
   if (!clean) return code`palette`;

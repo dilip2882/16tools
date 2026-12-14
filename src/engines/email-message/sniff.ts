@@ -81,7 +81,7 @@ export function startsWithHeaders(bytes: Uint8Array, at = 0): boolean {
       if (lines === 0) return false;
       continue;
     }
-    const field = /^([\x21-\x39\x3b-\x7e]+)[ \t]*:/.exec(line);
+    const field = /^([\x21-\x39\x3B-\x7E]+)[ \t]*:/.exec(line);
     if (!field) return false;
     if (MESSAGE_HEADERS.has((field[1] ?? '').toLowerCase())) sawMessageHeader = true;
     lines += 1;

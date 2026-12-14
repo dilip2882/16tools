@@ -41,7 +41,7 @@ function cellText(markdown: string): string {
     .map((line) => line.trim())
     .filter((line) => line !== '')
     .join('<br>')
-    .replace(/\|/g, '\\|');
+    .replaceAll('|', '\\|');
 }
 
 export function pipeTable(table: Element, toMarkdown: (cell: Element) => string): string {

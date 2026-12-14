@@ -87,8 +87,8 @@ describe('the font list', () => {
       const banner = await makeBanner('ABC', options({ font: id }));
       expect(banner.art, id).not.toBe('');
       expect(banner.missing, id).toEqual([]);
-      if (FONTS[id].drawsWith === 'ascii') expect(banner.art).toMatch(/^[\x20-\x7e\n]+$/);
-      else expect(banner.art).toMatch(/[^\x20-\x7e\n]/);
+      if (FONTS[id].drawsWith === 'ascii') expect(banner.art).toMatch(/^[\x20-\x7E\n]+$/);
+      else expect(banner.art).toMatch(/[^\x20-\x7E\n]/);
     }
   });
 });
@@ -105,12 +105,12 @@ describe('plain ASCII', () => {
     for (let code = 0x21; code <= 0x7e; code += 1) printable += String.fromCharCode(code);
     const banner = await makeBanner(printable, options({ font: 'letter', wrap: false }));
     expect(banner.missing).toEqual([]);
-    expect(banner.art).toMatch(/^[\x20-\x7e\n]+$/);
+    expect(banner.art).toMatch(/^[\x20-\x7E\n]+$/);
     // Its few other characters are drawn with non-ASCII characters, as the copy says.
     const accented = await makeBanner('Ä', options({ font: 'letter' }));
     expect(accented.missing).toEqual([]);
     expect(accented.art).toContain('Ä');
-    expect((await makeBanner('äß─', options({ font: 'letter' }))).art).toMatch(/[^\x00-\x7f]/);
+    expect((await makeBanner('äß─', options({ font: 'letter' }))).art).toMatch(/[^\x00-\x7F]/);
   });
 });
 

@@ -27,7 +27,7 @@ export function hexOffset(offset: number, size: number): string {
  * "1f0" (hex, because it has a hex letter) or "-16" (from the end). Empty means 0.
  */
 export function parseOffset(text: string, size: number): number {
-  const raw = text.trim().replace(/[\s_]/g, '');
+  const raw = text.trim().replaceAll(/[\s_]/g, '');
   if (raw === '') return 0;
   const negative = raw.startsWith('-');
   const body = negative ? raw.slice(1) : raw;

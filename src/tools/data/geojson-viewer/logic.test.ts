@@ -267,8 +267,9 @@ describe('parseGeoJson: problems', () => {
 
   it('stops deeply nested collections without overflowing the stack', () => {
     let geometry: unknown = { type: 'Point', coordinates: [0, 0] };
-    for (let i = 0; i < 1000; i++)
+    for (let i = 0; i < 1000; i++) {
       geometry = { type: 'GeometryCollection', geometries: [geometry] };
+    }
     const parsed = parseGeoJson(JSON.stringify(feature(geometry)));
     expect(parsed.issues.map((i) => i.message)).toContain(s.tooDeep);
   });

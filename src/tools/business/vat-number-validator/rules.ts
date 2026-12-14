@@ -28,8 +28,9 @@ function sumOfDigits(value: number): number {
 function austria(body: string): boolean {
   const digits = body.slice(1);
   let sum = 0;
-  for (let index = 0; index < 7; index += 1)
+  for (let index = 0; index < 7; index += 1) {
     sum += index % 2 === 0 ? digit(digits, index) : sumOfDigits(digit(digits, index) * 2);
+  }
   return (10 - ((sum + 4) % 10)) % 10 === digit(digits, 7);
 }
 
@@ -55,8 +56,9 @@ const CYPRUS_ODD = [1, 0, 5, 7, 9, 13, 15, 17, 19, 21];
 
 function cyprus(body: string): boolean {
   let sum = 0;
-  for (let index = 0; index < 8; index += 1)
+  for (let index = 0; index < 8; index += 1) {
     sum += index % 2 === 0 ? (CYPRUS_ODD[digit(body, index)] ?? 0) : digit(body, index);
+  }
   return String.fromCharCode(65 + (sum % 26)) === body[8];
 }
 
@@ -105,8 +107,9 @@ function spain(body: string): boolean {
   if (/^[KLM]\d{7}[A-Z]$/u.test(body)) return DNI_LETTERS[Number(body.slice(1, 8)) % 23] === last;
   if (!/^[A-HJNP-SUVW]\d{7}[0-9A-J]$/u.test(body)) return false;
   let sum = 0;
-  for (let index = 1; index <= 7; index += 1)
+  for (let index = 1; index <= 7; index += 1) {
     sum += index % 2 === 1 ? sumOfDigits(digit(body, index) * 2) : digit(body, index);
+  }
   const check = (10 - (sum % 10)) % 10;
   const asDigit = String(check);
   const asLetter = CIF_LETTERS[check] ?? '';
@@ -152,8 +155,9 @@ function lithuania(body: string): boolean {
   let remainder = sum % 11;
   if (remainder === 10) {
     sum = 0;
-    for (let index = 0; index < count; index += 1)
+    for (let index = 0; index < count; index += 1) {
       sum += digit(body, index) * (1 + ((index + 2) % 9));
+    }
     remainder = (sum % 11) % 10;
   }
   return remainder === digit(body, count);

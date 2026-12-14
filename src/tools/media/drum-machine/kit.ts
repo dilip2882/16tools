@@ -124,8 +124,9 @@ function metal(rate: number, length: number, seed: number): Float32Array {
   const noise = noiseSource(seed);
   for (let n = 0; n < length; n += 1) {
     let sum = 0;
-    for (const ratio of ratios)
+    for (const ratio of ratios) {
       sum += Math.sin((2 * Math.PI * base * ratio * n) / rate) >= 0 ? 1 : -1;
+    }
     out[n] = sum / ratios.length + 0.5 * noise();
   }
   return out;
@@ -266,7 +267,8 @@ export function synthesizeHit(instrument: Instrument, kit: Kit, sampleRate: numb
 
 export function synthesizeKit(kit: Kit, sampleRate: number): Record<Instrument, Float32Array> {
   const hits = {} as Record<Instrument, Float32Array>;
-  for (const instrument of INSTRUMENTS)
+  for (const instrument of INSTRUMENTS) {
     hits[instrument] = synthesizeHit(instrument, kit, sampleRate);
+  }
   return hits;
 }

@@ -66,8 +66,9 @@ export function readFrameHeader(bytes: Uint8Array, at: number): MpegFrame | null
   const channelMode = MODES[b4 >> 6] ?? 'stereo';
   let length: number;
   if (layer === 1) length = (Math.floor((12 * bitrate * 1000) / sampleRate) + padding) * 4;
-  else if (layer === 3 && version !== '1')
+  else if (layer === 3 && version !== '1') {
     length = Math.floor((72 * bitrate * 1000) / sampleRate) + padding;
+  }
   else length = Math.floor((144 * bitrate * 1000) / sampleRate) + padding;
   return { version, layer, bitrate, sampleRate, channelMode, length };
 }
@@ -126,12 +127,15 @@ export function sniffOtherFormat(bytes: Uint8Array): OtherFormat | null {
   if (ascii(bytes, 0, 'RF64') && ascii(bytes, 8, 'WAVE')) return 'wav';
   if (ascii(bytes, 0, code`OggS`)) return 'ogg';
   if (ascii(bytes, 4, 'ftyp')) return 'mp4';
-  if (ascii(bytes, 0, 'FORM') && (ascii(bytes, 8, 'AIFF') || ascii(bytes, 8, 'AIFC')))
+  if (ascii(bytes, 0, 'FORM') && (ascii(bytes, 8, 'AIFF') || ascii(bytes, 8, 'AIFC'))) {
     return 'aiff';
-  if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3)
+  }
+  if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) {
     return 'matroska';
-  if (bytes[0] === 0x30 && bytes[1] === 0x26 && bytes[2] === 0xb2 && bytes[3] === 0x75)
+  }
+  if (bytes[0] === 0x30 && bytes[1] === 0x26 && bytes[2] === 0xb2 && bytes[3] === 0x75) {
     return 'wma';
+  }
   if (ascii(bytes, 0, code`MThd`)) return 'midi';
   if (ascii(bytes, 0, '#!AMR')) return 'amr';
   // ADTS: the MPEG sync word with the layer bits at zero.

@@ -167,7 +167,7 @@ export function findAmounts(line: string): Amount[] {
       Boolean(minusAfter) ||
       close === '-' ||
       Boolean(open && close === ')');
-    const units = Number(whole.replace(/[,.']/g, ''));
+    const units = Number(whole.replaceAll(/[,.']/g, ''));
     const cents = units * 100 + Number(decimals);
     if (!Number.isSafeInteger(cents)) continue;
     const symbol = symbolText?.trim() ?? null;
@@ -220,10 +220,10 @@ type Entry = {
 export function keywordText(label: string): string {
   return label
     .toUpperCase()
-    .replace(/0/g, 'O')
-    .replace(/[1|!]/g, 'I')
-    .replace(/5/g, 'S')
-    .replace(/\s+/g, ' ');
+    .replaceAll('0', 'O')
+    .replaceAll(/[1|!]/g, 'I')
+    .replaceAll('5', 'S')
+    .replaceAll(/\s+/g, ' ');
 }
 
 const TOTAL_WORD = /\bTOTA[LI]\b|\bTOTA[LI](?=[A-Z])|GRAND ?TOTA/;
@@ -271,15 +271,15 @@ export const MAX_ROUNDING_CENTS = 50;
 
 function isRounding(label: string, cents: number): boolean {
   const words = keywordText(label)
-    .replace(/^[\s+\-–—$€£¥₹:]+|[\s+\-–—$€£¥₹:.]+$/gu, '')
-    .replace(/\s+/g, ' ');
+    .replaceAll(/^[\s+\-–—$€£¥₹:]+|[\s+\-–—$€£¥₹:.]+$/gu, '')
+    .replaceAll(/\s+/g, ' ');
   return ROUNDING_LABELS.includes(words) && Math.abs(cents) <= MAX_ROUNDING_CENTS;
 }
 
 /** What a line with an amount is, from the words before the amount. */
 export function classify(label: string): Role {
   // "TAX1", "VAT2": the digit numbers the rate; apart, it cannot be read as an I ("TAXI").
-  const k = keywordText(label.replace(/\b(TAX|VAT|GST|HST|PST|QST)(?=\d)/gi, '$1 '));
+  const k = keywordText(label.replaceAll(/\b(TAX|VAT|GST|HST|PST|QST)(?=\d)/gi, '$1 '));
   if (/SAVINGS|SAVED|\bPOINTS\b|REWARD|TAXABLE|\bBALANCE\b(?! ?DUE)/.test(k)) return 'ignore';
   // "TOTAL DISCOUNT", "COUPONS TOTAL": money taken off, not the total.
   if (TOTAL_WORD.test(k) && /DISCOUNT|COUPON/.test(k) && !/AFTER|LESS|\bNET\b/.test(k)) {
@@ -312,9 +312,9 @@ function tidyLabel(text: string): string {
   return (
     text
       // Leader dots and rules between a description and its price.
-      .replace(/[.\-_·•…:]{3,}/g, ' ')
-      .replace(/\s+/g, ' ')
-      .replace(/^[\s\-–—:*#|]+|[\s\-–—:*#|$€£@]+$/gu, '')
+      .replaceAll(/[.\-_·•…:]{3,}/g, ' ')
+      .replaceAll(/\s+/g, ' ')
+      .replaceAll(/^[\s\-–—:*#|]+|[\s\-–—:*#|$€£@]+$/gu, '')
       .trim()
   );
 }
@@ -332,10 +332,10 @@ type Line = {
 function readLines(text: string): Line[] {
   return text
     .slice(0, MAX_TEXT_CHARS)
-    .replace(/\r\n?/g, '\n')
+    .replaceAll(/\r\n?/g, '\n')
     .split('\n')
     .map((raw, index) => {
-      const lineText = raw.slice(0, MAX_LINE_CHARS).replace(/\s+/g, ' ').trim();
+      const lineText = raw.slice(0, MAX_LINE_CHARS).replaceAll(/\s+/g, ' ').trim();
       // The last amount on a line is its price: "2 @ 3.00 6.00", "1.25 lb @ 2.99/lb 3.74".
       const amounts = findAmounts(lineText);
       const amount = amounts.at(-1) ?? null;
@@ -559,9 +559,9 @@ const NOT_A_NAME =
 function findMerchant(lines: Line[], before: number): Extracted | null {
   for (const line of lines.slice(0, 6)) {
     if (line.number >= before) break;
-    const text = line.text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}.)!']+$/gu, '').trim();
+    const text = line.text.replaceAll(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}.)!']+$/gu, '').trim();
     const count = letters(text);
-    if (count < 3 || count / Math.max(1, text.replace(/\s/g, '').length) < 0.6) continue;
+    if (count < 3 || count / Math.max(1, text.replaceAll(/\s/g, '').length) < 0.6) continue;
     if (line.amount || NOT_A_NAME.test(keywordText(text))) continue;
     if (/^\d/.test(text) || /@|\.(?:com|net|org)\b/i.test(text)) continue;
     return { value: text, source: { lines: [line.number], text: line.text } };
@@ -886,7 +886,7 @@ export function checksFor(
 export function numberedLines(text: string): string {
   const lines = text
     .slice(0, MAX_TEXT_CHARS)
-    .replace(/\r\n?/g, '\n')
+    .replaceAll(/\r\n?/g, '\n')
     .replace(/\n+$/, '')
     .split('\n');
   const width = String(lines.length).length;

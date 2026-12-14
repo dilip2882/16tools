@@ -22,7 +22,7 @@ const MAX_SECRET_CHARS = 1024;
 
 /** RFC 4648 Base32, as authenticator apps write it: any case, spaces and hyphens ignored. */
 export function base32Decode(input: string): Uint8Array<ArrayBuffer> {
-  const cleaned = input.replace(/[\s-]/g, '').toUpperCase();
+  const cleaned = input.replaceAll(/[\s-]/g, '').toUpperCase();
   const firstPad = cleaned.indexOf('=');
   if (firstPad >= 0 && /[^=]/.test(cleaned.slice(firstPad))) throw new ToolError(s.badPadding);
   const body = firstPad >= 0 ? cleaned.slice(0, firstPad) : cleaned;
@@ -151,7 +151,7 @@ export function buildOtpauth(config: TotpConfig): string {
   if (config.digits !== 6) params.set('digits', String(config.digits));
   if (config.period !== 30) params.set('period', String(config.period));
   // Authenticator apps expect %20 for spaces, not the "+" URLSearchParams writes.
-  return code`otpauth://totp/${encodeURIComponent(label)}?${params.toString().replace(/\+/g, '%20')}`;
+  return code`otpauth://totp/${encodeURIComponent(label)}?${params.toString().replaceAll('+', '%20')}`;
 }
 
 const HASH: Record<Algorithm, string> = { SHA1: 'SHA-1', SHA256: 'SHA-256', SHA512: 'SHA-512' };

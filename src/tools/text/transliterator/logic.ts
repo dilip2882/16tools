@@ -245,11 +245,11 @@ const GREEK_VOICED = new Set(['β', 'γ', 'δ', 'ζ', 'λ', 'μ', 'ν', 'ρ']);
 const GAMMA_PAIRS: Table = { γ: 'ng', ξ: 'nx', χ: 'nch' };
 const U_DIPHTHONG: Table = { α: 'a', ε: 'e', η: 'i' };
 
-const CYRILLIC = /[\u0400-\u04ff]/u;
-const GREEK_CHAR = /[\u0370-\u03ff\u1f00-\u1fff]/u;
+const CYRILLIC = /[\u0400-\u04FF]/u;
+const GREEK_CHAR = /[\u0370-\u03FF\u1F00-\u1FFF]/u;
 const LETTER = /\p{L}/u;
 const UPPER = /\p{Lu}/u;
-const APOSTROPHE = /['\u2019\u02bc]/u;
+const APOSTROPHE = /['\u2019\u02BC]/u;
 
 export type Transliterated = {
   output: string;
@@ -262,7 +262,7 @@ export type Transliterated = {
 };
 
 /** Cyrillic or Greek letters followed by separate accent marks, as some keyboards type them. */
-const DECOMPOSED = /[\u0370-\u03ff\u0400-\u04ff\u1f00-\u1fff]\p{M}+/gu;
+const DECOMPOSED = /[\u0370-\u03FF\u0400-\u04FF\u1F00-\u1FFF]\p{M}+/gu;
 
 /** Transliteration output, not words of this tool. */
 const BULGARIA_LATIN = code`Bulgaria`;
@@ -270,10 +270,10 @@ const BULGARIA = /(^|[^\p{L}])(България|БЪЛГАРИЯ)(?![\p{L}])/gu;
 
 export function transliterate(text: string, options: Options): Transliterated {
   // Only these letters are recomposed (и plus a breve is й); the rest of the text stays as it was.
-  let input = text.replace(DECOMPOSED, (letter) => letter.normalize('NFC'));
+  let input = text.replaceAll(DECOMPOSED, (letter) => letter.normalize('NFC'));
   if (options.cyrillic === 'bg') {
     // The Act names one exception to its own table: the country is Bulgaria, not Balgaria.
-    input = input.replace(
+    input = input.replaceAll(
       BULGARIA,
       (_, before: string, word: string) =>
         before + (word === word.toUpperCase() ? BULGARIA_LATIN.toUpperCase() : BULGARIA_LATIN),
@@ -393,7 +393,7 @@ export function transliterate(text: string, options: Options): Transliterated {
 
     if (GREEK_CHAR.test(char) && LETTER.test(char)) untouched += 1;
     // The Greek question mark looks like a semicolon and means "?".
-    output += char === '\u037e' ? '?' : char;
+    output += char === '\u037E' ? '?' : char;
     index += 1;
   }
   return { output, letters, fallback, untouched };

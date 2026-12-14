@@ -17,13 +17,13 @@ const NAMED: Readonly<Record<string, string>> = {
   gt: '>',
   quot: '"',
   apos: "'",
-  nbsp: '\u00a0',
+  nbsp: '\u00A0',
   ensp: '\u2002',
   emsp: '\u2003',
   thinsp: '\u2009',
-  zwnj: '\u200c',
-  zwj: '\u200d',
-  shy: '\u00ad',
+  zwnj: '\u200C',
+  zwj: '\u200D',
+  shy: '\u00AD',
   ndash: '–',
   mdash: '—',
   hellip: '…',
@@ -65,7 +65,7 @@ const ENTITY = /&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([A-Za-z][A-Za-z0-9]{1,31
 /** Replaces character references. Unknown names, and numbers that are not characters, stay as written. */
 export function decodeEntities(text: string): string {
   if (!text.includes('&')) return text;
-  return text.replace(ENTITY, (whole, decimal?: string, hex?: string, name?: string) => {
+  return text.replaceAll(ENTITY, (whole, decimal?: string, hex?: string, name?: string) => {
     if (name !== undefined) return NAMED[name] ?? whole;
     const point = decimal !== undefined ? Number(decimal) : parseInt(hex ?? '', 16);
     if (point === 0 || point > 0x10ffff || (point >= 0xd800 && point <= 0xdfff)) return whole;

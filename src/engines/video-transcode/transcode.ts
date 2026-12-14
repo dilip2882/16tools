@@ -363,7 +363,7 @@ export async function encodeVideo(
           };
           const pts = chunk.timestamp / 1e6;
           if (order) order.push(pts, chunk.type === 'key', payload);
-          else
+          else {
             sink.addVideo(
               data,
               chunk.type === 'key',
@@ -372,6 +372,7 @@ export async function encodeVideo(
               undefined,
               payload.config,
             );
+          }
           written += 1;
           notifyWritten();
         } catch (error) {
@@ -606,9 +607,10 @@ export function mixChannels(planes: Float32Array[], count: number): Float32Array
   const length = planes[0]?.length ?? 0;
   if (count === 1 || planes.length === 1) {
     const mono = new Float32Array(length);
-    for (const plane of planes)
+    for (const plane of planes) {
       for (let i = 0; i < length; i += 1)
         mono[i] = (mono[i] ?? 0) + (plane[i] ?? 0) / planes.length;
+    }
     return count === 1 ? [mono] : [mono, mono.slice()];
   }
   // Two or more channels to stereo: front pair, centre and surrounds (5.1 order L R C LFE Ls Rs).

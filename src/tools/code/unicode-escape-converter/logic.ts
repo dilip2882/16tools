@@ -118,7 +118,7 @@ export function unescapeText(text: string, style: Style): EscapeResult {
   let found = 0;
   let output: string;
   if (style === 'js' || style === 'es6') {
-    output = text.replace(JS_ESCAPE, (_match, braced?: string, unit?: string) => {
+    output = text.replaceAll(JS_ESCAPE, (_match, braced?: string, unit?: string) => {
       found += 1;
       if (braced !== undefined) return fromValue(braced, 16, counter, true);
       // A single UTF-16 unit: pairs of surrogates join up once they sit side by side.
@@ -126,7 +126,7 @@ export function unescapeText(text: string, style: Style): EscapeResult {
     });
     output = repairSurrogates(output, counter);
   } else if (style === 'css') {
-    output = text.replace(
+    output = text.replaceAll(
       CSS_ESCAPE,
       (_match, digits?: string, newline?: string, other?: string) => {
         found += 1;
@@ -136,7 +136,7 @@ export function unescapeText(text: string, style: Style): EscapeResult {
       },
     );
   } else {
-    output = text.replace(HTML_ESCAPE, (_match, hexDigits?: string, decimal?: string) => {
+    output = text.replaceAll(HTML_ESCAPE, (_match, hexDigits?: string, decimal?: string) => {
       found += 1;
       return hexDigits !== undefined
         ? fromValue(hexDigits, 16, counter)

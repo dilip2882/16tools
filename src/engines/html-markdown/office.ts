@@ -105,7 +105,7 @@ function wordListsToLists(doc: Document): void {
       let marker = '';
       for (const span of Array.from(item.querySelectorAll('span'))) {
         if (!WORD_LIST_MARKER.test(styleOf(span))) continue;
-        marker ||= (span.textContent ?? '').replace(/[\s\u00a0]+/g, '');
+        marker ||= (span.textContent ?? '').replaceAll(/[\s\u00A0]+/g, '');
         span.remove();
       }
       const tag = ORDERED_MARKER.test(marker) ? 'ol' : 'ul';
@@ -152,7 +152,7 @@ function tidyLinksAndSpaces(doc: Document): void {
   const walker = doc.createTreeWalker(doc.body, 4 /* NodeFilter.SHOW_TEXT */);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (node.parentElement?.closest(PRESERVE_SPACES)) continue;
-    if (node.nodeValue?.includes('\u00a0')) node.nodeValue = node.nodeValue.replace(/\u00a0/g, ' ');
+    if (node.nodeValue?.includes('\u00A0')) node.nodeValue = node.nodeValue.replaceAll('\xA0', ' ');
   }
 }
 

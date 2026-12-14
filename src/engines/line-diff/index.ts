@@ -99,7 +99,7 @@ function nowMs(): number {
 }
 
 function lineKey(line: string, options: LineDiffOptions): string {
-  let key = options.ignoreWhitespace ? line.replace(/\s+/g, ' ').trim() : line;
+  let key = options.ignoreWhitespace ? line.replaceAll(/\s+/g, ' ').trim() : line;
   if (options.ignoreCase) key = key.toLowerCase();
   return key;
 }
@@ -489,7 +489,7 @@ type SimilarityKey = {
 function makeSimilarityKey(line: string): SimilarityKey {
   // Fold case and collapse whitespace for pairing resemblance so re-cased or re-spaced edits
   // still match their counterpart even when exact line diffing flags them as changed.
-  let text = line.trim().replace(/\s+/g, ' ').toLowerCase();
+  let text = line.trim().replaceAll(/\s+/g, ' ').toLowerCase();
   if (text.length > MAX_SIMILARITY_CHARS) {
     const half = MAX_SIMILARITY_CHARS >> 1;
     text = text.slice(0, half) + text.slice(text.length - half);

@@ -159,8 +159,9 @@ export function emptyBoard(template: TemplateId): Board {
 
 export function sampleBoard(template: TemplateId): Board {
   const notes: Record<string, string[]> = Object.create(null) as Record<string, string[]>;
-  for (const section of TEMPLATES[template].sections)
+  for (const section of TEMPLATES[template].sections) {
     notes[section.key] = section.sample.split('\n');
+  }
   return { title: s.sampleTitle, notes };
 }
 
@@ -180,7 +181,7 @@ export function countNotes(template: TemplateId, board: Board): number {
 // ---------------------------------------------------------------------------
 // Markdown
 
-const singleLine = (text: string) => text.replace(/\s+/g, ' ').trim();
+const singleLine = (text: string) => text.replaceAll(/\s+/g, ' ').trim();
 
 export function toMarkdown(template: TemplateId, board: Board): string {
   const def = TEMPLATES[template];
@@ -294,10 +295,10 @@ export function parseBoardMarkdown(text: string): { template: TemplateId; board:
 export function exportName(template: TemplateId, board: Board): string {
   const slug = board.title
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
+    .replaceAll(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replaceAll(/[^a-z0-9]+/g, '-')
+    .replaceAll(/^-+|-+$/g, '')
     .slice(0, 60)
     .replace(/-+$/, '');
   return slug || TEMPLATES[template].fileName;
@@ -508,8 +509,9 @@ export function layoutBoard(
       width: colSpan * column,
       height: (rowTops[row + rowSpan] ?? top + gridHeight) - y,
     };
-    if (!layoutCell(box, section, notesOf(board, section.key), def, measure, items))
+    if (!layoutCell(box, section, notesOf(board, section.key), def, measure, items)) {
       overflowed += 1;
+    }
   }
   return { width: page.width, height: page.height, items, overflowed };
 }

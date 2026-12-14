@@ -518,7 +518,7 @@ function certificateSections(certificate: CertificateReport, total: number): Rea
     },
     {
       label: s.serialNumber,
-      value: certificate.serial.hex.replace(/(..)(?=.)/g, '$1:'),
+      value: certificate.serial.hex.replaceAll(/(..)(?=.)/g, '$1:'),
       mono: true,
       copy: true,
       ...(certificate.serial.negative ? { tone: 'warn' as const, hint: s.negativeSerial } : {}),

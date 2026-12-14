@@ -74,8 +74,9 @@ describe('VAT rules', () => {
   });
 
   it('match their example shapes', () => {
-    for (const [code, rule] of Object.entries(VAT_RULES))
+    for (const [code, rule] of Object.entries(VAT_RULES)) {
       expect(rule.pattern.test(rule.shape), code).toBe(true);
+    }
   });
 
   it('do not resolve inherited property names', () => {

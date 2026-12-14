@@ -51,7 +51,7 @@ describe('parseNotebook', () => {
     // Colour codes are gone from the traceback.
     expect(
       last?.kind === 'code' && last.outputs[0]?.kind === 'error' && last.outputs[0].traceback,
-    ).not.toContain('\u001b');
+    ).not.toContain('\u001B');
   });
 
   it('reads nbformat 3 worksheets, headings and short output keys', () => {
@@ -226,7 +226,7 @@ describe('helpers', () => {
     expect(joinText(['a\n', 'b'])).toBe('a\nb');
     expect(joinText(undefined)).toBe('');
     expect(
-      stripAnsi('\u001b[0;31mKeyError\u001b[0m: x \u001b]8;;http://e\u0007link\u001b]8;;\u0007'),
+      stripAnsi('\u001B[0;31mKeyError\u001B[0m: x \u001B]8;;http://e\u0007link\u001B]8;;\u0007'),
     ).toBe('KeyError: x link');
   });
 

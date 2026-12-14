@@ -352,7 +352,7 @@ export function lookalike(label: string): { reads: string; letters: string[] } |
   for (const char of label) {
     const mapped = Object.hasOwn(LOOKALIKES, char) ? LOOKALIKES[char] : undefined;
     if (mapped) borrowed = true;
-    const plain = (mapped ?? char).normalize('NFD').replace(COMBINING, '');
+    const plain = (mapped ?? char).normalize('NFD').replaceAll(COMBINING, '');
     if (plain !== char && !letters.includes(char)) letters.push(char);
     reads += plain;
   }
@@ -444,7 +444,7 @@ function readAsciiHost(written: string): string | null {
   // Brackets belong only around an IPv6 address; the other forbidden host characters cannot
   // reach this point (the authority is split on them) or are refused before it.
   if (/[[\]]/.test(written)) throw new ToolError(s.notALink, { detail: s.notALinkDetail });
-  if (written.includes('%') || /[^\x21-\x7e]/.test(written)) return null;
+  if (written.includes('%') || /[^\x21-\x7E]/.test(written)) return null;
   const host = written.toLowerCase();
   const parts = host.split('.');
   if (parts.length > 1 && parts.at(-1) === '') parts.pop();
@@ -535,7 +535,7 @@ export async function analyzeUrl(text: string): Promise<UrlAnalysis> {
   checkCharacters(input, findings);
 
   // Browsers drop tabs and line breaks anywhere in a link before reading it.
-  let prepared = input.replace(/[\t\n\r]/g, '');
+  let prepared = input.replaceAll(/[\t\n\r]/g, '');
   const schemeMatch = SCHEME.exec(prepared);
   let scheme = '';
   if (schemeMatch) {
@@ -592,8 +592,9 @@ export async function analyzeUrl(text: string): Promise<UrlAnalysis> {
     findings.add('otherScheme', 'info', s.otherSchemeTitle, s.otherSchemeDetail(scheme));
     return finish(base);
   }
-  if (UNENCRYPTED.has(scheme))
+  if (UNENCRYPTED.has(scheme)) {
     findings.add('plainHttp', 'medium', s.plainHttpTitle, s.plainHttpDetail);
+  }
 
   // Read as a browser would; if hidden characters stop that, read it without them.
   let source = prepared;
@@ -704,12 +705,12 @@ export async function analyzeUrl(text: string): Promise<UrlAnalysis> {
       // An encoded label must decode to something that needed encoding.
       // …in the one form a registry issues: composed (NFC) and lower case, except Cherokee,
       // which a name keeps in capitals (U+13A0–U+13F5); its lower case is mapped to them.
-      const cased = decoded.replace(/[\u13a0-\u13f5]/g, '');
+      const cased = decoded.replaceAll(/[\u13A0-\u13F5]/g, '');
       if (
-        /^[\x20-\x7e]*$/.test(decoded) ||
+        /^[\x20-\x7E]*$/.test(decoded) ||
         decoded !== decoded.normalize('NFC') ||
         cased !== cased.toLowerCase() ||
-        /[\u13f8-\u13fd\uab70-\uabbf]/.test(decoded)
+        /[\u13F8-\u13FD\uAB70-\uABBF]/.test(decoded)
       ) {
         throw new RangeError('not an international label');
       }

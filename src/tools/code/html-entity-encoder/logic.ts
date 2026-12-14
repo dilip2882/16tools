@@ -202,7 +202,7 @@ export function decodeEntities(
   }
 
   let decoded = 0;
-  const output = text.replace(REFERENCE, (token: string, hex?: string, decimal?: string) => {
+  const output = text.replaceAll(REFERENCE, (token: string, hex?: string, decimal?: string) => {
     let result: string;
     if (hex !== undefined) result = numericToText(parseCodePoint(hex, 16));
     else if (decimal !== undefined) result = numericToText(parseCodePoint(decimal, 10));

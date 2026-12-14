@@ -412,11 +412,12 @@ function buildTiff(ifd0: Entry[], exif: Entry[], gps: Entry[]): Uint8Array {
       if (type === 2) bytes.set(Array.from(value as string, (c) => c.charCodeAt(0)));
       else if (type === 3) (value as number[]).forEach((n, k) => v.setUint16(k * 2, n, true));
       else if (type === 4) (value as number[]).forEach((n, k) => v.setUint32(k * 4, n, true));
-      else
+      else {
         (value as [number, number][]).forEach(([a, b], k) => {
           v.setUint32(k * 8, a, true);
           v.setUint32(k * 8 + 4, b, true);
         });
+      }
       view.setUint16(p, id, true);
       view.setUint16(p + 2, type, true);
       view.setUint32(p + 4, type === 2 ? bytes.length : (value as unknown[]).length, true);

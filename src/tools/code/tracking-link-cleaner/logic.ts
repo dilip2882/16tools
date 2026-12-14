@@ -78,7 +78,7 @@ export function isTracker(name: string, scope: CleanerOptions['scope']): boolean
 function parameterName(segment: string): string {
   const raw = segment.split('=', 1)[0] ?? '';
   try {
-    return decodeURIComponent(raw.replace(/\+/g, ' '));
+    return decodeURIComponent(raw.replaceAll('+', ' '));
   } catch {
     return raw;
   }
@@ -161,7 +161,7 @@ export function cleanText(text: string, scope: CleanerOptions['scope']): CleanRe
   let links = 0;
   let changed = 0;
   const removed: string[] = [];
-  const output = text.replace(LINK, (match) => {
+  const output = text.replaceAll(LINK, (match) => {
     const link = trimLink(match);
     links++;
     const cleaned = cleanLink(link, scope);

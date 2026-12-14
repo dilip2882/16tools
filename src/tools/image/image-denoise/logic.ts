@@ -106,9 +106,10 @@ export function bilateralFilter(
   const sr = Math.max(0.5, Number.isFinite(sigmaRange) ? sigmaRange : 25);
   const size = 2 * r + 1;
   const spatial = new Float32Array(size * size);
-  for (let dy = -r; dy <= r; dy++)
+  for (let dy = -r; dy <= r; dy++) {
     for (let dx = -r; dx <= r; dx++)
       spatial[(dy + r) * size + dx + r] = Math.exp(-(dx * dx + dy * dy) / (2 * sigmaS * sigmaS));
+  }
   // Indexed by the summed squared difference of the three channels. Past maxD the weight is under
   // 1.7e-5 (< 0.2 LSB worst-case tail), keeping the LUT compact while letting edges skip distant taps.
   const denom = 6 * sr * sr;
@@ -223,7 +224,8 @@ export function blend(original: Pixels, filtered: Pixels, amount: number): Pixel
 
 /** The whole job, as the worker runs it. */
 export function denoise(pixels: Pixels, options: Options, progress?: Progress): Pixels {
-  if (options.method === 'bilateral')
+  if (options.method === 'bilateral') {
     return bilateralFilter(pixels, options.radius, options.smoothing, progress);
+  }
   return blend(pixels, medianFilter(pixels, options.radius, progress), options.blend);
 }

@@ -593,8 +593,9 @@ function dropEmptyColumns(grid: Grid, cells: string[][]): Grid {
   );
   for (let boundary = 0; boundary < grid.columns.length; boundary += 1) {
     // A boundary stays when the columns on both sides of it hold text.
-    if (used[boundary] && used.slice(boundary + 1).some(Boolean))
+    if (used[boundary] && used.slice(boundary + 1).some(Boolean)) {
       keep.push(grid.columns[boundary]!);
+    }
   }
   return { ...grid, columns: keep };
 }
@@ -707,8 +708,9 @@ function whitespaceTable(block: readonly Line[], hRules: readonly Segment[]): Ta
   grid = dropEmptyColumns(grid, cells);
   if (grid.columns.length === 0) return null;
   const found = grid.columns.length + 1;
-  if (grid.columns.length > MAX_COLUMNS)
+  if (grid.columns.length > MAX_COLUMNS) {
     grid = { ...grid, columns: grid.columns.slice(0, MAX_COLUMNS) };
+  }
   cells = quickCells(lines, grid);
   if (!plausible(cells)) return null;
   const firstBoundary = grid.rows[0];

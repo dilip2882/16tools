@@ -61,11 +61,11 @@ export function truncateSlug(slug: string, max: number, separator: string): stri
 /** Makes one slug from one line of text. */
 export function slugify(line: string, options: Options): string {
   const plain = line
-    .replace(LATIN_EXTRA, (letter) => LATIN_EXTRAS[letter] ?? letter)
+    .replaceAll(LATIN_EXTRA, (letter) => LATIN_EXTRAS[letter] ?? letter)
     .normalize('NFKD')
-    .replace(LATIN_ACCENTS, '$1')
+    .replaceAll(LATIN_ACCENTS, '$1')
     .normalize('NFC')
-    .replace(APOSTROPHES, '');
+    .replaceAll(APOSTROPHES, '');
   const cased = options.lowercase ? plain.toLowerCase() : plain;
   const words = cased.match(options.asciiOnly ? ASCII_WORD : ANY_WORD) ?? [];
   const separator = SEPARATORS[options.separator];
@@ -83,5 +83,5 @@ export function generateSlugs(input: string, options: Options): string {
 }
 
 function hasNonLatinLetter(text: string): boolean {
-  return LETTER.test(text.replace(LATIN_LETTERS, ''));
+  return LETTER.test(text.replaceAll(LATIN_LETTERS, ''));
 }

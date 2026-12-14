@@ -7,10 +7,10 @@ import type { Options } from './options';
  * The enclosing marks of U+20DD to U+20E4 are skipped: they make keycap and enclosed emoji.
  */
 const ACCENT =
-  /[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20dc\u20e1\u20e5-\u20ff\ufe20-\ufe2f]/gu;
+  /[\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20DC\u20E1\u20E5-\u20FF\uFE20-\uFE2F]/gu;
 // Arabic maddah and hamza (U+0653-U+0655) are left out: \u0623, \u0624, \u0626 and \u0622 are letters of their own.
 const VOWEL_MARK =
-  /[\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u064b-\u0652\u0656-\u065f\u0670]/gu;
+  /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u064B-\u0652\u0656-\u065F\u0670]/gu;
 
 /** Letters with a stroke, a ligature or a special form: they have no decomposition to strip. */
 const PLAIN: Readonly<Record<string, string>> = {
@@ -52,26 +52,26 @@ const PLAIN: Readonly<Record<string, string>> = {
  * A base character with the marks that follow it, or marks with no base. ASCII letters on their
  * own never match, so plain English text is passed over without work.
  */
-const CLUSTER = /[\0-\x7f]?\p{M}+|[^\0-\x7f]\p{M}*/gu;
+const CLUSTER = /[\0-\x7F]?\p{M}+|[^\0-\x7F]\p{M}*/gu;
 
 export type Stripped = { output: string; marks: number; letters: number };
 
 export function removeDiacritics(input: string, options: Options): Stripped {
   let marks = 0;
   let letters = 0;
-  const output = input.replace(CLUSTER, (cluster: string, offset: number, whole: string) => {
+  const output = input.replaceAll(CLUSTER, (cluster: string, offset: number, whole: string) => {
     const next = whole.charAt(offset + cluster.length);
     if (options.plainLetters && PLAIN[cluster] !== undefined) {
       letters += 1;
       return plainFor(cluster, next);
     }
     const decomposed = cluster.normalize('NFD');
-    let stripped = decomposed.replace(ACCENT, () => {
+    let stripped = decomposed.replaceAll(ACCENT, () => {
       marks += 1;
       return '';
     });
     if (options.vowelMarks) {
-      stripped = stripped.replace(VOWEL_MARK, () => {
+      stripped = stripped.replaceAll(VOWEL_MARK, () => {
         marks += 1;
         return '';
       });

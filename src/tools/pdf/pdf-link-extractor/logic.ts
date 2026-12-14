@@ -198,8 +198,9 @@ export function linkRows(
 ): LinkRow[] {
   const linked = new Set<string>();
   for (const link of found) {
-    if (link.source === 'link' && 'uri' in link)
+    if (link.source === 'link' && 'uri' in link) {
       linked.add(`${link.page} ${sameAddressKey(link.uri)}`);
+    }
   }
   const seen = new Set<string>();
   const rows: LinkRow[] = [];

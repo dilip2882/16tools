@@ -101,8 +101,9 @@ export function buildReadout(meta: PhotoMetadata): Readout {
   if (rows.length) sections.push({ kind: 'rows', title: s.privacySummary, rows });
 
   const others = meta.blocks.map((kind) => BLOCK_LABELS[kind]).filter((l): l is string => !!l);
-  if (others.length)
+  if (others.length) {
     sections.push({ kind: 'note', tone: 'info', text: s.otherBlocks(others.join(s.listJoin)) });
+  }
 
   const tableRows = meta.tags.map((tag) => [
     GROUP_LABELS[tag.group],

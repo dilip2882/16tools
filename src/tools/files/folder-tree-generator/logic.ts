@@ -51,9 +51,10 @@ function segmentsMatch(pattern: readonly string[], path: readonly string[]): boo
     let result: boolean;
     if (i === pattern.length) result = j === path.length;
     else if (pattern[i] === '**') result = go(i + 1, j) || (j < path.length && go(i, j + 1));
-    else
+    else {
       result =
         j < path.length && wildcardMatch(pattern[i] ?? '', path[j] ?? '') && go(i + 1, j + 1);
+    }
     if (!result) failed.add(i * width + j);
     return result;
   };
@@ -69,7 +70,7 @@ export type Matcher = (path: readonly string[]) => boolean;
 export function compileIgnore(text: string): Matcher {
   const patterns = text
     .split(/[,\n]/)
-    .map((part) => part.trim().replace(/^\/+|\/+$/g, ''))
+    .map((part) => part.trim().replaceAll(/^\/+|\/+$/g, ''))
     .filter((part) => part !== '');
   const names = patterns.filter((p) => !p.includes('/'));
   const paths = patterns.filter((p) => p.includes('/')).map((p) => p.split('/').filter(Boolean));
@@ -189,8 +190,9 @@ export function renderTree(root: Node, options: Options): Rendered {
     if (!frame) break;
     const marks = frame.prefix;
     let indent = '';
-    for (let i = 0; i < marks.length - 1; i++)
+    for (let i = 0; i < marks.length - 1; i++) {
       indent += marks[i] === '\u0000' ? style.gap : style.pipe;
+    }
     const connector = marks.endsWith('\u0000') ? style.last : style.branch;
     lines.push(`${indent}${connector}${label(frame.node)}`);
     if (frame.node.dir) {

@@ -211,7 +211,7 @@ function format(value: number, digits: number): string {
       useGrouping: false,
     })
     .split('.');
-  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const grouped = whole.replaceAll(/\B(?=(\d{3})+(?!\d))/g, ',');
   return fraction ? `${grouped}.${fraction}` : grouped;
 }
 
@@ -223,7 +223,7 @@ export function formatResult(value: number): string {
 /** Formats a value as it was entered: every digit of the shortest text that reads back as it. */
 function formatInput(value: number): string {
   const [mantissa = ''] = value.toExponential().split('e');
-  return format(value, mantissa.replace(/[-.]/g, '').length);
+  return format(value, mantissa.replaceAll(/[-.]/g, '').length);
 }
 
 export function unitConverterReadout(value: number, quantityId: string, fromId: string): Readout {

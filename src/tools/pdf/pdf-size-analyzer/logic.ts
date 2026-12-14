@@ -56,8 +56,9 @@ const SUBSET_PREFIX = /^[A-Z]{6}\+/;
 
 function nameText(value: PDFObject | undefined, lib: Lib): string | undefined {
   if (value instanceof lib.PDFName) return value.decodeText();
-  if (value instanceof lib.PDFString || value instanceof lib.PDFHexString)
+  if (value instanceof lib.PDFString || value instanceof lib.PDFHexString) {
     return value.decodeText();
+  }
   return undefined;
 }
 

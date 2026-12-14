@@ -103,8 +103,9 @@ describe('buildBranchName', () => {
 
 describe('isValidBranchName', () => {
   it('follows git check-ref-format', () => {
-    for (const ok of ['main', 'feature/x', 'a-b_c', 'release/1.2'])
+    for (const ok of ['main', 'feature/x', 'a-b_c', 'release/1.2']) {
       expect(isValidBranchName(ok)).toBe(true);
+    }
     for (const bad of [
       '',
       '-x',
@@ -118,8 +119,9 @@ describe('isValidBranchName', () => {
       'a//b',
       '@',
       'a~1',
-    ])
+    ]) {
       expect(isValidBranchName(bad), bad).toBe(false);
+    }
   });
 });
 

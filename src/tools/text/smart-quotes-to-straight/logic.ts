@@ -66,7 +66,7 @@ function curl(text: string, options: Options): QuoteResult {
 
   if (options.dashes) {
     // Three or two hyphens make an em dash; a hyphen with a space on each side an en dash.
-    working = working.replace(/-{2,3}| - /g, (match) => {
+    working = working.replaceAll(/-{2,3}| - /g, (match) => {
       if (match === code` - `) {
         changed += 1;
         return code` ${EN_DASH} `;
@@ -76,7 +76,7 @@ function curl(text: string, options: Options): QuoteResult {
     });
   }
   if (options.ellipses) {
-    working = working.replace(/\.\.\./g, () => {
+    working = working.replaceAll('...', () => {
       changed += 3;
       return ELLIPSIS;
     });

@@ -41,7 +41,7 @@ export function quoteGo(value: string): string {
  */
 export function quotePhp(value: string): string {
   if (![...value].some((char) => isControl(char.codePointAt(0) as number))) {
-    return `'${value.replace(/[\\']/g, (char) => `\\${char}`)}'`;
+    return `'${value.replaceAll(/[\\']/g, (char) => `\\${char}`)}'`;
   }
   let out = '"';
   for (const char of value) {
@@ -63,5 +63,5 @@ const SHELL_SAFE = /^[A-Za-z0-9_@%+=:,./-]+$/;
  */
 export function quoteShell(value: string): string {
   if (SHELL_SAFE.test(value)) return value;
-  return `'${value.replace(/'/g, "'\\''")}'`;
+  return `'${value.replaceAll('\'', "'\\''")}'`;
 }

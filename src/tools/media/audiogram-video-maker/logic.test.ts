@@ -119,8 +119,8 @@ describe('parseCaptions', () => {
   });
 
   it('copes with Windows and old Mac line endings', () => {
-    expect(parseCaptions(SRT.replace(/\n/g, '\r\n'))).toHaveLength(2);
-    expect(parseCaptions(SRT.replace(/\n/g, '\r'))).toHaveLength(2);
+    expect(parseCaptions(SRT.replaceAll('\n', '\r\n'))).toHaveLength(2);
+    expect(parseCaptions(SRT.replaceAll('\n', '\r'))).toHaveLength(2);
   });
 
   it('gives no cues for empty text, and skips cues with no words', () => {
@@ -237,8 +237,9 @@ describe('layoutFrame', () => {
           if (layout.cover) boxes.push(layout.cover);
           expect(Boolean(layout.cover)).toBe(cover);
           expect(Boolean(layout.time)).toBe(time);
-          for (const box of boxes)
+          for (const box of boxes) {
             expect(inside(box, width, height), JSON.stringify(box)).toBe(true);
+          }
           for (let i = 0; i < boxes.length; i += 1) {
             for (let j = i + 1; j < boxes.length; j += 1) {
               const label = `${width}x${height} ${JSON.stringify(boxes[i])} ${JSON.stringify(boxes[j])}`;

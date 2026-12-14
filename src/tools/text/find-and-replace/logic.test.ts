@@ -149,7 +149,7 @@ describe('review probes', () => {
   it('matches the native replace for templates', () => {
     for (const t of ['$1$2', '$10', '$01', '$0', '$$', '$', "$&-$`-$'", '$<x>', '$3']) {
       expect(run('xaby', { find: '(a)(b)?', replace: t, regex: true }).output).toBe(
-        'xaby'.replace(/(a)(b)?/gu, t),
+        'xaby'.replaceAll(/(a)(b)?/gu, t),
       );
     }
   });

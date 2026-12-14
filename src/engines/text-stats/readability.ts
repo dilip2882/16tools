@@ -79,7 +79,7 @@ export function syllables(word: string): number {
   if (!/\p{L}/u.test(decomposed)) return 0;
   // A final accented e is spoken (café, résumé), so it must not be dropped as silent.
   const spokenFinalE = /é$/.test(decomposed);
-  const letters = decomposed.replace(/\p{M}/gu, '').replace(LATIN_LETTERS, '');
+  const letters = decomposed.replaceAll(/\p{M}/gu, '').replaceAll(LATIN_LETTERS, '');
   if (letters.length <= 3) return 1;
   let count = letters.match(VOWEL_GROUPS)?.length ?? 0;
   const last = letters.length - 1;

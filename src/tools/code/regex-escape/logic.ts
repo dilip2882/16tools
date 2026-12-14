@@ -25,7 +25,7 @@ export function escapeLiteral(text: string, flavor: Options['flavor']): string {
   for (const char of text) {
     if (special.has(char)) out += `\\${char}`;
     else if (NAMED_CONTROLS.has(char)) out += NAMED_CONTROLS.get(char);
-    else if (char < ' ' || char === '\x7f') out += hexEscape(char);
+    else if (char < ' ' || char === '\x7F') out += hexEscape(char);
     // Line separators would end a JavaScript regex literal or string.
     else if (flavor === 'js' && (char === '\u2028' || char === '\u2029')) {
       out += '\\u' + (char.codePointAt(0) ?? 0).toString(16);

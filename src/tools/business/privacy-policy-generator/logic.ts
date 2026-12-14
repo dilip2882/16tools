@@ -121,8 +121,9 @@ export function buildPolicy(options: Options, today: Date): PolicyResult {
     blocks: [p(options.sellsData ? s.sharingSell : s.sharingNoSell), p(s.sharingLegal)],
   });
 
-  if (options.internationalTransfers)
+  if (options.internationalTransfers) {
     sections.push({ heading: s.hTransfers, blocks: [p(s.transfers)] });
+  }
 
   const months = Math.round(options.retentionMonths);
   sections.push({
@@ -155,7 +156,7 @@ export function buildPolicy(options: Options, today: Date): PolicyResult {
 
 /** Escapes characters Markdown would read as formatting. */
 export function escapeMarkdown(text: string): string {
-  return text.replace(/[\\`*_[\]<>#|~]/gu, (char) => `\\${char}`);
+  return text.replaceAll(/[\\`*_[\]<>#|~]/gu, (char) => `\\${char}`);
 }
 
 export function toMarkdown(policy: Policy): string {
@@ -187,10 +188,10 @@ export function toPlainText(policy: Policy): string {
 
 function escapeHtml(text: string): string {
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 }
 
 /** A complete, unstyled HTML page holding the policy, every value escaped. */
@@ -203,10 +204,11 @@ export function toHtmlDocument(policy: Policy): string {
     body.push(code`<h2>${index + 1}. ${escapeHtml(section.heading)}</h2>`);
     for (const block of section.blocks) {
       if (block.kind === 'p') body.push(code`<p>${escapeHtml(block.text)}</p>`);
-      else
+      else {
         body.push(
           code`<ul>${block.items.map((item) => code`<li>${escapeHtml(item)}</li>`).join('')}</ul>`,
         );
+      }
     }
   });
   return [

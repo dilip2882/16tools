@@ -23,10 +23,10 @@ export type Encoded = {
 /** Escapes text for a double-quoted HTML attribute. */
 export function escapeAttribute(text: string): string {
   return text
-    .replace(/&/g, code`&amp;`)
-    .replace(/"/g, code`&quot;`)
-    .replace(/</g, code`&lt;`)
-    .replace(/>/g, code`&gt;`);
+    .replaceAll('&', code`&amp;`)
+    .replaceAll('"', code`&quot;`)
+    .replaceAll('<', code`&lt;`)
+    .replaceAll('>', code`&gt;`);
 }
 
 /**

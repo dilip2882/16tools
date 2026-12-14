@@ -172,8 +172,9 @@ describe('generatePassword', () => {
     for (const char of sample) counts.set(char, (counts.get(char) ?? 0) + 1);
     expect(counts.size).toBe(10);
     const expected = sample.length / 10;
-    for (const count of counts.values())
+    for (const count of counts.values()) {
       expect(Math.abs(count - expected) / expected).toBeLessThan(0.2);
+    }
   });
 
   it('rejects impossible settings', () => {

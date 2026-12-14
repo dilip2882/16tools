@@ -56,13 +56,13 @@ export function encodeText(text: string, encoding: Options['encoding']): Uint8Ar
 }
 
 // Characters that file systems refuse in a name. Sheet names cannot hold \ / ? * : [ ] already.
-const UNSAFE_IN_FILE_NAME = /["<>|\u0000-\u001f]/g;
+const UNSAFE_IN_FILE_NAME = /["<>|\u0000-\u001F]/g;
 
 /** The CSV file name for one sheet of a workbook. */
 export function csvName(fileName: string, sheet: string, onlySheet: boolean): string {
   const base = baseName(fileName);
   if (onlySheet) return `${base}.csv`;
-  return `${base} - ${sheet.replace(UNSAFE_IN_FILE_NAME, '_')}.csv`;
+  return `${base} - ${sheet.replaceAll(UNSAFE_IN_FILE_NAME, '_')}.csv`;
 }
 
 /** One sheet as CSV text. */

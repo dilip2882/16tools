@@ -153,7 +153,7 @@ function parseDecimal(text: string): Rational | null {
  * fraction slash (⁄) are accepted as well as their ASCII forms.
  */
 export function parseRational(text: string, maxLength = 200): Rational {
-  const normal = text.trim().replace(/[−‒–]/g, '-').replace(/[⁄∕]/g, '/').replace(/\s+/g, ' ');
+  const normal = text.trim().replaceAll(/[−‒–]/g, '-').replaceAll(/[⁄∕]/g, '/').replaceAll(/\s+/g, ' ');
   if (normal === '') throw new ToolError(s.empty);
   if (normal.length > maxLength) throw new ToolError(s.tooLong(maxLength));
 

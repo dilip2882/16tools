@@ -277,10 +277,12 @@ function trackRows(track: MediaTrack): ReadoutRow[] {
   add(s.codec, codecLabel(track.codec));
   add(s.codecString, track.codec.string, { mono: true, copy: true, hint: s.codecStringHint });
   add(s.codecId, track.codec.id, { mono: true });
-  if (track.durationSeconds !== null)
+  if (track.durationSeconds !== null) {
     add(s.duration, formatClock(track.durationSeconds), { mono: true });
-  if (track.width && track.height)
+  }
+  if (track.width && track.height) {
     add(s.codedSize, sizeText(track.width, track.height), { mono: true });
+  }
   if (
     track.displayWidth &&
     track.displayHeight &&
@@ -443,8 +445,9 @@ export function buildReadout(
       ? s.docTypeHint(info.docType.name, info.docType.version)
       : undefined;
   overview.push({ label: s.container, value: container, hint: containerHint });
-  if (videos.length)
+  if (videos.length) {
     overview.push({ label: s.video, value: listOf(videos.map((t) => codecLabel(t.codec))) });
+  }
   if (audios.length) overview.push({ label: s.audio, value: listOf(audios.map(audioLabel)) });
   overview.push({
     label: s.fileSize,

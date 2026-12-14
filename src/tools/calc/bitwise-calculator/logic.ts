@@ -23,7 +23,7 @@ export function parseWhole(text: string, name: string): bigint {
   if (/^[\s_]|[\s_]$|[\s_]{2}/.test(body)) {
     throw new ToolError(s.notAnInteger(name, trimmed), { detail: s.notAnIntegerDetail });
   }
-  const compact = body.replace(SEPARATORS, '');
+  const compact = body.replaceAll(SEPARATORS, '');
   for (const [pattern, prefix] of PATTERNS) {
     const match = pattern.exec(compact);
     if (match) {
@@ -85,7 +85,7 @@ export function apply(operation: Operation, a: bigint, b: bigint, width: number)
 /** 0b0000 1010 style: every bit, in groups of four. */
 export function binary(value: bigint, width: number): string {
   const digits = value.toString(2).padStart(width, '0');
-  return digits.replace(/(.{4})(?=.)/g, '$1 ');
+  return digits.replaceAll(/(.{4})(?=.)/g, '$1 ');
 }
 
 export function hex(value: bigint, width: number): string {

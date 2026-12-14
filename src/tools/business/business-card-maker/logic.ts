@@ -203,9 +203,10 @@ export function layoutFront(options: Options, measure: Measure): SideLayout {
   const name = options.name.trim();
   const title = options.jobTitle.trim();
   const company = options.company.trim();
-  if (name)
+  if (name) {
     identity.push({ text: name, label: s.name, size: 4.4, min: 2.6, weight: 'bold', color: ink });
-  if (title)
+  }
+  if (title) {
     identity.push({
       text: title,
       label: s.jobTitle,
@@ -214,6 +215,7 @@ export function layoutFront(options: Options, measure: Measure): SideLayout {
       weight: 'normal',
       color: ink,
     });
+  }
 
   const contacts: Line[] = [];
   const contactLine = (text: string, label: string) =>
@@ -298,7 +300,7 @@ export function layoutBack(options: Options, measure: Measure, encode?: EncodeQr
     ops.push({ kind: 'rect', ...full, color: accent });
     const onAccent = contrastOn(accent);
     const lines: Line[] = [];
-    if (company)
+    if (company) {
       lines.push({
         text: company,
         label: s.company,
@@ -307,7 +309,8 @@ export function layoutBack(options: Options, measure: Measure, encode?: EncodeQr
         weight: 'bold',
         color: onAccent,
       });
-    if (tagline)
+    }
+    if (tagline) {
       lines.push({
         text: tagline,
         label: s.tagline,
@@ -316,6 +319,7 @@ export function layoutBack(options: Options, measure: Measure, encode?: EncodeQr
         weight: 'normal',
         color: onAccent,
       });
+    }
     const top = (height - blockHeight(lines, 2)) / 2;
     placeLines(lines, column, top, 2, measure, ops, warnings);
     return { ops, warnings };
@@ -324,8 +328,9 @@ export function layoutBack(options: Options, measure: Measure, encode?: EncodeQr
   ops.push({ kind: 'rect', ...full, color: background });
   const payload = qrPayload(options);
   const lines: Line[] = [];
-  if (company)
+  if (company) {
     lines.push({ text: company, label: s.company, size: 2.8, min: 2, weight: 'bold', color: ink });
+  }
   const textHeight = blockHeight(lines, 0) + (lines.length > 0 ? 2.5 : 0);
   if (!payload) {
     warnings.push(s.qrNeedsTarget);
@@ -399,13 +404,14 @@ export function planPdf(geometry: CardGeometry, cropMarks: boolean): PdfPlan {
     const length = pt(MARK_LENGTH_MM);
     const xs = [trim.x, trim.x + trim.width];
     const ys = [trim.y, trim.y + trim.height];
-    for (const x of xs)
+    for (const x of xs) {
       for (const y of ys) {
         const outX = x === trim.x ? -1 : 1;
         const outY = y === trim.y ? -1 : 1;
         marks.push({ x1: x + outX * gap, y1: y, x2: x + outX * (gap + length), y2: y });
         marks.push({ x1: x, y1: y + outY * gap, x2: x, y2: y + outY * (gap + length) });
       }
+    }
   }
   return {
     pageWidth: pt(geometry.width + margin * 2),

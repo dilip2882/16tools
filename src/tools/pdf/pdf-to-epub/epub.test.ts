@@ -61,7 +61,7 @@ function wellFormed(name: string, text: string) {
   const result = XMLValidator.validate(text);
   expect(result, name).toBe(true);
   // Characters XML forbids, which a validator may let through.
-  expect(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/.test(text), name).toBe(false);
+  expect(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/.test(text), name).toBe(false);
 }
 
 async function built(chosen: PageLines[] = pages, outline: OutlineEntry[] = [], m = meta()) {
@@ -176,7 +176,7 @@ describe('the package', () => {
   });
 
   it('keeps hostile titles, authors and bookmark names as text', async () => {
-    const hostile = '<script>alert(1)</script> ]]> &amp; \u0000\u001b\ud800 "\'';
+    const hostile = '<script>alert(1)</script> ]]> &amp; \u0000\u001B\uD800 "\'';
     const outline: OutlineEntry[] = [
       { title: hostile, page: 1, top: null, depth: 0 },
       { title: '<!-- x -->', page: 2, top: null, depth: 0 },

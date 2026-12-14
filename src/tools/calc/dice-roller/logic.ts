@@ -27,7 +27,7 @@ const TERM = /^(\d*)d(\d+|%)(?:(kh|kl|k)(\d+))?$|^(\d+)$/;
 
 /** Parses notation such as "4d6kh3 + 1d8 - 2". Case and spaces do not matter. */
 export function parseNotation(notation: string): Term[] {
-  const text = notation.toLowerCase().replace(/\s+/g, '').replace(/[−–]/g, '-');
+  const text = notation.toLowerCase().replaceAll(/\s+/g, '').replaceAll(/[−–]/g, '-');
   if (!text) throw new ToolError(s.enterNotation);
   if (text.length > MAX_NOTATION) throw new ToolError(s.tooManyTerms(MAX_TERMS));
   const pieces = text.match(/[+-]?[^+-]*/g)?.filter(Boolean) ?? [];
@@ -48,10 +48,12 @@ export function parseNotation(notation: string): Term[] {
     }
     const diceCount = count ? Number(count) : 1;
     const sideCount = sides === '%' ? 100 : Number(sides);
-    if (diceCount < 1 || diceCount > MAX_DICE)
+    if (diceCount < 1 || diceCount > MAX_DICE) {
       throw new ToolError(s.badCount(formatNumber(MAX_DICE)));
-    if (sideCount < 1 || sideCount > MAX_SIDES)
+    }
+    if (sideCount < 1 || sideCount > MAX_SIDES) {
       throw new ToolError(s.badSides(formatNumber(MAX_SIDES)));
+    }
     totalDice += diceCount;
     if (totalDice > MAX_DICE) throw new ToolError(s.badCount(formatNumber(MAX_DICE)));
     const term: DiceTerm = { kind: 'dice', sign, count: diceCount, sides: sideCount, source: body };

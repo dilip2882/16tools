@@ -231,8 +231,9 @@ function readSampleEntry(
     if (depth > 2) return;
     for (const child of children(b, from, to, state)) {
       if (!config.has(child.type)) config.set(child.type, child);
-      if (child.type === 'wave' || child.type === 'sinf')
+      if (child.type === 'wave' || child.type === 'sinf') {
         collect(child.payload, child.end, depth + 1);
+      }
     }
   };
   if (childrenAt < entry.end) collect(childrenAt, entry.end, 0);

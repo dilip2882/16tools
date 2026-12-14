@@ -85,9 +85,9 @@ export function convertDocument(source: string, format: Format): Chapter {
     cellCount = 0;
     if (!text.trim()) return;
     if (pre > 0) {
-      blocks.push({ kind: 'pre', text: text.replace(/^\n+|\s+$/g, ''), level: 0, quote });
+      blocks.push({ kind: 'pre', text: text.replaceAll(/^\n+|\s+$/g, ''), level: 0, quote });
     } else if (heading > 0) {
-      blocks.push({ kind: 'h', text: text.replace(/\\?\n/g, ' '), level: heading, quote });
+      blocks.push({ kind: 'h', text: text.replaceAll(/\\?\n/g, ' '), level: heading, quote });
       if (!firstHeading) firstHeading = plainText(text, format);
     } else if (pendingItem !== null) {
       blocks.push({
@@ -116,7 +116,7 @@ export function convertDocument(source: string, format: Format): Chapter {
         continue;
       }
       runs.push({
-        text: pre > 0 ? token.text : token.text.replace(HTML_SPACE, ' '),
+        text: pre > 0 ? token.text : token.text.replaceAll(HTML_SPACE, ' '),
         style: style(),
       });
       continue;
@@ -224,7 +224,7 @@ export function convertDocument(source: string, format: Format): Chapter {
   }
   flush();
 
-  const cleanTitle = title.replace(HTML_SPACE, ' ').trim();
+  const cleanTitle = title.replaceAll(HTML_SPACE, ' ').trim();
   return { title: firstHeading || cleanTitle, body: renderBlocks(blocks, format) };
 }
 
@@ -284,7 +284,7 @@ function fence(text: string): string {
 const MARKDOWN_SPECIAL = /[\\`*_[\]<>#|]/g;
 
 function escapeMarkdown(text: string): string {
-  return text.replace(MARKDOWN_SPECIAL, '\\$&');
+  return text.replaceAll(MARKDOWN_SPECIAL, '\\$&');
 }
 
 /** A line of text that Markdown would read as a list item, heading or quote if left alone. */
@@ -320,7 +320,7 @@ function renderInline(runs: readonly Run[], format: Format): string {
     }
   }
   const lines = out
-    .replace(/ {2,}/g, ' ')
+    .replaceAll(/ {2,}/g, ' ')
     .trim()
     .split(/ *\n */);
   // In Markdown a line break inside a paragraph is written as a backslash at the end of the line.
@@ -349,11 +349,11 @@ function wrap(text: string, style: Style): string {
 
 /** The words of a rendered line without Markdown escapes and markers, for a chapter title. */
 function plainText(text: string, format: Format): string {
-  if (format === 'text') return text.replace(/\s+/g, ' ').trim();
+  if (format === 'text') return text.replaceAll(/\s+/g, ' ').trim();
   return text
-    .replace(/\\\n/g, ' ')
-    .replace(/[*`]+/g, '')
-    .replace(/\\(.)/g, '$1')
-    .replace(/\s+/g, ' ')
+    .replaceAll('\\\n', ' ')
+    .replaceAll(/[*`]+/g, '')
+    .replaceAll(/\\(.)/g, '$1')
+    .replaceAll(/\s+/g, ' ')
     .trim();
 }

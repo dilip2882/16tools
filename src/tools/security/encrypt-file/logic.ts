@@ -59,8 +59,8 @@ export function encryptedName(name: string): string {
  */
 export function safeName(stored: string, fallback: string): string {
   const cleaned = fileNameOf(stored)
-    .replace(/[‎‏‪-‮⁦-⁩]/g, '')
-    .replace(/[\u0000-\u001f\u007f<>:"|?*]/g, '_')
+    .replaceAll(/[‎‏‪-‮⁦-⁩]/g, '')
+    .replaceAll(/[\u0000-\u001F\u007F<>:"|?*]/g, '_')
     .trim()
     .slice(0, 200);
   return cleaned === '' || /^\.+$/.test(cleaned) ? fallback : cleaned;

@@ -95,7 +95,7 @@ describe('findHeadings', () => {
   });
 
   it('handles Windows line endings and a byte order mark', async () => {
-    const headings = await findHeadings('\ufeffOne\r\n===\r\n\r\n## Two\r\n');
+    const headings = await findHeadings('\uFEFFOne\r\n===\r\n\r\n## Two\r\n');
     expect(headings.map((h) => h.text)).toEqual(['One', 'Two']);
   });
 

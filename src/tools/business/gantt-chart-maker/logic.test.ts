@@ -146,8 +146,9 @@ describe('schedule', () => {
 
   it('handles a chain as long as the limit allows', () => {
     const lines = ['T0 | 2026-01-05 | 1d'];
-    for (let index = 1; index < MAX_TASKS; index += 1)
+    for (let index = 1; index < MAX_TASKS; index += 1) {
       lines.push(`T${index} | | 1d | T${index - 1}`);
+    }
     const result = plan(lines.join('\n'));
     expect(result.last - result.first).toBe(MAX_TASKS);
   });
@@ -199,11 +200,11 @@ describe('layout and output', () => {
       const pasted = scheduleToCsv(original, workdays)
         .trim()
         .split('\r\n')
-        .map((row) => row.replace(/"([^"]*)"/g, (_, inner: string) => inner.replace(/,/g, '§')))
+        .map((row) => row.replaceAll(/"([^"]*)"/g, (_, inner: string) => inner.replaceAll(',', '§')))
         .map((row) =>
           row
             .split(',')
-            .map((cell) => cell.replace(/§/g, ','))
+            .map((cell) => cell.replaceAll('§', ','))
             .join('\t'),
         )
         .join('\n');

@@ -24,8 +24,9 @@ function flat(width: number, height: number, rgba: [number, number, number, numb
 
 function colorsOf(p: Pixels): Set<string> {
   const set = new Set<string>();
-  for (let i = 0; i < p.data.length; i += 4)
+  for (let i = 0; i < p.data.length; i += 4) {
     if (p.data[i + 3]) set.add(`${p.data[i]},${p.data[i + 1]},${p.data[i + 2]}`);
+  }
   return set;
 }
 
@@ -107,9 +108,10 @@ describe('dither', () => {
 
   it('uses only palette colours', () => {
     const gradient: Pixels = { width: 256, height: 4, data: new Uint8ClampedArray(256 * 16) };
-    for (let y = 0; y < 4; y++)
+    for (let y = 0; y < 4; y++) {
       for (let x = 0; x < 256; x++)
         gradient.data.set([x, 255 - x, (x * 3) & 255, 255], (y * 256 + x) * 4);
+    }
     for (const method of ['floyd-steinberg', 'atkinson', 'ordered'] as const) {
       const out = dither(gradient, PALETTES.rgb8, method);
       const allowed = new Set(PALETTES.rgb8.map((c) => c.join()));
@@ -224,12 +226,13 @@ describe('ditherImage', () => {
     });
     expect(out.width).toBe(9);
     // Every 3 × 3 block is one colour.
-    for (let by = 0; by < 3; by++)
+    for (let by = 0; by < 3; by++) {
       for (let bx = 0; bx < 3; bx++) {
         const first = out.data[(by * 3 * 9 + bx * 3) * 4];
         for (let y = 0; y < 3; y++)
           for (let x = 0; x < 3; x++)
             expect(out.data[((by * 3 + y) * 9 + bx * 3 + x) * 4]).toBe(first);
       }
+    }
   });
 });

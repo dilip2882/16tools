@@ -381,10 +381,11 @@ describe('export', () => {
         const at = (y * 2 * 32 + x * 2) * 4;
         const color = flat[y * 16 + x] ?? EMPTY;
         if (color === EMPTY) expect(rgba[at + 3]).toBe(0);
-        else
+        else {
           expect(((rgba[at] ?? 0) << 16) | ((rgba[at + 1] ?? 0) << 8) | (rgba[at + 2] ?? 0)).toBe(
             color,
           );
+        }
       }
     }
   });

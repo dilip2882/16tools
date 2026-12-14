@@ -52,7 +52,7 @@ function writable(character: string): boolean {
 
 /** Puts text in the form the PDF will hold: composed accents, tabs as spaces. */
 export function pdfText(text: string): string {
-  return text.normalize('NFC').replace(/\t/g, ' ');
+  return text.normalize('NFC').replaceAll('	', ' ');
 }
 
 /** The distinct characters in `texts` that the standard PDF fonts cannot draw (line breaks aside). */

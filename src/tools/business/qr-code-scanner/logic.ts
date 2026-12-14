@@ -63,14 +63,14 @@ function wifi(body: string): Decoded {
 }
 
 function unescapeVcard(value: string): string {
-  return value.replace(/\\([\\,;nN])/g, (_, character: string) =>
+  return value.replaceAll(/\\([\\,;nN])/g, (_, character: string) =>
     character === 'n' || character === 'N' ? '\n' : character,
   );
 }
 
 /** The properties of a vCard (any version), unfolded, by upper-case name, in order. */
 export function vcardProperties(text: string): [string, string][] {
-  const unfolded = text.replace(/\r?\n[ \t]/g, '');
+  const unfolded = text.replaceAll(/\r?\n[ \t]/g, '');
   const properties: [string, string][] = [];
   for (const line of unfolded.split(/\r?\n|\r/)) {
     const colon = line.indexOf(':');

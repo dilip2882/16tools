@@ -153,8 +153,9 @@ function emit(shape: Shape, options: Options, counts: Counts): Record<string, un
   if (types.has('number')) types.delete('integer');
   const ordered = TYPE_ORDER.filter((type) => types.has(type));
   const entries: [string, unknown][] = [['type', ordered.length === 1 ? ordered[0] : ordered]];
-  if (types.has('string') && typeof shape.format === 'string')
+  if (types.has('string') && typeof shape.format === 'string') {
     entries.push(['format', shape.format]);
+  }
   if (shape.object) {
     const { properties, seen, count } = shape.object;
     counts.objects += count;

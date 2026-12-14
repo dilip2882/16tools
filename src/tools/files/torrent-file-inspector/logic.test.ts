@@ -28,8 +28,9 @@ function bencode(value: Plain): Uint8Array {
     return concat([enc.encode(`${bytes.length}:`), bytes]);
   }
   if (value instanceof Uint8Array) return concat([enc.encode(`${value.length}:`), value]);
-  if (Array.isArray(value))
+  if (Array.isArray(value)) {
     return concat([enc.encode('l'), ...value.map(bencode), enc.encode('e')]);
+  }
   const keys = Object.keys(value).sort();
   return concat([
     enc.encode('d'),

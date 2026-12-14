@@ -414,8 +414,9 @@ function cellText(xlsx: Xlsx, cell: CellObject, values: CellValues, date1904: bo
       return cell.v ? 'TRUE' : 'FALSE';
     case 'n': {
       const number = Number(cell.v);
-      if (isDateFormat(xlsx, cell.z))
+      if (isDateFormat(xlsx, cell.z)) {
         return isoFromSerial(xlsx, number, date1904) ?? String(number);
+      }
       return String(number);
     }
     case 'd':
@@ -558,8 +559,8 @@ const FORBIDDEN_IN_NAME = /[\\/?*[\]:]/g;
  * updated with the result.
  */
 export function sheetName(raw: string, taken: Set<string>): string {
-  let base = raw.replace(FORBIDDEN_IN_NAME, ' ').replace(/\s+/g, ' ').trim();
-  base = base.replace(/^'+|'+$/g, '').trim();
+  let base = raw.replaceAll(FORBIDDEN_IN_NAME, ' ').replaceAll(/\s+/g, ' ').trim();
+  base = base.replaceAll(/^'+|'+$/g, '').trim();
   if (base === '' || base.toLowerCase() === 'history') base = s.defaultSheetName(taken.size + 1);
   const cut = (text: string, max: number) => {
     let out = '';

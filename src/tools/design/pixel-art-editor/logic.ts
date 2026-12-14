@@ -230,12 +230,13 @@ export function addLayer(drawing: Drawing): Drawing {
 }
 
 export function removeLayer(drawing: Drawing): Drawing {
-  if (drawing.layers.length <= 1)
+  if (drawing.layers.length <= 1) {
     return {
       ...drawing,
       layers: [{ ...activeLayer(drawing), pixels: emptyPixels(drawing.width, drawing.height) }],
       active: 0,
     };
+  }
   const layers = drawing.layers.filter((_, index) => index !== drawing.active);
   return { ...drawing, layers, active: Math.min(drawing.active, layers.length - 1) };
 }

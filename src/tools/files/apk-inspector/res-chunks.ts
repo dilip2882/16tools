@@ -146,10 +146,12 @@ export function formatValue(
     view.setUint32(0, data >>> 0);
     return String(Math.round(view.getFloat32(0) * 1e6) / 1e6);
   }
-  if (dataType === TYPE_DIMENSION || dataType === TYPE_FRACTION)
+  if (dataType === TYPE_DIMENSION || dataType === TYPE_FRACTION) {
     return complexToString(dataType, data);
-  if (dataType >= TYPE_COLOR_FIRST && dataType <= TYPE_COLOR_LAST)
+  }
+  if (dataType >= TYPE_COLOR_FIRST && dataType <= TYPE_COLOR_LAST) {
     return `#${(data >>> 0).toString(16).padStart(8, '0')}`;
+  }
   if (dataType === TYPE_NULL) return '';
   return raw ?? `0x${(data >>> 0).toString(16)}`;
 }

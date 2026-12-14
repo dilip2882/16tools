@@ -96,8 +96,9 @@ function sniffMp4(bytes: Uint8Array): number | null {
   // The audio sample entry ('mp4a', 'alac' or code`Opus`) holds the rate as a
   // 16.16 fixed-point number 24 bytes after its type.
   for (let offset = 4; offset + 30 <= bytes.length; offset += 1) {
-    if (u8(bytes, offset) !== 0x6d && u8(bytes, offset) !== 0x61 && u8(bytes, offset) !== 0x4f)
+    if (u8(bytes, offset) !== 0x6d && u8(bytes, offset) !== 0x61 && u8(bytes, offset) !== 0x4f) {
       continue;
+    }
     const opus = tagAt(bytes, offset, code`Opus`);
     const alac = tagAt(bytes, offset, 'alac');
     if (!opus && !alac && !tagAt(bytes, offset, 'mp4a')) continue;

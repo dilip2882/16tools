@@ -154,7 +154,7 @@ export function reasonOf(error: ToolError): string {
 
 /** Random key length: the current key's, when it is a valid AES key, else 256 bits. */
 function aesKeyBytes(values: ParamValues): number {
-  const digits = text(values, 'key').replace(/^0x|[\s:,]/gi, '');
+  const digits = text(values, 'key').replaceAll(/^0x|[\s:,]/gi, '');
   const bytes = /^[0-9a-f]*$/i.test(digits) ? digits.length / 2 : 0;
   return bytes === 16 || bytes === 24 ? bytes : 32;
 }

@@ -19,7 +19,7 @@ const TYPE_LABEL: Record<Inputs['type'], string> = {
 const SCHEMA = code`https://schema.org`;
 
 function tidy(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
+  return text.replaceAll(/\s+/g, ' ').trim();
 }
 
 /** Lines of a multi-line field, trimmed, blanks dropped. */
@@ -152,7 +152,7 @@ const HOURS = new RegExp(`^${DAYS} (?:${TIME})-(?:${TIME})$`);
 
 export function openingHours(text: string): string[] {
   return lines(text).map((line, index) => {
-    const tidied = line.replace(/\s+/g, ' ');
+    const tidied = line.replaceAll(/\s+/g, ' ');
     if (!HOURS.test(tidied)) throw new ToolError(s.badHours(index + 1, line));
     return tidied;
   });
@@ -348,7 +348,7 @@ export function render(data: JsonObject, wrap: boolean): string {
   if (!wrap) return json;
   return [
     code`<script type="application/ld+json">`,
-    json.replace(/</g, '\\u003c'),
+    json.replaceAll('<', '\\u003c'),
     code`</script>`,
   ].join('\n');
 }

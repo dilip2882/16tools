@@ -34,8 +34,9 @@ export function groupCode(raw: string, options: Pick<Options, 'grouping' | 'sepa
           ? 5
           : raw.length;
   const groups: string[] = [];
-  for (let index = 0; index < raw.length; index += size)
+  for (let index = 0; index < raw.length; index += size) {
     groups.push(raw.slice(index, index + size));
+  }
   return groups.join(options.separator === 'space' ? ' ' : '-');
 }
 

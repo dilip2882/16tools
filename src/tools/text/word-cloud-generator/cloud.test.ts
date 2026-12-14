@@ -113,8 +113,9 @@ class FakeContext {
         const dy = py + 0.5 - f;
         const lx = (d * dx - c * dy) / det;
         const ly = (-b * dx + a * dy) / det;
-        if (lx >= left && lx <= right && ly >= top && ly <= bottom)
+        if (lx >= left && lx <= right && ly >= top && ly <= bottom) {
           data[(py * width + px) * 4 + 3] = 255;
+        }
       }
     }
   }
@@ -299,8 +300,9 @@ describe('layoutCloud', () => {
 
   it('colors words from the chosen palette', async () => {
     const cloud = await layoutCloud(words, { ...base, palette: 'ink' }, 2, undefined, canvas);
-    for (const word of cloud.placed)
+    for (const word of cloud.placed) {
       expect(['#111111', '#333333', '#555555']).toContain(word.color);
+    }
   });
 
   it('returns an empty cloud for no words, without loading the library', async () => {

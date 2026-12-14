@@ -206,7 +206,7 @@ describe('safeFileName and outputPath', () => {
     expect(safeFileName('report.xlsx', 1)).toBe('report.xlsx');
     expect(safeFileName('日本語 ファイル.pdf', 1)).toBe('日本語 ファイル.pdf');
     expect(safeFileName('a<b>:c"d|e?f*.txt', 1)).toBe('a_b__c_d_e_f_.txt');
-    expect(safeFileName('bad\u0000name\u001f.txt', 1)).toBe('bad_name_.txt');
+    expect(safeFileName('bad\u0000name\u001F.txt', 1)).toBe('bad_name_.txt');
     expect(safeFileName(' ..hidden. ', 1)).toBe('hidden');
     expect(safeFileName('folder/', 4)).toBe('attachment-4');
     expect(Array.from(safeFileName('🎉'.repeat(300), 1))).toHaveLength(180);

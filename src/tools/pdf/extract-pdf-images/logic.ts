@@ -135,8 +135,9 @@ export function fingerprint(width: number, height: number, rgba: ArrayLike<numbe
     hash ^= byte & 255;
     hash = Math.imul(hash, 0x01000193);
   };
-  for (const value of [width, height])
+  for (const value of [width, height]) {
     for (let shift = 0; shift < 32; shift += 8) mix(value >> shift);
+  }
   for (let i = 0; i < rgba.length; i += 1) mix(rgba[i] as number);
   return `${width}x${height}:${(hash >>> 0).toString(16)}`;
 }

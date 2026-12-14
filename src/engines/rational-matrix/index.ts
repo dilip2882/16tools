@@ -76,8 +76,8 @@ function parseEntry(text: string, row: number, column: number): Rational {
  */
 export function parseMatrix(text: string, maxDimension = MAX_DIMENSION): Matrix {
   const lines = text
-    .replace(/\]\s*[,;]?\s*\[/g, '\n')
-    .replace(/[[\](){}|│]/g, ' ')
+    .replaceAll(/\]\s*[,;]?\s*\[/g, '\n')
+    .replaceAll(/[[\](){}|│]/g, ' ')
     .split(/[\n;]+/)
     .map((line) => line.trim())
     .filter((line) => line !== '');

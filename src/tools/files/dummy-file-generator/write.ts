@@ -86,8 +86,9 @@ export async function saveToDisk(
     for (let offset = 0; offset < source.size; offset += CHUNK_BYTES) {
       if (signal.aborted) throw abortError();
       await writable.write(source.chunk(offset));
-      if (++count % YIELD_EVERY === 0)
+      if (++count % YIELD_EVERY === 0) {
         progress(Math.min(source.size, offset + CHUNK_BYTES), source.size);
+      }
     }
     await writable.close();
     progress(source.size, source.size);

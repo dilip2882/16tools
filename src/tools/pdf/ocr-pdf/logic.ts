@@ -208,7 +208,7 @@ export function readRecognition(data: unknown, image: ImageSize): OcrLine[] {
           if (count >= MAX_WORDS_PER_PAGE) break;
           if (!isObject(word) || typeof word.text !== 'string') continue;
           // Bidirectional marks and zero-width characters say nothing a search needs.
-          const text = cleanStampText(word.text.replace(/\p{Cf}/gu, ''));
+          const text = cleanStampText(word.text.replaceAll(/\p{Cf}/gu, ''));
           const box = readBox(word.bbox, image);
           if (text === '' || !box) continue;
           words.push({ text, box });

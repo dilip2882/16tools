@@ -20,7 +20,7 @@ export function bytesToBase64(bytes: Uint8Array, urlSafe = false): string {
     binary += String.fromCharCode(...bytes.subarray(offset, offset + CHUNK));
   }
   const standard = btoa(binary);
-  return urlSafe ? standard.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : standard;
+  return urlSafe ? standard.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '') : standard;
 }
 
 /**
@@ -29,13 +29,13 @@ export function bytesToBase64(bytes: Uint8Array, urlSafe = false): string {
  * the text, for anything else.
  */
 export function base64ToBytes(text: string): Uint8Array<ArrayBuffer> {
-  const compact = text.replace(/\s+/g, '');
+  const compact = text.replaceAll(/\s+/g, '');
   const invalid = /[^A-Za-z0-9+/\-_=]/.exec(compact);
   if (invalid) throw new ToolError(s.invalid, { detail: s.badCharacter(invalid[0]) });
   const unpadded = compact.replace(/=+$/, '');
   if (unpadded.includes('=')) throw new ToolError(s.invalid, { detail: s.misplacedPadding });
   if (unpadded.length % 4 === 1) throw new ToolError(s.invalid, { detail: s.badLength });
-  const standard = unpadded.replace(/-/g, '+').replace(/_/g, '/');
+  const standard = unpadded.replaceAll('-', '+').replaceAll('_', '/');
   const padded = standard + '='.repeat((4 - (standard.length % 4)) % 4);
   const binary = atob(padded);
   const bytes = new Uint8Array(binary.length);

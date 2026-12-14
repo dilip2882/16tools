@@ -84,12 +84,14 @@ export default function AudiogramVideoMaker() {
     import('./render')
       .then(async ({ readClip, createPainter }) => {
         const clip = await readClip(audioFile, reading.signal);
-        if (!reading.signal.aborted)
+        if (!reading.signal.aborted) {
           setRead({ file: audioFile, result: { status: 'ready', clip, createPainter } });
+        }
       })
       .catch((error: unknown) => {
-        if (!reading.signal.aborted)
+        if (!reading.signal.aborted) {
           setRead({ file: audioFile, result: { status: 'error', error } });
+        }
       });
     return () => reading.abort();
   }, [audioFile]);

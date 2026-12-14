@@ -42,16 +42,16 @@ export function readPageUrl(text: string): URL {
 }
 
 export function normaliseValue(value: string, options: Pick<Options, 'lowercase' | 'spaces'>) {
-  let result = value.trim().replace(/\s+/g, ' ');
-  if (options.spaces === 'underscore') result = result.replace(/ /g, '_');
-  if (options.spaces === 'hyphen') result = result.replace(/ /g, '-');
+  let result = value.trim().replaceAll(/\s+/g, ' ');
+  if (options.spaces === 'underscore') result = result.replaceAll(' ', '_');
+  if (options.spaces === 'hyphen') result = result.replaceAll(' ', '-');
   return options.lowercase ? result.toLowerCase() : result;
 }
 
 function keyOf(pair: string): string {
   const raw = pair.split('=')[0] ?? '';
   try {
-    return decodeURIComponent(raw.replace(/\+/g, ' ')).toLowerCase();
+    return decodeURIComponent(raw.replaceAll('+', ' ')).toLowerCase();
   } catch {
     return raw.toLowerCase();
   }

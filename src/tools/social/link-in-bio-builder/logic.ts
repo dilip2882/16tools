@@ -66,15 +66,15 @@ export function parseLinks(text: string): ParsedLinks {
     const cut = line.search(/\S+$/);
     const last = line.slice(cut);
     let href = toHref(last);
-    let label = line.slice(0, cut).replace(SEPARATOR_EDGE, '');
+    let label = line.slice(0, cut).replaceAll(SEPARATOR_EDGE, '');
     if (href === null) {
       const phonePart = PHONE_AT_END.exec(line);
       const number = phonePart?.[1]?.trim() ?? '';
-      if (PHONE.test(number) && number.replace(/\D/g, '').length >= 6) {
-        href = code`tel:${number.replace(/[^\d+]/g, '')}`;
+      if (PHONE.test(number) && number.replaceAll(/\D/g, '').length >= 6) {
+        href = code`tel:${number.replaceAll(/[^\d+]/g, '')}`;
         label = line
           .slice(0, line.length - (phonePart?.[1]?.length ?? 0))
-          .replace(SEPARATOR_EDGE, '');
+          .replaceAll(SEPARATOR_EDGE, '');
       }
     }
     if (href === 'blocked') {
@@ -195,7 +195,7 @@ export function buildPage(values: Options, links: readonly Link[], avatar: strin
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
-${bio ? code`<meta name="description" content="${escapeHtml(bio.replace(/\s+/g, ' '))}">\n` : ''}<style>
+${bio ? code`<meta name="description" content="${escapeHtml(bio.replaceAll(/\s+/g, ' '))}">\n` : ''}<style>
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; background: ${colors.page}; color: ${colors.text}; font: 16px/1.5 ${FONTS[values.font]}; }
 main { max-width: 34rem; margin: 0 auto; padding: 3rem 1.25rem; text-align: center; }
@@ -213,7 +213,7 @@ a:focus-visible { outline: 3px solid ${colors.text}; outline-offset: 3px; }
 <main>
   ${photo}
   <h1>${title}</h1>
-${bio ? code`  <p class="bio">${escapeHtml(bio).replace(/\r?\n/g, '<br>')}</p>\n` : ''}  <ul>
+${bio ? code`  <p class="bio">${escapeHtml(bio).replaceAll(/\r?\n/g, '<br>')}</p>\n` : ''}  <ul>
 ${items}
   </ul>
 </main>

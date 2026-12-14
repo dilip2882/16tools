@@ -132,7 +132,7 @@ export function parsePoints(text: string): Point[] {
   if (parts.length === 0) throw new ToolError(s.noPoints);
   if (parts.length > MAX_POINTS) throw new ToolError(s.tooManyPoints(MAX_POINTS));
   const points = parts.map((part): Point => {
-    const match = POINT.exec(part.replace(/\s+/g, ' '));
+    const match = POINT.exec(part.replaceAll(/\s+/g, ' '));
     if (!match) throw new ToolError(s.badPoint(part));
     const x = Number(match[1]);
     const y = Number(match[2]);

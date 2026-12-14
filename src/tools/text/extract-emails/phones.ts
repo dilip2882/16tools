@@ -55,17 +55,18 @@ export function findPhoneNumbers(text: string): FoundPhone[] {
     // Part of a longer figure: 3.14159 or 1,234,567.
     if (/[.,]/.test(before) && /\d/.test(codePointBefore(text, match.index - 1))) continue;
     if (/[.,]/.test(after) && /\d/.test(text.charAt(match.index + raw.length + 1))) continue;
-    if (DATE_FIRST.test(raw) || DATE_LAST.test(raw) || IPV4.test(raw) || DECIMAL.test(raw))
+    if (DATE_FIRST.test(raw) || DATE_LAST.test(raw) || IPV4.test(raw) || DECIMAL.test(raw)) {
       continue;
+    }
 
     const plus = /^[+＋]/.test(raw);
-    let digits = raw.replace(/\D/g, '');
+    let digits = raw.replaceAll(/\D/g, '');
     const international = plus || digits.startsWith('00');
     if (!plus && international) digits = digits.slice(2);
     // +44 (0)20 …: the 0 in brackets is only dialled from inside the country.
     if (international && /\(0\)/.test(raw)) {
       const trunk = raw.indexOf('(0)');
-      const digitsBefore = raw.slice(0, trunk).replace(/\D/g, '').length - (plus ? 0 : 2);
+      const digitsBefore = raw.slice(0, trunk).replaceAll(/\D/g, '').length - (plus ? 0 : 2);
       digits = digits.slice(0, digitsBefore) + digits.slice(digitsBefore + 1);
     }
     if (digits.length < MIN_DIGITS || digits.length > MAX_DIGITS) continue;
@@ -73,7 +74,7 @@ export function findPhoneNumbers(text: string): FoundPhone[] {
     const separated = /[^\d]/.test(raw);
     if (!separated && (digits.length < 10 || digits.length > 11)) continue;
 
-    const written = raw.replace(/[ \t ]+/g, ' ').replace(/^＋/, '+');
+    const written = raw.replaceAll(/[ \t ]+/g, ' ').replace(/^＋/, '+');
     out.push({ written, digits, international });
   }
   return out;

@@ -140,8 +140,9 @@ function plausibleCompoundHeader(bytes: Uint8Array): boolean {
     (sectorShift !== 9 && sectorShift !== 12) ||
     view.getUint16(32, true) !== 6 ||
     bytes.length < 512 + 2 ** sectorShift
-  )
+  ) {
     return false;
+  }
   const sectors = Math.ceil(bytes.length / 2 ** sectorShift) - 1;
   return [44, 64, 72].every((offset) => view.getUint32(offset, true) <= sectors);
 }

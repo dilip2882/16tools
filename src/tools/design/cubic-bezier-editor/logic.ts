@@ -75,8 +75,9 @@ const BEZIER = new RegExp(
  * `animation-timing-function:` style prefix are tolerated.
  */
 export function parseTimingFunction(text: string): Curve {
-  if (text.length > 200)
+  if (text.length > 200) {
     throw new ToolError(s.notATimingFunction, { detail: s.notATimingFunctionDetail });
+  }
   const cleaned = text
     .trim()
     .replace(/^[a-z-]*timing-function\s*:\s*/i, '')

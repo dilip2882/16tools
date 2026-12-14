@@ -41,8 +41,9 @@ export function checkSitemap(text: string): string {
   } catch {
     throw new ToolError(s.badSitemap(text));
   }
-  if (url.protocol !== 'http:' && url.protocol !== 'https:')
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new ToolError(s.badSitemap(text));
+  }
   return text;
 }
 
@@ -93,7 +94,7 @@ export function buildRobots(drafts: GroupDraft[], sitemapText: string): string {
 
 /** Percent-encodes characters outside ASCII, as a crawler does before it compares. */
 function encodeNonAscii(text: string): string {
-  return text.replace(/[^\x00-\x7F]+/g, (run) => {
+  return text.replaceAll(/[^\x00-\x7F]+/g, (run) => {
     try {
       return encodeURI(run);
     } catch {

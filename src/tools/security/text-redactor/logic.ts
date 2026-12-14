@@ -16,7 +16,7 @@ const WORD = /[A-Za-z0-9_]/;
 
 /** Luhn checksum over the digits of a string (other characters are ignored). */
 export function luhnValid(text: string): boolean {
-  const digits = text.replace(/\D/g, '');
+  const digits = text.replaceAll(/\D/g, '');
   let sum = 0;
   for (let i = 0; i < digits.length; i++) {
     let d = digits.charCodeAt(digits.length - 1 - i) - 48;
@@ -103,7 +103,7 @@ function acceptCard(value: string): number {
   const ends = [value.length];
   for (let i = value.length - 1; i > 0; i--) if (value[i] === ' ' || value[i] === '-') ends.push(i);
   for (const end of ends) {
-    const digits = value.slice(0, end).replace(/\D/g, '').length;
+    const digits = value.slice(0, end).replaceAll(/\D/g, '').length;
     if (digits >= 13 && luhnValid(value.slice(0, end))) return end;
   }
   return 0;
@@ -198,7 +198,7 @@ export function findIps(text: string): Match[] {
 const PHONE_AT = /(?:\+\d{1,3}[ .-]?)?(?:\(\d{1,4}\)[ .-]?)?\d{2,4}(?:[ .-]?\d{2,5}){1,4}(?!\w)/y;
 
 function isValidPhone(value: string): boolean {
-  const digits = value.replace(/\D/g, '').length;
+  const digits = value.replaceAll(/\D/g, '').length;
   if (digits < 7 || digits > 15) return false;
   if (!/[+() .-]/.test(value) && digits < 10) return false;
   // Dates and decimal numbers look like separated digit groups.
@@ -243,7 +243,7 @@ export function findPhones(text: string): Match[] {
 }
 
 function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 export function parseTerms(raw: string): string[] {

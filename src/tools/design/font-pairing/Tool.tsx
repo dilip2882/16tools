@@ -25,7 +25,7 @@ function Sample({ values, pairing }: { values: Inputs; pairing: Pairing }) {
   };
   const body: CSSProperties = { fontFamily: pairing.body.css, lineHeight: 1.6 };
 
-  if (values.layout === 'landing')
+  if (values.layout === 'landing') {
     return (
       <div className="flex flex-col gap-4 text-ink" style={body}>
         <h2 className="text-3xl sm:text-5xl" style={head}>
@@ -53,8 +53,9 @@ function Sample({ values, pairing }: { values: Inputs; pairing: Pairing }) {
         </div>
       </div>
     );
+  }
 
-  if (values.layout === 'card')
+  if (values.layout === 'card') {
     return (
       <div className="grid gap-4 text-ink sm:grid-cols-2" style={body}>
         {(
@@ -73,6 +74,7 @@ function Sample({ values, pairing }: { values: Inputs; pairing: Pairing }) {
         ))}
       </div>
     );
+  }
 
   return (
     <article className="flex max-w-prose flex-col gap-3 text-ink" style={body}>

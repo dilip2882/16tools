@@ -27,7 +27,7 @@ function flat(width: number, height: number, rgba: number[]): Pixels {
 function naiveMedian(p: Pixels, r: number): Uint8ClampedArray<ArrayBuffer> {
   const out = new Uint8ClampedArray(p.data.length);
   const clamp = (v: number, n: number) => Math.min(n - 1, Math.max(0, v));
-  for (let y = 0; y < p.height; y++)
+  for (let y = 0; y < p.height; y++) {
     for (let x = 0; x < p.width; x++) {
       const i = (y * p.width + x) * 4;
       for (let c = 0; c < 3; c++) {
@@ -42,6 +42,7 @@ function naiveMedian(p: Pixels, r: number): Uint8ClampedArray<ArrayBuffer> {
       }
       out[i + 3] = p.data[i + 3] ?? 0;
     }
+  }
   return out;
 }
 
@@ -53,8 +54,9 @@ describe('medianFilter', () => {
 
   it('removes salt-and-pepper specks completely', () => {
     const p = flat(20, 20, [100, 120, 140, 255]);
-    for (const at of [0, 45, 210, 399])
+    for (const at of [0, 45, 210, 399]) {
       p.data.set(at % 2 ? [255, 255, 255, 255] : [0, 0, 0, 255], at * 4);
+    }
     const out = medianFilter(p, 1);
     expect(out.data).toEqual(flat(20, 20, [100, 120, 140, 255]).data);
   });
@@ -85,7 +87,7 @@ function naiveBilateral(p: Pixels, r: number, sr: number, x: number, y: number):
   const i = (y * p.width + x) * 4;
   let sum = 0;
   const acc = [0, 0, 0];
-  for (let dy = -r; dy <= r; dy++)
+  for (let dy = -r; dy <= r; dy++) {
     for (let dx = -r; dx <= r; dx++) {
       const nx = Math.min(p.width - 1, Math.max(0, x + dx));
       const ny = Math.min(p.height - 1, Math.max(0, y + dy));
@@ -96,6 +98,7 @@ function naiveBilateral(p: Pixels, r: number, sr: number, x: number, y: number):
       sum += w;
       for (let c = 0; c < 3; c++) acc[c] = (acc[c] ?? 0) + (p.data[j + c] ?? 0) * w;
     }
+  }
   return acc.map((v) => Math.round(v / sum));
 }
 
@@ -123,8 +126,9 @@ describe('bilateralFilter', () => {
     const f = flat(6, 6, [30, 60, 90, 200]);
     expect(bilateralFilter(f, 3, 50).data).toEqual(f.data);
     const edge = flat(10, 4, [0, 0, 0, 255]);
-    for (let y = 0; y < 4; y++)
+    for (let y = 0; y < 4; y++) {
       for (let x = 5; x < 10; x++) edge.data.set([200, 200, 200, 255], (y * 10 + x) * 4);
+    }
     const out = bilateralFilter(edge, 3, 10);
     expect(out.data[4 * 4]).toBe(0);
     expect(out.data[5 * 4]).toBe(200);
@@ -177,8 +181,9 @@ describe('bilateralFilter', () => {
     expect(bilateralFilter(solid, 4, 25).data).toEqual(solid.data);
 
     const edge = flat(20, 15, [10, 20, 30, 255]);
-    for (let y = 0; y < 15; y++)
+    for (let y = 0; y < 15; y++) {
       for (let x = 10; x < 20; x++) edge.data.set([230, 220, 210, 255], (y * 20 + x) * 4);
+    }
     const filtered = bilateralFilter(edge, 3, 10);
     // Interior pixels immediately on either side of the sharp step stay sharp.
     expect(Array.from(filtered.data.subarray((7 * 20 + 9) * 4, (7 * 20 + 9) * 4 + 3))).toEqual([

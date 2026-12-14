@@ -74,7 +74,7 @@ export function fitCaption(
   maxWidth: number,
   measure: (text: string) => number,
 ): string {
-  const clean = text.replace(/\s+/g, ' ').trim();
+  const clean = text.replaceAll(/\s+/g, ' ').trim();
   if (measure(clean) <= maxWidth) return clean;
   const parts = graphemes(clean);
   let low = 0;

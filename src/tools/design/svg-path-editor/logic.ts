@@ -1340,6 +1340,6 @@ export function buildSvgMarkup(
       ? code`stroke="none"`
       : code`stroke="#2563eb" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round"`;
 
-  const escapedD = d.replace(/"/g, '&quot;');
+  const escapedD = d.replaceAll('"', '&quot;');
   return code`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}">\n  <path d="${escapedD}" ${fillAttr} ${strokeAttr} />\n</svg>\n`;
 }

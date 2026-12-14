@@ -62,14 +62,14 @@ export function unwrap(text: string): Unwrapped {
   if (!/^data:/i.test(value)) return { payload: value, declared: null };
   const comma = value.indexOf(',');
   if (comma < 0) throw new ToolError(s.badDataUri, { detail: s.badDataUriDetail });
-  const header = value.slice(5, comma).replace(/\s+/g, '');
+  const header = value.slice(5, comma).replaceAll(/\s+/g, '');
   const body = value.slice(comma + 1);
   const parts = header.split(';');
   const declared = (parts[0] ?? '').toLowerCase() || null;
   const isBase64 = parts.slice(1).some((part) => part.toLowerCase() === 'base64');
   if (!isBase64) return { payload: percentBytes(body), declared };
   // A data URI is URL text, so its Base64 may arrive with + / = escaped as %2B %2F %3D.
-  const unescaped = body.replace(/%([0-9a-f]{2})/gi, (_, hex: string) =>
+  const unescaped = body.replaceAll(/%([0-9a-f]{2})/gi, (_, hex: string) =>
     String.fromCharCode(parseInt(hex, 16)),
   );
   return { payload: unescaped, declared };
@@ -121,8 +121,8 @@ function textStart(bytes: Uint8Array): string | null {
   try {
     const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, 200));
     // Control characters other than line breaks and tabs mean bytes, not text.
-    if (/[\u0000-\u0008\u000e-\u001f]/.test(text)) return null;
-    const flat = text.replace(/\s+/g, ' ').trim();
+    if (/[\u0000-\u0008\u000E-\u001F]/.test(text)) return null;
+    const flat = text.replaceAll(/\s+/g, ' ').trim();
     if (!flat) return null;
     return flat.length > 40 ? `${flat.slice(0, 40)}…` : flat;
   } catch {

@@ -68,9 +68,9 @@ describe('custom set', () => {
   it('treats emoji and accented letters as single symbols', () => {
     expect(alphabetOf({ charset: 'custom', custom: '👍🏽👍🏽é日🇳🇿' })).toEqual(['👍🏽', 'é', '日', '🇳🇿']);
     // A decomposed é (e + combining accent) is the same symbol as the composed one.
-    expect(alphabetOf({ charset: 'custom', custom: 'e\u0301\u00e9x' })).toEqual(['\u00e9', 'x']);
+    expect(alphabetOf({ charset: 'custom', custom: 'e\u0301\u00E9x' })).toEqual(['\u00E9', 'x']);
     const value = generateString({ ...base, charset: 'custom', custom: '👍🏽日', length: 40 });
-    expect(value.replace(/👍🏽|日/gu, '')).toBe('');
+    expect(value.replaceAll(/👍🏽|日/gu, '')).toBe('');
   });
 
   it('refuses fewer than two distinct symbols', () => {
@@ -103,8 +103,8 @@ describe('custom set', () => {
   it('copes with a full box of repeats, non-breaking spaces and a lone surrogate', () => {
     expect(alphabetOf({ charset: 'custom', custom: 'ab'.repeat(1000) })).toEqual(['a', 'b']);
     expect(alphabetOf({ charset: 'custom', custom: 'a b　' })).toEqual(['a', 'b']);
-    const value = generateString({ ...base, charset: 'custom', custom: 'x\ud800', length: 64 });
-    expect(Array.from(value).every((symbol) => symbol === 'x' || symbol === '\ud800')).toBe(true);
+    const value = generateString({ ...base, charset: 'custom', custom: 'x\uD800', length: 64 });
+    expect(Array.from(value).every((symbol) => symbol === 'x' || symbol === '\uD800')).toBe(true);
   });
 });
 

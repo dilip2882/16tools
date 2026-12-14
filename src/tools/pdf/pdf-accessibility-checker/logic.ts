@@ -400,8 +400,9 @@ function checkFigures(
         : s.figuresMissing(figures.without, figures.total),
     );
   }
-  if (figures.unreadable > 0)
+  if (figures.unreadable > 0) {
     return make('figures', 'unknown', s.figuresUnreadable(figures.unreadable));
+  }
   if (figures.total === 0) return make('figures', 'pass', s.figuresNone);
   return make('figures', 'pass', s.figuresPass(figures.total));
 }
@@ -540,8 +541,9 @@ function checkFonts(resources: ResourceFacts | null): Finding {
 }
 
 function checkBookmarks(document: DocumentFacts): Finding {
-  if (document.outlineItems > 0)
+  if (document.outlineItems > 0) {
     return make('bookmarks', 'pass', s.bookmarksPass(document.outlineItems));
+  }
   if (document.pageCount < BOOKMARK_PAGES) {
     return make('bookmarks', 'pass', s.bookmarksShort(document.pageCount));
   }

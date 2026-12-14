@@ -32,15 +32,17 @@ export type SetResult = {
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 export function formatOf(bytes: Uint8Array): 'jpeg' | 'png' | null {
-  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
     return 'jpeg';
+  }
   if (bytes.length >= 8 && PNG_SIGNATURE.every((b, i) => bytes[i] === b)) return 'png';
   return null;
 }
 
 export function checkDpi(dpi: number): number {
-  if (!Number.isFinite(dpi) || dpi < MIN_DPI || dpi > MAX_DPI)
+  if (!Number.isFinite(dpi) || dpi < MIN_DPI || dpi > MAX_DPI) {
     throw new ToolError(s.outOfRange(MIN_DPI, MAX_DPI));
+  }
   return Math.round(dpi);
 }
 
@@ -79,8 +81,9 @@ export function crc32(bytes: Uint8Array, start = 0, end = bytes.length): number 
     }
   }
   let crc = 0xffffffff;
-  for (let i = start; i < end; i++)
+  for (let i = start; i < end; i++) {
     crc = (crcTable[(crc ^ (bytes[i] ?? 0)) & 0xff] ?? 0) ^ (crc >>> 8);
+  }
   return (crc ^ 0xffffffff) >>> 0;
 }
 

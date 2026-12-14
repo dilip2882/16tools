@@ -208,7 +208,7 @@ async function bytesOf(file: Blob, start: number, end: number): Promise<Uint8Arr
 
 /** Strips characters a tag cannot hold (the terminator) and surrounding space. */
 export function clean(value: string): string {
-  return value.replace(/\u0000/g, '').trim();
+  return value.replaceAll('\0', '').trim();
 }
 
 function isImage(data: Uint8Array): 'image/jpeg' | 'image/png' | null {
@@ -448,14 +448,16 @@ export async function openMp3(file: Blob, name: string): Promise<OpenedMp3> {
       kept.push({ id: 'IPLS', detail: s.convertedFrom(from) });
     }
     for (const [part, bytes] of carried.entries()) {
-      if (bytes[0] !== 0x43 || bytes[1] !== 0x48 || bytes[2] !== 0x41 || bytes[3] !== 0x50)
+      if (bytes[0] !== 0x43 || bytes[1] !== 0x48 || bytes[2] !== 0x41 || bytes[3] !== 0x50) {
         continue;
+      }
       const found = chapterOffsets(bytes);
       if (!found) {
         // A compressed or encrypted chapter may hold offsets that can no longer be moved; one
         // too short to hold them has nothing to move and is carried exactly as it was.
-        if ((bytes[9] ?? 0) & 0xc0)
+        if ((bytes[9] ?? 0) & 0xc0) {
           changed.push({ id: 'CHAP', reason: { kind: 'offset-unchecked' } });
+        }
         continue;
       }
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
@@ -474,13 +476,16 @@ export async function openMp3(file: Blob, name: string): Promise<OpenedMp3> {
           cleared = true;
         }
       }
-      if (cleared)
+      if (cleared) {
         changed.push({ id: 'CHAP', detail: found.element, reason: { kind: 'offset-in-tag' } });
-      if (pastEnd)
+      }
+      if (pastEnd) {
         changed.push({ id: 'CHAP', detail: found.element, reason: { kind: 'offset-past-end' } });
+      }
     }
-    if (tag.unreadable > 0)
+    if (tag.unreadable > 0) {
       lost.push({ id: '', reason: { kind: 'damaged', bytes: tag.unreadable } });
+    }
     if (tag.truncated) lost.push({ id: '', reason: { kind: 'too-many' } });
   }
 

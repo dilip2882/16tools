@@ -26,7 +26,7 @@ describe('JavaScript', () => {
   });
 
   it('writes control characters and line separators as escapes', () => {
-    expect(escapeLiteral('a\nb\r\tc\f\v\0\x7f', 'js')).toBe(String.raw`a\nb\r\tc\f\x0B\x00\x7F`);
+    expect(escapeLiteral('a\nb\r\tc\f\v\0\x7F', 'js')).toBe(String.raw`a\nb\r\tc\f\x0B\x00\x7F`);
     expect(escapeLiteral('\u2028\u2029', 'js')).toBe(String.raw`\u2028\u2029`);
   });
 
@@ -88,7 +88,7 @@ describe('other engines', () => {
 
   it('leaves letters, digits, spaces and non-ASCII alone, so no escape becomes a class', () => {
     expect(escapeLiteral('Ab9 é 😀 \u2028', 'other')).toBe('Ab9 é 😀 \u2028');
-    expect(escapeLiteral('a\tb\x0b', 'other')).toBe(String.raw`a\tb\x0B`);
+    expect(escapeLiteral('a\tb\x0B', 'other')).toBe(String.raw`a\tb\x0B`);
   });
 
   it('still reads correctly as a JavaScript pattern without the u flag', () => {

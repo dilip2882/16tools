@@ -718,8 +718,9 @@ describe('traceContours', () => {
     // Every piece between two labels is in exactly two loops, once each way.
     const uses = new Map<number, number[]>();
     for (const loop of loops) {
-      for (const part of loop.parts)
+      for (const part of loop.parts) {
         uses.set(part >> 1, [...(uses.get(part >> 1) ?? []), part & 1]);
+      }
     }
     segments.forEach((segment, index) => {
       const expected = segment.left > 0 && segment.right > 0 ? [0, 1] : [segment.right > 0 ? 0 : 1];
@@ -1384,8 +1385,9 @@ describe('traceImage: staying true to the pixels', () => {
     const kindAt = (x: number, y: number) => {
       let best = centers[0]!;
       for (const center of centers) {
-        if (Math.hypot(center.x - x, center.y - y) < Math.hypot(best.x - x, best.y - y))
+        if (Math.hypot(center.x - x, center.y - y) < Math.hypot(best.x - x, best.y - y)) {
           best = center;
+        }
       }
       return best.kind;
     };
@@ -1456,7 +1458,7 @@ describe('traceImage: sizes in the file', () => {
 
   it('writes nothing but plain ASCII, so its length is its size', () => {
     const result = traceImage(donutOnWhite, DEFAULTS);
-    expect(result.svg).toMatch(/^[\n\x20-\x7e]+$/);
+    expect(result.svg).toMatch(/^[\n\x20-\x7E]+$/);
     expect(new TextEncoder().encode(result.svg).length).toBe(result.bytes);
   });
 });

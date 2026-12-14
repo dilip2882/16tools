@@ -28,7 +28,7 @@ describe('ROT13', () => {
 
   it('passes accents, other scripts and emoji through untouched', () => {
     expect(transform('Café 東京 Ωmega 🎉 naïve', base)).toBe('Pnsé 東京 Ωzrtn 🎉 anïir');
-    expect(transform('👨\u200d👩\u200d👧 𝒜', base)).toBe('👨\u200d👩\u200d👧 𝒜');
+    expect(transform('👨\u200D👩\u200D👧 𝒜', base)).toBe('👨\u200D👩\u200D👧 𝒜');
   });
 
   it('returns empty text for empty input', () => {

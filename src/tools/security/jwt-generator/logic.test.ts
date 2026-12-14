@@ -204,8 +204,9 @@ describe('throwaway keys', () => {
           ? Buffer.from(info.secret, 'base64url')
           : await importSPKI(info.publicPem, alg);
       await expect(jwtVerify(result.token, key)).resolves.toBeTruthy();
-      if (info.kind === 'secret')
+      if (info.kind === 'secret') {
         expect(Buffer.from(info.secret, 'base64url').length).toBeGreaterThanOrEqual(32);
+      }
       else expect(info.privatePem).toMatch(/^-----BEGIN PRIVATE KEY-----/);
     },
   );

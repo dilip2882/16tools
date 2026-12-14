@@ -102,7 +102,7 @@ function pickName(record: unknown): string | null {
       ? english
       : Object.values(entries).find((entry): entry is string => typeof entry === 'string');
   if (value === undefined) return null;
-  const clean = value.replace(/\0/g, '').trim();
+  const clean = value.replaceAll('\0', '').trim();
   if (!clean) return null;
   return clean.length > MAX_NAME_LENGTH ? `${clean.slice(0, MAX_NAME_LENGTH)}…` : clean;
 }
@@ -160,7 +160,7 @@ export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
 
   const rawAxes = read(font, 'variationAxes');
   const axes: FontAxis[] = [];
-  if (rawAxes && typeof rawAxes === 'object')
+  if (rawAxes && typeof rawAxes === 'object') {
     for (const [tag, axis] of Object.entries(rawAxes as Record<string, unknown>))
       axes.push({
         tag,
@@ -169,6 +169,7 @@ export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
         default: finite(read(axis, 'default')),
         max: finite(read(axis, 'max')),
       });
+  }
 
   const os2 = read(font, 'OS/2');
   const osNumber = (key: string) => {
@@ -283,12 +284,15 @@ export function buildReadout(report: FontReport, fileName: string, bytes: number
     { label: s.underlinePosition, value: units(report.metrics.underlinePosition) },
     { label: s.underlineThickness, value: units(report.metrics.underlineThickness) },
   ];
-  if (report.weightClass !== null)
+  if (report.weightClass !== null) {
     metricRows.push({ label: s.weightClass, value: units(report.weightClass) });
-  if (report.widthClass !== null)
+  }
+  if (report.widthClass !== null) {
     metricRows.push({ label: s.widthClass, value: units(report.widthClass) });
-  if (report.fsType !== null)
+  }
+  if (report.fsType !== null) {
     metricRows.push({ label: s.embedding, value: describeEmbedding(report.fsType) });
+  }
 
   const readout: Readout = {
     summary: {
@@ -320,7 +324,7 @@ export function buildReadout(report: FontReport, fileName: string, bytes: number
       { kind: 'rows', title: s.metrics, rows: metricRows },
     ],
   };
-  if (report.axes.length > 0)
+  if (report.axes.length > 0) {
     readout.sections.push({
       kind: 'table',
       title: s.axes,
@@ -334,6 +338,7 @@ export function buildReadout(report: FontReport, fileName: string, bytes: number
       ]),
       numeric: [2, 3, 4],
     });
+  }
   return readout;
 }
 
@@ -356,6 +361,6 @@ export function displayCharacter(point: number): string {
 
 /** The CSS font-feature-settings value for the features turned on. */
 export function featureSettings(tags: readonly string[]): string {
-  const valid = tags.filter((tag) => /^[\x20-\x7e]{4}$/.test(tag) && !/["\\]/.test(tag));
+  const valid = tags.filter((tag) => /^[\x20-\x7E]{4}$/.test(tag) && !/["\\]/.test(tag));
   return valid.length === 0 ? 'normal' : valid.map((tag) => code`"${tag}" 1`).join(', ');
 }

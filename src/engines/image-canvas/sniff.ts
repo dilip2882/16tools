@@ -162,8 +162,9 @@ function jpegSize(bytes: Uint8Array): { width: number; height: number } | null {
 
 function bmp(bytes: Uint8Array): SniffResult | null {
   const header = u32le(bytes, 14);
-  if (header === 12)
+  if (header === 12) {
     return result('bmp', false, { width: u16le(bytes, 18), height: u16le(bytes, 20) });
+  }
   if (![40, 52, 56, 64, 108, 124].includes(header)) return null;
   return result('bmp', false, {
     width: Math.abs(i32le(bytes, 18)),
@@ -199,7 +200,7 @@ const SEQUENCE_BRANDS = new Set(['avis', 'hevc', 'hevx', 'hevm', 'hevs', 'msf1']
 function isSvg(bytes: Uint8Array): boolean {
   let text = ascii(bytes, 0, Math.min(bytes.length, 2048));
   if (!text) return false;
-  text = text.replace(/^\xef\xbb\xbf/, '').trimStart();
+  text = text.replace(/^\xEF\xBB\xBF/, '').trimStart();
   if (!text.startsWith('<')) return false;
   return /<svg[\s>/]/i.test(text);
 }
@@ -210,7 +211,7 @@ export function sniffImageType(bytes: Uint8Array): SniffResult | null {
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
     return result('jpeg', false, jpegSize(bytes));
   }
-  if (ascii(bytes, 0, 8) === '\x89PNG\r\n\x1a\n') return png(bytes);
+  if (ascii(bytes, 0, 8) === '\x89PNG\r\n\x1A\n') return png(bytes);
   const gif = ascii(bytes, 0, 6);
   if (gif === 'GIF87a' || gif === 'GIF89a') {
     const size = bytes.length >= 10 ? { width: u16le(bytes, 6), height: u16le(bytes, 8) } : null;

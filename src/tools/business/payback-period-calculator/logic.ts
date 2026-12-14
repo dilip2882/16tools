@@ -19,9 +19,9 @@ export function parseCashFlows(text: string): number[] {
     for (const piece of line.split(/[;\t]/)) {
       const raw = piece.trim();
       if (raw === '') continue;
-      const cleaned = raw.replace(IGNORED, '').replace(/^[−–]/, '-');
+      const cleaned = raw.replaceAll(IGNORED, '').replace(/^[−–]/, '-');
       if (!AMOUNT.test(cleaned)) throw new ToolError(s.badFlow(raw, index + 1));
-      const value = Number(cleaned.replace(/,/g, ''));
+      const value = Number(cleaned.replaceAll(',', ''));
       if (!Number.isFinite(value) || Math.abs(value) > MAX_AMOUNT) throw new ToolError(s.tooLarge);
       flows.push(value);
       if (flows.length > MAX_PERIODS) throw new ToolError(s.tooManyFlows(MAX_PERIODS));
@@ -49,8 +49,9 @@ export type PaybackPoint = {
  */
 export function paybackPoint(investment: number, flows: readonly number[]): PaybackPoint {
   const tolerance = 1e-9 * Math.max(1, investment);
-  if (investment <= tolerance)
+  if (investment <= tolerance) {
     return { periods: 0, fallsBackAt: firstDrop(0, flows, 0, tolerance) };
+  }
   let running = -investment;
   for (const [index, flow] of flows.entries()) {
     const next = running + flow;

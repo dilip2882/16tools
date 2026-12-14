@@ -117,8 +117,9 @@ describe('csv-analyzer', () => {
     // The option's label must name every word the option treats as missing.
     const words = table(await readout('v\n1\nNaN\nnone\nnull\nn/a'), s.columnsTitle);
     expect(words.rows[0]?.[3]).toBe('4 (80%)');
-    for (const word of ['NA', 'N/A', 'null', 'NaN', 'None'])
+    for (const word of ['NA', 'N/A', 'null', 'NaN', 'None']) {
       expect(s.missingTokens).toContain(word);
+    }
   });
 
   it('caps the overview and the detail sections for very wide tables', async () => {

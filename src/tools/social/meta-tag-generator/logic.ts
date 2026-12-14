@@ -20,15 +20,15 @@ const ROBOTS: Record<Exclude<Inputs['robots'], 'omit'>, string> = {
 /** Escapes text for a double-quoted attribute value or element content. */
 export function escapeHtml(text: string): string {
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 }
 
 /** Collapses runs of whitespace, line breaks included, into single spaces. */
 function tidy(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
+  return text.replaceAll(/\s+/g, ' ').trim();
 }
 
 /** An absolute http(s) address, or a ToolError naming the field. */
@@ -125,10 +125,12 @@ export function buildMetaTags(input: Inputs): MetaTags {
   const warnings: string[] = [];
   if (titleChars > TITLE_SOFT_LIMIT) warnings.push(s.titleLength(titleChars));
   if (!description) warnings.push(s.noDescription);
-  else if (descriptionChars > DESCRIPTION_SOFT_MAX)
+  else if (descriptionChars > DESCRIPTION_SOFT_MAX) {
     warnings.push(s.descriptionLong(descriptionChars));
-  else if (descriptionChars < DESCRIPTION_SOFT_MIN)
+  }
+  else if (descriptionChars < DESCRIPTION_SOFT_MIN) {
     warnings.push(s.descriptionShort(descriptionChars));
+  }
   if (!image) {
     warnings.push(input.twitterCard === 'summary_large_image' ? s.smallCardImage : s.noImage);
   } else if (!imageAlt) warnings.push(s.noAlt);

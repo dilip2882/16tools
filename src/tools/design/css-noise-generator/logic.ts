@@ -38,8 +38,8 @@ export function noiseSvg(options: Options): string {
  */
 export function toDataUri(svg: string): string {
   const body = svg
-    .replace(/[\r\n\t]+/g, ' ')
-    .replace(/[%#<>"{}|\\^`]/g, (character) => encodeURIComponent(character));
+    .replaceAll(/[\r\n\t]+/g, ' ')
+    .replaceAll(/[%#<>"{}|\\^`]/g, (character) => encodeURIComponent(character));
   return code`data:image/svg+xml,${body}`;
 }
 

@@ -30,7 +30,7 @@ const ascii = (bytes: Uint8Array, start: number, length: number) =>
 
 export function detectContainer(bytes: Uint8Array): ImageContainer | null {
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'jpeg';
-  if (ascii(bytes, 0, 8) === '\x89PNG\r\n\x1a\n') return 'png';
+  if (ascii(bytes, 0, 8) === '\x89PNG\r\n\x1A\n') return 'png';
   if (ascii(bytes, 0, 4) === 'RIFF' && ascii(bytes, 8, 4) === 'WEBP') return 'webp';
   if (ascii(bytes, 0, 4) === 'II*\0' || ascii(bytes, 0, 4) === 'MM\0*') return 'tiff';
   if (ascii(bytes, 4, 4) === 'ftyp') {

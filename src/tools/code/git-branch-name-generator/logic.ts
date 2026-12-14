@@ -31,10 +31,10 @@ export type Slug = { words: string[]; dropped: boolean };
 export function slugWords(text: string): Slug {
   const folded = text
     .normalize('NFKD')
-    .replace(/\p{M}+/gu, '')
-    .replace(/[ßẞæÆœŒøØđĐłŁþÞðÐı]/g, (letter) => FOLD[letter] ?? '');
+    .replaceAll(/\p{M}+/gu, '')
+    .replaceAll(/[ßẞæÆœŒøØđĐłŁþÞðÐı]/g, (letter) => FOLD[letter] ?? '');
   const words = folded.split(/[^A-Za-z0-9]+/).filter(Boolean);
-  const dropped = /[^\x20-\x7E\s]/.test(folded.replace(/[A-Za-z0-9]/g, ''));
+  const dropped = /[^\x20-\x7E\s]/.test(folded.replaceAll(/[A-Za-z0-9]/g, ''));
   return { words, dropped };
 }
 

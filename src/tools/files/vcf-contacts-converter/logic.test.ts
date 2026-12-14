@@ -141,9 +141,10 @@ describe('unescapeText and foldLine', () => {
     const line = `NOTE:${'é'.repeat(100)}🦊${'x'.repeat(50)}`;
     const folded = foldLine(line);
     const encoder = new TextEncoder();
-    for (const part of folded.split('\r\n'))
+    for (const part of folded.split('\r\n')) {
       expect(encoder.encode(part).length).toBeLessThanOrEqual(75);
-    expect(folded.replace(/\r\n /g, '')).toBe(line);
+    }
+    expect(folded.replaceAll('\r\n ', '')).toBe(line);
     expect(foldLine('short')).toBe('short');
   });
 });

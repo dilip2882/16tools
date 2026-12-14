@@ -67,18 +67,20 @@ function FieldNote({
   errorId,
   className,
 }: Pick<FieldShellProps, 'hint' | 'hintId' | 'error' | 'errorId'> & { className?: string }) {
-  if (error)
+  if (error) {
     return (
       <p id={errorId} className={cx('text-xs text-danger', className)}>
         {error}
       </p>
     );
-  if (hint)
+  }
+  if (hint) {
     return (
       <p id={hintId} className={cx('text-xs text-ink-faint', className)}>
         {hint}
       </p>
     );
+  }
   return null;
 }
 
@@ -153,13 +155,14 @@ export function TextInput({
     </div>
   );
   // Only the label is hidden: an error or hint is still shown and described.
-  if (hideLabel)
+  if (hideLabel) {
     return (
       <div className={className}>
         {input}
         <FieldNote hint={hint} hintId={hintId} error={error} errorId={errorId} className="mt-1.5" />
       </div>
     );
+  }
   return (
     <FieldShell
       label={label}
@@ -385,7 +388,7 @@ export function TextArea({
   // Only the label is hidden. With a hint to show, the area and the hint share
   // a wrapper that takes the layout classes; without one, the markup is the
   // bare area it has always been.
-  if (hideLabel)
+  if (hideLabel) {
     return hint ? (
       <div className={cx('flex min-w-0 flex-col', className)}>
         {area}
@@ -394,6 +397,7 @@ export function TextArea({
     ) : (
       area
     );
+  }
   return (
     <FieldShell label={label} htmlFor={id} hint={hint} hintId={hintId} className={className}>
       {area}
@@ -452,13 +456,14 @@ export function Select<V extends string>({
       />
     </div>
   );
-  if (hideLabel)
+  if (hideLabel) {
     return (
       <div className={className}>
         {select}
         <FieldNote hint={hint} hintId={hintId} className="mt-1.5" />
       </div>
     );
+  }
   return (
     <FieldShell label={label} htmlFor={id} hint={hint} hintId={hintId} className={className}>
       {select}

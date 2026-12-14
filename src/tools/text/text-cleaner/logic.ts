@@ -55,7 +55,7 @@ export function shuffle<T>(items: T[], random: RandomInt = secureRandomInt): T[]
 
 function comparisonKey(line: string, options: Options): string {
   let key = line.normalize('NFC');
-  if (options.ignoreWhitespace) key = trimLine(key).replace(ANY_SPACE_RUN, ' ');
+  if (options.ignoreWhitespace) key = trimLine(key).replaceAll(ANY_SPACE_RUN, ' ');
   // Upper then lower folds ß and SS together, which lower alone does not.
   if (options.ignoreCase) key = key.toUpperCase().toLowerCase();
   return key;
@@ -109,9 +109,9 @@ export function cleanText(
   let lines = split.lines;
   const linesIn = lines.length;
 
-  if (options.stripInvisible) lines = lines.map((line) => line.replace(INVISIBLE, ''));
+  if (options.stripInvisible) lines = lines.map((line) => line.replaceAll(INVISIBLE, ''));
   if (options.trimLines) lines = lines.map(trimLine);
-  if (options.collapseSpaces) lines = lines.map((line) => line.replace(ANY_SPACE_RUN, ' '));
+  if (options.collapseSpaces) lines = lines.map((line) => line.replaceAll(ANY_SPACE_RUN, ' '));
 
   let emptyRemoved = 0;
   if (options.removeEmpty) {

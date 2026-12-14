@@ -172,14 +172,14 @@ export function formatDifference(difference: number): string {
 /** The place in a zone id, readable: "America/Argentina/Buenos_Aires" → "Buenos Aires". */
 export function zoneCity(zone: string): string {
   const last = zone.split('/').pop() ?? zone;
-  return last.replace(/_/g, ' ');
+  return last.replaceAll('_', ' ');
 }
 
 /** "Buenos Aires (America/Argentina)" style label for menus. */
 export function zoneLabel(zone: string): string {
   const slash = zone.lastIndexOf('/');
   if (slash < 0) return zone;
-  return `${zoneCity(zone)} (${zone.slice(0, slash).replace(/_/g, ' ')})`;
+  return `${zoneCity(zone)} (${zone.slice(0, slash).replaceAll('_', ' ')})`;
 }
 
 const pad = (value: number, width = 2) => String(value).padStart(width, '0');

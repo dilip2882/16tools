@@ -55,8 +55,8 @@ countryCode: countryCode`,
 function identifier(text: string): string {
   const cleaned = text
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^A-Za-z0-9_$]+/g, '_');
+    .replaceAll(/[̀-ͯ]/g, '')
+    .replaceAll(/[^A-Za-z0-9_$]+/g, '_');
   return /^[0-9]/.test(cleaned) ? `_${cleaned}` : cleaned || '_';
 }
 
@@ -92,13 +92,13 @@ const SQL_TYPES: Record<ValueKind, string> = {
   datetime: 'TIMESTAMP',
 };
 
-const quoteSqlName = (name: string) => `"${name.replace(/"/g, '""')}"`;
+const quoteSqlName = (name: string) => `"${name.replaceAll('"', '""')}"`;
 
 function sqlValue(value: Value): string {
   if (value === null) return 'NULL';
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
   if (typeof value === 'number') return String(value);
-  return `'${value.replace(/'/g, "''")}'`;
+  return `'${value.replaceAll('\'', "''")}'`;
 }
 
 export function toSql(table: string, columns: Column[], rows: Value[][]): string {
@@ -155,8 +155,9 @@ export async function generateMock(schemaText: string, options: Options): Promis
   const fromTemplate = schemaText.trim() === '';
   const columns = parseSchema(fromTemplate ? TEMPLATES[options.template] : schemaText);
   const count = options.rows;
-  if (!Number.isInteger(count) || count < 1 || count > MAX_ROWS)
+  if (!Number.isInteger(count) || count < 1 || count > MAX_ROWS) {
     throw new ToolError(s.badRows(MAX_ROWS));
+  }
   const table = options.name.trim();
   if ((options.format === 'sql' || options.format === 'typescript') && table === '') {
     throw new ToolError(s.needsName);

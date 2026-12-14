@@ -3,7 +3,7 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-const NON_ASCII = /[\u007f-￿]/g;
+const NON_ASCII = /[\u007F-￿]/g;
 const HEX4 = /^[0-9a-fA-F]{4}$/;
 export function hasLoneSurrogate(text: string): boolean {
   for (let i = 0; i < text.length; i++) {
@@ -20,7 +20,7 @@ export function hasLoneSurrogate(text: string): boolean {
 export function escapeJsonString(text: string, quotes: boolean, ascii: boolean): string {
   let literal = JSON.stringify(text);
   if (ascii) {
-    literal = literal.replace(
+    literal = literal.replaceAll(
       NON_ASCII,
       (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`,
     );

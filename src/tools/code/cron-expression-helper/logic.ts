@@ -37,7 +37,7 @@ export function withField(expression: string, index: number, value: string): str
   const seconds = parts.length === 6;
   const base = parts.length === 5 || seconds ? parts : ['*', '*', '*', '*', '*'];
   const next = [...base];
-  next[index + (seconds ? 1 : 0)] = value.replace(/\s+/g, '') || '*';
+  next[index + (seconds ? 1 : 0)] = value.replaceAll(/\s+/g, '') || '*';
   return next.join(' ');
 }
 

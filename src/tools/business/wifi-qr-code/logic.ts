@@ -14,11 +14,11 @@ export type Network = {
 
 /** Backslash-escapes the characters the Wi-Fi QR format reserves: \ ; , : and ". */
 export function escapeWifi(value: string): string {
-  return value.replace(/[\\;,:"]/g, (character) => `\\${character}`);
+  return value.replaceAll(/[\\;,:"]/g, (character) => `\\${character}`);
 }
 
 const HEX = /^[0-9a-f]+$/i;
-const PRINTABLE_ASCII = /^[\x20-\x7e]*$/;
+const PRINTABLE_ASCII = /^[\x20-\x7E]*$/;
 
 function utf8Length(text: string): number {
   return new TextEncoder().encode(text).length;

@@ -34,7 +34,7 @@ async function pdfText(bytes: Uint8Array): Promise<string[]> {
       content.items
         .map((item) => ('str' in item ? item.str : ''))
         .join(' ')
-        .replace(/\s+/g, ' '),
+        .replaceAll(/\s+/g, ' '),
     );
   }
   return pages;

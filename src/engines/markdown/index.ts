@@ -107,11 +107,11 @@ export async function markdownToCleanHtml(
 
 export function escapeHtml(text: string): string {
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\'', '&#39;');
 }
 
 /** An ATX heading's text without trailing blanks or a closing # run that follows a blank. */
@@ -136,8 +136,8 @@ export function firstHeading(source: string): string {
   const pick =
     atx && setext ? (atx.index <= setext.index ? atxText : setext[1]) : (atxText ?? setext?.[1]);
   return (pick ?? '')
-    .replace(/!?\[([^[\]]*)\]\([^()]*\)/g, '$1')
-    .replace(/[*_`~]/g, '')
+    .replaceAll(/!?\[([^[\]]*)\]\([^()]*\)/g, '$1')
+    .replaceAll(/[*_`~]/g, '')
     .trim();
 }
 

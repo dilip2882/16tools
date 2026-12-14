@@ -463,7 +463,7 @@ export function layoutDesign(size: SizePreset, design: DesignText, measure: Meas
   const smallAlign = smallPrintAlign(design, logoBottom > 0);
   if (smallPx) {
     const fitsLine = truncateToWidth(
-      design.smallPrint.replace(/\s+/g, ' ').trim(),
+      design.smallPrint.replaceAll(/\s+/g, ' ').trim(),
       content.width - (logoBottom ? (logo?.width ?? 0) + gap : 0),
       smallPx,
       measure,

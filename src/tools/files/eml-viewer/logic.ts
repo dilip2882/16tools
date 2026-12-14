@@ -53,8 +53,9 @@ export async function openEmailFile(
       onProgress,
     });
     const [only] = entries;
-    if (entries.length === 1 && only)
+    if (entries.length === 1 && only) {
       return { kind: 'message', message: await openMailboxEntry(file, only) };
+    }
     return { kind: 'mailbox', entries };
   }
   // Refused before the whole file is read; readEml gives the reason for anything else.

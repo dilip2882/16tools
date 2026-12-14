@@ -36,10 +36,10 @@ export function parseShift(text: string, line: number, roundMinutes: number): Sh
     .replace(/[:,;\-–—]+$/, '')
     .trim();
   const rest = (match?.[2] ?? '')
-    .replace(/[–—]/g, '-')
-    .replace(AM_PM, '$1$2$3')
-    .replace(/\bto\b/gi, ' ')
-    .replace(/[-,;]/g, ' ')
+    .replaceAll(/[–—]/g, '-')
+    .replaceAll(AM_PM, '$1$2$3')
+    .replaceAll(/\bto\b/gi, ' ')
+    .replaceAll(/[-,;]/g, ' ')
     .trim();
   const tokens = rest ? rest.split(/\s+/) : [];
   if (tokens.length < 2 || tokens.length > 3) {

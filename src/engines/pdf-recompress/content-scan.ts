@@ -157,7 +157,7 @@ function run<R, K>(
       const begin = at;
       while (at < length && isRegular(bytes[at])) at += 1;
       const raw = text(bytes, begin, at);
-      const name = raw.replace(/#([0-9a-fA-F]{2})/g, (_, hex: string) =>
+      const name = raw.replaceAll(/#([0-9a-fA-F]{2})/g, (_, hex: string) =>
         String.fromCharCode(parseInt(hex, 16)),
       );
       operands.push({ name });

@@ -47,8 +47,9 @@ describe('pattern-generator', () => {
   });
 
   it('covers every pattern kind', () => {
-    for (const kind of ['dots', 'grid', 'waves', 'stripes', 'checks', 'zigzag'] as const)
+    for (const kind of ['dots', 'grid', 'waves', 'stripes', 'checks', 'zigzag'] as const) {
       expect(drawing({ ...base, kind }).shapes.length).toBeGreaterThan(0);
+    }
     expect(drawing({ ...base, kind: 'dots', stagger: true }).shapes).toHaveLength(5);
     const [stripe] = drawing({ ...base, kind: 'stripes', direction: 'vertical' }).shapes;
     expect(stripe).toMatchObject({ type: 'rect', x: 0, y: 0, height: 48 });

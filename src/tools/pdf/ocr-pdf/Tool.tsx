@@ -268,8 +268,9 @@ async function makeSearchable(
         const reading = s.readingPage(number, done + 1, total);
         report({ fraction: overallProgress(done, total, 0), label: reading });
         listener = (fraction) => {
-          if (!signal.aborted)
+          if (!signal.aborted) {
             report({ fraction: overallProgress(done, total, fraction), label: reading });
+          }
         };
         const data = await recognise(ocr, enginePromise, drawn.png, number, signal);
         const words = placeWords(readRecognition(data, drawn.size), drawn.view);

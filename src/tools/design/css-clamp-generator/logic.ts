@@ -77,14 +77,16 @@ export function clampReadout(inputs: Inputs): Readout {
 
   const ratio = clamp.minPx > 0 ? clamp.maxPx / clamp.minPx : Infinity;
   const notes: Readout['sections'] = [];
-  if (inputs.property === 'font-size' && !clamp.constant && ratio > ZOOM_RATIO)
+  if (inputs.property === 'font-size' && !clamp.constant && ratio > ZOOM_RATIO) {
     notes.push({
       kind: 'note',
       tone: 'warn',
       text: s.zoomWarning(Number.isFinite(ratio) ? formatNumber(ratio, 2) : '∞'),
     });
-  if (inputs.output === 'rem')
+  }
+  if (inputs.output === 'rem') {
     notes.push({ kind: 'note', tone: 'info', text: s.remNote(String(root)) });
+  }
 
   return {
     summary: { tone: 'ok', text: summaryText },

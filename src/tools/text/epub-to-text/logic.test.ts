@@ -239,7 +239,7 @@ describe('readEpub', () => {
     });
     const book = await readEpub(sloppy, 'text');
     expect(book.chapters[0]?.body).toBe(
-      'Open paragraph \u00a0with\u00a0spaces\n\na < b and c > d &unknown; &#0; bold\n\nlast',
+      'Open paragraph \u00A0with\u00A0spaces\n\na < b and c > d &unknown; &#0; bold\n\nlast',
     );
   });
 
@@ -316,7 +316,7 @@ describe('helpers', () => {
       0xe9,
     ]);
     expect(decodeText(latin1).endsWith('é')).toBe(true);
-    expect(decodeText(strToU8('café \u{1f600}'))).toBe('café \u{1f600}');
+    expect(decodeText(strToU8('café \u{1F600}'))).toBe('café \u{1F600}');
   });
 
   it('decodes character references', () => {

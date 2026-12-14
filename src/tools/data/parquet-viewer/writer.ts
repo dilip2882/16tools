@@ -196,8 +196,9 @@ function writeValue(out: Bytes, field: TField) {
         out.varint(BigInt(size));
       }
       if (list.type === 'i32') for (const item of list.items) out.zigzag(item);
-      else if (list.type === 'bin')
+      else if (list.type === 'bin') {
         for (const item of list.items) writeValue(out, [0, 'bin', item]);
+      }
       else for (const item of list.items) writeStruct(out, item);
       return;
     }
@@ -350,8 +351,9 @@ function shredRow(specs: SchemaSpec[], row: Row, leaves: LeafColumn[]) {
     }
     // Every child belongs to the same record, so each starts at the incoming repetition level.
     const record = value as Record<string, unknown>;
-    for (const child of spec.children)
+    for (const child of spec.children) {
       shred(child, [...path, child.name], record[child.name], def, rep, depth);
+    }
   };
 
   const shred = (
@@ -572,7 +574,7 @@ export function writeParquet(options: WriteOptions): Uint8Array {
     [3, 'i64', rows.length],
     [4, 'list', { type: 'struct', items: rowGroups }],
   ];
-  if (options.keyValues?.length)
+  if (options.keyValues?.length) {
     metaFields.push([
       5,
       'list',
@@ -584,6 +586,7 @@ export function writeParquet(options: WriteOptions): Uint8Array {
         ]),
       },
     ]);
+  }
   if (options.createdBy) metaFields.push([6, 'bin', options.createdBy]);
   const footer = thrift(metaFields);
   const length = new Uint8Array(4);

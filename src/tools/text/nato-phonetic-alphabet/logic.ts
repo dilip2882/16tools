@@ -14,7 +14,7 @@ let segmenter: Intl.Segmenter | null | undefined;
 
 /** A word's characters as a reader sees them, so an emoji is not split apart. */
 function characters(word: string): string[] {
-  if (/^[\x00-\x7f]*$/.test(word)) return word.split('');
+  if (/^[\x00-\x7F]*$/.test(word)) return word.split('');
   if (segmenter === undefined) {
     segmenter =
       typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
@@ -48,7 +48,7 @@ export function encodeNato(
     if (upper.length === 1 && upper >= 'A' && upper <= 'Z') {
       return casing(LETTERS[upper.charCodeAt(0) - 65] ?? char, wordCase);
     }
-    const base = char.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase();
+    const base = char.normalize('NFD').replaceAll(/\p{M}/gu, '').toUpperCase();
     if (base.length === 1 && base >= 'A' && base <= 'Z') {
       folded.add(char);
       return casing(LETTERS[base.charCodeAt(0) - 65] ?? char, wordCase);

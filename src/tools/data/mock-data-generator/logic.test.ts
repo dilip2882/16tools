@@ -160,7 +160,7 @@ describe('generated values', () => {
     const rows = await records('first: firstName\nlast: lastName\nemail: email', { rows: 50 });
     for (const row of rows) {
       const ascii = (text: unknown) =>
-        String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+        String(text).normalize('NFD').replaceAll(/[̀-ͯ]/g, '').toLowerCase();
       expect(String(row.email).startsWith(`${ascii(row.first)}.${ascii(row.last)}`)).toBe(true);
     }
   });

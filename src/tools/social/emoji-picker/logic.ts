@@ -82,8 +82,8 @@ export const GROUP_KEYS = Object.keys(GROUP_LABELS);
 export function groupKey(name: string): string {
   return name
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replaceAll(/[^a-z0-9]+/g, '-')
+    .replaceAll(/^-|-$/g, '');
 }
 
 /** What the tool calls a group: its own label, or the data's name for a group added later. */
@@ -95,7 +95,7 @@ export function groupLabel(group: Group): string {
 
 /** Folds text for comparison: no accents, lower case, no apostrophes. */
 export function fold(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/['’]/g, '');
+  return text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase().replaceAll(/['’]/g, '');
 }
 
 /** The searchable words of a name: each word, and words joined by hyphens or dots run together. */
@@ -104,7 +104,7 @@ export function nameWords(name: string): string[] {
   const words = new Set<string>();
   for (const word of folded.split(/[^\p{L}\p{N}]+/u)) if (word) words.add(word);
   for (const run of folded.split(/[\s,:;()!]+/u)) {
-    const joined = run.replace(/[^\p{L}\p{N}]+/gu, '');
+    const joined = run.replaceAll(/[^\p{L}\p{N}]+/gu, '');
     if (joined) words.add(joined);
   }
   return [...words];
@@ -112,7 +112,7 @@ export function nameWords(name: string): string[] {
 
 /** The emoji with its variation selectors and skin tones taken out: the same for every form. */
 export function bare(char: string): string {
-  return char.replaceAll(VS16, '').replace(MODIFIERS, '');
+  return char.replaceAll(VS16, '').replaceAll(MODIFIERS, '');
 }
 
 /** Builds the catalogue from the installed data, keeping its order and its groups. */

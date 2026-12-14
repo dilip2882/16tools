@@ -105,7 +105,7 @@ export function combo(k: KeySnapshot): string {
 
 /** A JavaScript string literal in single quotes. */
 export function quote(text: string): string {
-  return code`'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+  return code`'${text.replaceAll('\\', '\\\\').replaceAll('\'', "\\'")}'`;
 }
 
 /** A JavaScript condition that matches this key press by physical key and modifiers. */

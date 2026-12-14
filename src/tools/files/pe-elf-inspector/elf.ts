@@ -177,8 +177,9 @@ export function parseElf(bytes: Uint8Array): ElfFile {
 
   const toOffset = (vaddr: bigint): number | null => {
     for (const segment of segments) {
-      if (segment.type !== PT_LOAD || segment.offset === null || segment.fileSize === null)
+      if (segment.type !== PT_LOAD || segment.offset === null || segment.fileSize === null) {
         continue;
+      }
       if (vaddr >= segment.vaddr && vaddr < segment.vaddr + BigInt(segment.fileSize)) {
         return segment.offset + Number(vaddr - segment.vaddr);
       }
@@ -308,8 +309,9 @@ function readBuildId(r: ByteReader, segments: ElfSegment[], sections: ElfSection
       const owner = r.fixedString(nameAt, nameSize);
       if (noteType === 3 && owner === code`GNU` && descSize > 0 && descSize <= 64) {
         let id = '';
-        for (const byte of r.bytes.subarray(descAt, descAt + descSize))
+        for (const byte of r.bytes.subarray(descAt, descAt + descSize)) {
           id += byte.toString(16).padStart(2, '0');
+        }
         return id;
       }
       at = descAt + align4(descSize);

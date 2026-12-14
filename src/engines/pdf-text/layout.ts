@@ -69,8 +69,8 @@ export function tidyText(text: string): string {
     .split('\n')
     .map((line) => line.replace(/[ \t ]+$/u, ''))
     .join('\n')
-    .replace(blankLines, '\n\n')
-    .replace(/^\n+|\n+$/g, '');
+    .replaceAll(blankLines, '\n\n')
+    .replaceAll(/^\n+|\n+$/g, '');
 }
 
 /**
@@ -105,7 +105,7 @@ function joinRuns(runs: TextRun[], size: number, rtl: boolean): string {
     text += run.text;
     previous = run;
   }
-  return text.replace(/\s+/gu, ' ').trim();
+  return text.replaceAll(/\s+/gu, ' ').trim();
 }
 
 /** The size most of a line's characters are set in. */

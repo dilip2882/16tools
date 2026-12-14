@@ -296,5 +296,5 @@ const SHELL_SAFE = /^[A-Za-z0-9_\/.:@%+,^-][A-Za-z0-9_\/.:@%+=,^-]*$/;
 /** One argument for a POSIX shell (bash, zsh, sh): left bare when it is safe, otherwise single-quoted. */
 export function shellQuote(value: string): string {
   if (SHELL_SAFE.test(value)) return value;
-  return `'${value.replace(/'/g, "'\\''")}'`;
+  return `'${value.replaceAll('\'', "'\\''")}'`;
 }

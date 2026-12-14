@@ -410,8 +410,9 @@ export function findRules(
         const points = path.points.map(([x, y]) => apply(toDisplay, x, y));
         if (stroking.has(paint)) {
           for (let k = 1; k < points.length; k += 1) segment(points[k - 1]!, points[k]!, thickness);
-          if (path.closed && points.length > 2)
+          if (path.closed && points.length > 2) {
             segment(points[points.length - 1]!, points[0]!, thickness);
+          }
         }
         if (filling.has(paint)) box(points);
       }

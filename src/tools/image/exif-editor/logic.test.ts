@@ -149,7 +149,7 @@ describe('openJpeg', () => {
 
   it('refuses what is not a JPEG, and a JPEG cut short before its picture', async () => {
     await expect(openJpeg(new Uint8Array())).rejects.toThrow(s.notJpeg);
-    await expect(openJpeg(bytes([0x89], 'PNG\r\n\x1a\n'))).rejects.toThrow(s.notJpeg);
+    await expect(openJpeg(bytes([0x89], 'PNG\r\n\x1A\n'))).rejects.toThrow(s.notJpeg);
     const whole = jpeg(exifSegment(CAMERA));
     await expect(openJpeg(whole.subarray(0, 40))).rejects.toThrow(s.cutShort);
     await expect(openJpeg(bytes(SOI, [0x00, 0x01, 0x02, 0x03]))).rejects.toThrow(s.damagedJpeg);
@@ -594,7 +594,7 @@ describe('reviewer probes', () => {
   const xmp = (body: string) => app1(bytes('http://ns.adobe.com/xap/1.0/\0', body));
   const iptc = bytes([0xff, 0xed, 0, 20], 'Photoshop 3.0\0', '8BIM');
   const mpf = bytes([0xff, 0xe2, 0, 14], 'MPF\0', [0x49, 0x49, 0x2a, 0, 8, 0, 0, 0]);
-  const comment = bytes([0xff, 0xfe, 0, 9], 'hello\0\xff');
+  const comment = bytes([0xff, 0xfe, 0, 9], 'hello\0\xFF');
   const SOF2 = bytes([0xff, 0xc2], SOF.subarray(2));
   const progressive = (...app: Uint8Array[]) =>
     bytes(

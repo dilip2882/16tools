@@ -223,7 +223,7 @@ describe('spoofing', () => {
 
 describe('code points without a character', () => {
   it('handles an unpaired surrogate', async () => {
-    const readout = await run('a\ud800', 'encodings');
+    const readout = await run('a\uD800', 'encodings');
     expect(tableOf(readout).rows[1]).toEqual([
       '2',
       '⟨U+D800⟩',
@@ -234,7 +234,7 @@ describe('code points without a character', () => {
     ]);
     expect(stats(readout)).toEqual(['2', '2', '2', '4']);
     expect(notes(readout)).toEqual([{ tone: 'warn', text: s.surrogateFound(1) }]);
-    expect(tableOf(await run('\ud800', 'escapes')).rows[0]!.slice(2)).toEqual([
+    expect(tableOf(await run('\uD800', 'escapes')).rows[0]!.slice(2)).toEqual([
       s.cannotEncode,
       '\\uD800',
       s.cannotEncode,
@@ -258,7 +258,7 @@ describe('code points without a character', () => {
   });
 
   it('shows the last code point and a supplementary private-use one', async () => {
-    const rows = tableOf(await run('\u{10fffd}\u{10ffff}')).rows;
+    const rows = tableOf(await run('\u{10FFFD}\u{10FFFF}')).rows;
     expect(rows.map((row) => row[2])).toEqual(['U+10FFFD', 'U+10FFFF']);
   });
 });
@@ -346,27 +346,27 @@ describe('characters hidden inside an emoji or after a letter', () => {
   });
 
   it('flags a presentation selector after a Latin letter', async () => {
-    expect(notes(await run('a\u{fe0f}b'))).toEqual([{ tone: 'warn', text: s.invisibleFound(1) }]);
+    expect(notes(await run('a\u{FE0F}b'))).toEqual([{ tone: 'warn', text: s.invisibleFound(1) }]);
   });
 
   it('accepts a selector after an emoji whose base is a letter, such as INFORMATION SOURCE', async () => {
-    const found = notes(await run('\u{2139}\u{fe0f}')).map((note) => note.text);
+    const found = notes(await run('\u{2139}\u{FE0F}')).map((note) => note.text);
     expect(found).not.toContain(s.invisibleFound(1));
-    expect(notes(await run('\u{2139}\u{fe0f}\u{fe0f}'))).toContainEqual({
+    expect(notes(await run('\u{2139}\u{FE0F}\u{FE0F}'))).toContainEqual({
       tone: 'warn',
       text: s.invisibleFound(1),
     });
   });
 
   it('still accepts real sequences: subdivision flags, keycaps, ideographic variants', async () => {
-    const england = `\u{1f3f4}${tags('gbeng')}\u{e007f}`;
+    const england = `\u{1F3F4}${tags('gbeng')}\u{E007F}`;
     for (const text of [
       england,
-      '1\u{fe0f}\u{20e3}',
-      '\u{845b}\u{e0100}',
+      '1\u{FE0F}\u{20E3}',
+      '\u{845B}\u{E0100}',
       '👨‍❤️‍👨',
-      '\u{a9}\u{fe0f}',
-      '#\u{fe0f}\u{20e3}',
+      '\u{A9}\u{FE0F}',
+      '#\u{FE0F}\u{20E3}',
     ]) {
       expect((await run(text)).summary?.tone, text).toBe('ok');
     }

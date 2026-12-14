@@ -64,7 +64,7 @@ describe('removeDiacritics', () => {
   });
 
   it('keeps keycap and other enclosed emoji whole', () => {
-    const text = '1️⃣ #️⃣ A⃝ \u{1f6ad}⃠';
+    const text = '1️⃣ #️⃣ A⃝ \u{1F6AD}⃠';
     expect(removeDiacritics(text, ALL)).toEqual({ output: text, marks: 0, letters: 0 });
     expect(strip('é 2️⃣')).toBe('e 2️⃣');
   });
@@ -76,7 +76,7 @@ describe('removeDiacritics', () => {
 
   it('does not otherwise renormalise text', () => {
     // Hangul syllables, a CJK compatibility ideograph and the Kelvin sign all change under NFC.
-    const text = '한국어 \uf900 \u212a 😀 👍🏽 日本語';
+    const text = '한국어 \uF900 \u212A 😀 👍🏽 日本語';
     expect(strip(text)).toBe(text);
     expect(removeDiacritics(text, ALL)).toEqual({ output: text, marks: 0, letters: 0 });
   });

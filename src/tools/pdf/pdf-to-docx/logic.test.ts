@@ -104,9 +104,9 @@ describe('fontStyle', () => {
 
 describe('cleanText and usableRuns', () => {
   it('removes what XML forbids and keeps every script', () => {
-    expect(cleanText('a\u0000b\u0007c\u001fd￾e￿')).toBe('abcde');
+    expect(cleanText('a\u0000b\u0007c\u001Fd￾e￿')).toBe('abcde');
     expect(cleanText('tab\there\nnew')).toBe('tab here new');
-    expect(cleanText('lone \ud800 half \udc00')).toBe('lone  half ');
+    expect(cleanText('lone \uD800 half \uDC00')).toBe('lone  half ');
     expect(cleanText('Grüße 😀 日本語 שלום مرحبا')).toBe('Grüße 😀 日本語 שלום مرحبا');
   });
 
@@ -508,7 +508,7 @@ describe('buildDocument', () => {
   it('survives hostile runs', () => {
     const runs = [
       run('a\u0000b', Number.NaN, 1),
-      run('\ud800', 1, 1),
+      run('\uD800', 1, 1),
       run('x', 1, 1, { size: -4 }),
       run('fine <&> "text"', 72, 700),
       { ...run('odd', 72, 688), bold: 'yes' as unknown as boolean },
@@ -774,13 +774,13 @@ describe('writeDocx', () => {
 
   it('never writes characters XML forbids', async () => {
     const runs = [
-      run('bad\u0001\u0008\u000b\u001f￾ chars \ud83d', 72, 700),
+      run('bad\u0001\u0008\u000B\u001F￾ chars \uD83D', 72, 700),
       run('😀 Ünïcødé', 72, 688),
     ];
     const { document } = await documentXml([page(runs)]);
     expect(XMLValidator.validate(document)).toBe(true);
     expect(document).toContain('bad chars 😀 Ünïcødé');
-    expect(document).not.toMatch(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/);
+    expect(document).not.toMatch(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/);
   });
 
   it('marks right-to-left paragraphs', async () => {

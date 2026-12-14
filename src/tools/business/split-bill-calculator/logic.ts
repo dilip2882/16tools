@@ -85,7 +85,7 @@ export function parseItems(text: string): { people: Person[]; shared: number } {
     let cents = 0;
     for (const piece of line.slice(colon + 1).split(/[+\s]+/)) {
       if (piece === '') continue;
-      const token = piece.replace(CURRENCY_EDGES, '');
+      const token = piece.replaceAll(CURRENCY_EDGES, '');
       if (piece.includes(',')) throw new ToolError(s.hasComma(lineNo, piece));
       if (!PRICE.test(token)) throw new ToolError(s.notAnAmount(lineNo, piece));
       cents += toCents(Number(token));

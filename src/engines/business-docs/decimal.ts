@@ -19,7 +19,7 @@ export type ParseResult =
  * 1234 in one country and 1.234 in another. Blank is zero.
  */
 export function parseDec(text: string, maxScale: number, maxIntDigits = 13): ParseResult {
-  const clean = text.replace(/[\s  ]/g, '').replace(/−/g, '-');
+  const clean = text.replaceAll(/[\s  ]/g, '').replaceAll('−', '-');
   if (clean === '') return { ok: true, value: ZERO };
   const match = DECIMAL.exec(clean);
   if (!match) return { ok: false, reason: 'nan' };

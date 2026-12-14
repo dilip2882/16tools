@@ -17,7 +17,7 @@ export type Line = Token[];
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
 export function decodeEntities(text: string): string {
-  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
+  return text.replaceAll(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
     if (name[0] === '#') {
       const point =
         name[1] === 'x' || name[1] === 'X'
@@ -88,7 +88,7 @@ export function lineText(line: Line): string {
 
 /** Normalises line endings and drops trailing blank lines. */
 export function normaliseSource(source: string): string {
-  return source.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+  return source.replaceAll(/\r\n?/g, '\n').replace(/\s+$/, '');
 }
 
 /** Refuses code too long or too wide to make a sensible image, before any work is done. */
@@ -216,8 +216,8 @@ function escapeXml(text: string): string {
   return (
     text
       // XML 1.0 cannot hold these at all, even escaped; one would make the whole file unreadable.
-      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, '�')
-      .replace(/[&<>"]/g, (char) =>
+      .replaceAll(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '�')
+      .replaceAll(/[&<>"]/g, (char) =>
         char === '&' ? '&amp;' : char === '<' ? '&lt;' : char === '>' ? '&gt;' : '&quot;',
       )
   );
@@ -251,10 +251,12 @@ export function buildSvg(lines: Line[], layout: Layout, look: Look): string {
   parts.push(
     code`<filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000" flood-opacity="0.35"/></filter></defs>`,
   );
-  if (background.kind === 'gradient')
+  if (background.kind === 'gradient') {
     parts.push(code`<rect width="100%" height="100%" fill="url(#bg)"/>`);
-  if (background.kind === 'solid')
+  }
+  if (background.kind === 'solid') {
     parts.push(code`<rect width="100%" height="100%" fill="${look.backgroundColor}"/>`);
+  }
   parts.push(
     code`<rect x="${frame.x}" y="${frame.y}" width="${frame.width}" height="${frame.height}" rx="${frame.radius}" fill="${theme.window}" stroke="${theme.border}" filter="url(#shadow)"/>`,
   );

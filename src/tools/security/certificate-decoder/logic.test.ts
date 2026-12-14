@@ -491,7 +491,7 @@ describe('input forms', () => {
     const fromDer = await decodeCertificates(leafDer, NOW);
     const fromBase64 = await decodeCertificates(Buffer.from(leafDer).toString('base64'), NOW);
     const fromCrlf = await decodeCertificates(
-      derToPem(leafDer, 'CERTIFICATE').replace(/\n/g, '\r\n'),
+      derToPem(leafDer, 'CERTIFICATE').replaceAll('\n', '\r\n'),
       NOW,
     );
     for (const result of [fromDer, fromBase64, fromCrlf]) {

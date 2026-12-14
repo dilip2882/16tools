@@ -25,11 +25,11 @@ export function passages(): string[] {
 }
 
 const TYPOGRAPHY: [RegExp, string][] = [
-  [/[\u2018\u2019\u201a\u201b\u2032]/g, "'"],
-  [/[\u201c\u201d\u201e\u201f\u2033]/g, '"'],
+  [/[\u2018\u2019\u201A\u201B\u2032]/g, "'"],
+  [/[\u201C\u201D\u201E\u201F\u2033]/g, '"'],
   [/[\u2010-\u2015\u2212]/g, '-'],
   [/\u2026/g, '...'],
-  [/[\u00a0\u2007\u202f]/g, ' '],
+  [/[\u00A0\u2007\u202F]/g, ' '],
 ];
 
 /**
@@ -42,7 +42,7 @@ export function plainKeys(text: string): string {
 
 /** Practice text as one line: whitespace runs become single spaces. */
 export function practiceText(text: string): string {
-  return plainKeys(text).replace(/\s+/g, ' ').trim();
+  return plainKeys(text).replaceAll(/\s+/g, ' ').trim();
 }
 
 /**

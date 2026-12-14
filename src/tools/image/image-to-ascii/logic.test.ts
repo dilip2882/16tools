@@ -120,7 +120,7 @@ describe('toHtml', () => {
     const art = toHtml(colors, 30, 1, false)
       .split(/<pre[^>]*>\n/)[1]!
       .split('</pre>')[0]!;
-    expect(art.replace(/<span style="color:#[0-9a-f]{3}">|<\/span>/g, '')).toMatch(
+    expect(art.replaceAll(/<span style="color:#[0-9a-f]{3}">|<\/span>/g, '')).toMatch(
       /^[ .:\-=+*#%@\n]+$/,
     );
   });

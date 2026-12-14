@@ -280,8 +280,8 @@ const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', a
 
 export function decodeEntities(raw: string): string {
   return raw
-    .replace(/\r\n?/g, '\n')
-    .replace(ENTITY, (whole, dec: string | undefined, hexa: string | undefined, name?: string) => {
+    .replaceAll(/\r\n?/g, '\n')
+    .replaceAll(ENTITY, (whole, dec: string | undefined, hexa: string | undefined, name?: string) => {
       if (name) return NAMED[name] ?? whole;
       const point = dec ? Number.parseInt(dec, 10) : Number.parseInt(hexa ?? '', 16);
       return point <= 0x10ffff ? String.fromCodePoint(point) : whole;
@@ -391,7 +391,7 @@ class Budget {
 export type Written = { text: string; budget: Budget };
 
 function escapeXml(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 export function isoDate(ms: number): string {

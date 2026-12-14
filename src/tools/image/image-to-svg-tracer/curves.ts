@@ -511,8 +511,9 @@ export function fitSegment(segment: Segment, options: FitOptions): Curve | null 
   /** The direction a closed chain runs in at point `index`, forwards: a chord across the point. */
   const heading = (index: number): [number, number] => {
     let around = 0;
-    for (let k = 1; k <= end; k += 1)
+    for (let k = 1; k <= end; k += 1) {
       around += Math.hypot(xs[k]! - xs[k - 1]!, ys[k]! - ys[k - 1]!);
+    }
     const window = Math.max(reach, around / 16);
     const [bx, by] = pointAlong(xs, ys, index, -1, window, closed);
     const [fx, fy] = pointAlong(xs, ys, index, 1, window, closed);

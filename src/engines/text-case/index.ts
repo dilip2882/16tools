@@ -29,9 +29,9 @@ const WORD = /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu;
  */
 export function splitWords(text: string): string[] {
   const marked = text
-    .replace(APOSTROPHES, '')
-    .replace(LOWER_TO_UPPER, '$1 ')
-    .replace(ACRONYM_END, '$1 ');
+    .replaceAll(APOSTROPHES, '')
+    .replaceAll(LOWER_TO_UPPER, '$1 ')
+    .replaceAll(ACRONYM_END, '$1 ');
   return marked.match(WORD) ?? [];
 }
 

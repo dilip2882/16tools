@@ -67,7 +67,7 @@ function keyColumns(left: Grid, right: Grid, options: JoinOptions): [number[], n
     const shared = left.headers.find((name) => right.headers.includes(name));
     if (shared === undefined) throw new ToolError(s.noSharedColumn);
     // Quoted so a shared name holding a comma is still read as one name.
-    leftRefs = `"${shared.replace(/"/g, '""')}"`;
+    leftRefs = `"${shared.replaceAll('"', '""')}"`;
   }
   const rightRefs = options.rightKey.trim() || leftRefs;
   let leftKey: number[];

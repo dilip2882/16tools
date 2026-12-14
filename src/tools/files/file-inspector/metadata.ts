@@ -180,8 +180,9 @@ function wav(b: Uint8Array, size: number): Fact[] {
     if (id === 'data') {
       const bytesPerSecond = (rate * channels * bits) / 8;
       const dataBytes = Math.min(length, Math.max(0, size - o - 8));
-      if (bytesPerSecond > 0)
+      if (bytesPerSecond > 0) {
         facts.push({ label: s.duration, value: seconds(dataBytes / bytesPerSecond) });
+      }
       break;
     }
     o += 8 + length + (length & 1);

@@ -349,8 +349,9 @@ function retimeTimed(
       kept += 1;
       if (moved.clamped) clamped += 1;
       // Renumber only once a cue is gone: otherwise the file's own numbering is left as it was.
-      if (hasId && format === 'srt' && dropped > 0 && DIGITS.test(previous ?? ''))
+      if (hasId && format === 'srt' && dropped > 0 && DIGITS.test(previous ?? '')) {
         out[out.length - 1] = String(kept);
+      }
       out.push(
         `${formatTimestamp(moved.start, format)} --> ${formatTimestamp(moved.end, format)}${match[3] ?? ''}`,
       );
@@ -360,7 +361,7 @@ function retimeTimed(
     for (const textLine of lines.slice(i + 1, end)) {
       out.push(
         format === 'vtt'
-          ? textLine.replace(INLINE_TIME, (whole, time: string) => {
+          ? textLine.replaceAll(INLINE_TIME, (whole, time: string) => {
               const at = parseTimestamp(time);
               return at === null ? whole : `<${formatTimestamp(map(at), 'vtt')}>`;
             })

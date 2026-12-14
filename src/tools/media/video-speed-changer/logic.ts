@@ -64,8 +64,9 @@ export function describePlan(plan: Plan, facts: SourceFacts, speed: number): Rea
   note(s.reencoded);
   if (speed < 1) note(s.slower, 'info');
   if (plan.notes.includes('frame-rate-capped')) note(s.capped, 'info');
-  if (plan.audio.mode === 'encode')
+  if (plan.audio.mode === 'encode') {
     note(plan.audio.pitch === 'change' ? s.soundTape : s.soundStretched);
+  }
   else if (plan.audio.mode === 'drop') {
     if (plan.audio.why === 'asked') note(s.soundRemoved);
     else if (plan.audio.why === 'none' || !facts.audio) note(s.noSound);

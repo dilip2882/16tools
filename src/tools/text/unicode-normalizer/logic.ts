@@ -27,7 +27,7 @@ export const MAX_ROWS = 300;
 
 // Without Intl.Segmenter, a base character with the marks that follow it, and Hangul jamo runs.
 const CLUSTER =
-  /[\u1100-\u115f\ua960-\ua97c][\u1160-\u11ff\ud7b0-\ud7ff]*|[\uac00-\ud7a3][\u11a8-\u11ff]*|[\s\S]\p{M}*/gu;
+  /[\u1100-\u115F\uA960-\uA97C][\u1160-\u11FF\uD7B0-\uD7FF]*|[\uAC00-\uD7A3][\u11A8-\u11FF]*|[\s\S]\p{M}*/gu;
 
 function clusters(text: string): string[] {
   if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
@@ -79,7 +79,7 @@ function code(point: number): string {
 
 /** A mark with nothing to sit on is shown on a dotted circle, the convention in Unicode charts. */
 export function visible(text: string): string {
-  return /^\p{M}/u.test(text) ? `\u25cc${text}` : text;
+  return /^\p{M}/u.test(text) ? `\u25CC${text}` : text;
 }
 
 export function inspectNormalization(text: string, options: Options): Readout {

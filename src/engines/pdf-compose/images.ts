@@ -82,10 +82,11 @@ export function dataUrlBytes(url: string): Uint8Array | null {
   const payload = match[4] ?? '';
   try {
     if (match[3]) {
-      const binary = atob(payload.replace(/\s+/g, ''));
+      const binary = atob(payload.replaceAll(/\s+/g, ''));
       const bytes = new Uint8Array(binary.length);
-      for (let index = 0; index < binary.length; index += 1)
+      for (let index = 0; index < binary.length; index += 1) {
         bytes[index] = binary.charCodeAt(index);
+      }
       return bytes;
     }
     const bytes: number[] = [];

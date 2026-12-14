@@ -28,5 +28,5 @@ export const s = defineStrings('text/unicode-normalizer', {
   moreChanges: (shown: number, total: number) =>
     `The ${shown} most frequent of ${total} different changes are listed.`,
   sample:
-    'Café written two ways: Café and Cafe\u0301.\nThe ﬁnal ﬂight left at ９:３０ from Ｇａｔｅ ①.\n\u212bngström units, the Kelvin sign \u212a, x² and ½ cup.',
+    'Café written two ways: Café and Cafe\u0301.\nThe ﬁnal ﬂight left at ９:３０ from Ｇａｔｅ ①.\n\u212Bngström units, the Kelvin sign \u212A, x² and ½ cup.',
 });

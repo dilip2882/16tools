@@ -40,7 +40,7 @@ function splitLine(line: string): string[] {
 }
 
 function readNumber(token: string): number | null {
-  const plain = token.replace(/−/g, '-');
+  const plain = token.replaceAll('−', '-');
   return NUMBER.test(plain) ? Number(plain) : null;
 }
 
@@ -213,8 +213,9 @@ export function fitPolynomial(points: readonly Point[], degree: number): Fit {
   const yMean = mean(ys);
   const xScale = xs.reduce((largest, x) => Math.max(largest, Math.abs(x - xMean)), 0);
   const ySpread = ys.reduce((largest, y) => Math.max(largest, Math.abs(y - yMean)), 0);
-  if (!Number.isFinite(xScale) || !Number.isFinite(ySpread) || !(xScale > 0))
+  if (!Number.isFinite(xScale) || !Number.isFinite(ySpread) || !(xScale > 0)) {
     throw new ToolError(s.rangeTooLarge);
+  }
   const yScale = ySpread > 0 ? ySpread : 1;
 
   const ts = xs.map((x) => (x - xMean) / xScale);
@@ -422,12 +423,13 @@ export type Analysis = { readout: Readout; plot: PlotModel | null; residuals: Re
 function analyse(inputs: RegressionInputs): Analysis {
   const dataset = parseData(inputs.data);
   const degree = Math.min(MAX_DEGREE, Math.max(1, Math.round(Number(inputs.degree)) || 1));
-  if (dataset.points.length < 2)
+  if (dataset.points.length < 2) {
     return {
       readout: { summary: { tone: 'info', text: s.enterData }, sections: [] },
       plot: null,
       residuals: null,
     };
+  }
 
   const fit = fitPolynomial(dataset.points, degree);
   const equation = equationText(fit.coefficients);
@@ -490,12 +492,13 @@ function analyse(inputs: RegressionInputs): Analysis {
         },
       ],
     });
-    if (at < xMin || at > xMax)
+    if (at < xMin || at > xMax) {
       sections.push({
         kind: 'note',
         tone: 'warn',
         text: s.extrapolating(formatStat(xMin), formatStat(xMax)),
       });
+    }
   }
 
   if (fit.n === degree + 1) sections.push({ kind: 'note', tone: 'info', text: s.exactFit(fit.n) });
@@ -518,12 +521,13 @@ function analyse(inputs: RegressionInputs): Analysis {
       numeric: [0, 1, 2, 3, 4],
     },
   ];
-  if (dataset.points.length > RESIDUAL_ROWS)
+  if (dataset.points.length > RESIDUAL_ROWS) {
     residualSections.push({
       kind: 'note',
       tone: 'info',
       text: s.moreResiduals(RESIDUAL_ROWS, dataset.points.length),
     });
+  }
 
   return {
     readout: {

@@ -10,7 +10,7 @@ export const MAX_NAME_LENGTH = 180;
  * other invisible format characters, and the line and paragraph separators.
  */
 const INVISIBLE =
-  /[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb]/g;
+  /[\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB]/g;
 /** Characters Windows refuses in a name; also the two path separators. */
 const FORBIDDEN = /[<>:"/\\|?*]/g;
 /** Names Windows reserves for devices, with or without an extension. */
@@ -80,9 +80,9 @@ export function cleanFileName(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const segments = raw.normalize('NFC').split(/[/\\]/);
   let name = (segments[segments.length - 1] ?? '')
-    .replace(INVISIBLE, '')
-    .replace(FORBIDDEN, '_')
-    .replace(/\s+/g, ' ')
+    .replaceAll(INVISIBLE, '')
+    .replaceAll(FORBIDDEN, '_')
+    .replaceAll(/\s+/g, ' ')
     .replace(/^[ .]+/, '')
     .replace(/[ .]+$/, '');
   if (!name || /^_+$/.test(name)) return null;

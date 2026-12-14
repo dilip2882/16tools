@@ -49,8 +49,9 @@ export function newMarks(
   const here = boxes.filter((box) => box.page === page).map((box) => box.mark);
   const fresh: Mark[] = [];
   for (const mark of found) {
-    if (here.some((other) => sameMark(mark, other)) || fresh.some((other) => sameMark(mark, other)))
+    if (here.some((other) => sameMark(mark, other)) || fresh.some((other) => sameMark(mark, other))) {
       continue;
+    }
     fresh.push(mark);
   }
   return fresh;
@@ -67,7 +68,7 @@ export const MOST_QUERY = 200;
 /** Most matches one search marks. */
 export const MOST_MATCHES = 500;
 
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegExp = (text: string) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** What a search looks for: a pattern, and for some a second look at what surrounds a match. */
 export type Search = {
@@ -315,7 +316,7 @@ export function fillColors(fill: Options['fill']): { fill: string; text: string 
 
 /** The label as it is painted: one line, trimmed, at most 24 characters. */
 export function cleanLabel(label: string): string {
-  return [...label.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').trim()].slice(0, 24).join('');
+  return [...label.replaceAll(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').trim()].slice(0, 24).join('');
 }
 
 /**

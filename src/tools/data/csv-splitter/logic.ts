@@ -33,7 +33,7 @@ export type Newline = '\n' | '\r\n' | '\r';
 export function safeFilePart(value: string): string {
   const cleaned = value
     .trim()
-    .replace(/[\u0000-\u001f\u007f/\\:*?"<>|]+/g, '_')
+    .replaceAll(/[\u0000-\u001F\u007F/\\:*?"<>|]+/g, '_')
     .replace(/^\.+/, '_');
   const chars = Array.from(cleaned);
   return chars.length > 60 ? chars.slice(0, 60).join('') : cleaned;

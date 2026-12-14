@@ -202,8 +202,9 @@ export function buildColorsReadout(result: PdfInspection): Readout {
   }
 
   const rgbImages = imageModels.get('rgb') ?? 0;
-  if (rgbImages > 0)
+  if (rgbImages > 0) {
     sections.push({ kind: 'note', tone: 'info', text: s.colorsRgbNote(rgbImages) });
+  }
   if (models.has('rgb') && models.has('cmyk')) {
     sections.push({ kind: 'note', tone: 'info', text: s.colorsCmykRgbNote });
   }
@@ -229,8 +230,9 @@ export function buildColorsReadout(result: PdfInspection): Readout {
   if (intents.length === 0 && allSpaces.length > 0) {
     sections.push({ kind: 'note', tone: 'info', text: s.colorsNoOutputIntentNote });
   }
-  if (resources.truncated)
+  if (resources.truncated) {
     sections.push({ kind: 'note', tone: 'warn', text: s.colorsTruncatedNote });
+  }
   sections.push({ kind: 'note', tone: 'info', text: s.colorsScopeNote });
 
   return {

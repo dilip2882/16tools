@@ -98,7 +98,7 @@ export type Snippet = {
 };
 
 function tidy(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
+  return text.replaceAll(/\s+/g, ' ').trim();
 }
 
 export function snippet(input: Inputs, measure: Measure): Snippet {

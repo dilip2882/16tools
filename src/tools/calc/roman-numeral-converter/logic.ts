@@ -53,7 +53,7 @@ export function toRoman(value: number): string {
 /** Upper-cases a numeral and replaces the Unicode numeral characters with letters. */
 export function normalizeNumeral(text: string): string {
   let result = '';
-  for (const character of text.replace(/\s/g, '')) {
+  for (const character of text.replaceAll(/\s/g, '')) {
     const code = character.codePointAt(0) ?? 0;
     if (code >= 0x2160 && code <= 0x217f) result += UNICODE_NUMERALS[(code - 0x2160) % 16] ?? '';
     else result += character.toUpperCase();
@@ -98,7 +98,7 @@ export function calculate(inputs: Inputs): Readout {
   if (text === '') throw new ToolError(s.enterSomething);
 
   if (/^[+-]?[\d.,]*\d[\d.,]*$/.test(text)) {
-    const value = Number(text.replace(/,/g, ''));
+    const value = Number(text.replaceAll(',', ''));
     const parts = romanParts(value);
     const numeral = parts.map(([symbol]) => symbol).join('');
     return {

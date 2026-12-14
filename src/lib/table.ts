@@ -32,7 +32,7 @@ export function guardCell(cell: string): string {
  */
 export function toTsv(table: TableData): string {
   const line = (cells: readonly string[]) =>
-    cells.map((cell) => guardCell(cell.replace(/[\t\r\n]+/g, ' '))).join('\t');
+    cells.map((cell) => guardCell(cell.replaceAll(/[\t\r\n]+/g, ' '))).join('\t');
   return [line(table.columns), ...table.rows.map(line)].join('\n');
 }
 
@@ -63,8 +63,8 @@ export function csvFileName(title?: string): string {
   const stem = [
     ...(title ?? '')
       .toLowerCase()
-      .replace(/[^\p{L}\p{N}]+/gu, '-')
-      .replace(/^-+|-+$/g, ''),
+      .replaceAll(/[^\p{L}\p{N}]+/gu, '-')
+      .replaceAll(/^-+|-+$/g, ''),
   ]
     .slice(0, 60)
     .join('')

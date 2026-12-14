@@ -29,8 +29,9 @@ const api = {
     });
     const wav = encodeWav(result.channels, result.sampleRate, { bitDepth: output.bitDepth });
     const buffers = new Set([wav.buffer as ArrayBuffer]);
-    if (returnSource)
+    if (returnSource) {
       for (const channel of audio.channels) buffers.add(channel.buffer as ArrayBuffer);
+    }
     return transfer({ wav, report, source: returnSource ? audio : undefined }, [...buffers]);
   },
 };

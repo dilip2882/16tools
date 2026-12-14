@@ -132,7 +132,7 @@ export async function findAttachments(document: PDFDocument): Promise<FoundAttac
 export function safeFileName(name: string, index: number): string {
   const last = name.split(/[\\/]/).pop() ?? '';
   const cleaned = Array.from(
-    last.replace(/[\u0000-\u001f\u007f<>:"|?*]/g, '_').replace(/^[\s.]+|[\s.]+$/g, ''),
+    last.replaceAll(/[\u0000-\u001F\u007F<>:"|?*]/g, '_').replaceAll(/^[\s.]+|[\s.]+$/g, ''),
   )
     .slice(0, 180)
     .join('');
@@ -217,6 +217,6 @@ export async function countAttachments(data: Uint8Array | ArrayBuffer): Promise<
 
 /** Where an attachment is saved: in a folder named after its PDF, so several PDFs never mix. */
 export function outputPath(pdfName: string, attachment: string): string {
-  const folder = baseName(pdfName).replace(/[\\/]/g, '_') || s.unnamed(0);
+  const folder = baseName(pdfName).replaceAll(/[\\/]/g, '_') || s.unnamed(0);
   return `${folder}/${attachment}`;
 }

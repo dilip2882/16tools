@@ -26,7 +26,7 @@ const TRICKY = [
   'plain',
   'She said "it\'s" \\ done',
   'tab\there\nnew line\r\nwindows',
-  'ctrl \x00\x01\x07\x1a\x1b\x7f end',
+  'ctrl \x00\x01\x07\x1A\x1B\x7F end',
   'café — naïve 日本語 😀 👩‍👩‍👧',
   '0\x000 digits after NUL',
   'C:\\temp\\new\\u0041',
@@ -52,9 +52,9 @@ describe('round trips', () => {
 
   it('keeps lone surrogates through escaping', () => {
     for (const language of ['javascript', 'java', 'csharp', 'python'] as const) {
-      const escaped = esc('a\ud800b', language);
+      const escaped = esc('a\uD800b', language);
       expect(escaped).toMatch(/\\u[dD]800/);
-      expect(un(escaped, language)).toBe('a\ud800b');
+      expect(un(escaped, language)).toBe('a\uD800b');
     }
   });
 
@@ -78,8 +78,8 @@ describe('JavaScript', () => {
   it('agrees with JSON.parse for double-quoted output without single quotes', () => {
     const text = 'tab\t "q" \\ é 😀 \x01';
     const json = esc(text, 'javascript', { wrap: true, asciiOnly: true })
-      .replace(/\\x([0-9a-f]{2})/g, '\\u00$1')
-      .replace(/\\u\{([0-9a-f]+)\}/g, (_, digits: string) => {
+      .replaceAll(/\\x([0-9a-f]{2})/g, '\\u00$1')
+      .replaceAll(/\\u\{([0-9a-f]+)\}/g, (_, digits: string) => {
         const cp = parseInt(digits, 16) - 0x10000;
         const units = [0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff)];
         return units.map((unit) => `\\u${unit.toString(16)}`).join('');
@@ -108,7 +108,7 @@ describe('JavaScript', () => {
 
 describe('Java', () => {
   it('uses octal for controls, never \\u000a', () => {
-    expect(esc('\x01\x7f', 'java')).toBe('\\001\\177');
+    expect(esc('\x01\x7F', 'java')).toBe('\\001\\177');
     expect(esc('a\nb', 'java')).toBe('a\\nb');
   });
 
@@ -135,7 +135,7 @@ describe('C#', () => {
   });
 
   it('reads variable-width \\x and verbatim strings', () => {
-    expect(un('\\x41\\x4142\\e', 'csharp')).toBe('A\u4142\x1b');
+    expect(un('\\x41\\x4142\\e', 'csharp')).toBe('A\u4142\x1B');
     expect(un('@"C:\\path ""quoted"""', 'csharp')).toBe('C:\\path "quoted"');
     expect(() => un('@"a"b"', 'csharp')).toThrow(s.loneQuote(4));
     expect(() => un('\\q', 'csharp')).toThrow(s.badEscape('\\q', 1));
@@ -165,7 +165,7 @@ describe('SQL', () => {
   });
 
   it('escapes for MySQL as mysql_real_escape_string does', () => {
-    expect(esc('O\'Reilly "x"\n\\\x00\x1a', 'mysql')).toBe('O\\\'Reilly \\"x\\"\\n\\\\\\0\\Z');
+    expect(esc('O\'Reilly "x"\n\\\x00\x1A', 'mysql')).toBe('O\\\'Reilly \\"x\\"\\n\\\\\\0\\Z');
     expect(un("'50\\% off\\_ \\q'", 'mysql')).toBe('50\\% off\\_ q');
     expect(un('"say ""hi"""', 'mysql')).toBe('say "hi"');
   });

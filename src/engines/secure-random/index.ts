@@ -85,7 +85,7 @@ export function bytesToHex(bytes: Uint8Array, upper = false): string {
 
 /** Reads hexadecimal text of even length, ignoring whitespace and case. */
 export function hexToBytes(text: string): Uint8Array<ArrayBuffer> {
-  const compact = text.replace(/\s+/g, '');
+  const compact = text.replaceAll(/\s+/g, '');
   if (compact.length % 2 !== 0 || /[^0-9a-f]/i.test(compact)) throw new ToolError(s.notHex);
   const bytes = new Uint8Array(compact.length / 2);
   for (let index = 0; index < bytes.length; index += 1) {

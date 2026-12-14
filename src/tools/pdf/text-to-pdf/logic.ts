@@ -58,7 +58,7 @@ function firstHeading(blocks: readonly Block[]): string | undefined {
       const text = block.inlines
         .map((run) => run.text)
         .join('')
-        .replace(/\s+/g, ' ')
+        .replaceAll(/\s+/g, ' ')
         .trim();
       if (text !== '') return text.slice(0, 200);
     }

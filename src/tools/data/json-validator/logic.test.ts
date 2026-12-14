@@ -130,7 +130,7 @@ describe('validateJson: invalid input', () => {
     ['{} {}', s.pExtraContent('{'), s.hExtraContent],
     ['{"q": “x”}', s.pSmartQuote('“'), s.hSmartQuote],
     ['@', s.pUnexpectedChar('@'), s.hUnexpectedChar],
-    ['\ufeff[]', s.pByteOrderMark, s.hByteOrderMark],
+    ['\uFEFF[]', s.pByteOrderMark, s.hByteOrderMark],
   ])('%j', (text, problem, hint) => {
     const readout = validateJson(text);
     expect(readout.summary?.tone).toBe('danger');

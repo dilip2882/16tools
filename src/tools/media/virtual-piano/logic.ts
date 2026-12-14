@@ -271,8 +271,9 @@ export function release(
 ): { state: KeyboardState; changes: Change[] } {
   if (!state.down.includes(midi)) return { state, changes: [] };
   const down = state.down.filter((note) => note !== midi);
-  if (state.pedal || !state.sounding.includes(midi))
+  if (state.pedal || !state.sounding.includes(midi)) {
     return { state: { ...state, down }, changes: [] };
+  }
   return {
     state: { ...state, down, sounding: state.sounding.filter((note) => note !== midi) },
     changes: [{ kind: 'stop', midi }],

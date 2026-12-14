@@ -138,8 +138,9 @@ const REGIONAL_INDICATOR = /\p{Regional_Indicator}/u;
 /** An emoji as X counts it: one emoji sequence weighs two, however many code points it has. */
 function isEmojiCluster(cluster: string): boolean {
   if (REGIONAL_INDICATOR.test(cluster)) return true;
-  if (cluster.includes('\u{FE0F}') || cluster.includes('\u{200D}') || cluster.includes('\u{20E3}'))
+  if (cluster.includes('\u{FE0F}') || cluster.includes('\u{200D}') || cluster.includes('\u{20E3}')) {
     return true;
+  }
   for (const char of cluster) {
     const code = char.codePointAt(0) ?? 0;
     if (code >= 0x1f000 && PICTOGRAPHIC.test(char)) return true;

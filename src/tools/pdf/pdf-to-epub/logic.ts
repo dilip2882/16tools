@@ -22,13 +22,13 @@ export type OutlineEntry = { title: string; page: number; top: number | null; de
 // Characters XML 1.0 does not allow at all (controls other than tab, line feed
 // and carriage return, lone surrogate halves, U+FFFE and U+FFFF), plus the C1
 // controls it discourages: none of them is ever meant as text in a PDF.
-const XML_UNWANTED = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f￾￿]|\p{Cs}/gu;
+const XML_UNWANTED = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F￾￿]|\p{Cs}/gu;
 
 /** Text safe to put in XML: unwanted characters removed, runs of white space made one space. */
 export function cleanText(text: string): string {
   return text
-    .replace(XML_UNWANTED, '')
-    .replace(/[\t\n\r ]+/g, ' ')
+    .replaceAll(XML_UNWANTED, '')
+    .replaceAll(/[\t\n\r ]+/g, ' ')
     .trim();
 }
 
@@ -42,7 +42,7 @@ const ESCAPES: Record<string, string> = {
 
 /** Escapes text for XML content or a quoted attribute. Clean it first with `cleanText`. */
 export function escapeXml(text: string): string {
-  return text.replace(/[&<>"']/g, (character) => ESCAPES[character] ?? character);
+  return text.replaceAll(/[&<>"']/g, (character) => ESCAPES[character] ?? character);
 }
 
 /** Lower case, punctuation and spacing ignored: for telling whether two titles are the same. */
@@ -50,7 +50,7 @@ export function sameWords(a: string, b: string): boolean {
   const norm = (text: string) =>
     text
       .toLowerCase()
-      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .replaceAll(/[^\p{L}\p{N}]+/gu, ' ')
       .trim();
   return norm(a) === norm(b);
 }
@@ -73,8 +73,8 @@ export function isPageNumber(text: string): boolean {
 export function edgeKey(text: string): string {
   return text
     .toLowerCase()
-    .replace(/\p{Nd}+/gu, '#')
-    .replace(/\s+/gu, ' ')
+    .replaceAll(/\p{Nd}+/gu, '#')
+    .replaceAll(/\s+/gu, ' ')
     .trim();
 }
 
@@ -191,9 +191,9 @@ export function buildVocabulary(pages: readonly PageLines[]): Vocabulary {
       tokens.forEach((token, index) => {
         // A last word ending in a hyphen is the break being decided, not evidence.
         if (index === tokens.length - 1 && /[-‐­]$/u.test(token)) return;
-        const word = token.replace(EDGE_PUNCTUATION, '').toLowerCase();
+        const word = token.replaceAll(EDGE_PUNCTUATION, '').toLowerCase();
         if (PLAIN_WORD.test(word)) plain.add(word);
-        else if (COMPOUND_WORD.test(word)) compound.add(word.replace(/‐/gu, '-'));
+        else if (COMPOUND_WORD.test(word)) compound.add(word.replaceAll('‐', '-'));
       });
     }
   }

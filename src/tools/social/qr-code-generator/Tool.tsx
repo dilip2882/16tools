@@ -43,8 +43,9 @@ export default function QrCodeGenerator() {
           context.fillStyle = values.dark;
           for (let row = 0; row < matrix.size; row += 1) {
             for (let column = 0; column < matrix.size; column += 1) {
-              if (matrix.isDark(row, column))
+              if (matrix.isDark(row, column)) {
                 context.fillRect(offset + column * cell, offset + row * cell, cell, cell);
+              }
             }
           }
         },

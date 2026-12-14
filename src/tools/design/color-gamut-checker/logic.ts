@@ -232,8 +232,9 @@ export function inspect(text: string, options: Options): Readout {
     try {
       return { label, text: value, ok: true, check: check(label, value, options.method) };
     } catch (error) {
-      if (error instanceof ToolError)
+      if (error instanceof ToolError) {
         return { label, text: value, ok: false, error: error.message };
+      }
       throw error;
     }
   });

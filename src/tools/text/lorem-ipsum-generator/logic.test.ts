@@ -86,7 +86,7 @@ describe('generateLorem', () => {
 
   it('never repeats a word twice in a row', () => {
     const text = generateLorem({ ...base, unit: 'words', count: 3000, classic: false }, seeded(7));
-    const list = text.toLowerCase().replace(/[.,]/g, '').split(' ');
+    const list = text.toLowerCase().replaceAll(/[.,]/g, '').split(' ');
     expect(list.some((word, i) => i > 0 && word === list[i - 1])).toBe(false);
   });
 

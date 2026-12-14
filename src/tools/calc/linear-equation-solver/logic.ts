@@ -35,7 +35,7 @@ const TERM = new RegExp(
 type Side = { coefficients: Map<string, Rational>; constant: Rational };
 
 function number(text: string, line: number): Rational {
-  if (text.replace(/^0+|\./g, '').length > MAX_DIGITS) throw new ToolError(s.numberTooLong(line));
+  if (text.replaceAll(/^0+|\./g, '').length > MAX_DIGITS) throw new ToolError(s.numberTooLong(line));
   return parseRational(text);
 }
 
@@ -49,7 +49,7 @@ const COEFFICIENT = new RegExp(`^${NUMBER}(?:/${NUMBER})?$`);
  */
 function joinFactors(body: string): string | undefined {
   const factors = body
-    .replace(/\s*\/\s*/g, '/')
+    .replaceAll(/\s*\/\s*/g, '/')
     .split(/\s*[*·×⋅]\s*|\s+/)
     .filter((factor) => factor !== '');
   if (factors.length <= 1) return factors[0] ?? '';
@@ -62,10 +62,10 @@ function joinFactors(body: string): string | undefined {
 
 function readSide(text: string, line: number, order: string[]): Side {
   const trimmed = text.trim();
-  if (trimmed.replace(/[\s*·×⋅]/g, '') === '') throw new ToolError(s.emptySide(line));
+  if (trimmed.replaceAll(/[\s*·×⋅]/g, '') === '') throw new ToolError(s.emptySide(line));
   const side: Side = { coefficients: new Map(), constant: ZERO };
-  for (const raw of trimmed.replace(/(?!^)([+-])/g, '\u0000$1').split('\u0000')) {
-    const piece = raw.trim().replace(/\s+/g, ' ');
+  for (const raw of trimmed.replaceAll(/(?!^)([+-])/g, '\u0000$1').split('\u0000')) {
+    const piece = raw.trim().replaceAll(/\s+/g, ' ');
     const negative = piece.startsWith('-');
     const bad = () =>
       new ToolError(s.badTerm(line, piece.length > 24 ? `${piece.slice(0, 24)}…` : piece), {
@@ -108,7 +108,7 @@ function readSide(text: string, line: number, order: string[]): Side {
  */
 export function parseEquations(text: string): System {
   const lines = text
-    .replace(/[−‒–]/g, '-')
+    .replaceAll(/[−‒–]/g, '-')
     .split(/[\n;]+/)
     .map((line) => line.trim())
     .filter((line) => line !== '');
@@ -312,7 +312,8 @@ export function solveReadout(inputs: Inputs): Readout {
       text: formatMatrix(reduced, style, { places: PLACES, bar: names.length }),
     },
   );
-  if (style === 'decimal')
+  if (style === 'decimal') {
     sections.push({ kind: 'note', tone: 'info', text: s.roundedNote(PLACES) });
+  }
   return { summary, sections };
 }

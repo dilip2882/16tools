@@ -181,7 +181,7 @@ const PYTHON_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD',
 
 function pythonBytes(text: string): string {
   // requests sends a str body as Latin-1, which fails on anything else.
-  return /[^\x00-\x7f]/.test(text) ? code`${quoteJs(text)}.encode('utf-8')` : quoteJs(text);
+  return /[^\x00-\x7F]/.test(text) ? code`${quoteJs(text)}.encode('utf-8')` : quoteJs(text);
 }
 
 export function emitPython(request: CurlRequest): EmitResult {
@@ -394,8 +394,9 @@ export function emitPhp(request: CurlRequest): EmitResult {
     }
     options.push('    ],');
   }
-  if (auth)
+  if (auth) {
     options.push(code`    CURLOPT_USERPWD => ${quotePhp(`${auth.user}:${auth.password}`)},`);
+  }
   if (request.followRedirects) options.push(code`    CURLOPT_FOLLOWLOCATION => true,`);
   if (request.insecure) {
     options.push(
@@ -430,7 +431,7 @@ export function emitPhp(request: CurlRequest): EmitResult {
 // curl itself
 
 function formQuote(value: string): string {
-  return /[;,"\\]/.test(value) ? `"${value.replace(/["\\]/g, (char) => `\\${char}`)}"` : value;
+  return /[;,"\\]/.test(value) ? `"${value.replaceAll(/["\\]/g, (char) => `\\${char}`)}"` : value;
 }
 
 export type CurlStyle = { multiline: boolean };
@@ -454,8 +455,9 @@ export function emitCurl(request: CurlRequest, style: CurlStyle = { multiline: t
     const line = header.value === '' ? `${header.name};` : `${header.name}: ${header.value}`;
     words.push(code`-H ${quoteShell(line)}`);
   }
-  if (request.auth)
+  if (request.auth) {
     words.push(code`-u ${quoteShell(`${request.auth.user}:${request.auth.password}`)}`);
+  }
 
   if (body?.kind === 'raw') words.push(code`--data-raw ${quoteShell(body.text)}`);
   if (body?.kind === 'form') {

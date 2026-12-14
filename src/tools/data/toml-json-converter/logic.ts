@@ -140,7 +140,7 @@ async function jsonToToml(input: string): Promise<Conversion> {
   const unsafe = parsed.warningCounts.unsafeInteger + parsed.warningCounts.numberOverflow;
   if (unsafe > 0) warnings.push(s.unsafeNumbers(unsafe));
   return {
-    output: output.replace(/\n{3,}/g, '\n\n').replace(/\n+$/, '\n'),
+    output: output.replaceAll(/\n{3,}/g, '\n\n').replace(/\n+$/, '\n'),
     summary: s.toTomlSummary(counts.keys),
     warnings,
   };

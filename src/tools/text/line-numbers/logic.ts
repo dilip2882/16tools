@@ -67,8 +67,9 @@ function stripNumbers(text: string): NumberResult {
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index] ?? '';
     if (isBlankLine(line)) continue;
-    if (!NUMBERED.test(line))
+    if (!NUMBERED.test(line)) {
       return { mode: 'unchanged', output: text, firstUnnumbered: index + 1 };
+    }
     count += 1;
   }
   const stripped = lines.map((line) => (isBlankLine(line) ? line : line.replace(NUMBERED, '')));

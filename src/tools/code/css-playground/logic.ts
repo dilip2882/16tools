@@ -36,7 +36,7 @@ export const PREVIEW_WIDTHS: Record<Options['width'], number | null> = {
  */
 export function checkCss(text: string): CssCheck {
   // CSS reads CR, CR LF and form feed as one line end each, as here.
-  const css = text.replace(/\r\n?|\f/g, '\n');
+  const css = text.replaceAll(/\r\n?|\f/g, '\n');
   const found: CssIssue[] = [];
   const opened: number[] = [];
   let blocks = 0;
@@ -176,7 +176,7 @@ function countNewlines(text: string, from: number, to: number): number {
  * written with an escaped slash, which CSS reads as the same character.
  */
 export function escapeStyleText(css: string): string {
-  return css.replace(/<\/(style)/gi, '<\\/$1');
+  return css.replaceAll(/<\/(style)/gi, '<\\/$1');
 }
 
 /**

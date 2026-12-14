@@ -80,7 +80,7 @@ export function captionTimes(caption: Caption, n: number, duration: number): Cap
   return { start, end };
 }
 
-const RTL = /[֐-ࣿיִ-﷿ﹰ-﻿]|\ud802[\udc00-\udfff]|\ud803[\udc00-\ude7f]/;
+const RTL = /[֐-ࣿיִ-﷿ﹰ-﻿]|\uD802[\uDC00-\uDFFF]|\uD803[\uDC00-\uDE7F]/;
 const LETTER = /\p{L}/u;
 
 /** The base direction of a text: that of its first letter (Hebrew, Arabic and others are rtl). */

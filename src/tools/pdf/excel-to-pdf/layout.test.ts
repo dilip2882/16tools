@@ -393,7 +393,7 @@ describe('planSheets', () => {
     for (const item of page.items) {
       if (item.kind === 'text') {
         expect(item.x + [...item.text].length * item.size * 0.5).toBeLessThanOrEqual(right + 1e-6);
-        expect(item.text).not.toMatch(/[\u0000-\u001f]/);
+        expect(item.text).not.toMatch(/[\u0000-\u001F]/);
       }
     }
     expect(texts(page).join('')).toContain('tab    herebell');

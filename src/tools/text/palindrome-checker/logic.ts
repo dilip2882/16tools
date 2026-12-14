@@ -72,7 +72,7 @@ function forEachGrapheme(
 const KEEP_FOLDED = /[^\p{L}\p{N}]/gu;
 const KEEP_MARKED = /[^\p{L}\p{N}\p{M}]/gu;
 const ASCII_ALNUM = /^[A-Za-z0-9]$/;
-const FINAL_SIGMA = /\u03c2/gu;
+const FINAL_SIGMA = /\u03C2/gu;
 
 /** The comparison key of one grapheme, or '' when it is not compared. */
 function keyOf(grapheme: string, options: CompareOptions): string {
@@ -81,10 +81,10 @@ function keyOf(grapheme: string, options: CompareOptions): string {
     return ASCII_ALNUM.test(grapheme) ? grapheme.toLowerCase() : '';
   }
   // Case folding: the word-final sigma ς is the same letter as σ.
-  const lower = grapheme.toLowerCase().replace(FINAL_SIGMA, '\u03c3');
-  if (options.foldAccents) return lower.normalize('NFD').replace(KEEP_FOLDED, '');
+  const lower = grapheme.toLowerCase().replaceAll(FINAL_SIGMA, '\u03C3');
+  if (options.foldAccents) return lower.normalize('NFD').replaceAll(KEEP_FOLDED, '');
   // A lone combining mark is not a letter on its own.
-  const kept = lower.normalize('NFC').replace(KEEP_MARKED, '');
+  const kept = lower.normalize('NFC').replaceAll(KEEP_MARKED, '');
   return /[\p{L}\p{N}]/u.test(kept) ? kept : '';
 }
 
@@ -179,8 +179,9 @@ function joinKeys(units: readonly Unit[], reverse: boolean): string {
 
 function checkWhole(text: string, options: Options): Readout {
   const units = compareUnits(text, options);
-  if (units.length === 0)
+  if (units.length === 0) {
     return { summary: { tone: 'warn', text: s.nothingToCompare }, sections: [] };
+  }
   const mismatch = firstMismatch(units);
   const rows: ReadoutRow[] = [
     { label: s.compared, value: joinKeys(units, false), mono: true },

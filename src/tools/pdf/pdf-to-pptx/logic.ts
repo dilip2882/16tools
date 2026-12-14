@@ -182,8 +182,9 @@ export function deckReport(facts: DeckFacts): Readout {
   const inches = (emu: number) => s.inches(emu / EMU_PER_INCH);
   const notes: ReadoutSection[] = [{ kind: 'note', tone: 'info', text: s.notEditable }];
   if (facts.slide.clamped) notes.push({ kind: 'note', tone: 'warn', text: s.clampedSlide });
-  if (facts.fitted > 0)
+  if (facts.fitted > 0) {
     notes.push({ kind: 'note', tone: 'info', text: s.fittedPages(facts.fitted) });
+  }
   if (facts.reduced.length > 0) {
     notes.push({ kind: 'note', tone: 'warn', text: s.reducedPages(pageList(facts.reduced)) });
   }

@@ -11,11 +11,12 @@ export function parseHex(hex: string): Rgb {
   const match = HEX.exec(hex.trim());
   if (!match?.[1]) throw new ToolError(s.notAColor(hex));
   let digits = match[1];
-  if (digits.length === 3)
+  if (digits.length === 3) {
     digits = digits
       .split('')
       .map((digit) => digit + digit)
       .join('');
+  }
   const value = Number.parseInt(digits, 16);
   return { r: (value >> 16) & 255, g: (value >> 8) & 255, b: value & 255 };
 }
@@ -150,7 +151,7 @@ export function toStyleObject(
         /^-(webkit|moz|ms)-/,
         (_, vendor: string) => `${vendor[0]?.toUpperCase()}${vendor.slice(1)}-`,
       )
-      .replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+      .replaceAll(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
     style[camel] = value;
   }
   return style;

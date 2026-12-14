@@ -17,11 +17,11 @@ export const REL_TYPE = {
 };
 
 const xmlText = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 /** Tabs and line breaks as references, which XML keeps in an attribute (literal ones become spaces). */
 const xmlControls = (text: string) =>
-  text.replace(/\t/g, '&#9;').replace(/\n/g, '&#10;').replace(/\r/g, '&#13;');
+  text.replaceAll('	', '&#9;').replaceAll('\n', '&#10;').replaceAll('\r', '&#13;');
 
 export const paragraph = (text: string) =>
   code`<w:p><w:r><w:t xml:space="preserve">${xmlText(text)}</w:t></w:r></w:p>`;

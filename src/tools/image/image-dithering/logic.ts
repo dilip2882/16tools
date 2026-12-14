@@ -53,7 +53,7 @@ export function parsePalette(text: string): Rgb[] {
     const match = HEX.exec(token);
     if (!match) throw new ToolError(s.notAColor(token.slice(0, 40)));
     let hex = match[1] ?? '';
-    if (hex.length === 3) hex = hex.replace(/./g, (c) => c + c);
+    if (hex.length === 3) hex = hex.replaceAll(/./g, (c) => c + c);
     const n = parseInt(hex, 16);
     colors.push([(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff]);
   }
@@ -166,8 +166,9 @@ export function dither(
 ): Pixels {
   const { width, height, data } = pixels;
   const out = new Uint8ClampedArray(data.length);
-  if (palette.length === 0 || width === 0 || height === 0)
+  if (palette.length === 0 || width === 0 || height === 0) {
     return { width, height, data: out.fill(0) };
+  }
   const nearest = nearestIndex(palette);
   const every = Math.max(1, Math.floor(height / 50));
 

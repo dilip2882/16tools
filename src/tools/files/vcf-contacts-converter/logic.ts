@@ -20,7 +20,7 @@ type Phone = { digits: string; international: boolean };
  * digits (short codes, extensions) are not compared at all.
  */
 function phoneOf(value: string): Phone | null {
-  const digits = value.replace(/\D/g, '');
+  const digits = value.replaceAll(/\D/g, '');
   const phone = value.trim().startsWith('+')
     ? { digits, international: true }
     : digits.startsWith('00')
@@ -118,8 +118,9 @@ export function mergeDuplicates(contacts: readonly Contact[]): Contact[] {
     }
   };
   contacts.forEach((contact, i) => {
-    for (const email of contact.emails)
+    for (const email of contact.emails) {
       if (emailKey(email.value)) link(`e:${emailKey(email.value)}`, i);
+    }
     for (const { value } of contact.phones) {
       const phone = phoneOf(value);
       if (phone) link(`${phone.international ? 'i' : 'n'}:${phone.digits}`, i);

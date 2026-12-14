@@ -62,12 +62,12 @@ export function safeTitle(title: string): string {
   const cleaned = title
     .normalize('NFC')
     // Invisible direction and zero-width marks can make a name read as something else.
-    .replace(/[\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g, '')
-    .replace(/[\u0000-\u001f\u007f<>:"/\\|?*]/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replaceAll(/[\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g, '')
+    .replaceAll(/[\u0000-\u001F\u007F<>:"/\\|?*]/g, ' ')
+    .replaceAll(/\s+/g, ' ')
     .trim();
   const cut = Array.from(cleaned).slice(0, MAX_TITLE).join('');
-  return cut.replace(/^[.\s]+|[.\s]+$/g, '') || s.untitled;
+  return cut.replaceAll(/^[.\s]+|[.\s]+$/g, '') || s.untitled;
 }
 
 /**

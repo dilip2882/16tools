@@ -213,9 +213,10 @@ describe('hostile and boundary input', () => {
       bytes.set(new TextEncoder().encode(tag), 0);
       return bytes;
     };
-    for (const tag of ['OTTO', 'wOFF', 'wOF2', 'true'])
+    for (const tag of ['OTTO', 'wOFF', 'wOF2', 'true']) {
       for (const length of [12, 100, 5000])
         await expect(inspectFont(garbage(tag, length))).rejects.toThrow(/damaged|cannot read/);
+    }
     await expect(inspectFont(regularWoff2.slice(0, regularWoff2.length >> 1))).rejects.toThrow(
       /damaged|cannot read/,
     );

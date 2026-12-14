@@ -25,6 +25,7 @@ export function checkBudget(samples: number): void {
  * spends memory on it.
  */
 export function checkDuration(seconds: number, sampleRate: number, channels = 2): void {
-  if (Number.isFinite(seconds) && seconds > 0)
+  if (Number.isFinite(seconds) && seconds > 0) {
     checkBudget(Math.ceil(seconds * sampleRate) * channels);
+  }
 }

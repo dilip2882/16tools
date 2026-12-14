@@ -155,8 +155,9 @@ describe('qrToSvg', () => {
   it('covers exactly the dark modules', () => {
     let dark = 0;
     for (let row = 0; row < matrix.size; row += 1) {
-      for (let column = 0; column < matrix.size; column += 1)
+      for (let column = 0; column < matrix.size; column += 1) {
         if (matrix.isDark(row, column)) dark += 1;
+      }
     }
     const runs = [...svg.matchAll(/M\d+ \d+h(\d+)v1/g)].map((match) => Number(match[1]));
     expect(runs.reduce((sum, length) => sum + length, 0)).toBe(dark);

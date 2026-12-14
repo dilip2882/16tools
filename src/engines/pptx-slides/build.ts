@@ -43,10 +43,10 @@ const DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 
 function escapeXml(text: string): string {
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 }
 
 function rels(
@@ -154,8 +154,9 @@ export function deckParts(spec: DeckSpec): Record<string, string | Uint8Array> {
     const entries: [string, string, string, boolean?][] = [
       ['rId1', 'slideLayout', '../slideLayouts/slideLayout1.xml'],
     ];
-    for (const [id, [type, target, external]] of Object.entries(slide.rels ?? {}))
+    for (const [id, [type, target, external]] of Object.entries(slide.rels ?? {})) {
       entries.push([id, type, target, external]);
+    }
     if (slide.notes) {
       entries.push(['rIdNotes', 'notesSlide', `../notesSlides/notesSlide${number}.xml`]);
       parts[`ppt/notesSlides/notesSlide${number}.xml`] = notesPart(slide.notes);

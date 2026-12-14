@@ -268,8 +268,9 @@ export async function stampPages(
         }
       }
       await isolateExistingContent(document, page);
-      for (const { line, at, stamp } of placed)
+      for (const { line, at, stamp } of placed) {
         draw(page, line, toPageSpace(at, crop, rotation), stamp);
+      }
       stamped += 1;
     }
     onProgress?.(position + 1, pages.length);

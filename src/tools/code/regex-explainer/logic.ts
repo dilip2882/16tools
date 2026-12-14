@@ -41,7 +41,7 @@ const SYNTAX_CHARS = '^$\\.*+?()[]{}|/-';
  */
 export function readInput(pattern: string, flags: string): { source: string; flags: string } {
   let source = pattern;
-  let all = flags.replace(/\s+/g, '');
+  let all = flags.replaceAll(/\s+/g, '');
   const literal = /^\/([\s\S]+)\/([dgimsuvy]*)$/.exec(pattern.trim());
   if (literal?.[1] !== undefined) {
     source = literal[1];
@@ -473,7 +473,7 @@ function explainClassItem(node: RawNode, ctx: Context): Token[] {
 }
 
 function humanize(name: string): string {
-  return name.replace(/_/g, ' ');
+  return name.replaceAll('_', ' ');
 }
 
 function explainProperty(node: RawNode): string {

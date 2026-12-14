@@ -73,7 +73,7 @@ const MYSQL_NAMED: Readonly<Record<string, string>> = {
   '\0': '\\0',
   '\n': '\\n',
   '\r': '\\r',
-  '\x1a': '\\Z',
+  '\x1A': '\\Z',
 };
 
 /** JavaScript's syntax characters plus "/", which may all be escaped under every flag. */
@@ -91,12 +91,12 @@ const REGEX_NAMED: Readonly<Record<string, string>> = {
  * Each escaper finds the characters that may need work with one pattern and rewrites only
  * those, so long runs of plain text are copied in one step.
  */
-const JS_FIND = /[\\"'`\x00-\x1f\x7f\u2028\u2029\ud800-\udfff]|\$\{/gu;
-const JAVA_FIND = /[\\"'\x00-\x1f\x7f\ud800-\udfff]/gu;
-const ASCII_JS_FIND = /[^\x20-\x7e]|[\\"'`]|\$\{/gu;
-const ASCII_FIND = /[^\x20-\x7e]|[\\"']/gu;
-const MYSQL_FIND = /[\\'"\x00\n\r\x1a]/g;
-const REGEX_FIND = /[\\^$.*+?()[\]{}|/\x00-\x1f\x7f\u2028\u2029\ud800-\udfff]/gu;
+const JS_FIND = /[\\"'`\x00-\x1F\x7F\u2028\u2029\uD800-\uDFFF]|\$\{/gu;
+const JAVA_FIND = /[\\"'\x00-\x1F\x7F\uD800-\uDFFF]/gu;
+const ASCII_JS_FIND = /[^\x20-\x7E]|[\\"'`]|\$\{/gu;
+const ASCII_FIND = /[^\x20-\x7E]|[\\"']/gu;
+const MYSQL_FIND = /[\\'"\x00\n\r\x1A]/g;
+const REGEX_FIND = /[\\^$.*+?()[\]{}|/\x00-\x1F\x7F\u2028\u2029\uD800-\uDFFF]/gu;
 
 function jsChar(char: string): string {
   // "${" would start a substitution inside a template literal.
@@ -154,7 +154,7 @@ function escapePython(text: string, asciiOnly: boolean): string {
 }
 
 function escapeMysql(text: string): string {
-  return text.replace(MYSQL_FIND, (char) => MYSQL_NAMED[char] ?? char);
+  return text.replaceAll(MYSQL_FIND, (char) => MYSQL_NAMED[char] ?? char);
 }
 
 /** Characters that never need quoting in a POSIX shell word, as Python's shlex.quote decides. */
@@ -175,7 +175,7 @@ function regexChar(char: string): string {
 }
 
 function escapeRegex(text: string): string {
-  return text.replace(REGEX_FIND, regexChar);
+  return text.replaceAll(REGEX_FIND, regexChar);
 }
 
 export function escapeString(text: string, options: Options): string {
@@ -401,7 +401,7 @@ function unescapeCsharp(text: string, offset: number): string {
     i += 1;
     if (SIMPLE[next] !== undefined) out.push(SIMPLE[next]);
     else if (next === '0') out.push('\0');
-    else if (next === 'e') out.push('\x1b');
+    else if (next === 'e') out.push('\x1B');
     else if (next === '"' || next === "'" || next === '\\') out.push(next);
     else if (next === 'x') {
       const digitStart = i + 1;
@@ -478,7 +478,7 @@ const MYSQL_ESCAPES: Readonly<Record<string, string>> = {
   n: '\n',
   r: '\r',
   t: '\t',
-  Z: '\x1a',
+  Z: '\x1A',
   // MySQL keeps these two escaped, so LIKE patterns can still use them as literals.
   '%': '\\%',
   _: '\\_',

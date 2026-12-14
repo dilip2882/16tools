@@ -134,8 +134,9 @@ function failure(message: Extract<Mp3WorkerMessage, { type: 'failed' }>): ToolEr
       message.reason,
     );
   }
-  if (message.kind === 'memory')
+  if (message.kind === 'memory') {
     return new ToolError(s.outOfMemory, { detail: s.outOfMemoryDetail });
+  }
   return new ToolError(s.failed, { detail: s.failedDetail(message.code) });
 }
 

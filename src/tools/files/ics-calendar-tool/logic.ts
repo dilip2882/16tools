@@ -100,8 +100,8 @@ type ContentLine = {
 
 /** Unfold RFC 5545 folded lines (CRLF or LF followed by single space or horizontal tab). */
 export function unfoldIcsLines(text: string): string[] {
-  const normalized = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  const unfolded = normalized.replace(/\n[ \t]/g, '');
+  const normalized = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+  const unfolded = normalized.replaceAll(/\n[ \t]/g, '');
   return unfolded.split('\n').filter((line) => line.trim().length > 0);
 }
 
@@ -182,12 +182,12 @@ export function unescapeIcsText(raw: string): string {
 /** Escape RFC 5545 TEXT property values. */
 export function escapeIcsText(text: string): string {
   return text
-    .replace(/\\/g, '\\\\')
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .replace(/\n/g, '\\n')
-    .replace(/,/g, '\\,')
-    .replace(/;/g, '\\;');
+    .replaceAll('\\', '\\\\')
+    .replaceAll('\r\n', '\n')
+    .replaceAll('\r', '\n')
+    .replaceAll('\n', '\\n')
+    .replaceAll(',', '\\,')
+    .replaceAll(';', '\\;');
 }
 
 /** Fold an RFC 5545 line so no segment exceeds 75 UTF-8 octets. */
@@ -623,7 +623,7 @@ export function parseIcs(input: string): ParseResult {
 
 function escapeCsvCell(value: string): string {
   if (/[",\r\n]/.test(value)) {
-    return `"${value.replace(/"/g, '""')}"`;
+    return `"${value.replaceAll('"', '""')}"`;
   }
   return value;
 }
@@ -751,11 +751,11 @@ function addDaysYmd(ymd: string, deltaDays: number): string {
 }
 
 function formatCompactYmd(ymd: string): string {
-  return ymd.replace(/-/g, '');
+  return ymd.replaceAll('-', '');
 }
 
 function formatCompactHm(hm: string): string {
-  const clean = hm.replace(/:/g, '').trim();
+  const clean = hm.replaceAll(':', '').trim();
   return clean.length === 4 ? `${clean}00` : clean.padEnd(6, '0').slice(0, 6);
 }
 
@@ -780,8 +780,8 @@ export function buildIcsFromDraft(draft: BuilderDraft, now = new Date()): BuildI
   const slug =
     title
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
+      .replaceAll(/[^a-z0-9]+/g, '-')
+      .replaceAll(/^-|-$/g, '')
       .slice(0, 28) || 'event';
   const uid = `${slug}-${formatCompactYmd(draft.startDate)}@calendar.local`;
 
@@ -859,8 +859,8 @@ export function buildIcsFromDraft(draft: BuilderDraft, now = new Date()): BuildI
 export function slugifyFilename(title: string, fallback = 'calendar'): string {
   const slug = title
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
+    .replaceAll(/[^a-z0-9]+/g, '-')
+    .replaceAll(/^-|-$/g, '')
     .slice(0, 48);
   return slug || fallback;
 }

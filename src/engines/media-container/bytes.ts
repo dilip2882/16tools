@@ -121,7 +121,7 @@ export function cleanText(value: string): string {
   // Control and bidirectional-override characters are dropped so that a field cannot rearrange
   // or disguise what is shown around it.
   const cleaned = value
-    .replace(/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '')
+    .replaceAll(/[\u0000-\u0008\u000B-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, '')
     .trim();
   return cleaned.length > MAX_TEXT ? cleaned.slice(0, MAX_TEXT) : cleaned;
 }

@@ -177,9 +177,10 @@ describe('review: real pages turned, cropped and ruled in other ways', () => {
     const ys = [700, 680, 660, 640, 620];
     for (const [index, page] of [pdf.addPage([595, 842]), pdf.addPage([595, 842])].entries()) {
       for (const y of ys) {
-        if (index === 0)
+        if (index === 0) {
           page.drawRectangle({ x: 60, y: y - 0.4, width: 420, height: 0.8, color: rgb(0, 0, 0) });
-        else
+        }
+        else {
           page.drawLine({
             start: { x: 60, y },
             end: { x: 480, y },
@@ -187,17 +188,20 @@ describe('review: real pages turned, cropped and ruled in other ways', () => {
             dashArray: [3, 2],
             lineCap: LineCapStyle.Butt,
           });
+        }
       }
       for (const x of xs) {
-        if (index === 0)
+        if (index === 0) {
           page.drawRectangle({ x: x - 0.4, y: 620, width: 0.8, height: 80, color: rgb(0, 0, 0) });
-        else
+        }
+        else {
           page.drawLine({
             start: { x, y: 620 },
             end: { x, y: 700 },
             thickness: 0.5,
             dashArray: [3, 2],
           });
+        }
       }
       ROWS.forEach((row, r) =>
         row.forEach((cell, c) =>

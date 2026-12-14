@@ -143,7 +143,7 @@ export function numberLabel(scheme: string, n: number): string {
 /** What a bullet character in a symbol font looks like, in characters a text font has. */
 function symbolBullet(character: string): string {
   if ('§nq'.includes(character)) return '▪';
-  if (character === '\u00d8') return '►';
+  if (character === '\u00D8') return '►';
   if (character === 'l') return '●';
   return '•';
 }
@@ -160,15 +160,17 @@ function paragraphRuns(paragraph: El, context: TextContext): RunSource[] {
       if (item.name === 'a:r' || item.name === 'a:fld') {
         const rPr = child(item, 'a:rPr');
         let text = child(item, 'a:t')?.text ?? '';
-        if (item.name === 'a:fld' && attr(item, 'type') === 'slidenum')
+        if (item.name === 'a:fld' && attr(item, 'type') === 'slidenum') {
           text = String(context.slideNumber);
+        }
         result.push({ rPr, text, link: child(rPr, 'a:hlinkClick') !== undefined });
       } else if (item.name === 'a:br') {
         result.push({ rPr: child(item, 'a:rPr'), text: '\n', link: false });
       } else if (item.name === 'mc:AlternateContent') {
         const choice = child(item, 'mc:Choice');
-        if (choice && choice.children.some((part) => part.name === 'a14:m'))
+        if (choice && choice.children.some((part) => part.name === 'a14:m')) {
           count(context.features, 'equation');
+        }
         const fallback = child(item, 'mc:Fallback');
         if (fallback) visit(fallback.children);
       } else if (item.name === 'a14:m') {
@@ -275,8 +277,9 @@ function readParagraph(
   const bulletKind = firstChild(pSources, ['a:buNone', 'a:buChar', 'a:buAutoNum', 'a:buBlip']);
   // A paragraph ends the numbering of the levels below it; an unnumbered one also ends its own.
   if (hasText) {
-    for (let deeper = level + 1; deeper < numbering.length; deeper += 1)
+    for (let deeper = level + 1; deeper < numbering.length; deeper += 1) {
       numbering[deeper] = undefined;
+    }
     if (bulletKind?.name === 'a:buAutoNum') {
       const start = intAttr(bulletKind, 'startAt') ?? 1;
       const scheme = attr(bulletKind, 'type') ?? 'arabicPeriod';
@@ -344,8 +347,9 @@ export function readTextFrame(
   const paragraphs = txBody.children
     .filter((item) => item.name === 'a:p')
     .map((paragraph) => readParagraph(paragraph, scoped, numbering, wordArt));
-  if (!paragraphs.some((paragraph) => paragraph.runs.some((run) => run.text.trim() !== '')))
+  if (!paragraphs.some((paragraph) => paragraph.runs.some((run) => run.text.trim() !== ''))) {
     return null;
+  }
 
   const bodies = [child(txBody, 'a:bodyPr'), ...context.bodies];
   const inset = (name: string, fallback: number) =>

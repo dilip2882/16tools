@@ -57,7 +57,7 @@ export function csvName(fileName: string): string {
 
 /** The folder a GIF's frames go in: its name without the extension. */
 export function folderName(fileName: string): string {
-  return baseName(fileName).replace(/[\\/]/g, '_') || code`gif`;
+  return baseName(fileName).replaceAll(/[\\/]/g, '_') || code`gif`;
 }
 
 /**

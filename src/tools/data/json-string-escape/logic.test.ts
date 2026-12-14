@@ -34,7 +34,7 @@ describe('escapeJsonString', () => {
   });
 
   it('escapes lone surrogates so the result is valid UTF-8 JSON', () => {
-    expect(escapeJsonString('\ud800x', true, false)).toBe('"\\ud800x"');
+    expect(escapeJsonString('\uD800x', true, false)).toBe('"\\ud800x"');
   });
 });
 
@@ -59,7 +59,7 @@ describe('unescapeJsonString', () => {
       ' leading and trailing ',
       '"quoted"',
       '\\',
-      '\u0000\u001f\u007f\u2028\u2029',
+      '\u0000\u001F\u007F\u2028\u2029',
       '😀👍🏽 עברית العربية',
       'x'.repeat(1_000_000) + '\n"',
     ];
@@ -106,14 +106,14 @@ describe('convert', () => {
       output: '"a\\"b"',
     });
     expect(convert('"\\ud800"', { direction: 'unescape', quotes: true, ascii: false })).toEqual({
-      output: '\ud800',
+      output: '\uD800',
       notice: { tone: 'warn', text: s.loneSurrogate },
     });
   });
 
   it('detects lone surrogates', () => {
     expect(hasLoneSurrogate('😀')).toBe(false);
-    expect(hasLoneSurrogate('\udc00')).toBe(true);
-    expect(hasLoneSurrogate('a\ud83d')).toBe(true);
+    expect(hasLoneSurrogate('\uDC00')).toBe(true);
+    expect(hasLoneSurrogate('a\uD83D')).toBe(true);
   });
 });

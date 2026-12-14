@@ -30,6 +30,6 @@ export function algorithmForTag(tag: string): AlgorithmId | null {
   const normal = tag
     .toUpperCase()
     .replace(/^SHA2-/, 'SHA')
-    .replace(/-/g, '');
+    .replaceAll('-', '');
   return ALGORITHM_IDS.find((id) => ALGORITHMS[id].tag === normal) ?? null;
 }

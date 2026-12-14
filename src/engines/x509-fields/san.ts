@@ -88,7 +88,7 @@ async function parseEmail(value: string): Promise<SanEntry> {
   if (at <= 0 || domain === '' || /[\s@<>()[\]\\,;:"]/.test(local)) {
     throw new ToolError(s.badEmail(value));
   }
-  if (/[^\u0000-\u007f]/u.test(local)) throw new ToolError(s.emailNotAscii(value));
+  if (/[^\u0000-\u007F]/u.test(local)) throw new ToolError(s.emailNotAscii(value));
   const ascii = await toAsciiHost(domain, value, false);
   const unicode = await unicodeHost(ascii);
   return withUnicode(
@@ -98,7 +98,7 @@ async function parseEmail(value: string): Promise<SanEntry> {
 }
 
 function parseUri(value: string): SanEntry {
-  if (/[^\u0000-\u007f]/u.test(value)) throw new ToolError(s.uriNotAscii(value));
+  if (/[^\u0000-\u007F]/u.test(value)) throw new ToolError(s.uriNotAscii(value));
   if (!/^[a-z][a-z0-9+.-]*:\S+$/i.test(value)) throw new ToolError(s.badUri(value));
   return { kind: 'uri', value };
 }
@@ -144,8 +144,8 @@ export async function parseSan(text: string): Promise<SanEntry> {
 export async function parseSanList(text: string): Promise<SanEntry[]> {
   // "IP Address:" (as OpenSSL prints it) and "DNS: name" would otherwise split at the space.
   const tokens = text
-    .replace(/\bip address:\s*/gi, 'IP:')
-    .replace(/\b(dns|ip|email|uri):\s+/gi, '$1:')
+    .replaceAll(/\bip address:\s*/gi, 'IP:')
+    .replaceAll(/\b(dns|ip|email|uri):\s+/gi, '$1:')
     .split(/[\s,]+/)
     .filter((token) => token !== '');
   const entries: SanEntry[] = [];

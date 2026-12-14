@@ -231,9 +231,9 @@ const CLUSTERS = /\P{M}\p{M}*|\p{M}+/gu;
 export function cleanText(text: string): string {
   return text
     .normalize('NFC')
-    .replace(/\r\n?|[\u0085\u2028\u2029]/g, '\n')
-    .replace(/\t/g, '    ')
-    .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, '');
+    .replaceAll(/\r\n?|[\u0085\u2028\u2029]/g, '\n')
+    .replaceAll('	', '    ')
+    .replaceAll(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g, '');
 }
 
 export type TextStyle = Pick<TextNote, 'face' | 'size' | 'bold'>;

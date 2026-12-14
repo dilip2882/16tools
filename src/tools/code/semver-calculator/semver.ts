@@ -323,13 +323,15 @@ function cmp(operator: Operator, version: SemVer): Comparator {
 /** The upper bound below which a partial version's x-range ends: 1.2 -> <1.3.0-0. */
 function xRange(p: PartialVersion): Comparator[] {
   if (p.major === null) return [ANY];
-  if (p.minor === null)
+  if (p.minor === null) {
     return [cmp('>=', v(p.major, 0, 0)), cmp('<', v(next(p.major, s.partMajor), 0, 0, ZERO_PRE))];
-  if (p.patch === null)
+  }
+  if (p.patch === null) {
     return [
       cmp('>=', v(p.major, p.minor, 0)),
       cmp('<', v(p.major, next(p.minor, s.partMinor), 0, ZERO_PRE)),
     ];
+  }
   return [cmp('=', v(p.major, p.minor, p.patch, p.prerelease))];
 }
 
@@ -348,8 +350,9 @@ function caret(p: PartialVersion): Comparator[] {
   if (p.minor === null) return xRange(p);
   const low = cmp('>=', full(p));
   if (p.major !== 0) return [low, cmp('<', v(next(p.major, s.partMajor), 0, 0, ZERO_PRE))];
-  if (p.patch === null || p.minor !== 0)
+  if (p.patch === null || p.minor !== 0) {
     return [low, cmp('<', v(0, next(p.minor, s.partMinor), 0, ZERO_PRE))];
+  }
   return [low, cmp('<', v(0, 0, next(p.patch, s.partPatch), ZERO_PRE))];
 }
 
@@ -395,8 +398,9 @@ function hyphen(fromText: string, toText: string): Comparator[] {
   let high: Comparator[];
   if (to.major === null) high = [];
   else if (to.minor === null) high = [cmp('<', v(next(to.major, s.partMajor), 0, 0, ZERO_PRE))];
-  else if (to.patch === null)
+  else if (to.patch === null) {
     high = [cmp('<', v(to.major, next(to.minor, s.partMinor), 0, ZERO_PRE))];
+  }
   else high = [cmp('<=', full(to))];
   const all = [...low, ...high];
   return all.length ? all : [ANY];

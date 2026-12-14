@@ -15,8 +15,9 @@ import { s } from './strings';
 export function sigFigReadout(inputs: Inputs): Readout {
   const parsed = parseNumber(inputs.number);
   const n = inputs.figures;
-  if (!Number.isInteger(n) || n < 1 || n > MAX_FIGURES)
+  if (!Number.isInteger(n) || n < 1 || n > MAX_FIGURES) {
     throw new ToolError(s.badFigures(MAX_FIGURES));
+  }
   const { sigFigs, isZero, value } = parsed;
   const ambiguous = sigFigs.min !== sigFigs.max;
 
@@ -64,8 +65,9 @@ export function sigFigReadout(inputs: Inputs): Readout {
     ],
   });
   if (plain && !plain.exact) sections.push({ kind: 'note', tone: 'info', text: s.plainAmbiguous });
-  if (!isZero && figuresOf(value) < n)
+  if (!isZero && figuresOf(value) < n) {
     sections.push({ kind: 'note', tone: 'info', text: s.padded });
+  }
 
   const summary = isZero
     ? s.summaryZero

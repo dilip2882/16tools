@@ -12,8 +12,9 @@ const MAX_LISTED = 12;
 /** The board with the text cleaned the way the PDF holds it: composed accents, no invisible controls. */
 function cleanBoard(board: Board): Board {
   const notes: Record<string, string[]> = Object.create(null) as Record<string, string[]>;
-  for (const [key, list] of Object.entries(board.notes))
+  for (const [key, list] of Object.entries(board.notes)) {
     notes[key] = list.map((note) => cleanText(note));
+  }
   return { title: cleanText(board.title), notes };
 }
 

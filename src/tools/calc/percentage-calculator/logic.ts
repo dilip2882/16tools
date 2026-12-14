@@ -22,7 +22,7 @@ export function tidy(value: number): number {
 /** The shortest decimal that reads back as `value`: how many digits, how many after the point. */
 function shortest(value: number): { digits: number; decimals: number } {
   const [mantissa = '', exponent = '0'] = value.toExponential().split('e');
-  const digits = mantissa.replace(/[-.]/g, '').length;
+  const digits = mantissa.replaceAll(/[-.]/g, '').length;
   return { digits, decimals: Math.max(0, digits - 1 - Number(exponent)) };
 }
 
@@ -44,10 +44,11 @@ export function percentOf(percent: number, total: number): number {
 }
 
 export function whatPercent(part: number, total: number): number {
-  if (total === 0)
+  if (total === 0) {
     throw new ToolError(s.theTotalCannotBeZero, {
       detail: s.aShareOfNothingIs,
     });
+  }
   return tidy((part / total) * 100);
 }
 

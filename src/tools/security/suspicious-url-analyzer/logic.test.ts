@@ -182,21 +182,21 @@ describe('international names', () => {
   });
 
   it('catches a name written entirely in lookalike letters', async () => {
-    const analysis = await analyzeUrl('https://\u0440\u0430\u0443\u0440\u0430\u04cf.com/');
+    const analysis = await analyzeUrl('https://\u0440\u0430\u0443\u0440\u0430\u04CF.com/');
     expect(analysis.findings.find((item) => item.id === 'lookalike')?.detail).toContain(
       'reads as “paypal”',
     );
   });
 
   it('catches Greek lookalikes, and accents alongside them', async () => {
-    expect((await finding('https://g\u03bf\u03bfgle.com', 'lookalike'))?.detail).toContain(
+    expect((await finding('https://g\u03BF\u03BFgle.com', 'lookalike'))?.detail).toContain(
       'reads as “google”',
     );
-    expect((await finding('https://\u0440ayp\u00e0l.com', 'lookalike'))?.detail).toContain(
+    expect((await finding('https://\u0440ayp\u00E0l.com', 'lookalike'))?.detail).toContain(
       'reads as “paypal”',
     );
     // Accents alone are ordinary spelling in many languages: only the xn-- note.
-    expect(await ids('https://payp\u00e0l.com')).toEqual(['punycode']);
+    expect(await ids('https://payp\u00E0l.com')).toEqual(['punycode']);
   });
 
   it('flags mixed alphabets that do not read as plain letters', async () => {
@@ -205,22 +205,22 @@ describe('international names', () => {
   });
 
   it('accepts genuine international names with only a note', async () => {
-    expect(await ids('https://\u4f8b\u3048.jp/')).toEqual(['punycode']);
-    expect(await ids('https://m\u00fcnchen.de/')).toEqual(['punycode']);
-    expect(await ids('https://\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444/')).toEqual([
+    expect(await ids('https://\u4F8B\u3048.jp/')).toEqual(['punycode']);
+    expect(await ids('https://m\u00FCnchen.de/')).toEqual(['punycode']);
+    expect(await ids('https://\u043F\u0440\u0438\u043C\u0435\u0440.\u0440\u0444/')).toEqual([
       'punycode',
       'punycode',
     ]);
-    expect(await ids('https://\ud55c\uad6d\uc5b4.kr')).toEqual(['punycode']);
+    expect(await ids('https://\uD55C\uAD6D\uC5B4.kr')).toEqual(['punycode']);
   });
 
   it('accepts a Cherokee name, whose letters a valid name keeps in capitals', async () => {
     // Lower-case Cherokee maps to capitals in a host, so the decoded label is upper case.
-    const cherokee = await analyzeUrl('https://\uabb3\uab83\uab79.com/');
-    expect(cherokee.hostUnicode).toBe('\u13e3\u13b3\u13a9.com');
+    const cherokee = await analyzeUrl('https://\uABB3\uAB83\uAB79.com/');
+    expect(cherokee.hostUnicode).toBe('\u13E3\u13B3\u13A9.com');
     expect(cherokee.findings.map((item) => item.id)).toEqual(['punycode']);
     expect(await ids(`https://${cherokee.host ?? ''}/`)).toEqual(['punycode']);
-    expect(await ids('https://\u13e3\u13b3\u13a9.com/')).toEqual(['punycode']);
+    expect(await ids('https://\u13E3\u13B3\u13A9.com/')).toEqual(['punycode']);
     // A lower-case Cherokee letter left in a decoded label (here ꮃ before Ꮃ) is hand-made.
     expect(await ids('https://xn--p9d1488e.com/')).toEqual(['badPunycode']);
     // An upper-case Latin letter (here Ü) can only come from a hand-made label.
@@ -235,16 +235,16 @@ describe('international names', () => {
 
   it('works out lookalikes and scripts label by label', () => {
     expect(lookalike('example')).toBeNull();
-    expect(lookalike('\u4f8b\u3048')).toBeNull();
+    expect(lookalike('\u4F8B\u3048')).toBeNull();
     expect(lookalike('\u0430pple')).toEqual({ reads: 'apple', letters: ['\u0430'] });
     expect(lookalike('\u0435x\u0430mpl\u0435')).toEqual({
       reads: 'example',
       letters: ['\u0435', '\u0430'],
     });
     expect(mixedScripts('example')).toBeNull();
-    expect(mixedScripts('\u65e5\u672c\u3054abc')).toBeNull();
-    expect(mixedScripts('\ud55c\uad6dabc')).toBeNull();
-    expect(mixedScripts('ab\u03b4c')).toEqual(['latin', 'greek']);
+    expect(mixedScripts('\u65E5\u672C\u3054abc')).toBeNull();
+    expect(mixedScripts('\uD55C\uAD6Dabc')).toBeNull();
+    expect(mixedScripts('ab\u03B4c')).toEqual(['latin', 'greek']);
     expect(mixedScripts('123-456')).toBeNull();
   });
 });
@@ -320,7 +320,7 @@ describe('hidden characters and hostile input', () => {
     const analysis = await analyzeUrl('https://example.com\u0000.evil.example.net/');
     expect(analysis.findings[0]).toMatchObject({ id: 'control', severity: 'high' });
     expect(analysis.host).toBe('example.com.evil.example.net');
-    expect(visible('a\u0000b\u007f')).toBe('a⟨U+0000⟩b⟨U+007F⟩');
+    expect(visible('a\u0000b\u007F')).toBe('a⟨U+0000⟩b⟨U+007F⟩');
   });
 
   it('handles 100,000 characters quickly and shows a shortened address', async () => {
@@ -561,7 +561,7 @@ describe('the same answer in every engine', () => {
   it('leaves a broken xn-- label beside non-ASCII letters to the engine, which refuses it', async () => {
     // Proves Node's refusal; Chromium, WebKit and Firefox were found to refuse them too by
     // running this logic in each browser during review.
-    for (const text of ['http://\u00e4.xn--abc-/', 'http://\u00e4.xn--u-ccb.com/']) {
+    for (const text of ['http://\u00E4.xn--abc-/', 'http://\u00E4.xn--u-ccb.com/']) {
       await expect(analyzeUrl(text)).rejects.toThrow('cannot be read as a link');
     }
   });

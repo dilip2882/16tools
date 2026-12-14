@@ -149,7 +149,7 @@ describe('Greek (ELOT 743)', () => {
   });
 
   it('turns the Greek question mark into ?', () => {
-    expect(t('Τι κάνεις\u037e')).toBe('Ti kaneis?');
+    expect(t('Τι κάνεις\u037E')).toBe('Ti kaneis?');
   });
 
   it('is transliterated whatever Cyrillic scheme is chosen', () => {

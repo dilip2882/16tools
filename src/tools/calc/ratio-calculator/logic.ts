@@ -61,7 +61,7 @@ function divide(x: Rational, y: Rational): Rational {
 }
 
 function group(digits: string): string {
-  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return digits.replaceAll(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
 /** Writes a fraction as a decimal rounded half away from zero to `places` places. */

@@ -199,8 +199,9 @@ export function runChain(
     before += weight;
     context.onProgress?.(before / total);
   }
-  if (!owned)
+  if (!owned) {
     current = { sampleRate: audio.sampleRate, channels: audio.channels.map((c) => c.slice()) };
+  }
   const length = frames(current);
   return {
     audio: current,

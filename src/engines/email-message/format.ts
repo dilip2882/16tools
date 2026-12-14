@@ -11,7 +11,7 @@ export function formatAddress(address: EmailAddress): string {
   const mailbox = address.address.trim();
   if (!name) return mailbox;
   if (!mailbox) return name;
-  const shown = /[",:;<>@()[\]\\]/.test(name) ? `"${name.replace(/(["\\])/g, '\\$1')}"` : name;
+  const shown = /[",:;<>@()[\]\\]/.test(name) ? `"${name.replaceAll(/(["\\])/g, '\\$1')}"` : name;
   return code`${shown} <${mailbox}>`;
 }
 
@@ -39,8 +39,9 @@ export function keyHeaders(message: EmailMessage): KeyHeader[] {
     if (value) out.push({ field, value });
   };
   add('from', formatAddresses(message.from));
-  if (message.sender && message.sender.address !== message.from[0]?.address)
+  if (message.sender && message.sender.address !== message.from[0]?.address) {
     add('sender', formatAddress(message.sender));
+  }
   add('reply-to', formatAddresses(message.replyTo));
   add('to', formatAddresses(message.to));
   add('cc', formatAddresses(message.cc));

@@ -189,7 +189,7 @@ function anonymiseTags(
   const namePattern = new RegExp(`(\\s${nameAttr}=")[^"]*(")`);
   const initialsPattern = initialsAttr ? new RegExp(`(\\s${initialsAttr}=")[^"]*(")`) : null;
   const alsoPatterns = alsoName.map((attr) => new RegExp(`(\\s${attr}=")[^"]*(")`));
-  return xml.replace(tag, (whole: string, real: string) => {
+  return xml.replaceAll(tag, (whole: string, real: string) => {
     let out = whole.replace(
       namePattern,
       (_m, a: string, b: string) => `${a}${aliases.name(real)}${b}`,
@@ -223,15 +223,15 @@ function stripAttributes(text: string, pattern: RegExp): string {
 
 /** Applies `pattern` inside start tags only, so text that looks like an attribute is kept. */
 function removeFromTags(xml: string, pattern: RegExp): string {
-  return xml.replace(/<[^>]+>/g, (tag) => stripAttributes(tag, pattern));
+  return xml.replaceAll(/<[^>]+>/g, (tag) => stripAttributes(tag, pattern));
 }
 
 export function cleanWordPart(name: string, xml: string, options: Options, aliases: Aliases) {
   let out = removeFromTags(xml, RSID_ATTRIBUTES);
   if (name === 'word/settings.xml') {
-    out = out.replace(RSID_TABLE, '').replace(ATTACHED_TEMPLATE, '');
+    out = out.replaceAll(RSID_TABLE, '').replaceAll(ATTACHED_TEMPLATE, '');
   }
-  if (name === 'word/people.xml') out = out.replace(PRESENCE, '');
+  if (name === 'word/people.xml') out = out.replaceAll(PRESENCE, '');
   if (options.anonymise) {
     out = anonymiseTags(out, 'w:author', 'w:initials', aliases);
     out = anonymiseTags(out, 'w15:author', null, aliases);
@@ -244,12 +244,12 @@ export function cleanExcelPart(name: string, xml: string, options: Options, alia
   let out = xml;
   if (name === 'xl/workbook.xml') {
     out = out
-      .replace(ALTERNATE_CONTENT_BLOCK, (block) => (block.includes('<x15ac:absPath') ? '' : block))
-      .replace(ABS_PATH, '');
+      .replaceAll(ALTERNATE_CONTENT_BLOCK, (block) => (block.includes('<x15ac:absPath') ? '' : block))
+      .replaceAll(ABS_PATH, '');
   }
   if (!options.anonymise) return out;
   if (/^xl\/comments[^/]*\.xml$/.test(name)) {
-    out = out.replace(
+    out = out.replaceAll(
       /(<author>)([^<]*)(<\/author>)/g,
       // A "tc=" author holds only the id that ties a note to its threaded comment; Excel needs it.
       (whole: string, a: string, real: string, b: string) =>
@@ -278,7 +278,7 @@ export function cleanPowerPointPart(
   }
   if (name === 'ppt/authors.xml') {
     // Modern comments identify an author by userId and providerId too; "None" marks a local user.
-    return anonymiseTags(xml, 'name', 'initials', aliases, ['userId']).replace(
+    return anonymiseTags(xml, 'name', 'initials', aliases, ['userId']).replaceAll(
       /(\sproviderId=")[^"]*(")/g,
       '$1None$2',
     );
@@ -297,7 +297,7 @@ function rewriter(
     if (name === 'docProps/app.xml') return cleanApp(xml);
     if (name === 'docProps/custom.xml') return EMPTY_CUSTOM;
     if (kind === 'word') {
-      if (name === 'word/_rels/settings.xml.rels') return xml.replace(TEMPLATE_RELATIONSHIP, '');
+      if (name === 'word/_rels/settings.xml.rels') return xml.replaceAll(TEMPLATE_RELATIONSHIP, '');
       if (/^word\/[^/]+\.xml$/.test(name)) return cleanWordPart(name, xml, options, aliases);
     }
     if (kind === 'excel' && /^xl\/.+\.xml$/.test(name)) {
@@ -368,13 +368,13 @@ function firstText(xml: string, localName: string): string | null {
 
 function unescapeXml(text: string): string {
   return text
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&#x([0-9a-f]+);/gi, (_m, hex: string) => safeChar(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_m, dec: string) => safeChar(Number(dec)))
-    .replace(/&amp;/g, '&');
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&apos;', "'")
+    .replaceAll(/&#x([0-9a-f]+);/gi, (_m, hex: string) => safeChar(parseInt(hex, 16)))
+    .replaceAll(/&#(\d+);/g, (_m, dec: string) => safeChar(Number(dec)))
+    .replaceAll('&amp;', '&');
 }
 
 function safeChar(cp: number): string {

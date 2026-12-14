@@ -215,7 +215,7 @@ export function tokenize(source: string): Token[] {
   const tokens: Token[] = [];
   // Lower-cased once, for finding end tags in any case. ASCII only, so that
   // every offset still matches the source (toLowerCase can change lengths).
-  const lowered = source.replace(/[A-Z]+/g, (run) => run.toLowerCase());
+  const lowered = source.replaceAll(/[A-Z]+/g, (run) => run.toLowerCase());
   const textParts: string[] = [];
   let i = 0;
   const len = source.length;
@@ -260,7 +260,7 @@ export function tokenize(source: string): Token[] {
       const close = source.indexOf('>', i + 2);
       const end = close === -1 ? len : close + 1;
       flush();
-      tokens.push({ kind: 'verbatim', raw: source.slice(i, end).replace(HTML_SPACE, ' ') });
+      tokens.push({ kind: 'verbatim', raw: source.slice(i, end).replaceAll(HTML_SPACE, ' ') });
       i = end;
       continue;
     }
@@ -409,7 +409,7 @@ export async function minifyHtml(
           out.push(token.value);
           break;
         }
-        let value = token.value.replace(HTML_SPACE, ' ');
+        let value = token.value.replaceAll(HTML_SPACE, ' ');
         // A script or style is not displayed, so the words on either side of
         // it meet: in "a <script></script> b" one of the spaces must stay.
         const words = value.trim() !== '';
@@ -428,8 +428,9 @@ export async function minifyHtml(
         let attrs = token.attrs;
         if (csso) {
           attrs = attrs.map((attr) => {
-            if (lower(attr.name) !== 'style' || !attr.value || attr.value.includes('&'))
+            if (lower(attr.name) !== 'style' || !attr.value || attr.value.includes('&')) {
               return attr;
+            }
             if (!cssParses(csso, attr.value, 'declarationList')) return attr;
             const css = csso.minifyBlock(attr.value).css;
             if (attr.quote === '' || css.includes(attr.quote)) return attr;

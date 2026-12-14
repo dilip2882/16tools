@@ -84,8 +84,9 @@ export function parseBinaryXml(bytes: Uint8Array): XmlElement {
     } else if (type === RES_XML_START_NAMESPACE && strings) {
       prefixes.set(strings.get(c.u32(at + 20)), strings.get(c.u32(at + 16)));
     } else if (type === RES_XML_START_ELEMENT && strings) {
-      if (stack.length > MAX_DEPTH || ++elements > MAX_ELEMENTS)
+      if (stack.length > MAX_DEPTH || ++elements > MAX_ELEMENTS) {
         throw new ToolError(s.manifestTooLarge);
+      }
       const pool = strings;
       const name = pool.get(c.u32(at + 20));
       const attrStart = c.u16(at + 24);
@@ -151,10 +152,10 @@ export function findAll(element: XmlElement, name: string): XmlElement[] {
 
 function escapeXml(text: string): string {
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 }
 
 /** The tree written back out as ordinary XML text, two spaces per level. */

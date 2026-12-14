@@ -22,7 +22,7 @@ export async function labelPdf(
   onProgress?: (fraction: number) => void,
 ): Promise<LabelPdf> {
   const labels = withCopies(await readLabels(text, options), options).map((lines) =>
-    lines.map((line) => cleanText(line).replace(/\s+/g, ' ').trim()),
+    lines.map((line) => cleanText(line).replaceAll(/\s+/g, ' ').trim()),
   );
   const all = labelText(labels);
   const scripts = complexScripts(all);

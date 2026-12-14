@@ -48,7 +48,7 @@ const identity = (r: number, g: number, b: number): Triple => [r, g, b];
 
 describe('parseCube', () => {
   it('reads a title, comments, blank lines and CRLF endings', () => {
-    const text = `# made by hand\r\nTITLE "Test look"\r\n\r\n${cubeText(2, identity).replace(/\n/g, '\r\n')}`;
+    const text = `# made by hand\r\nTITLE "Test look"\r\n\r\n${cubeText(2, identity).replaceAll('\n', '\r\n')}`;
     const lut = parseCube(text);
     expect(lut.title).toBe('Test look');
     expect(lut.size3d).toBe(2);

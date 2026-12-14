@@ -70,7 +70,7 @@ function fromCodePoint(cp: number, whole: string): string {
 /** Replaces the five XML entities and numeric references. Others are left as written. */
 export function decodeXmlText(raw: string): string {
   if (!raw.includes('&')) return raw;
-  return raw.replace(
+  return raw.replaceAll(
     /&(?:#(\d{1,8})|#x([0-9a-fA-F]{1,8})|([A-Za-z][A-Za-z0-9]{0,31}));/g,
     (whole: string, dec?: string, hex?: string, name?: string) => {
       if (dec !== undefined) return fromCodePoint(Number(dec), whole);
@@ -132,10 +132,10 @@ export function htmlToText(html: string): string {
   text = cut(text, '<style', '</style>');
   return (
     text
-      .replace(/<\/?(?:p|div|br|li|h[1-6]|blockquote|tr)\b[^>]*>/gi, ' ')
+      .replaceAll(/<\/?(?:p|div|br|li|h[1-6]|blockquote|tr)\b[^>]*>/gi, ' ')
       // As in HTML, "<" starts a tag only before a letter, "/", "!" or "?"; "a < b" is text.
-      .replace(/<[A-Za-z/!?][^>]*>/g, '')
-      .replace(
+      .replaceAll(/<[A-Za-z/!?][^>]*>/g, '')
+      .replaceAll(
         /&(?:#(\d{1,8})|#x([0-9a-fA-F]{1,8})|([A-Za-z][A-Za-z0-9]{0,31}));/g,
         (whole: string, dec?: string, hex?: string, name?: string) => {
           if (dec !== undefined) return fromCodePoint(Number(dec), whole);
@@ -145,7 +145,7 @@ export function htmlToText(html: string): string {
             : whole;
         },
       )
-      .replace(/\s+/g, ' ')
+      .replaceAll(/\s+/g, ' ')
       .trim()
   );
 }
@@ -309,8 +309,9 @@ function requireField(ctx: Context, item: number, parent: XmlElement, name: stri
 }
 
 function checkUrl(ctx: Context, item: number, name: string, value: string): void {
-  if (value && !isAbsoluteUrl(value))
+  if (value && !isAbsoluteUrl(value)) {
     ctx.problems.push({ item, severity: 'warning', message: s.notAbsoluteUrl(name, value) });
+  }
 }
 
 function rssDate(ctx: Context, item: number, parent: XmlElement, name: string): number | null {
@@ -322,8 +323,9 @@ function rssDate(ctx: Context, item: number, parent: XmlElement, name: string): 
     return null;
   }
   if (parsed.noZone) ctx.problems.push({ item, severity: 'warning', message: s.noTimeZone(name) });
-  if (parsed.twoDigitYear)
+  if (parsed.twoDigitYear) {
     ctx.problems.push({ item, severity: 'warning', message: s.twoDigitYear(name) });
+  }
   return parsed.time;
 }
 
@@ -331,8 +333,9 @@ function dcDate(ctx: Context, item: number, parent: XmlElement): number | null {
   const raw = childText(parent, 'dc:date');
   if (!raw) return null;
   const time = parseW3cDate(raw, false);
-  if (time === null)
+  if (time === null) {
     ctx.problems.push({ item, severity: 'error', message: s.badW3cDate('dc:date', raw) });
+  }
   return time;
 }
 
@@ -342,20 +345,22 @@ function checkDuplicates(ctx: Context, items: FeedItem[], name: string): void {
     if (!item.id) continue;
     const first = seen.get(item.id);
     if (first === undefined) seen.set(item.id, item.index);
-    else
+    else {
       ctx.problems.push({
         item: item.index,
         severity: 'warning',
         message: s.duplicateId(name, item.id, first),
       });
+    }
   }
 }
 
 function readRss2(root: XmlElement, ctx: Context): Feed {
   const version = attr(root, 'version') ?? '';
   if (!version) ctx.problems.push({ item: 0, severity: 'warning', message: s.missingVersion });
-  else if (!['2.0', '2.0.1', '0.91', '0.92'].includes(version))
+  else if (!['2.0', '2.0.1', '0.91', '0.92'].includes(version)) {
     ctx.problems.push({ item: 0, severity: 'warning', message: s.oddVersion(version) });
+  }
 
   const channels = elements(root).filter((e) => e.name === 'channel');
   const channel = channels[0];
@@ -363,8 +368,9 @@ function readRss2(root: XmlElement, ctx: Context): Feed {
     ctx.problems.push({ item: 0, severity: 'error', message: s.noChannel });
     return emptyFeed('rss2', version || '2.0', ctx);
   }
-  if (channels.length > 1)
+  if (channels.length > 1) {
     ctx.problems.push({ item: 0, severity: 'warning', message: s.manyChannels });
+  }
 
   const title = requireField(ctx, 0, channel, 'title');
   const link = requireField(ctx, 0, channel, 'link');
@@ -379,19 +385,21 @@ function readRss2(root: XmlElement, ctx: Context): Feed {
       const itemTitle = childText(el, 'title');
       const rawDescription = childText(el, 'description');
       const encoded = childText(el, 'content:encoded');
-      if (!itemTitle && !rawDescription)
+      if (!itemTitle && !rawDescription) {
         ctx.problems.push({
           item: index,
           severity: 'error',
           message: s.itemNeedsTitleOrDescription,
         });
+      }
       const itemLink = childText(el, 'link');
       checkUrl(ctx, index, 'link', itemLink);
       const guidEl = child(el, 'guid');
       const guid = guidEl ? textOf(guidEl).trim() : '';
       if (!guidEl) ctx.problems.push({ item: index, severity: 'warning', message: s.missingGuid });
-      else if (guid && (attr(guidEl, 'isPermaLink') ?? 'true') !== 'false' && !isAbsoluteUrl(guid))
+      else if (guid && (attr(guidEl, 'isPermaLink') ?? 'true') !== 'false' && !isAbsoluteUrl(guid)) {
         ctx.problems.push({ item: index, severity: 'warning', message: s.guidNotUrl(guid) });
+      }
       const date = rssDate(ctx, index, el, 'pubDate') ?? dcDate(ctx, index, el);
       return {
         index,
@@ -405,8 +413,9 @@ function readRss2(root: XmlElement, ctx: Context): Feed {
       };
     });
   checkDuplicates(ctx, items, 'guid');
-  if (items.length === 0)
+  if (items.length === 0) {
     ctx.problems.push({ item: 0, severity: 'warning', message: s.noItemsWarning });
+  }
 
   return {
     format: 'rss2',
@@ -432,18 +441,20 @@ function readEnclosure(ctx: Context, index: number, el: XmlElement | undefined):
     ['length', lengthText ?? ''],
     ['type', type],
   ] as const) {
-    if (!value.trim())
+    if (!value.trim()) {
       ctx.problems.push({ item: index, severity: 'error', message: s.enclosureMissing(name) });
+    }
   }
   let length: number | null = null;
   if (lengthText?.trim()) {
     if (/^\s*\d+\s*$/.test(lengthText)) length = Number(lengthText);
-    else
+    else {
       ctx.problems.push({
         item: index,
         severity: 'warning',
         message: s.enclosureBadLength(lengthText),
       });
+    }
   }
   checkUrl(ctx, index, 'enclosure', url);
   return { url, type, length };
@@ -479,8 +490,9 @@ function readRss1(root: XmlElement, ctx: Context): Feed {
       };
     });
   checkDuplicates(ctx, items, 'rdf:about');
-  if (items.length === 0)
+  if (items.length === 0) {
     ctx.problems.push({ item: 0, severity: 'warning', message: s.noItemsWarning });
+  }
   return {
     format: 'rss1',
     version: '1.0',
@@ -508,7 +520,7 @@ function atomText(el: XmlElement, name: string): string {
   if (!found) return '';
   const type = attr(found, 'type') ?? 'text';
   const text = textOf(found).trim();
-  return type === 'html' || type === 'xhtml' ? htmlToText(text) : text.replace(/\s+/g, ' ');
+  return type === 'html' || type === 'xhtml' ? htmlToText(text) : text.replaceAll(/\s+/g, ' ');
 }
 
 function atomDate(
@@ -521,8 +533,9 @@ function atomDate(
   const raw = childText(el, name);
   if (!raw) return null;
   const time = parseW3cDate(raw, true);
-  if (time === null)
+  if (time === null) {
     ctx.problems.push({ item, severity: 'error', message: s.badW3cDate(local, raw) });
+  }
   return time;
 }
 
@@ -531,7 +544,7 @@ function atomAuthor(ctx: Context, item: number, el: XmlElement, p: string): stri
   const names: string[] = [];
   for (const author of authors) {
     const name = childText(author, code`${p}name`);
-    if (name) names.push(name.replace(/\s+/g, ' '));
+    if (name) names.push(name.replaceAll(/\s+/g, ' '));
     else ctx.problems.push({ item, severity: 'error', message: s.atomNoName });
   }
   return names.join(', ');
@@ -540,12 +553,14 @@ function atomAuthor(ctx: Context, item: number, el: XmlElement, p: string): stri
 function readAtom(root: XmlElement, ctx: Context, prefix: string): Feed {
   const p = prefix ? code`${prefix}:` : '';
   const nsAttr = prefix ? code`xmlns:${prefix}` : 'xmlns';
-  if (attr(root, nsAttr) !== ATOM_NS)
+  if (attr(root, nsAttr) !== ATOM_NS) {
     ctx.problems.push({ item: 0, severity: 'warning', message: s.atomNamespace });
+  }
 
   const requireAtom = (item: number, el: XmlElement, local: string): void => {
-    if (!childText(el, code`${p}${local}`))
+    if (!childText(el, code`${p}${local}`)) {
       ctx.problems.push({ item, severity: 'error', message: s.missingField(local) });
+    }
   };
   requireAtom(0, root, 'id');
   requireAtom(0, root, 'title');
@@ -553,8 +568,9 @@ function readAtom(root: XmlElement, ctx: Context, prefix: string): Feed {
   const updated = atomDate(ctx, 0, root, code`${p}updated`, 'updated');
   const feedAuthor = atomAuthor(ctx, 0, root, p);
   const links = atomLinks(root, p);
-  if (!links.some((l) => l.rel === 'self'))
+  if (!links.some((l) => l.rel === 'self')) {
     ctx.problems.push({ item: 0, severity: 'warning', message: s.atomNoSelf });
+  }
 
   let everyEntryHasAuthor = true;
   const items = elements(root)
@@ -566,8 +582,9 @@ function readAtom(root: XmlElement, ctx: Context, prefix: string): Feed {
       requireAtom(index, el, 'updated');
       const entryLinks = atomLinks(el, p);
       const alternate = entryLinks.find((l) => l.rel === 'alternate');
-      if (!child(el, code`${p}content`) && !alternate)
+      if (!child(el, code`${p}content`) && !alternate) {
         ctx.problems.push({ item: index, severity: 'error', message: s.atomEntryNeedsLink });
+      }
       const author = atomAuthor(ctx, index, el, p);
       if (!author) everyEntryHasAuthor = false;
       const updatedAt = atomDate(ctx, index, el, code`${p}updated`, 'updated');
@@ -593,11 +610,13 @@ function readAtom(root: XmlElement, ctx: Context, prefix: string): Feed {
           : null,
       };
     });
-  if (!feedAuthor && (!everyEntryHasAuthor || items.length === 0))
+  if (!feedAuthor && (!everyEntryHasAuthor || items.length === 0)) {
     ctx.problems.push({ item: 0, severity: 'error', message: s.atomNoAuthor });
+  }
   checkDuplicates(ctx, items, 'id');
-  if (items.length === 0)
+  if (items.length === 0) {
     ctx.problems.push({ item: 0, severity: 'warning', message: s.noItemsWarning });
+  }
 
   return {
     format: 'atom',
@@ -607,7 +626,7 @@ function readAtom(root: XmlElement, ctx: Context, prefix: string): Feed {
     description: atomText(root, code`${p}subtitle`),
     language: attr(root, 'xml:lang') ?? '',
     updated,
-    generator: childText(root, code`${p}generator`).replace(/\s+/g, ' '),
+    generator: childText(root, code`${p}generator`).replaceAll(/\s+/g, ' '),
     items,
     problems: ctx.problems,
   };

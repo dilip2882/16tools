@@ -100,8 +100,9 @@ export function outputFrameRate(
 /** The keyframe a fast cut at `time` starts from: the latest at or before it, else the first. */
 export function keyframeFor(keyframes: readonly number[], time: number): number {
   let best: number | null = null;
-  for (const t of keyframes)
+  for (const t of keyframes) {
     if (t <= time + TIME_EPSILON) best = best === null ? t : Math.max(best, t);
+  }
   return best ?? keyframes[0] ?? 0;
 }
 
@@ -452,8 +453,9 @@ export function elementFrameTimes(plan: Plan): { rate: number; times: number[] }
   const speed = (plan.end - plan.start) / Math.max(1e-6, plan.outputDuration);
   const rate = Math.min(ELEMENT_MAX_RATE, outputRate / Math.max(1e-6, speed));
   const times: number[] = [];
-  for (let k = 0; plan.start + k / rate < plan.end - 1e-6; k += 1)
+  for (let k = 0; plan.start + k / rate < plan.end - 1e-6; k += 1) {
     times.push(plan.start + k / rate);
+  }
   return { rate, times };
 }
 

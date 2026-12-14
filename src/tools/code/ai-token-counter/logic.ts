@@ -799,14 +799,14 @@ export function resolveContextLimit(
 
 export function formatVisibleToken(text: string, showWhitespace: boolean): string {
   if (!showWhitespace) {
-    return text.replace(/\r\n/g, '↵\n').replace(/\n/g, '↵\n').replace(/\r/g, '↵');
+    return text.replaceAll('\r\n', '↵\n').replaceAll('\n', '↵\n').replaceAll('\r', '↵');
   }
   return text
-    .replace(/\r\n/g, '↵\n')
-    .replace(/\n/g, '↵\n')
-    .replace(/\r/g, '↵')
-    .replace(/\t/g, '→')
-    .replace(/ /g, '·');
+    .replaceAll('\r\n', '↵\n')
+    .replaceAll('\n', '↵\n')
+    .replaceAll('\r', '↵')
+    .replaceAll('	', '→')
+    .replaceAll(' ', '·');
 }
 
 export function formatUsd(amount: number): string {

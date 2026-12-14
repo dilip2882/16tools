@@ -95,8 +95,9 @@ export async function pageCopier(source: PDFDocument): Promise<PageCopier> {
         }
       }
       const kids = node.lookup(key('Kids'));
-      if (kids instanceof PDFArray)
+      if (kids instanceof PDFArray) {
         for (const kid of kids.asArray()) nodes.push(context.lookup(kid));
+      }
     }
     return found;
   };

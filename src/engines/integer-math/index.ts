@@ -27,7 +27,7 @@ const DIGIT_GROUPING = /(\d)[\s_   ]+(?=\d)/g;
 export function parseInteger(text: string, maxDigits = 1000): bigint {
   const trimmed = text.trim();
   if (trimmed === '') throw new ToolError(s.empty);
-  const compact = trimmed.replace(DIGIT_GROUPING, '$1').replace(/^\+/, '');
+  const compact = trimmed.replaceAll(DIGIT_GROUPING, '$1').replace(/^\+/, '');
   if (!INTEGER.test(compact)) {
     const shown = trimmed.length > 40 ? `${trimmed.slice(0, 40)}…` : trimmed;
     throw new ToolError(s.notAnInteger(shown), {

@@ -48,7 +48,7 @@ export type WalkOptions = {
 
 /** "/photos/2024/" -> "photos/2024". */
 export function cleanPath(path: string): string {
-  return path.replace(/^\/+|\/+$/g, '');
+  return path.replaceAll(/^\/+|\/+$/g, '');
 }
 
 function sizeOf(entry: FileEntryLike): Promise<number> {

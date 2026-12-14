@@ -116,7 +116,7 @@ describe('Word documents', () => {
   it('removes revision ids, dates and the template path', async () => {
     const { text } = await cleanToText(docx());
     const doc = text('word/document.xml');
-    expect(doc.replace(/<w:t[ >][^<]*<\/w:t>/g, '')).not.toMatch(/rsid|w:date|dateUtc/);
+    expect(doc.replaceAll(/<w:t[ >][^<]*<\/w:t>/g, '')).not.toMatch(/rsid|w:date|dateUtc/);
     // Text that merely looks like these attributes is content, and stays.
     expect(doc).toContain('Set w:rsidR="00FF" and w:date="2020" by hand.');
     expect(doc).toContain('<w:p>');

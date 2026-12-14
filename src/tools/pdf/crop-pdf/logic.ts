@@ -143,8 +143,9 @@ export function pageTrims(
   pageCount: number,
   found: readonly (Sides | null)[] | null,
 ): Sides[] {
-  if (options.mode === 'amounts')
+  if (options.mode === 'amounts') {
     return Array.from({ length: pageCount }, () => amountSides(options));
+  }
   if (!found || found.length !== pageCount) throw new ToolError(s.wrongCount);
   if (found.every((sides) => sides === null)) {
     throw new ToolError(s.allBlank, { detail: s.allBlankDetail });

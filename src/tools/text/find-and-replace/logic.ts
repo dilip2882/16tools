@@ -10,7 +10,7 @@ export const MAX_OUTPUT_LENGTH = 64 * 1024 * 1024;
 const WORD = /[\p{L}\p{N}\p{M}_]/u;
 
 function escapeRegex(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+  return text.replaceAll(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 }
 
 /**

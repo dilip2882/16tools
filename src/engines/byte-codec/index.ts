@@ -120,7 +120,7 @@ export function parseBytes(text: string, radix: Radix): Uint8Array {
 /** Reads Unicode code points written in one radix, one number per character. */
 export function parseCodePoints(text: string, radix: Radix): number[] {
   const values: number[] = [];
-  const source = radix === 'hex' ? text.replace(/u\+/gi, ' ') : text;
+  const source = radix === 'hex' ? text.replaceAll(/u\+/gi, ' ') : text;
   for (const token of tokens(source, radix)) {
     if (!DIGITS[radix].test(token)) throw new ToolError(s.badToken(token, radixName(radix)));
     const digits = token.replace(/^0+(?=.)/, '');

@@ -27,7 +27,7 @@ export type ItemRow = {
 
 /** Text a spreadsheet would run as a formula is kept as text, as the site's other CSV writers do. */
 export function csvCell(text: string): string {
-  const flat = text.replace(/[\r\n]+/g, ' ');
+  const flat = text.replaceAll(/[\r\n]+/g, ' ');
   return looksLikeFormula(flat) ? `'${flat}` : flat;
 }
 

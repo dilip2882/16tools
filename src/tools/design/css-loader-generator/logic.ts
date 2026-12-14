@@ -161,10 +161,10 @@ export function buildCss(options: Options, cls: string = CLASS_NAME): string {
 
 function escapeAttribute(text: string): string {
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
 }
 
 /** The markup: one element with role="status" and a label, plus any dots or bars. */

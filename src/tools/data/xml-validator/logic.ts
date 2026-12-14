@@ -27,7 +27,7 @@ export function excerpt(text: string, problem: XmlProblem): string {
       shown = chars.slice(0, MAX_EXCERPT_CHARS);
     }
     const gutter = String(number).padStart(width, ' ');
-    out.push(code`${gutter} | ${shown.join('').replace(/\t/g, ' ')}`);
+    out.push(code`${gutter} | ${shown.join('').replaceAll('	', ' ')}`);
     if (number === problem.line) {
       out.push(code`${' '.repeat(width)} | ${' '.repeat(Math.max(0, caretColumn - 1))}^`);
     }

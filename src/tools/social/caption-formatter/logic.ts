@@ -52,7 +52,7 @@ export type CaptionResult = {
 
 export function formatCaption(input: string, options: Options): CaptionResult {
   let lines = input
-    .replace(/\r\n?/gu, '\n')
+    .replaceAll(/\r\n?/gu, '\n')
     .split('\n')
     .map((line) => line.replace(/\s+$/u, ''));
 

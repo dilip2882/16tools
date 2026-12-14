@@ -33,11 +33,11 @@ const FONTS = {
 
 export function escapeHtml(text: string): string {
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\'', '&#39;');
 }
 
 /** A web address the person typed, as an http(s) URL, or null if it is not one. */
@@ -70,7 +70,7 @@ export function isEmail(value: string): boolean {
 
 /** A tel: link for a phone number as written, keeping a leading + and the digits. */
 export function telHref(phone: string): string | null {
-  const digits = phone.replace(/[^\d+]/gu, '').replace(/(?!^)\+/gu, '');
+  const digits = phone.replaceAll(/[^\d+]/gu, '').replaceAll(/(?!^)\+/gu, '');
   return /\d{3,}/u.test(digits) ? code`tel:${digits}` : null;
 }
 
@@ -267,11 +267,12 @@ export function buildSignature(options: Options): Signature {
       ],
     });
   } else {
-    if (image)
+    if (image) {
       rows.push({
         tag: 'tr',
         children: [{ tag: 'td', style: { 'padding-bottom': '10px' }, children: [image] }],
       });
+    }
     rows.push({ tag: 'tr', children: [details] });
   }
 
@@ -325,8 +326,9 @@ export function toHtml(node: SigNode | string): string {
   const attributes = Object.entries(node.attrs ?? {}).map(
     ([key, value]) => code` ${key}="${escapeHtml(value)}"`,
   );
-  if (node.style && Object.keys(node.style).length > 0)
+  if (node.style && Object.keys(node.style).length > 0) {
     attributes.push(code` style="${escapeHtml(styleText(node.style))}"`);
+  }
   const open = `<${node.tag}${attributes.join('')}>`;
   if (node.tag === 'br' || node.tag === 'img') return open;
   return `${open}${(node.children ?? []).map(toHtml).join('')}</${node.tag}>`;
@@ -359,6 +361,6 @@ export function toPlainText(node: SigNode | string): string {
     .split('\n')
     .map((line) => line.trimEnd())
     .join('\n')
-    .replace(/\n{3,}/gu, '\n\n')
+    .replaceAll(/\n{3,}/gu, '\n\n')
     .trim();
 }

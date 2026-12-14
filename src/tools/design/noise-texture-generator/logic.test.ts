@@ -111,10 +111,11 @@ describe('renderNoise', () => {
       [2049, 10],
       [0, 10],
       [10, 1.5],
-    ] as const)
+    ] as const) {
       expect(() => renderNoise(w, h, base)).toThrow(
         'Width and height must be whole numbers from 1 to 2048 pixels.',
       );
+    }
   });
 
   it('works for a one-pixel texture', () => {

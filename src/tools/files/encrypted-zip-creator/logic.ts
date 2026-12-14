@@ -66,8 +66,8 @@ export function archiveFileName(name: string): string {
   const base = name
     .trim()
     .replace(/\.zip$/i, '')
-    .replace(/[\u0000-\u001f\u007f<>:"/\\|?*]+/g, '-')
-    .replace(/^[.\s-]+|[.\s]+$/g, '');
+    .replaceAll(/[\u0000-\u001F\u007F<>:"/\\|?*]+/g, '-')
+    .replaceAll(/^[.\s-]+|[.\s]+$/g, '');
   return `${base || code`protected`}.zip`;
 }
 
@@ -81,8 +81,8 @@ export function entryNames(names: readonly string[]): string[] {
   return uniqueNames(
     names.map((name) => {
       const flat = name
-        .replace(/[\\/]+/g, '_')
-        .replace(/[\u0000-\u001f\u007f-\u009f]/g, '_')
+        .replaceAll(/[\\/]+/g, '_')
+        .replaceAll(/[\u0000-\u001F\u007F-\u009F]/g, '_')
         .replace(/^\.+$/, '_');
       return flat || code`file`;
     }),

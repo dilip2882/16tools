@@ -129,7 +129,7 @@ class TextWriter {
   }
 
   text(raw: string): void {
-    const collapsed = raw.replace(HTML_SPACE, ' ');
+    const collapsed = raw.replaceAll(HTML_SPACE, ' ');
     if (collapsed.startsWith(' ')) this.pendingSpace = true;
     const words = collapsed.trim();
     if (words === '') return;
@@ -141,7 +141,7 @@ class TextWriter {
   preformatted(raw: string): void {
     if (raw === '') return;
     this.flush();
-    this.append(this.keepBreaks ? raw.replace(/\r\n?/g, '\n') : raw.replace(HTML_SPACE, ' '));
+    this.append(this.keepBreaks ? raw.replaceAll(/\r\n?/g, '\n') : raw.replaceAll(HTML_SPACE, ' '));
   }
 
   /** Text that is part of the layout, such as a tab between table cells or a list marker. */

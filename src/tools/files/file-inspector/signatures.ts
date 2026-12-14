@@ -431,8 +431,9 @@ function isoBmff(b: Uint8Array): Detected | null {
   if (known) return known;
   if (major.startsWith('3g')) return TYPES.threegp;
   const brands: string[] = [];
-  for (let o = 16; o + 4 <= Math.min(boxSize, b.length, 256); o += 4)
+  for (let o = 16; o + 4 <= Math.min(boxSize, b.length, 256); o += 4) {
     brands.push(ascii(b, o, o + 4));
+  }
   if (major === 'mif1' || major === 'msf1') {
     if (brands.includes('avif') || brands.includes('avis')) return TYPES.avif;
     if (brands.some((x) => x.startsWith('hei') || x.startsWith('hev'))) return TYPES.heic;

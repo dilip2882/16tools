@@ -93,8 +93,8 @@ describe('decodeImageText', () => {
     const bytes = new Uint8Array([...gifHeader(3, 2), 0xfb, 0xff, 0xfe]);
     const standard = b64(bytes);
     expect(standard).toMatch(/[+/]/);
-    const urlSafe = standard.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    const wrapped = urlSafe.replace(/(.{4})/g, '$1\n  ');
+    const urlSafe = standard.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+    const wrapped = urlSafe.replaceAll(/(.{4})/g, '$1\n  ');
     for (const text of [standard, urlSafe, wrapped, `data:image/gif;base64,${wrapped}`]) {
       const decoded = decodeImageText(text);
       expect(decoded?.format).toBe('gif');

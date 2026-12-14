@@ -84,7 +84,7 @@ function tokenize(
   const tokens: Token[] = [];
   for (const run of paragraph.runs) {
     const size = sizeOf(run, scale);
-    const text = cleanText(run.text.replace(/\u000B/g, '\n'));
+    const text = cleanText(run.text.replaceAll('\v', '\n'));
     for (const part of text.split(/(\n| +)/)) {
       if (part === '') continue;
       const kind = part === '\n' ? 'newline' : part.startsWith(' ') ? 'space' : 'word';
@@ -312,8 +312,9 @@ function attempt(
       }
       y += height;
     });
-    if (index < frame.paragraphs.length - 1)
+    if (index < frame.paragraphs.length - 1) {
       y += spacingOf(paragraph.spaceAfter, lines[lines.length - 1]?.maxSize ?? firstSize, scale);
+    }
   });
   return { pieces: mergePieces(pieces), height: y };
 }

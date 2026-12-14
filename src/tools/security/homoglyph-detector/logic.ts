@@ -526,8 +526,9 @@ export function inspect(input: string): Readout {
 
   if (count('bidi') > 0) sections.push({ kind: 'note', tone: 'warn', text: s.bidiNote });
   if (count('invisible') > 0) sections.push({ kind: 'note', tone: 'warn', text: s.invisibleNote });
-  if (count('wholeScript') > 0)
+  if (count('wholeScript') > 0) {
     sections.push({ kind: 'note', tone: 'warn', text: s.wholeScriptNote });
+  }
   if (mixedWords.length > 0) sections.push({ kind: 'note', tone: 'info', text: s.mixedNote });
   if (domain?.ascii && domain.ascii !== domain.unicode.toLowerCase()) {
     sections.push({ kind: 'note', tone: 'info', text: s.domainPunycodeNote });

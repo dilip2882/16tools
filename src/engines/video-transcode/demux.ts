@@ -95,8 +95,9 @@ export async function demux(source: ByteSource, signal?: AbortSignal): Promise<D
   const info = await readMediaContainer(source, { signal });
   signal?.throwIfAborted();
   const base = factsFromInfo(info);
-  if (info.family !== 'iso-bmff')
+  if (info.family !== 'iso-bmff') {
     return { facts: { ...base, notDemuxed: 'not-mp4' }, video: null, audio: null };
+  }
   if (info.fragmented) {
     return { facts: { ...base, notDemuxed: 'fragmented' }, video: null, audio: null };
   }
@@ -294,8 +295,9 @@ async function describe(
   entry: LooseEntry,
   kind: 'video' | 'audio',
 ): Promise<Uint8Array | null> {
-  if (kind === 'video')
+  if (kind === 'video') {
     return payload(source, entry.avcC ?? entry.hvcC ?? entry.av1C ?? entry.vpcC);
+  }
   const specific = entry.esds?.esd?.descs
     ?.find((d) => d.tag === 4)
     ?.descs?.find((d) => d.tag === 5);

@@ -43,8 +43,9 @@ export function parseResourceTable(bytes: Uint8Array): ResourceTable | null {
     const chunk = c.header(at);
     if (chunk.size < 8 || at + chunk.size > end) break;
     if (chunk.type === RES_STRING_POOL && !globalStrings) globalStrings = new StringPool(c, at);
-    if (chunk.type === RES_TABLE_PACKAGE)
+    if (chunk.type === RES_TABLE_PACKAGE) {
       readPackage(c, at, chunk.headerSize, at + chunk.size, values);
+    }
     at += chunk.size;
   }
 

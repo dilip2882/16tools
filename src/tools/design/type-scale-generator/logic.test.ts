@@ -64,10 +64,11 @@ describe('buildTypeScale', () => {
     expect(buildTypeScale({ ...base, prefix: '  font-size ', above: 0, below: 0 })[0]!.name).toBe(
       'font-size-0',
     );
-    for (const prefix of ['', '1step', 'Step', 'step size', 'ステップ', '__proto__', 'a;b'])
+    for (const prefix of ['', '1step', 'Step', 'step size', 'ステップ', '__proto__', 'a;b']) {
       expect(() => buildTypeScale({ ...base, prefix })).toThrow(
         'The variable name may contain only lowercase letters',
       );
+    }
   });
 
   it('reports a bad custom ratio in words', () => {

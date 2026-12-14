@@ -187,8 +187,9 @@ export function pageRanges(numbers: readonly number[], limit = 12): string {
       end += 1;
     }
     if (end - start >= 2) groups.push({ text: `${start}-${end}`, pages: end - start + 1 });
-    else
+    else {
       for (let page = start; page <= end; page += 1) groups.push({ text: String(page), pages: 1 });
+    }
   }
   const shown = groups.slice(0, Math.max(1, limit));
   const text = shown.map((group) => group.text).join(', ');

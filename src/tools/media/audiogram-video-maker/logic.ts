@@ -99,9 +99,9 @@ export function cleanCueText(lines: readonly string[]): string {
   return lines
     .map((line) =>
       line
-        .replace(/<[^>\n]*>/g, '')
-        .replace(/\{\\[^}\n]*\}/g, '')
-        .replace(/&(#\d{1,6}|[a-z]{2,6});/gi, (whole: string, name: string) => {
+        .replaceAll(/<[^>\n]*>/g, '')
+        .replaceAll(/\{\\[^}\n]*\}/g, '')
+        .replaceAll(/&(#\d{1,6}|[a-z]{2,6});/gi, (whole: string, name: string) => {
           if (name.startsWith('#')) {
             const value = Number(name.slice(1));
             return value > 0 && value <= 0x10ffff ? String.fromCodePoint(value) : whole;
@@ -375,8 +375,9 @@ export function wholeBars(levels: Float32Array, count: number): Float32Array {
     const from = Math.floor((b * levels.length) / bars.length);
     const to = Math.max(from + 1, Math.floor(((b + 1) * levels.length) / bars.length));
     let most = 0;
-    for (let i = from; i < Math.min(to, levels.length); i += 1)
+    for (let i = from; i < Math.min(to, levels.length); i += 1) {
       most = Math.max(most, levels[i] ?? 0);
+    }
     bars[b] = most;
   }
   return bars;

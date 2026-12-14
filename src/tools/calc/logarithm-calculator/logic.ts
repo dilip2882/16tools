@@ -16,8 +16,9 @@ function checkX(x: number): void {
 
 function checkBase(base: number): void {
   if (!Number.isFinite(base)) throw new ToolError(s.enterBase);
-  if (base <= 0 || base === 1)
+  if (base <= 0 || base === 1) {
     throw new ToolError(s.badBase, { detail: base === 1 ? s.badBaseDetail : undefined });
+  }
 }
 
 /**
@@ -55,7 +56,7 @@ export function baseOf(inputs: Inputs): number {
 export function logName(inputs: Inputs): string {
   if (inputs.base === 'e') return code`ln`;
   const base = formatReal(baseOf(inputs));
-  if (/^\d+$/.test(base)) return code`log${base.replace(/\d/g, (d) => SUBSCRIPT[Number(d)] ?? d)}`;
+  if (/^\d+$/.test(base)) return code`log${base.replaceAll(/\d/g, (d) => SUBSCRIPT[Number(d)] ?? d)}`;
   return code`log_${base}`;
 }
 

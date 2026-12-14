@@ -48,7 +48,7 @@ export function readPem(text: string): PemBlock[] {
     }
     if (blocks.length >= MAX_PEM_BLOCKS) throw new ToolError(s.tooManyBlocks(MAX_PEM_BLOCKS));
     const index = blocks.length + 1;
-    const body = text.slice(bodyStart, end.index).replace(HEADER_LINE, '');
+    const body = text.slice(bodyStart, end.index).replaceAll(HEADER_LINE, '');
     if (body.trim() === '') throw new ToolError(s.emptyBlock(index));
     let der: Uint8Array<ArrayBuffer>;
     try {
@@ -88,7 +88,7 @@ export function readArmoured(input: string | Uint8Array): ArmouredInput {
   const text = input.replace(/^﻿/, '');
   if (text.trim() === '') throw new ToolError(s.empty);
   if (text.includes('-----BEGIN')) return { format: 'pem', blocks: readPem(text) };
-  const compact = text.replace(/\s+/g, '');
+  const compact = text.replaceAll(/\s+/g, '');
   if (!/^[A-Za-z0-9+/_-]+={0,2}$/.test(compact) || compact.length < 4) {
     throw new ToolError(s.noPem);
   }

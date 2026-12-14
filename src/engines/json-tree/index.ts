@@ -71,7 +71,7 @@ const LITERALS: ReadonlyArray<[string, JsonValue]> = [
   ['false', false],
   ['null', null],
 ];
-const CONTROL = /[\u0000-\u001f]/;
+const CONTROL = /[\u0000-\u001F]/;
 
 /** Parses strict JSON (RFC 8259). A leading byte order mark is ignored. */
 export function parseJson(input: string): ParsedJson {

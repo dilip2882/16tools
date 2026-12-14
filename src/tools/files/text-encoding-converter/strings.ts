@@ -154,7 +154,7 @@ export const s = defineStrings('files/text-encoding-converter', {
     '• Added localization for Español, Français, Deutsch, and 日本語.',
   ].join('\r\n'),
   sampleMojibakeCp1252:
-    'CafÃ© Montmartre â€” â€œFresh espressoâ€\u009d for â‚¬4.50 (ZÃ¼rich & SÃ£o Paulo)',
+    'CafÃ© Montmartre â€” â€œFresh espressoâ€\u009D for â‚¬4.50 (ZÃ¼rich & SÃ£o Paulo)',
   sampleMojibakeDouble:
     'ResumÃƒÂ© for FranÃƒÂ§ois - naÃƒÂ¯ve & faÃƒÂ§ade (ZÃƒÂ¼rich & SÃƒÂ£o Paulo)',
   sampleMojibakeCyrillic: 'Ïðèâåò, ìèð! Òåñò êîäèðîâêè Windows-1251.',

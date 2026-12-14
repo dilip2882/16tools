@@ -151,7 +151,7 @@ export function splitColumnList(text: string): string[] {
  * and `\\` a backslash. Anything else is kept exactly as typed, spaces included.
  */
 export function readEscapes(text: string): string {
-  return text.replace(/\\([tn\\])/g, (_, char: string) =>
+  return text.replaceAll(/\\([tn\\])/g, (_, char: string) =>
     char === 't' ? '\t' : char === 'n' ? '\n' : '\\',
   );
 }

@@ -25,14 +25,16 @@ const enc = new TextEncoder();
 const latin1 = (text: string) => Array.from(text, (c) => c.charCodeAt(0));
 const utf16 = (text: string) => {
   const out = [0xff, 0xfe];
-  for (let i = 0; i < text.length; i++)
+  for (let i = 0; i < text.length; i++) {
     out.push(text.charCodeAt(i) & 0xff, text.charCodeAt(i) >> 8);
+  }
   return out;
 };
 const utf16be = (text: string) => {
   const out: number[] = [];
-  for (let i = 0; i < text.length; i++)
+  for (let i = 0; i < text.length; i++) {
     out.push(text.charCodeAt(i) >> 8, text.charCodeAt(i) & 0xff);
+  }
   return out;
 };
 const be32 = (n: number) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];

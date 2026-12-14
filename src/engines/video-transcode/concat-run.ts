@@ -237,8 +237,9 @@ export async function runConcat(
           };
         }
         const tile = tiled?.tiles[index];
-        if (tile)
+        if (tile) {
           lanes.audio = { table: trackOf(index, 'audio').table, index: tile.index, timing: tile };
+        }
         // A copy beside an encode is the small part of the work.
         const share = encodeVideo ? 0.05 : 1;
         await copyClip(source, sink, lanes, config, signal, (f) => report(index, f * share));

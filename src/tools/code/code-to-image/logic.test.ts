@@ -98,8 +98,9 @@ describe('highlightLines', () => {
 
   it('offers a loader for every language in the menu', () => {
     for (const option of fields.language.options) {
-      if (option.value !== 'plain')
+      if (option.value !== 'plain') {
         expect(Object.hasOwn(LANGUAGE_LOADERS, option.value)).toBe(true);
+      }
     }
   });
 });
@@ -216,10 +217,10 @@ describe('buildSvg', () => {
 
   it('writes well-formed XML when the code holds control characters', () => {
     // A form feed is common in older C and Python sources; XML 1.0 forbids it.
-    const lines = [[{ text: 'a\fb\u0000c\u001bd', scope: null }]];
+    const lines = [[{ text: 'a\fb\u0000c\u001Bd', scope: null }]];
     const layout = computeLayout(['a b c d'], options, fixed);
     const svg = buildSvg(lines, layout, { ...look, title: 'x\u0007y' });
-    expect(svg).not.toMatch(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/);
+    expect(svg).not.toMatch(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/);
     expect(svg).toContain('>a�b�c�d<');
   });
 });

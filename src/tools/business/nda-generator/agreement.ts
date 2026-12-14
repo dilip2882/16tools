@@ -71,7 +71,7 @@ export function buildAgreement(values: Options): Agreement {
   const first = partyText(values.firstParty, values.firstAddress);
   const second = partyText(values.secondParty, values.secondAddress);
   // A purpose written as a sentence would end in a full stop the clause adds itself.
-  const purpose = filled(values.purpose.replace(/\s+/g, ' ').replace(/[.\s]+$/u, ''));
+  const purpose = filled(values.purpose.replaceAll(/\s+/g, ' ').replace(/[.\s]+$/u, ''));
   const title = mutual ? s.titleMutual : s.titleOneWay;
 
   const clauses: Omit<Extract<Block, { kind: 'clause' }>, 'kind' | 'number'>[] = [

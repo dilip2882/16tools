@@ -112,10 +112,10 @@ const INVISIBLE = /[​-‏‪-‮⁠-⁤⁦-⁩﻿­]/gu;
 export function cleanText(text: string, tabSize = 4): string {
   return text
     .normalize('NFC')
-    .replace(/\r\n?|[\u2028\u2029]/g, '\n')
-    .replace(/\t/g, ' '.repeat(tabSize))
-    .replace(INVISIBLE, '')
-    .replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g, '');
+    .replaceAll(/\r\n?|[\u2028\u2029]/g, '\n')
+    .replaceAll('	', ' '.repeat(tabSize))
+    .replaceAll(INVISIBLE, '')
+    .replaceAll(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g, '');
 }
 
 /**

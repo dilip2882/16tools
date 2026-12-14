@@ -218,7 +218,7 @@ const NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 export function parseBig(text: string, name: string): Big {
   const trimmed = text.trim();
   if (!trimmed) throw new ToolError(s.empty(name));
-  const compact = trimmed.replace(/^[−–]/, '-').replace(/(\d)[\s_]+(?=\d)/g, '$1');
+  const compact = trimmed.replace(/^[−–]/, '-').replaceAll(/(\d)[\s_]+(?=\d)/g, '$1');
   if (!NUMBER.test(compact)) {
     throw new ToolError(s.notANumber(name), { detail: s.notANumberDetail });
   }
@@ -648,7 +648,7 @@ export function scientific(value: Big, significant = 10): string {
   if (value.isZero()) return '0';
   const rounded = value.toSignificantDigits(significant);
   const plain = rounded.toFixed();
-  if (Math.abs(value.e) < 12 && plain.replace(/[-.]/g, '').length <= 16) return plain;
+  if (Math.abs(value.e) < 12 && plain.replaceAll(/[-.]/g, '').length <= 16) return plain;
   const [mantissa = '0', exponent = '0'] = rounded.toExponential().split('e');
   return timesTenTo(mantissa, Number(exponent));
 }

@@ -145,8 +145,9 @@ export function checkRequest(request: RenderRequest): void {
     throw new ToolError(s.tooLong(MAX_SECONDS / 60));
   }
   if (!KITS.includes(request.kit)) throw new ToolError(s.badKit);
-  if (request.sampleRate !== 44_100 && request.sampleRate !== 48_000)
+  if (request.sampleRate !== 44_100 && request.sampleRate !== 48_000) {
     throw new ToolError(s.badRate);
+  }
   if (!request.pattern.some((row) => row.some(Boolean))) throw new ToolError(s.emptyPattern);
 }
 

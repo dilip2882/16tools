@@ -107,7 +107,7 @@ describe('helpers', () => {
 
 describe('layoutFront', () => {
   it('places every line of the sample inside the safe area', () => {
-    for (const frontLayout of ['left', 'center'] as const)
+    for (const frontLayout of ['left', 'center'] as const) {
       for (const orientation of ['landscape', 'portrait'] as const) {
         const options = { ...defaults, frontLayout, orientation };
         const { width, height } = cardGeometry(options);
@@ -138,6 +138,7 @@ describe('layoutFront', () => {
             expect(current.y - current.size).toBeGreaterThanOrEqual(previous.y - 0.01);
         }
       }
+    }
   });
 
   it('fills the bleed with the background', () => {

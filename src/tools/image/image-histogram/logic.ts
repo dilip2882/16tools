@@ -83,10 +83,12 @@ export function clippingWarnings(h: Histogram): string[] {
   const warnings: string[] = [];
   for (const key of CHANNELS) {
     const stats = channelStats(h[key]);
-    if (stats.atWhite >= CLIP_SHARE)
+    if (stats.atWhite >= CLIP_SHARE) {
       warnings.push(s.clippedHighlights(channelName(key), stats.atWhite));
-    if (stats.atBlack >= CLIP_SHARE)
+    }
+    if (stats.atBlack >= CLIP_SHARE) {
       warnings.push(s.clippedShadows(channelName(key), stats.atBlack));
+    }
   }
   return warnings;
 }

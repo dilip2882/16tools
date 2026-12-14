@@ -448,8 +448,9 @@ function needsStandIn(info: CharInfo): boolean {
 
 /** What to show in the character column: the character, or a label for one that will not show. */
 export function displayChar(info: CharInfo, data: UnicodeData): string {
-  if (needsStandIn(info))
+  if (needsStandIn(info)) {
     return s.standIn(abbreviation(data, info.codePoint) ?? hex(info.codePoint));
+  }
   if (info.flags.has('combining') && !info.flags.has('sequence')) return s.withBase(info.char);
   return info.char;
 }

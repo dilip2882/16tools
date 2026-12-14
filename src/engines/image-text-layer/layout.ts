@@ -84,7 +84,7 @@ export function wrapText(
 ): string[] {
   if (text.trim() === '') return [];
   const lines: string[] = [];
-  for (const paragraph of text.replace(/\r\n?/g, '\n').split('\n')) {
+  for (const paragraph of text.replaceAll(/\r\n?/g, '\n').split('\n')) {
     let line = '';
     for (const word of paragraph.split(/[ \t]+/)) {
       if (!word) continue;

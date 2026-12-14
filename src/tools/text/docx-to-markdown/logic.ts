@@ -109,7 +109,7 @@ export async function convertDocx(
     const body = await cleanHtmlSource(html);
     if (!body.trim()) throw new ToolError(s.empty);
     const heading = new DOMParser().parseFromString(body, 'text/html').querySelector('h1');
-    const title = heading?.textContent?.replace(/\s+/g, ' ').trim() || base;
+    const title = heading?.textContent?.replaceAll(/\s+/g, ' ').trim() || base;
     document = {
       name: code`${base}.html`,
       blob: new Blob([htmlDocument(body, title)], { type: 'text/html' }),

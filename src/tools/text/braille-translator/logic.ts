@@ -30,7 +30,7 @@ function isLatinLetter(char: string): boolean {
 /** A letter with accents becomes its plain letter; anything else is returned as it is. */
 function baseLetter(char: string): string {
   if (char.length === 1 && char.charCodeAt(0) < 0x80) return char;
-  const base = char.normalize('NFD').replace(/\p{M}/gu, '');
+  const base = char.normalize('NFD').replaceAll(/\p{M}/gu, '');
   return isLatinLetter(base) ? base : char;
 }
 

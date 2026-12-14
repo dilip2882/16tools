@@ -31,7 +31,7 @@ function section<K extends ReadoutSection['kind']>(
 
 describe('finding hidden characters', () => {
   it('finds and names the usual suspects', () => {
-    const text = 'a\u00a0b\u200bc\u200dd\ufeffe\u00adf\u2009g';
+    const text = 'a\u00A0b\u200Bc\u200Dd\uFEFFe\u00ADf\u2009g';
     const result = analyse(text, base);
     expect(result.unusual).toBe(6);
     expect(result.rows.map((row) => codePointLabel(row.cp))).toEqual([
@@ -52,7 +52,7 @@ describe('finding hidden characters', () => {
   });
 
   it('counts each character and remembers where it first appears', () => {
-    const readout = inspect('ab\n\u200bx\u200b\u200b', base);
+    const readout = inspect('ab\n\u200Bx\u200B\u200B', base);
     expect(readout.summary).toEqual({
       tone: 'warn',
       text: '3 hidden or unusual characters found.',
@@ -69,16 +69,16 @@ describe('finding hidden characters', () => {
   });
 
   it('labels control characters by code point', () => {
-    expect(marked('a\u0007b\u007f')).toBe('a[‹U+0007›]b[‹U+007F›]');
-    expect(cleanText('a\u0007b\u007f', base)).toBe('ab');
+    expect(marked('a\u0007b\u007F')).toBe('a[‹U+0007›]b[‹U+007F›]');
+    expect(cleanText('a\u0007b\u007F', base)).toBe('ab');
   });
 
   it('warns about direction controls', () => {
-    const readout = inspect('if (admin \u202e) {}', base);
+    const readout = inspect('if (admin \u202E) {}', base);
     expect(
       readout.sections.some((item) => item.kind === 'note' && /direction/.test(item.text)),
     ).toBe(true);
-    expect(cleanText('x\u202ey\u2066z\u200f', base)).toBe('xyz');
+    expect(cleanText('x\u202Ey\u2066z\u200F', base)).toBe('xyz');
   });
 
   it('flags the replacement character and keeps it', () => {
@@ -92,10 +92,10 @@ describe('finding hidden characters', () => {
 
 describe('emoji', () => {
   it('leaves joiners and selectors inside emoji alone', () => {
-    const family = '👨\u200d👩\u200d👧';
-    const heart = '❤\ufe0f';
-    const thumbs = '👍🏽\u200d';
-    const result = analyse(`${family} ${heart} 1\ufe0f⃣`, base);
+    const family = '👨\u200D👩\u200D👧';
+    const heart = '❤\uFE0F';
+    const thumbs = '👍🏽\u200D';
+    const result = analyse(`${family} ${heart} 1\uFE0F⃣`, base);
     expect(result.unusual).toBe(0);
     expect(result.emojiParts).toBe(4);
     expect(cleanText(`${family} ${heart}`, base)).toBe(`${family} ${heart}`);
@@ -104,7 +104,7 @@ describe('emoji', () => {
   });
 
   it('keeps subdivision flags but reveals tag text hidden elsewhere', () => {
-    const scotland = '🏴\u{e0067}\u{e0062}\u{e0073}\u{e0063}\u{e0074}\u{e007f}';
+    const scotland = '🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}';
     expect(analyse(scotland, base).unusual).toBe(0);
     expect(cleanText(scotland, base)).toBe(scotland);
 
@@ -120,8 +120,8 @@ describe('emoji', () => {
   });
 
   it('reports a stray variation selector', () => {
-    expect(marked('a\ufe0fb')).toBe('a[‹VS16›]b');
-    expect(marked('a\u{e0100}b')).toBe('a[‹VS17›]b');
+    expect(marked('a\uFE0Fb')).toBe('a[‹VS16›]b');
+    expect(marked('a\u{E0100}b')).toBe('a[‹VS17›]b');
   });
 });
 
@@ -149,14 +149,14 @@ describe('spaces and line ends', () => {
   });
 
   it('turns unusual spaces into plain ones when cleaning, if asked', () => {
-    const text = '10\u00a0km\u202fh\u3000x';
+    const text = '10\u00A0km\u202Fh\u3000x';
     expect(cleanText(text, base)).toBe('10 km h x');
     expect(cleanText(text, { ...base, normalizeSpaces: false })).toBe(text);
   });
 
   it('trims line ends when cleaning, if asked', () => {
-    const text = 'a  \nb\t\n c \u00a0';
-    expect(cleanText(text, base)).toBe(text.replace('\u00a0', ' '));
+    const text = 'a  \nb\t\n c \u00A0';
+    expect(cleanText(text, base)).toBe(text.replace('\u00A0', ' '));
     expect(cleanText(text, { ...base, trimTrailing: true })).toBe('a\nb\n c');
   });
 
@@ -168,14 +168,14 @@ describe('spaces and line ends', () => {
 
 describe('the readout', () => {
   it('offers the cleaned text only when cleaning changes something', () => {
-    const dirty = inspect('a\u200bb', base);
+    const dirty = inspect('a\u200Bb', base);
     expect(section(dirty.sections, 'code', 'Cleaned text')?.text).toBe('ab');
     const clean = inspect('plain text', base);
     expect(section(clean.sections, 'code', 'Cleaned text')).toBeUndefined();
   });
 
   it('caps the marked view on very large input but counts everything', () => {
-    const big = 'word\u200b '.repeat(200_000);
+    const big = 'word\u200B '.repeat(200_000);
     const result = analyse(big, base);
     expect(result.unusual).toBe(200_000);
     expect(result.total).toBe(big.length);
@@ -196,20 +196,20 @@ describe('the readout', () => {
 
   it('handles empty and astral-only input', () => {
     expect(analyse('', base).unusual).toBe(0);
-    expect(analyse('𝒜\u{1d49d}', base).unusual).toBe(0);
+    expect(analyse('𝒜\u{1D49D}', base).unusual).toBe(0);
   });
 });
 
 describe('decoding files', () => {
   it('keeps a UTF-8 byte order mark so it can be reported', () => {
     const bytes = new Uint8Array([0xef, 0xbb, 0xbf, 0x68, 0x69]);
-    expect(decodeTextFile(bytes)).toBe('\ufeffhi');
+    expect(decodeTextFile(bytes)).toBe('\uFEFFhi');
     expect(analyse(decodeTextFile(bytes), base).unusual).toBe(1);
   });
 
   it('reads UTF-16 with a byte order mark', () => {
-    expect(decodeTextFile(new Uint8Array([0xff, 0xfe, 0x68, 0x00]))).toBe('\ufeffh');
-    expect(decodeTextFile(new Uint8Array([0xfe, 0xff, 0x00, 0x68]))).toBe('\ufeffh');
+    expect(decodeTextFile(new Uint8Array([0xff, 0xfe, 0x68, 0x00]))).toBe('\uFEFFh');
+    expect(decodeTextFile(new Uint8Array([0xfe, 0xff, 0x00, 0x68]))).toBe('\uFEFFh');
   });
 
   it('shows bytes that are not UTF-8 as replacement characters', () => {
@@ -240,7 +240,7 @@ describe('review cases', () => {
   });
 
   it('survives a lone surrogate and empty input', () => {
-    expect(cleanText('a\ud800b', base)).toBe('a\ud800b');
+    expect(cleanText('a\uD800b', base)).toBe('a\uD800b');
     expect(inspect('', base).summary?.tone).toBe('ok');
   });
 });

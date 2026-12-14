@@ -156,7 +156,7 @@ describe('decompress', () => {
   });
 
   it('reports data that is not compressed', async () => {
-    const plain = utf8('just some text, not deflate at all \u0000\u00ff');
+    const plain = utf8('just some text, not deflate at all \u0000\u00FF');
     await expect(decompress(plain, 'deflate', 'x.bin')).rejects.toThrow(ToolErrorLike);
     await expect(decompress(new Uint8Array(0), 'deflate', 'e')).rejects.toThrow(s.incomplete('e'));
   });

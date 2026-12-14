@@ -27,7 +27,7 @@ export const MAX_LIST_LINES = 100_000;
 
 /** Whether a folded word is one of the common English words the filter leaves out. */
 export function isStopWord(folded: string): boolean {
-  return STOP_WORDS.has(folded.replace(/’/g, "'"));
+  return STOP_WORDS.has(folded.replaceAll('’', "'"));
 }
 
 /*
@@ -41,7 +41,7 @@ const INVISIBLE = /[\p{Cc}\p{Cs}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069\uFE
 
 /** A word as it is counted: composed, without invisible characters, trimmed. */
 export function cleanWord(word: string): string {
-  return word.normalize('NFC').replace(INVISIBLE, '').trim();
+  return word.normalize('NFC').replaceAll(INVISIBLE, '').trim();
 }
 
 /** Case folding for counting: "The" and "the" are one word. */
@@ -258,13 +258,13 @@ export function boxInsideShape(
 /** Text that is safe inside an XML element or a double-quoted attribute. */
 export function escapeXml(text: string): string {
   return text
-    .replace(INVISIBLE, '')
-    .replace(/[￾￿]/g, '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+    .replaceAll(INVISIBLE, '')
+    .replaceAll(/[￾￿]/g, '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\'', '&apos;');
 }
 
 export type PictureStyle = {

@@ -176,8 +176,9 @@ function rsaPrivate(key: RsaKey): Uint8Array {
 }
 
 export function spki(key: Key): Uint8Array {
-  if (key.kty === 'RSA')
+  if (key.kty === 'RSA') {
     return sequence(sequence(oid(OID_RSA), derNull()), bitString(rsaPublic(key)));
+  }
   if (key.kty === 'EC') {
     return sequence(sequence(oid(OID_EC), oid(curveOid(key))), bitString(ecPoint(key)));
   }
@@ -273,11 +274,12 @@ export function readPemBlocks(text: string): PemBlock[] {
     let body = segment.slice(0, relEnd);
     // Old OpenSSL files carry "Name: value" headers before the Base64.
     const encrypted = /Proc-Type:\s*4,\s*ENCRYPTED/i.test(body);
-    if (/^[^\S\n]*[A-Za-z-]+:/m.test(body))
+    if (/^[^\S\n]*[A-Za-z-]+:/m.test(body)) {
       body = body
         .split(/\r?\n\s*\r?\n/)
         .slice(1)
         .join('');
+    }
     let der: Uint8Array;
     try {
       der = base64ToBytes(body);

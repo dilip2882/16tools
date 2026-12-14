@@ -302,7 +302,7 @@ export function targetLabel(target: number): string {
 /** "Scan.PDF" -> "Scan-under-1MB.pdf" when it fits, "Scan-smallest.pdf" when it does not. */
 export function outputName(name: string, target: number, fits: boolean): string {
   const base = name.replace(/\.pdf$/i, '') || code`document`;
-  const label = targetLabel(target).replace(/\s+/g, '');
+  const label = targetLabel(target).replaceAll(/\s+/g, '');
   return withSuffix(`${base}.pdf`, fits ? s.suffixUnder(label) : s.suffixSmallest);
 }
 

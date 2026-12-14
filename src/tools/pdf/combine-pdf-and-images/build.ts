@@ -121,8 +121,9 @@ export async function buildCombinedPdf(
     const block = input.block;
     const page = target.insertPage(position, [placed.page.width, placed.page.height]);
     position += 1;
-    if (block.format === 'png')
+    if (block.format === 'png') {
       await checkPngData(checkPngIntact(block.data, input.name), input.name);
+    }
     const image = await embedImage(target, block).catch((cause: unknown) => {
       throw new ToolError(s.imageUnreadable(input.name), {
         detail: cause instanceof ToolError ? cause.message : s.imageDamagedDetail,

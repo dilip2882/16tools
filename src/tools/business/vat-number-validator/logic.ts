@@ -32,7 +32,7 @@ export type VatCheck = {
 const SEPARATORS = /[\s\-._/,:​-‍⁠﻿]+/gu;
 
 export function normalizeVat(text: string): string {
-  let compact = text.replace(SEPARATORS, '').toUpperCase();
+  let compact = text.replaceAll(SEPARATORS, '').toUpperCase();
   if (compact.startsWith('VAT')) compact = compact.slice(3);
   return compact;
 }
@@ -157,7 +157,7 @@ function detail(check: VatCheck): Readout {
     rows.push({ label: s.country, value: `${countryName(check.country)} (${check.country})` });
     rows.push({ label: s.expectedShape, value: `${check.country}${rule.shape}`, mono: true });
   }
-  if (check.status === 'valid' || check.status === 'badChecksum' || check.status === 'noChecksum')
+  if (check.status === 'valid' || check.status === 'badChecksum' || check.status === 'noChecksum') {
     rows.push({
       label: s.checkDigit,
       value:
@@ -168,6 +168,7 @@ function detail(check: VatCheck): Readout {
             : s.checkNone,
       tone: check.status === 'badChecksum' ? 'danger' : check.status === 'valid' ? 'ok' : 'neutral',
     });
+  }
   const notes = check.notes
     .filter((note) => note !== 'ukPrefix')
     .map((note) => ({

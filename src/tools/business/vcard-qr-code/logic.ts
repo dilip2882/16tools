@@ -22,15 +22,15 @@ export type Contact = {
 /** Escapes a vCard text value (RFC 2426): backslash, comma, semicolon and line breaks. */
 export function escapeText(value: string): string {
   return value
-    .replace(/\\/g, '\\\\')
-    .replace(/,/g, '\\,')
-    .replace(/;/g, '\\;')
-    .replace(/\r\n|\r|\n/g, '\\n');
+    .replaceAll('\\', '\\\\')
+    .replaceAll(',', '\\,')
+    .replaceAll(';', '\\;')
+    .replaceAll(/\r\n|\r|\n/g, '\\n');
 }
 
 /** A single-line value that is not free text (a phone number, an address): line breaks become spaces. */
 function oneLine(value: string): string {
-  return value.replace(/[\r\n]+/g, ' ').trim();
+  return value.replaceAll(/[\r\n]+/g, ' ').trim();
 }
 
 /** "example.com" means the web site, so it gets the https:// a phone needs to open it. */
@@ -64,8 +64,9 @@ export function vcardLines(contact: Contact): string[] {
   if (contact.organization.trim()) lines.push(code`ORG:${escapeText(contact.organization.trim())}`);
   if (contact.jobTitle.trim()) lines.push(code`TITLE:${escapeText(contact.jobTitle.trim())}`);
   if (oneLine(contact.mobile)) lines.push(code`TEL;TYPE=CELL:${oneLine(contact.mobile)}`);
-  if (oneLine(contact.workPhone))
+  if (oneLine(contact.workPhone)) {
     lines.push(code`TEL;TYPE=WORK,VOICE:${oneLine(contact.workPhone)}`);
+  }
   if (email) lines.push(code`EMAIL;TYPE=INTERNET:${email}`);
   const website = normaliseWebsite(contact.website);
   if (website) lines.push(code`URL:${website}`);

@@ -643,10 +643,12 @@ async function parseFlac(source: ByteSource, start: number, info: ContainerInfo)
     const length = u24be(header, 1);
     const body = offset + 4;
     if (type === 0) readStreamInfo(await source.read(body, Math.min(length, 34)), info);
-    if (type === 4)
+    if (type === 4) {
       readVorbisComment(await source.read(body, Math.min(length, MAX_TAG_BYTES)), info);
-    if (type === 6)
+    }
+    if (type === 6) {
       info.pictures.push(readFlacPicture(await source.read(body, Math.min(length, 4096)), length));
+    }
     offset = body + length;
     if (last) break;
   }
@@ -758,8 +760,9 @@ async function parseOgg(source: ByteSource, info: ContainerInfo): Promise<void> 
     info.sampleRate = 48_000;
     granuleRate = 48_000;
     info.bitrateMode = 'variable';
-    if (comments && startsWith(comments, 0, 'OpusTags'))
+    if (comments && startsWith(comments, 0, 'OpusTags')) {
       readVorbisComment(comments.subarray(8), info);
+    }
   } else if (u8(id, 0) === 0x7f && startsWith(id, 1, 'FLAC')) {
     info.codec = 'FLAC';
     readStreamInfo(id.subarray(13 + 4), info);
@@ -804,8 +807,9 @@ function* boxes(bytes: Uint8Array, from: number, to: number): Generator<Box> {
 }
 
 const child = (bytes: Uint8Array, box: Box, type: string, skip = 0): Box | undefined => {
-  for (const inner of boxes(bytes, box.start + skip, box.end))
+  for (const inner of boxes(bytes, box.start + skip, box.end)) {
     if (inner.type === type) return inner;
+  }
   return undefined;
 };
 
@@ -864,8 +868,9 @@ function readEsds(bytes: Uint8Array, box: Box, info: ContainerInfo): void {
   }
   if (objectType === 0x40 && descriptor().tag === 5) {
     let audioObject = u8(bytes, offset) >> 3;
-    if (audioObject === 31)
+    if (audioObject === 31) {
       audioObject = 32 + (((u8(bytes, offset) & 7) << 3) | (u8(bytes, offset + 1) >> 5));
+    }
     info.codec = AAC_OBJECTS[audioObject] ?? 'AAC';
   }
 }
@@ -916,12 +921,14 @@ function readIlst(bytes: Uint8Array, ilst: Box, info: ContainerInfo): void {
     if (item.type === 'trkn' || item.type === 'disk') {
       const number = u16be(value, 2);
       const total = u16be(value, 4);
-      if (number > 0)
+      if (number > 0) {
         addTag(info, id ?? null, item.type, total > 0 ? `${number}/${total}` : String(number));
+      }
       continue;
     }
-    if (kind === 1 && item.type !== '----')
+    if (kind === 1 && item.type !== '----') {
       addTag(info, id ?? null, item.type, decodeText(value, 'utf-8'));
+    }
   }
 }
 

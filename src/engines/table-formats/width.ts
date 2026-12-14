@@ -59,7 +59,7 @@ function clusterWidth(cluster: string): number {
 
 export function displayWidth(text: string): number {
   // Plain ASCII, the common case, needs no segmentation.
-  if (/^[\x20-\x7e]*$/.test(text)) return text.length;
+  if (/^[\x20-\x7E]*$/.test(text)) return text.length;
   let width = 0;
   for (const cluster of graphemes(text)) width += clusterWidth(cluster);
   return width;

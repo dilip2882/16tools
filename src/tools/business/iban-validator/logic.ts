@@ -36,10 +36,11 @@ const SEPARATORS = /[\s\-._/​-‍⁠﻿]+/gu;
 
 /** Removes separators people type and a leading "IBAN" label, and upper-cases. */
 export function normalizeIban(text: string): string {
-  let compact = text.replace(SEPARATORS, '').toUpperCase();
+  let compact = text.replaceAll(SEPARATORS, '').toUpperCase();
   if (compact.startsWith('IBAN:')) compact = compact.slice(5);
-  else if (compact.startsWith('IBAN') && /^IBAN[A-Z]{2}\d/u.test(compact))
+  else if (compact.startsWith('IBAN') && /^IBAN[A-Z]{2}\d/u.test(compact)) {
     compact = compact.slice(4);
+  }
   return compact;
 }
 
@@ -82,11 +83,12 @@ export function checkIban(text: string): IbanCheck {
   const withLength = { ...base, expectedLength: country.length };
   if (iban.length > 34) return { ...withLength, problem: { kind: 'tooLong' } };
   if (iban.length < 15) return { ...withLength, problem: { kind: 'tooShort' } };
-  if (iban.length !== country.length)
+  if (iban.length !== country.length) {
     return {
       ...withLength,
       problem: { kind: 'wrongLength', found: iban.length, expected: country.length },
     };
+  }
   const bban = iban.slice(4);
   const parts = country.parts ? splitParts(bban, country.parts) : null;
   const withParts = { ...withLength, parts };

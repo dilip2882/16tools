@@ -120,7 +120,7 @@ export async function readOdt(bytes: Uint8Array): Promise<OdtDocument> {
 
   const converted = convertBody(contentPart, body, styles);
   const words = converted.text.match(/[\p{L}\p{N}]+(?:['’.-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
-  const characters = Array.from(converted.text.replace(/\s/g, '')).length;
+  const characters = Array.from(converted.text.replaceAll(/\s/g, '')).length;
   return {
     html: converted.html,
     text: converted.text,

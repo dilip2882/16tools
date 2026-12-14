@@ -152,7 +152,7 @@ export function rankShifts(text: string): { shifts: number[]; scored: boolean } 
 const PREVIEW_CHARS = 200;
 
 function preview(text: string): string {
-  const flat = text.replace(/\s+/gu, ' ').trim();
+  const flat = text.replaceAll(/\s+/gu, ' ').trim();
   const points = Array.from(flat);
   return points.length > PREVIEW_CHARS ? points.slice(0, PREVIEW_CHARS).join('') + '…' : flat;
 }

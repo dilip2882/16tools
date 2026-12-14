@@ -29,9 +29,9 @@ export function writeDelimited(
 
 function escapeMarkdown(cell: string): string {
   return cell
-    .replace(/\\/g, '\\\\')
-    .replace(/\|/g, '\\|')
-    .replace(/\r\n|\r|\n/g, '<br>');
+    .replaceAll('\\', '\\\\')
+    .replaceAll('|', '\\|')
+    .replaceAll(/\r\n|\r|\n/g, '<br>');
 }
 
 export type MarkdownWriteOptions = {
@@ -92,11 +92,11 @@ export function writeMarkdown(
 
 function escapeHtml(cell: string): string {
   return cell
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/\r\n|\r|\n/g, '<br>');
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll(/\r\n|\r|\n/g, '<br>');
 }
 
 /** A plain HTML table: <thead> with <th> cells when there is a header, <tbody> otherwise. */
@@ -132,8 +132,8 @@ const LATEX_ESCAPES: Record<string, string> = {
 
 export function escapeLatex(cell: string): string {
   return cell
-    .replace(/[\\&%$#_{}~^]/g, (char) => LATEX_ESCAPES[char] ?? char)
-    .replace(/\s+/g, (m) => (/[\r\n]/.test(m) ? ' ' : m));
+    .replaceAll(/[\\&%$#_{}~^]/g, (char) => LATEX_ESCAPES[char] ?? char)
+    .replaceAll(/\s+/g, (m) => (/[\r\n]/.test(m) ? ' ' : m));
 }
 
 /** A LaTeX tabular with left-aligned columns, ruled with \hline, every special character escaped. */
@@ -196,7 +196,7 @@ export function writeAscii(
 ): string {
   const chars = STYLES[options.style ?? 'ascii'];
   const width = widthOf(table);
-  const flat = (cell: string) => cell.replace(/\s+/g, (m) => (/[\r\n]/.test(m) ? ' ' : m));
+  const flat = (cell: string) => cell.replaceAll(/\s+/g, (m) => (/[\r\n]/.test(m) ? ' ' : m));
   const rows = allRows(table).map((row) =>
     Array.from({ length: width }, (_, i) => flat(cellAt(row, i))),
   );
@@ -220,8 +220,9 @@ export function writeAscii(
   const out = [rule(chars.tl, chars.tm, chars.tr)];
   rows.forEach((cells, index) => {
     out.push(line(cells));
-    if (index === 0 && table.headers && rows.length > 1)
+    if (index === 0 && table.headers && rows.length > 1) {
       out.push(rule(chars.ml, chars.mm, chars.mr));
+    }
   });
   out.push(rule(chars.bl, chars.bm, chars.br));
   return `${out.join('\n')}\n`;

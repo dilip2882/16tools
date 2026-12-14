@@ -104,7 +104,7 @@ export function styleObject(...lists: Declarations[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (const list of lists) {
     for (const [property, value] of list) {
-      out[property.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())] = value;
+      out[property.replaceAll(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())] = value;
     }
   }
   return out;

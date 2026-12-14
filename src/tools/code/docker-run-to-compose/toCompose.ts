@@ -262,7 +262,7 @@ export function serviceName(containerName: string | undefined, image: string): s
   const base = containerName ?? image.split('@')[0]?.split('/').pop()?.split(':')[0] ?? '';
   const cleaned = base
     .toLowerCase()
-    .replace(/[^a-z0-9_.-]+/g, '-')
+    .replaceAll(/[^a-z0-9_.-]+/g, '-')
     .replace(/^[^a-z0-9]+/, '');
   return cleaned === '' ? code`app` : cleaned;
 }

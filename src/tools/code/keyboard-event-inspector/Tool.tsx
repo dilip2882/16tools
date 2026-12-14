@@ -93,8 +93,9 @@ export default function KeyboardEventInspector() {
     // Tab must keep moving focus, or keyboard users could not leave the box.
     if (snap.key !== 'Tab') event.preventDefault();
     setHeld((current) => nextHeld(current, snap));
-    if (snap.code)
+    if (snap.code) {
       setSeen((current) => (current.has(snap.code) ? current : new Set(current).add(snap.code)));
+    }
     if (snap.type === 'keyup' && !values.includeKeyup) return;
     setLog((current) => pushLog(current, snap));
   }

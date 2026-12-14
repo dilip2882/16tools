@@ -362,11 +362,11 @@ describe('emojiCodes', () => {
         Uint8Array.from(codes.utf8.split(' ').map((byte) => Number.parseInt(byte, 16))),
       );
       expect(fromUtf8).toBe(toned);
-      const fromHtml = codes.html.replace(/&#x([0-9A-F]+);/g, (_, value: string) =>
+      const fromHtml = codes.html.replaceAll(/&#x([0-9A-F]+);/g, (_, value: string) =>
         String.fromCodePoint(Number.parseInt(value, 16)),
       );
       expect(fromHtml).toBe(toned);
-      const fromJs = codes.js.replace(/\\u\{([0-9A-F]+)\}/g, (_, value: string) =>
+      const fromJs = codes.js.replaceAll(/\\u\{([0-9A-F]+)\}/g, (_, value: string) =>
         String.fromCodePoint(Number.parseInt(value, 16)),
       );
       expect(fromJs).toBe(toned);

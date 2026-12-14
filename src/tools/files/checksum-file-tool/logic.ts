@@ -52,7 +52,7 @@ export function formatLine(
 ): string {
   const escape = /[\\\n\r]/.test(name);
   const written = escape
-    ? name.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/\r/g, '\\r')
+    ? name.replaceAll('\\', '\\\\').replaceAll('\n', '\\n').replaceAll('\r', '\\r')
     : name;
   const prefix = escape ? '\\' : '';
   return style === 'bsd'
@@ -282,7 +282,7 @@ export function looksLikeList(name: string): boolean {
  * leading `./` or `/`.
  */
 export function matchKey(path: string): string {
-  let key = path.normalize('NFC').replace(/\\/g, '/');
+  let key = path.normalize('NFC').replaceAll('\\', '/');
   for (;;) {
     if (key.startsWith('./')) key = key.slice(2);
     else if (key.startsWith('/')) key = key.slice(1);
@@ -465,7 +465,7 @@ export function statusLabel(status: Status): string {
 
 /** A name as it can be shown on one line: line breaks drawn as `\n`. */
 function oneLine(name: string): string {
-  return name.replace(/\r/g, '\\r').replace(/\n/g, '\\n');
+  return name.replaceAll('\r', '\\r').replaceAll('\n', '\\n');
 }
 
 export function verifyReadout(list: ParsedList, verification: Verification): Readout {

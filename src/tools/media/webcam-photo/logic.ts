@@ -29,8 +29,9 @@ export function photoEncoding(options: Pick<Options, 'format' | 'quality'>): {
   extension: string;
   quality: number | undefined;
 } {
-  if (options.format === 'png')
+  if (options.format === 'png') {
     return { type: 'image/png', extension: code`png`, quality: undefined };
+  }
   const quality = Math.min(100, Math.max(1, Math.round(options.quality))) / 100;
   return { type: 'image/jpeg', extension: code`jpg`, quality };
 }

@@ -295,7 +295,7 @@ function isMissing(cell: string, tokens: boolean): boolean {
 
 function length(text: string): number {
   // Grapheme counting is slow, so it is used only where a code unit is not a character.
-  return /^[\x20-\x7e]*$/.test(text) ? text.length : charCount(text);
+  return /^[\x20-\x7E]*$/.test(text) ? text.length : charCount(text);
 }
 
 type HeapItem = { value: string; count: number; order: number };

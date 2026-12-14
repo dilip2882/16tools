@@ -167,8 +167,9 @@ function loopPath(
       const x = backwards ? on[k * 2]! : on[k * 2 + 2]!;
       const y = backwards ? on[k * 2 + 1]! : on[k * 2 + 3]!;
       if (Number.isNaN(control[c]!)) line(x, y);
-      else if (backwards)
+      else if (backwards) {
         cubic(control[c + 2]!, control[c + 3]!, control[c]!, control[c + 1]!, x, y);
+      }
       else cubic(control[c]!, control[c + 1]!, control[c + 2]!, control[c + 3]!, x, y);
     }
   }

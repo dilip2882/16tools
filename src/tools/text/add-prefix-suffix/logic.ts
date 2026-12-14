@@ -10,7 +10,7 @@ export function addPrefixSuffix(text: string, options: Options): AffixResult {
   const { lines, eol, trailingNewline } = splitLines(text);
   // A \n typed as an escape takes the text's own line ending, so a Windows file stays one.
   const read = (value: string) =>
-    options.escapes ? readEscapes(value).replace(/\n/g, eol) : value;
+    options.escapes ? readEscapes(value).replaceAll('\n', eol) : value;
   const prefix = read(options.prefix);
   const suffix = read(options.suffix);
   if (prefix === '' && suffix === '' && !options.trim) throw new ToolError(s.nothingToAdd);

@@ -23,7 +23,7 @@ function tag(bytes: Uint8Array, at: number): string {
 }
 
 function clean(text: string): string | null {
-  const trimmed = text.replace(/\u0000+$/g, '').trim();
+  const trimmed = text.replaceAll(/\u0000+$/g, '').trim();
   return trimmed ? trimmed.slice(0, MAX_NAME) : null;
 }
 

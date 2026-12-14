@@ -20,15 +20,15 @@ const ESCAPES: Record<string, string> = {
 
 /** Escapes text for an element or a quoted attribute. */
 export function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (character) => ESCAPES[character] ?? character);
+  return text.replaceAll(/[&<>"']/g, (character) => ESCAPES[character] ?? character);
 }
 
 // Characters HTML forbids even when escaped: controls other than tab, line
 // feed and carriage return, and lone surrogate halves.
-const forbidden = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]|\p{Cs}/gu;
+const forbidden = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]|\p{Cs}/gu;
 
 function clean(text: string): string {
-  return text.replace(forbidden, '');
+  return text.replaceAll(forbidden, '');
 }
 
 export type Section =
@@ -99,7 +99,7 @@ export function documentHtml(
         .join('\n'),
     )
     .join(separator)
-    .replace(/\n{2,}/g, '\n');
+    .replaceAll(/\n{2,}/g, '\n');
   return code`<!doctype html>
 <html>
 <head>

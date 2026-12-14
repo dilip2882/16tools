@@ -27,7 +27,7 @@ Read first. Rewrite at the end of every slice or session.
 
 ## Next
 
-1. **Shrink the ratchet** while touching tools. Remove tool effects first (the `house/no-effect-hooks` entries). Shared hooks live in `src/ui/hooks.ts` (`useInterval`, `useNow`, `useWindowEvent`, …); calc, code, data, social, text, security, design, business, files, image and pdf are done (the files that keep effects say why in their commits); media (45 files) is delegated.
+1. **Shrink the ratchet** while touching tools (6,225 → 5,540 entries after the `lint/fix-rule.mjs` pass on escape-case, prefer-string-replace-all, curly and consistent-type-definitions). Remove tool effects first (the `house/no-effect-hooks` entries). Shared hooks live in `src/ui/hooks.ts` (`useInterval`, `useNow`, `useWindowEvent`, …); calc, code, data, social, text, security, design, business, files, image and pdf are done (the files that keep effects say why in their commits); media (45 files) is delegated.
 2. **P01 shell:**
    - Task 1b done (theme script `src/theme.ts`, toggle `src/components/site/theme-toggle.tsx`).
    - Task 2a and 2b live: sidebar, panel, top bar, and the Ctrl K palette (`src/components/shell/`; trigger registered from `src/router.tsx`, palette in its own React root). Below 1024 px the sidebar is a drawer run by `BOOT_SCRIPT`.
@@ -42,7 +42,7 @@ Read first. Rewrite at the end of every slice or session.
 ## Handoff notes
 
 - **Delegation** uses free models only ([MODEL-WORKFLOW](agents/MODEL-WORKFLOW.md)). OpenCode's free tier hits usage limits; Command Code free models (crux-alpha, flint) work. A worktree delegate must run `bun install` first and test with `NODE_ENV=test` (the machine sets `NODE_ENV=production`).
-- **Never `vp check --fix` on unabsorbed kit files:** autofix changes behaviour.
+- **Never `vp check --fix` on unabsorbed kit files:** autofix changes behaviour. For a rule whose fix is proven neutral, `node lint/fix-rule.mjs <rule>` applies only that rule to its ratchet files (all other categories off), then `--prune` and the full gate. Its header lists the fixers that were tried and rejected.
 - **After `git cherry-pick -n` plus your own edits, `git add` those edits** before committing: `git commit` takes only what is staged (an edit once went live without being committed).
 - **Commit before cherry-picking** a delegate's commit; a conflicted `lint/ratchet-list.ts` is fixed by re-running `node lint/ratchet.mjs --absorb`, not by checking out a side.
 - **Formatting:** imported kit files are fmt-ignored, to keep upstream diffs readable.

@@ -19,7 +19,7 @@ function checkBase(base: number): void {
  */
 export function parseInBase(text: string, base: number): bigint {
   checkBase(base);
-  let body = text.replace(/[\s_]/g, '');
+  let body = text.replaceAll(/[\s_]/g, '');
   const negative = body.startsWith('-') || body.startsWith('−');
   if (negative || body.startsWith('+')) body = body.slice(1);
   const prefix = PREFIXES[base];

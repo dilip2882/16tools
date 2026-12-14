@@ -228,7 +228,7 @@ function isAvifSequence(bytes: Uint8Array): boolean {
 export function isAnimated(bytes: Uint8Array): boolean {
   const signature = tag(bytes, 0, 6);
   if (signature === 'GIF87a' || signature === 'GIF89a') return isAnimatedGif(bytes);
-  if (tag(bytes, 0, 8) === '\x89PNG\r\n\x1a\n') return isAnimatedPng(bytes);
+  if (tag(bytes, 0, 8) === '\x89PNG\r\n\x1A\n') return isAnimatedPng(bytes);
   if (tag(bytes, 0) === 'RIFF' && tag(bytes, 8) === 'WEBP') return isAnimatedWebp(bytes);
   if (tag(bytes, 4) === 'ftyp') return isAvifSequence(bytes);
   return false;

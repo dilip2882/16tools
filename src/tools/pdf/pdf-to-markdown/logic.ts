@@ -18,10 +18,10 @@ export type Section =
 
 // Controls other than tab and line breaks, and lone surrogate halves: they
 // would only corrupt the file.
-const forbidden = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]|\p{Cs}/gu;
+const forbidden = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]|\p{Cs}/gu;
 
 function clean(text: string): string {
-  return text.replace(forbidden, '').trim();
+  return text.replaceAll(forbidden, '').trim();
 }
 
 // Symbol bullets may touch the text; a hyphen or asterisk must be followed by
@@ -165,7 +165,7 @@ const ENTITY = /&(?=#?[a-z0-9]+;)/gi;
 
 /** Escapes what Markdown would read as formatting anywhere in a line. */
 export function escapeInline(text: string): string {
-  return text.replace(/[\\`*_[\]<~]/g, '\\$&').replace(ENTITY, '\\&');
+  return text.replaceAll(/[\\`*_[\]<~]/g, '\\$&').replaceAll(ENTITY, '\\&');
 }
 
 /**
@@ -221,7 +221,7 @@ export function documentMarkdown(pages: readonly PdfTextPage[], options: Options
   }
   const rendered = sections.map(renderPage).filter((page) => page !== '' || options.pageBreaks);
   const joined = rendered.join(options.pageBreaks ? '\n\n---\n\n' : '\n\n');
-  return `${joined.replace(/\n{3,}/g, '\n\n')}\n`;
+  return `${joined.replaceAll(/\n{3,}/g, '\n\n')}\n`;
 }
 
 /** "Report.pdf" -> "Report.md". */

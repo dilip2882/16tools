@@ -12,7 +12,7 @@ export type Conversion = { markdown: string; notes: string[] };
 /** Plain text as paragraphs: a blank line separates them, a single line break stays a break. */
 export function plainTextToHtml(text: string): string {
   return text
-    .replace(/\r\n?/g, '\n')
+    .replaceAll(/\r\n?/g, '\n')
     .split(/\n[ \t]*\n+/)
     .map((block) => block.trim())
     .filter((block) => block !== '')
