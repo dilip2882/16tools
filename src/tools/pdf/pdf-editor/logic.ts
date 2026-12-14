@@ -855,13 +855,17 @@ export function draftInk(
   options: Pick<Options, 'penColor' | 'penWidth'>,
 ): Draft | null {
   const width = strokeSize(options.penWidth);
-  const drawn = samples
-    .filter((sample) => finite(sample.x, sample.y, sample.time))
-    .map((sample) => ({
-      x: clamp(sample.x, 0, 1) * shown.width,
-      y: clamp(sample.y, 0, 1) * shown.height,
-      time: sample.time,
-    }));
+  const drawn = samples.flatMap((sample) =>
+    finite(sample.x, sample.y, sample.time)
+      ? [
+          {
+            x: clamp(sample.x, 0, 1) * shown.width,
+            y: clamp(sample.y, 0, 1) * shown.height,
+            time: sample.time,
+          },
+        ]
+      : [],
+  );
   if (drawn.length === 0) return null;
   let tolerance = Math.max(0.5, width * 0.25);
   let kept = thinPoints(drawn, tolerance);

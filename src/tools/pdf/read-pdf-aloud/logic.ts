@@ -155,15 +155,14 @@ export function pageSentences(
   firstIndex: number,
 ): Sentence[][] {
   let index = firstIndex;
-  return paragraphs
-    .map((paragraph) =>
-      splitSentences(paragraph).map((text) => {
-        const sentence = { index, page, text };
-        index += 1;
-        return sentence;
-      }),
-    )
-    .filter((sentences) => sentences.length > 0);
+  return paragraphs.flatMap((paragraph) => {
+    const sentences = splitSentences(paragraph).map((text) => {
+      const sentence = { index, page, text };
+      index += 1;
+      return sentence;
+    });
+    return sentences.length > 0 ? [sentences] : [];
+  });
 }
 
 /**

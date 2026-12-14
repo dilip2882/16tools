@@ -97,8 +97,8 @@ const ENTITIES: Record<string, string> = {
 /** Caption text as shown: tags and styling codes removed, entities read, blank lines gone. */
 export function cleanCueText(lines: readonly string[]): string {
   return lines
-    .map((line) =>
-      line
+    .flatMap((line) => {
+      const cleaned = line
         .replaceAll(/<[^>\n]*>/g, '')
         .replaceAll(/\{\\[^}\n]*\}/g, '')
         .replaceAll(/&(#\d{1,6}|[a-z]{2,6});/gi, (whole: string, name: string) => {
@@ -108,9 +108,9 @@ export function cleanCueText(lines: readonly string[]): string {
           }
           return ENTITIES[name.toLowerCase()] ?? whole;
         })
-        .trim(),
-    )
-    .filter((line) => line.length > 0)
+        .trim();
+      return cleaned.length > 0 ? [cleaned] : [];
+    })
     .join('\n');
 }
 

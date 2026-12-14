@@ -352,7 +352,7 @@ export function matchFiles(entries: readonly ListEntry[], paths: readonly string
     used.add(found);
     return found;
   });
-  const unlisted = paths.map((_, index) => index).filter((index) => !used.has(index));
+  const unlisted = paths.flatMap((_, index) => (used.has(index) ? [] : [index]));
   return { fileOf, unlisted };
 }
 

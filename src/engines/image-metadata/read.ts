@@ -112,13 +112,19 @@ function pngTextTags(bytes: Uint8Array, blocks: Block[]): Tag[] {
 }
 
 function jpegCommentTags(bytes: Uint8Array, blocks: Block[]): Tag[] {
-  return blocks
-    .filter((b) => b.kind === 'comment')
-    .map((b) => ({
-      group: 'jpeg' as const,
-      name: code`Comment`,
-      value: new TextDecoder().decode(bytes.subarray(b.start + 4, b.end)).slice(0, MAX_VALUE_CHARS),
-    }));
+  return blocks.flatMap((b) =>
+    b.kind === 'comment'
+      ? [
+          {
+            group: 'jpeg' as const,
+            name: code`Comment`,
+            value: new TextDecoder()
+              .decode(bytes.subarray(b.start + 4, b.end))
+              .slice(0, MAX_VALUE_CHARS),
+          },
+        ]
+      : [],
+  );
 }
 
 type ExifrOutput = Partial<Record<TagGroup, Record<string, unknown>>>;

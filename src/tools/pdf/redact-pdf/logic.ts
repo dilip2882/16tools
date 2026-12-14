@@ -46,7 +46,7 @@ export function newMarks(
   page: number,
   boxes: readonly Pick<RedactBox, 'page' | 'mark'>[],
 ): Mark[] {
-  const here = boxes.filter((box) => box.page === page).map((box) => box.mark);
+  const here = boxes.flatMap((box) => (box.page === page ? [box.mark] : []));
   const fresh: Mark[] = [];
   for (const mark of found) {
     if (here.some((other) => sameMark(mark, other)) || fresh.some((other) => sameMark(mark, other))) {
@@ -128,12 +128,11 @@ type Line = { text: string; spans: { start: number; end: number; run: PlacedRun 
  * word, as many files store text) is then one string to search.
  */
 export function linesOf(runs: readonly PlacedRun[]): Line[] {
-  const flat = runs
-    .filter((run) => run.horizontal && run.text !== '')
-    .map((run) => {
-      const text = run.text.normalize('NFC');
-      return text === run.text ? run : { ...run, text };
-    });
+  const flat = runs.flatMap((run) => {
+    if (!(run.horizontal && run.text !== '')) return [];
+    const text = run.text.normalize('NFC');
+    return [text === run.text ? run : { ...run, text }];
+  });
   const sorted = flat.toSorted((a, b) => a.baseline - b.baseline || a.x0 - b.x0);
   const groups: PlacedRun[][] = [];
   for (const run of sorted) {
@@ -301,9 +300,10 @@ export type PixelRect = { x: number; y: number; width: number; height: number };
  * is moved outwards, so no sliver of what is under a box is left showing.
  */
 export function redactionRects(marks: readonly Mark[], pixels: Size): PixelRect[] {
-  return marks
-    .map((mark) => markToPixels(clampMark(mark), pixels))
-    .filter((rect) => rect.width > 0 && rect.height > 0);
+  return marks.flatMap((mark) => {
+    const rect = markToPixels(clampMark(mark), pixels);
+    return rect.width > 0 && rect.height > 0 ? [rect] : [];
+  });
 }
 
 const BLACK = code`#000000`;

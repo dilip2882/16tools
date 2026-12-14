@@ -26,9 +26,13 @@ export function planSections(
   if (bookmarks.length === 0) {
     throw new ToolError(s.noBookmarks, { detail: s.noBookmarksDetail });
   }
+  let order = 0;
   const starts = bookmarks
-    .filter((bookmark) => bookmark.depth <= level && bookmark.page !== null)
-    .map((bookmark, order) => ({ title: bookmark.title, page: bookmark.page ?? 0, order }))
+    .flatMap((bookmark) => {
+      if (!(bookmark.depth <= level && bookmark.page !== null)) return [];
+      const start = { title: bookmark.title, page: bookmark.page ?? 0, order: order++ };
+      return [start];
+    })
     .filter((start) => start.page >= 0 && start.page < pageCount)
     .toSorted((a, b) => a.page - b.page || a.order - b.order)
     .filter((start, index, all) => index === 0 || all[index - 1]?.page !== start.page);

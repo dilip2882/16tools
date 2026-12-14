@@ -124,9 +124,10 @@ export default function FolderSizeAnalyzer() {
     setDragging(false);
     const items = [...event.dataTransfer.items].filter((item) => item.kind === 'file');
     // Entries must be taken during the event; the data transfer is emptied after it.
-    const roots = items
-      .map((item) => (typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null))
-      .filter((entry): entry is FileSystemEntry => entry !== null);
+    const roots = items.flatMap((item) => {
+      const entry = typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null;
+      return entry !== null ? [entry] : [];
+    });
     if (roots.length > 0) void takeEntries(roots as unknown as EntryLike[]);
     else takeFiles(event.dataTransfer.files);
   }

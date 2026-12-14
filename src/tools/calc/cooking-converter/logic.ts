@@ -228,12 +228,15 @@ export function cookingReadout(options: Options): Readout {
         kind: 'table',
         title: s.tableTitle,
         columns: [s.columnUnit, s.columnAmount, s.columnKitchen],
-        rows: UNITS.filter((unit) => unit !== options.from).map((unit) => {
+        rows: UNITS.flatMap((unit) => {
+          if (unit === options.from) return [];
           const value = convert(scaled, options.from, unit, options.ingredient);
           return [
-            s[unit],
-            formatAmount(value),
-            KITCHEN_UNITS.has(unit) ? (kitchenFraction(value) ?? '') : '',
+            [
+              s[unit],
+              formatAmount(value),
+              KITCHEN_UNITS.has(unit) ? (kitchenFraction(value) ?? '') : '',
+            ],
           ];
         }),
         numeric: [1, 2],

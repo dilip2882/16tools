@@ -63,7 +63,7 @@ function usObserved(holiday: Holiday): Holiday {
  * already a holiday, so Christmas and Boxing Day never land on the same day.
  */
 function ukSubstitutes(holidays: Holiday[]): Holiday[] {
-  const taken = new Set(holidays.filter((h) => !isWeekend(h.date)).map((h) => toDayNumber(h.date)));
+  const taken = new Set(holidays.flatMap((h) => (!isWeekend(h.date) ? [toDayNumber(h.date)] : [])));
   return holidays.map((holiday) => {
     if (!isWeekend(holiday.date)) return holiday;
     let date = holiday.date;

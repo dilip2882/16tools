@@ -37,7 +37,7 @@ export function parseHeaderBlock(text: string): Header[] {
 
 function all(headers: readonly Header[], name: string): string[] {
   const key = name.toLowerCase();
-  return headers.filter((h) => h.name.toLowerCase() === key).map((h) => h.value);
+  return headers.flatMap((h) => (h.name.toLowerCase() === key ? [h.value] : []));
 }
 
 function first(headers: readonly Header[], name: string): string | undefined {

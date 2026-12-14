@@ -240,7 +240,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text`
 /** Writes cues in a subtitle format, or as plain text (one line per cue, no timings). */
 export function writeSubtitles(cues: readonly Cue[], format: OutputFormat): string {
   if (format === 'txt') {
-    const lines = cues.map((cue) => toPlainText(cue.text)).filter((line) => line !== '');
+    const lines = cues.flatMap((cue) => {
+      const line = toPlainText(cue.text);
+      return line !== '' ? [line] : [];
+    });
     return lines.length ? `${lines.join('\n')}\n` : '';
   }
   if (format === 'ass') {

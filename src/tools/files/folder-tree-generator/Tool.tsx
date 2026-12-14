@@ -139,10 +139,11 @@ export default function FolderTreeGenerator() {
     event.preventDefault();
     setDragging(false);
     // Entries must be taken during the event: the browser empties the transfer afterwards.
-    const roots = [...event.dataTransfer.items]
-      .filter((item) => item.kind === 'file')
-      .map((item) => (typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null))
-      .filter((entry): entry is FileSystemEntry => entry !== null);
+    const roots = [...event.dataTransfer.items].flatMap((item) => {
+      if (item.kind !== 'file') return [];
+      const entry = typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null;
+      return entry !== null ? [entry] : [];
+    });
     if (roots.length > 0) void takeEntries(roots as unknown as EntryLike[]);
     else takeFiles(event.dataTransfer.files);
   }

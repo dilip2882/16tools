@@ -139,8 +139,10 @@ export function wallToInstant(zone: string, date: CalendarDate, time: ClockTime)
   const before = offsetMs(zone, wall - DAY_MS);
   const after = offsetMs(zone, wall + DAY_MS);
   const candidates = [...new Set([before, after])]
-    .map((offset) => wall - offset)
-    .filter((instant) => offsetMs(zone, instant) === wall - instant)
+    .flatMap((offset) => {
+      const instant = wall - offset;
+      return offsetMs(zone, instant) === wall - instant ? [instant] : [];
+    })
     .toSorted((a, b) => a - b);
   const [first, second] = candidates;
   if (first === undefined) return { instant: wall - before, kind: 'gap' };

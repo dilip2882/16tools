@@ -99,8 +99,8 @@ export function buildColorsReadout(result: PdfInspection): Readout {
     ...resources.colorSpaces.map((use) => use.colorSpace),
   ];
   const models = new Set(allSpaces.map(colorModel));
-  const modelList = MODEL_ORDER.filter((model) => models.has(model)).map(
-    (model) => MODEL_LABELS[model],
+  const modelList = MODEL_ORDER.flatMap((model) =>
+    models.has(model) ? [MODEL_LABELS[model]] : [],
   );
 
   const sections: ReadoutSection[] = [

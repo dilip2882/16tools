@@ -75,9 +75,9 @@ export function parseClock(text: string, bare: 'seconds' | 'minutes' = 'seconds'
   // Only the last part may carry a fraction: "2:03.5", never "1.5:30".
   const match = /^(\d{1,7})(?::(\d{1,2}))?(?::(\d{1,2}))?(\.\d{1,9})?$/.exec(trimmed);
   if (!match) throw new ToolError(s.notADuration(trimmed), { detail: s.durationShape });
-  const numbers = [match[1], match[2], match[3]]
-    .filter((part): part is string => part !== undefined)
-    .map(Number);
+  const numbers = [match[1], match[2], match[3]].flatMap((part) =>
+    part !== undefined ? [Number(part)] : [],
+  );
   const fraction = Number(match[4] ?? 0);
   numbers[numbers.length - 1] = (numbers[numbers.length - 1] ?? 0) + fraction;
   if (numbers.slice(1).some((value) => value >= 60)) throw new ToolError(s.partTooLarge(trimmed));

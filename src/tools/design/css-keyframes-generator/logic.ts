@@ -139,7 +139,7 @@ export function updateFrame(
   if (!current) return { frames: [...frames], index };
   const updated: Frame = { ...current, ...change };
   if (change.offset !== undefined) {
-    const taken = new Set(frames.filter((_, i) => i !== index).map((f) => f.offset));
+    const taken = new Set(frames.flatMap((f, i) => (i !== index ? [f.offset] : [])));
     const wanted = clamp(Math.round(change.offset), 0, 100);
     let offset = wanted;
     for (let step = 0; step <= 100 && taken.has(offset); step++) {

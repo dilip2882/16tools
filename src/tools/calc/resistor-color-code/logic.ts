@@ -89,8 +89,8 @@ const E96 = [
 
 /** Each series as three-digit significands from 100 to 999. */
 export const E_SERIES: ReadonlyArray<readonly [string, ReadonlySet<number>]> = [
-  ['E6', new Set(E24.filter((_, i) => i % 4 === 0).map((n) => n * 10))],
-  ['E12', new Set(E24.filter((_, i) => i % 2 === 0).map((n) => n * 10))],
+  ['E6', new Set(E24.flatMap((n, i) => (i % 4 === 0 ? [n * 10] : [])))],
+  ['E12', new Set(E24.flatMap((n, i) => (i % 2 === 0 ? [n * 10] : [])))],
   ['E24', new Set(E24.map((n) => n * 10))],
   ['E48', new Set(E96.filter((_, i) => i % 2 === 0))],
   ['E96', new Set(E96)],
@@ -101,7 +101,7 @@ export function seriesOf(digits: string): string[] {
   const trimmed = digits.replace(/0+$/, '');
   if (trimmed.length === 0 || trimmed.length > 3) return [];
   const significand = Number(trimmed.padEnd(3, '0'));
-  return E_SERIES.filter(([, values]) => values.has(significand)).map(([name]) => name);
+  return E_SERIES.flatMap(([name, values]) => (values.has(significand) ? [name] : []));
 }
 
 /** A value of digits × 10^exponent ohms. */

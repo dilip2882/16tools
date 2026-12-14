@@ -99,8 +99,10 @@ export function addressIsEmpty(address: Address): boolean {
 export function displayName(contact: Contact): string {
   if (contact.fullName.trim()) return contact.fullName.trim();
   const built = [contact.prefix, contact.given, contact.additional, contact.family, contact.suffix]
-    .map((part) => part.trim())
-    .filter(Boolean)
+    .flatMap((part) => {
+      const trimmed = part.trim();
+      return trimmed ? [trimmed] : [];
+    })
     .join(' ');
   return built || contact.org.trim() || contact.emails[0]?.value || contact.phones[0]?.value || '';
 }

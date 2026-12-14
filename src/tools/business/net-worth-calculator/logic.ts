@@ -129,12 +129,16 @@ export type Bar = { key: string; label: string; width: number };
 export function bars(result: NetWorthResult): { assets: Bar[]; liabilities: Bar[] } {
   const scale = Math.max(result.totalAssets, result.totalLiabilities);
   const toBars = (items: Item[]) =>
-    items
-      .filter((item) => item.amount > 0)
-      .map((item) => ({
-        key: item.key,
-        label: s.barLabel(item.label, money(item.amount), percent(item.share)),
-        width: scale > 0 ? item.amount / scale : 0,
-      }));
+    items.flatMap((item) =>
+      item.amount > 0
+        ? [
+            {
+              key: item.key,
+              label: s.barLabel(item.label, money(item.amount), percent(item.share)),
+              width: scale > 0 ? item.amount / scale : 0,
+            },
+          ]
+        : [],
+    );
   return { assets: toBars(result.assets), liabilities: toBars(result.liabilities) };
 }

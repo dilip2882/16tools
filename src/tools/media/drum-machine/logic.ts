@@ -197,7 +197,7 @@ export function renderPattern(request: RenderRequest): Render {
     }
   }
   // When the next closed hat after each open hat lands, wrapping round for a loop.
-  const closedTimes = events.filter((event) => event.row === closedIndex).map((event) => event.at);
+  const closedTimes = events.flatMap((event) => (event.row === closedIndex ? [event.at] : []));
   const chokeAt = (at: number): number | null => {
     const next = closedTimes.find((time) => time > at);
     if (next !== undefined) return next;

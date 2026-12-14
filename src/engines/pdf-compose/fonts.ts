@@ -98,7 +98,7 @@ const COMPLEX_SCRIPTS: readonly [name: string, pattern: RegExp][] = [
 
 /** The names of the complex scripts that occur in `text`, in a fixed order. */
 export function complexScripts(text: string): string[] {
-  return COMPLEX_SCRIPTS.filter(([, pattern]) => pattern.test(text)).map(([name]) => name);
+  return COMPLEX_SCRIPTS.flatMap(([name, pattern]) => (pattern.test(text) ? [name] : []));
 }
 
 /** Bidirectional controls and marks: invisible, and meaningless without bidi layout. */

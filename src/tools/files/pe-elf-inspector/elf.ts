@@ -216,8 +216,7 @@ export function parseElf(bytes: Uint8Array): ElfFile {
   const dynString = (value: bigint): string | null =>
     dynstr === null ? null : r.cString(dynstr + Number(value), 4096);
   const needed = dynamic
-    .filter((entry) => entry.tag === DT_NEEDED)
-    .map((entry) => dynString(entry.value))
+    .flatMap((entry) => (entry.tag === DT_NEEDED ? [dynString(entry.value)] : []))
     .filter((name): name is string => Boolean(name));
   const sonameEntry = dynamic.find((entry) => entry.tag === DT_SONAME);
   const runpathEntry =
@@ -287,12 +286,12 @@ export function parseElf(bytes: Uint8Array): ElfFile {
 /** The GNU build ID note (type 3, owner "GNU"), from a PT_NOTE segment or a note section. */
 function readBuildId(r: ByteReader, segments: ElfSegment[], sections: ElfSection[]): string | null {
   const areas = [
-    ...segments
-      .filter((segment) => segment.type === PT_NOTE)
-      .map((segment) => [segment.offset, segment.fileSize] as const),
-    ...sections
-      .filter((section) => section.type === SHT_NOTE)
-      .map((section) => [section.offset, section.size] as const),
+    ...segments.flatMap((segment) =>
+      segment.type === PT_NOTE ? [[segment.offset, segment.fileSize] as const] : [],
+    ),
+    ...sections.flatMap((section) =>
+      section.type === SHT_NOTE ? [[section.offset, section.size] as const] : [],
+    ),
   ];
   for (const [offset, size] of areas) {
     if (offset === null || size === null) continue;

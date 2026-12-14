@@ -423,9 +423,9 @@ export function readStructure(
   facts.tables.withHeaderCells = tables.filter((table) => table.headers).length;
   facts.tables.pagesWithoutHeaderCells = sortedPages(
     new Set(
-      tables
-        .filter((table) => !table.headers && table.page !== null)
-        .map((table) => table.page as number),
+      tables.flatMap((table) =>
+        !table.headers && table.page !== null ? [table.page] : [],
+      ),
     ),
   );
   facts.pagesReached = sortedPages(pagesReached);

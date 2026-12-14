@@ -108,9 +108,10 @@ export function subjectFields(options: Options): NameAttribute[] {
     ['CN', options.commonName],
     ['emailAddress', options.email],
   ];
-  return fields
-    .map(([type, value]) => ({ type, value: value.trim() }))
-    .filter((field) => field.value !== '');
+  return fields.flatMap(([type, value]) => {
+    const trimmed = value.trim();
+    return trimmed !== '' ? [{ type, value: trimmed }] : [];
+  });
 }
 
 /**

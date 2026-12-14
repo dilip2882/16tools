@@ -90,7 +90,7 @@ export function comparePacks(packs: readonly Pack[], per: PerUnit): Comparison {
   const isBest = (price: number) => (price - lowest) / lowest <= TIE;
   return {
     per: perKey,
-    best: priced.filter((pack) => isBest(pack.unitPrice)).map((pack) => pack.name),
+    best: priced.flatMap((pack) => (isBest(pack.unitPrice) ? [pack.name] : [])),
     packs: priced.map((pack) => ({
       ...pack,
       overBest: isBest(pack.unitPrice) ? 0 : ((pack.unitPrice - lowest) / lowest) * 100,

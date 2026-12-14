@@ -145,12 +145,13 @@ const FORBIDDEN = new Set([
 
 /** Names of the headers a browser will not let a script send. Servers and Node.js send them. */
 export function browserForbiddenHeaders(headers: readonly Header[]): string[] {
-  return headers
-    .map((header) => header.name)
-    .filter((name) => {
-      const lower = name.toLowerCase();
-      return FORBIDDEN.has(lower) || lower.startsWith('proxy-') || lower.startsWith('sec-');
-    });
+  return headers.flatMap((header) => {
+    const name = header.name;
+    const lower = name.toLowerCase();
+    return FORBIDDEN.has(lower) || lower.startsWith('proxy-') || lower.startsWith('sec-')
+      ? [name]
+      : [];
+  });
 }
 
 /**

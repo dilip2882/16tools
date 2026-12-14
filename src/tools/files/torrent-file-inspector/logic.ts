@@ -76,8 +76,10 @@ async function digestHex(algorithm: 'SHA-1' | 'SHA-256', bytes: Uint8Array): Pro
 
 function pathOf(parts: BValue[]): string {
   return parts
-    .map((part) => text(part) ?? '')
-    .filter((part) => part !== '')
+    .flatMap((part) => {
+      const value = text(part) ?? '';
+      return value !== '' ? [value] : [];
+    })
     .join('/');
 }
 

@@ -307,7 +307,10 @@ export function PageGrid({
 
   const span = useCallback((next: PageList, ids: readonly string[]) => {
     const where = positions(next);
-    const taken = ids.map((id) => where.get(id)).filter((at) => at !== undefined);
+    const taken = ids.flatMap((id) => {
+      const at = where.get(id);
+      return at !== undefined ? [at] : [];
+    });
     return { first: Math.min(...taken), last: Math.max(...taken), total: where.size };
   }, []);
 

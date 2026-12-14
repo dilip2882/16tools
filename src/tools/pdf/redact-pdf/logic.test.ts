@@ -133,9 +133,9 @@ describe('boxes', () => {
 describe('searchFor', () => {
   const hits = (kind: Parameters<typeof searchFor>[0], query: string, text: string) => {
     const { pattern, accept } = searchFor(kind, query);
-    return [...text.matchAll(pattern)]
-      .filter((match) => !accept || accept(text, match.index, match.index + match[0].length))
-      .map((match) => match[0]);
+    return [...text.matchAll(pattern)].flatMap((match) =>
+      !accept || accept(text, match.index, match.index + match[0].length) ? [match[0]] : [],
+    );
   };
 
   it('matches typed text literally, whatever its case', () => {

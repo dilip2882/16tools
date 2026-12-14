@@ -392,9 +392,10 @@ export function buildReadout(meta: PhotoMetadata): Readout {
   ]);
   if (pictureSection) sections.push(pictureSection);
 
-  const place = ['Sublocation', 'City', 'State', 'Province-State', 'Country']
-    .map((name) => p(name))
-    .filter((x): x is string => x !== null);
+  const place = ['Sublocation', 'City', 'State', 'Province-State', 'Country'].flatMap((name) => {
+    const value = p(name);
+    return value !== null ? [value] : [];
+  });
   const descriptionSection = rowsSection(s.description, [
     row(s.titleField, p('ObjectName', 'title')),
     row(s.headline, p('Headline')),

@@ -251,9 +251,11 @@ export function buildReadout(result: PdfInspection): Readout {
         label: s.imageModels,
         value:
           modelCounts.size > 0
-            ? MODEL_ORDER.filter((model) => modelCounts.has(model))
-                .map((model) => s.modelCount(MODEL_LABELS[model], modelCounts.get(model) ?? 0))
-                .join(s.listJoin)
+            ? MODEL_ORDER.flatMap((model) =>
+                modelCounts.has(model)
+                  ? [s.modelCount(MODEL_LABELS[model], modelCounts.get(model) ?? 0)]
+                  : [],
+              ).join(s.listJoin)
             : s.none,
       },
       { label: s.outputIntent, value: intents.length > 0 ? intents.join(s.listJoin) : s.none },

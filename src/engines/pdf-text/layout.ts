@@ -293,7 +293,7 @@ export function headingLevels(
       Array.from(block.text).length <= maxCharacters,
   );
   const sizes = [
-    ...new Set(blocks.filter((_, index) => isHeading[index]).map((b) => roundSize(b.size))),
+    ...new Set(blocks.flatMap((b, index) => (isHeading[index] ? [roundSize(b.size)] : []))),
   ].toSorted((p, q) => q - p);
   return blocks.map((block, index) =>
     isHeading[index] ? Math.min(deepest, sizes.indexOf(roundSize(block.size)) + 1) : 0,

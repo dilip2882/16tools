@@ -1030,7 +1030,7 @@ describe('shrinkGif on randomly made GIFs', () => {
           label,
         ).toEqual(was.map((p) => p[3]));
         const opaque = (pixels: number[][]) =>
-          new Set(pixels.filter((p) => p[3] !== 0).map((p) => p.join())).size;
+          new Set(pixels.flatMap((p) => (p[3] !== 0 ? [p.join()] : []))).size;
         const seeThrough = frame.pixels.some((p) => p[3] === 0) ? 1 : 0;
         expect(opaque(frame.pixels) + seeThrough, label).toBeLessThanOrEqual(colors);
         // A picture that already fits the count comes through unchanged.

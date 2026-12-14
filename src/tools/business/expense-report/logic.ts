@@ -85,9 +85,9 @@ export type Report = {
  */
 export function buildReport(options: Options, rows: readonly ExpenseRow[]): Report {
   const digits = LEDGER_CURRENCIES[options.currency];
-  const filled = rows
-    .map((row, index) => ({ row, number: index + 1 }))
-    .filter(({ row }) => !isBlank(row));
+  const filled = rows.flatMap((row, index) =>
+    isBlank(row) ? [] : [{ row, number: index + 1 }],
+  );
   if (filled.length > MAX_ROWS) throw new ToolError(s.tooManyRows(MAX_ROWS));
   const items = filled.map(({ row, number }) => {
     if (row.date.trim() === '') throw new ToolError(s.onRow(number, s.enterDate));
@@ -158,7 +158,10 @@ export function sampleRows(text: string, id: (index: number) => string): Expense
 
 export function reportDocument(report: Report, options: Options): LedgerDocument {
   const money = (value: bigint) => formatMoney(value, report.digits);
-  const who = [options.employee, options.team].map((line) => line.trim()).filter(Boolean);
+  const who = [options.employee, options.team].flatMap((line) => {
+    const trimmed = line.trim();
+    return trimmed ? [trimmed] : [];
+  });
   const totals = report.byCategory.map((entry) => ({
     label: categoryLabel(entry.category),
     value: money(entry.total),

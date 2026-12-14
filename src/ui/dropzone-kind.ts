@@ -12,7 +12,9 @@ const EITHER_FAMILY = new Set(['application/ogg']);
  * that mixes families (or is empty, meaning anything) is "files".
  */
 export function pickerNoun(accept: readonly string[]): PickerNoun {
-  const types = accept.filter((entry) => entry.includes('/')).map((entry) => entry.toLowerCase());
+  const types = accept.flatMap((entry) =>
+    entry.includes('/') ? [entry.toLowerCase()] : [],
+  );
   if (types.length === 0) return 'file';
   if (types.every((type) => PDF_TYPES.has(type))) return 'pdf';
   const deciding = types.filter((type) => !EITHER_FAMILY.has(type));

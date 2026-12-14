@@ -201,7 +201,7 @@ function readingOrder(list: readonly Annotation[]): Annotation[] {
  * annotation it answers, in the order they were written.
  */
 export function orderAnnotations(list: readonly Annotation[]): Annotation[] {
-  const ids = new Set(list.map((item) => item.id).filter((id) => id !== null));
+  const ids = new Set(list.flatMap((item) => (item.id !== null ? [item.id] : [])));
   const replies = new Map<string, Annotation[]>();
   const roots: Annotation[] = [];
   for (const item of list) {

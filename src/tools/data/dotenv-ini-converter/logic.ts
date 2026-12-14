@@ -242,9 +242,9 @@ export function parseIni(text: string, types: boolean): Parsed {
     const [sec, key] = id.split(SEP);
     return sec ? `[${sec}] ${key ?? ''}` : (key ?? '');
   });
-  const merged = [...sections.entries()]
-    .filter(([, at]) => at.length > 1)
-    .map(([name]) => `[${name}]`);
+  const merged = [...sections.entries()].flatMap(([name, at]) =>
+    at.length > 1 ? [`[${name}]`] : [],
+  );
   if (merged.length > 0) warnings.push(s.mergedSections(merged.join(', ')));
   return { data, count: seen.size, warnings, comments };
 }

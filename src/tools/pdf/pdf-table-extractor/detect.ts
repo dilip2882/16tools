@@ -262,17 +262,19 @@ type Segment = { at: number; from: number; to: number };
 /** Collinear, overlapping or touching rules of one axis become one. */
 function mergeRules(rules: readonly Rule[], axis: 'h' | 'v'): Segment[] {
   const list = rules
-    .filter(
-      (rule) =>
-        rule.axis === axis &&
-        finite(rule.at, rule.from, rule.to) &&
-        rule.thickness <= MAX_RULE_THICKNESS,
+    .flatMap((rule) =>
+      rule.axis === axis &&
+      finite(rule.at, rule.from, rule.to) &&
+      rule.thickness <= MAX_RULE_THICKNESS
+        ? [
+            {
+              at: rule.at,
+              from: Math.min(rule.from, rule.to),
+              to: Math.max(rule.from, rule.to),
+            },
+          ]
+        : [],
     )
-    .map((rule) => ({
-      at: rule.at,
-      from: Math.min(rule.from, rule.to),
-      to: Math.max(rule.from, rule.to),
-    }))
     .toSorted((p, q) => p.at - q.at);
   const merged: Segment[] = [];
   let group: Segment[] = [];
@@ -526,14 +528,12 @@ function inside(
 
 /** Lines' fragments clipped to a box's sides (whole fragments whose middle is inside). */
 function clipped(lines: readonly Line[], box: { left: number; right: number }): Line[] {
-  return lines
-    .map((line) => ({
-      ...line,
-      fragments: line.fragments.filter(
-        (f) => (f.x0 + f.x1) / 2 >= box.left && (f.x0 + f.x1) / 2 <= box.right,
-      ),
-    }))
-    .filter((line) => line.fragments.length > 0);
+  return lines.flatMap((line) => {
+    const fragments = line.fragments.filter(
+      (f) => (f.x0 + f.x1) / 2 >= box.left && (f.x0 + f.x1) / 2 <= box.right,
+    );
+    return fragments.length > 0 ? [{ ...line, fragments }] : [];
+  });
 }
 
 /** The text of every cell, by row and column, for header and plausibility checks. */
@@ -694,14 +694,13 @@ function whitespaceTable(block: readonly Line[], hRules: readonly Segment[]): Ta
     for (const fragment of line.fragments) last.set(slot(columns, fragment.x0), fragment);
   }
   const bounds = boundsOf(lines, 1);
-  const forced = hRules
-    .filter(
-      (rule) =>
-        rule.at > bounds.top &&
-        rule.at < bounds.bottom &&
-        rule.to - rule.from >= (bounds.right - bounds.left) * 0.6,
-    )
-    .map((rule) => rule.at);
+  const forced = hRules.flatMap((rule) =>
+    rule.at > bounds.top &&
+    rule.at < bounds.bottom &&
+    rule.to - rule.from >= (bounds.right - bounds.left) * 0.6
+      ? [rule.at]
+      : [],
+  );
   let grid: Grid = { ...bounds, columns, rows: groupRows(lines, columns, forced) };
   let cells = quickCells(lines, grid);
   grid = dropEmptyColumns(grid, cells);

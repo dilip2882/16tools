@@ -1059,9 +1059,9 @@ describe('traceImage: color', () => {
   it('makes neighbors share one edge: the hole in the ground is the ring’s outline, reversed', () => {
     const { groups } = parseSvg(traceImage(donutOnWhite, DEFAULTS).svg);
     const pointsOf = (subpath: Command[]) =>
-      subpath
-        .filter((command) => command.letter !== 'Z')
-        .map((command) => command.values.slice(-2).join(','));
+      subpath.flatMap((command) =>
+        command.letter !== 'Z' ? [command.values.slice(-2).join(',')] : [],
+      );
     const groundHole = pointsOf(groups[0]!.paths[0]!.subpaths[1]!);
     const ringOutline = pointsOf(groups[1]!.paths[0]!.subpaths[0]!);
     expect(new Set(groundHole)).toEqual(new Set(ringOutline));

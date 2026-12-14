@@ -190,7 +190,7 @@ export function planMix(shapes: readonly TrackShape[], options: MixOptions): Mix
     };
   });
 
-  const frames = Math.max(...tracks.filter((track) => track.heard).map((track) => track.end));
+  const frames = Math.max(...tracks.flatMap((track) => (track.heard ? [track.end] : [])));
   if (frames * channels > MAX_SAMPLES) throw new ToolError(s.resultTooLong(BUDGET_MINUTES));
   return { sampleRate: rate, channels, frames, tracks };
 }

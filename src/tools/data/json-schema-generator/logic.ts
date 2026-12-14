@@ -165,7 +165,7 @@ function emit(shape: Shape, options: Options, counts: Counts): Record<string, un
       record([...properties].map(([key, child]) => [key, emit(child, options, counts)])),
     ]);
     if (options.required) {
-      const required = [...seen].filter(([, times]) => times === count).map(([key]) => key);
+      const required = [...seen].flatMap(([key, times]) => (times === count ? [key] : []));
       if (required.length > 0) entries.push(['required', required]);
     }
     if (options.noExtra) entries.push(['additionalProperties', false]);

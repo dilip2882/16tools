@@ -110,7 +110,7 @@ export function inspectQuery(text: string, options: ParserOptions): Readout {
 
   const counts = new Map<string, number>();
   for (const { name } of parameters) counts.set(name, (counts.get(name) ?? 0) + 1);
-  const repeated = [...counts].filter(([, count]) => count > 1).map(([name]) => name);
+  const repeated = [...counts].flatMap(([name, count]) => (count > 1 ? [name] : []));
 
   const sections: ReadoutSection[] = [
     {

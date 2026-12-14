@@ -176,7 +176,11 @@ export async function readLabels(text: string, options: Options): Promise<string
     const grid = await readGrid(text, { delimiter: 'auto', header: options.header });
     const fill =
       options.layout.trim() === ''
-        ? (row: readonly string[]) => row.map((cell) => cell.trim()).filter((cell) => cell !== '')
+        ? (row: readonly string[]) =>
+            row.flatMap((cell) => {
+              const trimmed = cell.trim();
+              return trimmed !== '' ? [trimmed] : [];
+            })
         : fillLayout(options.layout, grid.headers);
     labels = grid.rows.map((row) => fill(row)).filter((lines) => lines.length > 0);
   }

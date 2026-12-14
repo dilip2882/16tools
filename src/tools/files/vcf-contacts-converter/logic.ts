@@ -34,7 +34,10 @@ const COUNTRY_CODE_LENGTHS = [0, 1, 2, 3] as const;
 
 /** The national numbers an international one could be written as: without its country code. */
 function nationalForms(phone: Phone): string[] {
-  return COUNTRY_CODE_LENGTHS.map((k) => phone.digits.slice(k)).filter((d) => d.length >= 7);
+  return COUNTRY_CODE_LENGTHS.flatMap((k) => {
+    const digits = phone.digits.slice(k);
+    return digits.length >= 7 ? [digits] : [];
+  });
 }
 
 /**

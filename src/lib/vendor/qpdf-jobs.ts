@@ -193,7 +193,10 @@ const OUT_OF_MEMORY =
 
 /** qpdf's last complaint, without the program name and the internal file name in front. */
 function lastMessage(lines: string[]): string {
-  const meaningful = lines.map((line) => line.trim()).filter(Boolean);
+  const meaningful = lines.flatMap((line) => {
+    const trimmed = line.trim();
+    return trimmed ? [trimmed] : [];
+  });
   const last = meaningful.at(-1) ?? '';
   return last
     .replace(/^[^:\s]*this\.program:\s*/, '')

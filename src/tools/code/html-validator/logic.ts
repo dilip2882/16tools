@@ -48,8 +48,8 @@ export const MAX_FINDINGS = 500;
 
 /** The ids of the rules the options turn on. */
 export function activeRules(options: Options): string[] {
-  return RULES.filter((rule) => options[rule.key] && (!rule.page || options.scope === 'page')).map(
-    (rule) => rule.id,
+  return RULES.flatMap((rule) =>
+    options[rule.key] && (!rule.page || options.scope === 'page') ? [rule.id] : [],
   );
 }
 

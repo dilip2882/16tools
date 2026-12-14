@@ -201,8 +201,10 @@ export async function inspectApk(read: ReadRange, size: number): Promise<ApkRepo
   const permissions = [
     ...new Set(
       [...findAll(manifest, 'uses-permission'), ...findAll(manifest, 'uses-permission-sdk-23')]
-        .map((element) => attr(element, 'name')?.value ?? '')
-        .filter(Boolean),
+        .flatMap((element) => {
+          const name = attr(element, 'name')?.value ?? '';
+          return name ? [name] : [];
+        }),
     ),
   ];
   const features = findAll(manifest, 'uses-feature')

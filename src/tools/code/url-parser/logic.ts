@@ -111,7 +111,7 @@ export function inspectUrl(text: string): Readout {
   if (parameters.length > 0) {
     const counts = new Map<string, number>();
     for (const [name] of parameters) counts.set(name, (counts.get(name) ?? 0) + 1);
-    const repeated = [...counts].filter(([, count]) => count > 1).map(([name]) => name);
+    const repeated = [...counts].flatMap(([name, count]) => (count > 1 ? [name] : []));
     sections.push({
       kind: 'table',
       title: s.parameters(parameters.length),

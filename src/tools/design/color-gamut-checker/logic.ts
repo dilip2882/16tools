@@ -238,7 +238,7 @@ export function inspect(text: string, options: Options): Readout {
       throw error;
     }
   });
-  const good = entries.filter((e): e is Entry & { ok: true } => e.ok).map((e) => e.check);
+  const good = entries.flatMap((e) => (e.ok ? [e.check] : []));
   const outsideSrgb = good.filter((c) => !c.inside.rgb).length;
   const unreadable = entries.length - good.length;
   return {

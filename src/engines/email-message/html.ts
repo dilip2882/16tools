@@ -324,7 +324,7 @@ function leftovers(document: Document): number {
       '[background]',
       '[srcset]',
       ...PAGE_HOOKS.map((name) => `[${name}]`),
-      ...FETCHING.filter((name) => !name.includes(':')).map((name) => `[${name}]`),
+      ...FETCHING.flatMap((name) => (!name.includes(':') ? [`[${name}]`] : [])),
       ':not(img)[src]',
       'img:not([src^="data:"])',
     ].join(','),

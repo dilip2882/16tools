@@ -414,7 +414,10 @@ function layoutCell(
   }
   y += def.headingSize * 0.5;
   const bottom = box.y + box.height - PADDING;
-  const filled = notes.map((note) => note.trim()).filter((note) => note !== '');
+  const filled = notes.flatMap((note) => {
+    const trimmed = note.trim();
+    return trimmed !== '' ? [trimmed] : [];
+  });
   if (filled.length === 0) return true;
 
   for (let size = def.textSize; ; size = Math.max(MIN_TEXT, size - 0.5)) {

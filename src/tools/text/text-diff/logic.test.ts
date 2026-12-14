@@ -25,8 +25,9 @@ function rebuild(
   side: 'original' | 'changed',
 ): string {
   return parts
-    .filter((part) => (side === 'original' ? !part.added : !part.removed))
-    .map((part) => part.value)
+    .flatMap((part) =>
+      (side === 'original' ? !part.added : !part.removed) ? [part.value] : [],
+    )
     .join('');
 }
 

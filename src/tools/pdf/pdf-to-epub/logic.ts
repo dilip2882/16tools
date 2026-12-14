@@ -352,10 +352,11 @@ export function chapterBookmarks(
   outline: readonly OutlineEntry[],
   pageCount: number,
 ): OutlineEntry[] | null {
-  const usable = outline
-    .filter((entry) => Number.isInteger(entry.page) && entry.page >= 1 && entry.page <= pageCount)
-    .map((entry) => ({ ...entry, title: chapterTitle(entry.title) }))
-    .filter((entry) => entry.title !== '');
+  const usable = outline.flatMap((entry) => {
+    if (!(Number.isInteger(entry.page) && entry.page >= 1 && entry.page <= pageCount)) return [];
+    const title = chapterTitle(entry.title);
+    return title !== '' ? [{ ...entry, title }] : [];
+  });
   for (let depth = 0; depth <= 2; depth += 1) {
     const chosen = usable.filter((entry) => entry.depth <= depth);
     if (chosen.length >= 2) {
@@ -513,7 +514,7 @@ export function bookStructure(
   options: Options,
 ): Structure {
   requireText(pages);
-  const emptyPages = pages.filter((page) => page.lines.length === 0).map((page) => page.number);
+  const emptyPages = pages.flatMap((page) => (page.lines.length === 0 ? [page.number] : []));
   const furniture = options.dropRunning ? dropFurniture(pages) : { pages: [...pages], dropped: 0 };
   const vocabulary = buildVocabulary(furniture.pages);
   const paras = paragraphs(furniture.pages, vocabulary);

@@ -83,11 +83,11 @@ export function buildReadout(measurements: readonly Measurement[], total: number
   const sections: ReadoutSection[] = [
     { kind: 'table', title: s.table, columns, rows, numeric: [2, 3, 5, 6] },
   ];
-  const animated = measurements.filter((m) => m.animated).map((m) => m.name);
+  const animated = measurements.flatMap((m) => (m.animated ? [m.name] : []));
   if (animated.length > 0) {
     sections.push({ kind: 'note', tone: 'info', text: s.animatedNote(animated.join(', ')) });
   }
-  const stored = measurements.filter((m) => sized(m) && !m.upright).map((m) => m.name);
+  const stored = measurements.flatMap((m) => (sized(m) && !m.upright ? [m.name] : []));
   if (stored.length > 0) {
     sections.push({ kind: 'note', tone: 'warn', text: s.storedNote(stored.join(', ')) });
   }

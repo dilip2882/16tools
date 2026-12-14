@@ -141,16 +141,17 @@ export function frequencyTicks(options: Options, sampleRate: number): Tick[] {
     for (let hz = step; hz < top; hz += step) candidates.push(hz);
   }
   const bottom = options.scale === 'log' ? Math.min(LOWEST_LOG_HZ, top / 2) : 0;
-  return candidates
-    .filter((hz) => hz > bottom && hz < top)
-    .map((hz) => {
-      const fraction =
-        options.scale === 'log' ? Math.log(hz / bottom) / Math.log(top / bottom) : hz / top;
-      return {
+  return candidates.flatMap((hz) => {
+    if (!(hz > bottom && hz < top)) return [];
+    const fraction =
+      options.scale === 'log' ? Math.log(hz / bottom) / Math.log(top / bottom) : hz / top;
+    return [
+      {
         position: Math.round((1 - fraction) * PLOT.height * 10) / 10,
         label: frequencyLabel(hz),
-      };
-    });
+      },
+    ];
+  });
 }
 
 /** Time gridlines at a round step that gives at most about ten of them. */

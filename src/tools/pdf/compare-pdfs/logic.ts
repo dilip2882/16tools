@@ -290,7 +290,7 @@ export function verdictLabel(verdict: PageVerdict): string {
 
 /** The pages the strip shows: all of them, or only those that differ. */
 export function listedPages(verdicts: readonly PageVerdict[], changedOnly: boolean): number[] {
-  return verdicts.filter((v) => !changedOnly || v.differs).map((v) => v.page);
+  return verdicts.flatMap((v) => (!changedOnly || v.differs ? [v.page] : []));
 }
 
 /**

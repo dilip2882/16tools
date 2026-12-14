@@ -139,15 +139,15 @@ export function cleanText(raw: string, options: OcrOptions = { joinLines: false 
   }
 
   return paragraphs
-    .filter((paragraph) => paragraph.length > 0)
-    .map((paragraph) => {
-      if (!options.joinLines) return paragraph.join('\n');
+    .flatMap((paragraph) => {
+      if (paragraph.length === 0) return [];
+      if (!options.joinLines) return [paragraph.join('\n')];
       let text = '';
       for (const line of paragraph) {
         if (text.endsWith('-') && /^\p{Ll}/u.test(line)) text = text.slice(0, -1) + line;
         else text += (text ? ' ' : '') + line;
       }
-      return text;
+      return [text];
     })
     .join('\n\n');
 }

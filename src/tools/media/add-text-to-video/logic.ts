@@ -65,9 +65,9 @@ export function checkLength(duration: number | null): void {
 
 /** The captions that have text, with their numbers (1-based) as the list shows them. */
 export function captionsWithText(captions: readonly Caption[]): { caption: Caption; n: number }[] {
-  return captions
-    .map((caption, i) => ({ caption, n: i + 1 }))
-    .filter(({ caption }) => caption.text.trim() !== '');
+  return captions.flatMap((caption, i) =>
+    caption.text.trim() === '' ? [] : [{ caption, n: i + 1 }],
+  );
 }
 
 /** When caption `n` is on show. A blank end means the end of the video. */
