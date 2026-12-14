@@ -29,6 +29,9 @@ const ids = (output: string) =>
     .slice(1)
     .map((line) => line.split(',')[0]);
 
+const keep = async (filters: string, extra: Partial<SortFilterOptions> = {}) =>
+  ids((await run(orders, { filters, ...extra })).output);
+
 describe('sortFilter', () => {
   it('keeps every row unchanged with no sort and no conditions', async () => {
     const result = await run(orders);
@@ -60,8 +63,6 @@ describe('sortFilter', () => {
   });
 
   it('filters with every operator', async () => {
-    const keep = async (filters: string, extra: Partial<SortFilterOptions> = {}) =>
-      ids((await run(orders, { filters, ...extra })).output);
     expect(await keep('total >= 128.4')).toEqual(['1', '3', '5']);
     expect(await keep('total > 128.4')).toEqual(['3', '5']);
     expect(await keep('total < 59')).toEqual(['4']);

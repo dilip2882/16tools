@@ -94,12 +94,22 @@ describe('adjustBy', () => {
   });
 });
 
-describe('percentageReadout', () => {
-  const headline = (mode: Parameters<typeof percentageReadout>[0], x: number, y: number) => {
-    const [first] = percentageReadout(mode, x, y).sections;
-    return first?.kind === 'stats' ? first.stats[0] : undefined;
-  };
+const headline = (mode: Parameters<typeof percentageReadout>[0], x: number, y: number) => {
+  const [first] = percentageReadout(mode, x, y).sections;
+  return first?.kind === 'stats' ? first.stats[0] : undefined;
+};
 
+const stats = (mode: Parameters<typeof percentageReadout>[0], x: number, y: number) => {
+  const [first] = percentageReadout(mode, x, y).sections;
+  return first?.kind === 'stats' ? first.stats : [];
+};
+
+const working = (mode: Parameters<typeof percentageReadout>[0], x: number, y: number) => {
+  const section = percentageReadout(mode, x, y).sections[1];
+  return section?.kind === 'rows' ? section.rows : [];
+};
+
+describe('percentageReadout', () => {
   it('labels each kind of question', () => {
     expect(headline('of', 20, 150)).toEqual({ label: '20% of 150', value: '30' });
     expect(headline('is-what', 30, 150)).toEqual({
@@ -119,15 +129,6 @@ describe('percentageReadout', () => {
   it('rejects missing numbers', () => {
     expect(() => percentageReadout('of', Number.NaN, 5)).toThrow(/Enter both numbers/);
   });
-
-  const stats = (mode: Parameters<typeof percentageReadout>[0], x: number, y: number) => {
-    const [first] = percentageReadout(mode, x, y).sections;
-    return first?.kind === 'stats' ? first.stats : [];
-  };
-  const working = (mode: Parameters<typeof percentageReadout>[0], x: number, y: number) => {
-    const section = percentageReadout(mode, x, y).sections[1];
-    return section?.kind === 'rows' ? section.rows : [];
-  };
 
   it('shows a small share instead of rounding it to zero', () => {
     expect(stats('is-what', 1, 1_000_000_000)).toEqual([

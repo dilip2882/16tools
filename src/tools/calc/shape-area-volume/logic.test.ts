@@ -212,16 +212,18 @@ describe('readout', () => {
   });
 });
 
-describe('circle from any one measure', () => {
-  const circle = (values: Partial<Options>) => figures({ shape: 'circle', ...values });
+const at = (values: Partial<Options>) => () => measure({ ...base, shape: 'circle', ...values });
 
+const circleFigures = (values: Partial<Options>) => figures({ shape: 'circle', ...values });
+
+describe('circle from any one measure', () => {
   it('starts from the radius by default, as before', () => {
     expect(base.circleFrom).toBe('radius');
-    expect(circle({ radius: 3 })).toEqual({ area: 9 * PI, circumference: 6 * PI, diameter: 6 });
+    expect(circleFigures({ radius: 3 })).toEqual({ area: 9 * PI, circumference: 6 * PI, diameter: 6 });
   });
 
   it('solves from a diameter', () => {
-    expect(circle({ circleFrom: 'diameter', diameter: 10 })).toEqual({
+    expect(circleFigures({ circleFrom: 'diameter', diameter: 10 })).toEqual({
       area: 25 * PI,
       circumference: 10 * PI,
       diameter: 10,
@@ -230,26 +232,26 @@ describe('circle from any one measure', () => {
   });
 
   it('solves from a circumference', () => {
-    const c = circle({ circleFrom: 'circumference', circumference: 2 * PI });
+    const c = circleFigures({ circleFrom: 'circumference', circumference: 2 * PI });
     expect(c.circumference).toBe(2 * PI);
     expect(c.radius).toBeCloseTo(1, 14);
     expect(c.diameter).toBeCloseTo(2, 14);
     expect(c.area).toBeCloseTo(PI, 14);
     // A wheel 2 m round is 0.6366 m across.
-    expect(circle({ circleFrom: 'circumference', circumference: 2 }).diameter).toBeCloseTo(
+    expect(circleFigures({ circleFrom: 'circumference', circumference: 2 }).diameter).toBeCloseTo(
       0.63662,
       5,
     );
   });
 
   it('solves from an area', () => {
-    const c = circle({ circleFrom: 'area', area: PI });
+    const c = circleFigures({ circleFrom: 'area', area: PI });
     expect(c.area).toBe(PI);
     expect(c.radius).toBeCloseTo(1, 14);
     expect(c.diameter).toBeCloseTo(2, 14);
     expect(c.circumference).toBeCloseTo(2 * PI, 14);
     // A 100 m² circle has a radius of 5.6419 m.
-    expect(circle({ circleFrom: 'area', area: 100 }).radius).toBeCloseTo(5.641896, 6);
+    expect(circleFigures({ circleFrom: 'area', area: 100 }).radius).toBeCloseTo(5.641896, 6);
   });
 
   it('gives the same circle whichever measure it starts from', () => {
@@ -266,18 +268,17 @@ describe('circle from any one measure', () => {
     expect(solveCircle('area', 1e-12).radius).toBeCloseTo(Math.sqrt(1e-12 / PI), 20);
     const huge = solveCircle('area', 1e9);
     expect(huge.radius).toBeCloseTo(17841.24116, 4);
-    expect(circle({ circleFrom: 'circumference', circumference: 1e9 }).radius).toBeCloseTo(
+    expect(circleFigures({ circleFrom: 'circumference', circumference: 1e9 }).radius).toBeCloseTo(
       1e9 / (2 * PI),
       4,
     );
   });
 
   it('ignores the fields of the measures not chosen', () => {
-    expect(circle({ circleFrom: 'diameter', diameter: 4, radius: 0, area: -1 }).area).toBe(4 * PI);
+    expect(circleFigures({ circleFrom: 'diameter', diameter: 4, radius: 0, area: -1 }).area).toBe(4 * PI);
   });
 
   it('explains a missing, zero, negative or oversized measure', () => {
-    const at = (values: Partial<Options>) => () => measure({ ...base, shape: 'circle', ...values });
     expect(at({ circleFrom: 'diameter', diameter: 0 })).toThrow(
       'Diameter must be a number greater than zero.',
     );
@@ -296,17 +297,17 @@ describe('circle from any one measure', () => {
   });
 });
 
-describe('circle formulas', () => {
-  const formulas = (values: Partial<Options>) => {
-    const readout = shapeReadout({ ...base, shape: 'circle', ...values });
-    const section = readout.sections.find(
-      (each) => each.kind === 'rows' && each.title === 'Formulas with your numbers',
-    );
-    return section?.kind === 'rows' ? section.rows.map((row) => `${row.label}: ${row.value}`) : [];
-  };
+const circleFormulaRows = (values: Partial<Options>) => {
+  const readout = shapeReadout({ ...base, shape: 'circle', ...values });
+  const section = readout.sections.find(
+    (each) => each.kind === 'rows' && each.title === 'Formulas with your numbers',
+  );
+  return section?.kind === 'rows' ? section.rows.map((row) => `${row.label}: ${row.value}`) : [];
+};
 
+describe('circle formulas', () => {
   it('shows each formula with the radius put in', () => {
-    expect(formulas({ radius: 3, unit: 'cm', decimals: 3 })).toEqual([
+    expect(circleFormulaRows({ radius: 3, unit: 'cm', decimals: 3 })).toEqual([
       'Diameter: d = 2r = 2 × 3 = 6 cm',
       'Circumference: C = 2πr = 2 × π × 3 = 18.85 cm',
       'Area: A = πr² = π × 3² = 28.274 cm²',
@@ -314,19 +315,19 @@ describe('circle formulas', () => {
   });
 
   it('shows each formula with a diameter, circumference or area put in', () => {
-    expect(formulas({ circleFrom: 'diameter', diameter: 10, unit: 'm', decimals: 2 })).toEqual([
+    expect(circleFormulaRows({ circleFrom: 'diameter', diameter: 10, unit: 'm', decimals: 2 })).toEqual([
       'Radius: r = d ÷ 2 = 10 ÷ 2 = 5 m',
       'Circumference: C = πd = π × 10 = 31.42 m',
       'Area: A = πd² ÷ 4 = π × 10² ÷ 4 = 78.54 m²',
     ]);
     expect(
-      formulas({ circleFrom: 'circumference', circumference: 20, unit: 'in', decimals: 3 }),
+      circleFormulaRows({ circleFrom: 'circumference', circumference: 20, unit: 'in', decimals: 3 }),
     ).toEqual([
       'Radius: r = C ÷ 2π = 20 ÷ (2 × π) = 3.183 in',
       'Diameter: d = C ÷ π = 20 ÷ π = 6.366 in',
       'Area: A = C² ÷ 4π = 20² ÷ (4 × π) = 31.831 in²',
     ]);
-    expect(formulas({ circleFrom: 'area', area: 50, unit: 'none', decimals: 4 })).toEqual([
+    expect(circleFormulaRows({ circleFrom: 'area', area: 50, unit: 'none', decimals: 4 })).toEqual([
       'Radius: r = √(A ÷ π) = √(50 ÷ π) = 3.9894',
       'Diameter: d = 2√(A ÷ π) = 2 × √(50 ÷ π) = 7.9788',
       'Circumference: C = 2√(πA) = 2 × √(π × 50) = 25.0663',
@@ -334,12 +335,12 @@ describe('circle formulas', () => {
   });
 
   it('rounds results to the chosen decimals but shows the given value in full', () => {
-    expect(formulas({ circleFrom: 'diameter', diameter: 2.5, decimals: 0 })).toEqual([
+    expect(circleFormulaRows({ circleFrom: 'diameter', diameter: 2.5, decimals: 0 })).toEqual([
       'Radius: r = d ÷ 2 = 2.5 ÷ 2 = 1 cm',
       'Circumference: C = πd = π × 2.5 = 8 cm',
       'Area: A = πd² ÷ 4 = π × 2.5² ÷ 4 = 5 cm²',
     ]);
-    expect(formulas({ radius: 1234567.125, decimals: 1 })[0]).toBe(
+    expect(circleFormulaRows({ radius: 1234567.125, decimals: 1 })[0]).toBe(
       'Diameter: d = 2r = 2 × 1,234,567.125 = 2,469,134.3 cm',
     );
   });
@@ -355,7 +356,7 @@ describe('circle formulas', () => {
   });
 
   it('appears for a circle only', () => {
-    expect(formulas({})).toHaveLength(3);
+    expect(circleFormulaRows({})).toHaveLength(3);
     const sphere = shapeReadout({ ...base, shape: 'sphere' });
     expect(JSON.stringify(sphere)).not.toContain('Formulas');
   });
@@ -367,12 +368,13 @@ describe('circle formulas', () => {
   });
 });
 
+const visible = (values: Partial<Options>) =>
+  Object.entries(fields)
+    .filter(([, definition]) => isVisible(definition, { ...base, ...values }))
+    .map(([key]) => key);
+
 describe('fields', () => {
   it('shows only the field of the chosen circle measure', () => {
-    const visible = (values: Partial<Options>) =>
-      Object.entries(fields)
-        .filter(([, definition]) => isVisible(definition, { ...base, ...values }))
-        .map(([key]) => key);
     expect(visible({ shape: 'circle' })).toEqual([
       'shape',
       'circleFrom',
@@ -403,26 +405,27 @@ describe('fields', () => {
   });
 });
 
-describe('review: circle known answers', () => {
-  const circle = (values: Partial<Options>) => figures({ shape: 'circle', ...values });
-  const formulas = (values: Partial<Options>) => {
-    const readout = shapeReadout({ ...base, shape: 'circle', ...values });
-    const section = readout.sections.find(
-      (each) => each.kind === 'rows' && each.title === 'Formulas with your numbers',
-    );
-    return section?.kind === 'rows' ? section.rows.map((row) => row.value) : [];
-  };
+const knownCircleFigures = (values: Partial<Options>) => figures({ shape: 'circle', ...values });
 
+const knownCircleFormulaValues = (values: Partial<Options>) => {
+  const readout = shapeReadout({ ...base, shape: 'circle', ...values });
+  const section = readout.sections.find(
+    (each) => each.kind === 'rows' && each.title === 'Formulas with your numbers',
+  );
+  return section?.kind === 'rows' ? section.rows.map((row) => row.value) : [];
+};
+
+describe('review: circle known answers', () => {
   it('matches textbook values from each measure', () => {
     // A unit circle: d 2, C 6.283185307, A 3.141592654.
-    expect(circle({ radius: 1 })).toEqual({ area: PI, circumference: 2 * PI, diameter: 2 });
-    expect(circle({ circleFrom: 'diameter', diameter: 2 }).radius).toBe(1);
-    expect(circle({ circleFrom: 'circumference', circumference: 6.283185307179586 }).radius).toBe(
+    expect(knownCircleFigures({ radius: 1 })).toEqual({ area: PI, circumference: 2 * PI, diameter: 2 });
+    expect(knownCircleFigures({ circleFrom: 'diameter', diameter: 2 }).radius).toBe(1);
+    expect(knownCircleFigures({ circleFrom: 'circumference', circumference: 6.283185307179586 }).radius).toBe(
       1,
     );
-    expect(circle({ circleFrom: 'area', area: 3.141592653589793 }).radius).toBe(1);
+    expect(knownCircleFigures({ circleFrom: 'area', area: 3.141592653589793 }).radius).toBe(1);
     // A 12-inch pizza: 113.097 in², 37.699 in round.
-    expect(formulas({ circleFrom: 'diameter', diameter: 12, unit: 'in', decimals: 3 })).toEqual([
+    expect(knownCircleFormulaValues({ circleFrom: 'diameter', diameter: 12, unit: 'in', decimals: 3 })).toEqual([
       'r = d ÷ 2 = 12 ÷ 2 = 6 in',
       'C = πd = π × 12 = 37.699 in',
       'A = πd² ÷ 4 = π × 12² ÷ 4 = 113.097 in²',
@@ -430,7 +433,7 @@ describe('review: circle known answers', () => {
   });
 
   it('accepts one billion itself and refuses anything above', () => {
-    expect(circle({ circleFrom: 'area', area: 1e9 }).area).toBe(1e9);
+    expect(knownCircleFigures({ circleFrom: 'area', area: 1e9 }).area).toBe(1e9);
     expect(() => measure({ ...base, shape: 'circle', circleFrom: 'area', area: 1e9 + 1 })).toThrow(
       'under one billion',
     );
@@ -440,14 +443,14 @@ describe('review: circle known answers', () => {
   });
 
   it('puts the number used into the formula, even a tiny or long one', () => {
-    expect(formulas({ circleFrom: 'area', area: 1e-11, decimals: 10 })[0]).toBe(
+    expect(knownCircleFormulaValues({ circleFrom: 'area', area: 1e-11, decimals: 10 })[0]).toBe(
       'r = √(A ÷ π) = √(0.00000000001 ÷ π) = 0.0000017841 cm',
     );
-    expect(formulas({ radius: 0.123456789012, decimals: 3 })[0]).toBe(
+    expect(knownCircleFormulaValues({ radius: 0.123456789012, decimals: 3 })[0]).toBe(
       'd = 2r = 2 × 0.123456789012 = 0.247 cm',
     );
-    expect(formulas({ radius: 0.3, decimals: 3 })[0]).toBe('d = 2r = 2 × 0.3 = 0.6 cm');
-    expect(formulas({ circleFrom: 'diameter', diameter: 1e9, decimals: 0 })[0]).toBe(
+    expect(knownCircleFormulaValues({ radius: 0.3, decimals: 3 })[0]).toBe('d = 2r = 2 × 0.3 = 0.6 cm');
+    expect(knownCircleFormulaValues({ circleFrom: 'diameter', diameter: 1e9, decimals: 0 })[0]).toBe(
       'r = d ÷ 2 = 1,000,000,000 ÷ 2 = 500,000,000 cm',
     );
   });

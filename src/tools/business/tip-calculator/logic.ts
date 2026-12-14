@@ -56,9 +56,10 @@ export function calculateTip({ bill, tipPercent, people, rounding }: Inputs): Ti
   };
 }
 
+const money = (value: number) => formatFixed(value, 2);
+
 export function tipReadout(inputs: Inputs): Readout {
   const result = calculateTip(inputs);
-  const money = (value: number) => formatFixed(value, 2);
   const highest = result.shares.at(-1) ?? { amount: result.total, count: 1 };
   const lowest = result.shares[0] ?? highest;
   const split = inputs.people > 1;

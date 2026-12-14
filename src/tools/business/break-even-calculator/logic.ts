@@ -77,10 +77,12 @@ export function breakEven({
   };
 }
 
+const money = (value: number) => formatFixed(value, 2);
+
+const whole = (value: number) => formatNumber(value, 0);
+
 export function breakEvenReadout(inputs: Inputs): Readout {
   const result = breakEven(inputs);
-  const money = (value: number) => formatFixed(value, 2);
-  const whole = (value: number) => formatNumber(value, 0);
   return {
     summary: { tone: 'info', text: s.summary(whole(result.units), money(result.revenue)) },
     sections: [

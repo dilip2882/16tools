@@ -88,6 +88,14 @@ describe('clockFace', () => {
   });
 });
 
+const change = (minutes: number) => ({
+  instant: 0,
+  offsetBefore: 0,
+  offsetAfter: minutes * 60_000,
+  before: { year: 2026, month: 1, day: 1, hour: 0, minute: 0, second: 0, weekday: 4 },
+  after: { year: 2026, month: 1, day: 1, hour: 0, minute: 0, second: 0, weekday: 4 },
+});
+
 describe('zoneSeason', () => {
   const december = Date.UTC(2026, 11, 5, 12);
   const july = Date.UTC(2026, 6, 1, 12);
@@ -147,13 +155,6 @@ describe('zoneSeason', () => {
 
   it('formats the size of a change', async () => {
     const { changeAmount } = await import('./logic');
-    const change = (minutes: number) => ({
-      instant: 0,
-      offsetBefore: 0,
-      offsetAfter: minutes * 60_000,
-      before: { year: 2026, month: 1, day: 1, hour: 0, minute: 0, second: 0, weekday: 4 },
-      after: { year: 2026, month: 1, day: 1, hour: 0, minute: 0, second: 0, weekday: 4 },
-    });
     expect(changeAmount(change(60))).toBe('1 h');
     expect(changeAmount(change(-60))).toBe('1 h');
     expect(changeAmount(change(30))).toBe('30 min');

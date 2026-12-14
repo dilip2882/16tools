@@ -48,6 +48,15 @@ describe('parseDuration', () => {
   });
 });
 
+const problem = (text: string) => {
+  try {
+    parseEntries(text, 'ymd', 2);
+  } catch (error) {
+    return [(error as ToolError).message, (error as ToolError).detail];
+  }
+  return null;
+};
+
 describe('parseEntries', () => {
   it('reads commas, semicolons and tabs, and skips a heading row', () => {
     const { entries, skippedHeader } = parseEntries(
@@ -81,14 +90,6 @@ describe('parseEntries', () => {
   });
 
   it('names the line and the problem', () => {
-    const problem = (text: string) => {
-      try {
-        parseEntries(text, 'ymd', 2);
-      } catch (error) {
-        return [(error as ToolError).message, (error as ToolError).detail];
-      }
-      return null;
-    };
     expect(problem('2026-11-03, 2')).toEqual([
       'Line 1: expected a date, a task and the hours, separated by commas, semicolons or tabs.',
       'The line reads: 2026-11-03, 2',

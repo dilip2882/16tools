@@ -304,9 +304,9 @@ describe('input sizes and views', () => {
   });
 });
 
-describe('without Intl.Segmenter', () => {
-  const none = () => undefined;
+const none = () => undefined;
 
+describe('without Intl.Segmenter', () => {
   it('approximates graphemes and says so', () => {
     const analysis = analyse('é👨‍👩🇺🇸🇬🇧x', data, none);
     expect(analysis.graphemes).toEqual([[0, 1], [2, 3, 4], [5, 6], [7, 8], [9]]);
@@ -325,12 +325,13 @@ describe('without Intl.Segmenter', () => {
   });
 });
 
-describe('characters hidden inside an emoji or after a letter', () => {
-  const tags = (text: string) =>
-    Array.from(text, (c) => String.fromCodePoint(0xe0000 + c.codePointAt(0)!)).join('');
-  const selectors = (bytes: number[]) =>
-    bytes.map((b) => String.fromCodePoint(b < 16 ? 0xfe00 + b : 0xe0100 + b - 16)).join('');
+const tags = (text: string) =>
+  Array.from(text, (c) => String.fromCodePoint(0xe0000 + c.codePointAt(0)!)).join('');
 
+const selectors = (bytes: number[]) =>
+  bytes.map((b) => String.fromCodePoint(b < 16 ? 0xfe00 + b : 0xe0100 + b - 16)).join('');
+
+describe('characters hidden inside an emoji or after a letter', () => {
   it('flags data smuggled in variation selectors after an emoji', async () => {
     const readout = await run(`😀${selectors([72, 105, 33, 3])}`);
     expect(notes(readout)).toEqual([{ tone: 'warn', text: s.invisibleFound(4) }]);

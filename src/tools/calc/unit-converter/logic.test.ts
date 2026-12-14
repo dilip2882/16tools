@@ -121,6 +121,11 @@ describe('formatResult', () => {
   });
 });
 
+const title = (value: number) => {
+  const [section] = unitConverterReadout(value, 'length', 'km').sections;
+  return section?.kind === 'rows' ? section.title : undefined;
+};
+
 describe('unitConverterReadout', () => {
   it('lists every other unit of the quantity', () => {
     const readout = unitConverterReadout(5, 'length', 'km');
@@ -133,10 +138,6 @@ describe('unitConverterReadout', () => {
   });
 
   it('repeats the value in the title with every digit it was entered with', () => {
-    const title = (value: number) => {
-      const [section] = unitConverterReadout(value, 'length', 'km').sections;
-      return section?.kind === 'rows' ? section.title : undefined;
-    };
     expect(title(1.23456789012345)).toBe('1.23456789012345 km is equal to');
     expect(title(0.0000000123456789012)).toBe('0.0000000123456789012 km is equal to');
     expect(title(1234567.5)).toBe('1,234,567.5 km is equal to');

@@ -48,6 +48,8 @@ describe('toBits', () => {
   });
 });
 
+const u = (n: number) => BigInt(n >>> 0);
+
 describe('apply', () => {
   const a = 0xcan;
   it('combines bits', () => {
@@ -79,7 +81,6 @@ describe('apply', () => {
   it('matches JavaScript’s own 32-bit operators', () => {
     const x = 0xdeadbeef;
     const y = 0x0ff0f00f;
-    const u = (n: number) => BigInt(n >>> 0);
     expect(apply('and', u(x), u(y), 32)).toBe(u(x & y));
     expect(apply('or', u(x), u(y), 32)).toBe(u(x | y));
     expect(apply('xor', u(x), u(y), 32)).toBe(u(x ^ y));

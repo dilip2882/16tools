@@ -119,9 +119,10 @@ export function solveProportion(
   };
 }
 
+const whole = (n: bigint) => group(n.toString());
+
 function simplifyReadout(inputs: Inputs): Readout {
   const [left, right] = simplifyRatio(inputs.a, inputs.b);
-  const whole = (n: bigint) => group(n.toString());
   const total = left + right;
   const shareA = reduce(left * 100n, total);
   const shareB = reduce(right * 100n, total);

@@ -145,6 +145,28 @@ export function flatten(root: JsonValue, style: PathStyle): FlattenResult {
 
 export interface UnflattenResult { value: JsonValue; paths: number; holes: number }
 
+const conflict = (key: string): never => {
+  throw new ToolError(s.conflict(key), { detail: s.conflictDetail });
+};
+
+const put = (
+  container: JsonValue[] | JsonObject,
+  segment: PathSegment,
+  value: JsonValue,
+): void => {
+  if (isJsonArray(container)) container[segment as number] = value;
+  else container.set(segment as string, value);
+};
+
+const get = (container: JsonValue[] | JsonObject, segment: PathSegment, key: string) => {
+  if (isJsonArray(container)) {
+    if (typeof segment !== 'number') return conflict(key);
+    return segment in container ? container[segment] : undefined;
+  }
+  if (typeof segment === 'number') return conflict(key);
+  return container.get(segment);
+};
+
 export function unflatten(flat: JsonValue, style: PathStyle): UnflattenResult {
   if (!isJsonObject(flat)) {
     throw new ToolError(s.notFlat, {
@@ -172,25 +194,6 @@ export function unflatten(flat: JsonValue, style: PathStyle): UnflattenResult {
     return array;
   };
   const root = make(first);
-  const conflict = (key: string): never => {
-    throw new ToolError(s.conflict(key), { detail: s.conflictDetail });
-  };
-  const get = (container: JsonValue[] | JsonObject, segment: PathSegment, key: string) => {
-    if (isJsonArray(container)) {
-      if (typeof segment !== 'number') return conflict(key);
-      return segment in container ? container[segment] : undefined;
-    }
-    if (typeof segment === 'number') return conflict(key);
-    return container.get(segment);
-  };
-  const put = (
-    container: JsonValue[] | JsonObject,
-    segment: PathSegment,
-    value: JsonValue,
-  ): void => {
-    if (isJsonArray(container)) container[segment as number] = value;
-    else container.set(segment as string, value);
-  };
   for (const [key, segments, value] of parsed) {
     let container = root;
     for (let i = 0; i < segments.length - 1; i++) {

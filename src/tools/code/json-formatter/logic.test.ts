@@ -335,6 +335,8 @@ describe('numbers that cannot be carried through as written', () => {
   });
 });
 
+const reason = (text: string) => findJsonError(text)?.reason ?? '';
+
 describe('helpers', () => {
   it('locates positions across lines', () => {
     expect(locate('ab\ncd', 0)).toEqual({ line: 1, column: 1 });
@@ -356,7 +358,6 @@ describe('helpers', () => {
   });
 
   it('explains common mistakes', () => {
-    const reason = (text: string) => findJsonError(text)?.reason ?? '';
     expect(reason("{'a':1}")).toMatch(/property name in double quotes/);
     expect(reason('{"a":\'x\'}')).toMatch(/double quotes, not single/);
     expect(reason('[1,2,]')).toMatch(/trailing comma/);

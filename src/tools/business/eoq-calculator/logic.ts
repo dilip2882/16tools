@@ -125,10 +125,12 @@ export function eoqPlan(inputs: Inputs): EoqResult {
   };
 }
 
+const money = (value: number) => formatFixed(value, 2);
+
+const whole = (value: number) => formatNumber(value, 0);
+
 export function eoqReadout(inputs: Inputs): Readout {
   const r = eoqPlan(inputs);
-  const money = (value: number) => formatFixed(value, 2);
-  const whole = (value: number) => formatNumber(value, 0);
   return {
     summary: { tone: 'info', text: s.summary(whole(r.quantity), whole(r.reorderPoint)) },
     sections: [

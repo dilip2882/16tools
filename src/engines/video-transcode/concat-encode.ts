@@ -68,6 +68,10 @@ function fit(plane: Float32Array, length: number): Float32Array {
   return out;
 }
 
+function silence(frames: number, channels: number): Float32Array[] {
+  return Array.from({ length: channels }, () => new Float32Array(Math.max(0, frames)));
+}
+
 /**
  * Opens the encoders a plan needs (either may be absent: a copied picture, copied or no sound).
  * `onProgress` hears how much of the output's length the picture has reached.
@@ -381,10 +385,6 @@ export function openConcatSession(
       feeder.push(channels.map((c) => c.subarray(at, Math.min(frames, at + AUDIO_STEP))));
     }
     fed += frames;
-  }
-
-  function silence(frames: number, channels: number): Float32Array[] {
-    return Array.from({ length: channels }, () => new Float32Array(Math.max(0, frames)));
   }
 
   async function audio(clip: ConcatClipPlan, input: ClipSound): Promise<void> {

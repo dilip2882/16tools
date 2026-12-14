@@ -32,6 +32,8 @@ const message = (run: () => unknown) => {
   throw new Error('expected a ToolError');
 };
 
+const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+
 describe('netWorth', () => {
   it('totals the default household by hand', () => {
     const r = netWorth(defaults);
@@ -48,7 +50,6 @@ describe('netWorth', () => {
 
   it('gives shares within each group that sum to one', () => {
     const r = netWorth(defaults);
-    const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
     expect(sum(r.assets.map((i) => i.share))).toBeCloseTo(1, 12);
     expect(sum(r.liabilities.map((i) => i.share))).toBeCloseTo(1, 12);
     expect(r.assets.find((i) => i.key === 'property')?.share).toBeCloseTo(320 / 462, 12);

@@ -80,6 +80,12 @@ describe('roundToInteger', () => {
   });
 });
 
+const multiple = (number: string, step: string, rule: Rule = 'halfUp') =>
+  round(number, { target: 'multiple', multiple: step, rule });
+
+const sig = (number: string, significant: number, rule: Rule = 'halfUp') =>
+  round(number, { target: 'significant', significant, rule });
+
 describe('roundNumber', () => {
   it('rounds the number as written, not its binary value', () => {
     // 2.675 is stored as 2.67499999… in binary; written down, it is a tie.
@@ -103,8 +109,6 @@ describe('roundNumber', () => {
   });
 
   it('rounds to the nearest multiple', () => {
-    const multiple = (number: string, step: string, rule: Rule = 'halfUp') =>
-      round(number, { target: 'multiple', multiple: step, rule });
     expect(multiple('2.67', '0.05')).toBe('2.65');
     expect(multiple('2.675', '0.05')).toBe('2.70');
     expect(multiple('17', '5')).toBe('15');
@@ -121,8 +125,6 @@ describe('roundNumber', () => {
   });
 
   it('rounds to significant figures', () => {
-    const sig = (number: string, significant: number, rule: Rule = 'halfUp') =>
-      round(number, { target: 'significant', significant, rule });
     expect(sig('123456', 3)).toBe('123000');
     expect(sig('0.00123456', 3)).toBe('0.00123');
     expect(sig('3.14159', 1)).toBe('3');

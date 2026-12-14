@@ -48,6 +48,8 @@ export function isZero(r: Rational): boolean {
   return r.num === 0n;
 }
 
+const digits = (n: bigint) => (n < 0n ? -n : n).toString().length;
+
 function parseEntry(text: string, row: number, column: number): Rational {
   let value: Rational;
   try {
@@ -61,7 +63,6 @@ function parseEntry(text: string, row: number, column: number): Rational {
       },
     );
   }
-  const digits = (n: bigint) => (n < 0n ? -n : n).toString().length;
   if (digits(value.num) > MAX_ENTRY_DIGITS || digits(value.den) > MAX_ENTRY_DIGITS) {
     throw new ToolError(s.entryTooLarge(row, column, MAX_ENTRY_DIGITS));
   }
@@ -419,6 +420,8 @@ export interface Eigenvalue {
   ungrouped?: true;
 }
 
+const length = (n: bigint) => (n < 0n ? -n : n).toString().length;
+
 /**
  * Every eigenvalue with its algebraic multiplicity: real ones in ascending
  * order, then complex conjugate pairs. Rational eigenvalues are exact; others
@@ -429,7 +432,6 @@ export function eigenvalues(m: Matrix): Eigenvalue[] {
   requireSquare(m);
   const p: Poly = trim(characteristicPolynomial(m));
   const out: Eigenvalue[] = [];
-  const length = (n: bigint) => (n < 0n ? -n : n).toString().length;
   const largest = Math.max(...p.map((c) => length(c.num) + length(c.den)));
   if (largest > EXACT_DIGIT_BUDGET) {
     // Exact factoring would stall on coefficients this long; the roots alone stay quick.

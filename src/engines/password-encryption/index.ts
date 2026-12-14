@@ -147,6 +147,9 @@ export interface KeyCache {
   clear(): void;
 }
 
+const hex = (bytes: Uint8Array) =>
+  Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+
 /**
  * Remembers the last key derived for encryption and for decryption. Reusing a
  * salt for one password is safe here because every envelope still has its own
@@ -155,8 +158,6 @@ export interface KeyCache {
 export function createKeyCache(): KeyCache {
   let encrypting: (Derived & { password: string }) | null = null;
   let decrypting: (Derived & { password: string; saltHex: string }) | null = null;
-  const hex = (bytes: Uint8Array) =>
-    Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
   return {
     forEncrypt(password, iterations, random) {
       if (encrypting?.password !== password || encrypting.iterations !== iterations) {

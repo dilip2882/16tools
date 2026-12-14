@@ -899,13 +899,14 @@ function serializeCsv(collection: GeoFeatureCollection): string {
   return rows.join('\n');
 }
 
+const toRad = (deg: number) => (deg * Math.PI) / 180;
+
 /* ------------------------------------------------------------------------ */
 /* Geometry stats & Haversine math                                           */
 /* ------------------------------------------------------------------------ */
 
 export function haversineKm(a: Position, b: Position): number {
   const R = 6371.0088;
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
   const dLat = toRad(b[1] - a[1]);
   const dLon = toRad(b[0] - a[0]);
   const lat1 = toRad(a[1]);

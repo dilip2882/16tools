@@ -53,6 +53,13 @@ export function invertPixels(data: Rgba): void {
   }
 }
 
+// One lookup table per channel: 256 entries instead of a multiply per pixel.
+const table = (from: number, to: number) => {
+  const out = new Uint8Array(256);
+  for (let y = 0; y < 256; y += 1) out[y] = Math.round(from + ((to - from) * y) / 255);
+  return out;
+};
+
 /**
  * In place: maps each pixel's gray onto a two-color scale, so white paper
  * becomes `paper` and black ink becomes `ink`, with every shade in between on
@@ -60,12 +67,6 @@ export function invertPixels(data: Rgba): void {
  * first, so photographs come out in the two chosen tones.
  */
 export function recolorPixels(data: Rgba, paper: Rgb, ink: Rgb): void {
-  // One lookup table per channel: 256 entries instead of a multiply per pixel.
-  const table = (from: number, to: number) => {
-    const out = new Uint8Array(256);
-    for (let y = 0; y < 256; y += 1) out[y] = Math.round(from + ((to - from) * y) / 255);
-    return out;
-  };
   const red = table(ink.r, paper.r);
   const green = table(ink.g, paper.g);
   const blue = table(ink.b, paper.b);

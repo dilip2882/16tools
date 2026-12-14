@@ -37,6 +37,8 @@ export type ComposedPage =
   | { document: PDFDocument; index: number; turn?: Turn }
   | { blank: { width: number; height: number } };
 
+const fits = (side: number): boolean => side >= MIN_PAGE_SIDE && side <= MAX_PAGE_SIDE;
+
 /**
  * `assemblePages` with two additions: a page can be turned clockwise on top
  * of the rotation it already has (each copy of a repeated page on its own),
@@ -54,7 +56,6 @@ export async function composePages(
       continue;
     }
     const { width, height } = page.blank;
-    const fits = (side: number): boolean => side >= MIN_PAGE_SIDE && side <= MAX_PAGE_SIDE;
     if (!fits(width) || !fits(height)) {
       throw new RangeError(`A blank page of ${width} by ${height} points cannot be made.`);
     }

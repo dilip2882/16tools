@@ -109,9 +109,10 @@ export function averages(values: readonly number[]): Averages {
   };
 }
 
+const exact = (value: number) => formatDecimal(value);
+
 export function calculate(inputs: Inputs): Readout {
   const result = averages(parseNumbers(inputs.numbers));
-  const exact = (value: number) => formatDecimal(value);
   const rounded = (value: number) =>
     formatDecimal(value, inputs.decimals === 'auto' ? 'auto' : Number(inputs.decimals));
 

@@ -60,6 +60,8 @@ export function palette(options: Options): string[] {
   return [options.color1, options.color2, options.color3, options.color4].slice(0, count);
 }
 
+const round = (value: number) => Math.round(value * 1000) / 1000 + 0;
+
 /**
  * Where a CSS-style linear gradient starts and ends inside a box: 0° points up,
  * 90° right, and the line is long enough that the corners get the end colors.
@@ -75,7 +77,6 @@ export function gradientLine(
   const half = (Math.abs(width * dx) + Math.abs(height * dy)) / 2;
   const cx = width / 2;
   const cy = height / 2;
-  const round = (value: number) => Math.round(value * 1000) / 1000 + 0;
   return {
     x0: round(cx - dx * half),
     y0: round(cy - dy * half),

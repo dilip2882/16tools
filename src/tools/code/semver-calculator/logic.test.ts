@@ -134,8 +134,9 @@ describe('compare', () => {
   });
 });
 
+const diff = (a: string, b: string) => changeType(P(a), P(b));
+
 describe('changeType', () => {
-  const diff = (a: string, b: string) => changeType(P(a), P(b));
   it('matches npm diff', () => {
     expect(diff('1.2.3', '1.2.3')).toBeNull();
     expect(diff('1.2.3+a', '1.2.3+b')).toBeNull();
@@ -199,6 +200,9 @@ describe('increment', () => {
   });
 });
 
+const range = (count: number) =>
+  Array.from({ length: count }, (_, i) => `>=${i}.0.0 <${i}.9.9`).join(' || ');
+
 describe('parseRange', () => {
   it('rewrites ranges as npm does', () => {
     expect(means('^1.2.3')).toEqual(['>=1.2.3 <2.0.0-0']);
@@ -250,8 +254,6 @@ describe('parseRange', () => {
   it(
     'parses a long, adversarial range in time that grows with its length',
     () => {
-      const range = (count: number) =>
-        Array.from({ length: count }, (_, i) => `>=${i}.0.0 <${i}.9.9`).join(' || ');
       expect(sat('75.5.0', range(80))).toBe(true);
       // Eighty alternatives is about as many as the 2048-character limit allows.
       const growth = measureGrowth(range, (text) => sat('99.0.0', text), { start: 5, max: 20 });

@@ -188,6 +188,8 @@ function emptyTrack(): MediaTrack {
 
 const VISUAL_CHILDREN_AT = 78;
 
+const two = (n: number) => String(n).padStart(2, '0');
+
 /** The first sample entry of `stsd`: the codec, its configuration and its basic shape. */
 function readSampleEntry(
   b: Uint8Array,
@@ -259,7 +261,6 @@ function readSampleEntry(
   } else if (family === 'dolby-vision' && dvcC && dvcC.length >= 4) {
     const profile = u8(dvcC, 2) >> 1;
     const level = ((u8(dvcC, 2) & 1) << 5) | (u8(dvcC, 3) >> 3);
-    const two = (n: number) => String(n).padStart(2, '0');
     details = { string: `${id}.${two(profile)}.${two(level)}`, profile, level };
   } else if ((family === 'hevc' || family === 'dolby-vision') && hvcC) {
     details = fromHvcC(id, hvcC);

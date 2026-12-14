@@ -87,6 +87,13 @@ function barHeadline(result: ReadoutData): string {
   return first === s.updated ? s.workedOut : first;
 }
 
+async function share() {
+  // Make sure the address reflects the very latest values before copying.
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  if (await copyText(currentShareUrl())) toast(s.linkCopied, { tone: 'ok' });
+  else toast(s.linkNotCopied, { tone: 'danger' });
+}
+
 /**
  * Shell for calculators and converters: a typed form on one side, results on
  * the other, recalculated on every change. Inputs live in the URL hash, so the
@@ -139,13 +146,6 @@ export function CalculatorShell<F extends Fields>({
     : toolHeadline
       ? toolHeadline(values, outcome.value)
       : barHeadline(outcome.value);
-
-  async function share() {
-    // Make sure the address reflects the very latest values before copying.
-    await new Promise((resolve) => setTimeout(resolve, 250));
-    if (await copyText(currentShareUrl())) toast(s.linkCopied, { tone: 'ok' });
-    else toast(s.linkNotCopied, { tone: 'danger' });
-  }
 
   return (
     <ToolLayout

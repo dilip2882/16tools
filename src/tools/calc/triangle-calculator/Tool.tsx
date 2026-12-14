@@ -6,6 +6,11 @@ import { drawable, layout, triangleReadout, type Triangle } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
 
+const mid = (p: [number, number], q: [number, number]): [number, number] => [
+  (p[0] + q[0]) / 2,
+  (p[1] + q[1]) / 2,
+];
+
 function Drawing({
   triangle,
   decimals,
@@ -26,10 +31,6 @@ function Drawing({
     const length = Math.hypot(dx, dy) || 1;
     return [p[0] + (dx / length) * distance, p[1] + (dy / length) * distance];
   };
-  const mid = (p: [number, number], q: [number, number]): [number, number] => [
-    (p[0] + q[0]) / 2,
-    (p[1] + q[1]) / 2,
-  ];
   const labels: { text: string; at: [number, number]; strong?: boolean }[] = [
     { text: s.vertexA, at: away(A, 12), strong: true },
     { text: s.vertexB, at: away(B, 12), strong: true },

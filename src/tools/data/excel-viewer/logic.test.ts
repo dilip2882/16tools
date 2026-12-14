@@ -62,12 +62,12 @@ describe('previewSheet', () => {
   });
 });
 
-describe('sheetReadout', () => {
-  const book = (sheets: SheetTable[]): WorkbookPreview => ({
-    format: 'xlsx',
-    sheets: sheets.map(previewSheet),
-  });
+const book = (sheets: SheetTable[]): WorkbookPreview => ({
+  format: 'xlsx',
+  sheets: sheets.map(previewSheet),
+});
 
+describe('sheetReadout', () => {
   it('labels columns with letters and rows with numbers', () => {
     const readout = sheetReadout(
       book([

@@ -146,6 +146,20 @@ const NUM_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
 const PCT_RE = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)%$/i;
 const ANGLE_RE = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(deg|rad|grad|turn)?$/i;
 
+const parseComponent = (token: string, pctScale: number): number | null => {
+  if (token.toLowerCase() === 'none') return 0;
+  const pct = PCT_RE.exec(token);
+  if (pct) {
+    const value = Number(pct[1]);
+    return Number.isFinite(value) ? value * pctScale : null;
+  }
+  if (NUM_RE.test(token)) {
+    const value = Number(token);
+    return Number.isFinite(value) ? value : null;
+  }
+  return null;
+};
+
 /**
  * Zero-dependency parser for CSS Color 4 `oklch(L C H [/ A])` strings, mapping
  * out-of-gamut colors into sRGB via `fromOklch`. Returns `null` for non-oklch input.
@@ -160,20 +174,6 @@ export function parseOklchCssColor(input: string): Srgba | null {
   if (slashParts.length > 2) return null;
   const parts = slashParts[0]!.trim().split(/\s+/);
   if (parts.length !== 3) return null;
-
-  const parseComponent = (token: string, pctScale: number): number | null => {
-    if (token.toLowerCase() === 'none') return 0;
-    const pct = PCT_RE.exec(token);
-    if (pct) {
-      const value = Number(pct[1]);
-      return Number.isFinite(value) ? value * pctScale : null;
-    }
-    if (NUM_RE.test(token)) {
-      const value = Number(token);
-      return Number.isFinite(value) ? value : null;
-    }
-    return null;
-  };
 
   const l = parseComponent(parts[0]!, 0.01);
   const c = parseComponent(parts[1]!, 0.004); // 100% = 0.4 in CSS Color 4 OKLCH

@@ -56,12 +56,12 @@ describe('pregnancy', () => {
   });
 });
 
-describe('calculate', () => {
-  const stats = (inputs: Partial<Inputs>, on = today) => {
-    const section = calculate({ ...base, ...inputs }, on, 'en-GB').sections[0];
-    return section?.kind === 'stats' ? section.stats : [];
-  };
+const stats = (inputs: Partial<Inputs>, on = today) => {
+  const section = calculate({ ...base, ...inputs }, on, 'en-GB').sections[0];
+  return section?.kind === 'stats' ? section.stats : [];
+};
 
+describe('calculate', () => {
   it('states the due date in full', () => {
     // Whether a comma follows the weekday depends on the ICU version.
     expect(calculate({ ...base, date: '2024-01-01' }, today, 'en-GB').summary?.text).toMatch(

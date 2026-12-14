@@ -16,6 +16,10 @@ const EXAMPLE =
 
 const NOW = Date.UTC(2026, 5, 1, 12, 0, 0);
 
+const tokenWithSignature = (signature: string) => makeToken({ alg: 'HS256' }, {}, signature);
+
+const tokenWithRawSignature = (signature: string) => makeToken({ alg: 'HS256' }, {}, signature);
+
 describe('decodeJwt', () => {
   it('decodes a standard token', () => {
     const decoded = decodeJwt(EXAMPLE);
@@ -32,12 +36,11 @@ describe('decodeJwt', () => {
   });
 
   it('measures a well-formed signature, with or without padding', () => {
-    const token = (signature: string) => makeToken({ alg: 'HS256' }, {}, signature);
-    expect(decodeJwt(token('c2lnbmF0dXJl')).signatureBytes).toBe(9);
-    expect(decodeJwt(token('YQ')).signatureBytes).toBe(1);
-    expect(decodeJwt(token('YQ==')).signatureBytes).toBe(1);
-    expect(decodeJwt(token('-_-_')).signatureBytes).toBe(3);
-    expect(decodeJwt(token('')).signatureBytes).toBe(0);
+    expect(decodeJwt(tokenWithSignature('c2lnbmF0dXJl')).signatureBytes).toBe(9);
+    expect(decodeJwt(tokenWithSignature('YQ')).signatureBytes).toBe(1);
+    expect(decodeJwt(tokenWithSignature('YQ==')).signatureBytes).toBe(1);
+    expect(decodeJwt(tokenWithSignature('-_-_')).signatureBytes).toBe(3);
+    expect(decodeJwt(tokenWithSignature('')).signatureBytes).toBe(0);
   });
 
   it('treats a signature of nothing but padding as no signature', () => {
@@ -51,10 +54,9 @@ describe('decodeJwt', () => {
   });
 
   it('gives no size for a signature that is not Base64URL', () => {
-    const token = (signature: string) => makeToken({ alg: 'HS256' }, {}, signature);
     // "+" and "/" belong to standard Base64, not to the URL-safe alphabet a JWT uses.
     for (const signature of ['!!!$$$', 'ab+/', 'x', 'c2lnb', 'YQ===', 'Y=Q']) {
-      expect(decodeJwt(token(signature)).signatureBytes, signature).toBeNull();
+      expect(decodeJwt(tokenWithRawSignature(signature)).signatureBytes, signature).toBeNull();
     }
   });
 
@@ -145,6 +147,20 @@ describe('relativeTime', () => {
   });
 });
 
+const signatureRow = (token: string) => {
+  const section = inspectJwt(token, NOW).sections.find(
+    (candidate) => candidate.kind === 'rows' && candidate.title === 'Token',
+  );
+  return section?.kind === 'rows'
+    ? section.rows.find((row) => row.label === 'Signature')
+    : undefined;
+};
+
+const dangerNotes = (token: string) =>
+  inspectJwt(token, NOW).sections.flatMap((section) =>
+    section.kind === 'note' && section.tone === 'danger' ? [section.text] : [],
+  );
+
 describe('inspectJwt', () => {
   it('builds a readout with readable dates', () => {
     const readout = inspectJwt(EXAMPLE, NOW);
@@ -163,19 +179,6 @@ describe('inspectJwt', () => {
       readout.sections.some((section) => section.kind === 'note' && section.tone === 'danger'),
     ).toBe(true);
   });
-
-  const signatureRow = (token: string) => {
-    const section = inspectJwt(token, NOW).sections.find(
-      (candidate) => candidate.kind === 'rows' && candidate.title === 'Token',
-    );
-    return section?.kind === 'rows'
-      ? section.rows.find((row) => row.label === 'Signature')
-      : undefined;
-  };
-  const dangerNotes = (token: string) =>
-    inspectJwt(token, NOW).sections.flatMap((section) =>
-      section.kind === 'note' && section.tone === 'danger' ? [section.text] : [],
-    );
 
   it('reports the size of a well-formed signature', () => {
     expect(signatureRow(EXAMPLE)).toEqual({

@@ -92,6 +92,11 @@ describe('decode', () => {
   });
 });
 
+const run =
+  (value: string, bands: Inputs['bands'] = '4') =>
+  () =>
+    encode({ ...base, mode: 'encode', value, bands });
+
 describe('encode', () => {
   it('finds the bands for a value', () => {
     expect(colors({ value: '4.7k' })).toEqual(['yellow', 'violet', 'red', 'gold']);
@@ -128,10 +133,6 @@ describe('encode', () => {
   });
 
   it('says why a value cannot be shown', () => {
-    const run =
-      (value: string, bands: Inputs['bands'] = '4') =>
-      () =>
-        encode({ ...base, mode: 'encode', value, bands });
     expect(run('')).toThrow('Enter a resistance.');
     expect(run('abc')).toThrow('“abc” is not a resistance this tool can read.');
     expect(run('1T')).toThrow('is not a resistance');

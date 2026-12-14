@@ -75,6 +75,8 @@ function latin1(bytes: Uint8Array): string {
   return out;
 }
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
 /** Text chunks of a PNG: keyword and, when stored uncompressed, the text. */
 function pngTextTags(bytes: Uint8Array, blocks: Block[]): Tag[] {
   const tags: Tag[] = [];
@@ -83,7 +85,6 @@ function pngTextTags(bytes: Uint8Array, blocks: Block[]): Tag[] {
     const data = bytes.subarray(block.start + 8, block.end - 4);
     if (block.label === 'tIME' && data.length === 7) {
       const view = new DataView(data.buffer, data.byteOffset, 7);
-      const pad = (n: number) => String(n).padStart(2, '0');
       tags.push({
         group: 'png',
         name: code`tIME`,

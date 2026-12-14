@@ -52,6 +52,8 @@ export function describeMatrix(matrix: readonly number[]): {
   return { rotation: normalizeRotation(degrees), mirrored };
 }
 
+const cleanNearZero = (value: number) => (Math.abs(value) < 1e-9 ? 0 : value);
+
 /**
  * The matrix for showing a picture as `matrix` does and then turned clockwise by `rotation`. A
  * mirrored picture stays mirrored. Translation is cleared, as mp4-muxer writes it: players place
@@ -69,13 +71,12 @@ export function rotateMatrix(matrix: readonly number[] | null, rotation: Rotatio
   const rc = r[3] ?? 0;
   const rd = r[4] ?? 1;
   // Row vectors: a point p is shown at p·M, then turned: p·M·R.
-  const clean = (value: number) => (Math.abs(value) < 1e-9 ? 0 : value);
   return [
-    clean(a * ra + b * rc),
-    clean(a * rb + b * rd),
+    cleanNearZero(a * ra + b * rc),
+    cleanNearZero(a * rb + b * rd),
     0,
-    clean(c * ra + d * rc),
-    clean(c * rb + d * rd),
+    cleanNearZero(c * ra + d * rc),
+    cleanNearZero(c * rb + d * rd),
     0,
     0,
     0,
@@ -128,6 +129,8 @@ export function rectToCoded(rect: Rect, width: number, height: number, rotation:
   }
 }
 
+const cleanNegativeZero = (value: number) => (Object.is(value, -0) ? 0 : value);
+
 /**
  * The canvas drawing that turns a coded frame into an output frame: crop (given on the picture as
  * the file shows it), turn by the file's rotation plus `rotate`, mirror, and scale to `size` (the
@@ -165,7 +168,6 @@ export function frameTransform(input: {
   let [a, b, c, d, e, f] = base[turn];
   if (input.flip === 'horizontal') [a, c, e] = [-a, -c, width - e];
   if (input.flip === 'vertical') [b, d, f] = [-b, -d, height - f];
-  const clean = (value: number) => (Object.is(value, -0) ? 0 : value);
   return {
     sx: crop.x,
     sy: crop.y,
@@ -173,7 +175,14 @@ export function frameTransform(input: {
     sh: crop.height,
     dw: drawn.w,
     dh: drawn.h,
-    matrix: [clean(a), clean(b), clean(c), clean(d), clean(e), clean(f)],
+    matrix: [
+      cleanNegativeZero(a),
+      cleanNegativeZero(b),
+      cleanNegativeZero(c),
+      cleanNegativeZero(d),
+      cleanNegativeZero(e),
+      cleanNegativeZero(f),
+    ],
     width,
     height,
   };
@@ -194,6 +203,9 @@ export function evenRound(value: number): number {
   return Math.max(2, Math.round(value / 2) * 2);
 }
 
+const given = (value: number | null) =>
+  value !== null && Number.isFinite(value) && value > 0 ? value : null;
+
 /**
  * A new picture size for scaling. With `keepAspect` (the default) the picture keeps its shape and
  * fits inside the width and height given (either may be null: then the other decides); without
@@ -208,8 +220,6 @@ export function fitSize(
   const keepAspect = options.keepAspect ?? true;
   const sw = Math.max(1, source.width);
   const sh = Math.max(1, source.height);
-  const given = (value: number | null) =>
-    value !== null && Number.isFinite(value) && value > 0 ? value : null;
   const tw = given(target.width);
   const th = given(target.height);
   if (keepAspect) {
@@ -239,12 +249,13 @@ export function fitSize(
   return { width: evenSize(width), height: evenSize(height), limited };
 }
 
+const whole = (value: number) => (Number.isFinite(value) ? Math.round(value) : 0);
+
 /**
  * A crop rectangle made safe for a picture of `width × height`: whole pixels, inside the
  * picture, even sides of at least 2 pixels. Values that are not numbers count as 0.
  */
 export function fitCrop(rect: Rect, width: number, height: number): Rect {
-  const whole = (value: number) => (Number.isFinite(value) ? Math.round(value) : 0);
   const w = Math.min(evenSize(width), evenSize(Math.max(2, whole(rect.width))));
   const h = Math.min(evenSize(height), evenSize(Math.max(2, whole(rect.height))));
   const x = Math.min(Math.max(0, whole(rect.x)), Math.max(0, width - w));

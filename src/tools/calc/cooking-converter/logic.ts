@@ -110,9 +110,10 @@ export function readAmount(text: string): number {
   return value;
 }
 
+const ok = (n: number) => Number.isFinite(n) && n > 0 && n <= 10000;
+
 export function scaleFactor(options: Options): number {
   const { servingsFrom: a, servingsTo: b } = options;
-  const ok = (n: number) => Number.isFinite(n) && n > 0 && n <= 10000;
   if (!ok(a) || !ok(b)) throw new ToolError(s.servingsRange);
   return b / a;
 }

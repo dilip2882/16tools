@@ -71,6 +71,15 @@ export function downmixToStereo(audio: AudioData): AudioData {
  */
 const LOUDEST_INPUT = 1e4;
 
+const fits = (channel: Float32Array) => {
+  for (let i = 0; i < channel.length; i += 1) {
+    const x = channel[i] as number;
+    // NaN fails both comparisons.
+    if (!(x >= -LOUDEST_INPUT && x <= LOUDEST_INPUT)) return false;
+  }
+  return true;
+};
+
 /**
  * The audio with every NaN or infinite sample made silent and every absurdly
  * loud one clamped to `LOUDEST_INPUT`, so that one broken sample in a float
@@ -80,14 +89,6 @@ const LOUDEST_INPUT = 1e4;
  * `owned` says the channels are already copies that may be changed.
  */
 function withFiniteSamples(audio: AudioData, owned: boolean): AudioData {
-  const fits = (channel: Float32Array) => {
-    for (let i = 0; i < channel.length; i += 1) {
-      const x = channel[i] as number;
-      // NaN fails both comparisons.
-      if (!(x >= -LOUDEST_INPUT && x <= LOUDEST_INPUT)) return false;
-    }
-    return true;
-  };
   if (audio.channels.every(fits)) return audio;
   const channels = audio.channels.map((channel) => {
     const clean = owned ? channel : channel.slice();

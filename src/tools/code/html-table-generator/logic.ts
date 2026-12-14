@@ -110,9 +110,10 @@ export function styleObject(...lists: Declarations[]): Record<string, string> {
   return out;
 }
 
+const rule = (selector: string, declarations: Declarations) =>
+  code`  ${selector} { ${cssText(declarations)} }`;
+
 function stylesheet(style: TableStyle): string {
-  const rule = (selector: string, declarations: Declarations) =>
-    code`  ${selector} { ${cssText(declarations)} }`;
   const table = `.${CLASS_NAME}`;
   const rules = [
     rule(table, style.table),

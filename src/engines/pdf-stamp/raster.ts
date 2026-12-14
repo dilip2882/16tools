@@ -30,8 +30,9 @@ function measuringContext(): Context2D {
   return measuring;
 }
 
+const channel = (value: number) => Math.round(Math.min(1, Math.max(0, value)) * 255);
+
 function cssColor({ r, g, b }: StampStyle['color']): string {
-  const channel = (value: number) => Math.round(Math.min(1, Math.max(0, value)) * 255);
   return code`rgb(${channel(r)}, ${channel(g)}, ${channel(b)})`;
 }
 

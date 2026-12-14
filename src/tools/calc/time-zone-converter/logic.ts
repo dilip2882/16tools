@@ -92,6 +92,11 @@ function workingLabel(count: number, total: number): string {
   return s.someWorking(count, total);
 }
 
+const hourLabel = (hour: number) => {
+  const minutes = Math.round(hour * 60);
+  return formatTime({ hour: Math.floor(minutes / 60), minute: minutes % 60 });
+};
+
 export function convert(options: Options): Readout {
   const date = parseDate(options.date);
   const time = parseTime(options.time);
@@ -138,10 +143,6 @@ export function convert(options: Options): Readout {
 
   const planner = meetingPlanner(from, targets, date, options.workStart, options.workEnd);
   const total = targets.length + 1;
-  const hourLabel = (hour: number) => {
-    const minutes = Math.round(hour * 60);
-    return formatTime({ hour: Math.floor(minutes / 60), minute: minutes % 60 });
-  };
 
   return {
     summary: {

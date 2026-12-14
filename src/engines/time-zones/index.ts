@@ -383,13 +383,14 @@ export interface DaylightSaving {
   next?: ClockChange;
 }
 
+const direction = (change: ClockChange) => Math.sign(change.offsetAfter - change.offsetBefore);
+
 /** Whether `zone` keeps daylight saving time around `instant`, and whether it is in force. */
 export function daylightSaving(zone: string, instant: number): DaylightSaving {
   checkedInstant(instant);
   const offset = offsetMs(zone, instant);
   const previous = previousClockChange(zone, instant);
   const next = nextClockChange(zone, instant);
-  const direction = (change: ClockChange) => Math.sign(change.offsetAfter - change.offsetBefore);
   const observed =
     previous !== undefined && next !== undefined && direction(previous) === -direction(next);
   const inEffect = observed && next !== undefined && direction(next) < 0;

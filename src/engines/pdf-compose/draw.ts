@@ -50,11 +50,12 @@ export interface ComposeOptions {
 
 export interface Composed { bytes: Uint8Array; pages: number }
 
+const runs = function* (inlines: readonly Inline[]) {
+  for (const run of inlines) yield run.text;
+};
+
 /** Every text the blocks hold, for the checks made before any font is loaded. */
 export function* blockTexts(blocks: readonly Block[]): Generator<string> {
-  const runs = function* (inlines: readonly Inline[]) {
-    for (const run of inlines) yield run.text;
-  };
   for (const block of blocks) {
     switch (block.type) {
       case 'heading':

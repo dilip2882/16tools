@@ -103,11 +103,12 @@ export function whitePatchReference(pixels: Pixels, share = WHITE_PATCH_SHARE): 
   return [r / n, g / n, b / n];
 }
 
+const byte = (hex: string | undefined) => SRGB_TO_LINEAR[parseInt(hex ?? '0', 16)] ?? 0;
+
 /** A `#rrggbb` colour as linear light. */
 export function hexToLinear(color: string): LinearRgb {
   const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color.trim());
   if (!match) throw new ToolError(s.badColor(color));
-  const byte = (hex: string | undefined) => SRGB_TO_LINEAR[parseInt(hex ?? '0', 16)] ?? 0;
   return [byte(match[1]), byte(match[2]), byte(match[3])];
 }
 

@@ -186,6 +186,8 @@ const STYLES = {
   },
 } as const;
 
+const flat = (cell: string) => cell.replaceAll(/\s+/g, (m) => (/[\r\n]/.test(m) ? ' ' : m));
+
 /**
  * A table drawn with + - | or with box-drawing lines, columns padded to line up in a monospaced
  * font. A line break inside a cell becomes a space, since each row is one line.
@@ -196,7 +198,6 @@ export function writeAscii(
 ): string {
   const chars = STYLES[options.style ?? 'ascii'];
   const width = widthOf(table);
-  const flat = (cell: string) => cell.replaceAll(/\s+/g, (m) => (/[\r\n]/.test(m) ? ' ' : m));
   const rows = allRows(table).map((row) =>
     Array.from({ length: width }, (_, i) => flat(cellAt(row, i))),
   );

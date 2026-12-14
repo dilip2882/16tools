@@ -150,9 +150,10 @@ function chainAt(u: readonly number[]): FilterChain {
   };
 }
 
+const tenth = (value: number) => Math.round(value * 1000) / 1000;
+
 /** The chain as it will be written: whole percents (tenths for small ones) and degrees. */
 export function roundChain(chain: FilterChain): FilterChain {
-  const tenth = (value: number) => Math.round(value * 1000) / 1000;
   return {
     invert: tenth(chain.invert),
     sepia: tenth(chain.sepia),
@@ -162,6 +163,8 @@ export function roundChain(chain: FilterChain): FilterChain {
     contrast: tenth(chain.contrast),
   };
 }
+
+const clampPoint = (u: number[]) => u.map(unit);
 
 /**
  * Nelder-Mead downhill simplex inside the unit cube: a few hundred steps of
@@ -173,7 +176,6 @@ function simplexSearch(
   error: (u: number[]) => number,
   iterations: number,
 ): { u: number[]; value: number } {
-  const clampPoint = (u: number[]) => u.map(unit);
   let points = [clampPoint(start)];
   for (let i = 0; i < DIMENSIONS; i += 1) {
     const next = [...start];

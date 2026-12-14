@@ -113,12 +113,12 @@ describe('yearInWeeks', () => {
   });
 });
 
-describe('calculate, the year in weeks', () => {
-  const yearSection = (date: string, now?: number) =>
-    calculate({ date }, 'en-US', now).sections.find(
-      (section) => section.kind === 'stats' && section.title !== undefined,
-    );
+const yearSection = (date: string, now?: number) =>
+  calculate({ date }, 'en-US', now).sections.find(
+    (section) => section.kind === 'stats' && section.title !== undefined,
+  );
 
+describe('calculate, the year in weeks', () => {
   it('shows the chosen calendar year in weeks', () => {
     expect(yearSection('2026-03-14')).toEqual({
       kind: 'stats',
@@ -165,10 +165,10 @@ describe('calculate, the year in weeks', () => {
   });
 });
 
-describe('calculate, an empty date', () => {
-  const noon = (year: number, month: number, day: number) =>
-    new Date(year, month - 1, day, 12).getTime();
+const noon = (year: number, month: number, day: number) =>
+  new Date(year, month - 1, day, 12).getTime();
 
+describe('calculate, an empty date', () => {
   it('means today on the device clock', () => {
     const readout = calculate({ date: '' }, 'en-US', noon(2026, 12, 5));
     expect(readout.summary?.text).toBe('Today, Saturday, December 5, 2026, is in week 49 of 2026.');
@@ -220,44 +220,45 @@ describe('review: weeks per year against known long years', () => {
   });
 });
 
-describe('review: an empty date around midnight on the device clock', () => {
-  const local = (
-    y: number,
-    mo: number,
-    d: number,
-    h: number,
-    mi: number,
-    sec: number,
-    ms: number,
-  ) => new Date(y, mo - 1, d, h, mi, sec, ms).getTime();
-  const title = (now: number) => {
-    const year = calculate({ date: '' }, 'en-US', now).sections.find(
-      (section) => section.kind === 'stats' && section.title,
-    );
-    return year?.kind === 'stats' ? year.title : undefined;
-  };
+const local = (
+  y: number,
+  mo: number,
+  d: number,
+  h: number,
+  mi: number,
+  sec: number,
+  ms: number,
+) => new Date(y, mo - 1, d, h, mi, sec, ms).getTime();
 
+const titleAtInstant = (now: number) => {
+  const year = calculate({ date: '' }, 'en-US', now).sections.find(
+    (section) => section.kind === 'stats' && section.title,
+  );
+  return year?.kind === 'stats' ? year.title : undefined;
+};
+
+describe('review: an empty date around midnight on the device clock', () => {
   it('changes year exactly at local midnight, whatever the zone', () => {
-    expect(title(local(2026, 12, 31, 23, 59, 59, 999))).toBe('The year 2026');
-    expect(title(local(2027, 1, 1, 0, 0, 0, 0))).toBe('The year 2027');
+    expect(titleAtInstant(local(2026, 12, 31, 23, 59, 59, 999))).toBe('The year 2026');
+    expect(titleAtInstant(local(2027, 1, 1, 0, 0, 0, 0))).toBe('The year 2027');
     expect(
       calculate({ date: '' }, 'en-US', local(2026, 12, 31, 23, 59, 59, 999)).summary?.text,
     ).toBe('Today, Thursday, December 31, 2026, is in week 53 of 2026.');
   });
 });
 
-describe('review: a week typed in, at a year’s edge', () => {
-  const title = (date: string) => {
-    const year = calculate({ date }, 'en-US').sections.find(
-      (section) => section.kind === 'stats' && section.title,
-    );
-    return year?.kind === 'stats' ? year.title : undefined;
-  };
+const titleForTypedDate = (date: string) => {
+  const year = calculate({ date }, 'en-US').sections.find(
+    (section) => section.kind === 'stats' && section.title,
+  );
+  return year?.kind === 'stats' ? year.title : undefined;
+};
 
+describe('review: a week typed in, at a year’s edge', () => {
   it('describes the week-year that was typed, not the calendar year of its Monday', () => {
     // 2032-W01 starts on Monday 29 December 2031; the year asked about is 2032.
-    expect(title('2032-W01')).toBe('The year 2032');
-    expect(title('2026-W01-1')).toBe('The year 2026');
-    expect(title('2020-W53-7')).toBe('The year 2020');
+    expect(titleForTypedDate('2032-W01')).toBe('The year 2032');
+    expect(titleForTypedDate('2026-W01-1')).toBe('The year 2026');
+    expect(titleForTypedDate('2020-W53-7')).toBe('The year 2020');
   });
 });

@@ -606,13 +606,14 @@ export interface Graticule {
 // A grid step gives about five to ten lines; this is far more than that.
 const MAX_GRID_LINES = 64;
 
+const digits = (step: number) => Math.max(0, -Math.floor(Math.log10(step)));
+
 /** Longitude and latitude lines across the visible area, for a sense of place and scale. */
 export function graticule(view: View): Graticule {
   const [west, north] = unproject(view, 0, 0);
   const [east, south] = unproject(view, view.width, view.height);
   const lonStep = gridStep(east - west);
   const latStep = gridStep(north - south);
-  const digits = (step: number) => Math.max(0, -Math.floor(Math.log10(step)));
   // Far out-of-range coordinates can make a step too small to change the value
   // at all, so the loops are also capped by count.
   const meridians: Graticule['meridians'] = [];

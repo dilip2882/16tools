@@ -15,6 +15,9 @@ const options = (overrides: Partial<Options> = {}): Options => ({
   ...overrides,
 });
 
+const value = (overrides: Partial<Options>) =>
+  new URL(buildUtmUrl(options({ campaign: '  Spring   Sale ', ...overrides }))).search;
+
 describe('buildUtmUrl', () => {
   it('adds the three required parameters in the usual order', () => {
     expect(buildUtmUrl(options())).toBe(
@@ -63,8 +66,6 @@ describe('buildUtmUrl', () => {
   });
 
   it('lower-cases and handles spaces as chosen', () => {
-    const value = (overrides: Partial<Options>) =>
-      new URL(buildUtmUrl(options({ campaign: '  Spring   Sale ', ...overrides }))).search;
     expect(value({})).toContain('utm_campaign=spring%20sale');
     expect(value({ spaces: 'underscore' })).toContain('utm_campaign=spring_sale');
     expect(value({ spaces: 'hyphen', lowercase: false })).toContain('utm_campaign=Spring-Sale');

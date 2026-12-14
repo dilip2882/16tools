@@ -139,6 +139,11 @@ describe('engineering', () => {
   });
 });
 
+const hints = (inputs: Partial<Inputs>) => {
+  const [stats] = run(inputs).sections;
+  return stats?.kind === 'stats' ? stats.stats.map((stat) => stat.hint) : [];
+};
+
 describe('calculate', () => {
   it('shows every value with the formula used', () => {
     expect(shown({ voltage: '12', resistance: '470' })).toEqual([
@@ -160,10 +165,6 @@ describe('calculate', () => {
   });
 
   it('names the right formula for each pair', () => {
-    const hints = (inputs: Partial<Inputs>) => {
-      const [stats] = run(inputs).sections;
-      return stats?.kind === 'stats' ? stats.stats.map((stat) => stat.hint) : [];
-    };
     expect(hints({ current: '2', resistance: '8' })).toContain('Worked out: V = I × R');
     expect(hints({ current: '2', resistance: '8' })).toContain('Worked out: P = I² × R');
     expect(hints({ resistance: '100', power: '1' })).toContain('Worked out: V = √(P × R)');

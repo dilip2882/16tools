@@ -132,10 +132,10 @@ describe('noiseTile', () => {
   });
 });
 
-describe('patternTile', () => {
-  const pattern = (pattern: Options['pattern'], spacing: number, mark: number) =>
-    patternTile({ ...base, kind: 'pattern', pattern, spacing, mark });
+const pattern = (pattern: Options['pattern'], spacing: number, mark: number) =>
+  patternTile({ ...base, kind: 'pattern', pattern, spacing, mark });
 
+describe('patternTile', () => {
   it('centres a dot in each cell', () => {
     expect(pattern('dots', 40, 10)).toEqual({
       tile: 40,

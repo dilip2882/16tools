@@ -162,9 +162,10 @@ export function formatTerm(months: number): string {
   return parts.join(' ') || s.monthCount(0);
 }
 
+const money = (value: number) => formatFixed(value, 2);
+
 export function loanReadout(input: LoanInput): Readout {
   const result = calculateLoan(input);
-  const money = (value: number) => formatFixed(value, 2);
   const withExtra = input.extraMonthly > 0;
   return {
     sections: [

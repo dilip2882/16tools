@@ -145,19 +145,19 @@ describe('todayReadout', () => {
   });
 });
 
-describe('known answers at the edges', () => {
-  /** Runs with the process in another time zone, as a device set to it would be. */
-  function inZone(zone: string, run: () => void) {
-    const before = process.env.TZ;
-    process.env.TZ = zone;
-    try {
-      run();
-    } finally {
-      if (before === undefined) delete process.env.TZ;
-      else process.env.TZ = before;
-    }
+/** Runs with the process in another time zone, as a device set to it would be. */
+function inZone(zone: string, run: () => void) {
+  const before = process.env.TZ;
+  process.env.TZ = zone;
+  try {
+    run();
+  } finally {
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
   }
+}
 
+describe('known answers at the edges', () => {
   it('numbers ISO weeks across the turn of the year', () => {
     expect(dateFacts({ year: 2021, month: 1, day: 1 })).toMatchObject({ week: 53, weekYear: 2020 });
     expect(dateFacts({ year: 2021, month: 1, day: 4 })).toMatchObject({ week: 1, weekYear: 2021 });

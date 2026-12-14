@@ -63,10 +63,12 @@ export function marginLadder(cost: number): { margin: number; markup: number; pr
   });
 }
 
+const money = (value: number) => formatFixed(value, 2);
+
+const pct = (fraction: number) => s.percent(formatNumber(fraction * 100, 2));
+
 export function marginReadout(inputs: Inputs): Readout {
   const result = calculateMargin(inputs);
-  const money = (value: number) => formatFixed(value, 2);
-  const pct = (fraction: number) => s.percent(formatNumber(fraction * 100, 2));
   const losing = result.profit < 0;
   const summary =
     result.markup === null

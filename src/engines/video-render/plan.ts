@@ -91,6 +91,9 @@ export function containerOfType(type: string): Container | null {
   return null;
 }
 
+const typed = (types: string[], container: Container) =>
+  types.find((type) => containerOfType(type) === container);
+
 /**
  * Decides what to write: WebCodecs where it can make the picture (H.264 into MP4; VP9, else VP8,
  * into WebM), with AAC sound in MP4 and Opus in WebM. A container that cannot hold the picture is
@@ -128,8 +131,6 @@ export function decideOutput(ask: OutputAsk, caps: RenderCapabilities): Decision
     pictureIn(container) !== null && (!ask.sound || soundIn(container) !== null);
 
   const record = (missing: 'video' | 'sound'): Decision | null => {
-    const typed = (types: string[], container: Container) =>
-      types.find((type) => containerOfType(type) === container);
     const pick = (types: string[], sound: boolean, notes: RenderNote[]): Decision | null => {
       const same = typed(types, asked);
       const swapped = same ? undefined : typed(types, alternate);
@@ -240,9 +241,10 @@ export function isKeyframe(index: number, frameRate: number): boolean {
   return index % keyframeInterval(frameRate) === 0;
 }
 
+const even = (side: number) => Math.max(MIN_SIDE, evenSide(side));
+
 /** Even sides (4:2:0 video needs them), never under the minimum. */
 export function evenSize(width: number, height: number): { width: number; height: number } {
-  const even = (side: number) => Math.max(MIN_SIDE, evenSide(side));
   return { width: even(width), height: even(height) };
 }
 

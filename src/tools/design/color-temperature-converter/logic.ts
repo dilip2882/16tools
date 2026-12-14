@@ -59,6 +59,8 @@ export interface Light {
   clipped: boolean;
 }
 
+const to8 = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 255);
+
 /**
  * The sRGB color of a light at `kelvin`, at the brightness where its
  * strongest channel is full. Only its hue is meaningful: a real lamp's
@@ -82,7 +84,6 @@ export function temperatureToColor(kelvin: number, locus: Locus): Light {
   const top = Math.max(...positive);
   const [r, g, b] = positive.map((v) => v / top) as [number, number, number];
   const encoded = toRgb({ mode: 'lrgb', r, g, b });
-  const to8 = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 255);
   const rgb: [number, number, number] = [to8(encoded.r), to8(encoded.g), to8(encoded.b)];
   return {
     kelvin,

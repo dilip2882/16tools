@@ -603,6 +603,27 @@ async function drawItem(drawing: Drawing, item: SlideItem): Promise<void> {
   if (item.text) await drawFrame(drawing, item.text, placement);
 }
 
+const rect = (left: number, top: number, right: number, bottom: number): ShapePath => ({
+  commands: [
+    { op: 'M', x: left, y: top },
+    { op: 'L', x: right, y: top },
+    { op: 'L', x: right, y: bottom },
+    { op: 'L', x: left, y: bottom },
+    { op: 'Z' },
+  ],
+  fill: true,
+  stroke: false,
+});
+
+const line = (x1: number, y1: number, x2: number, y2: number): ShapePath => ({
+  commands: [
+    { op: 'M', x: x1, y: y1 },
+    { op: 'L', x: x2, y: y2 },
+  ],
+  fill: false,
+  stroke: true,
+});
+
 async function drawTable(drawing: Drawing, table: TableItem): Promise<void> {
   const { placement } = table;
   const xs = [0];
@@ -646,17 +667,6 @@ async function drawTable(drawing: Drawing, table: TableItem): Promise<void> {
     }),
   );
   enter(drawing, matrix);
-  const rect = (left: number, top: number, right: number, bottom: number): ShapePath => ({
-    commands: [
-      { op: 'M', x: left, y: top },
-      { op: 'L', x: right, y: top },
-      { op: 'L', x: right, y: bottom },
-      { op: 'L', x: left, y: bottom },
-      { op: 'Z' },
-    ],
-    fill: true,
-    stroke: false,
-  });
   for (const { cell, left, right, top, bottom } of cells) {
     if (cell.fill) {
       drawPaths(drawing, [rect(left, top, right, bottom)], totalHeight, cell.fill, null);
@@ -678,14 +688,6 @@ async function drawTable(drawing: Drawing, table: TableItem): Promise<void> {
     }));
     await drawText(drawing, shifted, totalHeight);
   }
-  const line = (x1: number, y1: number, x2: number, y2: number): ShapePath => ({
-    commands: [
-      { op: 'M', x: x1, y: y1 },
-      { op: 'L', x: x2, y: y2 },
-    ],
-    fill: false,
-    stroke: true,
-  });
   for (const { cell, left, right, top, bottom } of cells) {
     const { borders } = cell;
     if (borders.top) {

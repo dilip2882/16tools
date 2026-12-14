@@ -125,10 +125,11 @@ export function weightedAverage(items: readonly Item[]): WeightedResult {
   };
 }
 
+const exact = (value: number) => formatDecimal(value);
+
 export function calculate(inputs: Inputs): Readout {
   const items = parseItems(inputs.pairs);
   const result = weightedAverage(items);
-  const exact = (value: number) => formatDecimal(value);
   const rounded = (value: number) =>
     formatDecimal(value, inputs.decimals === 'auto' ? 'auto' : Number(inputs.decimals));
 

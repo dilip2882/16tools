@@ -27,9 +27,10 @@ function table(name: string, rows: string[][], hidden = false): SheetTable {
 
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 
+const names = (list: SheetTable[]) => list.map((sheet) => sheet.name);
+
 describe('selectSheets', () => {
   const sheets = [table('Sales', []), table('Hidden', [], true), table('Notes', [])];
-  const names = (list: SheetTable[]) => list.map((sheet) => sheet.name);
 
   it('takes every visible sheet, or every sheet with hidden ones', () => {
     expect(names(selectSheets(sheets, defaults))).toEqual(['Sales', 'Notes']);

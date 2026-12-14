@@ -40,12 +40,14 @@ function read(text: string, label: (message: string) => string): bigint {
   }
 }
 
+const show = (value: bigint) => value.toString();
+
+const signed = (value: bigint) => (value < 0n ? `(${value})` : value.toString());
+
 export function moduloReadout(inputs: Inputs): Readout {
   const a = read(inputs.a, s.dividendError);
   const n = read(inputs.n, s.divisorError);
   const result = divide(a, n);
-  const show = (value: bigint) => value.toString();
-  const signed = (value: bigint) => (value < 0n ? `(${value})` : value.toString());
   const rows: [string, Division, string][] = [
     [s.truncatedName, result.truncated, s.truncatedUse],
     [s.flooredName, result.floored, s.flooredUse],

@@ -131,6 +131,8 @@ describe('parseFooters', () => {
   });
 });
 
+const body = (words: number) => 'lorem ipsum dolor '.repeat(words);
+
 describe('wrapText', () => {
   it('wraps at word boundaries and never splits a long word', () => {
     const url = `https://example.com/${'a'.repeat(90)}`;
@@ -153,7 +155,6 @@ describe('wrapText', () => {
   it(
     'wraps a very large body in time that grows with its length',
     () => {
-      const body = (words: number) => 'lorem ipsum dolor '.repeat(words);
       const growth = measureGrowth(body, (text) => wrapText(text), { start: 50, max: 20_000 });
       expect(growth.ok, growth.detail).toBe(true);
       const out = wrapText(body(20_000));

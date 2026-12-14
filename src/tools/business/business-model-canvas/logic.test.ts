@@ -65,6 +65,8 @@ describe('templates', () => {
   });
 });
 
+const section = (name: string) => `## ${name}\n${`- ${'word '.repeat(150)}\n`.repeat(40)}`;
+
 describe('Markdown', () => {
   it('writes a title, a heading per section and a list of notes', () => {
     const md = toMarkdown(
@@ -160,7 +162,6 @@ describe('Markdown', () => {
   });
 
   it('parses a large file quickly', () => {
-    const section = (name: string) => `## ${name}\n${`- ${'word '.repeat(150)}\n`.repeat(40)}`;
     const md = ['Strengths', 'Weaknesses', 'Opportunities', 'Threats'].map(section).join('\n');
     const started = performance.now();
     expect(countNotes('swot', parseBoardMarkdown(md).board)).toBe(160);

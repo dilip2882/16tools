@@ -116,6 +116,8 @@ export function solveCircle(known: CircleFrom, value: number): Circle {
   }
 }
 
+const row = (label: string, value: string): ReadoutRow => ({ label, value, mono: true });
+
 /** Each formula used for a circle, with the given value and the result put in. */
 export function circleFormulas(options: Options, decimals: number): ReadoutRow[] {
   const known = knownCircle(options);
@@ -126,7 +128,6 @@ export function circleFormulas(options: Options, decimals: number): ReadoutRow[]
   const v = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 15 }).format(given);
   const len = (value: number) => formatMeasure(value, 1, options.unit, decimals);
   const sq = (value: number) => formatMeasure(value, 2, options.unit, decimals);
-  const row = (label: string, value: string): ReadoutRow => ({ label, value, mono: true });
   switch (known) {
     case 'radius':
       return [

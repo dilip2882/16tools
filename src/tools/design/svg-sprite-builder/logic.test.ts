@@ -49,6 +49,9 @@ describe('usageSnippet', () => {
   });
 });
 
+const gradient = (color: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><defs><linearGradient id="g"><stop stop-color="${color}"/></linearGradient></defs><rect width="4" height="4" fill="url(#g)"/></svg>`;
+
 describe('buildSprite', () => {
   it('turns each file into a symbol with its viewBox, inside one hidden SVG', async () => {
     const result = await buildSprite([square], plain);
@@ -81,8 +84,6 @@ describe('buildSprite', () => {
   });
 
   it('prefixes each icon own IDs so two gradients named alike do not clash', async () => {
-    const gradient = (color: string) =>
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><defs><linearGradient id="g"><stop stop-color="${color}"/></linearGradient></defs><rect width="4" height="4" fill="url(#g)"/></svg>`;
     const result = await buildSprite(
       [
         { name: 'one.svg', text: gradient('#111111') },

@@ -426,6 +426,8 @@ describe('explainRegex: flags', () => {
   });
 });
 
+const nest = (levels: number) => `${'('.repeat(levels)}a${')'.repeat(levels)}`;
+
 describe('explainRegex: errors and hostile input', () => {
   it('reports the browser engine’s reason for a syntax error', async () => {
     const error = await failure('a(b');
@@ -490,7 +492,6 @@ describe('explainRegex: errors and hostile input', () => {
     expect(overLimit.diagram).toBeNull();
     expect(overLimit.diagramNote).toBe(s.diagramTooLarge(DIAGRAM_MAX_NODES + 1, DIAGRAM_MAX_NODES));
     expect(overLimit.tokens).toHaveLength(DIAGRAM_MAX_NODES);
-    const nest = (levels: number) => `${'('.repeat(levels)}a${')'.repeat(levels)}`;
     expect((await explainRegex(nest(23), '')).diagram).not.toBeNull();
     const deep = await explainRegex(nest(24), '');
     expect(deep.diagram).toBeNull();

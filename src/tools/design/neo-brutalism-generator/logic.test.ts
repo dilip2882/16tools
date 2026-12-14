@@ -5,6 +5,8 @@ import { fields, type Options } from './options';
 
 const base: Options = defaultValues(fields);
 
+const selectors = (options: Options) => states(options).map((state) => state.selector);
+
 describe('neo-brutalism-generator', () => {
   it('builds the default button with lift, press and focus rules', () => {
     expect(buildCss(base)).toBe(
@@ -51,7 +53,6 @@ describe('neo-brutalism-generator', () => {
   });
 
   it('drops the hover rule for press-only and every state rule for none', () => {
-    const selectors = (options: Options) => states(options).map((state) => state.selector);
     expect(selectors({ ...base, motion: 'press' })).toEqual([
       '.brutal-button',
       '.brutal-button:active',

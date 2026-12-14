@@ -81,10 +81,12 @@ export function applyDiscounts({ price, discounts }: Inputs): DiscountResult {
   };
 }
 
+const money = (value: number) => formatFixed(value, 2);
+
+const pct = (value: number) => s.percent(formatNumber(value, 2));
+
 export function discountReadout(inputs: Inputs): Readout {
   const result = applyDiscounts(inputs);
-  const money = (value: number) => formatFixed(value, 2);
-  const pct = (value: number) => s.percent(formatNumber(value, 2));
   const percents = result.steps.filter((step) => step.kind === 'percent');
   const nominal = percents.reduce((sum, step) => sum + step.value, 0);
   const stacked = percents.length > 1 && percents.length === result.steps.length;

@@ -89,6 +89,8 @@ describe('convert', () => {
   });
 });
 
+const date = (month: number, day: number) => ({ year: 2026, month, day });
+
 describe('meetingPlanner', () => {
   it('lists 24 hours and counts who is working', () => {
     const rows = meetingPlanner(
@@ -105,7 +107,6 @@ describe('meetingPlanner', () => {
   });
 
   it('has 23 and 25 rows on clock-change days', () => {
-    const date = (month: number, day: number) => ({ year: 2026, month, day });
     expect(meetingPlanner('America/New_York', [], date(3, 8), 9, 17)).toHaveLength(23);
     expect(meetingPlanner('America/New_York', [], date(11, 1), 9, 17)).toHaveLength(25);
   });

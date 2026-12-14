@@ -116,17 +116,17 @@ describe('extracting', () => {
   });
 });
 
-describe('errors', () => {
-  const message = (options: Partial<Options>) => {
-    try {
-      prepare({ ...defaults, ...options });
-    } catch (error) {
-      expect(error).toBeInstanceOf(ToolError);
-      return (error as ToolError).message;
-    }
-    return undefined;
-  };
+const message = (options: Partial<Options>) => {
+  try {
+    prepare({ ...defaults, ...options });
+  } catch (error) {
+    expect(error).toBeInstanceOf(ToolError);
+    return (error as ToolError).message;
+  }
+  return undefined;
+};
 
+describe('errors', () => {
   it('reports a missing or invalid pattern', () => {
     expect(message({ pattern: '' })).toBe('Enter a pattern.');
     expect(message({ pattern: '[a' })).toBe('That pattern is not a valid regular expression.');

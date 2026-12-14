@@ -94,12 +94,12 @@ describe('bmi', () => {
   });
 });
 
-describe('review probes', () => {
-  const toReach = (options: Options) => {
-    const rows = section(options, 'rows');
-    return rows.kind === 'rows' ? rows.rows[1]?.value : undefined;
-  };
+const toReach = (options: Options) => {
+  const rows = section(options, 'rows');
+  return rows.kind === 'rows' ? rows.rows[1]?.value : undefined;
+};
 
+describe('review probes', () => {
   it('does not ask a BMI shown as healthy to lose or gain weight', () => {
     // 1.75 m: 76.38 kg is BMI 24.94 (shown 24.9), 56.6 kg is BMI 18.48 (shown 18.5).
     expect(bmiReadout({ ...metric, weightKg: 76.38 }).summary?.text).toContain('Healthy');

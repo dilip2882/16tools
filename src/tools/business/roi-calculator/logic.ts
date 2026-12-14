@@ -32,9 +32,10 @@ export function calculateRoi({ invested, returned, period, unit }: Inputs): RoiR
   return { gain, roi: gain / invested, annualized, years };
 }
 
+const pct = (fraction: number) => s.percent(formatNumber(fraction * 100, 2));
+
 export function roiReadout(inputs: Inputs): Readout {
   const result = calculateRoi(inputs);
-  const pct = (fraction: number) => s.percent(formatNumber(fraction * 100, 2));
   const losing = result.gain < 0;
   return {
     summary: {

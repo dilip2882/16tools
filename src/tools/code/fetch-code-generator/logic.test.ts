@@ -578,6 +578,11 @@ describe('generateHttpie', () => {
   });
 });
 
+const shown = (target: Inputs['target']) =>
+  Object.entries(fields)
+    .filter(([, definition]) => isVisible(definition, { ...base, target }))
+    .map(([name]) => name);
+
 describe('one form, three ways to write it', () => {
   it('starts on fetch()', () => {
     expect(base.target).toBe('fetch');
@@ -607,10 +612,6 @@ describe('one form, three ways to write it', () => {
   });
 
   it('shows every field of one client and none of another’s', () => {
-    const shown = (target: Inputs['target']) =>
-      Object.entries(fields)
-        .filter(([, definition]) => isVisible(definition, { ...base, target }))
-        .map(([name]) => name);
     const shared = ['target', 'method', 'url', 'headers', 'bodyKind', 'body'];
     expect(shown('fetch')).toEqual([...shared, 'style', 'response', 'checkStatus']);
     expect(shown('axios')).toEqual([...shared, 'call', 'style', 'loading']);

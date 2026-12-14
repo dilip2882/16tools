@@ -195,11 +195,12 @@ export interface Measures {
   circumradius: number;
 }
 
+const median = (x: number, y: number, z: number) =>
+  0.5 * Math.sqrt(Math.max(0, 2 * y * y + 2 * z * z - x * x));
+
 export function measures(t: Triangle): Measures {
   const area = 0.5 * t.b * t.c * sin(t.A);
   const perimeter = t.a + t.b + t.c;
-  const median = (x: number, y: number, z: number) =>
-    0.5 * Math.sqrt(Math.max(0, 2 * y * y + 2 * z * z - x * x));
   return {
     area,
     perimeter,

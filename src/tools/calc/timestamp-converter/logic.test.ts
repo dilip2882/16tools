@@ -170,14 +170,15 @@ describe('formatting', () => {
   });
 });
 
+const rowsOf = (input: string, environment: TimestampEnvironment = lisbonSummer) => {
+  const rows = timestampReadout(input, environment).sections.flatMap((section) =>
+    section.kind === 'rows' ? section.rows : [],
+  );
+  return (label: string, nth = 0) => rows.filter((row) => row.label === label)[nth]?.value;
+};
+
 describe('timestampReadout', () => {
   const newYorkWinter: TimestampEnvironment = { nowMs: NOW, offsetAt: () => -300 };
-  const rowsOf = (input: string, environment: TimestampEnvironment = lisbonSummer) => {
-    const rows = timestampReadout(input, environment).sections.flatMap((section) =>
-      section.kind === 'rows' ? section.rows : [],
-    );
-    return (label: string, nth = 0) => rows.filter((row) => row.label === label)[nth]?.value;
-  };
 
   it('shows the same instant in every format', () => {
     const readout = timestampReadout('1767225600', lisbonSummer);

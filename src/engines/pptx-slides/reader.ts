@@ -1028,6 +1028,12 @@ function countAnimations(slide: El, features: FeatureCounts): void {
   }
 }
 
+// PowerPoint allows 1 to 56 inches a side.
+const valid = (value: number) => value >= 914_400 / 2 && value <= 51_206_400;
+
+const showMaster = (element: El | undefined) =>
+  attr(element, 'showMasterSp') !== '0' && attr(element, 'showMasterSp') !== 'false';
+
 /**
  * Opens a .pptx: unpacks it within the caps, reads the slide list, size and
  * title. Slides are read one at a time with `readSlide`, so a long deck
@@ -1043,8 +1049,6 @@ export async function openPptx(data: Uint8Array): Promise<Presentation> {
   const size = child(presentation, 'p:sldSz');
   const cx = intAttr(size, 'cx') ?? 9_144_000;
   const cy = intAttr(size, 'cy') ?? 6_858_000;
-  // PowerPoint allows 1 to 56 inches a side.
-  const valid = (value: number) => value >= 914_400 / 2 && value <= 51_206_400;
   if (!valid(cx) || !valid(cy)) throw new ToolError(s.slideSize);
 
   const presentationRels = pkg.rels(presentationPart);
@@ -1158,8 +1162,6 @@ export async function openPptx(data: Uint8Array): Promise<Presentation> {
     };
     const partsForSlide: SlideParts = { ...parts, theme: master?.theme };
 
-    const showMaster = (element: El | undefined) =>
-      attr(element, 'showMasterSp') !== '0' && attr(element, 'showMasterSp') !== 'false';
     if (master && layout && showMaster(slide) && showMaster(layout.element)) {
       const tree = path(master.element, 'p:cSld', 'p:spTree');
       if (tree) {

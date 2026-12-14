@@ -242,6 +242,15 @@ describe('csvToJson', () => {
   });
 });
 
+const cell = (item: unknown): string => {
+  if (item === null || item === undefined) return '';
+  if (typeof item === 'object') return JSON.stringify(item);
+  if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') {
+    return String(item);
+  }
+  return '';
+};
+
 describe('jsonToCsv', () => {
   it('writes objects with the union of keys in first-seen order', async () => {
     const result = await jsonToCsv('[{"a":1,"b":2},{"b":3,"c":4}]', toCsv);
@@ -395,14 +404,6 @@ describe('jsonToCsv', () => {
       if (roll < 0.85) return random() < 0.5;
       if (roll < 0.95) return null;
       return Math.round(random() * 1e6) / 1000;
-    };
-    const cell = (item: unknown): string => {
-      if (item === null || item === undefined) return '';
-      if (typeof item === 'object') return JSON.stringify(item);
-      if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') {
-        return String(item);
-      }
-      return '';
     };
 
     for (let run = 0; run < 300; run += 1) {

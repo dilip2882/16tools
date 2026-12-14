@@ -96,10 +96,12 @@ export function calculateCommission(inputs: Inputs): CommissionResult {
   };
 }
 
+const money = (value: number) => formatFixed(value, 2);
+
+const pct = (value: number) => s.percent(formatNumber(value, 2));
+
 export function commissionReadout(inputs: Inputs): Readout {
   const result = calculateCommission(inputs);
-  const money = (value: number) => formatFixed(value, 2);
-  const pct = (value: number) => s.percent(formatNumber(value, 2));
   const tiered = inputs.structure === 'tiered';
   const firstFrom = result.lines[0]?.from ?? 0;
   return {

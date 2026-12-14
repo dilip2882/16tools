@@ -173,6 +173,11 @@ interface Declaration { name: string; shape: Extract<Shape, { k: 'object' }> }
 
 export interface TypesResult { output: string; count: number }
 
+function singularHint(hint: string): string {
+  const one = singular(hint);
+  return one ? pascalCase(one) : `${hint}Item`;
+}
+
 export function jsonToTypeScript(input: string, options: Options): TypesResult {
   if (input.trim() === '') return { output: '', count: 0 };
   const rootName = options.rootName.trim() || code`Root`;
@@ -257,11 +262,6 @@ export function jsonToTypeScript(input: string, options: Options): TypesResult {
       default:
         return node.k;
     }
-  }
-
-  function singularHint(hint: string): string {
-    const one = singular(hint);
-    return one ? pascalCase(one) : `${hint}Item`;
   }
 
   const keyword = options.exportTypes ? code`export ` : '';

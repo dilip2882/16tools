@@ -105,6 +105,12 @@ describe('formatAmount', () => {
   });
 });
 
+const stats = (amount: string) => {
+  const section = cookingReadout({ ...base, amount, from: 'g', to: 'cup', ingredient: 'flour' })
+    .sections[0];
+  return section?.kind === 'stats' ? section.stats.map((stat) => stat.value) : [];
+};
+
 describe('cookingReadout', () => {
   it('converts two cups of flour to grams', () => {
     const readout = cookingReadout(base);
@@ -141,11 +147,6 @@ describe('cookingReadout', () => {
   });
 
   it('names a kitchen measure that rounds to exactly one in the singular', () => {
-    const stats = (amount: string) => {
-      const section = cookingReadout({ ...base, amount, from: 'g', to: 'cup', ingredient: 'flour' })
-        .sections[0];
-      return section?.kind === 'stats' ? section.stats.map((stat) => stat.value) : [];
-    };
     expect(stats('130')).toEqual(['1.04 cups', '1 cup']);
     expect(stats('120')).toEqual(['0.96 cups', '1 cup']);
     expect(stats('250')).toEqual(['2 cups', '2 cups']);

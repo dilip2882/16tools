@@ -158,9 +158,9 @@ describe('the catalog', () => {
   }
 });
 
-describe('finding in text', () => {
-  const found = (id: PatternId) => findIn(id, s.sample).matches.map((match) => match.text);
+const found = (id: PatternId) => findIn(id, s.sample).matches.map((match) => match.text);
 
+describe('finding in text', () => {
   it('finds the right values in the sample', () => {
     expect(found('email')).toEqual(['dana.whitfield@example.org']);
     expect(found('url')).toEqual(['https://shop.example.com/sale?item=42']);

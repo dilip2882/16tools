@@ -189,11 +189,12 @@ export function contrastGrade(ratio: number): { label: string; tone: 'ok' | 'war
   return { label: s.fails, tone: 'danger' };
 }
 
+const row = (label: string, value: string) => ({ label, value, mono: true, copy: true });
+
 export function colorReadout(input: string): Readout {
   const color = convertColor(input);
   const white = contrastGrade(color.contrastWhite);
   const black = contrastGrade(color.contrastBlack);
-  const row = (label: string, value: string) => ({ label, value, mono: true, copy: true });
   return {
     sections: [
       ...(color.inGamut

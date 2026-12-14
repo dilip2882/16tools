@@ -118,6 +118,9 @@ function cellFromJson(value: unknown): string {
   return JSON.stringify(value);
 }
 
+const isObject = (item: unknown): item is Record<string, unknown> =>
+  typeof item === 'object' && item !== null && !Array.isArray(item);
+
 /**
  * An array of objects (the keys, in the order first seen, become the header row) or an array of
  * arrays (no header). A value that is an object or array is kept as JSON text in its cell.
@@ -133,8 +136,6 @@ export function readJson(text: string): ReadTable {
   if (!Array.isArray(value)) throw new ToolError(s.jsonNotArray);
   if (value.length === 0) throw new ToolError(s.empty);
 
-  const isObject = (item: unknown): item is Record<string, unknown> =>
-    typeof item === 'object' && item !== null && !Array.isArray(item);
   value.forEach((item, index) => {
     if (!isObject(item) && !Array.isArray(item)) throw new ToolError(s.jsonBadRow(index + 1));
   });

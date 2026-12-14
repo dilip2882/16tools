@@ -158,9 +158,9 @@ describe('helpers', () => {
   });
 });
 
-describe('review probes', () => {
-  const values = (patch: Partial<Options>): Options => ({ ...defaultValues(fields), ...patch });
+const values = (patch: Partial<Options>): Options => ({ ...defaultValues(fields), ...patch });
 
+describe('review probes', () => {
   it('names every license in a grammatical sentence', () => {
     for (const { value: license } of fields.license.options) {
       if (license === 'none') continue;

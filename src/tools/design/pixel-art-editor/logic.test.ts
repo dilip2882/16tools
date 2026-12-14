@@ -194,20 +194,20 @@ describe('floodFill', () => {
   });
 });
 
-describe('layers', () => {
-  function twoLayers(): Drawing {
-    const drawing = addLayer(createDrawing(2, 1));
-    const bottom = new Int32Array([RED, RED]);
-    const top = new Int32Array([BLUE, EMPTY]);
-    return {
-      ...drawing,
-      layers: [
-        { ...drawing.layers[0]!, pixels: bottom },
-        { ...drawing.layers[1]!, pixels: top },
-      ],
-    };
-  }
+function twoLayers(): Drawing {
+  const drawing = addLayer(createDrawing(2, 1));
+  const bottom = new Int32Array([RED, RED]);
+  const top = new Int32Array([BLUE, EMPTY]);
+  return {
+    ...drawing,
+    layers: [
+      { ...drawing.layers[0]!, pixels: bottom },
+      { ...drawing.layers[1]!, pixels: top },
+    ],
+  };
+}
 
+describe('layers', () => {
   it('adds layers above the active one, up to the limit', () => {
     let drawing = createDrawing(4, 4);
     for (let i = 1; i < MAX_LAYERS; i += 1) drawing = addLayer(drawing);
@@ -286,25 +286,26 @@ describe('fromRgba', () => {
   });
 });
 
-describe('checkDeclaredSize', () => {
-  // The first bytes of a PNG: signature, then the IHDR chunk with width and height (big-endian).
-  const pngHead = (width: number, height: number) => {
-    const head = new Uint8Array(33);
-    head.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
-    new DataView(head.buffer).setUint32(16, width);
-    new DataView(head.buffer).setUint32(20, height);
-    head.set([8, 6, 0, 0, 0], 24);
-    return head;
-  };
-  // A GIF header: signature, then the logical screen width and height (little-endian).
-  const gifHead = (width: number, height: number) => {
-    const head = new Uint8Array(13);
-    head.set([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]);
-    new DataView(head.buffer).setUint16(6, width, true);
-    new DataView(head.buffer).setUint16(8, height, true);
-    return head;
-  };
+// The first bytes of a PNG: signature, then the IHDR chunk with width and height (big-endian).
+const pngHead = (width: number, height: number) => {
+  const head = new Uint8Array(33);
+  head.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+  new DataView(head.buffer).setUint32(16, width);
+  new DataView(head.buffer).setUint32(20, height);
+  head.set([8, 6, 0, 0, 0], 24);
+  return head;
+};
 
+// A GIF header: signature, then the logical screen width and height (little-endian).
+const gifHead = (width: number, height: number) => {
+  const head = new Uint8Array(13);
+  head.set([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]);
+  new DataView(head.buffer).setUint16(6, width, true);
+  new DataView(head.buffer).setUint16(8, height, true);
+  return head;
+};
+
+describe('checkDeclaredSize', () => {
   it('refuses a picture whose header declares it too large, before it is decoded', () => {
     // A small file can declare a huge picture; decoding it first could exhaust a phone's memory.
     expect(messageOf(() => checkDeclaredSize(pngHead(30_000, 30_000)))).toBe(

@@ -46,9 +46,10 @@ export function freelanceRate(inputs: Inputs): RateResult {
   };
 }
 
+const money = (value: number) => formatFixed(value, 2);
+
 export function freelanceReadout(inputs: Inputs): Readout {
   const result = freelanceRate(inputs);
-  const money = (value: number) => formatFixed(value, 2);
   return {
     summary: { tone: 'info', text: s.summary(money(result.hourly), money(result.daily)) },
     sections: [

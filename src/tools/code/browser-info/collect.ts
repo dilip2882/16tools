@@ -181,11 +181,12 @@ export function collect(now = new Date()): Snapshot {
   };
 }
 
+const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(' ') || null;
+
 /** Browser, engine and OS from the user-agent string, loaded only when the page asks. */
 export async function parseAgent(userAgent: string): Promise<ParsedAgent> {
   const { parse } = await import('bowser');
   const result = parse(userAgent);
-  const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(' ') || null;
   return {
     browser: join(result.browser.name, result.browser.version),
     engine: join(result.engine.name, result.engine.version),

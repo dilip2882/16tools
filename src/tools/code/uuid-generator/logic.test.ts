@@ -57,15 +57,18 @@ describe('uuidV7', () => {
   });
 });
 
+const zeros = () => new Uint8Array(10);
+
+function expectIncreasing(ids: string[]) {
+  for (let index = 1; index < ids.length; index += 1) {
+    expect((ids[index - 1] ?? '') < (ids[index] ?? ''), `id ${index}`).toBe(true);
+  }
+}
+
+const ones = () => new Uint8Array(10).fill(0xff);
+
 describe('createUuidV7Generator', () => {
   const AT = 1_700_000_000_000;
-  const zeros = () => new Uint8Array(10);
-
-  function expectIncreasing(ids: string[]) {
-    for (let index = 1; index < ids.length; index += 1) {
-      expect((ids[index - 1] ?? '') < (ids[index] ?? ''), `id ${index}`).toBe(true);
-    }
-  }
 
   it('counts upwards within one millisecond', () => {
     const next = createUuidV7Generator(() => AT, zeros);
@@ -77,7 +80,6 @@ describe('createUuidV7Generator', () => {
   });
 
   it('starts the counter at random, below half its range, and keeps the other bits random', () => {
-    const ones = () => new Uint8Array(10).fill(0xff);
     const next = createUuidV7Generator(() => AT, ones);
     expect(next()).toBe('018bcfe5-6800-77ff-bfff-ffffffffffff');
     expect(next()).toBe('018bcfe5-6800-7800-bfff-ffffffffffff');

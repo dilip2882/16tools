@@ -25,6 +25,16 @@ function caught(fn: () => unknown): ToolError {
   throw new Error('expected a ToolError');
 }
 
+const mixedRows = (count: number) =>
+  JSON.stringify(
+    Array.from({ length: count }, (_, i) =>
+      i % 2 ? { id: i, name: `n${i}`, tags: ['a'] } : { id: i, score: i / 2 },
+    ),
+  );
+
+const distinctKeyRows = (count: number) =>
+  JSON.stringify(Array.from({ length: count }, (_, i) => ({ [`k${i}`]: i })));
+
 describe('jsonToTypeScript', () => {
   it('types a flat object', () => {
     expect(run('{"id": 1, "name": "Ana", "vip": false, "note": null}')).toBe(
@@ -129,15 +139,9 @@ describe('jsonToTypeScript', () => {
   it(
     'handles a large array in time that grows with its length',
     () => {
-      const rows = (count: number) =>
-        JSON.stringify(
-          Array.from({ length: count }, (_, i) =>
-            i % 2 ? { id: i, name: `n${i}`, tags: ['a'] } : { id: i, score: i / 2 },
-          ),
-        );
-      const growth = measureGrowth(rows, (json) => run(json), { start: 500, max: 50_000 });
+      const growth = measureGrowth(mixedRows, (json) => run(json), { start: 500, max: 50_000 });
       expect(growth.ok, growth.detail).toBe(true);
-      const output = run(rows(50_000));
+      const output = run(mixedRows(50_000));
       expect(output).toBe(
         'export type Root = RootItem[];\n\nexport interface RootItem {\n  id: number;\n  score?: number;\n  name?: string;\n  tags?: string[];\n}\n',
       );
@@ -148,11 +152,9 @@ describe('jsonToTypeScript', () => {
   it(
     'takes time in proportion to an array whose every element has different keys',
     () => {
-      const rows = (count: number) =>
-        JSON.stringify(Array.from({ length: count }, (_, i) => ({ [`k${i}`]: i })));
-      const growth = measureGrowth(rows, (json) => run(json), { start: 500, max: 25_000 });
+      const growth = measureGrowth(distinctKeyRows, (json) => run(json), { start: 500, max: 25_000 });
       expect(growth.ok, growth.detail).toBe(true);
-      const output = run(rows(100_000));
+      const output = run(distinctKeyRows(100_000));
       expect(
         output.startsWith(
           'export type Root = RootItem[];\n\nexport interface RootItem {\n  k0?: number;\n  k1?: number;\n',

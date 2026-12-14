@@ -18,6 +18,8 @@ function cleanBoard(board: Board): Board {
   return { title: cleanText(board.title), notes };
 }
 
+const flip = (y: number) => PAGE.height - y;
+
 /**
  * The board as a one-page A4 landscape PDF with real, selectable text in Liberation Sans.
  * `loadFont` returns a font file's bytes by name; in the browser that is `loadVendorFont`.
@@ -68,7 +70,6 @@ export async function boardPdf(
   const page = pdf.addPage([PAGE.width, PAGE.height]);
   const ink = rgb(0.1, 0.1, 0.12);
   const rule = rgb(0.45, 0.45, 0.5);
-  const flip = (y: number) => PAGE.height - y;
   for (const item of layout.items) {
     if (item.kind === 'rect') {
       page.drawRectangle({

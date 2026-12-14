@@ -363,6 +363,8 @@ function extent(values: readonly number[]): [number, number] {
   return [min, max];
 }
 
+const round = (value: number) => Math.round(value * 10) / 10;
+
 export function plotModel(dataset: Dataset, fit: Fit): PlotModel {
   const { points } = dataset;
   const [xMin, xMax] = extent(points.map((point) => point.x));
@@ -373,7 +375,6 @@ export function plotModel(dataset: Dataset, fit: Fit): PlotModel {
   const innerH = PLOT.height - PLOT.top - PLOT.bottom;
   const sx = (x: number) => PLOT.left + ((x - x0) / (x1 - x0)) * innerW;
   const sy = (y: number) => PLOT.top + (1 - (y - y0) / (y1 - y0)) * innerH;
-  const round = (value: number) => Math.round(value * 10) / 10;
 
   const step = points.length > PLOT_POINTS ? points.length / PLOT_POINTS : 1;
   const drawn: { cx: number; cy: number }[] = [];

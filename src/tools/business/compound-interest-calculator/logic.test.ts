@@ -6,6 +6,11 @@ import { fields, type Inputs } from './options';
 
 const input = (over: Partial<Inputs> = {}): Inputs => ({ ...defaultValues(fields), ...over });
 
+const at = (compounding: Inputs['compounding']) =>
+  compoundInterest(
+    input({ principal: 1000, contribution: 0, annualRate: 12, years: 1, compounding }),
+  ).balance;
+
 describe('compoundInterest', () => {
   it('matches 10,000 at 5% compounded yearly for 10 years', () => {
     const result = compoundInterest(
@@ -15,10 +20,6 @@ describe('compoundInterest', () => {
   });
 
   it('honours every compounding frequency', () => {
-    const at = (compounding: Inputs['compounding']) =>
-      compoundInterest(
-        input({ principal: 1000, contribution: 0, annualRate: 12, years: 1, compounding }),
-      ).balance;
     expect(at('annually')).toBeCloseTo(1120, 8);
     expect(at('semiannually')).toBeCloseTo(1123.6, 8);
     expect(at('quarterly')).toBeCloseTo(1125.50881, 5);

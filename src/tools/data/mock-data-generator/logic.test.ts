@@ -116,6 +116,9 @@ describe('parseSchema', () => {
   });
 });
 
+const ascii = (text: unknown) =>
+  String(text).normalize('NFD').replaceAll(/[̀-ͯ]/g, '').toLowerCase();
+
 describe('generated values', () => {
   const every = TYPE_NAMES.filter((type) => type !== 'oneOf')
     .map((type) => `${type}: ${type}`)
@@ -159,8 +162,6 @@ describe('generated values', () => {
   it('keeps one person per row across name, email and username', async () => {
     const rows = await records('first: firstName\nlast: lastName\nemail: email', { rows: 50 });
     for (const row of rows) {
-      const ascii = (text: unknown) =>
-        String(text).normalize('NFD').replaceAll(/[̀-ͯ]/g, '').toLowerCase();
       expect(String(row.email).startsWith(`${ascii(row.first)}.${ascii(row.last)}`)).toBe(true);
     }
   });
@@ -228,6 +229,11 @@ describe('generated values', () => {
   });
 });
 
+const head = async (name: string) =>
+  (await generateMock('id: id', { ...base, format: 'typescript', rows: 1, name })).output
+    .split('\n')
+    .filter((line) => line.startsWith('export'));
+
 describe('output formats', () => {
   const schema =
     'id: id\nlabel: oneOf(it\'s, "quoted", =SUM(A1))\nprice: price(1, 1)\nok: boolean(100)\nnote: word?';
@@ -282,10 +288,6 @@ describe('output formats', () => {
   });
 
   it('writes valid identifiers for names that start with a digit or are reserved words', async () => {
-    const head = async (name: string) =>
-      (await generateMock('id: id', { ...base, format: 'typescript', rows: 1, name })).output
-        .split('\n')
-        .filter((line) => line.startsWith('export'));
     expect(await head('2024 orders')).toEqual([
       'export type _2024Orders = {',
       'export const _2024_orders: _2024Orders[] = [',

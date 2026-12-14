@@ -44,6 +44,8 @@ function cellText(markdown: string): string {
     .replaceAll('|', '\\|');
 }
 
+const format = (texts: string[]) => `| ${texts.join(' | ')} |`;
+
 export function pipeTable(table: Element, toMarkdown: (cell: Element) => string): string {
   const rows = rowsOf(table);
   const grid: (Cell | undefined)[][] = rows.map(() => []);
@@ -79,7 +81,6 @@ export function pipeTable(table: Element, toMarkdown: (cell: Element) => string)
   if (!header || width === 0) return '';
   const cells = (line: (Cell | undefined)[]) =>
     Array.from({ length: width }, (_, i) => line[i]?.text ?? '');
-  const format = (texts: string[]) => `| ${texts.join(' | ')} |`;
   const rule = Array.from({ length: width }, (_, i) => RULE[header[i]?.align ?? ''] ?? '---');
   const lines = [format(cells(header)), format(rule), ...body.map((line) => format(cells(line)))];
   return code`\n\n${lines.join('\n')}\n\n`;

@@ -24,6 +24,8 @@ const message = (run: () => unknown) => {
   throw new Error('expected a ToolError');
 };
 
+const cost = (q: number) => (12_000 / q) * 50 + (q / 2) * 2.5;
+
 describe('eoqPlan', () => {
   it('finds the textbook EOQ: sqrt(2DS/H)', () => {
     const r = eoqPlan(base);
@@ -48,7 +50,6 @@ describe('eoqPlan', () => {
     const r = eoqPlan({ ...base, annualDemand: 12_000, orderCost: 50, holdingCost: 2.5 });
     expect(r.eoq).toBeCloseTo(Math.sqrt(480_000), 10);
     expect(r.eoq).toBeCloseTo(692.8203, 4);
-    const cost = (q: number) => (12_000 / q) * 50 + (q / 2) * 2.5;
     expect(r.quantity).toBe(cost(692) <= cost(693) ? 692 : 693);
     expect(r.totalCost).toBeCloseTo(Math.min(cost(692), cost(693)), 9);
   });

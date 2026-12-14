@@ -87,6 +87,10 @@ export interface JsonScan {
 // Sticky, so that it matches at `lastIndex` in the whole text and a number of any length is read.
 const NUMBER = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
 
+const isSpace = (code: number) => code === 32 || code === 9 || code === 10 || code === 13;
+
+const shown = (char: string) => (char === '\n' ? s.aLineBreak : `"${char}"`);
+
 /**
  * Reads a JSON document with a strict scanner that follows the JSON grammar
  * (RFC 8259), independently of the engine's parser.
@@ -104,11 +108,9 @@ export function scanJson(text: string, options: { numbers?: boolean } = {}): Jso
   const open: (Set<string> | null)[] = [];
 
   const fail = (reason: string, position = index): JsonSyntaxError => ({ position, reason });
-  const isSpace = (code: number) => code === 32 || code === 9 || code === 10 || code === 13;
   const skipSpace = () => {
     while (index < text.length && isSpace(text.charCodeAt(index))) index += 1;
   };
-  const shown = (char: string) => (char === '\n' ? s.aLineBreak : `"${char}"`);
 
   function parseString(): JsonSyntaxError | null {
     const start = index;

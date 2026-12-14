@@ -372,6 +372,8 @@ export class PdfReader {
   }
 }
 
+const pages = (set: Set<number>) => [...set].toSorted((a, b) => a - b);
+
 /** Walks every page's resources once and collects what they reach. */
 export class ResourceWalker {
   private readonly fonts = new Map<object, FontFact & { pageSet: Set<number> }>();
@@ -395,7 +397,6 @@ export class ResourceWalker {
   }
 
   result(): ResourceFacts {
-    const pages = (set: Set<number>) => [...set].toSorted((a, b) => a - b);
     return {
       fonts: [...this.fonts.values()].map(({ pageSet, ...fact }) => ({
         ...fact,

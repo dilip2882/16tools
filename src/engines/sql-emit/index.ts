@@ -301,11 +301,12 @@ const TRANSACTION: Record<SqlDialect, { begin: string; commit: string }> = {
   sqlserver: { begin: code`BEGIN TRANSACTION;`, commit: code`COMMIT TRANSACTION;` },
 };
 
+const cell = (row: readonly SqlCell[], index: number): SqlCell => row[index] ?? null;
+
 export function emitTable(input: SqlTableInput, dialect: SqlDialect): SqlTableResult {
   if (input.columns.length === 0) throw new ToolError(s.noColumns);
   const table = quoteTableName(input.table, dialect);
   const width = input.columns.length;
-  const cell = (row: readonly SqlCell[], index: number): SqlCell => row[index] ?? null;
 
   const columns = input.columns.map((name, index) => {
     const profile = fitColumn(

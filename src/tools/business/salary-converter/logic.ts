@@ -34,9 +34,10 @@ export function convertPay(inputs: Inputs): Pay {
   };
 }
 
+const money = (value: number) => formatFixed(value, 2);
+
 export function payReadout(inputs: Inputs): Readout {
   const pay = convertPay(inputs);
-  const money = (value: number) => formatFixed(value, 2);
   const hours = inputs.weeksPerYear * inputs.daysPerWeek * inputs.hoursPerDay;
   return {
     summary: { tone: 'info', text: s.summary(money(pay.year), money(pay.hour)) },

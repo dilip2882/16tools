@@ -205,12 +205,13 @@ export function formatTimecode(seconds: number, decimals = 0): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}${tail}` : `${m}:${ss}${tail}`;
 }
 
+const pad = (n: number, width = 2) => String(n).padStart(width, '0');
+
 /** A time for a file name, sortable and free of colons: `00h01m02.250s`. */
 export function timecodeForName(seconds: number): string {
   const total = Math.round((Number.isFinite(seconds) && seconds > 0 ? seconds : 0) * 1000);
   const ms = total % 1000;
   const whole = Math.floor(total / 1000);
-  const pad = (n: number, width = 2) => String(n).padStart(width, '0');
   return `${pad(Math.floor(whole / 3600))}h${pad(Math.floor((whole % 3600) / 60))}m${pad(whole % 60)}.${pad(ms, 3)}s`;
 }
 

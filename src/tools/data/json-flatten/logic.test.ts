@@ -77,10 +77,10 @@ describe('flatten', () => {
   });
 });
 
-describe('unflatten', () => {
-  const back = (input: string, options: Partial<Options> = {}) =>
-    run(input, { direction: 'unflatten', ...options });
+const back = (input: string, options: Partial<Options> = {}) =>
+  run(input, { direction: 'unflatten', ...options });
 
+describe('unflatten', () => {
   it('rebuilds objects and arrays from dot paths', () => {
     const { output, notice } = back('{"a.b":1,"a.c.0":true,"a.c.1.d":null,"e":"x"}');
     expect(compact(output)).toBe('{"a":{"b":1,"c":[true,{"d":null}]},"e":"x"}');

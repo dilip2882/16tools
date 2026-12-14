@@ -34,6 +34,8 @@ export function usage(options: Options): Usage {
   };
 }
 
+const kwh = (value: number) => s.kwh(formatNumber(value, 3));
+
 export function costReadout(options: Options): Readout {
   const energy = usage(options);
   const price = options.price;
@@ -41,7 +43,6 @@ export function costReadout(options: Options): Readout {
   if (price >= 1000) throw new ToolError(s.priceTooHigh);
   const symbol = options.currency.trim();
   const money = (kwh: number) => s.money(symbol, formatFixed(kwh * price, 2));
-  const kwh = (value: number) => s.kwh(formatNumber(value, 3));
   const periods: [string, number][] = [
     [s.perUseDay, energy.kwhPerUseDay],
     [s.perWeek, energy.kwhPerWeek],

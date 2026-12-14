@@ -39,9 +39,9 @@ TOTAL               20.50
 VISA ****1234       20.50
 THANK YOU`;
 
-describe('findAmounts', () => {
-  const amounts = (line: string) => findAmounts(line).map((a) => a.cents);
+const amounts = (line: string) => findAmounts(line).map((a) => a.cents);
 
+describe('findAmounts', () => {
   it('reads plain, symbol, thousands and comma-decimal amounts', () => {
     expect(amounts('12.50')).toEqual([1250]);
     expect(amounts('$12.50')).toEqual([1250]);
@@ -156,6 +156,8 @@ describe('classify', () => {
   });
 });
 
+const text = (extra: string) => `SHOP\nDate 04/03/2026\n${extra}\nTOTAL 5.00`;
+
 describe('dates', () => {
   it('reads ISO, named months and two-digit years', () => {
     expect(datesIn('2026-03-14', 'mdy')[0]).toMatchObject({ iso: '2026-03-14', order: 'ymd' });
@@ -194,7 +196,6 @@ describe('dates', () => {
   });
 
   it('chooses the order for an ambiguous receipt date from the option, the receipt or the currency', () => {
-    const text = (extra: string) => `SHOP\nDate 04/03/2026\n${extra}\nTOTAL 5.00`;
     expect(read(text('')).date).toMatchObject({ iso: '2026-04-03', order: 'mdy' });
     expect(read(text(''), 'dmy').date).toMatchObject({ iso: '2026-03-04', order: 'dmy' });
     expect(read(text('Best before 25/12/2026')).date).toMatchObject({ order: 'dmy' });
@@ -523,9 +524,9 @@ describe('review: discounts printed without a sign', () => {
   });
 });
 
-describe('review: sum checks with rounding, a late tip and tax-inclusive prices', () => {
-  const failed = (draft: ReceiptDraft) => draft.checks.filter((check) => !check.ok);
+const failed = (draft: ReceiptDraft) => draft.checks.filter((check) => !check.ok);
 
+describe('review: sum checks with rounding, a late tip and tax-inclusive prices', () => {
   it('counts a cash rounding line printed before the total', () => {
     const draft = read(
       'SHOP\nApple 1.03\nSUBTOTAL 1.03\nROUNDING -0.03\nTOTAL 1.00\nCASH 2.00\nCHANGE 1.00',

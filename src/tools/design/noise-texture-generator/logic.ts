@@ -27,9 +27,10 @@ function hexToRgb(hex: string): [number, number, number] {
   ];
 }
 
+const edge = (value: number) =>
+  Number.isFinite(value) ? Math.min(MAX_EDGE, Math.max(1, Math.round(value))) : 512;
+
 export function dimensions(options: Options): { width: number; height: number } {
-  const edge = (value: number) =>
-    Number.isFinite(value) ? Math.min(MAX_EDGE, Math.max(1, Math.round(value))) : 512;
   return { width: edge(options.width), height: edge(options.height) };
 }
 

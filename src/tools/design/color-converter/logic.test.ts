@@ -281,6 +281,11 @@ describe('contrastGrade', () => {
   });
 });
 
+const contrastRows = (input: string) =>
+  colorReadout(input)
+    .sections.flatMap((section) => (section.kind === 'rows' ? section.rows : []))
+    .filter((row) => row.label.startsWith('With '));
+
 describe('colorReadout', () => {
   it('lists the notations with copy buttons', () => {
     const readout = colorReadout('#0b7c78');
@@ -305,11 +310,6 @@ describe('colorReadout', () => {
       expect(colorReadout(input).sections[0]?.kind, input).toBe('rows');
     }
   });
-
-  const contrastRows = (input: string) =>
-    colorReadout(input)
-      .sections.flatMap((section) => (section.kind === 'rows' ? section.rows : []))
-      .filter((row) => row.label.startsWith('With '));
 
   it('grades the contrast of a color written with none', () => {
     expect(contrastRows('rgb(none 0 0)')).toMatchObject([

@@ -99,9 +99,9 @@ describe('combineEvents', () => {
   });
 });
 
-describe('binomial', () => {
-  const p = (log: number) => Math.exp(log);
+const p = (log: number) => Math.exp(log);
 
+describe('binomial', () => {
   it('matches hand-computed values', () => {
     const coin = binomial(10, 0.5, 5);
     expect(p(coin.exactly)).toBeCloseTo(252 / 1024, 14);
@@ -138,6 +138,8 @@ describe('binomial', () => {
     expect(performance.now() - start).toBeLessThan(500);
   });
 });
+
+const binomialRun = (patch: Partial<Inputs>) => run({ mode: 'binomial', ...patch });
 
 describe('probabilityReadout', () => {
   it('reports events with percentages', () => {
@@ -182,7 +184,6 @@ describe('probabilityReadout', () => {
     expect(errorOf(() => run({ relation: 'dependent', pBgivenA: -0.1 })).message).toBe(
       s.notProbability(s.pBgivenA),
     );
-    const binomialRun = (patch: Partial<Inputs>) => run({ mode: 'binomial', ...patch });
     expect(errorOf(() => binomialRun({ trials: 0 })).message).toBe(s.trialsInvalid('100,000'));
     expect(errorOf(() => binomialRun({ trials: 100_001 })).message).toBe(
       s.trialsInvalid('100,000'),

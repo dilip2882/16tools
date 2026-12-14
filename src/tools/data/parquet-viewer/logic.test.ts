@@ -270,6 +270,16 @@ describe('openParquet', () => {
   });
 });
 
+const decimalBytes = (value: bigint, size: number) => {
+  const out = new Uint8Array(size);
+  let rest = BigInt.asUintN(size * 8, value);
+  for (let i = size - 1; i >= 0; i--) {
+    out[i] = Number(rest & 0xffn);
+    rest >>= 8n;
+  }
+  return out;
+};
+
 describe('readPage', () => {
   it('reads one page of rows with nulls kept apart from empty strings', async () => {
     const result = await page(writeParquet({ columns: FLAT, rows: FLAT_ROWS, rowGroups: [3, 1] }));
@@ -322,15 +332,6 @@ describe('readPage', () => {
   });
 
   it('turns every annotated type into its stated text form', async () => {
-    const decimalBytes = (value: bigint, size: number) => {
-      const out = new Uint8Array(size);
-      let rest = BigInt.asUintN(size * 8, value);
-      for (let i = size - 1; i >= 0; i--) {
-        out[i] = Number(rest & 0xffn);
-        rest >>= 8n;
-      }
-      return out;
-    };
     const uuid = Uint8Array.from([
       0x12, 0x3e, 0x45, 0x67, 0xe8, 0x9b, 0x12, 0xd3, 0xa4, 0x56, 0x42, 0x66, 0x14, 0x17, 0x40,
       0x00,

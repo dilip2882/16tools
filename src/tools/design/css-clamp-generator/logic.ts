@@ -58,10 +58,11 @@ export function previewWidths(inputs: Inputs): { viewport: number; px: number }[
   }));
 }
 
+const px = (value: number) => formatLength(value, 'px', 2);
+
 export function clampReadout(inputs: Inputs): Readout {
   const { clamp, declaration, widths } = buildClamp(inputs);
   const root = inputs.root;
-  const px = (value: number) => formatLength(value, 'px', 2);
   const out = (value: number) =>
     inputs.output === 'rem' ? formatLength(value / root, 'rem') : formatLength(value, 'px');
   const small = px(inputs.minViewport);

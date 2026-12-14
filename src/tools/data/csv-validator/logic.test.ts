@@ -128,9 +128,9 @@ describe('validateCsv', () => {
   });
 });
 
-describe('scanUtf8', () => {
-  const bytes = (...values: number[]) => new Uint8Array(values);
+const bytes = (...values: number[]) => new Uint8Array(values);
 
+describe('scanUtf8', () => {
   it('accepts valid UTF-8, including four-byte characters', () => {
     expect(scanUtf8(new TextEncoder().encode('a,é\n日本,😀'))).toBeNull();
   });

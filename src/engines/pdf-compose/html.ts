@@ -492,6 +492,11 @@ export async function domToBlocks(root: Node, options: HtmlOptions = {}): Promis
   };
 }
 
+const leads = (node: Node) =>
+  Array.from(node.parentNode?.childNodes ?? []).find(
+    (child) => !(isText(child) && (child.textContent ?? '').trim() === ''),
+  ) === node;
+
 /**
  * The sanitiser removes every <input>, and with it whether a task-list item is
  * done. Checkboxes become the marked symbols the Markdown engine writes, which
@@ -500,10 +505,6 @@ export async function domToBlocks(root: Node, options: HtmlOptions = {}): Promis
 function markTaskBoxes(html: string): string {
   if (!/<input/i.test(html)) return html;
   const parsed = new DOMParser().parseFromString(html, 'text/html');
-  const leads = (node: Node) =>
-    Array.from(node.parentNode?.childNodes ?? []).find(
-      (child) => !(isText(child) && (child.textContent ?? '').trim() === ''),
-    ) === node;
   // Only a box that opens a list item (or the paragraph opening one) marks a task.
   const boxes = Array.from(parsed.querySelectorAll('input[type="checkbox" i]')).filter((box) => {
     const parent = box.parentElement;

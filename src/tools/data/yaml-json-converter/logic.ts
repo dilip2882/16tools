@@ -28,6 +28,14 @@ function children(value: Container): unknown[] {
 
 interface Measure { size: number; height: number; nonFinite: number; unsafe: number }
 
+const leaf = (value: unknown): Measure => ({
+  size: 1,
+  height: 1,
+  nonFinite: typeof value === 'number' && !Number.isFinite(value) ? 1 : 0,
+  unsafe:
+    typeof value === 'number' && Number.isInteger(value) && !Number.isSafeInteger(value) ? 1 : 0,
+});
+
 /**
  * Counts what the data becomes once every alias is copied in place, without
  * copying anything. A YAML file can make a few lines of aliases stand for
@@ -38,13 +46,6 @@ export function measure(roots: unknown[]): Measure {
   const active = new Set<object>();
   const total: Measure = { size: 0, height: 0, nonFinite: 0, unsafe: 0 };
 
-  const leaf = (value: unknown): Measure => ({
-    size: 1,
-    height: 1,
-    nonFinite: typeof value === 'number' && !Number.isFinite(value) ? 1 : 0,
-    unsafe:
-      typeof value === 'number' && Number.isInteger(value) && !Number.isSafeInteger(value) ? 1 : 0,
-  });
   const add = (into: Measure, part: Measure) => {
     into.size += part.size;
     into.height = Math.max(into.height, part.height + 1);

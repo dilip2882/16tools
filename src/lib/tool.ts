@@ -696,17 +696,18 @@ function normaliseCopy(text: string): string[] {
     .filter(Boolean);
 }
 
+const runs = (text: string) => {
+  const words = normaliseCopy(text);
+  const out = new Set<string>();
+  for (let index = 0; index + 2 < words.length; index += 1) {
+    out.add(`${words[index]} ${words[index + 1]} ${words[index + 2]}`);
+  }
+  if (out.size === 0 && words.length > 0) out.add(words.join(' '));
+  return out;
+};
+
 /** Share of three-word runs two texts have in common, from 0 to 1. */
 export function copySimilarity(a: string, b: string): number {
-  const runs = (text: string) => {
-    const words = normaliseCopy(text);
-    const out = new Set<string>();
-    for (let index = 0; index + 2 < words.length; index += 1) {
-      out.add(`${words[index]} ${words[index + 1]} ${words[index + 2]}`);
-    }
-    if (out.size === 0 && words.length > 0) out.add(words.join(' '));
-    return out;
-  };
   const first = runs(a);
   const second = runs(b);
   if (first.size === 0 || second.size === 0) return 0;
@@ -717,6 +718,8 @@ export function copySimilarity(a: string, b: string): number {
 
 /** Above this share of common three-word runs, two texts count as the same copy. */
 const DUPLICATE_COPY = 0.6;
+
+const same = (a: string, b: string) => normaliseCopy(a).join(' ') === normaliseCopy(b).join(' ');
 
 /**
  * Checks a preset against the tool it points at. `host` is that tool's meta
@@ -763,7 +766,6 @@ export function validatePreset(
     }
   }
 
-  const same = (a: string, b: string) => normaliseCopy(a).join(' ') === normaliseCopy(b).join(' ');
   if (same(meta.title, host.meta.title)) problems.push(`title is the same as its host's (${of})`);
   for (const key of ['description', 'intro'] as const) {
     if (same(meta[key], host.meta[key])) {

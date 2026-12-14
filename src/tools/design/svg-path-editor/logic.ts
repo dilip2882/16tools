@@ -488,6 +488,14 @@ function quadAt(p0: number, p1: number, p2: number, t: number): number {
   return mt * mt * p0 + 2 * mt * t * p1 + t * t * p2;
 }
 
+const angleBetween = (ux: number, uy: number, vx: number, vy: number): number => {
+  const dot = ux * vx + uy * vy;
+  const len = Math.hypot(ux, uy) * Math.hypot(vx, vy);
+  const ratio = len === 0 ? 1 : Math.max(-1, Math.min(1, dot / len));
+  const sign = ux * vy - uy * vx < 0 ? -1 : 1;
+  return sign * Math.acos(ratio);
+};
+
 function sampleArc(
   x1: number,
   y1: number,
@@ -541,14 +549,6 @@ function sampleArc(
 
   const cx = cosPhi * cxp - sinPhi * cyp + (x1 + x2) / 2;
   const cy = sinPhi * cxp + cosPhi * cyp + (y1 + y2) / 2;
-
-  const angleBetween = (ux: number, uy: number, vx: number, vy: number): number => {
-    const dot = ux * vx + uy * vy;
-    const len = Math.hypot(ux, uy) * Math.hypot(vx, vy);
-    const ratio = len === 0 ? 1 : Math.max(-1, Math.min(1, dot / len));
-    const sign = ux * vy - uy * vx < 0 ? -1 : 1;
-    return sign * Math.acos(ratio);
-  };
 
   const ux = (x1p - cxp) / rx;
   const uy = (y1p - cyp) / ry;

@@ -26,6 +26,8 @@ export function goldenSplit(length: number): GoldenSplit {
   return { larger, smaller: length - larger, timesPhi: length * PHI };
 }
 
+const px = (value: number) => formatLength(value, 'px', 2);
+
 export function goldenReadout(inputs: Inputs): Readout {
   const root = requireRoot(inputs.root);
   const split = goldenSplit(inputs.length);
@@ -35,7 +37,6 @@ export function goldenReadout(inputs: Inputs): Readout {
     below: inputs.below,
     above: inputs.above,
   });
-  const px = (value: number) => formatLength(value, 'px', 2);
   const percent = (value: number) => formatNumber((value / inputs.length) * 100, 3);
   const css = cssCustomProperties(
     scale.map(({ step, px: size }) => ({

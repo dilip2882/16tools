@@ -100,6 +100,8 @@ const AGGREGATE_NAMES: Record<Options['aggregate'], () => string> = {
   max: () => s.max,
 };
 
+const label = (key: readonly string[]) => key.map((part) => part || s.blankGroup).join(' / ');
+
 export async function pivot(input: string, options: Options): Promise<PivotResult> {
   const grid = await readGrid(input, { delimiter: options.delimiter, header: options.header });
   const { headers } = grid;
@@ -200,7 +202,6 @@ export async function pivot(input: string, options: Options): Promise<PivotResul
     throw new ToolError(s.tooManyCells(formatNumber(MAX_CELLS, 0)));
   }
 
-  const label = (key: readonly string[]) => key.map((part) => part || s.blankGroup).join(' / ');
   const tableHeaders = [
     ...rowColumns.map((c) => headers[c] ?? ''),
     ...(pivoted ? sortedCols.map(([, key]) => label(key)) : [what]),

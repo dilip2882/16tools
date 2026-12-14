@@ -190,12 +190,13 @@ describe('triangleReadout', () => {
   });
 });
 
+const side = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+
 describe('layout', () => {
   it('fits the drawing in the box with the right shape', () => {
     const t = one({ a: '3', b: '4', c: '5' });
     const { points, width, height } = layout(t, 240, 24);
     expect(Math.max(width, height)).toBeCloseTo(240, 9);
-    const side = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
     const ab = side(points.A, points.B);
     expect(side(points.B, points.C) / ab).toBeCloseTo(3 / 5, 9);
     expect(side(points.A, points.C) / ab).toBeCloseTo(4 / 5, 9);

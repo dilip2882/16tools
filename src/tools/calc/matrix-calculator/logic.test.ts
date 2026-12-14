@@ -171,9 +171,10 @@ describe('eigenvalues', () => {
   });
 });
 
+const c = (...n: number[]) => n.map((x) => rational(BigInt(x)));
+
 describe('formatting helpers', () => {
   it('formats polynomials', () => {
-    const c = (...n: number[]) => n.map((x) => rational(BigInt(x)));
     expect(formatPolynomial(c(-6, 11, -6, 1))).toBe('λ³ − 6λ² + 11λ − 6');
     expect(formatPolynomial(c(0, 0, 1))).toBe('λ²');
     expect(formatPolynomial(c(0))).toBe('0');

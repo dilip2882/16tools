@@ -324,6 +324,16 @@ function circle(center: WidePoint): Vec[] {
   });
 }
 
+const side = (point: WidePoint, angle: number, turn: number): Vec => ({
+  x: point.x + (point.width / 2) * Math.cos(angle + turn),
+  y: point.y + (point.width / 2) * Math.sin(angle + turn),
+});
+
+const cap = (point: WidePoint, angle: number): Vec[] =>
+  Array.from({ length: 2 * CAP_STEPS - 1 }, (_, k) =>
+    side(point, angle, Math.PI / 2 - ((k + 1) * Math.PI) / (2 * CAP_STEPS)),
+  );
+
 /** The closed outline of one piece of line: one side, a round end, the other side back, a round start. */
 function pieceOutline(piece: readonly WidePoint[]): Vec[] {
   const count = piece.length;
@@ -338,14 +348,6 @@ function pieceOutline(piece: readonly WidePoint[]): Vec[] {
     if (Math.hypot(d.x, d.y) > 0) known = d;
     return Math.atan2(known.y, known.x);
   });
-  const side = (point: WidePoint, angle: number, turn: number): Vec => ({
-    x: point.x + (point.width / 2) * Math.cos(angle + turn),
-    y: point.y + (point.width / 2) * Math.sin(angle + turn),
-  });
-  const cap = (point: WidePoint, angle: number): Vec[] =>
-    Array.from({ length: 2 * CAP_STEPS - 1 }, (_, k) =>
-      side(point, angle, Math.PI / 2 - ((k + 1) * Math.PI) / (2 * CAP_STEPS)),
-    );
   const left = piece.map((point, index) => side(point, angles[index]!, Math.PI / 2));
   const right = piece.map((point, index) => side(point, angles[index]!, -Math.PI / 2));
   const end = piece[count - 1]!;
@@ -425,6 +427,8 @@ export function inkBounds(shapes: readonly StrokeShape[], margin = 0): InkBox | 
   );
 }
 
+const middle = (a: Vec, b: Vec): Vec => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
 /**
  * SVG path data for one closed outline, as quadratic curves through the
  * midpoints of its sides (smooth at any scale). Coordinates are rounded to
@@ -434,7 +438,6 @@ export function outlinePath(outline: readonly Vec[], digits = 2): string {
   const count = outline.length;
   if (count === 0) return '';
   const pair = (point: Vec) => `${num(point.x, digits)} ${num(point.y, digits)}`;
-  const middle = (a: Vec, b: Vec): Vec => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
   const lastPoint = outline[count - 1]!;
   const parts = [`M${pair(middle(lastPoint, outline[0]!))}`];
   outline.forEach((point, index) => {

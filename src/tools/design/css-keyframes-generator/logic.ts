@@ -76,8 +76,9 @@ function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
+const channel = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+
 function mixColor(a: string, b: string, t: number): string {
-  const channel = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
   const parts = [0, 1, 2].map((i) =>
     Math.round(lerp(channel(a, i), channel(b, i), t))
       .toString(16)

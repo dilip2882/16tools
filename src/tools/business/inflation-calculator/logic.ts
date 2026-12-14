@@ -50,10 +50,12 @@ export function projectInflation({ amount, rate, years }: Inputs): InflationResu
   };
 }
 
+const money = (value: number) => formatFixed(value, 2);
+
+const pct = (fraction: number) => s.percent(formatNumber(fraction * 100, 2));
+
 export function inflationReadout(inputs: Inputs): Readout {
   const result = projectInflation(inputs);
-  const money = (value: number) => formatFixed(value, 2);
-  const pct = (fraction: number) => s.percent(formatNumber(fraction * 100, 2));
   const period = s.yearCount(inputs.years);
   return {
     summary: {

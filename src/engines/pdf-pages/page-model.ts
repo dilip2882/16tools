@@ -210,6 +210,9 @@ export function duplicateEntries(list: PageList, ids: Iterable<string>): PageLis
 export const MIN_PAGE_SIDE = 3;
 export const MAX_PAGE_SIDE = 14_400;
 
+const side = (value: number): number =>
+  Number.isFinite(value) ? Math.min(MAX_PAGE_SIDE, Math.max(MIN_PAGE_SIDE, value)) : 612;
+
 /**
  * Adds a blank page of the given size (in points) before the page `before`,
  * or at the end when it is null or not in the list. The new page is selected.
@@ -219,8 +222,6 @@ export function insertBlank(
   before: string | null,
   size: { width: number; height: number },
 ): PageList {
-  const side = (value: number): number =>
-    Number.isFinite(value) ? Math.min(MAX_PAGE_SIDE, Math.max(MIN_PAGE_SIDE, value)) : 612;
   const blank: PageEntry = {
     id: `p${list.minted}`,
     source: null,

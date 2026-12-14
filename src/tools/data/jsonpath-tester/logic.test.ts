@@ -42,6 +42,9 @@ async function errorOf(promise: Promise<unknown> | (() => unknown)) {
   throw new Error('expected an error');
 }
 
+const titles = async (path: string) =>
+  JSON.parse(section(await runQuery(STORE, options(`${path}.title`)), 'code')!.text);
+
 describe('runQuery: known answers on the sample', () => {
   it('lists every title with its normalized path', async () => {
     const readout = await runQuery(STORE, options('$.store.book[*].title'));
@@ -67,8 +70,6 @@ describe('runQuery: known answers on the sample', () => {
   });
 
   it('handles negative indexes, unions and slices', async () => {
-    const titles = async (path: string) =>
-      JSON.parse(section(await runQuery(STORE, options(`${path}.title`)), 'code')!.text);
     expect(await titles('$.store.book[-1:]')).toEqual(['The Lord of the Rings']);
     expect(await titles('$.store.book[0,2]')).toEqual(['Sayings of the Century', 'Moby Dick']);
     expect(await titles('$.store.book[1:3]')).toEqual(['Sword of Honour', 'Moby Dick']);

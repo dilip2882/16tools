@@ -70,6 +70,13 @@ describe('simpleInterest', () => {
   });
 });
 
+const hasDaily = (over: Partial<Inputs>) =>
+  calculate(input(over)).sections.some(
+    (section) =>
+      section.kind === 'rows' &&
+      section.rows.some((row) => row.label.startsWith('Interest per day')),
+  );
+
 describe('calculate', () => {
   it('leads with interest and the final amount, and shows the working', () => {
     const readout = calculate(input());
@@ -83,12 +90,6 @@ describe('calculate', () => {
   });
 
   it('shows a daily figure only for a term in days', () => {
-    const hasDaily = (over: Partial<Inputs>) =>
-      calculate(input(over)).sections.some(
-        (section) =>
-          section.kind === 'rows' &&
-          section.rows.some((row) => row.label.startsWith('Interest per day')),
-      );
     expect(hasDaily({ termUnit: 'days' })).toBe(true);
     expect(hasDaily({ termUnit: 'months' })).toBe(false);
   });

@@ -37,9 +37,10 @@ export function projectRevenue({ price, units, growth, months }: Inputs): Revenu
   };
 }
 
+const money = (value: number) => formatFixed(value, 2);
+
 export function revenueReadout(inputs: Inputs): Readout {
   const result = projectRevenue(inputs);
-  const money = (value: number) => formatFixed(value, 2);
   const period = s.monthCount(inputs.months);
   return {
     summary: { tone: 'info', text: s.summary(money(result.total), period) },

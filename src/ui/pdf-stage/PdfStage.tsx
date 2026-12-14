@@ -105,6 +105,14 @@ type Drag =
 const percent = (value: number) => `${value * 100}%`;
 const whole = (value: number) => Math.round(value * 100);
 
+function capture(event: ReactPointerEvent<HTMLElement>) {
+  try {
+    event.currentTarget.setPointerCapture(event.pointerId);
+  } catch {
+    // A pointer the browser does not track cannot be captured; the drag still works.
+  }
+}
+
 /**
  * One page of a PDF, drawn to fit its column, with boxes on it that a person
  * selects, drags, resizes and removes, by pointer, finger or keyboard. The
@@ -209,14 +217,6 @@ export function PdfStage({
       x: (event.clientX - rect.left) / rect.width,
       y: (event.clientY - rect.top) / rect.height,
     };
-  }
-
-  function capture(event: ReactPointerEvent<HTMLElement>) {
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {
-      // A pointer the browser does not track cannot be captured; the drag still works.
-    }
   }
 
   function startMove(event: ReactPointerEvent<HTMLElement>, item: StageMark) {

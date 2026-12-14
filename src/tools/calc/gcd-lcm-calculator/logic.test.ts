@@ -66,6 +66,11 @@ describe('brief', () => {
   });
 });
 
+const notes = (text: string) =>
+  gcdLcmReadout({ numbers: text })
+    .sections.filter((section) => section.kind === 'note')
+    .map((section) => (section.kind === 'note' ? section.text : ''));
+
 describe('gcdLcmReadout', () => {
   it('lists Euclid’s steps for each pair', () => {
     const readout = gcdLcmReadout({ numbers: '1071, 462' });
@@ -81,10 +86,6 @@ describe('gcdLcmReadout', () => {
   });
 
   it('notes coprime, zero and negative inputs', () => {
-    const notes = (text: string) =>
-      gcdLcmReadout({ numbers: text })
-        .sections.filter((section) => section.kind === 'note')
-        .map((section) => (section.kind === 'note' ? section.text : ''));
     expect(notes('8, 15')).toContain(s.coprime);
     expect(notes('0, 5')).toContain(s.someZero);
     expect(notes('0, 0')).toContain(s.allZero);

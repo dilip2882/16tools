@@ -375,6 +375,8 @@ const MARK_LENGTH_MM = 5;
 const MARK_GAP_MM = 1.5;
 const SLUG_MM = 2;
 
+const pt = (mm: number) => mm * POINTS_PER_MM;
+
 /**
  * Page layout of a print PDF in points (origin bottom-left, as PDF has it):
  * the side with its bleed, centred on a page with room for crop marks when
@@ -382,7 +384,6 @@ const SLUG_MM = 2;
  * the card.
  */
 export function planPdf(geometry: CardGeometry, cropMarks: boolean): PdfPlan {
-  const pt = (mm: number) => mm * POINTS_PER_MM;
   const offset = geometry.bleed + MARK_GAP_MM;
   const margin = cropMarks ? offset + MARK_LENGTH_MM + SLUG_MM : geometry.bleed;
   const trim: Box = {

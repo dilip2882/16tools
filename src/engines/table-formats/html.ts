@@ -113,6 +113,12 @@ function spanOf(cell: Element, name: string, max: number, fallback: number): num
   return Math.min(value, max);
 }
 
+// The table model puts <thead> first and <tfoot> last, wherever they were written.
+const order = (el: Element) => {
+  const name = el.tagName.toUpperCase();
+  return name === 'THEAD' ? 0 : name === 'TFOOT' ? 2 : 1;
+};
+
 function tableRows(table: Element): Element[] {
   const rows: Element[] = [];
   const sections: Element[] = [];
@@ -121,11 +127,6 @@ function tableRows(table: Element): Element[] {
     if (name === 'TR') rows.push(child);
     else if (name === 'THEAD' || name === 'TBODY' || name === 'TFOOT') sections.push(child);
   }
-  // The table model puts <thead> first and <tfoot> last, wherever they were written.
-  const order = (el: Element) => {
-    const name = el.tagName.toUpperCase();
-    return name === 'THEAD' ? 0 : name === 'TFOOT' ? 2 : 1;
-  };
   if (sections.length === 0) return rows;
   const ordered: Element[] = [];
   const sorted = sections.toSorted((a, b) => order(a) - order(b));

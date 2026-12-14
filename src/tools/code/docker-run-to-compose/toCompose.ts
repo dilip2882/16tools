@@ -121,10 +121,11 @@ const keyValue =
     map(service, key).set(name, rest.join('='));
   };
 
+const number = (text: string) => (/^-?\d+$/.test(text) ? Number(text) : text);
+
 const ulimit: Handler = ({ service }, value) => {
   const [name = '', limits = ''] = value.split('=');
   const [soft = '', hard] = limits.split(':');
-  const number = (text: string) => (/^-?\d+$/.test(text) ? Number(text) : text);
   if (hard === undefined) {
     map(service, code`ulimits`).set(name, number(soft));
   } else {

@@ -215,12 +215,13 @@ function thrift(fields: TField[]): Uint8Array {
 
 const isGroup = (spec: SchemaSpec): spec is GroupSpec => 'children' in spec;
 
+const unit = (u: 'MILLIS' | 'MICROS' | 'NANOS'): TField => [
+  2,
+  'struct',
+  [[u === 'MILLIS' ? 1 : u === 'MICROS' ? 2 : 3, 'struct', []]],
+];
+
 function logicalFields(logical: LogicalSpec): TField {
-  const unit = (u: 'MILLIS' | 'MICROS' | 'NANOS'): TField => [
-    2,
-    'struct',
-    [[u === 'MILLIS' ? 1 : u === 'MICROS' ? 2 : 3, 'struct', []]],
-  ];
   switch (logical.type) {
     case 'STRING':
       return [1, 'struct', []];

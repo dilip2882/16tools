@@ -287,9 +287,10 @@ export function needsQuotes(cell: string, delimiter: DelimiterName): boolean {
   );
 }
 
+const quote = (cell: string) => `"${cell.replaceAll('"', '""')}"`;
+
 export function writeTable(rows: readonly (readonly string[])[], options: WriteOptions): string {
   const char = DELIMITER_CHARS[options.delimiter];
-  const quote = (cell: string) => `"${cell.replaceAll('"', '""')}"`;
   return rows
     .map((row) => {
       // A row holding one empty cell would read back as a blank line and vanish.

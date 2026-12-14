@@ -22,6 +22,8 @@ const regularTtf = load('Geist-Regular.ttf');
 const regularWoff2 = load('Geist-Regular.woff2');
 const variableTtf = load('Geist-Italic[wght].ttf');
 
+const pad = (n: number) => (n + 3) & ~3;
+
 /** Wraps an SFNT font in WOFF 1.0 (zlib-compressed tables), following the W3C layout. */
 function toWoff(sfnt: Uint8Array): Uint8Array {
   const view = new DataView(sfnt.buffer, sfnt.byteOffset, sfnt.byteLength);
@@ -39,7 +41,6 @@ function toWoff(sfnt: Uint8Array): Uint8Array {
       data: packed.length < length ? new Uint8Array(packed) : data,
     };
   });
-  const pad = (n: number) => (n + 3) & ~3;
   let offset = 44 + numTables * 20;
   const placed = tables.map((table) => {
     const at = offset;
@@ -206,13 +207,14 @@ describe('featureSettings', () => {
   });
 });
 
+const garbage = (tag: string, length: number) => {
+  const bytes = new Uint8Array(length).map((_, index) => (index * 31 + 7) % 256);
+  bytes.set(new TextEncoder().encode(tag), 0);
+  return bytes;
+};
+
 describe('hostile and boundary input', () => {
   it('refuses truncated or garbage files behind every signature in words', async () => {
-    const garbage = (tag: string, length: number) => {
-      const bytes = new Uint8Array(length).map((_, index) => (index * 31 + 7) % 256);
-      bytes.set(new TextEncoder().encode(tag), 0);
-      return bytes;
-    };
     for (const tag of ['OTTO', 'wOFF', 'wOF2', 'true']) {
       for (const length of [12, 100, 5000]) {
         await expect(inspectFont(garbage(tag, length))).rejects.toThrow(/damaged|cannot read/);

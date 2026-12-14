@@ -122,6 +122,11 @@ function reducedMotion(): boolean {
   );
 }
 
+const clearShift = (drag: Drag): void => {
+  for (const cell of drag.shifted) cell.style.translate = '';
+  drag.shifted = [];
+};
+
 /**
  * The grid of page thumbnails: a listbox whose options are pages. It selects,
  * reorders by dragging (mouse, pen, or a long press with a finger) and by
@@ -462,11 +467,6 @@ export function PageGrid({
   /* ---------------------------------------------------------------------- */
   /* Dragging                                                                */
   /* ---------------------------------------------------------------------- */
-
-  const clearShift = (drag: Drag): void => {
-    for (const cell of drag.shifted) cell.style.translate = '';
-    drag.shifted = [];
-  };
 
   const place = useCallback(
     (current: Press, x: number, y: number) => {

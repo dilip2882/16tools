@@ -29,9 +29,10 @@ export function clock(ms: number): string {
 
 export interface Run { km: number; timeMs: number }
 
+const unitKm = (unit: 'km' | 'mi') => (unit === 'mi' ? KM_PER_MI : 1);
+
 /** Fills in whichever of pace, time and distance is being solved for. */
 export function solveRun(options: Options): Run {
-  const unitKm = (unit: 'km' | 'mi') => (unit === 'mi' ? KM_PER_MI : 1);
   const readDistance = () => {
     const value = options.distance;
     if (!Number.isFinite(value) || value <= 0) throw new ToolError(s.enterDistance);
@@ -67,13 +68,14 @@ export function solveRun(options: Options): Run {
   }
 }
 
+const distanceText = (value: number) => formatNumber(value, 2);
+
 export function paceReadout(options: Options): Readout {
   const { km, timeMs } = solveRun(options);
   const msPerKm = timeMs / km;
   const msPerMi = msPerKm * KM_PER_MI;
   const kmh = km / (timeMs / 3_600_000);
   const miles = km / KM_PER_MI;
-  const distanceText = (value: number) => formatNumber(value, 2);
 
   const summary =
     options.solve === 'pace'

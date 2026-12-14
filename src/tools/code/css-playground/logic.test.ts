@@ -11,6 +11,9 @@ import {
 } from './logic';
 import { s } from './strings';
 
+const css = (rules: number) =>
+  '.rule-x { color: red; background: url("a{b}.png"); }\n'.repeat(rules);
+
 describe('checkCss', () => {
   it('reports nothing for an empty stylesheet', () => {
     expect(checkCss('')).toEqual({ lines: 0, blocks: 0, issues: [], issueCount: 0 });
@@ -116,8 +119,6 @@ describe('checkCss', () => {
   it(
     'handles a large stylesheet in time that grows with its length',
     () => {
-      const css = (rules: number) =>
-        '.rule-x { color: red; background: url("a{b}.png"); }\n'.repeat(rules);
       const growth = measureGrowth(css, checkCss, { start: 50, max: 50_000 });
       expect(growth.ok, growth.detail).toBe(true);
       const result = checkCss(css(50_000));

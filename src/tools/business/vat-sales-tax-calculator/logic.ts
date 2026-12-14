@@ -28,9 +28,10 @@ export function calculateTax(inputs: Inputs): TaxResult {
   return { net: net / 100, tax: (cents - net) / 100, gross: cents / 100 };
 }
 
+const money = (value: number) => formatFixed(value, 2);
+
 export function taxReadout(inputs: Inputs): Readout {
   const result = calculateTax(inputs);
-  const money = (value: number) => formatFixed(value, 2);
   const rate = s.percent(formatNumber(inputs.rate, 3));
   const shareOfGross = s.percent(formatNumber((inputs.rate / (100 + inputs.rate)) * 100, 2));
   const divisor = formatNumber(1 + inputs.rate / 100, 5);

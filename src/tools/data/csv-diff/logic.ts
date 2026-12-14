@@ -58,6 +58,9 @@ function columnMap(before: Grid, after: Grid, header: boolean): number[] {
   return before.headers.map((name) => at.get(name) ?? -1);
 }
 
+const describeKey = (row: readonly string[], columns: number[] | null, index: number) =>
+  columns ? columns.map((column) => row[column] ?? '').join(' | ') : s.rowNumber(index + 1);
+
 /**
  * Compares two versions of a table. Rows are matched by the key columns (or by position when no
  * key is named); matched rows are compared cell by cell in the columns both tables have.
@@ -127,9 +130,6 @@ export async function diffTables(
       ]);
     }
   }
-
-  const describeKey = (row: readonly string[], columns: number[] | null, index: number) =>
-    columns ? columns.map((column) => row[column] ?? '').join(' | ') : s.rowNumber(index + 1);
 
   const result: TableDiff = {
     changes: [],

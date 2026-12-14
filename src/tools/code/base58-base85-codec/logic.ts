@@ -341,10 +341,11 @@ export function decodeAscii85(text: string): Uint8Array {
   return Uint8Array.from(out);
 }
 
+const digit = (d: number) => Z85_ALPHABET[d] ?? '';
+
 export function encodeZ85(bytes: Uint8Array): string {
   if (bytes.length % 4 !== 0) throw new ToolError(s.z85Length(bytes.length));
   const parts: string[] = [];
-  const digit = (d: number) => Z85_ALPHABET[d] ?? '';
   for (let at = 0; at < bytes.length; at += 4) parts.push(fiveDigits(groupValue(bytes, at), digit));
   return parts.join('');
 }

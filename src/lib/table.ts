@@ -25,15 +25,16 @@ export function guardCell(cell: string): string {
   return code`'${cell}`;
 }
 
+const tsvLine = (cells: readonly string[]) =>
+  cells.map((cell) => guardCell(cell.replaceAll(/[\t\r\n]+/g, ' '))).join('\t');
+
 /**
  * Tab-separated text, one row to a line, header first. It pastes into a
  * spreadsheet as cells. Tabs and line breaks inside a cell become spaces,
  * because the format has no way to quote them.
  */
 export function toTsv(table: TableData): string {
-  const line = (cells: readonly string[]) =>
-    cells.map((cell) => guardCell(cell.replaceAll(/[\t\r\n]+/g, ' '))).join('\t');
-  return [line(table.columns), ...table.rows.map(line)].join('\n');
+  return [tsvLine(table.columns), ...table.rows.map(tsvLine)].join('\n');
 }
 
 function csvCell(cell: string): string {
@@ -43,10 +44,11 @@ function csvCell(cell: string): string {
     : guarded;
 }
 
+const csvLine = (cells: readonly string[]) => cells.map(csvCell).join(',');
+
 /** CSV as RFC 4180 describes it: commas, CRLF line ends, quotes doubled inside quoted cells. */
 export function toCsv(table: TableData): string {
-  const line = (cells: readonly string[]) => cells.map(csvCell).join(',');
-  return [line(table.columns), ...table.rows.map(line)].map((row) => `${row}\r\n`).join('');
+  return [csvLine(table.columns), ...table.rows.map(csvLine)].map((row) => `${row}\r\n`).join('');
 }
 
 /**

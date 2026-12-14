@@ -93,6 +93,13 @@ export function excerpt(audio: AudioData, start: number, seconds: number): Audio
   };
 }
 
+function planned(chain: EffectChain, input: ChainShape, sampleRate: number): ChainShape {
+  checkChain(chain, sampleRate);
+  const shape = chainOutputShape(input, sampleRate, chain);
+  checkResultBudget(shape, sampleRate);
+  return shape;
+}
+
 /**
  * Holds one decoded file for a tool and renders effect chains from it: a
  * short preview, or the whole file. The audio goes to the worker and comes
@@ -112,13 +119,6 @@ export function createEffectSession(deps: SessionDeps, maxSeconds: number) {
     audio = await deps.decode(file, signal);
     throwIfAborted(signal);
     return audio;
-  }
-
-  function planned(chain: EffectChain, input: ChainShape, sampleRate: number): ChainShape {
-    checkChain(chain, sampleRate);
-    const shape = chainOutputShape(input, sampleRate, chain);
-    checkResultBudget(shape, sampleRate);
-    return shape;
   }
 
   return {

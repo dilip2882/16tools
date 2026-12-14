@@ -13,6 +13,8 @@ function schema(input: unknown, options: Partial<Options> = {}): Record<string, 
   >;
 }
 
+const name = (value: string) => FORMATS.find((format) => format.test(value))?.name ?? null;
+
 describe('generateSchema', () => {
   it('describes scalars with the 2020-12 dialect', () => {
     expect(schema(1)).toEqual({ $schema: DRAFT, type: 'integer' });
@@ -123,7 +125,6 @@ describe('generateSchema', () => {
   });
 
   it('rejects look-alikes for formats', () => {
-    const name = (value: string) => FORMATS.find((format) => format.test(value))?.name ?? null;
     expect(name('2023-02-29')).toBeNull();
     expect(name('2024-13-01')).toBeNull();
     expect(name('2024-01-01 10:00:00Z')).toBeNull();

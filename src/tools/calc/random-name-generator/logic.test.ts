@@ -44,10 +44,10 @@ describe('known sources', () => {
   });
 });
 
-describe('random output', () => {
-  const many = (options: NameOptions, n = 2000) =>
-    Array.from({ length: n }, () => generateName(options));
+const many = (options: NameOptions, n = 2000) =>
+  Array.from({ length: n }, () => generateName(options));
 
+describe('random output', () => {
   it('gives capitalised, letters-only names of the requested length', () => {
     for (const length of ['short', 'medium', 'long'] as const) {
       for (const name of many({ ...base, kind: 'first', length })) {

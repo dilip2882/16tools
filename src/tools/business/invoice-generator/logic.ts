@@ -245,8 +245,9 @@ export function sampleDraft(today: string): DocumentDraft {
   };
 }
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
 /** Today's date as YYYY-MM-DD in the person's own time zone. */
 export function isoDate(now: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }

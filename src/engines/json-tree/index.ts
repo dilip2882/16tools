@@ -73,6 +73,12 @@ const LITERALS: ReadonlyArray<[string, JsonValue]> = [
 ];
 const CONTROL = /[\u0000-\u001F]/;
 
+const tooDeep = (depth: number) => {
+  if (depth > MAX_DEPTH) {
+    throw new ToolError(s.tooDeep(formatNumber(MAX_DEPTH)), { detail: s.tooDeepDetail });
+  }
+};
+
 /** Parses strict JSON (RFC 8259). A leading byte order mark is ignored. */
 export function parseJson(input: string): ParsedJson {
   const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
@@ -152,12 +158,6 @@ export function parseJson(input: string): ParsedJson {
       }
     }
     return fail(pos, s.expectedValue(describe(pos)));
-  };
-
-  const tooDeep = (depth: number) => {
-    if (depth > MAX_DEPTH) {
-      throw new ToolError(s.tooDeep(formatNumber(MAX_DEPTH)), { detail: s.tooDeepDetail });
-    }
   };
 
   const readObject = (depth: number): JsonObject => {

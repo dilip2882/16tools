@@ -259,9 +259,10 @@ function lineTotal(text: string): number {
   return count;
 }
 
+const count = (n: number) => formatNumber(n, 0);
+
 function validReadout(text: string, result: JsonParseResult & { ok: true }): Readout {
   const { stats } = result;
-  const count = (n: number) => formatNumber(n, 0);
   const sections: ReadoutSection[] = [
     {
       kind: 'stats',

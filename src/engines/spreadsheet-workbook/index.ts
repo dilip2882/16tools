@@ -554,6 +554,15 @@ export async function readWorkbook(
 // Characters Excel does not allow in a sheet name.
 const FORBIDDEN_IN_NAME = /[\\/?*[\]:]/g;
 
+const cut = (text: string, max: number) => {
+  let out = '';
+  for (const char of text) {
+    if (out.length + char.length > max) break;
+    out += char;
+  }
+  return out.trimEnd();
+};
+
 /**
  * A sheet name Excel accepts, made from any text: forbidden characters become spaces, leading
  * and trailing apostrophes go, it is cut to 31 characters without splitting a character, and a
@@ -564,14 +573,6 @@ export function sheetName(raw: string, taken: Set<string>): string {
   let base = raw.replaceAll(FORBIDDEN_IN_NAME, ' ').replaceAll(/\s+/g, ' ').trim();
   base = base.replaceAll(/^'+|'+$/g, '').trim();
   if (base === '' || base.toLowerCase() === 'history') base = s.defaultSheetName(taken.size + 1);
-  const cut = (text: string, max: number) => {
-    let out = '';
-    for (const char of text) {
-      if (out.length + char.length > max) break;
-      out += char;
-    }
-    return out.trimEnd();
-  };
   let name = cut(base, SHEET_NAME_MAX);
   for (let n = 2; taken.has(name.toLowerCase()); n++) {
     const suffix = ` (${n})`;

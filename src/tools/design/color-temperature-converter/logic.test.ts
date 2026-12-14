@@ -119,6 +119,11 @@ describe('temperatureToColor', () => {
   });
 });
 
+const has = (k: number) =>
+  calculate({ kelvin: k, locus: 'planck' }).sections.some(
+    (x) => x.kind === 'note' && x.text === s.clipped,
+  );
+
 describe('readout', () => {
   it('reports hex, rgb, chromaticity and mired', () => {
     const readout = calculate({ kelvin: 6504, locus: 'daylight' });
@@ -135,10 +140,6 @@ describe('readout', () => {
   });
 
   it('adds a note only when the color was clipped', () => {
-    const has = (k: number) =>
-      calculate({ kelvin: k, locus: 'planck' }).sections.some(
-        (x) => x.kind === 'note' && x.text === s.clipped,
-      );
     expect(has(1700)).toBe(true);
     expect(has(3000)).toBe(false);
   });

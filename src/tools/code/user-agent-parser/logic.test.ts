@@ -40,6 +40,8 @@ describe('cleanUserAgent', () => {
   });
 });
 
+const hostile = (size: number) => `Mozilla/5.0 (${'a;'.repeat(size)})`;
+
 describe('inspectUserAgent', () => {
   it('reads desktop Chrome on Windows and explains the frozen parts', async () => {
     const result = await inspectUserAgent(CHROME_WINDOWS);
@@ -106,7 +108,6 @@ describe('inspectUserAgent', () => {
   it(
     'takes time in proportion to the length of hostile input',
     async () => {
-      const hostile = (size: number) => `Mozilla/5.0 (${'a;'.repeat(size)})`;
       await expect(inspectUserAgent(hostile(1_000))).resolves.toHaveProperty('summary');
       // The parser loads on first use; once loaded, one parse is the text through it. Within the
       // longest text this tool accepts (2,048 characters) the parser's fixed cost hides how its

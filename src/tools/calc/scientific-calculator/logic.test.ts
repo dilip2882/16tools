@@ -202,6 +202,18 @@ describe('degree helpers', () => {
   });
 });
 
+// Each insertion, completed into the smallest expression that uses it.
+const complete = (text: string) => {
+  if (text === 'root(' || text === 'log(') return `${text}8, 2)`;
+  if (text.endsWith('(')) return `${text}1)`;
+  if (text === ')') return '(2)';
+  if (text === ', ') return 'log(8, 2)';
+  if (text === '.') return '0.5';
+  if (/^[+*/^%-]$/.test(text) || text === '10^') return `2${text}2`;
+  if (text === '^2' || text === '!') return `3${text}`;
+  return text;
+};
+
 describe('keypad', () => {
   it('has unique accessible names and five keys a row', () => {
     const names = KEYS.map((key) => key.name);
@@ -211,17 +223,6 @@ describe('keypad', () => {
   });
 
   it('inserts only what the evaluator accepts', async () => {
-    // Each insertion, completed into the smallest expression that uses it.
-    const complete = (text: string) => {
-      if (text === 'root(' || text === 'log(') return `${text}8, 2)`;
-      if (text.endsWith('(')) return `${text}1)`;
-      if (text === ')') return '(2)';
-      if (text === ', ') return 'log(8, 2)';
-      if (text === '.') return '0.5';
-      if (/^[+*/^%-]$/.test(text) || text === '10^') return `2${text}2`;
-      if (text === '^2' || text === '!') return `3${text}`;
-      return text;
-    };
     for (const key of KEYS) {
       if (!('insert' in key.action)) continue;
       const probe = complete(key.action.insert);

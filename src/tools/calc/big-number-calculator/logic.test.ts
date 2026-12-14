@@ -52,6 +52,13 @@ describe('parseBig', () => {
   });
 });
 
+const check = (a: string, b: string, q: string, r: string) => {
+  const outcome = op('divmod', a, b);
+  expect(
+    outcome.kind === 'divmod' && [outcome.quotient.toFixed(), outcome.remainder.toFixed()],
+  ).toEqual([q, r]);
+};
+
 describe('compute', () => {
   it('adds, subtracts and multiplies exactly', () => {
     expect(value(op('add', '0.1', '0.2'))).toBe('0.3');
@@ -82,12 +89,6 @@ describe('compute', () => {
   });
 
   it('divides whole numbers with a remainder that has the sign of a', () => {
-    const check = (a: string, b: string, q: string, r: string) => {
-      const outcome = op('divmod', a, b);
-      expect(
-        outcome.kind === 'divmod' && [outcome.quotient.toFixed(), outcome.remainder.toFixed()],
-      ).toEqual([q, r]);
-    };
     check('17', '5', '3', '2');
     check('-7', '2', '-3', '-1');
     check('7', '-2', '-3', '1');

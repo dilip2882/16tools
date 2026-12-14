@@ -62,10 +62,11 @@ export function parseSizes(text: string): number[] {
   });
 }
 
+const px = (n: number) => formatLength(n, 'px');
+
 export function snapReadout(inputs: Inputs): Readout {
   const { value, grid } = inputs;
   const result = snap(value, grid);
-  const px = (n: number) => formatLength(n, 'px');
   const gridText = px(grid);
   const distance = Math.abs(result.nearest - value);
   const list = parseSizes(inputs.list).map((size) => snap(size, grid));

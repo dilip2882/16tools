@@ -64,6 +64,9 @@ describe('doubling', () => {
   });
 });
 
+const warns = (annualRate: number) =>
+  calculate(input({ annualRate })).sections.some((part) => part.kind === 'note');
+
 describe('calculate', () => {
   it('leads with the estimate, the exact time and the error', () => {
     const readout = calculate(input());
@@ -79,8 +82,6 @@ describe('calculate', () => {
   });
 
   it('warns outside the range where the rule works', () => {
-    const warns = (annualRate: number) =>
-      calculate(input({ annualRate })).sections.some((part) => part.kind === 'note');
     expect(warns(8)).toBe(false);
     expect(warns(1)).toBe(true);
     expect(warns(40)).toBe(true);

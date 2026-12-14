@@ -16,6 +16,12 @@ export interface EncodedClip {
   chunks: { key: boolean; ts: number; data: string }[];
 }
 
+const toBase64 = (bytes: Uint8Array) => {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+};
+
 /**
  * Runs inside a page (pass it to Playwright's `page.evaluate` with its options): draws `frames`
  * frames whose left half is red and right half blue, with a white square moving along the top,
@@ -32,11 +38,6 @@ export async function encodeClipInPage(options: {
 }): Promise<EncodedClip | null> {
   const { width, height, frames, rate } = options;
   if (typeof VideoEncoder !== 'function' || typeof OffscreenCanvas !== 'function') return null;
-  const toBase64 = (bytes: Uint8Array) => {
-    let binary = '';
-    for (const byte of bytes) binary += String.fromCharCode(byte);
-    return btoa(binary);
-  };
   for (const codec of ['avc1.42001f', 'avc1.4d001f', 'avc1.64001f', 'vp09.00.10.08']) {
     const avc = codec.startsWith('avc1');
     const config: VideoEncoderConfig = {

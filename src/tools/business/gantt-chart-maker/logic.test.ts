@@ -39,6 +39,9 @@ describe('endOf', () => {
   });
 });
 
+const many = (count: number) =>
+  Array.from({ length: count }, (_, index) => `T${index} | 2026-01-05 | 1d`).join('\n');
+
 describe('parseTasks', () => {
   it('reads bars, tabs, comments, weeks and end dates', () => {
     const drafts = parseTasks(
@@ -84,8 +87,6 @@ describe('parseTasks', () => {
   });
 
   it('caps the number of tasks', () => {
-    const many = (count: number) =>
-      Array.from({ length: count }, (_, index) => `T${index} | 2026-01-05 | 1d`).join('\n');
     expect(parseTasks(many(MAX_TASKS), false)).toHaveLength(MAX_TASKS);
     expect(() => parseTasks(many(MAX_TASKS + 1), false)).toThrow(
       new ToolError(`A chart can hold up to ${MAX_TASKS} tasks.`),

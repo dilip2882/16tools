@@ -62,9 +62,10 @@ export function encodeFileRoutes(tools: readonly RouteTool[]): FileRoutesFile {
   };
 }
 
+const split = (list: string) => (list ? list.split('|') : []);
+
 export function decodeFileRoutes(file: FileRoutesFile): RouteTool[] {
   if (file.v !== 1 || !Array.isArray(file.tools)) return [];
-  const split = (list: string) => (list ? list.split('|') : []);
   return file.tools.map(([href, title, action, relevance, accepts, produces]) => ({
     href,
     title,

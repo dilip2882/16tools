@@ -20,6 +20,8 @@ export function parseTimecode(text: string): number | null {
   return parts.reduce((total, part) => total * 60 + part, 0);
 }
 
+const pad = (value: number) => (value < 10 ? `0${value}` : String(value));
+
 /** 83.5 -> "1:23.5", 3723 -> "1:02:03". Rounded to the millisecond. */
 export function formatTimecode(totalSeconds: number): string {
   // Round once, up front, so that 59.9996 becomes 1:00 rather than 0:60.
@@ -27,6 +29,5 @@ export function formatTimecode(totalSeconds: number): string {
   const hours = Math.floor(millis / 3_600_000);
   const minutes = Math.floor((millis % 3_600_000) / 60_000);
   const seconds = (millis % 60_000) / 1000;
-  const pad = (value: number) => (value < 10 ? `0${value}` : String(value));
   return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${minutes}:${pad(seconds)}`;
 }

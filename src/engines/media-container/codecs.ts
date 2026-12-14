@@ -74,8 +74,9 @@ export function fromVpcC(b: Uint8Array): CodecDetails {
   return { string: vp9String(profile, level, depth), profile, level };
 }
 
+const two = (n: number) => String(n).padStart(2, '0');
+
 function vp9String(profile: number, level: number, depth: number): string {
-  const two = (n: number) => String(n).padStart(2, '0');
   return `vp09.${two(profile)}.${two(level)}.${two(depth)}`;
 }
 

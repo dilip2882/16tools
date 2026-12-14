@@ -159,10 +159,11 @@ describe('Netlify', () => {
   });
 });
 
+const json = (options: Options, text = '/a /b') =>
+  JSON.parse(generateRules(text, options).output) as { redirects: unknown[] };
+
 describe('Vercel', () => {
   it('writes vercel.json redirects with the right status fields', () => {
-    const json = (options: Options, text = '/a /b') =>
-      JSON.parse(generateRules(text, options).output) as { redirects: unknown[] };
     expect(json(vercel).redirects).toEqual([{ source: '/a', destination: '/b', statusCode: 301 }]);
     expect(json({ ...vercel, status: '308' }).redirects).toEqual([
       { source: '/a', destination: '/b', permanent: true },

@@ -81,11 +81,12 @@ type MeasuredRun =
   | { kind: 'image'; image: PDFImage; width: number; ascent: number; descent: number };
 interface MeasuredLine { runs: MeasuredRun[]; box: LineBox; size: number }
 
+const channel = (hex: string | undefined) => Number.parseInt(hex ?? '0', 16) / 255;
+
 /** `#rrggbb` to pdf-lib's 0-1 channels. */
 export function parseHexColor(value: string): { r: number; g: number; b: number } {
   const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value.trim());
   if (!match) throw new ToolError(s.badColor(value));
-  const channel = (hex: string | undefined) => Number.parseInt(hex ?? '0', 16) / 255;
   return { r: channel(match[1]), g: channel(match[2]), b: channel(match[3]) };
 }
 

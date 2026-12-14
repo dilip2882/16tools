@@ -124,9 +124,9 @@ describe('secureRandomInt', () => {
   });
 });
 
-describe('generateColor', () => {
-  const fixed: RandomInt = (max) => (max === 360 ? 210 : max === 101 ? 50 : 0);
+const fixed: RandomInt = (max) => (max === 360 ? 210 : max === 101 ? 50 : 0);
 
+describe('generateColor', () => {
   it('writes each format', () => {
     // h 210, s 50, l 50 is rgb(64 128 191).
     expect(generateColor({ ...all, format: 'hex' }, fixed)).toBe('#4080bf');

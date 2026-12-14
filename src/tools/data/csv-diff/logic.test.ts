@@ -9,6 +9,12 @@ const opts = (over: Partial<DiffOptions> = {}): DiffOptions => ({
   ...over,
 });
 
+const make = (shift: number) =>
+  [
+    'id,v',
+    ...Array.from({ length: 40_000 }, (_, i) => `${i},${i % 1000 === 0 ? i + shift : i}`),
+  ].join('\n');
+
 describe('diffTables', () => {
   it('finds added, removed and changed rows by key in the sample', async () => {
     const diff = await diffTables(s.sampleBefore, s.sampleAfter, opts({ key: 'id' }));
@@ -124,11 +130,6 @@ describe('diffTables', () => {
   });
 
   it('copes with large tables', async () => {
-    const make = (shift: number) =>
-      [
-        'id,v',
-        ...Array.from({ length: 40_000 }, (_, i) => `${i},${i % 1000 === 0 ? i + shift : i}`),
-      ].join('\n');
     const diff = await diffTables(make(0), make(1), opts({ key: 'id' }));
     expect(diff.changedRows).toBe(40);
     expect(diff.unchanged).toBe(39_960);

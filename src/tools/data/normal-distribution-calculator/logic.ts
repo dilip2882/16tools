@@ -388,6 +388,8 @@ const TOP = 12;
 const BASE = 188;
 const STEPS = 160;
 
+const round = (n: number) => Math.round(n * 100) / 100;
+
 /** The bell curve, its shaded area and its axis, in a 600 × 220 drawing. */
 export function curveGeometry(inputs: Inputs): Curve {
   const result = solve(inputs);
@@ -397,7 +399,6 @@ export function curveGeometry(inputs: Inputs): Curve {
   const hi = reach;
   const px = (z: number) => ((z - lo) / (hi - lo)) * WIDTH;
   const py = (z: number) => BASE - (standardPdf(z) / standardPdf(0)) * (BASE - TOP);
-  const round = (n: number) => Math.round(n * 100) / 100;
 
   const trace = (from: number, to: number): string[] => {
     const points: string[] = [];
