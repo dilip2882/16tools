@@ -32,6 +32,7 @@ function attempt(values: Options): Attempt {
 function AgreementPreview({ agreement }: { agreement: Agreement }) {
   return (
     <article
+      role="region"
       aria-label={s.previewLabel}
       tabIndex={0}
       className="max-h-[34rem] w-full max-w-2xl scrollbar-slim overflow-auto rounded-md border border-line bg-surface p-6 font-serif text-sm leading-relaxed text-ink shadow-lift"

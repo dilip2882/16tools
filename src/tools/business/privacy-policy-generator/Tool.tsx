@@ -16,6 +16,7 @@ export default function PrivacyPolicyGenerator() {
         const { policy } = buildPolicy(values, new Date());
         return (
           <article
+            role="region"
             aria-label={s.previewLabel(values.orgName.trim() || s.yourBusiness)}
             className="max-h-[36rem] w-full scrollbar-slim overflow-y-auto rounded-md border border-line bg-surface p-5 text-sm leading-relaxed text-ink"
             tabIndex={0}

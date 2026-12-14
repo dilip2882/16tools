@@ -157,13 +157,14 @@ export default function OdtViewer() {
               }
             >
               {ready.document.text.trim() ? (
-                <section
+                <div
+                  role="region"
                   tabIndex={0}
                   aria-label={s.document}
                   className="max-h-[70vh] overflow-auto rounded-md focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   <SafeHtml html={ready.document.html} className={DOCUMENT_CLASS} />
-                </section>
+                </div>
               ) : (
                 <p className="text-ink-soft">{s.emptyDocument}</p>
               )}

@@ -70,6 +70,8 @@ export default function PrintableCalendar() {
           {sheet ? (
             // Focusable so that a keyboard can scroll the sheet sideways on a narrow screen.
             <div
+              role="region"
+              aria-label={s.preview}
               tabIndex={0}
               className="scrollbar-slim overflow-x-auto rounded-md border border-line"
             >

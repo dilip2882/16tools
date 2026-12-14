@@ -59,12 +59,12 @@ function Keyboard({ held, seen }: { held: ReadonlySet<string>; seen: ReadonlySet
   return (
     // Focusable so the diagram can be scrolled by keyboard on narrow screens.
     <div
-      role="img"
-      aria-label={keyboardAlt(held)}
+      role="region"
+      aria-label={s.keyboard}
       tabIndex={0}
       className="overflow-x-auto rounded-md pb-1"
     >
-      <div className="inline-flex flex-col gap-1 text-[13px]">
+      <div role="img" aria-label={keyboardAlt(held)} className="inline-flex flex-col gap-1 text-[13px]">
         {KEYBOARD.map((row, i) => (
           <div key={i} className="flex gap-1">
             {row.map((cap) => (

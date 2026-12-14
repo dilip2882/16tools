@@ -64,7 +64,7 @@ function RailroadDiagram({ diagram }: { diagram: Diagram }) {
   return (
     <div
       className="scrollbar-slim overflow-x-auto"
-      role="group"
+      role="region"
       tabIndex={0}
       aria-label={s.diagramTitle}
     >

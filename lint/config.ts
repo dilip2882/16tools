@@ -249,6 +249,21 @@ export const lintConfig = {
     "jsx-a11y/no-noninteractive-element-interactions": "off",
     "react/no-children-prop": "off",
 
+    // A scrolling output must take focus so a keyboard can scroll it (WCAG 2.1.1): a labelled
+    // `role="region"` or a `<pre>` may have tabIndex={0}.
+    "jsx-a11y/no-noninteractive-tabindex": [
+      "error",
+      { tags: ["pre"], roles: ["tabpanel", "region"] },
+    ],
+    // An empty table cell is not a control; a drawing canvas that takes keys is an application.
+    "jsx-a11y/control-has-associated-label": [
+      "error",
+      { ignoreElements: ["audio", "canvas", "embed", "input", "textarea", "tr", "td", "video"] },
+    ],
+    "jsx-a11y/no-interactive-element-to-noninteractive-role": [
+      "error",
+      { tr: ["none", "presentation"], canvas: ["application", "img"] },
+    ],
     "jsx-a11y/no-aria-hidden-on-focusable": "error",
     "jsx-a11y/no-redundant-roles": "error",
     "react/button-has-type": "error",

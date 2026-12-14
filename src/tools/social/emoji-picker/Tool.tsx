@@ -349,6 +349,7 @@ export default function EmojiPicker() {
               <div
                 ref={gridRef}
                 role="listbox"
+                tabIndex={-1}
                 aria-label={s.gridLabel(
                   searching ? s.searchResults : group ? groupLabel(group) : '',
                 )}

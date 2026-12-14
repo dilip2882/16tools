@@ -382,7 +382,7 @@ export default function ImageViewer() {
           <div
             ref={viewport}
             tabIndex={0}
-            role="group"
+            role="region"
             aria-label={s.viewer}
             aria-describedby="image-viewer-help"
             onKeyDown={onKeyDown}

@@ -715,6 +715,7 @@ export function PageGrid({
         ref={gridRef}
         role="listbox"
         aria-multiselectable="true"
+        tabIndex={-1}
         aria-label={mark ? s.gridLabelMark : s.gridLabel}
         aria-describedby={helpId}
         data-page-grid

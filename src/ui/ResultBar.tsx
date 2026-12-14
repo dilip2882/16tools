@@ -346,6 +346,7 @@ function SaveMenu({
         <div
           role="menu"
           aria-label={s.moreSaving}
+          tabIndex={-1}
           onKeyDown={onMenuKeyDown}
           // It opens from the button that called it, and is simply gone when closed.
           className="absolute top-full right-0 z-20 mt-1 flex min-w-44 origin-top-right animate-pop-in flex-col rounded-md border border-line-strong bg-surface p-1 shadow-pop"
