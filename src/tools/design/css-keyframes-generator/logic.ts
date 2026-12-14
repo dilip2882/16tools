@@ -59,13 +59,12 @@ export function parseFrames(text: string): Frame[] {
       color: /^[0-9a-f]{6}$/i.test(color ?? '') ? `#${(color ?? '').toLowerCase()}` : '#0b7c78',
     });
   }
-  const frames = [...byOffset.values()].sort((a, b) => a.offset - b.offset).slice(0, MAX_FRAMES);
+  const frames = [...byOffset.values()].toSorted((a, b) => a.offset - b.offset).slice(0, MAX_FRAMES);
   return frames.length >= 2 || text === DEFAULT_FRAMES ? frames : parseFrames(DEFAULT_FRAMES);
 }
 
 export function serializeFrames(frames: readonly Frame[]): string {
-  return [...frames]
-    .sort((a, b) => a.offset - b.offset)
+  return frames.toSorted((a, b) => a.offset - b.offset)
     .map(
       (f) =>
         code`${f.offset}:${num(f.x)},${num(f.y)},${num(f.scale)},${num(f.rotate)},${num(f.opacity)},${f.color.slice(1)}`,
@@ -93,7 +92,7 @@ function mixColor(a: string, b: string, t: number): string {
  */
 export function addFrame(frames: readonly Frame[]): { frames: Frame[]; index: number } | null {
   if (frames.length >= MAX_FRAMES) return null;
-  const sorted = [...frames].sort((a, b) => a.offset - b.offset);
+  const sorted = frames.toSorted((a, b) => a.offset - b.offset);
   let best = -1;
   let width = 1;
   for (let i = 0; i < sorted.length - 1; i++) {
@@ -117,7 +116,7 @@ export function addFrame(frames: readonly Frame[]): { frames: Frame[]; index: nu
     opacity: Math.round(lerp(before.opacity, after.opacity, t) * 100) / 100,
     color: mixColor(before.color, after.color, t),
   };
-  const next = [...sorted, frame].sort((a, b) => a.offset - b.offset);
+  const next = [...sorted, frame].toSorted((a, b) => a.offset - b.offset);
   return { frames: next, index: next.indexOf(frame) };
 }
 
@@ -153,7 +152,7 @@ export function updateFrame(
   }
   const next = frames
     .map((f, i) => (i === index ? updated : f))
-    .sort((a, b) => a.offset - b.offset);
+    .toSorted((a, b) => a.offset - b.offset);
   return { frames: next, index: next.indexOf(updated) };
 }
 

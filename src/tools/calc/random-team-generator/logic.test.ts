@@ -133,8 +133,8 @@ describe('makeTeams', () => {
       teams
         .flat()
         .slice()
-        .sort((a, b) => a.localeCompare(b)),
-    ).toEqual(names.slice().sort((a, b) => a.localeCompare(b)));
+        .toSorted((a, b) => a.localeCompare(b)),
+    ).toEqual(names.toSorted((a, b) => a.localeCompare(b)));
     expect(teams.map((team) => team.length)).toEqual([143, 143, 143, 143, 143, 143, 142]);
   });
 

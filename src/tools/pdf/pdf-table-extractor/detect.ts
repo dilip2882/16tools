@@ -188,7 +188,7 @@ export function readText(runs: readonly PlacedRun[]): PageText {
 }
 
 function buildLines(pieces: Piece[]): Line[] {
-  const sorted = [...pieces].sort((p, q) => p.baseline - q.baseline || p.x0 - q.x0);
+  const sorted = pieces.toSorted((p, q) => p.baseline - q.baseline || p.x0 - q.x0);
   const groups: Piece[][] = [];
   let current: Piece[] = [];
   let baseline = 0;
@@ -212,7 +212,7 @@ function buildLines(pieces: Piece[]): Line[] {
 }
 
 function lineOf(pieces: Piece[]): Line {
-  const ordered = [...pieces].sort((p, q) => p.x0 - q.x0);
+  const ordered = pieces.toSorted((p, q) => p.x0 - q.x0);
   const fragments: Fragment[] = [];
   let open: Fragment | null = null;
   let last: Piece | null = null;
@@ -273,13 +273,12 @@ function mergeRules(rules: readonly Rule[], axis: 'h' | 'v'): Segment[] {
       from: Math.min(rule.from, rule.to),
       to: Math.max(rule.from, rule.to),
     }))
-    .sort((p, q) => p.at - q.at);
+    .toSorted((p, q) => p.at - q.at);
   const merged: Segment[] = [];
   let group: Segment[] = [];
   const flush = () => {
-    group.sort((p, q) => p.from - q.from);
     let open: Segment | null = null;
-    for (const rule of group) {
+    for (const rule of group.toSorted((p, q) => p.from - q.from)) {
       if (open && rule.from <= open.to + RULE_REACH) {
         open.to = Math.max(open.to, rule.to);
       } else {
@@ -299,7 +298,7 @@ function mergeRules(rules: readonly Rule[], axis: 'h' | 'v'): Segment[] {
 
 /** Positions closer than GRID_SNAP become one: their mean. */
 function snap(values: number[]): number[] {
-  const sorted = [...values].sort((p, q) => p - q);
+  const sorted = values.toSorted((p, q) => p - q);
   const result: number[] = [];
   let group: number[] = [];
   for (const value of sorted) {
@@ -333,7 +332,7 @@ function ruledBoxes(rules: readonly Rule[]): Box[] {
     return root;
   };
   // Vertical rules by x, so each horizontal rule looks only at those within its reach.
-  const order = vs.map((_, i) => i).sort((p, q) => vs[p]!.at - vs[q]!.at);
+  const order = vs.map((_, i) => i).toSorted((p, q) => vs[p]!.at - vs[q]!.at);
   const xs = order.map((i) => vs[i]!.at);
   hs.forEach((h, hi) => {
     let lo = 0;
@@ -377,14 +376,14 @@ function ruledBoxes(rules: readonly Rule[]): Box[] {
     if (right - left < 10 || bottom - top < 5) continue;
     boxes.push({ left, right, top, bottom, xs: xs2.slice(1, -1), ys: ys.slice(1, -1) });
   }
-  return boxes.sort(
+  return boxes.toSorted(
     (p, q) => (p.right - p.left) * (p.bottom - p.top) - (q.right - q.left) * (q.bottom - q.top),
   );
 }
 
 function median(values: number[]): number {
   if (values.length === 0) return 0;
-  const sorted = [...values].sort((p, q) => p - q);
+  const sorted = values.toSorted((p, q) => p - q);
   return sorted[sorted.length >> 1]!;
 }
 
@@ -400,9 +399,9 @@ export function whitespaceColumns(
   minGap: number,
 ): number[] {
   if (fragments.length === 0) return [];
-  const events: [number, number][] = [];
+  let events: [number, number][] = [];
   for (const fragment of fragments) events.push([fragment.x0, 1], [fragment.x1, -1]);
-  events.sort((p, q) => p[0] - q[0]);
+  events = events.toSorted((p, q) => p[0] - q[0]);
   // Stretches of constant coverage between consecutive distinct positions.
   const stretches: { from: number; to: number; cover: number }[] = [];
   let cover = 0;
@@ -487,7 +486,7 @@ export function groupRows(
   columns: readonly number[],
   forced: readonly number[] = [],
 ): number[] {
-  const sorted = [...lines].sort((p, q) => p.baseline - q.baseline);
+  const sorted = lines.toSorted((p, q) => p.baseline - q.baseline);
   const rows: number[] = [];
   let first: ReturnType<typeof lineCells> | null = null;
   let previous: Line | null = null;
@@ -833,6 +832,8 @@ export function detectTables(page: Pick<PageLayout, 'runs' | 'rules'>): Detectio
     const table = whitespaceTable(lines, hRules);
     if (table) tables.push(table);
   }
-  tables.sort((p, q) => p.grid.top - q.grid.top || p.grid.left - q.grid.left);
-  return { tables, text };
+  const sortedTables = tables.toSorted(
+    (p, q) => p.grid.top - q.grid.top || p.grid.left - q.grid.left,
+  );
+  return { tables: sortedTables, text };
 }

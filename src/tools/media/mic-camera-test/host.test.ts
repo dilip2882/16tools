@@ -168,7 +168,7 @@ describe('mic-camera-test releases what it opens', () => {
     await click('Turn on microphone');
     await click('Turn on camera');
     act(() => root.unmount());
-    expect(stops.sort()).toEqual(['audio', 'video']);
+    expect(stops.toSorted()).toEqual(['audio', 'video']);
     root = createRoot(container);
   });
 });

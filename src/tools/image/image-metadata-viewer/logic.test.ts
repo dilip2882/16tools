@@ -402,7 +402,7 @@ function buildTiff(ifd0: Entry[], exif: Entry[], gps: Entry[]): Uint8Array {
   out.set([0x49, 0x49, 42, 0]);
   view.setUint32(4, at0, true);
   const write = (at: number, entries: Entry[]) => {
-    const sorted = [...entries].sort((a, b) => a[0] - b[0]);
+    const sorted = entries.toSorted((a, b) => a[0] - b[0]);
     view.setUint16(at, sorted.length, true);
     let data = at + 2 + sorted.length * 12 + 4;
     sorted.forEach(([id, type, value], i) => {

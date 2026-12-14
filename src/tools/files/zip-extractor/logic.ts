@@ -300,7 +300,7 @@ export async function extractZip(
   try {
     return entries
       .map((entry) => ({ path: entry.path, data: unpack(inflateSync, archive, entry) }))
-      .sort((a, b) => a.path.localeCompare(b.path));
+      .toSorted((a, b) => a.path.localeCompare(b.path));
   } catch (cause) {
     // Reading is over, so a RangeError here is a buffer the browser would not allocate.
     throw cause instanceof RangeError ? tooLarge(s.notEnoughMemory) : cause;

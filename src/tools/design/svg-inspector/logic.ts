@@ -329,7 +329,7 @@ export async function analyzeSvg(text: string): Promise<SvgReport> {
   }
 
   const order: Record<Severity, number> = { danger: 0, warn: 1, info: 2 };
-  findings.sort((a, b) => order[a.severity] - order[b.severity]);
+  const sortedFindings = findings.toSorted((a, b) => order[a.severity] - order[b.severity]);
 
   return {
     root: {
@@ -344,13 +344,13 @@ export async function analyzeSvg(text: string): Promise<SvgReport> {
     bytes: byteLength(text),
     elementCount,
     maxDepth,
-    tags: [...tags].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
+    tags: [...tags].toSorted((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
     ids,
     comments,
     embeddedImages,
     textElements,
     editorElements,
-    findings,
+    findings: sortedFindings,
   };
 }
 

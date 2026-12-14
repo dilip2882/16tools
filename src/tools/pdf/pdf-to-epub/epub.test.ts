@@ -242,7 +242,7 @@ describe('the package', () => {
     const packaged = Object.keys(files)
       .filter((name) => name.startsWith('OEBPS/') && name !== 'OEBPS/content.opf')
       .map((name) => name.slice('OEBPS/'.length));
-    expect([...hrefs].sort()).toEqual([...packaged].sort());
+    expect(hrefs.toSorted()).toEqual(packaged.toSorted());
     expect(new Set(hrefs).size).toBe(hrefs.length);
     expect(new Set(items.map((m) => m[1])).size).toBe(items.length);
     const types: Record<string, string> = {

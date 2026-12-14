@@ -259,7 +259,7 @@ export function parseTerms(raw: string): string[] {
   if (terms.some((t) => t.length > MAX_TERM_LENGTH)) {
     throw new ToolError(s.termTooLong(MAX_TERM_LENGTH));
   }
-  return terms.sort((a, b) => b.length - a.length);
+  return terms.toSorted((a, b) => b.length - a.length);
 }
 
 export function findTerms(text: string, terms: string[]): Match[] {
@@ -288,7 +288,7 @@ export function findAll(text: string, options: Options): Match[] {
     ...(options.cards ? findCards(text) : []),
     ...(options.ips ? findIps(text) : []),
     ...(options.phones ? findPhones(text) : []),
-  ].sort((a, b) => a.start - b.start);
+  ].toSorted((a, b) => a.start - b.start);
   const merged: Match[] = [];
   for (const match of all) {
     const last = merged[merged.length - 1];

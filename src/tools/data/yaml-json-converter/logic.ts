@@ -103,7 +103,7 @@ function sortedCopy(value: unknown): unknown {
   if (!isContainer(value)) return value;
   if (Array.isArray(value)) return value.map(sortedCopy);
   const out: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
-  for (const key of Object.keys(value).sort(compareKeys)) {
+  for (const key of Object.keys(value).toSorted(compareKeys)) {
     Object.defineProperty(out, key, {
       value: sortedCopy(value[key]),
       enumerable: true,
@@ -128,7 +128,7 @@ function parseError(error: unknown): ToolError {
 function sortAst(yaml: typeof JsYaml, documents: YamlDocument[]): void {
   yaml.visit(documents, (node) => {
     if (node.kind === 'mapping') {
-      node.items.sort((a, b) =>
+      node.items = node.items.toSorted((a, b) =>
         compareKeys(
           a.key.kind === 'scalar' ? a.key.value : '',
           b.key.kind === 'scalar' ? b.key.value : '',

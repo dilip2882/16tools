@@ -437,7 +437,7 @@ export function buildTreeRows(entries: readonly ZipEntry[]): TreeRow[] {
 
   const rows: TreeRow[] = [];
   const walk = (node: FolderNode, depth: number) => {
-    const folders = [...node.folders.values()].sort((a, b) => collator.compare(a.name, b.name));
+    const folders = [...node.folders.values()].toSorted((a, b) => collator.compare(a.name, b.name));
     for (const folder of folders) {
       rows.push({
         kind: 'folder',
@@ -452,7 +452,7 @@ export function buildTreeRows(entries: readonly ZipEntry[]): TreeRow[] {
       });
       walk(folder, depth + 1);
     }
-    const files = [...node.files].sort(
+    const files = node.files.toSorted(
       (a, b) => collator.compare(a.path, b.path) || a.index - b.index,
     );
     for (const file of files) {

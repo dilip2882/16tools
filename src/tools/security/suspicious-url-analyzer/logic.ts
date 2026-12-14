@@ -567,7 +567,7 @@ export async function analyzeUrl(text: string): Promise<UrlAnalysis> {
     }
     const sorted = findings.list
       .map((finding, index) => ({ finding, index }))
-      .sort(
+      .toSorted(
         (a, b) =>
           SEVERITY_ORDER[a.finding.severity] - SEVERITY_ORDER[b.finding.severity] ||
           a.index - b.index,

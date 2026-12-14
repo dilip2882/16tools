@@ -71,7 +71,7 @@ function solveSSS(x: number, y: number, z: number): [number, number, number] {
   // acos of a cosine near 1 loses every digit of a thin angle, so each angle comes from
   // atan2(4 × area, y² + z² − x²) instead, with the area from Kahan's stable form of Heron's
   // formula and the cosine term written as (big − x)(big + x) + small² to avoid cancellation.
-  const [p, q, r] = [x, y, z].sort((u, v) => v - u) as [number, number, number];
+  const [p, q, r] = [x, y, z].toSorted((u, v) => v - u) as [number, number, number];
   const fourArea = Math.sqrt((p + (q + r)) * (r - (p - q)) * (r + (p - q)) * (p + (q - r)));
   const opposite = (side: number, u: number, v: number) => {
     const big = Math.max(u, v);

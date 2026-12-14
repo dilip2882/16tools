@@ -243,7 +243,7 @@ function pagesOf(pdf: PDFDocument, field: PDFField, byAnnotation: Map<unknown, n
     const page = byAnnotation.get(widget.dict) ?? (parent ? refs.get(parent) : undefined);
     if (page !== undefined) found.add(page);
   }
-  return [...found].sort((p, q) => p - q);
+  return [...found].toSorted((p, q) => p - q);
 }
 
 /**

@@ -48,7 +48,7 @@ function sortedCopy(value: unknown): unknown {
   if (!isContainer(value)) return value;
   if (Array.isArray(value)) return value.map(sortedCopy);
   const out = Object.create(null) as Record<string, unknown>;
-  for (const key of Object.keys(value).sort(compareKeys)) {
+  for (const key of Object.keys(value).toSorted(compareKeys)) {
     Object.defineProperty(out, key, {
       value: sortedCopy(value[key]),
       enumerable: true,

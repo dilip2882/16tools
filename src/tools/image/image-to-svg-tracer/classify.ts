@@ -309,7 +309,7 @@ function mainColors(rgba: Rgba, count: number): PaletteColor[] {
     found.splice(second, 1);
   }
   return found
-    .sort((a, b) => b.weight - a.weight)
+    .toSorted((a, b) => b.weight - a.weight)
     .map(({ r, g, b }) => {
       const color = { r: Math.round(r), g: Math.round(g), b: Math.round(b) };
       return { ...color, hex: toHex(color.r, color.g, color.b) };

@@ -56,7 +56,7 @@ export function writeIco(images: readonly IcoImage[]): Uint8Array {
     if (seen.has(key)) throw new ToolError(s.duplicateSize(image.width, image.height));
     seen.add(key);
   }
-  const sorted = [...images].sort((a, b) => a.width * a.height - b.width * b.height);
+  const sorted = images.toSorted((a, b) => a.width * a.height - b.width * b.height);
   const dataStart = HEADER + ENTRY * sorted.length;
   const total = sorted.reduce((sum, image) => sum + image.png.length, dataStart);
   const out = new Uint8Array(total);

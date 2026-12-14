@@ -71,7 +71,7 @@ export function meetingReadout(values: Inputs): Readout {
   }
   const planned = (rates.hourly * values.minutes) / 60;
   const yearly = MEETINGS_A_YEAR[values.repeats];
-  const lengths = [...new Set([15, 30, 45, 60, 90, 120, values.minutes])].sort((a, b) => a - b);
+  const lengths = [...new Set([15, 30, 45, 60, 90, 120, values.minutes])].toSorted((a, b) => a - b);
   return {
     sections: [
       {

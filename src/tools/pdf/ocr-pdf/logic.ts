@@ -292,7 +292,7 @@ export function placeWords(lines: readonly OcrLine[], view: PageView): Invisible
 
 /** One-based page numbers as short ranges: [1, 2, 3, 5] is "1–3, 5". */
 export function pageList(pages: readonly number[]): string {
-  const sorted = [...new Set(pages)].sort((a, b) => a - b);
+  const sorted = [...new Set(pages)].toSorted((a, b) => a - b);
   const parts: string[] = [];
   let start = sorted[0];
   let end = start;

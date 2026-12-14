@@ -227,7 +227,7 @@ export async function inspectApk(read: ReadRange, size: number): Promise<ApkRepo
         .map((entry) => /^lib\/([^/]+)\/[^/]+\.so$/.exec(entry.name)?.[1])
         .filter((abi): abi is string => Boolean(abi)),
     ),
-  ].sort();
+  ].toSorted();
 
   return {
     packageName,

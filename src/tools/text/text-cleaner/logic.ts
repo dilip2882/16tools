@@ -80,8 +80,9 @@ function reorder(lines: string[], options: Options, random: RandomInt, locale?: 
     case 'longest': {
       const sign = options.order === 'shortest' ? 1 : -1;
       const keyed = lines.map((line) => ({ line, length: codePointLength(line) }));
-      keyed.sort((a, b) => sign * (a.length - b.length));
-      return keyed.map((entry) => entry.line);
+      return keyed
+        .toSorted((a, b) => sign * (a.length - b.length))
+        .map((entry) => entry.line);
     }
     default: {
       if (!TEXT_ORDERS.has(options.order)) return lines;
@@ -90,7 +91,7 @@ function reorder(lines: string[], options: Options, random: RandomInt, locale?: 
         sensitivity: options.ignoreCase ? 'accent' : 'variant',
       });
       const sign = options.order === 'za' || options.order === 'natural-desc' ? -1 : 1;
-      return lines.sort((a, b) => sign * collator.compare(a, b));
+      return lines.toSorted((a, b) => sign * collator.compare(a, b));
     }
   }
 }

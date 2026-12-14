@@ -166,7 +166,7 @@ describe('evaluate', () => {
     );
     const order = findings.map((finding) => finding.severity);
     expect(order).toEqual(
-      [...order].sort(
+      order.toSorted(
         (a, b) =>
           ['high', 'medium', 'low', 'info'].indexOf(a) -
           ['high', 'medium', 'low', 'info'].indexOf(b),

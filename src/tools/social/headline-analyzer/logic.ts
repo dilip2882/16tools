@@ -225,7 +225,7 @@ export function inspect(text: string, options: Options): Readout {
   if (analyses.length === 1 && only) {
     return { summary: verdict(only.score), sections: [...details(only, s.breakdown), note] };
   }
-  const ranked = [...analyses].sort((a, b) => b.score - a.score);
+  const ranked = analyses.toSorted((a, b) => b.score - a.score);
   const best = ranked[0] ?? only;
   if (!best) throw new ToolError(s.noHeadline);
   return {

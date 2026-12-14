@@ -150,7 +150,7 @@ const toCents = (frequency: number) => 1200 * Math.log2(frequency / 440);
 const fromCents = (cents: number) => 440 * 2 ** (cents / 1200);
 
 function median(values: readonly number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
+  const sorted = values.toSorted((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 1
     ? (sorted[middle] ?? 0)

@@ -437,7 +437,7 @@ export function pagesToList(before: ImageWeights): number[] {
   const indexes = before.pages.map((_, index) => index);
   if (indexes.length <= ALL_PAGES_UP_TO) return indexes;
   return indexes
-    .sort((a, b) => (before.pages[b]?.bytes ?? 0) - (before.pages[a]?.bytes ?? 0) || a - b)
+    .toSorted((a, b) => (before.pages[b]?.bytes ?? 0) - (before.pages[a]?.bytes ?? 0) || a - b)
     .slice(0, HEAVIEST_PAGES);
 }
 

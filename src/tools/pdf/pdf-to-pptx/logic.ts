@@ -149,7 +149,7 @@ export function deckFileName(pdfName: string): string {
 
 /** Page numbers (one-based) written compactly: [3, 4, 5, 9] to "3–5, 9". */
 export function pageList(numbers: readonly number[]): string {
-  const sorted = [...new Set(numbers)].sort((a, b) => a - b);
+  const sorted = [...new Set(numbers)].toSorted((a, b) => a - b);
   const parts: string[] = [];
   let index = 0;
   while (index < sorted.length) {

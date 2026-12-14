@@ -35,7 +35,7 @@ export function lineLengths(params: ReverbParams, sampleRate: number): number[] 
   const scale = 0.5 + 1.5 * params.size;
   const lengths = BASE_MS.map((ms) =>
     Math.max(1, Math.round(((ms * scale * sampleRate) / 1000) * (1 + JITTER * (random() - 0.5)))),
-  ).sort((a, b) => a - b);
+  ).toSorted((a, b) => a - b);
   for (let i = 1; i < lengths.length; i += 1) {
     const before = lengths[i - 1] as number;
     if ((lengths[i] as number) <= before) lengths[i] = before + 1;

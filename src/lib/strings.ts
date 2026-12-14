@@ -82,7 +82,7 @@ export function defineStrings<T extends StringTable>(namespace: string, english:
 
 /** Namespaces declared so far. For tests and for tooling that checks translations. */
 export function declaredNamespaces(): string[] {
-  return [...namespaces].sort();
+  return [...namespaces].toSorted();
 }
 
 /**

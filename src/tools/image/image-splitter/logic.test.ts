@@ -244,7 +244,7 @@ describe('guideName', () => {
     expect(guideName('beach.JPG')).toBe('beach-seams.jpg');
     expect(guideName('夏 🌊.png')).toBe('夏 🌊-seams.jpg');
     expect(guideName(' ')).toBe('image-seams.jpg');
-    expect([guideName('a.png'), tileName('a.png', 0, 3, 'image/png')].sort()[1]).toBe(
+    expect([guideName('a.png'), tileName('a.png', 0, 3, 'image/png')].toSorted()[1]).toBe(
       'a-seams.jpg',
     );
   });

@@ -78,7 +78,7 @@ function keptMask(rolls: number[], keep: DiceTerm['keep']): boolean[] {
   if (!keep) return rolls.map(() => true);
   const order = rolls
     .map((value, index) => ({ value, index }))
-    .sort(
+    .toSorted(
       (a, b) =>
         (keep.which === 'high' ? b.value - a.value : a.value - b.value) || a.index - b.index,
     );

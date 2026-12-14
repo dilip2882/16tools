@@ -58,7 +58,7 @@ export function averages(values: readonly number[]): Averages {
   for (const value of values) places = Math.max(places, decimalPlaces(value));
   const total = snap(raw, places);
 
-  const sorted = Float64Array.from(values).sort();
+  const sorted = Float64Array.from(values).toSorted();
   const at = (index: number) => sorted[index] ?? Number.NaN;
   const middle = Math.floor(count / 2);
   let median: number;

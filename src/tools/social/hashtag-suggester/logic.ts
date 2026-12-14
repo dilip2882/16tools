@@ -99,7 +99,7 @@ export function suggest(
   const suggestions = candidates
     .filter(([key]) => !existingKeys.has(key.replace(' ', '')))
     .map(([, suggestion]) => suggestion)
-    .sort((a, b) => b.score - a.score || a.first - b.first);
+    .toSorted((a, b) => b.score - a.score || a.first - b.first);
   return { suggestions, existing: new Set(existingKeys).size };
 }
 

@@ -81,7 +81,7 @@ const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
 export function sortByName<T>(items: readonly T[], nameOf: (item: T) => string): T[] {
   return items
     .map((item, index) => ({ item, index, name: nameOf(item) }))
-    .sort((a, b) => collator.compare(a.name, b.name) || a.index - b.index)
+    .toSorted((a, b) => collator.compare(a.name, b.name) || a.index - b.index)
     .map(({ item }) => item);
 }
 

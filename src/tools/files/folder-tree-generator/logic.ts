@@ -166,7 +166,7 @@ export function renderTree(root: Node, options: Options): Rendered {
   const order = (node: Node) =>
     [...node.children.values()]
       .filter((child) => child.dir || !options.foldersOnly)
-      .sort((a, b) =>
+      .toSorted((a, b) =>
         options.dirsFirst && a.dir !== b.dir ? (a.dir ? -1 : 1) : collator.compare(a.name, b.name),
       );
 

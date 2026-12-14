@@ -153,7 +153,7 @@ describe('reorderPlan', () => {
     }
     const numbers = order(list);
     expect(numbers).toHaveLength(200);
-    expect([...numbers].sort((a, b) => a - b)).toEqual(
+    expect(numbers.toSorted((a, b) => a - b)).toEqual(
       Array.from({ length: 200 }, (_, index) => index + 1),
     );
   });

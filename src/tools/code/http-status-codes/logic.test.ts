@@ -9,7 +9,7 @@ describe('statusCodes', () => {
     const all = statusCodes();
     expect(all.length).toBe(62);
     expect(new Set(all.map((entry) => entry.code)).size).toBe(all.length);
-    expect([...all].sort((a, b) => a.code - b.code)).toEqual(all);
+    expect(all.toSorted((a, b) => a.code - b.code)).toEqual(all);
     for (const entry of all) {
       expect(entry.name, String(entry.code)).not.toBe('');
       expect(entry.meaning.length, String(entry.code)).toBeGreaterThan(20);

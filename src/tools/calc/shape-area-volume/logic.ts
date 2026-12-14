@@ -178,7 +178,7 @@ export function measure(o: Options): Measure[] {
       const longest = Math.max(a, b, c);
       if (longest >= (a + b + c - longest) * (1 - 1e-12)) throw new ToolError(s.triangleInequality);
       // Heron's formula in the form that stays accurate for needle-thin triangles.
-      const [x, y, z] = [a, b, c].sort((p, q) => q - p) as [number, number, number];
+      const [x, y, z] = [a, b, c].toSorted((p, q) => q - p) as [number, number, number];
       const area = 0.25 * sqrt((x + (y + z)) * (z - (x - y)) * (z + (x - y)) * (x + (y - z)));
       return [m('area', area, 2), m('perimeter', a + b + c, 1), m('heightTo', (2 * area) / a, 1)];
     }

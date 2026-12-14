@@ -38,7 +38,7 @@ export function buildClamp(inputs: Inputs): ClampResult {
   });
   const declaration =
     inputs.property === 'value' ? clamp.css : code`${inputs.property}: ${clamp.css};`;
-  const viewports = [...new Set([...SAMPLE_WIDTHS, inputs.minViewport, inputs.maxViewport])].sort(
+  const viewports = [...new Set([...SAMPLE_WIDTHS, inputs.minViewport, inputs.maxViewport])].toSorted(
     (a, b) => a - b,
   );
   return {

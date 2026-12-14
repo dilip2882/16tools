@@ -10,7 +10,7 @@ describe('ports', () => {
     const all = ports();
     expect(all.length).toBeGreaterThan(100);
     expect(new Set(all.map((entry) => entry.port)).size).toBe(all.length);
-    expect([...all].sort((a, b) => a.port - b.port)).toEqual(all);
+    expect(all.toSorted((a, b) => a.port - b.port)).toEqual(all);
     for (const entry of all) {
       expect(entry.port).toBeGreaterThan(0);
       expect(entry.port).toBeLessThanOrEqual(65535);

@@ -32,7 +32,7 @@ export function planDuplicates(options: Options, pageCount: number): number[] {
     }
   }
   if (options.placement === 'end') {
-    const sorted = [...chosen].sort((a, b) => a - b);
+    const sorted = [...chosen].toSorted((a, b) => a - b);
     for (let copy = 0; copy < copies; copy += 1) order.push(...sorted);
   }
   return order;

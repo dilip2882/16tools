@@ -15,7 +15,7 @@ export function pagesToStamp(options: Options, pageCount: number): number[] {
   const spec = options.select === 'list' ? options.pages : options.select;
   return [
     ...new Set(parsePageRanges(spec, pageCount, { allowDuplicates: true, allowDescending: true })),
-  ].sort((a, b) => a - b);
+  ].toSorted((a, b) => a - b);
 }
 
 /** The stamp the options describe, the same for every page. */

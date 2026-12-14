@@ -40,7 +40,7 @@ const run = (pixels: Pixels, effect: Options['effect'], extra: Partial<Options> 
 describe('effectFor', () => {
   it('covers every effect both engines have, and every one runs on a real picture', () => {
     const choices = fields.effect.options.map((o) => o.value);
-    expect([...choices].sort()).toEqual([...EFFECT_KINDS, ...PIXEL_KINDS].sort());
+    expect(choices.toSorted()).toEqual([...EFFECT_KINDS, ...PIXEL_KINDS].toSorted());
     for (const choice of choices) {
       const effect = effectFor(withEffect(choice));
       expect(effect.kind).toBe(choice);
@@ -65,10 +65,10 @@ describe('effectFor', () => {
     const shared = [...owners].filter(([, effects]) => effects.length !== 1);
     // Only the strength of a look is shared: sepia is a look with nothing else to set.
     expect(shared).toEqual([['intensity', ['look', 'sepia']]]);
-    expect([...owners.keys()].sort()).toEqual(
+    expect([...owners.keys()].toSorted()).toEqual(
       Object.keys(fields)
         .filter((name) => name !== 'effect')
-        .sort(),
+        .toSorted(),
     );
   });
 
@@ -306,7 +306,7 @@ describe('runEffect', () => {
     for (const dither of ['diffusion', 'ordered'] as const) {
       const gray = { width: 16, height: 16, data: new Uint8ClampedArray(16 * 16 * 4).fill(128) };
       const out = run(gray, 'threshold', { dither });
-      expect([...new Set(out.filter((_, i) => i % 4 !== 3))].sort()).toEqual([0, 255]);
+      expect([...new Set(out.filter((_, i) => i % 4 !== 3))].toSorted()).toEqual([0, 255]);
     }
   });
 

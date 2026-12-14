@@ -81,7 +81,7 @@ export type IcoImage = { size: number; png: Uint8Array };
  */
 export function buildIco(images: readonly IcoImage[]): Uint8Array<ArrayBuffer> {
   if (images.length === 0) throw new ToolError(s.noSizes);
-  const sorted = [...images].sort((a, b) => a.size - b.size);
+  const sorted = images.toSorted((a, b) => a.size - b.size);
   let offset = HEADER_BYTES + ENTRY_BYTES * sorted.length;
   let total = offset;
   for (const image of sorted) {

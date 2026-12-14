@@ -116,7 +116,7 @@ export function formatChapters(input: string, options: Options): Formatted {
   const style = options.style;
 
   const written = parsed.chapters;
-  const chapters = options.sort ? [...written].sort((a, b) => a.seconds - b.seconds) : [...written];
+  const chapters = options.sort ? written.toSorted((a, b) => a.seconds - b.seconds) : [...written];
   if (options.addIntro && chapters[0] && chapters[0].seconds > 0) {
     chapters.unshift({ seconds: 0, title: cleanTitle(options.introTitle) || s.defaultIntroTitle });
   }

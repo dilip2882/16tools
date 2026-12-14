@@ -91,7 +91,7 @@ export function supportedZones(): string[] {
   const set = new Set(zones.filter((zone) => zone !== UTC && zone !== 'Etc/UTC'));
   const local = localZone();
   if (local !== UTC) set.add(local);
-  return [UTC, ...[...set].sort()];
+  return [UTC, ...[...set].toSorted()];
 }
 
 /** What a wall clock in `zone` shows at `instant`. */
@@ -141,7 +141,7 @@ export function wallToInstant(zone: string, date: CalendarDate, time: ClockTime)
   const candidates = [...new Set([before, after])]
     .map((offset) => wall - offset)
     .filter((instant) => offsetMs(zone, instant) === wall - instant)
-    .sort((a, b) => a - b);
+    .toSorted((a, b) => a - b);
   const [first, second] = candidates;
   if (first === undefined) return { instant: wall - before, kind: 'gap' };
   if (second !== undefined) return { instant: first, kind: 'ambiguous', later: second };

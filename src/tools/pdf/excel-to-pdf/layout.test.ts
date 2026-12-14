@@ -483,7 +483,7 @@ describe('planSheets', () => {
                   item.kind === 'line' && item.y1 === item.y2 ? [item.y1] : [],
                 ),
               ),
-            ].sort((a, b) => a - b);
+            ].toSorted((a, b) => a - b);
             for (const item of page.items) {
               if (item.kind !== 'text') continue;
               const top = item.y - item.size * 0.8 - (item.size * LINE - item.size) / 2;

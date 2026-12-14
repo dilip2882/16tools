@@ -31,7 +31,7 @@ function bencode(value: Plain): Uint8Array {
   if (Array.isArray(value)) {
     return concat([enc.encode('l'), ...value.map(bencode), enc.encode('e')]);
   }
-  const keys = Object.keys(value).sort();
+  const keys = Object.keys(value).toSorted();
   return concat([
     enc.encode('d'),
     ...keys.flatMap((key) => [bencode(key), bencode(value[key] as Plain)]),

@@ -60,7 +60,7 @@ function createKeyCache(): (value: JsonValue) => string {
       for (let i = 0; i < value.length; i++) parts[i] = keyOf(value[i] ?? null);
       result = `[${parts.join(',')}]`;
     } else {
-      const keys = [...value.keys()].sort(compareCodeUnits);
+      const keys = [...value.keys()].toSorted(compareCodeUnits);
       const parts = new Array<string>(keys.length);
       for (let i = 0; i < keys.length; i++) {
         const key = keys[i] as string;

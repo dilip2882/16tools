@@ -85,7 +85,7 @@ export function curveLut(points: readonly CurvePoint[]): Lut {
     byX.set(toByte(x), clampTo(y, 0, 255, 0));
   }
   if (byX.size === 0) return identityLut();
-  const xs = [...byX.keys()].sort((a, b) => a - b);
+  const xs = [...byX.keys()].toSorted((a, b) => a - b);
   const ys = xs.map((x) => byX.get(x) ?? 0);
   const n = xs.length;
   const lut = new Uint8Array(256);

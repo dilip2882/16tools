@@ -69,7 +69,7 @@ export function buildFontsReadout(result: PdfInspection): Readout {
       sections: [{ kind: 'note', tone: 'info', text: s.fontListLockedHint }],
     };
   }
-  const fonts = [...resources.fonts].sort(
+  const fonts = resources.fonts.toSorted(
     (a, b) => displayName(a).localeCompare(displayName(b)) || (a.pages[0] ?? 0) - (b.pages[0] ?? 0),
   );
   if (fonts.length === 0) {

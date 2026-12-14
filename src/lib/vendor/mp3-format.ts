@@ -297,7 +297,7 @@ export function readMp3Stream(bytes: Uint8Array): Mp3Stream | null {
     channels: first.header.channels,
     frames: audio.length,
     frameSamples: audio.length * first.header.samples,
-    bitrates: [...new Set(audio.map((frame) => frame.header.bitrateKbps))].sort((a, b) => a - b),
+    bitrates: [...new Set(audio.map((frame) => frame.header.bitrateKbps))].toSorted((a, b) => a - b),
     tag,
   };
 }

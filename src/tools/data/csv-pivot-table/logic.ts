@@ -192,8 +192,8 @@ export async function pivot(input: string, options: Options): Promise<PivotResul
     aggregate === 'count' && valueColumn === null
       ? s.countOfRows
       : s.aggregateOf(AGGREGATE_NAMES[aggregate](), valueName);
-  const sortedRows = [...rowKeys.entries()].sort((a, b) => compareKeys(a[1], b[1]));
-  const sortedCols = [...colKeys.entries()].sort((a, b) => compareKeys(a[1], b[1]));
+  const sortedRows = [...rowKeys.entries()].toSorted((a, b) => compareKeys(a[1], b[1]));
+  const sortedCols = [...colKeys.entries()].toSorted((a, b) => compareKeys(a[1], b[1]));
   const pivoted = colColumns.length > 0;
   const width = rowColumns.length + (pivoted ? sortedCols.length + (options.totals ? 1 : 0) : 1);
   if ((sortedRows.length + 2) * width > MAX_CELLS) {

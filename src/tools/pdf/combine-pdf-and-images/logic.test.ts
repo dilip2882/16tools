@@ -317,7 +317,7 @@ describe('buildCombinedPdf', () => {
       [200, 200],
     ]);
     expect(fractions.at(-1)).toBeLessThanOrEqual(1);
-    expect(fractions).toEqual([...fractions].sort((a, b) => a - b));
+    expect(fractions).toEqual(fractions.toSorted((a, b) => a - b));
   });
 
   it('copies a rotated page with its rotation and sizes an image to how it shows', async () => {

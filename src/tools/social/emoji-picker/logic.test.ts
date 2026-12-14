@@ -209,7 +209,7 @@ describe('searchEmoji', () => {
 
   it('makes the right singular of plurals ending in -ses, and leaves -us and -is alone', () => {
     // "roses" was cut to "ros", which is part of "crossed" and "across".
-    expect(names(searchEmoji(catalog, 'roses')).sort()).toEqual(['rose', 'rosette']);
+    expect(names(searchEmoji(catalog, 'roses')).toSorted()).toEqual(['rose', 'rosette']);
     expect(names(searchEmoji(catalog, 'houses'))[0]).toBe('houses');
     expect(names(searchEmoji(catalog, 'houses'))).toContain('house');
     expect(names(searchEmoji(catalog, 'horses'))).toContain('horse');

@@ -73,9 +73,11 @@ export function countWords(text: string, options: CountOptions): Counted {
     if (exclude.has(key) || entry.count < minCount) continue;
     kept.push(entry);
   }
-  kept.sort((a, b) => b.count - a.count || (a.word < b.word ? -1 : a.word > b.word ? 1 : 0));
+  const sorted = kept.toSorted(
+    (a, b) => b.count - a.count || (a.word < b.word ? -1 : a.word > b.word ? 1 : 0),
+  );
   const maxWords = Math.max(1, Math.round(options.maxWords));
-  return { words: kept.slice(0, maxWords), total, distinct: kept.length };
+  return { words: sorted.slice(0, maxWords), total, distinct: kept.length };
 }
 
 /** Counts word-like segments with Intl.Segmenter, so any script is split correctly. */
@@ -330,8 +332,7 @@ export function wordTable(words: WordCount[], placed: Placed[]): string[][] {
 
 /** A short description of the picture for people who cannot see it. */
 export function pictureAlt(placed: Placed[]): string {
-  const top = [...placed]
-    .sort((a, b) => b.size - a.size || b.count - a.count)
+  const top = placed.toSorted((a, b) => b.size - a.size || b.count - a.count)
     .slice(0, 5)
     .map((word) => word.text)
     .join(', ');

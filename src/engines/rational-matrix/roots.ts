@@ -236,19 +236,19 @@ export function rootsOf(poly: Poly, exact = true): Root[] {
   const realCount = exact
     ? countRealRoots(p)
     : found.filter((z) => Math.abs(z.im) <= 1e-8 * (1 + Math.abs(z.re))).length;
-  found.sort((a, b) => Math.abs(a.im) - Math.abs(b.im));
-  const reals: Root[] = found.slice(0, realCount).map((z) => {
+  const sortedFound = found.toSorted((a, b) => Math.abs(a.im) - Math.abs(b.im));
+  const reals: Root[] = sortedFound.slice(0, realCount).map((z) => {
     const exact = exactReal(whole, z.re);
     return exact
       ? { re: toDouble(exact), im: 0, exactRe: exact }
       : { re: polishReal(whole, z.re), im: 0 };
   });
-  reals.sort((a, b) => a.re - b.re);
+  const sortedReals = reals.toSorted((a, b) => a.re - b.re);
 
   // Pair each root above the real axis with the one below nearest its mirror
   // image. Sorting by real part and pairing neighbours mixed up pairs such as
   // 1 ± i and 1 ± 2i, whose real parts differ only by rounding.
-  const nonReal = found.slice(realCount).sort((a, b) => b.im - a.im);
+  const nonReal = sortedFound.slice(realCount).toSorted((a, b) => b.im - a.im);
   const upper = nonReal.slice(0, nonReal.length / 2);
   const lower = nonReal.slice(nonReal.length / 2);
   const pairs: C[] = upper.map((a) => {
@@ -267,14 +267,14 @@ export function rootsOf(poly: Poly, exact = true): Root[] {
   const imaginaryCount = exact ? pureImaginaryPairs(p) : 0;
   const byRealShare = pairs
     .slice()
-    .sort(
+    .toSorted(
       (a, b) => Math.abs(a.re) / Math.hypot(a.re, a.im) - Math.abs(b.re) / Math.hypot(b.re, b.im),
     );
   for (const z of byRealShare.slice(0, imaginaryCount)) z.re = 0;
-  pairs.sort((a, b) => a.re - b.re || a.im - b.im);
+  const sortedPairs = pairs.toSorted((a, b) => a.re - b.re || a.im - b.im);
 
   const complex: Root[] = [];
-  for (const z of pairs) {
+  for (const z of sortedPairs) {
     const exact = exactComplex(whole, z);
     if (exact) {
       const re = toDouble(exact.re);
@@ -290,5 +290,5 @@ export function rootsOf(poly: Poly, exact = true): Root[] {
       complex.push(z, { re: z.re, im: -z.im });
     }
   }
-  return [...reals, ...complex];
+  return [...sortedReals, ...complex];
 }

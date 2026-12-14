@@ -133,8 +133,8 @@ describe('analyzeSvg: findings', () => {
       `<svg ${NS}><rect ONCLICK="x()"/><foreignObject><iframe src="https://evil.test"/></foreignObject>` +
         '<a href="data:text/html,&lt;script&gt;alert(1)&lt;/script&gt;"/></svg>',
     );
-    expect(kinds(report.findings).sort()).toEqual(
-      ['embed', 'external', 'foreignObject', 'handler', 'htmlUrl'].sort(),
+    expect(kinds(report.findings).toSorted()).toEqual(
+      ['embed', 'external', 'foreignObject', 'handler', 'htmlUrl'].toSorted(),
     );
   });
 

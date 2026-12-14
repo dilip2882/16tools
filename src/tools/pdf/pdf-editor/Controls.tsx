@@ -132,7 +132,7 @@ const SHAPE_OPTIONS = [
 
 /** The listed sizes, with the one in use added when a preset or a link chose another. */
 function sizeOptions(sizes: readonly number[], current: number) {
-  const all = sizes.includes(current) ? sizes : [...sizes, current].sort((a, b) => a - b);
+  const all = sizes.includes(current) ? sizes : [...sizes, current].toSorted((a, b) => a - b);
   return all.map((size) => ({ value: String(size), label: s.points(size) }));
 }
 

@@ -177,7 +177,7 @@ export default function BatchFileRename() {
       const file = await entry.getFile();
       listed.push({ name: entry.name, lastModified: file.lastModified, file, handle: entry });
     }
-    return listed.sort((a, b) => a.name.localeCompare(b.name));
+    return listed.toSorted((a, b) => a.name.localeCompare(b.name));
   }
 
   async function chooseFolder() {

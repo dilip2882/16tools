@@ -30,7 +30,7 @@ export function planSections(
     .filter((bookmark) => bookmark.depth <= level && bookmark.page !== null)
     .map((bookmark, order) => ({ title: bookmark.title, page: bookmark.page ?? 0, order }))
     .filter((start) => start.page >= 0 && start.page < pageCount)
-    .sort((a, b) => a.page - b.page || a.order - b.order)
+    .toSorted((a, b) => a.page - b.page || a.order - b.order)
     .filter((start, index, all) => index === 0 || all[index - 1]?.page !== start.page);
   const firstStart = starts[0];
   if (!firstStart) {

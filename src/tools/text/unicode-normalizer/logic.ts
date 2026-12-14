@@ -58,7 +58,7 @@ export function normalize(text: string, form: Form): Normalized {
     }
   }
   // A stable sort keeps first appearance as the order among equal counts.
-  const changes = [...byOriginal.values()].sort((a, b) => b.count - a.count);
+  const changes = [...byOriginal.values()].toSorted((a, b) => b.count - a.count);
   return {
     output,
     changed,

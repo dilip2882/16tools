@@ -96,7 +96,7 @@ describe('inspectFont', () => {
     expect(report.glyphCount).toBeGreaterThan(200);
     // Every Basic Latin letter is mapped, and the list is sorted with no repeats.
     for (let point = 0x41; point <= 0x5a; point += 1) expect(report.codePoints).toContain(point);
-    expect(report.codePoints).toEqual([...new Set(report.codePoints)].sort((a, b) => a - b));
+    expect(report.codePoints).toEqual([...new Set(report.codePoints)].toSorted((a, b) => a - b));
     expect(report.features).toContain('kern');
     expect(report.axes).toEqual([]);
   });

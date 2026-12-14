@@ -242,7 +242,10 @@ function splitBox(
   box: Box,
 ): [Box, Box] {
   const { start, end, channel } = box;
-  order.subarray(start, end).sort((a, b) => lab[a * 3 + channel]! - lab[b * 3 + channel]! || a - b);
+  order.set(
+    order.subarray(start, end).toSorted((a, b) => lab[a * 3 + channel]! - lab[b * 3 + channel]! || a - b),
+    start,
+  );
 
   const half = box.weight / 2;
   let running = 0;
@@ -282,7 +285,7 @@ function finishOklab(sums: Float64Array, counts: Uint32Array, total: number): Sw
     );
     out.push({ r, g, b, hex: toHex(r, g, b), count, share: count / total });
   }
-  return mergeSame(out, total).sort(
+  return mergeSame(out, total).toSorted(
     (a, b) => b.count - a.count || (a.hex < b.hex ? -1 : a.hex > b.hex ? 1 : 0),
   );
 }

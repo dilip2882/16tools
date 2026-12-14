@@ -65,7 +65,7 @@ export function sortKeys(value: JsonValue, order: SortOrder, descending: boolean
     if (!isJsonObject(node)) return node;
     objects++;
     keys += node.size;
-    const names = [...node.keys()].sort((a, b) => direction * compare(a, b));
+    const names = [...node.keys()].toSorted((a, b) => direction * compare(a, b));
     return new Map(names.map((name) => [name, visit(node.get(name) ?? null)]));
   };
   return { value: visit(value), objects, keys };

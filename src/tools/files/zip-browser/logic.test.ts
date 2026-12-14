@@ -168,7 +168,7 @@ describe('readZipListing', () => {
     expect(result.prefixBytes).toBe(0);
     expect(result.comment).toBe('');
     const byPath = new Map(result.entries.map((e) => [e.path, e]));
-    expect([...byPath.keys()].sort()).toEqual(
+    expect([...byPath.keys()].toSorted()).toEqual(
       [
         'docs/empty',
         'docs/guide/intro.md',
@@ -176,7 +176,7 @@ describe('readZipListing', () => {
         'file10.txt',
         'file2.txt',
         'naïve 東京 🎉.txt',
-      ].sort(),
+      ].toSorted(),
     );
     const readme = byPath.get('docs/readme.txt')!;
     expect(readme.size).toBe(800);
@@ -699,7 +699,7 @@ describe('sample archive', () => {
       new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     );
     const result = await listing(bytes);
-    expect(result.entries.map((e) => e.path).sort()).toEqual([
+    expect(result.entries.map((e) => e.path).toSorted()).toEqual([
       'field-notes/README.md',
       'field-notes/data/counts.csv',
       'field-notes/notes/to do.txt',

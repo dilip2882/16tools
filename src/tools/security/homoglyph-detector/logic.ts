@@ -344,7 +344,7 @@ export function analyse(input: string): Analysis {
     }
   }
 
-  const scripts = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const scripts = [...counts.entries()].toSorted((a, b) => b[1] - a[1]);
   return { text, length: chars.length, findings, mixedWords, scripts, skeleton, domain };
 }
 

@@ -49,7 +49,7 @@ describe('harmonies', () => {
     const hexes = palette.colors.map((color) => color.hex);
     expect(hexes).toContain('#0b7c78');
     const lightness = hexes.map((hex) => toOklchParts(parseCssColor(hex)).l);
-    expect([...lightness].sort((a, b) => a - b)).toEqual(lightness);
+    expect(lightness.toSorted((a, b) => a - b)).toEqual(lightness);
     expect(palette.grey).toBe(false);
   });
 

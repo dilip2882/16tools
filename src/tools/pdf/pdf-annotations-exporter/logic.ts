@@ -179,11 +179,11 @@ export function toAnnotation(raw: unknown, page: number): Annotation | null {
 const SAME_LINE = 2;
 
 function readingOrder(list: readonly Annotation[]): Annotation[] {
-  const sorted = [...list].sort((a, b) => a.page - b.page || b.top - a.top || a.left - b.left);
+  const sorted = list.toSorted((a, b) => a.page - b.page || b.top - a.top || a.left - b.left);
   const out: Annotation[] = [];
   let line: Annotation[] = [];
   const flush = () => {
-    out.push(...line.sort((a, b) => a.left - b.left));
+    out.push(...line.toSorted((a, b) => a.left - b.left));
     line = [];
   };
   for (const item of sorted) {

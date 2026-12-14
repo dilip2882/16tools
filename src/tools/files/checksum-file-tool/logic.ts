@@ -485,7 +485,7 @@ export function verifyReadout(list: ParsedList, verification: Verification): Rea
     summary = { tone: 'ok', text: s.summaryAllMatch(counts.match) };
   }
 
-  const sorted = [...verification.results].sort(
+  const sorted = verification.results.toSorted(
     (a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status),
   );
   const rows = sorted

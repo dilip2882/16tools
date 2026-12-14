@@ -129,7 +129,7 @@ export async function placeImage(
   hooks.signal?.throwIfAborted();
   const selected = [
     ...new Set(parsePageRanges(options.pages, document.getPageCount(), { allowDuplicates: true })),
-  ].sort((a, b) => a - b);
+  ].toSorted((a, b) => a - b);
 
   const [lib, compose] = await Promise.all([import('pdf-lib'), import('@/engines/pdf-compose')]);
   hooks.signal?.throwIfAborted();

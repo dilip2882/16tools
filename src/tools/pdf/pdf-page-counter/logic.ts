@@ -37,7 +37,7 @@ export function countFile(pages: readonly PageGeometry[], encrypted: boolean): F
     if (group) group.count += 1;
     else groups.set(key, { size, orientation, count: 1 });
   }
-  const sizes = [...groups.values()].sort((a, b) => b.count - a.count);
+  const sizes = [...groups.values()].toSorted((a, b) => b.count - a.count);
   return { pages: pages.length, encrypted, sizes };
 }
 

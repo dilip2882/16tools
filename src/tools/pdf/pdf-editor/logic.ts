@@ -1223,7 +1223,7 @@ export function drawPages(
     }
     drawing.items.push(...drawingOf(annotation, shown, measure));
   }
-  return [...pages.values()].sort((a, b) => a.page - b.page);
+  return [...pages.values()].toSorted((a, b) => a.page - b.page);
 }
 
 function channels(hex: string): { r: number; g: number; b: number } {

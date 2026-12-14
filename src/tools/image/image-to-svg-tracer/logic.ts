@@ -267,7 +267,7 @@ export function traceImage(input: TraceInput, options: Options): TraceResult {
     group.shapes.push(shape);
     groups.set(shape.label, group);
   }
-  const ordered = [...groups.entries()].sort((a, b) => b[1].area - a[1].area || a[0] - b[0]);
+  const ordered = [...groups.entries()].toSorted((a, b) => b[1].area - a[1].area || a[0] - b[0]);
   // Two shapes that meet exactly still show a hairline of whatever lies behind them, because
   // each covers only part of the pixels along the seam. A thin outline in its own color closes it.
   const seams = ordered.length > 1;
@@ -288,8 +288,8 @@ export function traceImage(input: TraceInput, options: Options): TraceResult {
         ? code`<g fill="${hex}" stroke="${hex}" stroke-width="${SEAM_WIDTH}" stroke-linejoin="round">`
         : code`<g fill="${hex}">`,
     );
-    group.shapes.sort((a, b) => b.area - a.area || a.pixel - b.pixel);
-    for (const shape of group.shapes) {
+    const sortedShapes = group.shapes.toSorted((a, b) => b.area - a.area || a.pixel - b.pixel);
+    for (const shape of sortedShapes) {
       const d = shape.outer + shape.holes.join('');
       outline.push(d);
       paths += 1;

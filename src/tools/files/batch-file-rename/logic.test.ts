@@ -313,7 +313,7 @@ describe('renameSteps', () => {
       expect(folder.delete(clashKey(step.from))).toBe(true);
       folder.set(clashKey(step.to), step.to);
     }
-    expect([...folder.values()].sort()).toEqual(['2.txt', '3.txt', '4.txt']);
+    expect([...folder.values()].toSorted()).toEqual(['2.txt', '3.txt', '4.txt']);
   });
 });
 

@@ -1235,7 +1235,7 @@ describe('labelAll, countByPage, summarize, editedName', () => {
   });
 
   it('counts edits and the pages they are on', () => {
-    expect([...countByPage(list)].sort()).toEqual([
+    expect([...countByPage(list)].toSorted()).toEqual([
       [1, 5],
       [2, 3],
       [5, 1],

@@ -11,7 +11,7 @@ import { s } from './strings';
 
 /** Slide numbers as short ranges: 1, 2, 3, 5 → "1–3, 5". */
 export function slideRanges(numbers: readonly number[]): string {
-  const sorted = [...new Set(numbers)].sort((a, b) => a - b);
+  const sorted = [...new Set(numbers)].toSorted((a, b) => a - b);
   const parts: string[] = [];
   let index = 0;
   while (index < sorted.length) {

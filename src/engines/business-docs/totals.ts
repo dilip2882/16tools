@@ -225,7 +225,7 @@ export function computeTotals(input: TotalsInput): Totals {
   const net = subtotal - discount;
   const taxes: TaxGroup[] = [];
   if (input.taxMode !== 'none') {
-    const ordered = [...byRate.entries()].sort(([, a], [, b]) => compareDec(a.rate, b.rate));
+    const ordered = [...byRate.entries()].toSorted(([, a], [, b]) => compareDec(a.rate, b.rate));
     for (const [key, { rate, amount }] of ordered) {
       const hundred = 100n * pow10(rate.scale);
       const tax =

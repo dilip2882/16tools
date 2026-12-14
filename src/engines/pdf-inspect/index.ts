@@ -229,7 +229,7 @@ export function colorModel(fact: ColorSpaceFact): ColorModel {
 
 /** 1-based pages as compact ranges: [1, 2, 3, 7, 9, 10] to "1–3, 7, 9–10". */
 export function formatPageList(pages: readonly number[]): string {
-  const sorted = [...new Set(pages)].sort((a, b) => a - b);
+  const sorted = [...new Set(pages)].toSorted((a, b) => a - b);
   const parts: string[] = [];
   for (let i = 0; i < sorted.length;) {
     let j = i;

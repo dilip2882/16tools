@@ -158,11 +158,11 @@ export function extractNumbers(text: string, options: NumberOptions): NumbersRes
   if (options.order !== 'appearance') {
     const direction = options.order === 'ascending' ? 1 : -1;
     // Array.prototype.sort is stable, so equal values keep the order they were found in.
-    found = [...found].sort((a, b) => direction * compareDecimals(a.value, b.value));
+    found = found.toSorted((a, b) => direction * compareDecimals(a.value, b.value));
   }
 
   const values = found.map((item) => item.value);
-  const sorted = [...values].sort(compareDecimals);
+  const sorted = values.toSorted(compareDecimals);
   const min = sorted[0];
   const max = sorted[sorted.length - 1];
   if (!min || !max) return { output: '', notice: { tone: 'info', text: s.noNumbers } };

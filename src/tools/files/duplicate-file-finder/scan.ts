@@ -115,12 +115,12 @@ export async function findDuplicates(
         groups.push({
           size: items[members[0] ?? 0]?.size ?? 0,
           digest,
-          members: members.sort(byPath(items)),
+          members: members.toSorted(byPath(items)),
         });
       }
     }
   }
-  groups.sort(
+  const sortedGroups = groups.toSorted(
     (a, b) =>
       b.size * (b.members.length - 1) - a.size * (a.members.length - 1) ||
       (items[a.members[0] ?? 0]?.path ?? '').localeCompare(items[b.members[0] ?? 0]?.path ?? ''),
@@ -131,7 +131,7 @@ export async function findDuplicates(
     skipped: items.length - considered,
     hashed: queue.length,
     unreadable,
-    groups,
+    groups: sortedGroups,
   };
 }
 

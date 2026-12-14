@@ -54,7 +54,7 @@ function keptAsTyped(style: StyleId, distinct: readonly string[]): string[] {
       // Small caps keeps capitals as capitals on purpose; only small letters are converted.
       .filter((char) => !(style === 'smallCaps' && char >= 'A' && char <= 'Z'))
       .filter((char) => applyStyle(char, style) === char)
-      .sort()
+      .toSorted()
       .slice(0, MAX_LISTED)
   );
 }

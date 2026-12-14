@@ -55,7 +55,7 @@ function formatName(feed: Feed): string {
 /** Items in the chosen order: newest first puts undated items last, keeping feed order among equals. */
 export function orderItems(items: FeedItem[], order: Options['order']): FeedItem[] {
   if (order !== 'newest') return items;
-  return [...items].sort((a, b) => {
+  return items.toSorted((a, b) => {
     if (a.date === b.date) return a.index - b.index;
     if (a.date === null) return 1;
     if (b.date === null) return -1;

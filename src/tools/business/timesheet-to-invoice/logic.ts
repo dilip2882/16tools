@@ -149,10 +149,10 @@ export function groupEntries(
   }
   let ordered = [...groups.values()];
   if (grouping === 'day') {
-    ordered = ordered.sort((a, b) => ((a.dates[0] ?? '') < (b.dates[0] ?? '') ? -1 : 1));
+    ordered = ordered.toSorted((a, b) => ((a.dates[0] ?? '') < (b.dates[0] ?? '') ? -1 : 1));
   }
   return ordered.map((group) => {
-    const dates = [...group.dates].sort();
+    const dates = group.dates.toSorted();
     const first = dates[0] ?? '';
     const last = dates[dates.length - 1] ?? '';
     const description =

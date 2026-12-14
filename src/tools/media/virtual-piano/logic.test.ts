@@ -110,7 +110,7 @@ describe('computer keys', () => {
     expect(capForMidi(48, 48)).toBe('A');
     expect(capForMidi(65, 48)).toBe("'");
     expect(capForMidi(66, 48)).toBeNull();
-    expect(Object.keys(KEY_CAPS).sort()).toEqual(Object.keys(KEY_OFFSETS).sort());
+    expect(Object.keys(KEY_CAPS).toSorted()).toEqual(Object.keys(KEY_OFFSETS).toSorted());
   });
 });
 

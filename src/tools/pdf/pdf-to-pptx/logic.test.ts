@@ -529,12 +529,12 @@ describe('the package by the format’s own rules (review)', () => {
       for (const rel of rels) expect(names, `${name} → ${rel.target}`).toContain(rel.target);
     }
     const root = relsOf(files, '');
-    expect(root.map((rel) => rel.type).sort()).toEqual(
+    expect(root.map((rel) => rel.type).toSorted()).toEqual(
       [
         'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',
         `${REL}/extended-properties`,
         `${REL}/officeDocument`,
-      ].sort(),
+      ].toSorted(),
     );
 
     // The presentation: master and layout ids from 2^31, unique; slide ids from 256, unique, below 2^31.

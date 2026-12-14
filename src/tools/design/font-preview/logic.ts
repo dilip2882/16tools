@@ -141,7 +141,7 @@ export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
   try {
     const set = read(font, 'characterSet');
     codePoints = Array.isArray(set)
-      ? [...new Set(set.filter((point): point is number => Number.isInteger(point)))].sort(
+      ? [...new Set(set.filter((point): point is number => Number.isInteger(point)))].toSorted(
           (a, b) => a - b,
         )
       : [];
@@ -155,7 +155,7 @@ export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
 
   const rawFeatures = read(font, 'availableFeatures');
   const features = Array.isArray(rawFeatures)
-    ? [...new Set(rawFeatures.filter((tag): tag is string => typeof tag === 'string'))].sort()
+    ? [...new Set(rawFeatures.filter((tag): tag is string => typeof tag === 'string'))].toSorted()
     : [];
 
   const rawAxes = read(font, 'variationAxes');

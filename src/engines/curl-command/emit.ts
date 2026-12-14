@@ -342,7 +342,7 @@ export function emitGo(request: CurlRequest): EmitResult {
     code`package main`,
     '',
     code`import (`,
-    ...[...imports].sort().map((name) => code`	"${name}"`),
+    ...[...imports].toSorted().map((name) => code`	"${name}"`),
     ')',
     '',
     code`func main() {`,

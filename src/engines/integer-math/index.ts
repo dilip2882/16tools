@@ -273,10 +273,13 @@ export function factorize(n: bigint, budget = DEFAULT_FACTOR_BUDGET): Factorizat
     else pending.push(factor, m / factor);
   }
   const factors = [...found.entries()]
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .toSorted(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([prime, exponent]) => ({ prime, exponent }));
-  unfactored.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-  return { factors, unfactored, certain };
+  return {
+    factors,
+    unfactored: unfactored.toSorted((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
+    certain,
+  };
 }
 
 /** The smallest prime strictly greater than n. */

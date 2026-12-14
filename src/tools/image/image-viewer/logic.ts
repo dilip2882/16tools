@@ -65,7 +65,7 @@ export function zoomPercent(scale: number): number {
 /** Sorts files the way a file manager does: by name, with numbers in order (2 before 10). */
 export function naturalOrder<T extends { name: string }>(files: readonly T[]): T[] {
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  return [...files].sort((a, b) => collator.compare(a.name, b.name));
+  return files.toSorted((a, b) => collator.compare(a.name, b.name));
 }
 
 /** What a key press does in the viewer, or null to let the browser have it. */

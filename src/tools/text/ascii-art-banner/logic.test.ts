@@ -56,7 +56,7 @@ describe('the font list', () => {
   };
 
   it('offers exactly the fields’ fonts, each with a credit', () => {
-    expect(FONT_IDS.sort()).toEqual(Object.keys(fileNames).sort());
+    expect(FONT_IDS.toSorted()).toEqual(Object.keys(fileNames).toSorted());
     for (const id of FONT_IDS) expect(FONTS[id].credit.length).toBeGreaterThan(20);
   });
 

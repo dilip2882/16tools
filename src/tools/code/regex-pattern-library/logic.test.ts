@@ -101,7 +101,7 @@ const cases: Record<PatternId, { valid: string[]; invalid: string[] }> = {
 
 describe('the catalog', () => {
   it('has tests for every pattern and every pattern compiles in u-less and u mode', () => {
-    expect(Object.keys(cases).sort()).toEqual(Object.keys(PATTERNS).sort());
+    expect(Object.keys(cases).toSorted()).toEqual(Object.keys(PATTERNS).toSorted());
     for (const pattern of Object.values(PATTERNS)) {
       expect(() => new RegExp(pattern.source, pattern.flags)).not.toThrow();
       expect(() => new RegExp(pattern.source, `${pattern.flags}u`)).not.toThrow();

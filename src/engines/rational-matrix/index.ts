@@ -440,7 +440,7 @@ export function eigenvalues(m: Matrix): Eigenvalue[] {
       for (const root of rootsOf(factor)) out.push({ ...root, multiplicity });
     }
   }
-  return out.sort((a, b) => {
+  return out.toSorted((a, b) => {
     const aReal = a.im === 0 ? 0 : 1;
     const bReal = b.im === 0 ? 0 : 1;
     return aReal - bReal || a.re - b.re || b.im - a.im;

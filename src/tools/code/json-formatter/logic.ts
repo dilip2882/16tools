@@ -323,7 +323,7 @@ export function sortKeysDeep(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(sortKeysDeep);
   if (isPlainObject(value)) {
     const sorted: Record<string, unknown> = {};
-    for (const key of Object.keys(value).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
+    for (const key of Object.keys(value).toSorted((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
       // Defined rather than assigned: assigning to the key "__proto__" would
       // replace the copy's prototype and lose the property.
       Object.defineProperty(sorted, key, {

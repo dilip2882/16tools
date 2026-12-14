@@ -87,7 +87,7 @@ export function rankWords(
   const total = tokens.length;
   return [...counts]
     .filter(([, count]) => count >= minCount)
-    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+    .toSorted((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
     .slice(0, limit)
     .map(([word, count]) => ({ word, count, share: total ? count / total : 0 }));
 }
@@ -393,7 +393,7 @@ export function repeatedPhrases(
     }
   }
 
-  return found.sort(
+  return found.toSorted(
     (a, b) =>
       b.count - a.count ||
       b.words - a.words ||

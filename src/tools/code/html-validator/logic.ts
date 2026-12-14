@@ -256,7 +256,7 @@ export async function lintHtml(
 
   let errors = 0;
   for (const hint of hints) if (hint.type === 'error') errors += 1;
-  const ordered = [...hints].sort((a, b) => a.line - b.line || a.col - b.col);
+  const ordered = hints.toSorted((a, b) => a.line - b.line || a.col - b.col);
   const characterColumn = characterColumns();
   const findings = ordered.slice(0, limit).map((hint): Finding => ({
     line: hint.line,

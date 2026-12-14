@@ -391,7 +391,7 @@ export function calculate(inputs: Inputs): Readout {
     inputs.order === 'specificity'
       ? measured
           .map((item, order) => ({ item, order }))
-          .sort((a, b) => compare(b.item.specificity, a.item.specificity) || a.order - b.order)
+          .toSorted((a, b) => compare(b.item.specificity, a.item.specificity) || a.order - b.order)
           .map(({ item }) => item)
       : measured;
   const top = max(measured.map((item) => item.specificity));

@@ -419,7 +419,7 @@ describe('flattening', () => {
 });
 
 describe('contentNames', () => {
-  const names = (text: string) => [...contentNames(encode(text))].sort();
+  const names = (text: string) => [...contentNames(encode(text))].toSorted();
 
   it('reads every name the instructions use', () => {
     expect(names('q /GS0 gs /Im1 Do Q BT /F1 12 Tf (Hi) Tj ET /Fm2 Do')).toEqual([

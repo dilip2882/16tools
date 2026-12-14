@@ -61,7 +61,7 @@ describe('pickEntries', () => {
 
   it('never picks the same entry twice', () => {
     const winners = pickEntries({ ...base, count: 4 });
-    expect([...winners].sort()).toEqual(['Alex', 'Jordan', 'Priya', 'Sam']);
+    expect(winners.toSorted()).toEqual(['Alex', 'Jordan', 'Priya', 'Sam']);
   });
 
   it('gives a duplicated entry twice the chance unless merged', () => {
@@ -78,7 +78,7 @@ describe('pickEntries', () => {
 
   it('shuffles every entry exactly once', () => {
     const order = pickEntries({ ...base, mode: 'shuffle', count: 99 });
-    expect([...order].sort()).toEqual(['Alex', 'Jordan', 'Priya', 'Sam']);
+    expect(order.toSorted()).toEqual(['Alex', 'Jordan', 'Priya', 'Sam']);
     expect(pickEntries({ ...base, mode: 'shuffle' }, top)).toEqual([
       'Jordan',
       'Alex',

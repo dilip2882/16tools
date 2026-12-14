@@ -198,7 +198,7 @@ export type Line = {
 
 /** Horizontal runs grouped by baseline, top of the page first. */
 function baselineGroups(runs: readonly StyledRun[]): Group[] {
-  const sorted = [...runs].sort((p, q) => q.y - p.y || p.x - q.x);
+  const sorted = runs.toSorted((p, q) => q.y - p.y || p.x - q.x);
   const groups: Group[] = [];
   for (const run of sorted) {
     const last = groups.at(-1);
@@ -214,7 +214,7 @@ function baselineGroups(runs: readonly StyledRun[]): Group[] {
 
 /** A line's runs split where a gap is too wide to be a space between words. */
 function segmentsOf(group: Group): Segment[] {
-  const ordered = [...group.runs].sort((p, q) => p.x - q.x);
+  const ordered = group.runs.toSorted((p, q) => p.x - q.x);
   const segments: Segment[] = [];
   let current: Segment | null = null;
   for (const run of ordered) {
@@ -409,7 +409,7 @@ export function buildLine(runs: readonly StyledRun[], column = 0): Line | null {
     if (run.rtl) rtlChars += run.text.length;
   }
   const rtl = rtlChars * 2 > allChars;
-  const ordered = [...runs].sort((p, q) => (rtl ? q.x - p.x : p.x - q.x));
+  const ordered = runs.toSorted((p, q) => (rtl ? q.x - p.x : p.x - q.x));
   const spans: Draft[] = [];
   let previous: StyledRun | null = null;
   for (const run of ordered) {
@@ -457,7 +457,7 @@ export function pageLines(runs: readonly StyledRun[]): { lines: Line[]; gutter: 
       list.push(...segment.runs);
       byColumn.set(column, list);
     }
-    for (const [column, columnRuns] of [...byColumn].sort((p, q) => p[0] - q[0])) {
+    for (const [column, columnRuns] of [...byColumn].toSorted((p, q) => p[0] - q[0])) {
       const line = buildLine(columnRuns, column);
       if (line) lines.push(line);
     }
@@ -481,7 +481,7 @@ export function readingOrder<T extends { key: number; column: number }>(
   items: readonly T[],
   twoColumns: boolean,
 ): T[] {
-  const sorted = [...items].sort((p, q) => q.key - p.key);
+  const sorted = items.toSorted((p, q) => q.key - p.key);
   if (!twoColumns) return sorted;
   const ordered: T[] = [];
   let left: T[] = [];

@@ -295,7 +295,7 @@ export function canonicalKey(value: JsonValue): string {
   if (typeof value === 'string') return JSON.stringify(value);
   if (value instanceof JsonNumber) return `#${canonicalNumber(value.raw)}`;
   if (Array.isArray(value)) return `[${value.map(canonicalKey).join(',')}]`;
-  const keys = [...value.keys()].sort(compareCodeUnits);
+  const keys = [...value.keys()].toSorted(compareCodeUnits);
   return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalKey(value.get(key) ?? null)}`).join(',')}}`;
 }
 

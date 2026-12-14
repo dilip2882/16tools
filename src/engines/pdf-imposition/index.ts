@@ -193,7 +193,7 @@ export async function imposePages(
   options.signal?.throwIfAborted();
   const areas = new Map<number, Visible>();
   const embedded = new Map<number, PDFEmbeddedPage>();
-  const toEmbed = [...used].sort((a, b) => a - b);
+  const toEmbed = [...used].toSorted((a, b) => a - b);
   for (const index of toEmbed) areas.set(index, visibleArea(pages[index] as PDFPage));
   const drawable = toEmbed.filter((index) => pages[index]?.node.Contents() !== undefined);
   if (drawable.length > 0) {

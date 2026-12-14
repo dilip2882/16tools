@@ -356,8 +356,9 @@ function topFrequent(
     order += 1;
   }
 
-  heap.sort((a, b) => b.count - a.count || a.order - b.order);
-  return heap.map(({ value, count }) => ({ value, count }));
+  return heap
+    .toSorted((a, b) => b.count - a.count || a.order - b.order)
+    .map(({ value, count }) => ({ value, count }));
 }
 
 function profileColumn(table: Table, index: number, options: ProfileOptions): ColumnProfile {
@@ -440,7 +441,7 @@ function profileColumn(table: Table, index: number, options: ProfileOptions): Co
   };
 
   if (type === 'number') {
-    const sorted = Float64Array.from(numbers).sort();
+    const sorted = Float64Array.from(numbers).toSorted();
     const min = sorted[0] as number;
     const max = sorted[sorted.length - 1] as number;
     // Unique by value, so 1, 1.0 and 1e0 are one value.

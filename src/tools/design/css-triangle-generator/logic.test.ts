@@ -63,7 +63,7 @@ describe('borderTriangle', () => {
 
   it.each(DIRECTIONS)('paints the same triangle as clip-path when pointing %s', (direction) => {
     const painted = paintedCorners(borderTriangle(direction, 120, 70, '#ff0000'));
-    expect(painted.sort()).toEqual(POLYGONS[direction].split(', ').sort());
+    expect(painted.toSorted()).toEqual(POLYGONS[direction].split(', ').toSorted());
   });
 
   it('makes an outer box of exactly the asked size', () => {

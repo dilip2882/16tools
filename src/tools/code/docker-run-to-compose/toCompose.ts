@@ -353,7 +353,7 @@ export function dockerRunToCompose(command: string): { output: string; notes: st
     if (value !== undefined) ordered.set(key, value);
   }
   // Everything else in a fixed order, so the same settings always give the same file.
-  const rest = [...service.keys()].filter((key) => !ordered.has(key)).sort();
+  const rest = [...service.keys()].filter((key) => !ordered.has(key)).toSorted();
   for (const key of rest) ordered.set(key, service.get(key) as YamlValue);
 
   const name = serviceName(

@@ -572,7 +572,7 @@ describe('cells and correction', () => {
     expect(start.columns).toHaveLength(2);
     expect(moveColumn(start, 1, 10_000).columns[1]).toBe(start.right - 2);
     const crossed = moveColumn(start, 0, start.columns[1]! + 5);
-    expect(crossed.columns).toEqual([...crossed.columns].sort((p, q) => p - q));
+    expect(crossed.columns).toEqual(crossed.columns.toSorted((p, q) => p - q));
     expect(moveColumn(start, 5, 100)).toBe(start);
     expect(moveColumn(start, 0, Number.NaN)).toBe(start);
     const added = addColumn(start);

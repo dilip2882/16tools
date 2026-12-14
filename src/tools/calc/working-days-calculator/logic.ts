@@ -73,7 +73,7 @@ export function workingDays(inputs: Inputs): WorkingDays {
 
   const counts = countWorkdays(first, last, weekend, new Set(byDay.keys()));
   const holidays = [...byDay.entries()]
-    .sort(([a], [b]) => a - b)
+    .toSorted(([a], [b]) => a - b)
     .map(([day, name]) => ({
       day,
       name,

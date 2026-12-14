@@ -14,8 +14,8 @@ describe('STACKS', () => {
   });
 
   it('offers every stack as a choice, plus custom', () => {
-    expect(fields.heading.options.map((option) => option.value).sort()).toEqual(
-      [...Object.keys(STACKS), 'custom'].sort(),
+    expect(fields.heading.options.map((option) => option.value).toSorted()).toEqual(
+      [...Object.keys(STACKS), 'custom'].toSorted(),
     );
   });
 });

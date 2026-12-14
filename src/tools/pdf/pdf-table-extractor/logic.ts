@@ -84,7 +84,7 @@ export function choosePages(spec: string, pageCount: number): number[] {
     spec.trim() === ''
       ? Array.from({ length: pageCount }, (_, i) => i)
       : parsePageRanges(spec, pageCount);
-  const numbers = [...new Set(indices)].sort((p, q) => p - q).map((index) => index + 1);
+  const numbers = [...new Set(indices)].toSorted((p, q) => p - q).map((index) => index + 1);
   if (numbers.length > MAX_PAGES) {
     throw new ToolError(s.tooManyPages(numbers.length, MAX_PAGES), {
       detail: s.tooManyPagesHelp,
@@ -167,10 +167,10 @@ export function cellsOf(lines: readonly Line[], grid: Grid): Cells {
   }
   const cells = items.map((row) =>
     row.map((list) => {
-      list.sort((p, q) => p.line - q.line || p.x - q.x);
+      const sortedList = list.toSorted((p, q) => p.line - q.line || p.x - q.x);
       let text = '';
       let previous: number | null = null;
-      for (const item of list) {
+      for (const item of sortedList) {
         if (previous === null) text = item.text;
         else text += (item.line === previous ? ' ' : '\n') + item.text;
         previous = item.line;
@@ -305,7 +305,7 @@ export const MIN_CELL = 2;
 function tidy(values: readonly number[], low: number, high: number): number[] {
   const sorted = values
     .filter((v) => Number.isFinite(v) && v > low + MIN_CELL / 2 && v < high - MIN_CELL / 2)
-    .sort((p, q) => p - q);
+    .toSorted((p, q) => p - q);
   const result: number[] = [];
   for (const value of sorted) {
     if (result.length === 0 || value - result[result.length - 1]! >= MIN_CELL / 2) {
@@ -371,7 +371,7 @@ export function joinRows(grid: Grid, index: number): Grid {
 
 /** Splits a row so that each text line in it (given by its middle) becomes a row of its own. */
 export function splitRow(grid: Grid, lineMiddles: readonly number[]): Grid {
-  const sorted = [...lineMiddles].sort((p, q) => p - q);
+  const sorted = lineMiddles.toSorted((p, q) => p - q);
   const added: number[] = [];
   for (let i = 1; i < sorted.length; i += 1) added.push((sorted[i - 1]! + sorted[i]!) / 2);
   if (added.length === 0) return grid;
@@ -421,7 +421,7 @@ export function manualTable(
     size * 0.3,
   );
   const columns = found.slice(0, MAX_COLUMNS);
-  const middles = lines.map(lineMiddle).sort((p, q) => p - q);
+  const middles = lines.map(lineMiddle).toSorted((p, q) => p - q);
   const rows: number[] = [];
   for (let i = 1; i < middles.length; i += 1) rows.push((middles[i - 1]! + middles[i]!) / 2);
   return {

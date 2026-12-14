@@ -445,8 +445,8 @@ describe('classify', () => {
     });
     for (const count of [3, 6, 16]) {
       const palette = choosePalette(image.data, 60, 40, count);
-      expect(palette.map((entry) => entry.hex).sort()).toEqual(
-        [hexOf(RED), hexOf(WHITE), hexOf(BLUE)].sort(),
+      expect(palette.map((entry) => entry.hex).toSorted()).toEqual(
+        [hexOf(RED), hexOf(WHITE), hexOf(BLUE)].toSorted(),
       );
     }
     expect(choosePalette(image.data, 60, 40, 2)).toHaveLength(2);
@@ -463,8 +463,8 @@ describe('classify', () => {
     expect(
       choosePalette(image.data, 80, 40, 6, 4)
         .map((entry) => entry.hex)
-        .sort(),
-    ).toEqual([hexOf(RED), hexOf(BLUE)].sort());
+        .toSorted(),
+    ).toEqual([hexOf(RED), hexOf(BLUE)].toSorted());
   });
 
   it('gives a small area of its own color a place before splitting a large one', () => {
@@ -704,7 +704,7 @@ describe('traceContours', () => {
     const { labels, width, height } = map(['11111', '10001', '10001', '11111']);
     const { segments, loops } = traceContours(labels, width, height);
     expect(segments).toHaveLength(2);
-    expect(loops.map((loop) => loop.area2).sort((a, b) => a - b)).toEqual([-12, 40]);
+    expect(loops.map((loop) => loop.area2).toSorted((a, b) => a - b)).toEqual([-12, 40]);
     expect(loops.every((loop) => loop.label === 1)).toBe(true);
   });
 
@@ -724,7 +724,7 @@ describe('traceContours', () => {
     }
     segments.forEach((segment, index) => {
       const expected = segment.left > 0 && segment.right > 0 ? [0, 1] : [segment.right > 0 ? 0 : 1];
-      expect((uses.get(index) ?? []).sort()).toEqual(expected);
+      expect((uses.get(index) ?? []).toSorted()).toEqual(expected);
     });
   });
 
@@ -764,13 +764,13 @@ describe('traceContours', () => {
       const { areas } = numberShapes(labels, width, height);
       expect(loops.filter((loop) => loop.area2 > 0)).toHaveLength(areas.length);
       // Every side of every piece that faces a label is walked exactly once.
-      const walked = loops.flatMap((loop) => loop.parts).sort((a, b) => a - b);
+      const walked = loops.flatMap((loop) => loop.parts).toSorted((a, b) => a - b);
       const due = segments
         .flatMap((segment, index) => [
           ...(segment.right > 0 ? [index * 2] : []),
           ...(segment.left > 0 ? [index * 2 + 1] : []),
         ])
-        .sort((a, b) => a - b);
+        .toSorted((a, b) => a - b);
       expect(walked).toEqual(due);
     }
   });
@@ -814,7 +814,7 @@ describe('curves', () => {
       for (let index = 0; index < curve.on.length; index += 2) {
         points.add(`${curve.on[index]},${curve.on[index + 1]}`);
       }
-      expect([...points].sort()).toEqual(['170,120', '170,20', '30,120', '30,20']);
+      expect([...points].toSorted()).toEqual(['170,120', '170,20', '30,120', '30,20']);
     }
   });
 
@@ -1084,13 +1084,13 @@ describe('traceImage: color', () => {
   it('uses as many colors as the picture has, when allowed more', () => {
     for (const colors of [3, 6, 16]) {
       const result = traceImage(flag, { ...DEFAULTS, colors });
-      expect([...result.colors].sort()).toEqual([hexOf(RED), hexOf(WHITE), hexOf(BLUE)].sort());
+      expect(result.colors.toSorted()).toEqual([hexOf(RED), hexOf(WHITE), hexOf(BLUE)].toSorted());
       // A loop that passes a junction may start there: the rectangles are compared as shapes.
       expect(
         allPaths(result.svg)
           .map((path) => canonical(path))
-          .sort(),
-      ).toEqual(['0,0 30,0 30,60 0,60', '30,0 60,0 60,60 30,60', '60,0 90,0 90,60 60,60'].sort());
+          .toSorted(),
+      ).toEqual(['0,0 30,0 30,60 0,60', '30,0 60,0 60,60 30,60', '60,0 90,0 90,60 60,60'].toSorted());
     }
   });
 
@@ -1109,7 +1109,7 @@ describe('traceImage: color', () => {
       return solid(WHITE);
     });
     const result = traceImage(image, { ...DEFAULTS, speckle: 0 });
-    expect([...result.colors].sort()).toEqual(['#000000', '#808080', '#ffffff']);
+    expect(result.colors.toSorted()).toEqual(['#000000', '#808080', '#ffffff']);
     // Three shapes: no gray sliver runs down the edge between black and white.
     expect(result.paths).toBe(3);
   });

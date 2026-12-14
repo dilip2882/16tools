@@ -81,12 +81,12 @@ describe('grid', () => {
 describe('drawSteps', () => {
   it('stays in range and hits every value over many draws', () => {
     const seen = new Set(drawSteps({ ...base, count: 2000 }));
-    expect([...seen].sort()).toEqual([1, 2, 3, 4, 5, 6]);
+    expect([...seen].toSorted()).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
   it('draws without repeats, even from a huge range', () => {
     const all = drawSteps({ ...base, min: 1, max: 10, count: 10, unique: true });
-    expect([...all].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(all.toSorted((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     const few = drawSteps({ ...base, min: 0, max: 1e15, count: 1000, unique: true });
     expect(new Set(few).size).toBe(1000);
     const many = drawSteps({ ...base, min: 1, max: 20_000, count: 10_000, unique: true });
@@ -107,15 +107,15 @@ describe('drawSteps', () => {
       }).join();
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
-    expect([...counts.keys()].sort()).toEqual(['1,2', '1,3', '2,3']);
+    expect([...counts.keys()].toSorted()).toEqual(['1,2', '1,3', '2,3']);
     for (const count of counts.values()) expect(Math.abs(count - 2000)).toBeLessThan(250);
   });
 
   it('sorts both ways', () => {
     const up = drawSteps({ ...base, max: 1000, count: 50, sort: 'asc' });
-    expect(up).toEqual([...up].sort((a, b) => a - b));
+    expect(up).toEqual(up.toSorted((a, b) => a - b));
     const down = drawSteps({ ...base, max: 1000, count: 50, sort: 'desc' });
-    expect(down).toEqual([...down].sort((a, b) => b - a));
+    expect(down).toEqual(down.toSorted((a, b) => b - a));
   });
 
   it('refuses counts out of range and impossible unique draws', () => {

@@ -580,7 +580,7 @@ function splice(
   const parts: Uint8Array[] = [];
   let pos = 0;
   let pending = insert;
-  for (const cut of [...remove].sort((a, b) => a.start - b.start)) {
+  for (const cut of remove.toSorted((a, b) => a.start - b.start)) {
     if (pending && pending.at <= cut.start) {
       parts.push(bytes.subarray(pos, pending.at), pending.data);
       pos = pending.at;

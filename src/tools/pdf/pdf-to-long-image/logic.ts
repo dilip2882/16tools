@@ -195,7 +195,7 @@ export function zipName(pdfName: string): string {
 
 /** Page numbers (one-based) written compactly: [3, 4, 5, 9] to "3–5, 9". */
 export function pageList(numbers: readonly number[]): string {
-  const sorted = [...new Set(numbers)].sort((a, b) => a - b);
+  const sorted = [...new Set(numbers)].toSorted((a, b) => a - b);
   const groups: string[] = [];
   for (let at = 0; at < sorted.length;) {
     const first = sorted[at] as number;

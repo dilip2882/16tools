@@ -101,7 +101,7 @@ export function spread(values: readonly number[]): Spread {
 
 export function sortNumbers(values: readonly number[]): number[] {
   // A typed array sorts numerically; -0 is folded into 0 so it never prints as "-0".
-  return Array.from(Float64Array.from(values).sort(), (value) => (value === 0 ? 0 : value));
+  return Array.from(Float64Array.from(values).toSorted(), (value) => (value === 0 ? 0 : value));
 }
 
 /** Snaps a position that is a whole number but for float noise (0.07 × 100 = 7.000000000000001). */

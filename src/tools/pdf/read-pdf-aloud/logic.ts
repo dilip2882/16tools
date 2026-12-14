@@ -264,7 +264,7 @@ export function onDeviceVoices(voices: readonly VoiceInfo[]): VoiceInfo[] {
       seen.add(voice.id);
       return true;
     })
-    .sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
+    .toSorted((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
 }
 
 /**

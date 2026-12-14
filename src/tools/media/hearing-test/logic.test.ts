@@ -243,7 +243,7 @@ describe('every tone, rendered and measured', () => {
   it('nothing at or above half the sample rate at any rate an output may run at', () => {
     for (const rate of [8000, 11_025, 16_000, 22_050, 32_000, 44_100, 48_000, 96_000]) {
       const { offered, leftOut } = offeredFrequencies(rate);
-      expect([...offered, ...leftOut].sort((a, b) => a - b)).toEqual([...TEST_FREQUENCIES]);
+      expect([...offered, ...leftOut].toSorted((a, b) => a - b)).toEqual([...TEST_FREQUENCIES]);
       for (const frequency of offered) {
         expect(frequency).toBeLessThan(rate / 2);
         expect(() => checkSpec(toneSpec(frequency, -30, rate))).not.toThrow();

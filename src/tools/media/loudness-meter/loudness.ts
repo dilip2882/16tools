@@ -193,7 +193,7 @@ export function loudnessRange(shortTerm: Float64Array): number | null {
   const threshold = Math.max(ABSOLUTE_GATE, ungated + RANGE_GATE);
   const kept = Array.from(shortTerm)
     .filter((value) => value > threshold)
-    .sort((a, b) => a - b);
+    .toSorted((a, b) => a - b);
   return Math.max(0, percentile(kept, 0.95) - percentile(kept, 0.1));
 }
 

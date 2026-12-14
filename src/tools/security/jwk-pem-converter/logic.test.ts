@@ -110,7 +110,7 @@ describe('JWK to PEM matches OpenSSL byte for byte', () => {
 });
 
 describe('PEM to JWK matches OpenSSL', () => {
-  const sorted = (value: object) => Object.fromEntries(Object.entries(value).sort());
+  const sorted = (value: object) => Object.fromEntries(Object.entries(value).toSorted());
   for (const [name, pair] of Object.entries(KEYS)) {
     it(`${name}: PKCS #8 and SPKI`, async () => {
       if (name === 'ed448' || name === 'x448') {

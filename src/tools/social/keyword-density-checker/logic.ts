@@ -174,7 +174,7 @@ export function analyse(
   const minCount = n > 1 ? 2 : 1;
   const ranked = [...counts]
     .filter(([, count]) => count >= minCount)
-    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    .toSorted((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   const phrases = ranked
     .slice(0, TOP_ROWS)
     .map(([phrase, count]) => ({ phrase, count, density: (count / total) * 100 }));

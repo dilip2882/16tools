@@ -55,7 +55,7 @@ export class DecodeOrder<T> {
   private release(): void {
     const group = this.group;
     this.group = [];
-    const sorted = group.map((chunk) => chunk.pts).sort((a, b) => a - b);
+    const sorted = group.map((chunk) => chunk.pts).toSorted((a, b) => a - b);
     if (this.delay === null) {
       let delay = 0;
       group.forEach((chunk, j) => {

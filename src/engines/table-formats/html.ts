@@ -128,7 +128,7 @@ function tableRows(table: Element): Element[] {
   };
   if (sections.length === 0) return rows;
   const ordered: Element[] = [];
-  const sorted = [...sections].sort((a, b) => order(a) - order(b));
+  const sorted = sections.toSorted((a, b) => order(a) - order(b));
   for (const section of sorted) {
     if (order(section) === 1 && rows.length > 0) {
       for (const row of rows) ordered.push(row);

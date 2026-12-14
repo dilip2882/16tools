@@ -68,7 +68,7 @@ describe('generatePin', () => {
   it('uses each digit once when asked, up to all ten', () => {
     for (let index = 0; index < 200; index += 1) {
       const pin = generatePin({ ...base, length: 10, unique: true });
-      expect([...pin].sort().join('')).toBe('0123456789');
+      expect([...pin].toSorted().join('')).toBe('0123456789');
     }
     expect(generatePin({ ...base, unique: true, avoidWeak: false }, replay(0))).toBe('012345');
   });

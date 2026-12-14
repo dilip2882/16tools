@@ -158,7 +158,7 @@ export function countryHolidays(country: Country, first: number, last: number): 
       if (day >= first && day <= last) out.push(holiday);
     }
   }
-  return out.sort((a, b) => toDayNumber(a.date) - toDayNumber(b.date));
+  return out.toSorted((a, b) => toDayNumber(a.date) - toDayNumber(b.date));
 }
 
 function safeRules(country: Country, year: number): Holiday[] {

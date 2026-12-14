@@ -303,7 +303,7 @@ export function buildReadout(result: PdfInspection): Readout {
       title: s.annotationsTitle,
       columns: [s.annotationType, s.count],
       rows: [...byType.entries()]
-        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
         .slice(0, MAX_ROWS)
         .map(([type, total]) => [type, String(total)]),
       numeric: [1],

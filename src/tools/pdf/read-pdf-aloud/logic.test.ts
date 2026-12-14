@@ -303,7 +303,7 @@ function harness(sentences: string[], complete = true) {
     for (;;) {
       const due = [...pending.entries()]
         .filter(([, timer]) => timer.at <= until)
-        .sort((a, b) => a[1].at - b[1].at)[0];
+        .toSorted((a, b) => a[1].at - b[1].at)[0];
       if (!due) break;
       pending.delete(due[0]);
       now = due[1].at;

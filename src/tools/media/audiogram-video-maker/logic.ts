@@ -157,7 +157,7 @@ export function parseCaptions(input: string): Cue[] {
   if (cues.length === 0 && input.trim() !== '') throw new ToolError(s.noCues);
   return cues
     .map((cue, index) => ({ cue, index }))
-    .sort((a, b) => a.cue.start - b.cue.start || a.index - b.index)
+    .toSorted((a, b) => a.cue.start - b.cue.start || a.index - b.index)
     .map(({ cue }) => cue);
 }
 

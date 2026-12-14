@@ -82,7 +82,7 @@ function splitBlock(block: TextBlock): Draft[] {
 /** Indentation levels from the x of each item's marker, nearest 4 points. */
 function assignDepths(items: { x: number }[]): number[] {
   const steps: number[] = [];
-  for (const x of [...new Set(items.map((item) => item.x))].sort((p, q) => p - q)) {
+  for (const x of [...new Set(items.map((item) => item.x))].toSorted((p, q) => p - q)) {
     const last = steps.at(-1);
     if (last === undefined || x - last > 4) steps.push(x);
   }

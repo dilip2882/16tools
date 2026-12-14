@@ -183,7 +183,7 @@ function simplexSearch(
   let values = points.map(error);
 
   for (let step = 0; step < iterations; step += 1) {
-    const order = values.map((_, i) => i).sort((a, b) => (values[a] ?? 0) - (values[b] ?? 0));
+    const order = values.map((_, i) => i).toSorted((a, b) => (values[a] ?? 0) - (values[b] ?? 0));
     points = order.map((i) => points[i] as number[]);
     values = order.map((i) => values[i] as number);
     const best = values[0] ?? Infinity;

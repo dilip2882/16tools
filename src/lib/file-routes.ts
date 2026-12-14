@@ -115,7 +115,7 @@ export function routesFor(
   const takers = tools
     .filter((tool) => tool.href !== here.href)
     .filter((tool) => tool.accepts.some((token) => matchesToken(token, kind)))
-    .sort((a, b) => b.relevance - a.relevance || a.title.localeCompare(b.title));
+    .toSorted((a, b) => b.relevance - a.relevance || a.title.localeCompare(b.title));
   const feeders = takers.filter((tool) => feeds(tool, here.accept));
   return (feeders.length > 0 ? feeders : takers).slice(0, max);
 }

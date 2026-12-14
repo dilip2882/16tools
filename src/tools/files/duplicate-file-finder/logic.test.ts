@@ -233,8 +233,8 @@ describe('review probes', () => {
     });
     const result = await findDuplicates(items, all, hash);
     expect(result.groups).toHaveLength(1);
-    expect(result.groups[0]?.members.map((i) => items[i]?.path).sort()).toEqual(
-      ['фото/a.txt', '照片/c.txt'].sort(),
+    expect(result.groups[0]?.members.map((i) => items[i]?.path).toSorted()).toEqual(
+      ['фото/a.txt', '照片/c.txt'].toSorted(),
     );
     expect(result.hashed).toBe(4);
   });

@@ -46,9 +46,9 @@ const GREY = 0.1;
 
 export function sortSwatches(colors: readonly Swatch[], order: Options['order']): Swatch[] {
   const list = [...colors];
-  if (order === 'lightness') return list.sort((a, b) => luminance(b) - luminance(a));
+  if (order === 'lightness') return list.toSorted((a, b) => luminance(b) - luminance(a));
   if (order === 'hue') {
-    return list.sort((a, b) => {
+    return list.toSorted((a, b) => {
       const x = hsl(a);
       const y = hsl(b);
       const greyX = x.s < GREY;

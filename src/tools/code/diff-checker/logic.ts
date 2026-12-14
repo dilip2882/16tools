@@ -39,7 +39,7 @@ function canonical(value: unknown, depth: number, side: Side, indent: string): s
     return `[\n${items.join(',\n')}\n${indent}]`;
   }
   const record = value as Record<string, unknown>;
-  const keys = Object.keys(record).sort();
+  const keys = Object.keys(record).toSorted();
   if (keys.length === 0) return '{}';
   const entries = keys.map(
     (key) => `${inner}${JSON.stringify(key)}: ${canonical(record[key], depth + 1, side, inner)}`,

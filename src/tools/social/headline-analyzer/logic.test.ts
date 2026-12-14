@@ -137,7 +137,7 @@ describe('splitHeadlines and inspect', () => {
     expect(table?.kind).toBe('table');
     if (table?.kind !== 'table') return;
     const scores = table.rows.map((row) => Number(row[1]));
-    expect([...scores].sort((a, b) => b - a)).toEqual(scores);
+    expect(scores.toSorted((a, b) => b - a)).toEqual(scores);
     expect(table.rows.at(-1)?.[0]).toBe('Tomato growing tips');
   });
 

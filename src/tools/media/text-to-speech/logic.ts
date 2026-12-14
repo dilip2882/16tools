@@ -125,7 +125,7 @@ export function orderVoices(
   return voices
     .filter((voice) => allowOnline || voice.localService)
     .slice()
-    .sort(
+    .toSorted(
       (a, b) =>
         rank(a) - rank(b) ||
         a.lang.localeCompare(b.lang) ||

@@ -163,7 +163,7 @@ export function headers(): HeaderEntry[] {
     purpose: purposeOf(name),
     example,
     spec,
-  })).sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  })).toSorted((a, b) => a.name.localeCompare(b.name, 'en'));
 }
 
 /** At or below this many matches each header gets its full entry; above it, a table. */
@@ -173,7 +173,7 @@ export function findHeaders(query: string, direction: Inputs['direction']): Head
   const wanted = query.trim().toLowerCase().replace(/:$/, '');
   const words = wanted.split(/\s+/).filter(Boolean);
   // A header named exactly comes first; the others that mention it follow.
-  const all = headers().sort(
+  const all = headers().toSorted(
     (a, b) => Number(b.name.toLowerCase() === wanted) - Number(a.name.toLowerCase() === wanted),
   );
   return all.filter((entry) => {

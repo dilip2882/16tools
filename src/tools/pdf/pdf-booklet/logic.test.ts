@@ -46,7 +46,7 @@ describe('bookletOrder', () => {
       const padded = Math.ceil(count / 4) * 4;
       expect(sides).toHaveLength(padded / 2);
       const used = sides.flat().filter((page): page is number => page !== null);
-      expect(used.sort((a, b) => a - b)).toEqual([...Array(count).keys()]);
+      expect(used.toSorted((a, b) => a - b)).toEqual([...Array(count).keys()]);
       // On every side the two 1-based page numbers add up to padded + 1.
       for (const [left, right] of bookletOrder(padded)) {
         expect((left ?? 0) + (right ?? 0) + 2).toBe(padded + 1);

@@ -397,7 +397,7 @@ export class ResourceWalker {
   }
 
   result(): ResourceFacts {
-    const pages = (set: Set<number>) => [...set].sort((a, b) => a - b);
+    const pages = (set: Set<number>) => [...set].toSorted((a, b) => a - b);
     return {
       fonts: [...this.fonts.values()].map(({ pageSet, ...fact }) => ({
         ...fact,
@@ -768,7 +768,7 @@ export function readDocument(
   return {
     catalogVersion: catalogVersion && /^\d\.\d$/.test(catalogVersion) ? catalogVersion : null,
     pageCount: pages.length,
-    pageSizes: [...sizes.values()].sort((a, b) => b.count - a.count),
+    pageSizes: [...sizes.values()].toSorted((a, b) => b.count - a.count),
     tagged: r.bool(r.get(markInfo, 'Marked')) === true,
     structureTree: r.dict(r.get(catalog, 'StructTreeRoot')) !== undefined,
     suspectTags: r.bool(r.get(markInfo, 'Suspects')) === true,

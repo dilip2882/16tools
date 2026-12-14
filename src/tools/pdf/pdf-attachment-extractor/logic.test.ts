@@ -49,7 +49,7 @@ describe('extractAttachments', () => {
       mimeType: 'application/octet-stream',
     });
     const attachments = await extractAttachments(await pdf.save());
-    expect(attachments.map((item) => item.name).sort()).toEqual(['blob.bin', 'data.csv']);
+    expect(attachments.map((item) => item.name).toSorted()).toEqual(['blob.bin', 'data.csv']);
     const byName = new Map(attachments.map((item) => [item.name, item]));
     expect(read(byName.get('data.csv') as Attachment)).toBe(csv);
     expect([...(byName.get('blob.bin') as Attachment).bytes]).toEqual([0, 255, 1, 254]);

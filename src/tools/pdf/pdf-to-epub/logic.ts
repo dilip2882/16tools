@@ -362,7 +362,7 @@ export function chapterBookmarks(
       const top = (entry: OutlineEntry) => entry.top ?? Infinity;
       return chosen
         .map((entry, order) => ({ entry, order }))
-        .sort(
+        .toSorted(
           (a, b) => a.entry.page - b.entry.page || top(b.entry) - top(a.entry) || a.order - b.order,
         )
         .map(({ entry }) => entry);
@@ -475,7 +475,7 @@ export function splitByPages(
     else groups.set(group, [para]);
   }
   return [...groups.entries()]
-    .sort((a, b) => a[0] - b[0])
+    .toSorted((a, b) => a[0] - b[0])
     .map(([group, list]) => ({
       title: s.pageRange(group * size + 1, Math.min((group + 1) * size, Math.max(pageCount, 1))),
       paras: list,
@@ -543,7 +543,7 @@ export function bookStructure(
 
 /** "1–3, 7, 9–12": a list of page numbers as ranges. */
 export function pageRanges(pages: readonly number[]): string {
-  const sorted = [...new Set(pages)].sort((a, b) => a - b);
+  const sorted = [...new Set(pages)].toSorted((a, b) => a - b);
   const parts: string[] = [];
   let start = sorted[0];
   let previous = start;

@@ -120,7 +120,7 @@ export function findTextUrls(line: string): string[] {
     if (taken.some(([from, to]) => at >= from && at < to)) continue;
     found.push({ at, uri: code`mailto:${address}` });
   }
-  return found.sort((a, b) => a.at - b.at).map((item) => item.uri);
+  return found.toSorted((a, b) => a.at - b.at).map((item) => item.uri);
 }
 
 /** The fields of a pdf.js link annotation this tool reads. */
@@ -214,7 +214,7 @@ export function linkRows(
     if (!options.internal && 'toPage' in link) continue;
     rows.push(rowOf(link));
   }
-  return rows.sort((a, b) => a.page - b.page);
+  return rows.toSorted((a, b) => a.page - b.page);
 }
 
 /** One row per address, with every page it appears on, most used first. */
@@ -242,7 +242,7 @@ export function addressRows(rows: readonly LinkRow[]): AddressRow[] {
     // Prefer the address as a clickable link wrote it.
     if (row.source === 'link' && entry.seen === 'both') entry.target = row.target;
   }
-  return [...byKey.values()].sort(
+  return [...byKey.values()].toSorted(
     (a, b) => b.count - a.count || (a.pages[0] ?? 0) - (b.pages[0] ?? 0),
   );
 }

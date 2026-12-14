@@ -59,7 +59,7 @@ export function allocate(sizes: readonly number[], total: number): number[] {
   let left = total - quotas.reduce((sum, quota) => sum + quota, 0);
   const order = shares
     .map((share, index) => ({ index, fraction: share - Math.floor(share) }))
-    .sort((a, b) => b.fraction - a.fraction || a.index - b.index);
+    .toSorted((a, b) => b.fraction - a.fraction || a.index - b.index);
   for (const { index } of order) {
     if (left <= 0) break;
     if ((quotas[index] ?? 0) < (sizes[index] ?? 0)) {
@@ -106,7 +106,7 @@ export async function sampleCsv(
   } else {
     chosen = sample(indexes, size, random);
   }
-  chosen = options.keepOrder ? chosen.sort((a, b) => a - b) : shuffle(chosen, random);
+  chosen = options.keepOrder ? chosen.toSorted((a, b) => a - b) : shuffle(chosen, random);
 
   const asked = options.mode === 'count' ? Math.floor(options.count) : size;
   const complete = options.mode === 'count' && asked > total;

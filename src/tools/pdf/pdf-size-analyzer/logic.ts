@@ -171,7 +171,7 @@ export async function analyzeSize(data: Uint8Array): Promise<SizeAnalysis> {
       category: 'otherStreams',
       bytes,
       compressed: filters.length > 0,
-      pages: [...(usedOn.get(ref) ?? [])].sort((a, b) => a - b),
+      pages: [...(usedOn.get(ref) ?? [])].toSorted((a, b) => a - b),
     };
     if (fontStreams.has(ref)) {
       entry.category = 'fonts';
@@ -203,13 +203,13 @@ export async function analyzeSize(data: Uint8Array): Promise<SizeAnalysis> {
     entries.push(entry);
   }
 
-  entries.sort((a, b) => b.bytes - a.bytes);
+  const sortedEntries = entries.toSorted((a, b) => b.bytes - a.bytes);
   return {
     fileBytes: data.length,
     pageCount: pages.length,
     totals,
     structureBytes: Math.max(0, data.length - streamBytes),
-    largest: entries.slice(0, LARGEST_SHOWN),
+    largest: sortedEntries.slice(0, LARGEST_SHOWN),
     streamCount: entries.length,
     uncompressed,
   };
@@ -278,7 +278,7 @@ export function sizeReadout(analysis: SizeAnalysis): Readout {
     { key: 'structure' as const, bytes: analysis.structureBytes, count: 0 },
   ]
     .filter((row) => row.bytes > 0)
-    .sort((a, b) => b.bytes - a.bytes);
+    .toSorted((a, b) => b.bytes - a.bytes);
   const top = rows[0] ?? { key: 'structure' as const, bytes: 0 };
   const share = (category: Category | 'structure') =>
     fileBytes > 0

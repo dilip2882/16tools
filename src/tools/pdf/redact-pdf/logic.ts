@@ -133,7 +133,7 @@ export function linesOf(runs: readonly PlacedRun[]): Line[] {
       const text = run.text.normalize('NFC');
       return text === run.text ? run : { ...run, text };
     });
-  const sorted = [...flat].sort((a, b) => a.baseline - b.baseline || a.x0 - b.x0);
+  const sorted = flat.toSorted((a, b) => a.baseline - b.baseline || a.x0 - b.x0);
   const groups: PlacedRun[][] = [];
   for (const run of sorted) {
     const last = groups[groups.length - 1];
@@ -145,11 +145,10 @@ export function linesOf(runs: readonly PlacedRun[]): Line[] {
     } else groups.push([run]);
   }
   return groups.map((group) => {
-    group.sort((a, b) => a.x0 - b.x0);
     let text = '';
     const spans: Line['spans'] = [];
     let previous: PlacedRun | undefined;
-    for (const run of group) {
+    for (const run of group.toSorted((a, b) => a.x0 - b.x0)) {
       const gap = previous ? run.x0 - previous.x1 : 0;
       const spaced = text.endsWith(' ') || run.text.startsWith(' ');
       if (previous && gap > 0.15 * Math.max(previous.size, run.size) && !spaced) text += ' ';
@@ -281,7 +280,7 @@ export function pagesToFlatten(
   for (const page of [...boxes.map((box) => box.page), ...forced]) {
     if (Number.isInteger(page) && page >= 1 && page <= pageCount) pages.add(page);
   }
-  return [...pages].sort((a, b) => a - b);
+  return [...pages].toSorted((a, b) => a - b);
 }
 
 /** Refuses boxes that cannot be applied: too many, or one on a page the document lacks. */
@@ -469,7 +468,7 @@ export async function buildRedacted(
   }
 
   // Kept pages are in place in ascending order, so each picture goes in at its own number.
-  for (const number of [...byPage.keys()].sort((a, b) => a - b)) {
+  for (const number of [...byPage.keys()].toSorted((a, b) => a - b)) {
     hooks.signal?.throwIfAborted();
     const image = byPage.get(number);
     if (!image) continue;

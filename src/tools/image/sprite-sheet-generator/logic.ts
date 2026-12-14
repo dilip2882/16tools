@@ -83,7 +83,7 @@ export function maxRects(
 ): { x: number; y: number }[] | null {
   const order = sizes
     .map((size, index) => ({ ...size, index }))
-    .sort(
+    .toSorted(
       (a, b) =>
         Math.max(b.width, b.height) - Math.max(a.width, a.height) ||
         b.width * b.height - a.width * a.height ||

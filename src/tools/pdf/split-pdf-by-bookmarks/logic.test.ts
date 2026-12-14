@@ -101,7 +101,7 @@ async function withNames(
   }
   catalog.set(PDFName.of('Dests'), context.register(dests));
   const pairs: unknown[] = [];
-  for (const [name, page] of Object.entries(tree).sort(([a], [b]) => (a < b ? -1 : 1))) {
+  for (const [name, page] of Object.entries(tree).toSorted(([a], [b]) => (a < b ? -1 : 1))) {
     pairs.push(PDFString.of(name), context.obj({ D: [pages[page]?.ref, PDFName.of('Fit')] }));
   }
   const leaf = context.register(context.obj({ Names: pairs as never }));

@@ -76,7 +76,7 @@ describe('tunings', () => {
     const options = fields.tuning.options
       .map((option) => option.value)
       .filter((id) => id !== 'chromatic');
-    expect(options.sort()).toEqual(Object.keys(TUNINGS).sort());
+    expect(options.toSorted()).toEqual(Object.keys(TUNINGS).toSorted());
   });
 });
 

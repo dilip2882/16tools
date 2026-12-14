@@ -36,7 +36,7 @@ describe('summarise', () => {
       { path: 'b/c/y.txt', size: 2 },
       { path: 'loose.txt', size: 4 },
     ]);
-    expect(summary.folders.map((g) => g.name).sort()).toEqual(['a', 'b', 'b/c']);
+    expect(summary.folders.map((g) => g.name).toSorted()).toEqual(['a', 'b', 'b/c']);
   });
 
   it('accepts leading slashes and backslashes, and treats negative sizes as zero', () => {
@@ -59,8 +59,8 @@ describe('summarise', () => {
       { path: '__proto__/constructor.__proto__', size: 3 },
       { path: 'Фото/日本 😀.png', size: 4 },
     ]);
-    expect(summary.folders.map((g) => g.name).sort()).toEqual(['__proto__', 'Фото']);
-    expect(summary.extensions.map((g) => g.name).sort()).toEqual(['__proto__', 'png']);
+    expect(summary.folders.map((g) => g.name).toSorted()).toEqual(['__proto__', 'Фото']);
+    expect(summary.extensions.map((g) => g.name).toSorted()).toEqual(['__proto__', 'png']);
   });
 });
 

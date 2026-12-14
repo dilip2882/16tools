@@ -51,7 +51,7 @@ describe('pageFileName', () => {
 
   it('sorts in page order as plain text', () => {
     const names = [10, 2, 1, 11].map((page) => pageFileName('a.pdf', page, 11, 'png'));
-    expect([...names].sort()).toEqual([
+    expect(names.toSorted()).toEqual([
       'a-page-01.png',
       'a-page-02.png',
       'a-page-10.png',

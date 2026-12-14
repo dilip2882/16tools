@@ -102,7 +102,7 @@ export function parseItems(text: string): Map<number, Item> {
 export function serializeItems(items: ReadonlyMap<number, Item>): string {
   return [...items.entries()]
     .filter(([, item]) => !isDefault(item))
-    .sort(([a], [b]) => a - b)
+    .toSorted(([a], [b]) => a - b)
     .map(([index, item]) => {
       const parts: string[] = [];
       if (item.grow !== DEFAULT_ITEM.grow) parts.push(code`g${item.grow}`);
@@ -178,7 +178,7 @@ function rule(selector: string, properties: Record<string, string>): string {
 export function buildCss(options: Container & Pick<Options, 'count' | 'items'>): string {
   const rules = [rule('.container', containerProperties(options))];
   const items = parseItems(options.items);
-  for (const [index, item] of [...items.entries()].sort(([a], [b]) => a - b)) {
+  for (const [index, item] of [...items.entries()].toSorted(([a], [b]) => a - b)) {
     if (index > options.count) continue;
     const properties = itemProperties(item);
     if (Object.keys(properties).length > 0) {

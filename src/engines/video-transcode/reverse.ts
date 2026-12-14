@@ -139,7 +139,7 @@ export function backwardPass(
           );
         }
         if (!stopped()) await decoder.flush();
-        const frames = held.sort((a, b) => a.time - b.time);
+        const frames = held.toSorted((a, b) => a.time - b.time);
         held = [];
         let index = 0;
         try {

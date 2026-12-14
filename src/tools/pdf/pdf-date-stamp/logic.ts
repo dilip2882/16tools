@@ -16,7 +16,7 @@ export function pagesToStamp(options: Options, pageCount: number): number[] {
   const spec = options.select === 'list' ? options.pages : 'all';
   return [
     ...new Set(parsePageRanges(spec, pageCount, { allowDuplicates: true, allowDescending: true })),
-  ].sort((a, b) => a - b);
+  ].toSorted((a, b) => a - b);
 }
 
 /** The line printed on each page: the optional words before, then the date. */

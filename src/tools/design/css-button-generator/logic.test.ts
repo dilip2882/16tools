@@ -21,7 +21,7 @@ describe('css-button-generator', () => {
     const order = ['.button {', '.button:hover {', '.button:active {', '.button:focus-visible {'];
     const positions = order.map((selector) => css.indexOf(selector));
     expect(positions.every((position) => position >= 0)).toBe(true);
-    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    expect(positions.toSorted((a, b) => a - b)).toEqual(positions);
     expect(css).toContain('  font-weight: 600;');
     expect(css).toContain('  outline: 2px solid #0b7c78;');
   });

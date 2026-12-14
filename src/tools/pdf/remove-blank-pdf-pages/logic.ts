@@ -129,7 +129,7 @@ export function blankPages(scans: readonly PageScan[], thresholdPercent: number)
     .flatMap((scan) =>
       'measure' in scan && isBlank(scan.measure, thresholdPercent) ? [scan.pageIndex] : [],
     )
-    .sort((a, b) => a - b);
+    .toSorted((a, b) => a - b);
 }
 
 /** Pages measured but kept, closest to blank first (least ink), at most `count` of them. */
@@ -142,7 +142,7 @@ export function closestKept(
     .flatMap((scan) =>
       'measure' in scan && !isBlank(scan.measure, thresholdPercent) ? [scan] : [],
     )
-    .sort((a, b) => {
+    .toSorted((a, b) => {
       const order = (scan: typeof a) => (scan.measure.background === 'paper' ? 0 : 1);
       return order(a) - order(b) || a.measure.ink - b.measure.ink || a.pageIndex - b.pageIndex;
     })
@@ -152,7 +152,7 @@ export function closestKept(
 
 /** The pages the renderer could not draw, as zero-based indices. */
 export function failedPages(scans: readonly PageScan[]): number[] {
-  return scans.flatMap((scan) => ('failed' in scan ? [scan.pageIndex] : [])).sort((a, b) => a - b);
+  return scans.flatMap((scan) => ('failed' in scan ? [scan.pageIndex] : [])).toSorted((a, b) => a - b);
 }
 
 /** Marks exactly the given pages (zero-based, as in the file) for removal; the rest are kept. */
@@ -177,7 +177,7 @@ export function inkText(ink: number): string {
  * rest are counted, not listed.
  */
 export function pageRanges(numbers: readonly number[], limit = 12): string {
-  const sorted = [...new Set(numbers)].sort((a, b) => a - b);
+  const sorted = [...new Set(numbers)].toSorted((a, b) => a - b);
   const groups: { text: string; pages: number }[] = [];
   for (let at = 0; at < sorted.length; at += 1) {
     const start = sorted[at] as number;

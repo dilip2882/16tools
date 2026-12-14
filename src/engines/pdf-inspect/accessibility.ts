@@ -228,7 +228,7 @@ const CATALOG_ENTRIES = [
 ];
 
 function sortedPages(set: Set<number>): number[] {
-  return [...set].sort((a, b) => a - b);
+  return [...set].toSorted((a, b) => a - b);
 }
 
 type Frame = {
@@ -416,8 +416,8 @@ export function readStructure(
 
   facts.types = [...typeCounts.entries()]
     .map(([type, count]) => ({ type, count }))
-    .sort((a, b) => b.count - a.count || a.type.localeCompare(b.type));
-  facts.unmappedTypes = [...unmapped].sort();
+    .toSorted((a, b) => b.count - a.count || a.type.localeCompare(b.type));
+  facts.unmappedTypes = [...unmapped].toSorted();
   facts.figures.pagesWithout = sortedPages(figurePages);
   facts.tables.total = tables.length;
   facts.tables.withHeaderCells = tables.filter((table) => table.headers).length;
@@ -673,7 +673,7 @@ export function readAccessibility(
   };
   const entries = CATALOG_ENTRIES.filter((key) => dangling(catalog.get(r.lib.PDFName.of(key))));
   if (dangling(r.context.trailerInfo.Info)) entries.push('Info');
-  entries.sort();
+  const sortedEntries = entries.toSorted();
 
   const pageIndex = new Map<object, number>();
   for (const [index, node] of pages.entries()) pageIndex.set(node, index);
@@ -702,7 +702,7 @@ export function readAccessibility(
     tabs,
     content: r.encrypted ? null : readContent(r, pages, signal),
     unresolved: {
-      entries,
+      entries: sortedEntries,
       document: earlier.document,
       resources: earlier.resources,
       structure: structureMisses,

@@ -75,7 +75,7 @@ function spotNames(spaces: ColorSpaceFact[]): string[] {
     visit(space.base);
   };
   spaces.forEach(visit);
-  return [...names].sort((a, b) => a.localeCompare(b));
+  return [...names].toSorted((a, b) => a.localeCompare(b));
 }
 
 export function buildColorsReadout(result: PdfInspection): Readout {
@@ -190,7 +190,7 @@ export function buildColorsReadout(result: PdfInspection): Readout {
       title: s.colorsAnnotationsTitle,
       columns: [s.colorsAnnotationType, s.colorsCount, s.colorsPrints, s.colorsPage],
       rows: [...byType.entries()]
-        .sort((a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0]))
+        .toSorted((a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0]))
         .map(([type, entry]) => [
           type,
           String(entry.total),

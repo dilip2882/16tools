@@ -648,7 +648,7 @@ type Group = { title: string; findings: Finding[] };
 export function groupFindings(findings: readonly Finding[]): Group[] {
   const bySeverity = (a: Finding, b: Finding) =>
     SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity];
-  const failed = findings.filter((finding) => finding.status === 'fail').sort(bySeverity);
+  const failed = findings.filter((finding) => finding.status === 'fail').toSorted(bySeverity);
   const must = failed.filter((finding) => SEVERITY_RANK[finding.severity] <= 1);
   const should = failed.filter((finding) => SEVERITY_RANK[finding.severity] > 1);
   const unknown = findings.filter((finding) => finding.status === 'unknown');

@@ -90,7 +90,7 @@ const startsWithSpace = /^\s/u;
 const endsWithSpace = /\s$/u;
 
 function joinRuns(runs: TextRun[], size: number, rtl: boolean): string {
-  const ordered = [...runs].sort((p, q) => (rtl ? q.x - p.x : p.x - q.x));
+  const ordered = runs.toSorted((p, q) => (rtl ? q.x - p.x : p.x - q.x));
   let text = '';
   let previous: TextRun | null = null;
   for (const run of ordered) {
@@ -131,8 +131,9 @@ function dominantSize(runs: readonly TextRun[]): number {
  * those.
  */
 export function layoutLines(runs: readonly TextRun[]): TextLine[] {
-  const usable = runs.filter((run) => run.text.trim() !== '' && run.size > 0);
-  usable.sort((p, q) => q.y - p.y || p.x - q.x);
+  const usable = runs
+    .filter((run) => run.text.trim() !== '' && run.size > 0)
+    .toSorted((p, q) => q.y - p.y || p.x - q.x);
   const groups: { y: number; size: number; runs: TextRun[] }[] = [];
   for (const run of usable) {
     const last = groups.at(-1);
@@ -293,7 +294,7 @@ export function headingLevels(
   );
   const sizes = [
     ...new Set(blocks.filter((_, index) => isHeading[index]).map((b) => roundSize(b.size))),
-  ].sort((p, q) => q - p);
+  ].toSorted((p, q) => q - p);
   return blocks.map((block, index) =>
     isHeading[index] ? Math.min(deepest, sizes.indexOf(roundSize(block.size)) + 1) : 0,
   );

@@ -145,7 +145,7 @@ describe('zipOutputs', () => {
       { name: '日本.png', data: new Uint8Array(0) },
     ]);
     const files = unzipSync(zip);
-    expect(Object.keys(files).sort()).toEqual([
+    expect(Object.keys(files).toSorted()).toEqual([
       '__proto__ (renamed)',
       'a (2).jpg',
       'a.jpg',

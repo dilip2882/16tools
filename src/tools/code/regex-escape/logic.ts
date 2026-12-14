@@ -40,7 +40,7 @@ export function alternatives(text: string, flavor: Options['flavor']): string {
   if (lines.length === 0) return '';
   const sorted = lines
     .map((line, order) => ({ line, order, length: Array.from(line).length }))
-    .sort((a, b) => b.length - a.length || a.order - b.order)
+    .toSorted((a, b) => b.length - a.length || a.order - b.order)
     .map(({ line }) => escapeLiteral(line, flavor));
   return `(?:${sorted.join('|')})`;
 }

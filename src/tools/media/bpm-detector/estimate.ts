@@ -100,7 +100,7 @@ export function estimateTempo(
   const best = scores[bestIndex] ?? 0;
   if (!(best > 0.02)) return null;
 
-  const sorted = [...scores].sort((a, b) => a - b);
+  const sorted = scores.toSorted((a, b) => a - b);
   const median = sorted[Math.floor(sorted.length / 2)] ?? 0;
   const clarity = Math.max(0, Math.min(1, (best - median) / (1 - median)));
 
@@ -119,9 +119,9 @@ export function estimateTempo(
       if (Math.abs(tempo / bpm - 1) > 0.04) peaks.push({ bpm: tempo, strength: score / best });
     }
   }
-  peaks.sort((a, b) => b.strength - a.strength);
+  const sortedPeaks = peaks.toSorted((a, b) => b.strength - a.strength);
   const others: TempoCandidate[] = [];
-  for (const peak of peaks) {
+  for (const peak of sortedPeaks) {
     if (peak.strength < 0.5) break;
     if (others.every((other) => Math.abs(other.bpm / peak.bpm - 1) > 0.04)) others.push(peak);
     if (others.length === 2) break;

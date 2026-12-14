@@ -82,7 +82,7 @@ export function keyframeTimes(table: SampleTable): number[] {
   for (let i = 0; i < table.count; i += 1) {
     if (table.sync[i]) times.push(presentationTime(table, i));
   }
-  return times.sort((a, b) => a - b);
+  return times.toSorted((a, b) => a - b);
 }
 
 /**

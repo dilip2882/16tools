@@ -47,7 +47,7 @@ group('blankText', () => {
   });
 
   it('offers every character as an option and no other', () => {
-    expect(fields.character.options.map((o) => o.value).sort()).toEqual([...ids].sort());
+    expect(fields.character.options.map((o) => o.value).toSorted()).toEqual(ids.toSorted());
   });
 });
 

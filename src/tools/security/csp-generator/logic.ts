@@ -237,7 +237,7 @@ export function evaluate(policy: Policy): Finding[] {
   const order: Record<Severity, number> = { high: 0, medium: 1, low: 2, info: 3 };
   return findings
     .map((finding, index) => ({ finding, index }))
-    .sort((a, b) => order[a.finding.severity] - order[b.finding.severity] || a.index - b.index)
+    .toSorted((a, b) => order[a.finding.severity] - order[b.finding.severity] || a.index - b.index)
     .map(({ finding }) => finding);
 }
 

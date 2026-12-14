@@ -88,9 +88,9 @@ export function orderedLetters(counts: Counts, options: Options): [string, numbe
     if (options.alphabet === 'latin') {
       return Array.from(LATIN, (letter) => [letter, counts.letters.get(letter) ?? 0]);
     }
-    return [...counts.letters].sort((a, b) => a[0].localeCompare(b[0]));
+    return [...counts.letters].toSorted((a, b) => a[0].localeCompare(b[0]));
   }
-  return [...counts.letters].sort(byCount);
+  return [...counts.letters].toSorted(byCount);
 }
 
 function share(count: number, total: number): string {
@@ -105,7 +105,7 @@ export function letterFrequency(text: string, options: Options): Readout {
   if (counts.total === 0) {
     return { summary: { tone: 'warn', text: s.noLetters }, sections: ignoredNote };
   }
-  const ranked = [...counts.letters].sort(byCount);
+  const ranked = [...counts.letters].toSorted(byCount);
   const top = ranked[0];
   const ic = indexOfCoincidence(counts);
   const letters = orderedLetters(counts, options);
@@ -150,7 +150,7 @@ export function letterFrequency(text: string, options: Options): Readout {
   if (options.bigrams && counts.pairs.size > 0) {
     let pairsCounted = 0;
     for (const n of counts.pairs.values()) pairsCounted += n;
-    const pairs = [...counts.pairs].sort(byCount);
+    const pairs = [...counts.pairs].toSorted(byCount);
     sections.push({
       kind: 'table',
       title: s.pairTable,

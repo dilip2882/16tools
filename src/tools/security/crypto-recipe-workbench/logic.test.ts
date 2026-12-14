@@ -47,8 +47,8 @@ function build(...ops: string[]): EditorStep[] {
 describe('the picker', () => {
   it('lists every operation once, labelled with its category', () => {
     const options = pickerOptions();
-    expect(options.map((option) => option.value).sort()).toEqual(
-      OPERATIONS.map((operation) => operation.id).sort(),
+    expect(options.map((option) => option.value).toSorted()).toEqual(
+      OPERATIONS.map((operation) => operation.id).toSorted(),
     );
     expect(options.find((option) => option.value === 'sha-256')?.label).toBe('Hash: SHA-256');
     expect(options[0]?.label.startsWith('Encode: ')).toBe(true);

@@ -128,7 +128,7 @@ function sortGroups<T extends { size: number; count?: number }>(
   sort: Options['sort'],
   name: (item: T) => string,
 ): T[] {
-  return [...items].sort((a, b) => {
+  return items.toSorted((a, b) => {
     if (sort === 'name') return collator.compare(name(a), name(b));
     const primary = sort === 'count' ? (b.count ?? 0) - (a.count ?? 0) : b.size - a.size;
     return primary || b.size - a.size || collator.compare(name(a), name(b));

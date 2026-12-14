@@ -128,7 +128,7 @@ export function delayGroups(delaysMs: readonly number[]): { ms: number; count: n
   for (const ms of delaysMs) counts.set(ms, (counts.get(ms) ?? 0) + 1);
   return [...counts.entries()]
     .map(([ms, count]) => ({ ms, count }))
-    .sort((a, b) => b.count - a.count || a.ms - b.ms);
+    .toSorted((a, b) => b.count - a.count || a.ms - b.ms);
 }
 
 function delayText(delaysMs: readonly number[]): string {

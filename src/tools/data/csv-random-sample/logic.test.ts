@@ -38,7 +38,7 @@ describe('sampleCsv', () => {
     const result = await sampleCsv('a\n1\n2', opts({ count: 10 }));
     expect(result.complete).toBe(true);
     expect(result.summary).toBe(s.allRows(10, 2));
-    expect(lines(result.output).slice(1).sort()).toEqual(['1', '2']);
+    expect(lines(result.output).slice(1).toSorted()).toEqual(['1', '2']);
   });
 
   it('draws each row without repeats, and only rows of the table', async () => {
@@ -48,7 +48,7 @@ describe('sampleCsv', () => {
     expect(new Set(drawn).size).toBe(2000);
     expect(drawn.every((cell) => Number(cell) >= 0 && Number(cell) < 50_000)).toBe(true);
     // Kept in table order by default.
-    expect(drawn.map(Number)).toEqual([...drawn.map(Number)].sort((a, b) => a - b));
+    expect(drawn.map(Number)).toEqual([...drawn.map(Number)].toSorted((a, b) => a - b));
   });
 
   it('stratifies in proportion to each group', async () => {
@@ -75,8 +75,8 @@ describe('sampleCsv', () => {
     const csv = ['n', ...Array.from({ length: 200 }, (_, i) => String(i))].join('\n');
     const result = await sampleCsv(csv, opts({ count: 200, keepOrder: false, seed: 'x' }));
     const drawn = lines(result.output).slice(1).map(Number);
-    expect([...drawn].sort((x, y) => x - y)).toEqual(Array.from({ length: 200 }, (_, i) => i));
-    expect(drawn).not.toEqual([...drawn].sort((x, y) => x - y));
+    expect(drawn.toSorted((x, y) => x - y)).toEqual(Array.from({ length: 200 }, (_, i) => i));
+    expect(drawn).not.toEqual(drawn.toSorted((x, y) => x - y));
   });
 
   it('stratifies a percentage across hostile and Unicode group names', async () => {
