@@ -10,9 +10,9 @@ import {
   type ReactNode,
 } from 'react';
 import { selectSource } from '@/engines/pdf-pages';
-import { Button } from '../Button';
-import { Dropzone } from '../Dropzone';
-import { useStoredState } from '../hooks';
+import { Button } from '@/ui/Button';
+import { Dropzone } from '@/ui/Dropzone';
+import { useStoredState } from '@/ui/hooks';
 import type { PageDesk } from './desk';
 import { PageGrid, type GridSize, type PageFeatures } from './PageGrid';
 import { ActionBar, SelectionBar } from './PageToolbar';

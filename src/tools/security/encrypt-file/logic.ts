@@ -94,7 +94,7 @@ export async function encryptFile(
     blobSource(file),
     password,
     { kind: 'file', name: file.name, type: file.type },
-    { ...run, onPart: out.add },
+    { ...run, onPart: (part) => out.add(part) },
   );
   return { name: encryptedName(file.name), blob: out.finish() };
 }
@@ -121,7 +121,10 @@ export async function decryptFile(
   const start = new Uint8Array(await file.slice(0, 4).arrayBuffer());
   const source = (!looksEncrypted(start) ? await textBlockSource(file) : null) ?? blobSource(file);
   const out = createBlobCollector('');
-  const { meta } = await decrypt(source, password, { ...run, onPart: out.add });
+  const { meta } = await decrypt(source, password, {
+    ...run,
+    onPart: (part) => out.add(part),
+  });
   if (meta.kind === 'text') {
     return { name: s.decryptedText, blob: out.finish('text/plain;charset=utf-8') };
   }

@@ -9,7 +9,7 @@
  * worker, on the page and in Node.
  */
 
-import { code } from '../strings';
+import { code } from '@/lib/strings';
 
 /** The sample rates of MPEG-1, MPEG-2 and MPEG-2.5 layer III, highest first. */
 export const MP3_SAMPLE_RATES = [48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000];

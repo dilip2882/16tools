@@ -163,10 +163,9 @@ export function parseBinaryPlist(bytes: Uint8Array): { root: PlistValue; objects
         }
         return { type: 'string', value };
       }
-      case 0x8: {
+      case 0x8:
         need(ref, at + 2 + low);
         return { type: 'uid', value: readBig(bytes, at + 1, low + 1) };
-      }
       case 0xa:
       case 0xc: {
         const { length, next } = lengthAt(ref, marker, at);
@@ -343,13 +342,12 @@ function readElement(element: XmlElement): PlistValue {
       }
       return { type: 'date', value: ms };
     }
-    case 'data': {
+    case 'data':
       try {
         return { type: 'data', value: base64ToBytes(textOf(element)) };
       } catch {
         throw new ToolError(s.badData);
       }
-    }
   }
   throw new ToolError(s.unknownElement(element.name));
 }
@@ -480,7 +478,7 @@ export function toJson(root: PlistValue): Written {
     budget.tick(indent.length / 2);
     const inner = indent + '  ';
     switch (value.type) {
-      case 'dict': {
+      case 'dict':
         if (value.value.length === 0) return budget.add(parts, '{}');
         budget.add(parts, '{\n');
         value.value.forEach(([key, item], index) => {
@@ -489,8 +487,7 @@ export function toJson(root: PlistValue): Written {
           budget.add(parts, index < value.value.length - 1 ? ',\n' : '\n');
         });
         return budget.add(parts, code`${indent}}`);
-      }
-      case 'array': {
+      case 'array':
         if (value.value.length === 0) return budget.add(parts, '[]');
         budget.add(parts, '[\n');
         value.value.forEach((item, index) => {
@@ -499,7 +496,6 @@ export function toJson(root: PlistValue): Written {
           budget.add(parts, index < value.value.length - 1 ? ',\n' : '\n');
         });
         return budget.add(parts, code`${indent}]`);
-      }
       case 'string':
         return budget.add(parts, JSON.stringify(value.value));
       case 'integer':

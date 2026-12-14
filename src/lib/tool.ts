@@ -659,7 +659,7 @@ export function fieldValueProblem(definition: Field, value: unknown): string | n
   switch (definition.kind) {
     case 'toggle':
       return typeof value === 'boolean' ? null : 'must be true or false';
-    case 'number': {
+    case 'number':
       if (typeof value !== 'number' || !Number.isFinite(value)) return 'must be a number';
       if (definition.min !== undefined && value < definition.min) {
         return `must be at least ${definition.min}`;
@@ -668,7 +668,6 @@ export function fieldValueProblem(definition: Field, value: unknown): string | n
         return `must be at most ${definition.max}`;
       }
       return null;
-    }
     case 'select': {
       const choices = definition.options.map((option) => option.value);
       return typeof value === 'string' && choices.includes(value)

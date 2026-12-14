@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from 'react';
 import { planPages, type PageEntry } from '@/engines/pdf-pages';
 import { zipFiles } from '@/lib/download';
 import { isAbortError } from '@/lib/errors';
-import { DownloadButton } from '../actions';
-import { Button } from '../Button';
-import { ErrorNotice, Notice } from '../feedback';
-import { ProgressBar } from '../ProgressBar';
+import { DownloadButton } from '@/ui/actions';
+import { Button } from '@/ui/Button';
+import { ErrorNotice, Notice } from '@/ui/feedback';
+import { ProgressBar } from '@/ui/ProgressBar';
 import type { PageDesk } from './desk';
 import { s } from '@/strings/ui/pdf-pages';
 

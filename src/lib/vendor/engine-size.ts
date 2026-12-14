@@ -8,7 +8,7 @@
  * engine-size.test.ts computes them from vendor-manifest.json and fails when an engine update moves
  * them, so the copy cannot drift from what is downloaded.
  */
-import { ToolError } from '../errors';
+import { ToolError } from '@/lib/errors';
 
 export const ENGINE_DOWNLOAD_MB = {
   heif: 1,

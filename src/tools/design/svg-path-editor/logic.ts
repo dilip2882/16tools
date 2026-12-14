@@ -794,14 +794,13 @@ export function analyzePath(commands: readonly PathCommand[]): PathAnalysis {
         lastQuadCtrl = null;
         break;
       }
-      case 'Z': {
+      case 'Z':
         end = { x: sx, y: sy };
         length += Math.hypot(sx - cx, sy - cy);
         segmentD = code`M ${cx} ${cy} L ${sx} ${sy}`;
         lastCubicCtrl = null;
         lastQuadCtrl = null;
         break;
-      }
     }
 
     segments.push({ index, type: cmd.type, start, end, segmentD });
@@ -896,11 +895,10 @@ export function toAbsolute(commands: readonly PathCommand[]): PathCommand[] {
         cy = ny;
         return { type: 'A', values: [rx, ry, rot, lg, sw, nx, ny] };
       }
-      case 'Z': {
+      case 'Z':
         cx = sx;
         cy = sy;
         return { type: 'Z', values: [] };
-      }
       case 'a':
       case 'c':
       case 'h':
@@ -1013,11 +1011,10 @@ function applyCasePattern(
         cy = ny;
         return out;
       }
-      case 'Z': {
+      case 'Z':
         cx = sx;
         cy = sy;
         return { type: wantRel ? 'z' : 'Z', values: [] };
-      }
       case 'a':
       case 'c':
       case 'h':

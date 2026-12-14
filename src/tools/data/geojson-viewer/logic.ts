@@ -246,7 +246,7 @@ function readGeometry(
       if (line) shapes.lines.push(line);
       break;
     }
-    case 'MultiLineString': {
+    case 'MultiLineString':
       if (!Array.isArray(coords)) {
         issues.add('error', coordsPath, s.notArrayOfLines);
         break;
@@ -256,13 +256,12 @@ function readGeometry(
         if (line) shapes.lines.push(line);
       });
       break;
-    }
     case 'Polygon': {
       const polygon = readPolygon(coords, coordsPath, issues, state);
       if (polygon) shapes.polygons.push(polygon);
       break;
     }
-    default: {
+    default:
       if (!Array.isArray(coords)) {
         issues.add('error', coordsPath, s.notArrayOfPolygons);
         break;
@@ -271,7 +270,6 @@ function readGeometry(
         const polygon = readPolygon(item, code`${coordsPath}[${i}]`, issues, state);
         if (polygon) shapes.polygons.push(polygon);
       });
-    }
   }
   return type;
 }

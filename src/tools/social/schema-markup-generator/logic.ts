@@ -215,7 +215,7 @@ export function buildSchema(input: Inputs): SchemaResult {
   const image = checkUrl(input.image, s.image);
 
   switch (input.type) {
-    case 'article': {
+    case 'article':
       data['@type'] = input.articleType;
       put(data, 'headline', name);
       put(data, 'description', description);
@@ -230,7 +230,6 @@ export function buildSchema(input: Inputs): SchemaResult {
       put(data, 'dateModified', checkDate(input.dateModified, s.dateModified));
       put(data, 'mainEntityOfPage', url);
       break;
-    }
     case 'product': {
       data['@type'] = code`Product`;
       put(data, 'name', name);
@@ -306,7 +305,7 @@ export function buildSchema(input: Inputs): SchemaResult {
       put(data, 'url', url);
       break;
     }
-    case 'recipe': {
+    case 'recipe':
       data['@type'] = code`Recipe`;
       put(data, 'name', name);
       put(data, 'description', description);
@@ -333,7 +332,6 @@ export function buildSchema(input: Inputs): SchemaResult {
       put(data, 'aggregateRating', rating(input));
       put(data, 'url', url);
       break;
-    }
   }
   return { data, warnings };
 }

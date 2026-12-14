@@ -19,7 +19,7 @@ import {
   type PageDeskState,
   type PageFeatures,
 } from '@/ui/pdf-pages';
-import { toggleRemoved } from '@/engines/pdf-pages';
+import { toggleRemoved, type PageList } from '@/engines/pdf-pages';
 import {
   blankPages,
   closestKept,
@@ -55,9 +55,9 @@ function BlankCheck({ desk }: { desk: PageDeskState }) {
   const [run, setRun] = useState(0);
   const source = desk.sources[0];
   const reader = source ? desk.reader(source.id) : undefined;
-  const apply = useRef(desk.apply);
+  const apply = useRef((change: (list: PageList) => PageList) => desk.apply(change));
   useEffect(() => {
-    apply.current = desk.apply;
+    apply.current = (change) => desk.apply(change);
   });
   const stopper = useRef<() => void>(() => undefined);
 

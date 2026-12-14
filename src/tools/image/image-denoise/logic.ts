@@ -107,8 +107,9 @@ export function bilateralFilter(
   const size = 2 * r + 1;
   const spatial = new Float32Array(size * size);
   for (let dy = -r; dy <= r; dy++) {
-    for (let dx = -r; dx <= r; dx++)
+    for (let dx = -r; dx <= r; dx++) {
       spatial[(dy + r) * size + dx + r] = Math.exp(-(dx * dx + dy * dy) / (2 * sigmaS * sigmaS));
+    }
   }
   // Indexed by the summed squared difference of the three channels. Past maxD the weight is under
   // 1.7e-5 (< 0.2 LSB worst-case tail), keeping the LUT compact while letting edges skip distant taps.

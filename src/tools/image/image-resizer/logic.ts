@@ -47,14 +47,13 @@ export function targetSize(source: Size, options: ResizeOptions): Size {
       const factor = options.percent / 100;
       return check({ width: source.width * factor, height: source.height * factor });
     }
-    case 'exact': {
+    case 'exact':
       if (!(options.width > 0 && options.height > 0)) {
         throw new ToolError(s.enterBothAWidth, {
           detail: s.useFitWithinIf,
         });
       }
       return check({ width: options.width, height: options.height });
-    }
     case 'fit': {
       const maxWidth = options.width > 0 ? options.width : Number.POSITIVE_INFINITY;
       const maxHeight = options.height > 0 ? options.height : Number.POSITIVE_INFINITY;

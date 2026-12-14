@@ -6,7 +6,7 @@
  * qpdf's command line is never exposed. Each job builds its own argument list
  * from checked options, so nothing a person types becomes an option.
  */
-import { ToolError } from '../errors';
+import { ToolError } from '@/lib/errors';
 import { s } from '@/strings/vendor/qpdf';
 
 /** What a reader of an encrypted PDF may do without the owner password. */

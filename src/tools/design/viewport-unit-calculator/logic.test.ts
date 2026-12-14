@@ -40,10 +40,11 @@ describe('conversions', () => {
 
   it('round-trips', () => {
     for (const { width, height } of COMMON_VIEWPORTS) {
-      for (const value of [0, 1, 33.3, 100, -5])
+      for (const value of [0, 1, 33.3, 100, -5]) {
         expect(
           pxToUnits(unitsToPx(value, 'vmax', width, height), 'vmax', width, height),
         ).toBeCloseTo(value, 10);
+      }
     }
   });
 });

@@ -13,7 +13,9 @@ async function write(
   onProgress: (done: number, total: number) => void,
 ): Promise<Uint8Array> {
   const bytes = await writePosterPdf(plan, guide, (request) => slice(request), {
-    onProgress: (done, total) => void onProgress(done, total),
+    onProgress: (done, total) => {
+      onProgress(done, total);
+    },
   });
   return transfer(bytes, [bytes.buffer]);
 }

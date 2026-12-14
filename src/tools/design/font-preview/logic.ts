@@ -161,7 +161,7 @@ export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
   const rawAxes = read(font, 'variationAxes');
   const axes: FontAxis[] = [];
   if (rawAxes && typeof rawAxes === 'object') {
-    for (const [tag, axis] of Object.entries(rawAxes as Record<string, unknown>))
+    for (const [tag, axis] of Object.entries(rawAxes as Record<string, unknown>)) {
       axes.push({
         tag,
         name: typeof read(axis, 'name') === 'string' ? String(read(axis, 'name')) : tag,
@@ -169,6 +169,7 @@ export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
         default: finite(read(axis, 'default')),
         max: finite(read(axis, 'max')),
       });
+    }
   }
 
   const os2 = read(font, 'OS/2');

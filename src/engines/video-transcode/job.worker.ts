@@ -87,7 +87,7 @@ const api = {
           if (fraction - last >= 0.01 || fraction >= 1 || clip !== lastClip) {
             last = fraction;
             lastClip = clip;
-            void onProgress(fraction, clip);
+            onProgress(fraction, clip);
           }
         },
         nextFrame: nextFrame ?? undefined,
@@ -128,7 +128,7 @@ const api = {
       onProgress: (fraction) => {
         if (fraction - last >= 0.01 || fraction >= 1) {
           last = fraction;
-          void onProgress(fraction);
+          onProgress(fraction);
         }
       },
       nextFrame: nextFrame ?? undefined,

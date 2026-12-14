@@ -396,12 +396,14 @@ describe('jsonToCsv', () => {
       if (roll < 0.95) return null;
       return Math.round(random() * 1e6) / 1000;
     };
-    const cell = (item: unknown): string =>
-      item === null || item === undefined
-        ? ''
-        : typeof item === 'object'
-          ? JSON.stringify(item)
-          : String(item);
+    const cell = (item: unknown): string => {
+      if (item === null || item === undefined) return '';
+      if (typeof item === 'object') return JSON.stringify(item);
+      if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') {
+        return String(item);
+      }
+      return '';
+    };
 
     for (let run = 0; run < 300; run += 1) {
       const rows = Array.from({ length: 1 + Math.floor(random() * 4) }, () => record(2, 1));

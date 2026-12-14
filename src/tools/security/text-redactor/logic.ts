@@ -336,14 +336,13 @@ export function maskValue(value: string, kind: Kind, mask: Options['mask']): str
       return repeatPerCharacter(value, '█');
     case 'asterisk':
       return repeatPerCharacter(value, '*');
-    case 'partial': {
+    case 'partial':
       if (kind === 'email') {
         const at = value.indexOf('@');
         return `${value.slice(0, 1)}${'•'.repeat(Math.max(at - 1, 1))}${value.slice(at)}`;
       }
       if (kind === 'card' || kind === 'phone') return keepLastFour(value);
       return repeatPerCharacter(value, '•');
-    }
   }
 }
 

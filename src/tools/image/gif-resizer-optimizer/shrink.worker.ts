@@ -11,7 +11,7 @@ async function shrink(bytes: Uint8Array, options: Options, onProgress: Progress)
       if (stage === lastStage && fraction - last < 0.01 && fraction < 1) return;
       last = fraction;
       lastStage = stage;
-      void onProgress(fraction, stage, done, total);
+      onProgress(fraction, stage, done, total);
     },
   });
   return transfer(outcome, [outcome.bytes.buffer]);

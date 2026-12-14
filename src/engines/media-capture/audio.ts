@@ -273,8 +273,8 @@ export function createLevelMeter(stream: MediaStream): LevelMeter | null {
       }
       return { rmsDb: toDbfs(rmsOf(samples)), peakDb: toDbfs(peakOf(samples)) };
     },
-    resume: graph.resume,
-    close: graph.close,
+    resume: () => graph.resume(),
+    close: () => graph.close(),
   };
 }
 
@@ -329,8 +329,8 @@ export function createAudioTap(stream: MediaStream, { size = 2048 } = {}): Audio
       }
       return samples;
     },
-    resume: graph.resume,
-    close: graph.close,
+    resume: () => graph.resume(),
+    close: () => graph.close(),
   };
 }
 

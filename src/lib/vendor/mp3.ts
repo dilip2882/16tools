@@ -27,7 +27,7 @@
  * loaded by URL in the worker; never import its npm package (a test and the
  * build both fail if anything does).
  */
-import { abortError, ToolError } from '../errors';
+import { abortError, ToolError } from '@/lib/errors';
 import { ENGINE_DOWNLOAD_KB, engineUnavailable } from './engine-size';
 import type { LameSettings } from './mp3-engine';
 import { mp3Bitrate, mp3SampleRate } from './mp3-format';

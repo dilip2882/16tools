@@ -610,8 +610,9 @@ export function mixChannels(planes: Float32Array[], count: number): Float32Array
   if (count === 1 || planes.length === 1) {
     const mono = new Float32Array(length);
     for (const plane of planes) {
-      for (let i = 0; i < length; i += 1)
+      for (let i = 0; i < length; i += 1) {
         mono[i] = (mono[i] ?? 0) + (plane[i] ?? 0) / planes.length;
+      }
     }
     return count === 1 ? [mono] : [mono, mono.slice()];
   }

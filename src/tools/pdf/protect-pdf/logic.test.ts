@@ -373,7 +373,8 @@ describe('running each mode', () => {
   it('refuses a changed file that the old password still opens', async () => {
     const engine = fakeEngine();
     const leaky: typeof engine = {
-      write: engine.write,
+      write: (job, input, password, signal, onProgress) =>
+        engine.write(job, input, password, signal, onProgress),
       // An engine whose result still opened with anything given to it.
       check: async (input, password) =>
         password === 'old open' && decode(input)?.user === 'new open'

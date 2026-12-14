@@ -9,7 +9,7 @@
  * added to scripts/copy-vendor.mjs.
  */
 import type { Worker as OcrWorker } from 'tesseract.js';
-import { ToolError } from '../errors';
+import { ToolError } from '@/lib/errors';
 import { ENGINE_DOWNLOAD_MB, engineUnavailable } from './engine-size';
 import { absoluteVendorUrl, vendorUrls } from './urls';
 import { s } from '@/strings/vendor/tesseract';

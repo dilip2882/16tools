@@ -271,7 +271,7 @@ function normalize(root: unknown): { data: Value; count: number } {
     if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
       return value;
     }
-    return value === null ? null : String(value);
+    return null;
   };
   const data = copy(root, 0);
   return { data, count: leaves };
@@ -449,7 +449,8 @@ export async function convertConfig(input: string, options: Options): Promise<Co
     parsed = parseEnv(input);
     if (options.types) {
       for (const key of Object.keys(parsed.data)) {
-        put(parsed.data, key, typeValue(String(parsed.data[key] ?? '')));
+        const raw = parsed.data[key];
+        put(parsed.data, key, typeValue(typeof raw === 'string' ? raw : ''));
       }
     }
   } else if (format === 'ini') parsed = parseIni(input, options.types);

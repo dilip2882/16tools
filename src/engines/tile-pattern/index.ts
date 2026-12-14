@@ -138,8 +138,9 @@ export function tileShapes(spec: PatternSpec): TileShape[] {
           [size, 0],
           [0, size],
           [size, size],
-        ] as const)
+        ] as const) {
           dots.push({ type: 'circle', cx, cy, r });
+        }
       }
       return dots;
     }
@@ -262,7 +263,7 @@ export function patternCss(spec: PatternSpec, foreground: string): CssPattern {
       if (spec.stagger) at(dot, code`${num(size / 2)}px ${num(size / 2)}px`);
       break;
     }
-    case 'stripes': {
+    case 'stripes':
       if (spec.direction === 'horizontal' || spec.direction === 'vertical') {
         const toward = spec.direction === 'horizontal' ? 'bottom' : 'right';
         at(
@@ -279,7 +280,6 @@ export function patternCss(spec: PatternSpec, foreground: string): CssPattern {
         );
       }
       break;
-    }
     case 'checks':
       at(code`conic-gradient(${fg} 0 25%, transparent 0 50%, ${fg} 0 75%, transparent 0)`);
       break;

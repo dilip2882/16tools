@@ -8,8 +8,8 @@
  *   const page = await pdf.getPage(1);
  */
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { ToolError } from '../errors';
-import { lazyLib } from '../lazy';
+import { ToolError } from '@/lib/errors';
+import { lazyLib } from '@/lib/lazy';
 import { ENGINE_DOWNLOAD_MB, engineUnavailable } from './engine-size';
 import { absoluteVendorUrl, vendorUrls } from './urls';
 import { s } from '@/strings/vendor/pdfjs';

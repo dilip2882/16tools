@@ -161,7 +161,7 @@ export function PageGrid({
   const [thumbnails] = useState(() => {
     const pending = new Set<string>();
     return createThumbnails({
-      reader: desk.reader,
+      reader: (source) => desk.reader(source),
       onFailure: (cell) => {
         const id = cell.dataset.pageId;
         if (!id) return;

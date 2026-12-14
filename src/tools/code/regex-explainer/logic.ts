@@ -478,8 +478,10 @@ function humanize(name: string): string {
 
 function explainProperty(node: RawNode): string {
   const negative = node.negative === true;
-  const name = String(node.canonicalName ?? node.name ?? '');
-  const value = String(node.canonicalValue ?? node.value ?? '');
+  const rawName = node.canonicalName ?? node.name ?? '';
+  const name = typeof rawName === 'string' ? rawName : '';
+  const rawValue = node.canonicalValue ?? node.value ?? '';
+  const value = typeof rawValue === 'string' ? rawValue : '';
   if (node.binary === true) return s.propertyBinary(name, negative);
   if (name === 'General_Category') return s.propertyCategory(humanize(value), negative);
   if (name === 'Script') return s.propertyScript(humanize(value), negative);

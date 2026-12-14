@@ -9,7 +9,9 @@ async function change(
   onProgress: (done: number, total: number) => void,
 ): Promise<Uint8Array> {
   const out = await changeSpeed(bytes, options, {
-    onProgress: (done, total) => void onProgress(done, total),
+    onProgress: (done, total) => {
+      onProgress(done, total);
+    },
   });
   return transfer(out, [out.buffer]);
 }

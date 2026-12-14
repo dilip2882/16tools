@@ -430,7 +430,7 @@ describe('planSheets', () => {
     const measured = (words: number) => {
       let calls = 0;
       const counting: FontMetrics = {
-        faceFor: metrics.faceFor,
+        faceFor: (character, style) => metrics.faceFor(character, style),
         widthOf: (text, face, size) => {
           calls += 1;
           return metrics.widthOf(text, face, size);

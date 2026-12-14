@@ -67,7 +67,6 @@ async function loadParser(): Promise<Parser> {
     parseAttributeValue: false,
     trimValues: false,
     processEntities: false,
-    htmlEntities: false,
     ignoreDeclaration: true,
     ignorePiTags: true,
     allowBooleanAttributes: true,
@@ -98,14 +97,24 @@ function toElements(nodes: unknown, part: string): El[] {
         if (key === ':@') continue;
         const value = record[key];
         if (key === '#text') {
-          frame.parent.text += decodeEntities(String(value ?? ''));
+          const text = value ?? '';
+          frame.parent.text += decodeEntities(
+            typeof text === 'string' || typeof text === 'number' || typeof text === 'boolean'
+              ? String(text)
+              : '',
+          );
           continue;
         }
         const attrs: Record<string, string> = Object.create(null) as Record<string, string>;
         const rawAttrs = record[':@'];
         if (rawAttrs && typeof rawAttrs === 'object') {
           for (const [name, attr] of Object.entries(rawAttrs as Record<string, unknown>)) {
-            attrs[name] = decodeEntities(String(attr ?? ''));
+            const text = attr ?? '';
+            attrs[name] = decodeEntities(
+              typeof text === 'string' || typeof text === 'number' || typeof text === 'boolean'
+                ? String(text)
+                : '',
+            );
           }
         }
         const element: El = { name: key, attrs, children: [], text: '' };

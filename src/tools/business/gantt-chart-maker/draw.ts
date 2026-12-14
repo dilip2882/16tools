@@ -24,7 +24,7 @@ export function drawChart(context: CanvasRenderingContext2D, chart: Chart): void
         context.lineTo(Math.round(shape.x2) + 0.5, Math.round(shape.y2) + 0.5);
         context.stroke();
         break;
-      case 'path': {
+      case 'path':
         context.strokeStyle = shape.stroke;
         context.lineWidth = 1.25;
         context.beginPath();
@@ -34,8 +34,7 @@ export function drawChart(context: CanvasRenderingContext2D, chart: Chart): void
         });
         context.stroke();
         break;
-      }
-      case 'polygon': {
+      case 'polygon':
         context.fillStyle = shape.fill;
         context.beginPath();
         shape.points.forEach(([x, y], index) => {
@@ -45,7 +44,6 @@ export function drawChart(context: CanvasRenderingContext2D, chart: Chart): void
         context.closePath();
         context.fill();
         break;
-      }
       case 'text':
         context.fillStyle = shape.fill;
         context.font = `${shape.weight === 'bold' ? 'bold ' : ''}${shape.size}px ${FONT_FAMILY}`;

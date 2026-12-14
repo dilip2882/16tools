@@ -165,7 +165,11 @@ function attributesOf(node: XmlNode): [string, string][] {
   if (!attrs || typeof attrs !== 'object') return [];
   return Object.entries(attrs as Record<string, unknown>).map(([name, value]) => [
     unguard(name),
-    decodeXmlEntities(typeof value === 'string' ? value : String(value ?? '')),
+    decodeXmlEntities(
+      typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+        ? String(value)
+        : '',
+    ),
   ]);
 }
 

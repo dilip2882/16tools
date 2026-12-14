@@ -35,7 +35,9 @@ async function run(
   onProgress: (fraction: number, frame: number | null) => void,
 ): Promise<{ bytes: Uint8Array; report: JobReport }> {
   const result = await addTextToGif(bytes, settings, stamp, {
-    onProgress: (fraction, frame) => void onProgress(fraction, frame),
+    onProgress: (fraction, frame) => {
+      onProgress(fraction, frame);
+    },
   });
   return transfer(result, [result.bytes.buffer]);
 }

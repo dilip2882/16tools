@@ -78,12 +78,11 @@ function field(label: string): HTMLInputElement {
 
 /** Types text one character at a time, as a keyboard does, then leaves the field. */
 function typeInto(label: string, text: string) {
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
   act(() => field(label).focus());
   for (let i = 1; i <= text.length; i += 1) {
     act(() => {
       const input = field(label);
-      setter?.call(input, text.slice(0, i));
+      setInputValue(input, text.slice(0, i));
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
   }
@@ -92,15 +91,18 @@ function typeInto(label: string, text: string) {
 
 /** Sets the field's text step by step, as typing and deleting do, without leaving it. */
 function edit(label: string, ...texts: string[]) {
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
   act(() => field(label).focus());
   for (const text of texts) {
     act(() => {
       const input = field(label);
-      setter?.call(input, text);
+      setInputValue(input, text);
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
   }
+}
+
+function setInputValue(input: HTMLInputElement, value: string) {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, value);
 }
 
 function key(label: string, name: string) {
@@ -167,11 +169,10 @@ describe('typing positions', () => {
   });
 
   it('applies a typed position on Enter, before the field is left', () => {
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
     act(() => field(s.guide(3)).focus());
     for (const text of ['3', '35', '350']) {
       act(() => {
-        setter?.call(field(s.guide(3)), text);
+        setInputValue(field(s.guide(3)), text);
         field(s.guide(3)).dispatchEvent(new Event('input', { bubbles: true }));
       });
     }

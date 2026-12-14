@@ -2,9 +2,9 @@
 
 import { LockKeyhole } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '../Button';
-import { TextInput } from '../controls';
-import { Spinner } from '../primitives';
+import { Button } from '@/ui/Button';
+import { TextInput } from '@/ui/controls';
+import { Spinner } from '@/ui/primitives';
 import { s } from '@/strings/ui/pdf-stage';
 
 export interface PasswordPromptProps {

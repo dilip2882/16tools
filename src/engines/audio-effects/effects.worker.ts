@@ -23,7 +23,7 @@ const api = {
             // Each report is a message to the page: one per percent is plenty.
             if (fraction - reported < 0.01 && fraction < 1) return;
             reported = fraction;
-            void onProgress(fraction * 0.97);
+            onProgress(fraction * 0.97);
           }
         : undefined,
     });

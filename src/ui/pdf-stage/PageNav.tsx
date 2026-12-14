@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { IconButton } from '../Button';
+import { IconButton } from '@/ui/Button';
 import { s } from '@/strings/ui/pdf-stage';
 
 export interface PageNavProps {

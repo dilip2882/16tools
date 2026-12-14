@@ -140,6 +140,12 @@ export const field = {
   },
 };
 
+function rawText(raw: unknown): string {
+  return typeof raw === 'string' || typeof raw === 'number' || typeof raw === 'boolean'
+    ? String(raw)
+    : '';
+}
+
 export function defaultValues<F extends Fields>(fields: F): FieldValues<F> {
   const values: Record<string, FieldValue> = {};
   for (const [key, definition] of Object.entries(fields)) values[key] = definition.default;
@@ -155,7 +161,7 @@ export function coerceValue(definition: Field, raw: unknown): FieldValue {
       if (raw === '0' || raw === 'false') return false;
       return definition.default;
     case 'number': {
-      const parsed = typeof raw === 'number' ? raw : Number.parseFloat(String(raw ?? ''));
+      const parsed = typeof raw === 'number' ? raw : Number.parseFloat(rawText(raw));
       if (!Number.isFinite(parsed)) return definition.default;
       let value = parsed;
       if (definition.min !== undefined) value = Math.max(definition.min, value);
@@ -163,13 +169,13 @@ export function coerceValue(definition: Field, raw: unknown): FieldValue {
       return value;
     }
     case 'select': {
-      const value = String(raw ?? '');
+      const value = rawText(raw);
       return definition.options.some((option) => option.value === value)
         ? value
         : definition.default;
     }
     case 'color': {
-      const value = String(raw ?? '').trim();
+      const value = rawText(raw).trim();
       return /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : definition.default;
     }
     case 'text': {

@@ -158,11 +158,12 @@ export function sheetLayout(paper: Paper, photo: { width: number; height: number
   const top = (page.height - usedH) / 2;
   const cells: Sheet['cells'] = [];
   for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++)
+    for (let c = 0; c < cols; c++) {
       cells.push({
         x: left + c * (photo.width + SHEET_GAP),
         y: top + r * (photo.height + SHEET_GAP),
       });
+    }
   }
   return { width: page.width, height: page.height, cols, rows, cells };
 }

@@ -119,11 +119,11 @@ function useComparison(a: OpenedPdf, b: OpenedPdf) {
     texts,
     scans,
     status,
-    stop() {
+    stop: () => {
       running.current?.abort();
       setStatus({ phase: 'stopped' });
     },
-    resume() {
+    resume: () => {
       setStatus(
         kept.current.texts
           ? { phase: 'scanning', page: kept.current.scans.filter(Boolean).length + 1 }

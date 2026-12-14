@@ -147,7 +147,7 @@ export async function convert(input: string, options: Options): Promise<Conversi
   let documents: unknown[];
   try {
     // YAML 1.2 dropped << merge keys, but CI files and Compose files depend on them.
-    documents = yaml.loadAll(input, null, {
+    documents = yaml.loadAll(input, {
       maxDepth: MAX_PARSE_DEPTH,
       schema: yaml.CORE_SCHEMA.withTags(yaml.mergeTag),
     });

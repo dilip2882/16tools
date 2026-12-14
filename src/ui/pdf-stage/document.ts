@@ -30,7 +30,7 @@ export type PdfFileState =
 export interface PdfFile {
   state: PdfFileState;
   /** Tries a password on a file that is waiting for one. */
-  unlock(password: string): void;
+  unlock: (password: string) => void;
 }
 
 function needsPassword(error: unknown): boolean {

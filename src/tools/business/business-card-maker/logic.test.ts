@@ -134,8 +134,9 @@ describe('layoutFront', () => {
         for (let index = 1; index < lines.length; index += 1) {
           const previous = lines[index - 1];
           const current = lines[index];
-          if (previous && current)
+          if (previous && current) {
             expect(current.y - current.size).toBeGreaterThanOrEqual(previous.y - 0.01);
+          }
         }
       }
     }

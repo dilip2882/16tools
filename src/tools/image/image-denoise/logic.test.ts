@@ -32,11 +32,13 @@ function naiveMedian(p: Pixels, r: number): Uint8ClampedArray<ArrayBuffer> {
       const i = (y * p.width + x) * 4;
       for (let c = 0; c < 3; c++) {
         const values: number[] = [];
-        for (let dy = -r; dy <= r; dy++)
-          for (let dx = -r; dx <= r; dx++)
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
             values.push(
               p.data[(clamp(y + dy, p.height) * p.width + clamp(x + dx, p.width)) * 4 + c] ?? 0,
             );
+          }
+        }
         values.sort((a, b) => a - b);
         out[i + c] = values[(values.length - 1) / 2] ?? 0;
       }

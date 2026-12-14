@@ -72,8 +72,11 @@ describe('convertColor', () => {
       'rgb(8 12 255)',
     ];
     for (let r = 0; r <= 255; r += 15) {
-      for (let g = 0; g <= 255; g += 15)
-        for (let b = 0; b <= 255; b += 15) inputs.push(`rgb(${r} ${g} ${b})`);
+      for (let g = 0; g <= 255; g += 15) {
+        for (let b = 0; b <= 255; b += 15) {
+          inputs.push(`rgb(${r} ${g} ${b})`);
+        }
+      }
     }
 
     const failures: string[] = [];
@@ -211,8 +214,9 @@ describe('convertColor', () => {
       'color(display-p3 none 1 1)',
     ];
     for (const input of inputs) {
-      for (const value of Object.values(convertColor(input)))
+      for (const value of Object.values(convertColor(input))) {
         expect(String(value), input).not.toMatch(/NaN|undefined|null/);
+      }
     }
   });
 

@@ -356,7 +356,7 @@ export class PdfReader {
         fact.base = this.colorSpace(items[2], depth + 1);
         break;
       }
-      case 'DeviceN': {
+      case 'DeviceN':
         fact.colorants = this.array(items[1])
           .map((item) => this.name(item))
           .filter((item): item is string => item !== null)
@@ -364,11 +364,9 @@ export class PdfReader {
         fact.components = fact.colorants.length || null;
         fact.base = this.colorSpace(items[2], depth + 1);
         break;
-      }
-      case 'Pattern': {
+      case 'Pattern':
         if (items[1]) fact.base = this.colorSpace(items[1], depth + 1);
         break;
-      }
     }
     return fact;
   }

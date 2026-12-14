@@ -247,13 +247,12 @@ function pressInner(state: CalcState, key: Key): CalcState {
             : state.entry + key.digit;
       return { ...state, entry, operandReady: true };
     }
-    case 'point': {
+    case 'point':
       if (state.fresh) {
         return { ...state, entry: '0.', typing: true, fresh: false, operandReady: true };
       }
       if (state.entry.includes('.')) return state;
       return { ...state, entry: `${state.entry}.`, operandReady: true };
-    }
     case 'operator': {
       if (state.pending && state.operandReady) {
         // 2 + 3 × works out 2 + 3 first, left to right, as a keypad calculator does.
@@ -281,7 +280,7 @@ function pressInner(state: CalcState, key: Key): CalcState {
         pending: { left, operator: key.operator },
       };
     }
-    case 'equals': {
+    case 'equals':
       if (state.pending) {
         return finish(state, state.pending.left, state.pending.operator, value(state.entry));
       }
@@ -289,7 +288,6 @@ function pressInner(state: CalcState, key: Key): CalcState {
         return finish(state, value(state.entry), state.repeat.operator, state.repeat.right);
       }
       return state.typing ? withResult(state, value(state.entry)) : state;
-    }
     case 'percent': {
       const current = value(state.entry);
       // 200 + 10 % adds ten percent of 200; 200 × 10 % multiplies by a tenth.
@@ -305,13 +303,12 @@ function pressInner(state: CalcState, key: Key): CalcState {
         event: { kind: 'result', value: formatNumber(result) },
       };
     }
-    case 'negate': {
+    case 'negate':
       if (state.typing) {
         const entry = state.entry.startsWith('-') ? state.entry.slice(1) : `-${state.entry}`;
         return { ...state, entry, fresh: false, operandReady: true };
       }
       return { ...state, entry: checked(new D(state.entry).negated()), operandReady: true };
-    }
     case 'backspace': {
       if (!state.typing || state.fresh) return state;
       const shorter = state.entry.slice(0, -1);
@@ -326,7 +323,7 @@ function pressInner(state: CalcState, key: Key): CalcState {
       return { ...state, tape: [] };
     case 'memoryClear':
       return { ...state, memory: null, event: { kind: 'memory', value: null } };
-    case 'memoryRecall': {
+    case 'memoryRecall':
       if (state.memory === null) return state;
       return {
         ...state,
@@ -336,7 +333,6 @@ function pressInner(state: CalcState, key: Key): CalcState {
         operandReady: true,
         event: { kind: 'result', value: formatNumber(state.memory) },
       };
-    }
     case 'memoryAdd':
     case 'memorySubtract': {
       const current = value(state.entry);

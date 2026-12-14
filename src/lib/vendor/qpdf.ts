@@ -21,7 +21,7 @@
  * missing password, damaged file, out of memory). The first job downloads the
  * engine, about 1.4 MB.
  */
-import { abortError } from '../errors';
+import { abortError } from '@/lib/errors';
 import {
   checkResult,
   qpdfArgv,

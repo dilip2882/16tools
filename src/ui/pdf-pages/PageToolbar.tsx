@@ -37,8 +37,8 @@ import {
 } from '@/engines/pdf-pages';
 import { cx } from '@/lib/cx';
 import { describeError } from '@/lib/errors';
-import { Button, buttonClass } from '../Button';
-import { Segmented, TextInput } from '../controls';
+import { Button, buttonClass } from '@/ui/Button';
+import { Segmented, TextInput } from '@/ui/controls';
 import { MAX_GRID_PAGES, type PageDesk } from './desk';
 import type { GridSize, PageFeatures } from './PageGrid';
 import { s } from '@/strings/ui/pdf-pages';

@@ -1,13 +1,13 @@
 'use client';
 
 import { Suspense, lazy, useState, type ReactNode } from 'react';
-import { Button } from '../Button';
-import { Dropzone } from '../Dropzone';
-import { ErrorNotice, Notice, Skeleton } from '../feedback';
-import { ProgressBar } from '../ProgressBar';
-import { useInputLimits } from '../input-limits';
-import { ToolLayout } from '../Pane';
-import { useToolRuntime } from '../tool-runtime';
+import { Button } from '@/ui/Button';
+import { Dropzone } from '@/ui/Dropzone';
+import { ErrorNotice, Notice, Skeleton } from '@/ui/feedback';
+import { ProgressBar } from '@/ui/ProgressBar';
+import { useInputLimits } from '@/ui/input-limits';
+import { ToolLayout } from '@/ui/Pane';
+import { useToolRuntime } from '@/ui/tool-runtime';
 import type { PageDesk as Desk } from './desk';
 import type { PageFeatures } from './PageGrid';
 import type { PageOutputProps } from './PageOutput';

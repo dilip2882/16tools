@@ -26,7 +26,7 @@
  * unmodified files and loaded by URL in the worker; never import their npm
  * package (a test and the build both fail if anything does).
  */
-import { abortError, ToolError } from '../errors';
+import { abortError, ToolError } from '@/lib/errors';
 import { ENGINE_DOWNLOAD_MB, engineUnavailable } from './engine-size';
 import { effectiveMaxPixels, type DecodeOptions, type HeifImage } from './heif-decode';
 import type { HeifWorkerMessage, HeifWorkerRequest } from './heif-protocol';

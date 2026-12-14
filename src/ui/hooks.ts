@@ -55,7 +55,13 @@ export function useStoredState<T>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name]);
   const value = useStore(store);
-  return [value, store.set];
+  const set = useCallback(
+    (next: T | ((current: T) => T)) => {
+      store.set(next);
+    },
+    [store],
+  );
+  return [value, set];
 }
 
 /** The value, but only after it has stopped changing for `delayMs`. */

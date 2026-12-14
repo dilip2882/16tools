@@ -7,7 +7,9 @@ async function encode(
   onProgress: (fraction: number) => void,
 ): Promise<Uint8Array> {
   const bytes = await encodeGif(frames, options, {
-    onProgress: (fraction) => void onProgress(fraction),
+    onProgress: (fraction) => {
+      onProgress(fraction);
+    },
   });
   return transfer(bytes, [bytes.buffer]);
 }
