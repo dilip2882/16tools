@@ -21,7 +21,7 @@ import {
 import { boardPdf } from './pdf';
 
 // Every character half the text size wide: simple to reason about.
-const fixed: Measure = (text, size) => [...text].length * size * 0.5;
+const fixed: Measure = (text, size) => Array.from(text).length * size * 0.5;
 const loadFont = async (file: string) =>
   new Uint8Array(await readFile(`node_modules/pdfjs-dist/standard_fonts/${file}`));
 

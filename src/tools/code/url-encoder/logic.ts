@@ -10,7 +10,7 @@ export type Converted = { output: string; note?: string };
 const RESERVED = ';,/?:@&=+$#';
 
 function characterPosition(text: string, index: number): number {
-  return [...text.slice(0, index)].length + 1;
+  return Array.from(text.slice(0, index)).length + 1;
 }
 
 function checkWellFormed(text: string): void {
@@ -142,7 +142,7 @@ export function convert(input: string, options: UrlCodecOptions): Converted {
     };
   }
   const output = encode(input, options.scope);
-  const present = [...RESERVED].filter((char) => input.includes(char));
+  const present = Array.from(RESERVED).filter((char) => input.includes(char));
   if (present.length === 0 || options.scope === 'form') return { output };
   return {
     output,

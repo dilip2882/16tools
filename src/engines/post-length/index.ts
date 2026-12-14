@@ -116,7 +116,7 @@ function segmenter(): Intl.Segmenter | null {
 /** Splits text into grapheme clusters (code points where the browser cannot segment). */
 export function graphemes(text: string): string[] {
   const seg = segmenter();
-  if (!seg) return [...text];
+  if (!seg) return Array.from(text);
   const out: string[] = [];
   for (const part of seg.segment(text)) out.push(part.segment);
   return out;
@@ -126,7 +126,7 @@ export function graphemes(text: string): string[] {
 export function graphemeLength(text: string): number {
   if (!text) return 0;
   const seg = segmenter();
-  if (!seg) return [...text].length;
+  if (!seg) return Array.from(text).length;
   let count = 0;
   for (const _ of seg.segment(text)) count += 1;
   return count;

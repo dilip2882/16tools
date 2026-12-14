@@ -624,9 +624,9 @@ describe('review: hostile and boundary input', () => {
     // fmt: float (3), mono, 4,096 Hz, 64 bits; data: 1e300 (past what 32 bits hold), 0.5.
     const bytes = new Uint8Array(44 + 16);
     const view = new DataView(bytes.buffer);
-    [...'RIFF'].forEach((c, i) => view.setUint8(i, c.charCodeAt(0)));
+    Array.from('RIFF').forEach((c, i) => view.setUint8(i, c.charCodeAt(0)));
     view.setUint32(4, 36 + 16, true);
-    [...'WAVEfmt '].forEach((c, i) => view.setUint8(8 + i, c.charCodeAt(0)));
+    Array.from('WAVEfmt ').forEach((c, i) => view.setUint8(8 + i, c.charCodeAt(0)));
     view.setUint32(16, 16, true);
     view.setUint16(20, 3, true);
     view.setUint16(22, 1, true);
@@ -634,7 +634,7 @@ describe('review: hostile and boundary input', () => {
     view.setUint32(28, R * 8, true);
     view.setUint16(32, 8, true);
     view.setUint16(34, 64, true);
-    [...'data'].forEach((c, i) => view.setUint8(36 + i, c.charCodeAt(0)));
+    Array.from('data').forEach((c, i) => view.setUint8(36 + i, c.charCodeAt(0)));
     view.setUint32(40, 16, true);
     view.setFloat64(44, 1e300, true);
     view.setFloat64(52, 0.5, true);

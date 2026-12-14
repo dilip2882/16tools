@@ -224,7 +224,7 @@ describe('pools and strength', () => {
 
   it('names in the FAQ every look-alike that the option leaves out', () => {
     const kept = buildPools({ ...all, excludeAmbiguous: true }).join('');
-    const leftOut = [...Object.values(CHARACTER_SETS).join('')].filter(
+    const leftOut = Array.from(Object.values(CHARACTER_SETS).join('')).filter(
       (char) => !kept.includes(char),
     );
     expect(leftOut.join('')).toBe('loIO01');

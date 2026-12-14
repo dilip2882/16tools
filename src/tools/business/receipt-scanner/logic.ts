@@ -121,7 +121,7 @@ const isLetter = (char: string | undefined) => char !== undefined && /\p{L}/u.te
  * becomes "10.50". One character for one, so positions in the line still hold.
  */
 export function repairDigits(line: string): string {
-  const chars = [...line];
+  const chars = Array.from(line);
   const out = chars.slice();
   for (let i = 0; i < chars.length; i += 1) {
     const digit = Object.hasOwn(OCR_DIGITS, chars[i] ?? '')

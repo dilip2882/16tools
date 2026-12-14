@@ -289,7 +289,7 @@ function linesReport(text: string): Readout {
     },
   ];
   if (longest && longest.characters > 0) {
-    const quoted = [...longest.text].slice(0, LINE_PREVIEW).join('');
+    const quoted = Array.from(longest.text).slice(0, LINE_PREVIEW).join('');
     sections.push({
       kind: 'code',
       title: s.longestLineTitle,

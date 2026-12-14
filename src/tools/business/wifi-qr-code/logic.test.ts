@@ -134,7 +134,7 @@ describe('cardLayout', () => {
 
 describe('fitText', () => {
   // A fixed-width font: every character is half its size wide.
-  const measure = (text: string, size: number) => [...text].length * size * 0.5;
+  const measure = (text: string, size: number) => Array.from(text).length * size * 0.5;
 
   it('picks the largest size that fits on one line', () => {
     expect(fitText('abcdefghij', 299, [60, 48, 36], measure)).toEqual({

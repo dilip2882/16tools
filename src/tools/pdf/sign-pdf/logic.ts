@@ -142,7 +142,7 @@ export function cleanName(text: string): string {
     .replaceAll(/\s+/g, ' ')
     .trim();
   if (name === '') throw new ToolError(s.noNameTyped);
-  if ([...name].length > MOST_NAME_CHARACTERS) {
+  if (Array.from(name).length > MOST_NAME_CHARACTERS) {
     throw new ToolError(s.nameTooLong(MOST_NAME_CHARACTERS));
   }
   return name;

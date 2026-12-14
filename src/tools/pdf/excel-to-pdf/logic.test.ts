@@ -103,10 +103,10 @@ describe('readBook: text files', () => {
     const utf16 = new Uint8Array([
       0xff,
       0xfe,
-      ...[...'Ω,1'].flatMap((c) => [c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8]),
+      ...Array.from('Ω,1').flatMap((c) => [c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8]),
     ]);
     expect(decodeText(utf16, 'a.csv')).toEqual({ text: 'Ω,1', encoding: 'utf-16le' });
-    const noMark = new Uint8Array([...'name,age\n'].flatMap((c) => [c.charCodeAt(0), 0]));
+    const noMark = new Uint8Array(Array.from('name,age\n').flatMap((c) => [c.charCodeAt(0), 0]));
     expect(decodeText(noMark, 'a.csv').encoding).toBe('utf-16le');
     expect(decodeText(new Uint8Array([0x63, 0x61, 0x66, 0xe9, 0x2c, 0x80]), 'a.csv')).toEqual({
       text: 'café,€',
@@ -276,7 +276,7 @@ describe('readBook: workbooks', () => {
   });
 
   it('says plainly when a workbook has a password', async () => {
-    const name = [...'EncryptionInfo'].flatMap((c) => [c.charCodeAt(0), 0]);
+    const name = Array.from('EncryptionInfo').flatMap((c) => [c.charCodeAt(0), 0]);
     const bytes = new Uint8Array([
       0xd0,
       0xcf,
@@ -344,7 +344,7 @@ describe('readBook: workbooks', () => {
     const utf16 = new Uint8Array([
       0xff,
       0xfe,
-      ...[...html].flatMap((character) => [character.charCodeAt(0), 0]),
+      ...Array.from(html).flatMap((character) => [character.charCodeAt(0), 0]),
     ]);
     await expect(readBook(utf16, 'page.xls')).rejects.toThrow(
       'page.xls is not a spreadsheet this tool can read.',
@@ -352,8 +352,8 @@ describe('readBook: workbooks', () => {
   });
 
   it('tells real markup and web archives from text tables that start like them', async () => {
-    const le = (text: string) => [...text].flatMap((character) => [character.charCodeAt(0), 0]);
-    const be = (text: string) => [...text].flatMap((character) => [0, character.charCodeAt(0)]);
+    const le = (text: string) => Array.from(text).flatMap((character) => [character.charCodeAt(0), 0]);
+    const be = (text: string) => Array.from(text).flatMap((character) => [0, character.charCodeAt(0)]);
     const html = '<html><body><table><tr><td>Name</td><td>Qty</td></tr></table></body></html>';
     const archive = (end: string) =>
       `MIME-Version: 1.0${end}X-Document-Type: Workbook${end}Content-Type: multipart/related${end}${end}--b${end}`;

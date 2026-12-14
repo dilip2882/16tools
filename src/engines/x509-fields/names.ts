@@ -198,7 +198,7 @@ export function readName(name: RelativeDistinguishedNames): NameAttribute[] {
 }
 
 function escapeValue(value: string): string {
-  const chars = [...value];
+  const chars = Array.from(value);
   const last = chars.length - 1;
   return chars
     .map((char, index) => {

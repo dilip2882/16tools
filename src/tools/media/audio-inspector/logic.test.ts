@@ -519,7 +519,7 @@ describe('readContainer: hostile and broken files', () => {
       join(oggPage(1, 0, [head], 2), oggPage(1, 0, [join(ascii('OpusTags'), comments)])),
     );
     expect(result.tags.length).toBe(100);
-    expect([...(result.tags[0]?.value ?? '')].length).toBe(501);
+    expect(Array.from((result.tags[0]?.value ?? '')).length).toBe(501);
     // An unknown key keeps its own name; __proto__ is just another name.
     const proto = await read(
       join(

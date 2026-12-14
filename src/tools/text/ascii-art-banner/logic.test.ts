@@ -28,7 +28,7 @@ const boxFont: BannerFont = {
   height: 3,
   hasGlyph: (codePoint) => codePoint >= 0x41 && codePoint <= 0x5a,
   draw: (line) => {
-    const letters = [...line];
+    const letters = Array.from(line);
     const row = (map: (c: string) => string) => letters.map(map).join('');
     return [row((c) => (c === ' ' ? '  ' : `${c}${c}`)), row(() => '  '), row(() => '  ')].join(
       '\n',

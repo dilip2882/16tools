@@ -80,9 +80,9 @@ export function modifiers(k: KeySnapshot): string[] {
 /** How the key itself reads in a shortcut: a letter in capitals, Space for " ". */
 export function keyName(key: string): string {
   if (key === ' ') return s.spaceKey;
-  if ([...key].length !== 1) return key;
+  if (Array.from(key).length !== 1) return key;
   const upper = key.toLocaleUpperCase();
-  return [...upper].length === 1 ? upper : key;
+  return Array.from(upper).length === 1 ? upper : key;
 }
 
 const MODIFIER_NAMES = new Map<string, string>([

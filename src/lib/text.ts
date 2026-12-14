@@ -23,7 +23,7 @@ function clusters(text: string): number {
         ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
         : null;
   }
-  if (!segmenter) return [...text].length;
+  if (!segmenter) return Array.from(text).length;
   let count = 0;
   for (const _ of segmenter.segment(text)) count += 1;
   return count;

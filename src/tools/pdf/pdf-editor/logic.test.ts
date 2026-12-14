@@ -92,7 +92,7 @@ let measure: Measure;
 beforeAll(async () => {
   table = await readFontTable();
   // What the standard fonts cannot write is taken to be one text size wide a character.
-  measure = measureWith(table, (text, _face, _bold, size) => [...text].length * size);
+  measure = measureWith(table, (text, _face, _bold, size) => Array.from(text).length * size);
 });
 
 const text = (over: Partial<TextNote> = {}): TextNote => ({

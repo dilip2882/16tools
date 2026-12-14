@@ -290,7 +290,7 @@ export function headingLevels(
     (block) =>
       block.size >= body * ratio &&
       block.lines.length <= maxLines &&
-      [...block.text].length <= maxCharacters,
+      Array.from(block.text).length <= maxCharacters,
   );
   const sizes = [
     ...new Set(blocks.filter((_, index) => isHeading[index]).map((b) => roundSize(b.size))),

@@ -148,7 +148,7 @@ const GROUP_RANGES: Partial<Record<NameKey, string>> = {
 };
 
 function markerFor(found: Info): string {
-  return [...found.abbr].length > 1 ? `‹${found.abbr}›` : found.abbr;
+  return Array.from(found.abbr).length > 1 ? `‹${found.abbr}›` : found.abbr;
 }
 const LF_MARK = '↵';
 

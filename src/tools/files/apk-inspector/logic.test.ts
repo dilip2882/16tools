@@ -53,7 +53,7 @@ function stringPool(strings: string[], utf8 = false): Uint8Array {
     offsets.push(data.length);
     if (utf8) {
       const bytes = new TextEncoder().encode(text);
-      data.u8([...text].length);
+      data.u8(Array.from(text).length);
       data.u8(bytes.length);
       data.bytes(bytes);
       data.u8(0);

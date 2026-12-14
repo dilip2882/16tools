@@ -44,7 +44,7 @@ export function splitByWidths(text: string, widths: readonly number[]): string[]
     typeof Intl.Segmenter === 'function'
       ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
       : null;
-  const chars = graphemes ? Array.from(graphemes.segment(text), (part) => part.segment) : [...text];
+  const chars = graphemes ? Array.from(graphemes.segment(text), (part) => part.segment) : Array.from(text);
   const parts: string[] = [];
   let at = 0;
   for (const width of widths) {

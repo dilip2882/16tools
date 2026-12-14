@@ -20,7 +20,7 @@ const FORBIDDEN = new Set('<>:"/\\|?*');
 
 /** Without control characters and the characters file systems reserve. */
 function safeCharacters(text: string): string {
-  return [...text]
+  return Array.from(text)
     .filter((character) => {
       const point = character.codePointAt(0) ?? 0;
       return point > 31 && point !== 127 && !FORBIDDEN.has(character);
@@ -46,7 +46,7 @@ export function renameFile(original: string, typed: string): string | null {
   stem = stem.replace(/^[. ]+/, '').replace(/[. ]+$/, '');
   if (!stem) return null;
   // By code point, so a long name is never cut through the middle of an emoji.
-  return `${[...stem].slice(0, MAX_STEM).join('')}${extension}`;
+  return `${Array.from(stem).slice(0, MAX_STEM).join('')}${extension}`;
 }
 
 type Sized = { name: string; type?: string; size: number };

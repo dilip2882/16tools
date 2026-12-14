@@ -60,12 +60,10 @@ export function csvBlob(table: TableData): Blob {
 
 /** "Year by year" -> "year-by-year.csv". A table with no title is "table.csv". */
 export function csvFileName(title?: string): string {
-  const stem = [
-    ...(title ?? '')
+  const stem = Array.from((title ?? '')
       .toLowerCase()
       .replaceAll(/[^\p{L}\p{N}]+/gu, '-')
-      .replaceAll(/^-+|-+$/g, ''),
-  ]
+      .replaceAll(/^-+|-+$/g, ''))
     .slice(0, 60)
     .join('')
     .replace(/-+$/, '');

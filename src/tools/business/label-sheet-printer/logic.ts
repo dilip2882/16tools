@@ -221,7 +221,7 @@ function shorten(
   always = false,
 ): string {
   if (!always && measure(line, size) <= width + 1e-6) return line;
-  let characters = [...line];
+  let characters = Array.from(line);
   while (characters.length > 0 && measure(characters.join('') + ELLIPSIS, size) > width) {
     characters = characters.slice(0, -1);
   }

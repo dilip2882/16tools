@@ -740,7 +740,7 @@ function stem(name: string, fallback: string): string {
     .replaceAll(/[\\/:*?"<>|]+/g, '-')
     .trim();
   // By code point, so the cut never falls inside an emoji.
-  return [...base].slice(0, 40).join('').trim() || fallback;
+  return Array.from(base).slice(0, 40).join('').trim() || fallback;
 }
 
 /** "contract-v1-vs-contract-v2-page-3-diff.png". */

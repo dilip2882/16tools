@@ -61,7 +61,7 @@ export function sampleDrawing(): Drawing {
   const height = HEART.length;
   const pixels = new Int32Array(width * height).fill(EMPTY);
   HEART.forEach((row, y) => {
-    [...row].forEach((letter, x) => {
+    Array.from(row).forEach((letter, x) => {
       const hex = HEART_COLORS[letter];
       if (hex) pixels[y * width + x] = hexToColor(hex);
     });

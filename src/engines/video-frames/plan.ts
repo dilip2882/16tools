@@ -220,7 +220,7 @@ export function timecodeForName(seconds: number): string {
  */
 export function fitText(text: string, maxWidth: number, measure: (text: string) => number): string {
   if (measure(text) <= maxWidth) return text;
-  const chars = [...text];
+  const chars = Array.from(text);
   let low = 0;
   let high = chars.length;
   while (low < high) {

@@ -194,7 +194,7 @@ const NAME_REST = /[-.0-9A-Za-z_·À-ÖØ-öø-ͽͿ-῿‌-‍‿-⁀⁰-↏Ⰰ-
 /** True when the text is an XML name (without a namespace prefix check). */
 export function isXmlName(name: string): boolean {
   if (name === '') return false;
-  const chars = [...name];
+  const chars = Array.from(name);
   return chars.every((char, index) => {
     if (char === ':') return index > 0 && index < chars.length - 1;
     return index === 0 ? NAME_START.test(char) : NAME_REST.test(char);
@@ -203,7 +203,7 @@ export function isXmlName(name: string): boolean {
 
 /** A valid XML name made from any text: other characters become underscores. */
 export function toXmlName(name: string): string {
-  const chars = [...name].map((char) => (NAME_REST.test(char) ? char : '_'));
+  const chars = Array.from(name).map((char) => (NAME_REST.test(char) ? char : '_'));
   const first = chars[0];
   if (first === undefined) return '_';
   // A digit, hyphen or period may follow the first character but not be it.

@@ -24,7 +24,7 @@ const covers = (_face: Face, character: string) =>
   (character.codePointAt(0) ?? 0) < 0x3000 && character !== '☃';
 const metrics: FontMetrics = {
   faceFor: (character, style) => pickFace(character, style, covers),
-  widthOf: (text, _face, size) => [...text].length * size * 0.5,
+  widthOf: (text, _face, size) => Array.from(text).length * size * 0.5,
 };
 
 /** A page 300 × 400 points with 20-point margins: 260 wide and 360 tall inside them. */
@@ -392,7 +392,7 @@ describe('planSheets', () => {
     const right = PAGE.width - PAGE.margins.right;
     for (const item of page.items) {
       if (item.kind === 'text') {
-        expect(item.x + [...item.text].length * item.size * 0.5).toBeLessThanOrEqual(right + 1e-6);
+        expect(item.x + Array.from(item.text).length * item.size * 0.5).toBeLessThanOrEqual(right + 1e-6);
         expect(item.text).not.toMatch(/[\u0000-\u001F]/);
       }
     }

@@ -81,7 +81,7 @@ function applyExpression(text: string, current: number): number | null {
     const mask =
       who === '' || who.includes('a')
         ? 0o7777
-        : [...who].reduce((sum, letter) => sum | (WHO_BITS[letter] ?? 0), 0);
+        : Array.from(who).reduce((sum, letter) => sum | (WHO_BITS[letter] ?? 0), 0);
     for (const action of (match[2] ?? '').match(/[-+=][rwxXst]*/g) ?? []) {
       const op = action[0];
       let bits = 0;

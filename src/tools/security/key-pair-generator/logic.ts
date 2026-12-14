@@ -163,7 +163,7 @@ const SSH_FILE: Record<SshKey['kind'], string> = {
 export function checkComment(comment: string): string {
   const trimmed = comment.trim();
   if (/[\u0000-\u001F\u007F]/.test(trimmed)) throw new ToolError(s.badComment);
-  if ([...trimmed].length > MAX_COMMENT) throw new ToolError(s.commentTooLong(MAX_COMMENT));
+  if (Array.from(trimmed).length > MAX_COMMENT) throw new ToolError(s.commentTooLong(MAX_COMMENT));
   return trimmed;
 }
 

@@ -153,7 +153,7 @@ const MP4_ITEMS: Record<string, TagId> = {
 
 function clean(value: string): string {
   const trimmed = value.replace(/[\0\s]+$/, '').trim();
-  const characters = [...trimmed];
+  const characters = Array.from(trimmed);
   return characters.length > MAX_VALUE ? `${characters.slice(0, MAX_VALUE).join('')}…` : trimmed;
 }
 

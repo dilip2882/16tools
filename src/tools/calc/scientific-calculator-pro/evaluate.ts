@@ -421,7 +421,7 @@ class Parser {
 
 /** The value of an expression. Throws ToolError with a message for anything it cannot read. */
 export function evaluate(expression: string, context: Context): number {
-  if ([...expression].length > MAX_LENGTH) throw new ToolError(s.tooLong(MAX_LENGTH));
+  if (Array.from(expression).length > MAX_LENGTH) throw new ToolError(s.tooLong(MAX_LENGTH));
   const tokens = tokenize(expression);
   if (tokens.length === 0) throw new ToolError(s.incomplete);
   const value = new Parser(tokens, context).parse();

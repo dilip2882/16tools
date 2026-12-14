@@ -74,7 +74,7 @@ export function splitWords(text: string): string[] {
 }
 
 function capitalise(word: string): string {
-  const [first = '', ...rest] = [...word];
+  const [first = '', ...rest] = Array.from(word);
   return first.toLocaleUpperCase() + rest.join('').toLocaleLowerCase();
 }
 

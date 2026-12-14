@@ -263,7 +263,7 @@ export function splitRuns(
   if (RTL.test(line)) return [{ text: line, drawn: 'image' }];
   const runs: { text: string; drawn: LaidRun['drawn'] }[] = [];
   for (const cluster of line.match(CLUSTERS) ?? []) {
-    const drawn = [...cluster].every((char) => measure.standard(char)) ? 'font' : 'image';
+    const drawn = Array.from(cluster).every((char) => measure.standard(char)) ? 'font' : 'image';
     const last = runs[runs.length - 1];
     if (last?.drawn === drawn) last.text += cluster;
     else runs.push({ text: cluster, drawn });

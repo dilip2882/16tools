@@ -86,7 +86,7 @@ function run(
   return {
     text,
     x0,
-    x1: x0 + [...text].length * size,
+    x1: x0 + Array.from(text).length * size,
     top: baseline - 0.8 * size,
     bottom: baseline + 0.2 * size,
     baseline,
@@ -290,7 +290,7 @@ describe('findMarks', () => {
   it('uses the measure it is given to place a match in proportional type', () => {
     // Every "i" is a quarter as wide as any other letter.
     const narrow = (text: string) =>
-      [...text].reduce((sum, char) => sum + (char === 'i' ? 0.25 : 1), 0);
+      Array.from(text).reduce((sum, char) => sum + (char === 'i' ? 0.25 : 1), 0);
     const text = 'iiiiSECRET';
     const [uniform] = find([run(text, 0, 100)], 'secret');
     const [measured] = find([run(text, 0, 100)], 'secret', narrow);
@@ -396,7 +396,7 @@ describe('flattening', () => {
     expect(cleanLabel('  REDACTED\n')).toBe('REDACTED');
     expect(cleanLabel('a\tb')).toBe('a b');
     expect(cleanLabel('')).toBe('');
-    expect([...cleanLabel('🔒'.repeat(40))]).toHaveLength(24);
+    expect(Array.from(cleanLabel('🔒'.repeat(40)))).toHaveLength(24);
   });
 
   it('sizes a label to fit its box and leaves it out of a box too small to read it in', () => {

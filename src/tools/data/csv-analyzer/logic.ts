@@ -85,7 +85,7 @@ function columnName(profile: ColumnProfile): string {
 
 function shorten(value: string): string {
   if (value === '') return s.blankValue;
-  const chars = [...value];
+  const chars = Array.from(value);
   return chars.length > MAX_VALUE_CHARS
     ? s.truncated(chars.slice(0, MAX_VALUE_CHARS).join(''))
     : value;

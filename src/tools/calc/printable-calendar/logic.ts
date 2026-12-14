@@ -31,7 +31,7 @@ export function parseEvents(text: string): CalendarEvent[] {
     const number = index + 1;
     const match = EVENT_LINE.exec(line);
     if (!match) {
-      const shown = [...line].slice(0, 30).join('');
+      const shown = Array.from(line).slice(0, 30).join('');
       throw new ToolError(s.badLine(number, shown), { detail: s.badLineDetail });
     }
     const [, y, m = '', d = '', rest = ''] = match;

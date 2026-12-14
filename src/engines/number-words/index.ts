@@ -120,7 +120,7 @@ export function toOrdinal(words: string): string {
 
 /** Reads decimal digits one at a time: "05" → "zero five". */
 export function digitsToWords(digits: string): string {
-  return [...digits].map((digit) => UNITS[Number(digit)] ?? '').join(' ');
+  return Array.from(digits).map((digit) => UNITS[Number(digit)] ?? '').join(' ');
 }
 
 export type SpellOptions = WordsOptions & { ordinal?: boolean };

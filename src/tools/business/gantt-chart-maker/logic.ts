@@ -257,7 +257,7 @@ const CHAR_WIDTH = 7.4;
 const DAY_WIDTH: Record<Options['scale'], number> = { day: 26, week: 9, month: 3 };
 
 function fitName(name: string, room: number): string {
-  const characters = [...name];
+  const characters = Array.from(name);
   const most = Math.max(4, Math.floor(room / CHAR_WIDTH));
   return characters.length <= most ? name : `${characters.slice(0, most - 1).join('')}…`;
 }

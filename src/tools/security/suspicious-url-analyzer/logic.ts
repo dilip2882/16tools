@@ -190,7 +190,7 @@ export function visible(text: string, max = SHOWN_CHARACTERS): string {
   let out = '';
   let count = 0;
   for (const char of text) {
-    if (count === max) return s.shortened(out, formatNumber([...text].length, 0));
+    if (count === max) return s.shortened(out, formatNumber(Array.from(text).length, 0));
     const code = char.codePointAt(0) ?? 0;
     out += characterKind(code) ? s.escape(hex(code)) : char;
     count += 1;
@@ -562,8 +562,8 @@ export async function analyzeUrl(text: string): Promise<UrlAnalysis> {
     findings: [],
   };
   const finish = (analysis: UrlAnalysis): UrlAnalysis => {
-    if ([...input].length > LONG_LINK) {
-      findings.add('long', 'low', s.longTitle, s.longDetail(formatNumber([...input].length, 0)));
+    if (Array.from(input).length > LONG_LINK) {
+      findings.add('long', 'low', s.longTitle, s.longDetail(formatNumber(Array.from(input).length, 0)));
     }
     const sorted = findings.list
       .map((finding, index) => ({ finding, index }))

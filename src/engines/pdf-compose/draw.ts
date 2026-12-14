@@ -221,7 +221,7 @@ export function fontkitMetrics(fonts: Partial<Record<Face, FontkitFont>>): FontM
     faceFor: (character, style) => pickFace(character, style, covers),
     widthOf(text, face, size) {
       // The standard Courier fonts are 600 units wide for every character.
-      if (face.startsWith('mono')) return [...text].length * 0.6 * size;
+      if (face.startsWith('mono')) return Array.from(text).length * 0.6 * size;
       let total = 0;
       for (const character of text) total += unit(face, character);
       return total * size;

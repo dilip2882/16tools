@@ -108,7 +108,7 @@ describe('emoji', () => {
     expect(analyse(scotland, base).unusual).toBe(0);
     expect(cleanText(scotland, base)).toBe(scotland);
 
-    const hidden = [...'run me'].map((char) => String.fromCodePoint(0xe0000 + char.charCodeAt(0)));
+    const hidden = Array.from('run me').map((char) => String.fromCodePoint(0xe0000 + char.charCodeAt(0)));
     const text = `Hello${hidden.join('')} world`;
     const result = analyse(text, base);
     expect(result.hiddenText).toBe('run me');
@@ -180,7 +180,7 @@ describe('the readout', () => {
     expect(result.unusual).toBe(200_000);
     expect(result.total).toBe(big.length);
     expect(result.previewed).toBe(PREVIEW_LIMIT);
-    const shown = result.segments.reduce((sum, segment) => sum + [...segment.text].length, 0);
+    const shown = result.segments.reduce((sum, segment) => sum + Array.from(segment.text).length, 0);
     expect(shown).toBeLessThan(PREVIEW_LIMIT * 2);
     expect(result.cleaned).toBe('word '.repeat(200_000));
     const notes = inspect(big, base).sections.filter((item) => item.kind === 'note');

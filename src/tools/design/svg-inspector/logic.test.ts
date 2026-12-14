@@ -188,7 +188,7 @@ describe('analyzeSvg: findings', () => {
   it('shortens long values, by characters', async () => {
     const report = await analyzeSvg(`<svg ${NS} onload="${'😀'.repeat(200)}"/>`);
     const value = report.findings[0]?.value ?? '';
-    expect([...value]).toHaveLength(80);
+    expect(Array.from(value)).toHaveLength(80);
     expect(value.endsWith('…')).toBe(true);
   });
 });

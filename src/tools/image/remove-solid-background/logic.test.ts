@@ -15,7 +15,7 @@ function picture(rows: string[]) {
   };
   const width = rows[0]!.length;
   const data = new Uint8ClampedArray(width * rows.length * 4);
-  rows.forEach((row, y) => [...row].forEach((c, x) => data.set(colors[c]!, (y * width + x) * 4)));
+  rows.forEach((row, y) => Array.from(row).forEach((c, x) => data.set(colors[c]!, (y * width + x) * 4)));
   return { data, width, height: rows.length };
 }
 

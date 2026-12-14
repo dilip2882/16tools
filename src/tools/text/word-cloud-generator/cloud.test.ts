@@ -61,7 +61,7 @@ class FakeContext {
     return Number(/(\d+(?:\.\d+)?)px/.exec(this.font)?.[1] ?? 10);
   }
   measureText(text: string) {
-    const width = [...text].length * this.size * 0.6;
+    const width = Array.from(text).length * this.size * 0.6;
     return {
       width,
       actualBoundingBoxLeft: width / 2,
@@ -186,7 +186,7 @@ type Box = { x0: number; y0: number; x1: number; y1: number };
 
 /** The ink box of a placed word in the stand-in's metrics, rotation ignored. */
 function boxOf(word: { text: string; x: number; y: number; size: number }): Box {
-  const half = ([...word.text].length * word.size * 0.6) / 2;
+  const half = (Array.from(word.text).length * word.size * 0.6) / 2;
   return {
     x0: word.x - half,
     y0: word.y - word.size * 0.8,

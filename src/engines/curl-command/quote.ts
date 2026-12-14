@@ -40,7 +40,7 @@ export function quoteGo(value: string): string {
  * holds control characters, which only a double-quoted string can spell out.
  */
 export function quotePhp(value: string): string {
-  if (![...value].some((char) => isControl(char.codePointAt(0) as number))) {
+  if (!Array.from(value).some((char) => isControl(char.codePointAt(0) as number))) {
     return `'${value.replaceAll(/[\\']/g, (char) => `\\${char}`)}'`;
   }
   let out = '"';

@@ -111,7 +111,7 @@ export function inferColumn(values: readonly SqlCell[], detectTypes = true): Col
   let largestInteger = 0n;
   for (const value of values) {
     if (value === null) continue;
-    profile.maxChars = Math.max(profile.maxChars, [...value].length);
+    profile.maxChars = Math.max(profile.maxChars, Array.from(value).length);
     profile.maxUnits = Math.max(profile.maxUnits, value.length);
     profile.maxBytes = Math.max(profile.maxBytes, utf8Bytes(value));
     if (!detectTypes || shape === 'text') {

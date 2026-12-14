@@ -25,7 +25,7 @@ export function parseNumbers(text: string): number[] {
     if (position > MAX_VALUES) throw new ToolError(s.tooMany(MAX_VALUES));
     const value = readNumber(token);
     if (value === undefined) {
-      const shown = [...token].length > 24 ? `${[...token].slice(0, 24).join('')}…` : token;
+      const shown = Array.from(token).length > 24 ? `${Array.from(token).slice(0, 24).join('')}…` : token;
       throw new ToolError(s.notANumber(shown, position), { detail: s.notANumberDetail });
     }
     values.push(value);

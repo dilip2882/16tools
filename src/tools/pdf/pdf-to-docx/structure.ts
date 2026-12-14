@@ -171,7 +171,7 @@ export function usableRuns(runs: readonly StyledRun[]): StyledRun[] {
     if (!finite(run.x) || !finite(run.y) || !finite(run.size)) continue;
     if (run.size < 0.5 || run.size > 5000) continue;
     const width =
-      finite(run.width) && run.width > 0 ? run.width : [...text].length * run.size * 0.5;
+      finite(run.width) && run.width > 0 ? run.width : Array.from(text).length * run.size * 0.5;
     usable.push({ ...run, text, width, bold: run.bold === true, italic: run.italic === true });
   }
   return usable;

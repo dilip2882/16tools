@@ -330,7 +330,7 @@ describe('chapterBookmarks', () => {
 
   it('shortens absurdly long names', () => {
     const chosen = chapterBookmarks([entry('x'.repeat(10_000), 1), entry('Two', 2)], 2);
-    expect([...(chosen?.[0]?.title ?? '')].length).toBe(300);
+    expect(Array.from((chosen?.[0]?.title ?? '')).length).toBe(300);
   });
 
   it('is null with fewer than two', () => {

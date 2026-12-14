@@ -47,7 +47,7 @@ const FONT = code`Arial, "Liberation Sans", Helvetica, sans-serif`;
 let measuring: CanvasRenderingContext2D | null | undefined;
 const measure: Measure = (text, size) => {
   if (measuring === undefined) measuring = document.createElement('canvas').getContext('2d');
-  if (!measuring) return [...text].length * size * 0.5;
+  if (!measuring) return Array.from(text).length * size * 0.5;
   measuring.font = code`${size}px ${FONT}`;
   return measuring.measureText(text).width;
 };

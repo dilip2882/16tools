@@ -149,7 +149,7 @@ export function htmlTags(themeColor: string): string {
 /** The first `count` characters as a person sees them, so an emoji or accent is never split. */
 function firstCharacters(text: string, count: number): string {
   if (typeof Intl === 'undefined' || !('Segmenter' in Intl)) {
-    return [...text].slice(0, count).join('');
+    return Array.from(text).slice(0, count).join('');
   }
   let out = '';
   let taken = 0;

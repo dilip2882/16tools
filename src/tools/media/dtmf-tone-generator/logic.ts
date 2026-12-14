@@ -19,7 +19,7 @@ export type DialItem = ({ kind: 'key' } & DtmfKey) | { kind: 'pause' };
 
 const KEYS = new Map<string, DtmfKey>();
 LAYOUT.forEach((row, rowIndex) => {
-  [...row].forEach((key, columnIndex) => {
+  Array.from(row).forEach((key, columnIndex) => {
     KEYS.set(key, { key, low: ROWS[rowIndex] ?? 0, high: COLUMNS[columnIndex] ?? 0 });
   });
 });

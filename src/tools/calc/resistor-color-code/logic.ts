@@ -231,7 +231,7 @@ export function encode(inputs: Inputs): Reading {
     const high = ohms({ digits: '9'.repeat(count), exponent: 9 });
     throw new ToolError(s.outOfRange(formatOhms(low), formatOhms(high)));
   }
-  const digitColors = [...digits].map((d) => DIGIT_COLORS[Number(d)] ?? 'black');
+  const digitColors = Array.from(digits).map((d) => DIGIT_COLORS[Number(d)] ?? 'black');
   return finish(
     digitColors,
     multiplierColor(exponent),

@@ -30,7 +30,7 @@ function graphemes(text: string): string[] {
         ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
         : null;
   }
-  if (!segmenter) return [...text];
+  if (!segmenter) return Array.from(text);
   return Array.from(segmenter.segment(text), (part) => part.segment);
 }
 

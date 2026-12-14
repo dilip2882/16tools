@@ -14,9 +14,9 @@ export { MAX_LENGTH, MIN_LENGTH };
 
 // Lower case without 0, 1, i, l and o: nothing that reads as something else on paper.
 const ALPHABETS: Record<Options['format'], readonly string[]> = {
-  digits: [...'0123456789'],
-  letters: [...'abcdefghjkmnpqrstuvwxyz23456789'],
-  hex: [...'0123456789abcdef'],
+  digits: Array.from('0123456789'),
+  letters: Array.from('abcdefghjkmnpqrstuvwxyz23456789'),
+  hex: Array.from('0123456789abcdef'),
 };
 
 export function alphabetOf(format: Options['format']): readonly string[] {

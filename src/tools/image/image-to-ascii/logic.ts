@@ -103,7 +103,7 @@ export function toText(
   style: 'ascii' | 'blocks',
   invert: boolean,
 ): string {
-  const ramp = [...RAMPS[style]];
+  const ramp = Array.from(RAMPS[style]);
   const lines: string[] = [];
   for (let row = 0; row < rows; row++) {
     let line = '';
@@ -132,7 +132,7 @@ export function toHtml(
   rows: number,
   invert: boolean,
 ): string {
-  const ramp = [...RAMPS.ascii];
+  const ramp = Array.from(RAMPS.ascii);
   const page = invert ? '#000' : '#fff';
   const lines: string[] = [];
   for (let row = 0; row < rows; row++) {

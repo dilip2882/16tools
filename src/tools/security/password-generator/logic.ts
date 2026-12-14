@@ -49,7 +49,7 @@ export function buildPools(options: PasswordOptions): string[] {
   for (const key of ['lowercase', 'uppercase', 'digits', 'symbols'] as const) {
     if (!options[key]) continue;
     const pool = options.excludeAmbiguous
-      ? [...CHARACTER_SETS[key]].filter((char) => !AMBIGUOUS.has(char)).join('')
+      ? Array.from(CHARACTER_SETS[key]).filter((char) => !AMBIGUOUS.has(char)).join('')
       : CHARACTER_SETS[key];
     if (pool) pools.push(pool);
   }

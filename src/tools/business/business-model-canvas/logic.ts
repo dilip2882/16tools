@@ -283,7 +283,7 @@ export function parseBoardMarkdown(text: string): { template: TemplateId; board:
       .flatMap((entry) => entry.notes)
       .filter((note) => note !== '');
     if (taken.length > MAX_NOTES) throw new ToolError(s.tooManyNotes(MAX_NOTES));
-    if (taken.some((note) => [...note].length > MAX_NOTE_CHARS)) {
+    if (taken.some((note) => Array.from(note).length > MAX_NOTE_CHARS)) {
       throw new ToolError(s.noteTooLong(MAX_NOTE_CHARS));
     }
     notes[section.key] = taken;
@@ -379,7 +379,7 @@ export function wrapText(
 }
 
 function withEllipsis(line: string, width: number, size: number, measure: Measure): string {
-  let characters = [...line];
+  let characters = Array.from(line);
   while (characters.length > 0 && measure(characters.join('') + ELLIPSIS, size, false) > width) {
     characters = characters.slice(0, -1);
   }

@@ -16,7 +16,7 @@ export type WeakReason = 'sequence' | 'repeatedBlock' | 'tripleRun';
  * - tripleRun: the same digit three or more times in a row (5550, 19997).
  */
 export function weakness(pin: string): WeakReason | null {
-  const digits = [...pin].map(Number);
+  const digits = Array.from(pin).map(Number);
   const steps = digits.slice(1).map((digit, index) => (digit - (digits[index] ?? 0) + 10) % 10);
   if (
     steps.length > 0 &&
@@ -34,7 +34,7 @@ export function weakness(pin: string): WeakReason | null {
 }
 
 function drawUnique(length: number, random: RandomInt): string {
-  const pool = [...'0123456789'];
+  const pool = Array.from('0123456789');
   let out = '';
   for (let index = 0; index < length; index += 1) {
     const [digit] = pool.splice(random(pool.length), 1);

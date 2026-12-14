@@ -23,7 +23,7 @@ export function FileName({ name, className }: { name: string; className?: string
   const wasCut = useRef(false);
   const turns = useRef(0);
   // By code point, so the cut never falls inside an emoji.
-  const characters = [...name];
+  const characters = Array.from(name);
   const keep = characters.length > TAIL * 2 ? TAIL : 0;
   const start = keep ? characters.slice(0, -keep).join('') : name;
   const end = keep ? characters.slice(-keep).join('') : '';

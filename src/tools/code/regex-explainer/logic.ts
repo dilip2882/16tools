@@ -47,7 +47,7 @@ export function readInput(pattern: string, flags: string): { source: string; fla
     source = literal[1];
     all += literal[2] ?? '';
   }
-  const known = [...FLAG_ORDER].filter((flag) => all.includes(flag)).join('');
+  const known = Array.from(FLAG_ORDER).filter((flag) => all.includes(flag)).join('');
   const unknown = [...new Set(all)].filter((flag) => !FLAG_ORDER.includes(flag)).join('');
   return { source, flags: known + unknown };
 }
@@ -401,7 +401,7 @@ function literalRun(nodes: CharNode[], ctx: Context): Token[] {
   if (nodes.length === 1 || !wellFormed(text)) return nodes.map((node) => explainChar(node, ctx));
   const source = nodes.map((node) => sourceOf(node, ctx)).join('');
   const ignoreCase = ctx.ignoreCase && hasCase(text);
-  const single = [...text].length === 1;
+  const single = Array.from(text).length === 1;
   return [
     {
       source,
@@ -601,7 +601,7 @@ function explainNode(node: RawNode, ctx: Context): Token[] {
 }
 
 function cut(label: string): string {
-  const chars = [...label];
+  const chars = Array.from(label);
   return chars.length > BOX_MAX_CHARS ? `${chars.slice(0, BOX_MAX_CHARS - 1).join('')}…` : label;
 }
 
@@ -834,7 +834,7 @@ const FLAG_TEXT: Record<string, string> = {
 
 /** The summary, the figures and the flags, for the shared readout. */
 export function explanationReadout(result: Explanation): Readout {
-  const flagRows = [...result.flags].map((flag) => ({
+  const flagRows = Array.from(result.flags).map((flag) => ({
     label: flag,
     value: FLAG_TEXT[flag] ?? flag,
   }));

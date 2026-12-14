@@ -17,7 +17,7 @@ import {
 function run(keys: string, state: CalcState = initialState): CalcState {
   return pressAll(
     state,
-    [...keys].map((name): Key => {
+    Array.from(keys).map((name): Key => {
       if (name === 'n') return { type: 'negate' };
       const key = keyFromKeyboard(name);
       if (!key) throw new RangeError(name);

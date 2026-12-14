@@ -92,7 +92,7 @@ function localName(name: string): string {
 
 function shorten(value: string): string {
   const flat = value.replaceAll(/\s+/g, ' ').trim();
-  const chars = [...flat];
+  const chars = Array.from(flat);
   return chars.length > MAX_VALUE ? `${chars.slice(0, MAX_VALUE - 1).join('')}…` : flat;
 }
 

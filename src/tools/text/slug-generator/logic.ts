@@ -48,7 +48,7 @@ const SEPARATORS: Record<Options['separator'], string> = { hyphen: '-', undersco
  * first word alone is longer than that.
  */
 export function truncateSlug(slug: string, max: number, separator: string): string {
-  const chars = [...slug];
+  const chars = Array.from(slug);
   if (max <= 0 || chars.length <= max) return slug;
   const cut = chars.slice(0, max).join('');
   const nextChar = chars[max];

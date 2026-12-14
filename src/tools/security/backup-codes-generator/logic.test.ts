@@ -59,7 +59,7 @@ describe('generateCode', () => {
       for (const length of [MIN_LENGTH, 12, MAX_LENGTH]) {
         const code = generateCode({ ...BASE, format, length, grouping: 'none' });
         expect(code).toHaveLength(length);
-        expect([...code].every((c) => alphabetOf(format).includes(c))).toBe(true);
+        expect(Array.from(code).every((c) => alphabetOf(format).includes(c))).toBe(true);
       }
     }
   });
@@ -67,7 +67,7 @@ describe('generateCode', () => {
   it('never repeats a code within a set', () => {
     const taken = new Set<string>();
     // A source that would give the same code twice, then a different one.
-    const values = [...'000000', ...'000000', ...'111111'].map(Number);
+    const values = [...Array.from('000000'), ...Array.from('000000'), ...Array.from('111111')].map(Number);
     let index = 0;
     const replay = () => values[index++] ?? 0;
     const options: Options = { ...BASE, length: 6, grouping: 'none' };

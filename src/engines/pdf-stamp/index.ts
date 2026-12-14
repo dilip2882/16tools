@@ -55,7 +55,7 @@ export function parseHexColor(value: string): Rgb {
 // Code points of WinAnsiEncoding outside Latin-1, which Helvetica, Times and
 // Courier all carry.
 const WIN_ANSI_EXTRA = new Set(
-  [...'€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ'].map((char) => char.codePointAt(0) ?? 0),
+  Array.from('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ').map((char) => char.codePointAt(0) ?? 0),
 );
 
 /** True when the standard PDF fonts can draw this text as it is. */

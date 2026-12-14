@@ -21,7 +21,7 @@ import { s } from './strings';
 const base: Options = defaultValues(fields);
 const opts = (extra: Partial<Options>): Options => ({ ...base, ...extra });
 // Every character half the text size wide.
-const fixed: Measure = (text, size) => [...text].length * size * 0.5;
+const fixed: Measure = (text, size) => Array.from(text).length * size * 0.5;
 const loadFont = async (file: string) =>
   new Uint8Array(await readFile(`node_modules/pdfjs-dist/standard_fonts/${file}`));
 

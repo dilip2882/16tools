@@ -238,7 +238,7 @@ export type EntryProblem = { on: 'title' | 'page'; message: string };
 /** Why an entry cannot be saved, and which of its inputs is at fault, or null. */
 export function entryProblem(entry: Entry, pageCount: number): EntryProblem | null {
   if (entry.title.trim() === '') return { on: 'title', message: s.blankTitle };
-  if ([...entry.title].length > MAX_TITLE) {
+  if (Array.from(entry.title).length > MAX_TITLE) {
     return { on: 'title', message: s.titleTooLong(MAX_TITLE) };
   }
   if (entry.page === null && entry.source !== null) return null;

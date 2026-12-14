@@ -234,7 +234,7 @@ export function readDelimited(
 
 /** An encrypted Office file is a compound file holding a stream named EncryptionInfo. */
 function holdsEncryptionInfo(bytes: Uint8Array): boolean {
-  const needle = [...code`EncryptionInfo`].flatMap((character) => [character.charCodeAt(0), 0]);
+  const needle = Array.from(code`EncryptionInfo`).flatMap((character) => [character.charCodeAt(0), 0]);
   const first = needle[0] as number;
   const end = bytes.length - needle.length;
   for (let index = bytes.indexOf(first); index >= 0 && index <= end;) {

@@ -75,7 +75,7 @@ function graphemeCount(text: string): number {
     for (const _ of segmenter.segment(text)) count += 1;
     return count;
   }
-  return [...text].length;
+  return Array.from(text).length;
 }
 
 export function countSentences(text: string): number {

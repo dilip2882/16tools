@@ -41,7 +41,7 @@ function graphemes(text: string): string[] {
 
 /** The distinct symbols of the chosen set, in first-seen order. */
 export function alphabetOf(options: Pick<Options, 'charset' | 'custom'>): string[] {
-  if (options.charset !== 'custom') return [...CHARSETS[options.charset]];
+  if (options.charset !== 'custom') return Array.from(CHARSETS[options.charset]);
   const symbols = [...new Set(graphemes(options.custom.normalize('NFC')))].filter(
     (symbol) => !/^\s+$/u.test(symbol),
   );

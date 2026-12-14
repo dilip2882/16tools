@@ -339,7 +339,7 @@ const MAX_TITLE = 300;
 
 function chapterTitle(text: string): string {
   const clean = cleanText(text);
-  const characters = [...clean];
+  const characters = Array.from(clean);
   return characters.length > MAX_TITLE ? `${characters.slice(0, MAX_TITLE - 1).join('')}…` : clean;
 }
 

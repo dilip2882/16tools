@@ -165,7 +165,7 @@ export function linesOf(runs: readonly PlacedRun[]): Line[] {
 export type Measure = (text: string) => number;
 
 /** One unit a character: right for fixed-width type, a fair guess for the rest. */
-export const uniformMeasure: Measure = (text) => [...text].length;
+export const uniformMeasure: Measure = (text) => Array.from(text).length;
 
 /** Extra room around a match, as shares of the font size: positions inside a run are estimated. */
 const PAD_ACROSS = 0.18;
@@ -316,7 +316,7 @@ export function fillColors(fill: Options['fill']): { fill: string; text: string 
 
 /** The label as it is painted: one line, trimmed, at most 24 characters. */
 export function cleanLabel(label: string): string {
-  return [...label.replaceAll(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').trim()].slice(0, 24).join('');
+  return Array.from(label.replaceAll(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ').trim()).slice(0, 24).join('');
 }
 
 /**

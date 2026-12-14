@@ -27,7 +27,7 @@ function utf8Length(text: string): number {
 function checkPassword(security: Security, password: string): void {
   if (security === 'nopass') return;
   if (password === '') throw new ToolError(s.enterPassword);
-  const length = [...password].length;
+  const length = Array.from(password).length;
   if (security === 'WPA') {
     if (length === 64 && HEX.test(password)) return;
     if (!PRINTABLE_ASCII.test(password)) throw new ToolError(s.wpaAscii);
@@ -97,7 +97,7 @@ function graphemes(text: string): string[] {
       (part) => part.segment,
     );
   }
-  return [...text];
+  return Array.from(text);
 }
 
 /**
