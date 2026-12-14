@@ -48,13 +48,25 @@ function CategoryPage() {
   if (data.kind === "home") return <HomePage categories={data.categories} />;
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-        {m.catalog__category_title({ category: data.category.name })}
-      </h1>
-      <p className="mt-2 max-w-3xl text-ink-faint">{data.category.description}</p>
-      <div className="mt-6">
-        <ToolList tools={data.tools} />
-      </div>
+      <header className="mb-5">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span
+            className="size-[7px] shrink-0 rounded-full"
+            style={{ backgroundColor: `var(--cat-${data.category.id})` }}
+            aria-hidden="true"
+          />
+          <h1 className="text-[21px] font-semibold tracking-[-0.015em] text-foreground">
+            {m.catalog__category_title({ category: data.category.name })}
+          </h1>
+          <span className="text-[13px] tabular-nums text-muted-foreground">
+            {data.tools.length}
+          </span>
+        </div>
+        <p className="mt-1 max-w-3xl text-[13.5px] text-muted-foreground">
+          {data.category.description}
+        </p>
+      </header>
+      <ToolList tools={data.tools} />
     </main>
   );
 }
