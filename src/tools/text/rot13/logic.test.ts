@@ -95,7 +95,7 @@ describe('ROT47', () => {
   it('matches known answers', () => {
     expect(rot47('Hello, World!')).toBe('w6==@[ (@C=5P');
     expect(rot47('The Quick Brown Fox Jumps Over The Lazy Dog.')).toBe(
-      '%96 \"F:4< qC@H? u@I yF>AD ~G6C %96 {2KJ s@8]',
+      '%96 "F:4< qC@H? u@I yF>AD ~G6C %96 {2KJ s@8]',
     );
     expect(rot47('!~')).toBe('PO');
   });

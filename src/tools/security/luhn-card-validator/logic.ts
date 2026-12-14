@@ -147,7 +147,7 @@ export function groupDigits(digits: string): string {
   const pattern =
     digits.length === 15 && /^3[47]/.test(digits)
       ? [4, 6, 5]
-      : digits.length === 14 && /^3/.test(digits)
+      : digits.length === 14 && digits.startsWith('3')
         ? [4, 6, 4]
         : null;
   if (pattern) {

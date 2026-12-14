@@ -88,7 +88,7 @@ export default function ImagesToVideo() {
   useEffect(() => {
     if (!hasInput) return;
     let live = true;
-    probeRenderCapabilities({ width, height, frameRate, channels: withMusic ? 2 : 0 })
+    void probeRenderCapabilities({ width, height, frameRate, channels: withMusic ? 2 : 0 })
       .catch(() => NO_RENDER_CAPABILITIES)
       .then((found) => {
         if (live) setCaps(found);

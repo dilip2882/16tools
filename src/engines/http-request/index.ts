@@ -291,7 +291,7 @@ export function hasUnsafeIntegers(raw: string): boolean {
 }
 
 // A leading = is left out: zsh expands =word to the path of the command named word.
-const SHELL_SAFE = /^[A-Za-z0-9_\/.:@%+,^-][A-Za-z0-9_\/.:@%+=,^-]*$/;
+const SHELL_SAFE = /^[A-Za-z0-9_/.:@%+,^-][A-Za-z0-9_/.:@%+=,^-]*$/;
 
 /** One argument for a POSIX shell (bash, zsh, sh): left bare when it is safe, otherwise single-quoted. */
 export function shellQuote(value: string): string {

@@ -107,7 +107,7 @@ export default function AudiogramVideoMaker() {
   useEffect(() => {
     if (!hasInput) return;
     let live = true;
-    probeRenderCapabilities({ width, height, frameRate, channels: 2 })
+    void probeRenderCapabilities({ width, height, frameRate, channels: 2 })
       .catch(() => NO_RENDER_CAPABILITIES)
       .then((found) => {
         if (live) setCaps(found);

@@ -18,7 +18,7 @@ const TERMINAL = /[.!?…‼⁇⁈⁉。！？｡।॥؟።፧]/u;
 // Full-width marks end a sentence with no space after them.
 const CLOSED_TERMINAL = /[。！？｡]/u;
 const CLOSER = /["'”’»」』）)\]】〕›]/u;
-const OPENER = /["'“‘«「『（(\[【〔‹]/u;
+const OPENER = /["'“‘«「『（([【〔‹]/u;
 
 // Abbreviations followed by a name, so that a full stop after them does not
 // end the sentence even before a capital ("Dr. Smith", "Jan. 5"). Ones that

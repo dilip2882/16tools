@@ -150,7 +150,7 @@ export function scanJson(text: string, options: { numbers?: boolean } = {}): Jso
     if (!match) return fail(s.thisIsNotAValid);
     const end = index + match[0].length;
     const next = text[end];
-    if (next !== undefined && /[0-9.eE+\-]/.test(next)) {
+    if (next !== undefined && /[0-9.eE+-]/.test(next)) {
       return fail(
         match[0] === '0' || match[0] === '-0' ? s.numbersCannotHaveLeadingZeros : s.thisIsNotAValid,
         match[0] === '0' || match[0] === '-0' ? index : end,

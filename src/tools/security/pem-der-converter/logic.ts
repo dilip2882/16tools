@@ -377,7 +377,7 @@ export function readInput(text: string): Block[] {
     }
     return blocks;
   }
-  if (/^30/.test(trimmed) && HEX_ONLY.test(trimmed)) {
+  if (trimmed.startsWith('30') && HEX_ONLY.test(trimmed)) {
     return [{ label: null, der: hexToBytes(trimmed) }];
   }
   try {

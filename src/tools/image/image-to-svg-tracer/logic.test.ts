@@ -724,7 +724,7 @@ describe('traceContours', () => {
     }
     segments.forEach((segment, index) => {
       const expected = segment.left > 0 && segment.right > 0 ? [0, 1] : [segment.right > 0 ? 0 : 1];
-      expect((uses.get(index) ?? []).toSorted()).toEqual(expected);
+      expect((uses.get(index) ?? []).toSorted((a, b) => a - b)).toEqual(expected);
     });
   });
 

@@ -267,7 +267,7 @@ describe('pools and strength', () => {
       [[2, 2, 1, 1], 6],
       [[3], 4],
     ] as const) {
-      expect(generatedEntropyBits(poolSizes, length), `${poolSizes} at ${length}`).toBeCloseTo(
+      expect(generatedEntropyBits(poolSizes, length), `${poolSizes.join(',')} at ${length}`).toBeCloseTo(
         entropyByEnumeration(poolSizes, length),
         9,
       );

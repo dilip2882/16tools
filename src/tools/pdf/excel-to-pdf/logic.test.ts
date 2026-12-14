@@ -152,7 +152,7 @@ describe('readBook: workbooks', () => {
     expect(book.kind).toBe('xlsx');
     const row = book.sheets[0]?.rows[1];
     expect(row?.cells).toEqual(['Tea', '1,234.50', expect.stringMatching(/2024|1\/5\/24/), '2469']);
-    expect([...(row?.numeric ?? [])].toSorted()).toEqual([1, 2, 3]);
+    expect([...(row?.numeric ?? [])].toSorted((a, b) => a - b)).toEqual([1, 2, 3]);
     expect(book.sheets[0]?.formulasWithoutValue).toBe(0);
   });
 

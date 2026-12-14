@@ -64,7 +64,7 @@ function firstBadChar(label: string): string | undefined {
 }
 
 /** Decodes the part after "xn--", or returns undefined when it is not canonical Punycode for a non-ASCII label. */
-function decodeAce(label: string, punycode: Punycode): string | 'ascii' | undefined {
+function decodeAce(label: string, punycode: Punycode): string | undefined {
   const body = label.slice(ACE_PREFIX.length).toLowerCase();
   let decoded: string;
   try {

@@ -1,4 +1,4 @@
-import { type Fields, type FieldValues } from '@/lib/fields';
+import type { Fields, FieldValues } from '@/lib/fields';
 
 /**
  * No options: what the tool edits are the tags of the file that is open, which

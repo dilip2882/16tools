@@ -80,7 +80,7 @@ function checkSchema(document: DocumentNode, graphql: Graphql): string[] {
       const schema = graphql.buildASTSchema(sdl, { assumeValidSDL: true });
       errors = graphql
         .validateSchema(schema)
-        .filter((error) => schema.getQueryType() || !/^Query root type/.test(error.message));
+        .filter((error) => schema.getQueryType() || !error.message.startsWith('Query root type'));
     } catch (error) {
       if (isStackOverflow(error)) throw error;
       // A schema the builder cannot assemble has already been described by validateSDL.

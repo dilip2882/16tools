@@ -33,6 +33,7 @@ Read first. Rewrite at the end of every slice or session.
    - Accessibility: scroll regions are labelled `role="region"` with `tabIndex={0}` (the lint allows that pattern and `<pre>`); left are the native checkbox switch (the rule is wrong there) and media `media-has-caption` (user files have no captions).
    - `house/no-manual-memoization`: done (61 entries removed). The ~91 left are functions the compiler skips, or memos an effect depends on. No new `exhaustive-deps` warnings: a memo that feeds an effect stays.
    - Check a file with `node scripts/compiler-check.mjs <file>` first: the React Compiler silently skips some functions, and a manual memo there still works.
+   - `unicorn/no-array-sort`: done (173 entries, `toSorted`; `02be19c`). Running on DeepSeek V4.1 Flash: no-array-reverse + no-useless-spread, no-new-array + prefer-nullish-coalescing (`||` stays where ''/0/false matter), switch-exhaustiveness-check.
 2. **P01 shell:**
    - Task 1b done (theme script `src/theme.ts`, toggle `src/components/site/theme-toggle.tsx`).
    - Task 2a and 2b live: sidebar, panel, top bar, and the Ctrl K palette (`src/components/shell/`; trigger registered from `src/router.tsx`, palette in its own React root). Below 1024 px the sidebar is a drawer run by `BOOT_SCRIPT`.
@@ -47,7 +48,7 @@ Read first. Rewrite at the end of every slice or session.
 
 ## Handoff notes
 
-- **Delegation** uses free models only ([MODEL-WORKFLOW](agents/MODEL-WORKFLOW.md)). OpenCode's free tier hits usage limits; Command Code free models (crux-alpha, flint) work, but on 2026-12-14 its sessions twice failed to open: after two such failures, do the slice yourself. A worktree delegate must run `bun install` first and test with `NODE_ENV=test` (the machine sets `NODE_ENV=production`).
+- **Delegation** runs on plain DeepSeek V4.1 Flash ([MODEL-WORKFLOW](agents/MODEL-WORKFLOW.md)): Command Code `deepseek/deepseek-v4.1-flash` ("latest") or OpenCode Go `opencode-go/deepseek-v4.1-flash` (the 1214 snapshot). **Never a Fast/Ultrafast variant** (owner, 2026-12-14). If a session fails to open twice, do the slice yourself. A worktree delegate runs `bun install` first and tests with `NODE_ENV=test` (the machine sets `NODE_ENV=production`). Review a big diff by printing only hunks that are not the mechanical swap.
 - **Never `vp check --fix` on unabsorbed kit files:** autofix changes behaviour. For a rule whose fix is proven neutral, `node lint/fix-rule.mjs <rule>` applies only that rule to its ratchet files (all other categories off), then `--prune` and the full gate. Its header lists the fixers that were tried and rejected.
 - **After `git cherry-pick -n` plus your own edits, `git add` those edits** before committing: `git commit` takes only what is staged (an edit once went live without being committed).
 - **Commit before cherry-picking** a delegate's commit; a conflicted `lint/ratchet-list.ts` is fixed by re-running `node lint/ratchet.mjs --absorb`, not by checking out a side.

@@ -2273,13 +2273,6 @@ export const LINT_RATCHET = {
   ],
   "eslint/no-self-compare": ["src/lib/vendor/mp3-engine.ts"],
   "eslint/no-unsafe-optional-chaining": ["src/tools/code/fetch-code-generator/logic.test.ts"],
-  "eslint/no-useless-escape": [
-    "src/engines/http-request/index.ts",
-    "src/engines/json-source/index.ts",
-    "src/tools/code/json-formatter/logic.ts",
-    "src/tools/pdf/read-pdf-aloud/logic.ts",
-    "src/tools/text/rot13/logic.test.ts",
-  ],
   "house/no-effect-hooks": [
     "src/tools/data/geojson-viewer/MapCanvas.tsx",
     "src/tools/data/parquet-viewer/Tool.tsx",
@@ -3043,10 +3036,6 @@ export const LINT_RATCHET = {
     "src/tools/pdf/pdf-editor/Editor.tsx",
   ],
   "react/refs": ["src/ui/ResultBar.tsx"],
-  "typescript/consistent-indexed-object-style": [
-    "src/tools/files/notebook-viewer/logic.ts",
-    "src/tools/social/schema-markup-generator/logic.ts",
-  ],
   "typescript/consistent-type-definitions": [
     "src/content/categories.ts",
     "src/engines/ad-metrics/index.ts",
@@ -4140,14 +4129,6 @@ export const LINT_RATCHET = {
     "src/tools/pdf/pdf-to-epub/epub.test.ts",
     "src/tools/pdf/pdf-to-pptx/logic.test.ts",
   ],
-  "typescript/no-floating-promises": [
-    "src/tools/media/audiogram-video-maker/Tool.tsx",
-    "src/tools/media/images-to-video/Tool.tsx",
-  ],
-  "typescript/no-import-type-side-effects": [
-    "src/tools/media/audio-tag-editor/options.ts",
-    "src/tools/media/mute-video/options.ts",
-  ],
   "typescript/no-meaningless-void-operator": [
     "src/engines/audio-effects/effects.worker.ts",
     "src/engines/video-transcode/job.worker.ts",
@@ -4238,13 +4219,6 @@ export const LINT_RATCHET = {
     "src/tools/text/word-counter/logic.ts",
     "src/tools/text/word-wrap/logic.ts",
     "src/ui/FileName.tsx",
-  ],
-  "typescript/no-redundant-type-constituents": [
-    "src/engines/table-formats/write.ts",
-    "src/tools/code/punycode-converter/logic.ts",
-    "src/tools/files/ics-calendar-tool/logic.ts",
-    "src/tools/social/link-in-bio-builder/logic.ts",
-    "src/tools/text/letter-frequency/logic.ts",
   ],
   "typescript/no-restricted-types": [
     "src/engines/business-docs/draft.ts",
@@ -4427,17 +4401,6 @@ export const LINT_RATCHET = {
     "src/ui/pdf-stage/PageNav.tsx",
     "src/ui/ResultBar.tsx",
     "src/ui/toast.tsx",
-  ],
-  "typescript/require-array-sort-compare": [
-    "src/tools/calc/random-number-generator/logic.test.ts",
-    "src/tools/image/image-effects/logic.test.ts",
-    "src/tools/image/image-to-svg-tracer/logic.test.ts",
-    "src/tools/pdf/excel-to-pdf/logic.test.ts",
-    "src/tools/pdf/pdf-editor/logic.test.ts",
-    "src/tools/security/jwk-pem-converter/logic.test.ts",
-  ],
-  "typescript/restrict-template-expressions": [
-    "src/tools/security/password-generator/logic.test.ts",
   ],
   "typescript/switch-exhaustiveness-check": [
     "src/engines/audio-effects/plan.ts",
@@ -5342,13 +5305,6 @@ export const LINT_RATCHET = {
     "src/tools/text/lorem-ipsum-generator/logic.ts",
     "src/tools/text/markdown-toc-generator/logic.ts",
     "src/tools/text/strip-html-tags/logic.ts",
-  ],
-  "unicorn/prefer-string-starts-ends-with": [
-    "src/engines/text-stats/readability.ts",
-    "src/tools/code/graphql-formatter/logic.ts",
-    "src/tools/code/sql-formatter/logic.ts",
-    "src/tools/security/luhn-card-validator/logic.ts",
-    "src/tools/security/pem-der-converter/logic.ts",
   ],
   "unicorn/prefer-structured-clone": [
     "src/tools/data/dotenv-ini-converter/logic.test.ts",

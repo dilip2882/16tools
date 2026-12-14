@@ -36,7 +36,7 @@ export type Notebook = {
 export const MAX_OUTPUT_CHARS = 100_000;
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
-type Obj = { [key: string]: Json };
+type Obj = Record<string, Json>;
 
 function isObj(value: Json | undefined): value is Obj {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

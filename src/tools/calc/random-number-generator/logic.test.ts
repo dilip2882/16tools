@@ -81,7 +81,7 @@ describe('grid', () => {
 describe('drawSteps', () => {
   it('stays in range and hits every value over many draws', () => {
     const seen = new Set(drawSteps({ ...base, count: 2000 }));
-    expect([...seen].toSorted()).toEqual([1, 2, 3, 4, 5, 6]);
+    expect([...seen].toSorted((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
   it('draws without repeats, even from a huge range', () => {

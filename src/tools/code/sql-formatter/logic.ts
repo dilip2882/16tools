@@ -44,7 +44,7 @@ export async function formatSql(source: string, options: Options): Promise<strin
       useTabs: options.indent === 'tab',
     });
   } catch (error) {
-    if (error instanceof Error && /^Parse error/.test(error.message)) {
+    if (error instanceof Error && error.message.startsWith('Parse error')) {
       throw describeParseError(error.message, options.dialect);
     }
     throw error;

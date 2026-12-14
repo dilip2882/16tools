@@ -19,7 +19,7 @@ const DOMAIN = /^(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?$/i;
 const SEPARATOR_EDGE = /^[\s|:–—-]+|[\s|:–—-]+$/g;
 
 /** A safe address for a token, or null when the token is not one. 'blocked' for a scheme we refuse. */
-export function toHref(token: string): string | null | 'blocked' {
+export function toHref(token: string): string | null {
   const text = token.trim();
   if (!text) return null;
   if (SCHEME.test(text) && !/^[a-z0-9-]+\.[a-z]/i.test(text.split(':')[0] ?? '')) {

@@ -306,7 +306,7 @@ describe('runEffect', () => {
     for (const dither of ['diffusion', 'ordered'] as const) {
       const gray = { width: 16, height: 16, data: new Uint8ClampedArray(16 * 16 * 4).fill(128) };
       const out = run(gray, 'threshold', { dither });
-      expect([...new Set(out.filter((_, i) => i % 4 !== 3))].toSorted()).toEqual([0, 255]);
+      expect([...new Set(out.filter((_, i) => i % 4 !== 3))].toSorted((a, b) => a - b)).toEqual([0, 255]);
     }
   });
 

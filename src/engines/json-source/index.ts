@@ -474,7 +474,7 @@ export function parseJsonSource(text: string, options: JsonParseOptions = {}): J
 
   const readNumberish = (from: number): string => {
     let j = from;
-    while (j < n && /[0-9A-Za-z.+\-]/.test(text[j] ?? '')) j++;
+    while (j < n && /[0-9A-Za-z.+-]/.test(text[j] ?? '')) j++;
     return text.slice(from, Math.max(j, from + 1));
   };
 

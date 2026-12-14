@@ -234,7 +234,7 @@ export type JsonShape = 'objects' | 'arrays';
  * JSON text. `objects` needs headers (each row becomes an object keyed by them; give them unique
  * names first); `arrays` writes every row, the header row included, as an array of strings.
  */
-export function writeJson(table: TableToWrite, shape: JsonShape, indent: number | 0 = 2): string {
+export function writeJson(table: TableToWrite, shape: JsonShape, indent = 2): string {
   if (shape === 'arrays' || !table.headers) {
     return `${JSON.stringify(allRows(table), null, indent || undefined)}\n`;
   }

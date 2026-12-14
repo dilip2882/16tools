@@ -5,7 +5,7 @@ import type { Inputs } from './options';
 import { s } from './strings';
 
 type Json = string | number | boolean | Json[] | { [key: string]: Json };
-type JsonObject = { [key: string]: Json };
+type JsonObject = Record<string, Json>;
 
 const TYPE_LABEL: Record<Inputs['type'], string> = {
   article: s.article,

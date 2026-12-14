@@ -24,7 +24,7 @@ function bump(map: Map<string, number>, key: string): void {
 }
 
 /** The key a letter is counted under, or null when it is not a letter at all. */
-function keyOf(char: string, alphabet: Options['alphabet']): string | 'ignored' | null {
+function keyOf(char: string, alphabet: Options['alphabet']): string | null {
   const code = char.charCodeAt(0);
   if (code < 0x80) {
     const upper = code & ~0x20;

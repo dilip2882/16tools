@@ -39,7 +39,7 @@ export type IcsEvent = {
   description?: string;
   location?: string;
   url?: string;
-  status?: 'CONFIRMED' | 'TENTATIVE' | 'CANCELLED' | string;
+  status?: string;
   start?: IcsDateValue;
   end?: IcsDateValue;
   durationRaw?: string;
