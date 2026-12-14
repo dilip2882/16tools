@@ -130,9 +130,9 @@ export async function openPackage(data: Uint8Array): Promise<Package> {
         return true;
       },
     });
-  } catch (cause) {
-    if (cause instanceof ToolError) throw cause;
-    throw new ToolError(s.notAPptx, { cause });
+  } catch (error) {
+    if (error instanceof ToolError) throw error;
+    throw new ToolError(s.notAPptx, { cause: error });
   }
 
   const parts = new Map<string, Uint8Array>(Object.entries(files));

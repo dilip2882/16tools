@@ -75,9 +75,9 @@ export async function readReceipt(
     const { data } = await worker.recognize(image as Buffer);
     signal.throwIfAborted();
     return { text: data.text, confidence: data.confidence };
-  } catch (cause) {
+  } catch (error) {
     signal.throwIfAborted();
-    throw recognitionError(cause);
+    throw recognitionError(error);
   } finally {
     signal.removeEventListener('abort', stop);
     report = () => undefined;

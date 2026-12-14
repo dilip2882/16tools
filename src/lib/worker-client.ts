@@ -102,8 +102,8 @@ export function createWorkerClient<T>(
     let spawned: Worker;
     try {
       spawned = spawn();
-    } catch (cause) {
-      throw new ToolError(s.unavailable, { cause });
+    } catch (error) {
+      throw new ToolError(s.unavailable, { cause: error });
     }
     // Fired when the script cannot be loaded, throws, or runs out of memory.
     spawned.addEventListener('error', (event) => {
@@ -169,8 +169,8 @@ export function createWorkerClient<T>(
         const comlink = comlinkNow();
         if (comlink) send(comlink);
         else {
-          loadComlink().then(send, (cause: unknown) =>
-            fail(new ToolError(s.notLoaded, { detail: s.notLoadedDetail, cause })),
+          loadComlink().then(send, (error: unknown) =>
+            fail(new ToolError(s.notLoaded, { detail: s.notLoadedDetail, cause: error })),
           );
         }
       });

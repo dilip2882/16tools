@@ -140,9 +140,9 @@ async function open(
     });
     if (document.isEncrypted) throw new ToolError(s.encrypted, { detail: s.encryptedDetail });
     pageCount = document.getPageCount();
-  } catch (cause) {
-    if (cause instanceof ToolError) throw cause;
-    throw new ToolError(s.unreadable, { detail: s.unreadableDetail, cause });
+  } catch (error) {
+    if (error instanceof ToolError) throw error;
+    throw new ToolError(s.unreadable, { detail: s.unreadableDetail, cause: error });
   }
   if (pageCount < 1) throw new ToolError(s.noPages);
   return { document, pageCount };

@@ -152,16 +152,16 @@ function Cropper({ fields }: { fields: typeof allFields }) {
       }
       try {
         checkPicture(made.bitmap);
-      } catch (refusal) {
+      } catch (error) {
         made.bitmap.close();
-        throw refusal;
+        throw error;
       }
       opened.current += 1;
       setPicture({ ...made, id: opened.current });
       setView({ orientation: UPRIGHT, rect: fitAspect(fullRect(made.bitmap), made.bitmap, ratio) });
       setSaid('');
-    } catch (caught) {
-      if (!controller.signal.aborted && !isAbortError(caught)) setError(caught);
+    } catch (error) {
+      if (!controller.signal.aborted && !isAbortError(error)) setError(error);
     } finally {
       if (loadAbort.current === controller) {
         loadAbort.current = null;

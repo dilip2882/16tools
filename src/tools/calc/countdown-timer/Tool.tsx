@@ -94,8 +94,8 @@ export default function CountdownTimer() {
       chime.current.unlock();
       cancelAlarm.current = chime.current.schedule(leftMs);
       setSoundError(undefined);
-    } catch (caught) {
-      setSoundError(caught);
+    } catch (error) {
+      setSoundError(error);
     }
   }
 
@@ -103,8 +103,8 @@ export default function CountdownTimer() {
     let duration: number;
     try {
       duration = durationFrom(values.minutes, values.seconds);
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
       return;
     }
     setError(undefined);

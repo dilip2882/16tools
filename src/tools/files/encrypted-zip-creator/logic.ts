@@ -182,8 +182,8 @@ export async function buildEncryptedZip(
     const archive = await writer.close();
     await onProgress?.(1, s.progressOuter);
     return archive;
-  } catch (cause) {
-    if (signal?.aborted || isAbortError(cause) || cause instanceof ToolError) throw cause;
-    throw new ToolError(s.failed, { cause, detail: s.failedDetail });
+  } catch (error) {
+    if (signal?.aborted || isAbortError(error) || error instanceof ToolError) throw error;
+    throw new ToolError(s.failed, { cause: error, detail: s.failedDetail });
   }
 }

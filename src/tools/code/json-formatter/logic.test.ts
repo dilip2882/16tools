@@ -64,8 +64,8 @@ function withFailing(method: 'parse' | 'stringify', error: Error, run: () => unk
   });
   try {
     return run();
-  } catch (thrown) {
-    return thrown;
+  } catch (error) {
+    return error;
   } finally {
     vi.restoreAllMocks();
   }

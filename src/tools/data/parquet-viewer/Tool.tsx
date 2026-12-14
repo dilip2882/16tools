@@ -112,8 +112,8 @@ export default function ParquetViewer() {
       if (controller.signal.aborted || !mounted.current) return;
       setWarning(warnFile({ name, size: blob.size }));
       setOpened({ id, blob, name, summary });
-    } catch (caught) {
-      if (!controller.signal.aborted && !isAbortError(caught) && mounted.current) setError(caught);
+    } catch (error) {
+      if (!controller.signal.aborted && !isAbortError(error) && mounted.current) setError(error);
     } finally {
       if (openJob.current === controller) {
         openJob.current = null;
@@ -162,9 +162,9 @@ export default function ParquetViewer() {
           setLoaded({ key: pageKey, state: { status: 'ready', page } });
         }
       })
-      .catch((caught: unknown) => {
-        if (!controller.signal.aborted && !isAbortError(caught)) {
-          setLoaded({ key: pageKey, state: { status: 'error', error: caught } });
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted && !isAbortError(error)) {
+          setLoaded({ key: pageKey, state: { status: 'error', error } });
         }
       });
     return () => {
@@ -195,9 +195,9 @@ export default function ParquetViewer() {
       );
       if (controller.signal.aborted || !mounted.current) return;
       setExportState({ status: 'done', blob, filename: replaceExtension(opened.name, 'csv') });
-    } catch (caught) {
-      if (controller.signal.aborted || isAbortError(caught) || !mounted.current) return;
-      setExportState({ status: 'error', error: caught });
+    } catch (error) {
+      if (controller.signal.aborted || isAbortError(error) || !mounted.current) return;
+      setExportState({ status: 'error', error });
     } finally {
       if (exportJob.current === controller) exportJob.current = null;
     }

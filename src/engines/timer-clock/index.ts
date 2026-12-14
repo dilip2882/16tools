@@ -185,8 +185,8 @@ export class Chime {
     if (!this.context || this.context.state === 'closed') {
       try {
         this.context = new Context();
-      } catch (cause) {
-        throw new ToolError(s.noAudio, { detail: s.noAudioHint, cause });
+      } catch (error) {
+        throw new ToolError(s.noAudio, { detail: s.noAudioHint, cause: error });
       }
     }
     // Resume both 'suspended' and Safari iOS 'interrupted' contexts.

@@ -103,8 +103,8 @@ describe('writability', () => {
     let error: unknown;
     try {
       assertWritable('webp', ['image/jpeg', 'image/png']);
-    } catch (caught) {
-      error = caught;
+    } catch (caughtError) {
+      error = caughtError;
     }
     expect(error).toBeInstanceOf(ToolError);
     expect((error as ToolError).message).toBe('This browser cannot save WebP images.');

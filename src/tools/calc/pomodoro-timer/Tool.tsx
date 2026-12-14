@@ -54,8 +54,8 @@ export default function PomodoroTimer() {
   let settingsError: unknown;
   try {
     settings = readSettings(values);
-  } catch (caught) {
-    settingsError = caught;
+  } catch (error) {
+    settingsError = error;
   }
 
   const [cycle, setCycleState] = useState<Cycle>(() => initialCycle(settings ?? FALLBACK));
@@ -88,8 +88,8 @@ export default function PomodoroTimer() {
       chime.current.unlock();
       cancelAlarm.current = chime.current.schedule(leftMs);
       setSoundError(undefined);
-    } catch (caught) {
-      setSoundError(caught);
+    } catch (error) {
+      setSoundError(error);
     }
   }
 

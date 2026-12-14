@@ -46,8 +46,8 @@ export function playSynth(
   let context: AudioContext;
   try {
     context = new Context();
-  } catch (cause) {
-    throw new ToolError(s.noPlayback, { cause });
+  } catch (error) {
+    throw new ToolError(s.noPlayback, { cause: error });
   }
   let synth;
   try {

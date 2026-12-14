@@ -31,9 +31,9 @@ export function chooseSlides(
   }
   try {
     return parsePageRanges(trimmed, count);
-  } catch (cause) {
-    if (cause instanceof ToolError) throw new ToolError(s.badRange(trimmed, count), { cause });
-    throw cause;
+  } catch (error) {
+    if (error instanceof ToolError) throw new ToolError(s.badRange(trimmed, count), { cause: error });
+    throw error;
   }
 }
 

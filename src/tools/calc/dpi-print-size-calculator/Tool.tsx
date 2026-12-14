@@ -51,8 +51,8 @@ function ImageSize({ state }: { state: FieldState<typeof fields> }) {
       if (state.values.mode === 'pixels') patch.mode = 'size';
       state.patch(patch);
       setLoaded(s.loadedImage(file.name, formatNumber(width, 0), formatNumber(height, 0)));
-    } catch (cause) {
-      if (turn === latest.current) setError(cause);
+    } catch (error) {
+      if (turn === latest.current) setError(error);
     }
   }
 

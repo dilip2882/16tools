@@ -781,8 +781,8 @@ export async function explainRegex(source: string, flags: string): Promise<Expla
       captureLocations: true,
       allowGroupNameDuplicates: true,
     }) as unknown as RawNode;
-  } catch (cause) {
-    throw new ToolError(s.cannotExplain, { detail: s.cannotExplainDetail, cause });
+  } catch (error) {
+    throw new ToolError(s.cannotExplain, { detail: s.cannotExplainDetail, cause: error });
   }
   const ctx: Context = {
     source,

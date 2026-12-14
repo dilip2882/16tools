@@ -17,8 +17,8 @@ function SetFrom({ values, patch }: FieldState<typeof fields>) {
     try {
       patch(bitsOf(parseMode(text, modeOf(values))));
       setError(undefined);
-    } catch (caught) {
-      setError(describeError(caught).message);
+    } catch (error) {
+      setError(describeError(error).message);
     }
   }
 

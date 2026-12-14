@@ -239,8 +239,8 @@ export async function analyzeSvg(text: string): Promise<SvgReport> {
       transformAttributeName: (name: string) => `${NAME_GUARD}${name}`,
     });
     document = parser.parse(text) as XmlNode[];
-  } catch (cause) {
-    throw new ToolError(s.tooComplex, { cause });
+  } catch (error) {
+    throw new ToolError(s.tooComplex, { cause: error });
   }
 
   const findings: Finding[] = doctypeFindings(text);

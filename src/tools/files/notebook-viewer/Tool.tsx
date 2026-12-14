@@ -181,8 +181,8 @@ export default function NotebookViewer() {
       setDoc({ name, notebook: parseNotebook(text) });
       setError(null);
       setLimit(PAGE_CELLS);
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
     }
   }
 
@@ -196,8 +196,8 @@ export default function NotebookViewer() {
     try {
       const text = await file.text();
       if (current === job.current) show(file.name, text);
-    } catch (caught) {
-      if (current === job.current) setError(caught);
+    } catch (error) {
+      if (current === job.current) setError(error);
     } finally {
       if (current === job.current) setOpening(false);
     }

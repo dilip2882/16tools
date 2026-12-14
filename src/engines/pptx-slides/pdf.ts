@@ -201,9 +201,9 @@ async function makeFonts(
         let data: Uint8Array;
         try {
           data = await loadFont(SANS_FILES[face as keyof typeof SANS_FILES]);
-        } catch (cause) {
+        } catch (error) {
           throwIfAborted(signal);
-          throw cause;
+          throw error;
         }
         bytes[face] = data;
         opened[face] = openFont(fontkit, data);
@@ -423,8 +423,8 @@ async function pictureFor(drawing: Drawing, image: ImageRef): Promise<PDFImage |
       pixelWidth: size.width,
       pixelHeight: size.height,
     });
-  } catch (cause) {
-    if (!(cause instanceof ToolError)) throw cause;
+  } catch (error) {
+    if (!(error instanceof ToolError)) throw error;
     count(drawing.features, 'damagedPicture');
   }
   drawing.images.set(image.key, embedded);

@@ -40,12 +40,12 @@ export async function createOcrWorker(
         options.onProgress?.(message.progress, STAGES[message.status] ?? s.working);
       },
     });
-  } catch (cause) {
+  } catch (error) {
     // With no connection the engine was simply never downloaded: say that, not "this browser".
     throw engineUnavailable(
       s.offlineFirstRun(ENGINE_DOWNLOAD_MB.tesseract),
-      () => new ToolError(s.theTextRecognitionEngine, { cause }),
-      cause,
+      () => new ToolError(s.theTextRecognitionEngine, { cause: error }),
+      error,
     );
   }
 }

@@ -59,8 +59,8 @@ export function playSelection(audio: AudioData, request: PreviewRequest): Previe
   let context: AudioContext;
   try {
     context = new Context();
-  } catch (cause) {
-    throw new ToolError(s.noPlayback, { cause });
+  } catch (error) {
+    throw new ToolError(s.noPlayback, { cause: error });
   }
   let buffer: AudioBuffer;
   try {
@@ -68,9 +68,9 @@ export function playSelection(audio: AudioData, request: PreviewRequest): Previe
     audio.channels.forEach((channel, index) =>
       buffer.getChannelData(index).set(channel.subarray(from, to)),
     );
-  } catch (cause) {
+  } catch (error) {
     void Promise.resolve(context.close()).catch(() => undefined);
-    throw new ToolError(s.cannotPreview, { detail: s.cannotPreviewDetail, cause });
+    throw new ToolError(s.cannotPreview, { detail: s.cannotPreviewDetail, cause: error });
   }
   // A context closed before it starts (stopped at once, or no sound device) rejects its resume.
   void Promise.resolve(context.resume()).catch(() => undefined);

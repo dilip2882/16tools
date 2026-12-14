@@ -146,13 +146,13 @@ function runInWorker(settings: LameSettings, options: EncodeMp3Options): Promise
   let worker: Worker;
   try {
     worker = new Worker(new URL('./mp3.worker.ts', import.meta.url), { type: 'module' });
-  } catch (cause) {
-    const reason = cause instanceof Error ? cause.message : String(cause);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
     return Promise.reject(
       engineUnavailable(
         s.offlineFirstRun(ENGINE_DOWNLOAD_KB.mp3),
-        () => new ToolError(s.startFailed, { detail: s.startFailedDetail(reason), cause }),
-        cause,
+        () => new ToolError(s.startFailed, { detail: s.startFailedDetail(reason), cause: error }),
+        error,
       ),
     );
   }

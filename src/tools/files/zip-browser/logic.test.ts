@@ -34,7 +34,7 @@ function listing(bytes: Uint8Array) {
 async function expectToolError(promise: Promise<unknown>, message: string) {
   const error = await promise.then(
     () => null,
-    (caught: unknown) => caught,
+    (error: unknown) => error,
   );
   expect(error).toBeInstanceOf(ToolError);
   expect((error as ToolError).message).toBe(message);
@@ -414,7 +414,7 @@ describe('readEntry', () => {
     const entry = (await listing(bytes)).entries[0]!;
     const dataStart = 30 + 1;
     for (let i = dataStart; i < dataStart + entry.compressedSize; i++) bytes[i] = 0xff;
-    const error = await readEntry(bytesReader(bytes), bytes.length, entry).catch((e: unknown) => e);
+    const error = await readEntry(bytesReader(bytes), bytes.length, entry).catch((error: unknown) => error);
     expect(error).toBeInstanceOf(ToolError);
     expect([s.corruptData, s.sizeMismatch, s.crcMismatch]).toContain((error as ToolError).message);
   });

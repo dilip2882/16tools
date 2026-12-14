@@ -39,12 +39,12 @@ export function compileRegex(options: RegexOptions): RegExp {
   if (!options.pattern) throw new ToolError(s.enterAPatternToTest);
   try {
     return new RegExp(options.pattern, buildFlags(options));
-  } catch (cause) {
-    const message = cause instanceof Error ? cause.message : String(cause);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
     throw new ToolError(s.thatPatternIsNot, {
       // Engines prefix the message with the whole pattern; keep just the reason.
       detail: message.replace(/^Invalid regular expression: \/[\s\S]*\/[a-z]*: /, ''),
-      cause,
+      cause: error,
     });
   }
 }

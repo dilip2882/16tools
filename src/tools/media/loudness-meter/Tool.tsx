@@ -91,8 +91,8 @@ export default function LoudnessMeter() {
         signal,
       );
       setMeasured({ name: file.name, result });
-    } catch (caught) {
-      if (!isAbortError(caught)) setError(caught);
+    } catch (error) {
+      if (!isAbortError(error)) setError(error);
     } finally {
       if (job.current === controller) setBusy(null);
     }

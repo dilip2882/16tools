@@ -116,9 +116,9 @@ async function readImage(file: File, { signal, progress }: RecognitionJob): Prom
     const { data } = await worker.recognize(image as Buffer);
     signal.throwIfAborted();
     return { text: data.text, confidence: data.confidence };
-  } catch (cause) {
-    if (signal.aborted || isAbortError(cause)) throw abortError();
-    throw recognitionError(cause);
+  } catch (error) {
+    if (signal.aborted || isAbortError(error)) throw abortError();
+    throw recognitionError(error);
   } finally {
     signal.removeEventListener('abort', stop);
     report = () => undefined;

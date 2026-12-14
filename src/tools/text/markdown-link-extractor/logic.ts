@@ -114,10 +114,10 @@ export async function extractLinks(markdown: string): Promise<Extraction> {
   const definitions: Definition[] = [];
   try {
     walk(new Lexer({ gfm: true }).lex(text), links, definitions);
-  } catch (cause) {
+  } catch (error) {
     throw new ToolError(s.couldNotRead, {
-      detail: cause instanceof RangeError ? s.tooDeep : undefined,
-      cause,
+      detail: error instanceof RangeError ? s.tooDeep : undefined,
+      cause: error,
     });
   }
 

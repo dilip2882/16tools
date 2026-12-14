@@ -47,8 +47,8 @@ export default function PdfEditor() {
     try {
       const { sampleFile } = await import('./sample');
       take([await sampleFile()]);
-    } catch (cause) {
-      setRefusal(new ToolError(s.sampleFailed, { cause }));
+    } catch (error) {
+      setRefusal(new ToolError(s.sampleFailed, { cause: error }));
     } finally {
       setMaking(false);
     }

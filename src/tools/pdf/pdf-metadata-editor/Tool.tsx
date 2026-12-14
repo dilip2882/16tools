@@ -84,9 +84,9 @@ export default function PdfMetadataEditor() {
       if (current !== attempt.current) return;
       setLoaded({ file, data, info });
       setEdits(info.values);
-    } catch (thrown) {
+    } catch (error) {
       if (current !== attempt.current) return;
-      setError(thrown);
+      setError(error);
       setLoaded(null);
       setEdits(null);
     } finally {
@@ -110,8 +110,8 @@ export default function PdfMetadataEditor() {
         options,
       );
       setSaved({ name: output.name, blob: bytesToBlob(output.data, 'application/pdf') });
-    } catch (thrown) {
-      setError(thrown);
+    } catch (error) {
+      setError(error);
     } finally {
       setBusy(null);
     }

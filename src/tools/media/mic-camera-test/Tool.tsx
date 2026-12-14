@@ -327,10 +327,10 @@ export default function MicCameraTest() {
       setMicPhase('live');
       // Names are only given once permission has been granted.
       await refreshDevices();
-    } catch (caught) {
-      if (opening.signal.aborted || isAbortError(caught)) return;
+    } catch (error) {
+      if (opening.signal.aborted || isAbortError(error)) return;
       micOpening.current = null;
-      setMicError(caught);
+      setMicError(error);
       setMicPhase('off');
     }
   }
@@ -386,10 +386,10 @@ export default function MicCameraTest() {
       describeLiveCamera(handle);
       setCamPhase('live');
       await refreshDevices();
-    } catch (caught) {
-      if (opening.signal.aborted || isAbortError(caught)) return;
+    } catch (error) {
+      if (opening.signal.aborted || isAbortError(error)) return;
       camOpening.current = null;
-      setCamError(caught);
+      setCamError(error);
       setCamPhase('off');
     }
   }

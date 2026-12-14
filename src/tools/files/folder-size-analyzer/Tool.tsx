@@ -58,8 +58,8 @@ export default function FolderSizeAnalyzer() {
     if (!entries) return null;
     try {
       return { ok: true as const, value: analyze(entries, values) };
-    } catch (failure) {
-      return { ok: false as const, error: failure };
+    } catch (error) {
+      return { ok: false as const, error };
     }
   }, [entries, values]);
 
@@ -109,8 +109,8 @@ export default function FolderSizeAnalyzer() {
       }
       setUnreadable(result.unreadable);
       setEntries(result.entries);
-    } catch (failure) {
-      if (isCurrent() && !isAbortError(failure)) setError(failure);
+    } catch (error) {
+      if (isCurrent() && !isAbortError(error)) setError(error);
     } finally {
       if (scanController.current === controller) {
         scanController.current = null;

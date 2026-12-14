@@ -288,8 +288,8 @@ export function checkResult(job: QpdfCheckJob, run: QpdfRun, password?: string):
   let parsed: unknown;
   try {
     parsed = JSON.parse(run.stdout.join('\n'));
-  } catch (cause) {
-    throw new ToolError(s.failed, { cause });
+  } catch (error) {
+    throw new ToolError(s.failed, { cause: error });
   }
   const encryptKey = (parsed as { encrypt?: unknown } | null)?.encrypt as
     | {

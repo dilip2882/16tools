@@ -131,8 +131,8 @@ async function decodeForImport(
     } catch {
       bitmap = await createImageBitmap(file);
     }
-  } catch (cause) {
-    throw new ToolError(s.unreadable, { cause });
+  } catch (error) {
+    throw new ToolError(s.unreadable, { cause: error });
   }
   let canvas: CanvasLike | null = null;
   try {
@@ -366,8 +366,8 @@ export default function PixelArtEditor() {
     setBusy(true);
     try {
       await task();
-    } catch (failure) {
-      setError(failure);
+    } catch (error) {
+      setError(error);
     } finally {
       setBusy(false);
     }

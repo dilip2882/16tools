@@ -30,12 +30,12 @@ export function compilePattern(source: string, flags: string): RegExp {
   if (source === '') throw new ToolError(s.emptyPattern);
   try {
     return new RegExp(source, flags);
-  } catch (cause) {
-    const message = cause instanceof Error ? cause.message : String(cause);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
     throw new ToolError(s.invalidPattern, {
       // Engines prefix the reason with the whole pattern; keep only the reason.
       detail: message.replace(/^Invalid regular expression: \/[\s\S]*\/[a-z]*: /, ''),
-      cause,
+      cause: error,
     });
   }
 }

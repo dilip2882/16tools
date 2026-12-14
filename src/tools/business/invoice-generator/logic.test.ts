@@ -189,8 +189,8 @@ describe('edge cases', () => {
     let error: unknown;
     try {
       build('invoice', { draft });
-    } catch (caught) {
-      error = caught;
+    } catch (caughtError) {
+      error = caughtError;
     }
     expect(error).toBeInstanceOf(ToolError);
     expect((error as ToolError).message).toMatch(/^Quantity “1\.2\.3” is not a number/);

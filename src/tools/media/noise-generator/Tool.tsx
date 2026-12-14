@@ -170,8 +170,8 @@ export default function NoiseGenerator() {
     let context: AudioContext;
     try {
       context = new Context();
-    } catch (cause) {
-      setError(new ToolError(s.noAudio, { cause }));
+    } catch (error) {
+      setError(new ToolError(s.noAudio, { cause: error }));
       return;
     }
     let next: Player;
@@ -200,9 +200,9 @@ export default function NoiseGenerator() {
       };
       scheduleTimer(next, Number(values.timer));
       next.voice = startVoice(next, values);
-    } catch (cause) {
+    } catch (error) {
       void Promise.resolve(context.close()).catch(() => undefined);
-      setError(new ToolError(s.noAudio, { cause }));
+      setError(new ToolError(s.noAudio, { cause: error }));
       return;
     }
     player.current = next;
@@ -296,8 +296,8 @@ export default function NoiseGenerator() {
     };
     try {
       checkRequest(request);
-    } catch (problem) {
-      setError(problem);
+    } catch (error) {
+      setError(error);
       return;
     }
     busyRef.current?.abort();
@@ -312,8 +312,8 @@ export default function NoiseGenerator() {
         name: exportName(request.color, request.seconds),
         key: fileKey,
       });
-    } catch (problem) {
-      if (!controller.signal.aborted) setError(problem);
+    } catch (error) {
+      if (!controller.signal.aborted) setError(error);
     } finally {
       if (busyRef.current === controller) {
         busyRef.current = null;

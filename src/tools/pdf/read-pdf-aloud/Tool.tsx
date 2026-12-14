@@ -293,8 +293,8 @@ export default function ReadPdfAloud() {
         },
       });
       if (book.count === 0) setError(new ToolError(s.noText, { detail: s.noTextHelp }));
-    } catch (thrown) {
-      if (!isAbortError(thrown)) setError(thrown);
+    } catch (error) {
+      if (!isAbortError(error)) setError(error);
       if (book.pageCount === 0) setDoc(null);
     } finally {
       book.complete = true;

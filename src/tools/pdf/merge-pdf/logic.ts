@@ -55,8 +55,8 @@ export async function encryptionKind(
     // openPdf takes over the buffer it is given, so it gets a copy.
     const pdf = await openPdf(input.data.slice(0));
     await pdf.loadingTask.destroy();
-  } catch (failure) {
-    const reason = failure instanceof Error ? failure.cause : undefined;
+  } catch (error) {
+    const reason = error instanceof Error ? error.cause : undefined;
     return reason instanceof Error && reason.name === 'PasswordException' ? 'password' : 'unknown';
   }
   return 'restricted';
@@ -86,10 +86,10 @@ export async function countPages(input: PdfInput): Promise<number> {
   const { PDFDocument } = await import('pdf-lib');
   try {
     return (await PDFDocument.load(input.data, { updateMetadata: false })).getPageCount();
-  } catch (cause) {
+  } catch (error) {
     // The count only labels a file in the list, which is not worth starting
     // pdf.js for. Merging is where an encrypted file gets its exact wording.
-    throw describeLoadFailure(input.name, cause);
+    throw describeLoadFailure(input.name, error);
   }
 }
 
@@ -121,15 +121,15 @@ export async function mergePdfs(
     let source;
     try {
       source = await PDFDocument.load(input.data, { updateMetadata: false });
-    } catch (cause) {
-      if (options.leaveOutEncrypted && isEncryptionError(cause)) {
+    } catch (error) {
+      if (options.leaveOutEncrypted && isEncryptionError(error)) {
         leftOut += 1;
         options.onLeftOut?.(input.name);
         continue;
       }
-      throw isEncryptionError(cause)
-        ? await describeEncrypted(input, cause)
-        : describeLoadFailure(input.name, cause);
+      throw isEncryptionError(error)
+        ? await describeEncrypted(input, error)
+        : describeLoadFailure(input.name, error);
     }
     const copyPages = await pageCopier(source);
     for (const page of copyPages(merged, source.getPageIndices())) merged.addPage(page);

@@ -116,8 +116,8 @@ export default function ImageColorPicker() {
       if (controller.signal.aborted) return;
       setPicture({ pixels, name: file.name });
       setPoint(null);
-    } catch (caught) {
-      if (!controller.signal.aborted && !isAbortError(caught)) setError(caught);
+    } catch (error) {
+      if (!controller.signal.aborted && !isAbortError(error)) setError(error);
     } finally {
       if (openAbort.current === controller) {
         openAbort.current = null;

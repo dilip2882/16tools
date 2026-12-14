@@ -34,8 +34,8 @@ export default function ImageToSvgTracer() {
     try {
       setBench(await loadBench());
       setError(null);
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
     }
   }
 

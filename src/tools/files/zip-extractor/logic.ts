@@ -260,8 +260,8 @@ function unpack(
   let data: Uint8Array;
   try {
     data = inflateSync(archive.subarray(entry.dataStart, dataEnd), { out });
-  } catch (cause) {
-    throw damaged(cause);
+  } catch (error) {
+    throw damaged(error);
   }
   if (data.length !== entry.originalSize) throw damaged();
   return data as Uint8Array<ArrayBuffer>;
@@ -289,10 +289,10 @@ export async function extractZip(
   let entries: Entry[];
   try {
     entries = readDirectory(archive, limits);
-  } catch (cause) {
+  } catch (error) {
     // A RangeError is a read past the end of the file: something in the archive
     // points outside it.
-    throw cause instanceof RangeError ? damaged(cause) : cause;
+    throw error instanceof RangeError ? damaged(error) : error;
   }
   if (entries.length === 0) throw new ToolError(s.thisArchiveIsEmpty);
 
@@ -301,8 +301,8 @@ export async function extractZip(
     return entries
       .map((entry) => ({ path: entry.path, data: unpack(inflateSync, archive, entry) }))
       .toSorted((a, b) => a.path.localeCompare(b.path));
-  } catch (cause) {
+  } catch (error) {
     // Reading is over, so a RangeError here is a buffer the browser would not allocate.
-    throw cause instanceof RangeError ? tooLarge(s.notEnoughMemory) : cause;
+    throw error instanceof RangeError ? tooLarge(s.notEnoughMemory) : error;
   }
 }

@@ -253,9 +253,9 @@ function table(readout: Readout, title: string): string[][] {
 function error(run: () => unknown): ToolError {
   try {
     run();
-  } catch (caught) {
-    expect(caught).toBeInstanceOf(ToolError);
-    return caught as ToolError;
+  } catch (error) {
+    expect(error).toBeInstanceOf(ToolError);
+    return error as ToolError;
   }
   throw new Error('expected a ToolError');
 }

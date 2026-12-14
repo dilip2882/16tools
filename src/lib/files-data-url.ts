@@ -22,8 +22,8 @@ export function dataUrlToBlob(dataUrl: string): Blob {
       decoded[index] = binary.charCodeAt(index);
     }
     return new Blob([decoded], { type: mime });
-  } catch (cause) {
-    throw new ToolError(s.damagedDataUrl, { cause });
+  } catch (error) {
+    throw new ToolError(s.damagedDataUrl, { cause: error });
   }
 }
 

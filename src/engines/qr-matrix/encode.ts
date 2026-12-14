@@ -31,14 +31,14 @@ export function encodeQr(text: string, errorCorrection: ErrorCorrection): QrMatr
       version: code.version,
       isDark: (row, column) => data[row * size + column] === 1,
     };
-  } catch (cause) {
-    const message = cause instanceof Error ? cause.message : '';
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
     if (/too big/i.test(message)) {
       throw new ToolError(s.tooMuch, {
         detail: errorCorrection === 'L' ? s.shorten : s.shortenOrLower,
-        cause,
+        cause: error,
       });
     }
-    throw new ToolError(s.failed, { detail: message || undefined, cause });
+    throw new ToolError(s.failed, { detail: message || undefined, cause: error });
   }
 }

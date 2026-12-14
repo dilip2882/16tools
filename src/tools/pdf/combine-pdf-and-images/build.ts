@@ -67,10 +67,10 @@ export async function buildCombinedPdf(
     signal?.throwIfAborted();
     if (input.kind === 'pdf') {
       const document = await openPdf(await bytesOf(input.data), { name: input.name }).catch(
-        (cause: unknown) => {
+        (error) => {
           // pdf-lib reads some damaged files without complaint and then fails on the
           // first question about them; that is the same damaged file, said the same way.
-          throw cause instanceof ToolError ? cause : unreadable(input.name, cause);
+          throw error instanceof ToolError ? error : unreadable(input.name, error);
         },
       );
       let pages;
@@ -81,8 +81,8 @@ export async function buildCombinedPdf(
           .map((page, at) =>
             shownSize({ ...visibleBox(page), rotation: facts[at]?.rotation ?? 0 }),
           );
-      } catch (cause) {
-        throw unreadable(input.name, cause);
+      } catch (error) {
+        throw unreadable(input.name, error);
       }
       opened.push(document);
       sequence.push({ kind: 'pdf', pages });
@@ -124,10 +124,10 @@ export async function buildCombinedPdf(
     if (block.format === 'png') {
       await checkPngData(checkPngIntact(block.data, input.name), input.name);
     }
-    const image = await embedImage(target, block).catch((cause: unknown) => {
+    const image = await embedImage(target, block).catch((error) => {
       throw new ToolError(s.imageUnreadable(input.name), {
-        detail: cause instanceof ToolError ? cause.message : s.imageDamagedDetail,
-        cause,
+        detail: error instanceof ToolError ? error.message : s.imageDamagedDetail,
+        cause: error,
       });
     });
     const orientation = block.format === 'jpeg' ? (block.orientation ?? 1) : 1;

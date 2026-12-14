@@ -33,9 +33,9 @@ export function SafeHtml({ html, profile = 'html', className }: SafeHtmlProps) {
       (result) => {
         if (alive) setClean({ ok: true, html: result });
       },
-      (cause: unknown) => {
+      (error) => {
         if (!alive) return;
-        setClean({ ok: false, error: new ToolError(s.failed, { detail: s.failedDetail, cause }) });
+        setClean({ ok: false, error: new ToolError(s.failed, { detail: s.failedDetail, cause: error }) });
       },
     );
     return () => {

@@ -97,8 +97,8 @@ export default function AudioSpectrogram() {
       const buffers = audio.channels.map((channel) => channel.buffer as ArrayBuffer);
       const analysis = await worker.run((api) => api.analyse(transfer(audio, buffers)), signal);
       setLoaded({ name, analysis });
-    } catch (caught) {
-      if (!isAbortError(caught)) setError(caught);
+    } catch (error) {
+      if (!isAbortError(error)) setError(error);
     } finally {
       if (job.current === controller) setBusy(null);
     }
@@ -132,8 +132,8 @@ export default function AudioSpectrogram() {
         releaseCanvas(target);
       }
       downloadBlob(blob, imageName(loaded.name));
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
     }
   }
 

@@ -121,8 +121,8 @@ export default function ScreenRecorder() {
       let display: CaptureHandle;
       try {
         display = await openStream(displayRequest(values), { signal });
-      } catch (caught) {
-        if (signal.aborted || !shouldRetryWithoutAudio(caught, values.systemAudio)) throw caught;
+      } catch (error) {
+        if (signal.aborted || !shouldRetryWithoutAudio(error, values.systemAudio)) throw error;
         display = await openStream(displayRequest(values, false), { signal });
       }
       displayRef.current = display;
@@ -133,9 +133,9 @@ export default function ScreenRecorder() {
         try {
           microphone = await openStream(microphoneRequest(), { signal });
           micRef.current = microphone;
-        } catch (caught) {
-          if (signal.aborted || isAbortError(caught)) throw caught;
-          found.push(s.microphoneFailed(describeError(caught).message));
+        } catch (error) {
+          if (signal.aborted || isAbortError(error)) throw error;
+          found.push(s.microphoneFailed(describeError(error).message));
         }
       }
 
@@ -183,16 +183,16 @@ export default function ScreenRecorder() {
         if (result.error) setError(result.error);
         setPhase('idle');
       });
-    } catch (caught) {
+    } catch (error) {
       // Read before releasing: release aborts the request it finds open.
-      const cancelled = signal.aborted || isAbortError(caught);
+      const cancelled = signal.aborted || isAbortError(error);
       if (openingRef.current === opening) {
         recorderRef.current = null;
         openingRef.current = null;
         release();
       }
       if (cancelled) return;
-      setError(caught);
+      setError(error);
       setPhase('idle');
     }
   }

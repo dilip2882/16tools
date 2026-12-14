@@ -59,8 +59,8 @@ export default function Stopwatch() {
       setWatch(next);
       const last = lapRows(next.splits).at(-1);
       if (last) setAnnouncement(s.lapped(last.index, clockText(last.lap)));
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
     }
   }
 

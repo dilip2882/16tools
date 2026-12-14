@@ -22,12 +22,12 @@ export function compileFind(options: Options): RegExp {
   const flags = options.matchCase ? 'gmu' : 'gimu';
   try {
     return new RegExp(source, flags);
-  } catch (cause) {
-    const message = cause instanceof Error ? cause.message : String(cause);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
     throw new ToolError(s.invalidPattern, {
       // Engines prefix the message with the whole pattern; keep just the reason.
       detail: message.replace(/^Invalid regular expression: \/[\s\S]*\/[a-z]*: /, ''),
-      cause,
+      cause: error,
     });
   }
 }

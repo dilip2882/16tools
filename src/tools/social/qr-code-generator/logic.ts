@@ -22,8 +22,8 @@ export function buildMatrix(text: string, errorCorrection: ErrorCorrection): QrM
   }
   try {
     return encodeQr(text, errorCorrection);
-  } catch (cause) {
-    const root = cause instanceof ToolError && cause.cause ? cause.cause : cause;
+  } catch (error) {
+    const root = error instanceof ToolError && error.cause ? error.cause : error;
     const message = root instanceof Error ? root.message : '';
     if (/too big/i.test(message)) {
       throw new ToolError(s.thatIsTooMuch, {

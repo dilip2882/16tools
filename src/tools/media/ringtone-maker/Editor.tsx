@@ -187,8 +187,8 @@ export function Editor({
       (made) => {
         if (!controller.signal.aborted) setPeaks(made);
       },
-      (caught: unknown) => {
-        if (!controller.signal.aborted && !isAbortError(caught)) setError(caught);
+      (error: unknown) => {
+        if (!controller.signal.aborted && !isAbortError(error)) setError(error);
       },
     );
     return () => controller.abort();
@@ -265,8 +265,8 @@ export function Editor({
       playing.current = started;
       setPreview(started);
       setSaid(s.playing);
-    } catch (caught) {
-      setPreviewError(caught);
+    } catch (error) {
+      setPreviewError(error);
     }
   }
 
@@ -321,8 +321,8 @@ export function Editor({
       signal.throwIfAborted();
       setResult({ name, blob: bytesToBlob(bytes, MIME[format]), seconds, kind });
       setSaid(s.announceReady(name));
-    } catch (caught) {
-      if (!signal.aborted && !isAbortError(caught)) setError(caught);
+    } catch (error) {
+      if (!signal.aborted && !isAbortError(error)) setError(error);
     } finally {
       if (job.current === controller) {
         job.current = null;
@@ -621,8 +621,8 @@ function TimeField({
     let time: number;
     try {
       time = readTime(current.text);
-    } catch (caught) {
-      setDraft({ ...current, error: caught instanceof Error ? caught.message : String(caught) });
+    } catch (error) {
+      setDraft({ ...current, error: error instanceof Error ? error.message : String(error) });
       return;
     }
     const refusal = problem(time);

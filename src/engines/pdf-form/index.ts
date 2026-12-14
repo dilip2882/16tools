@@ -134,11 +134,11 @@ async function open(bytes: Uint8Array): Promise<{ lib: PdfLib; pdf: PDFDocument 
   const lib = await import('pdf-lib');
   try {
     return { lib, pdf: await lib.PDFDocument.load(bytes, { updateMetadata: false }) };
-  } catch (cause) {
-    if (/encrypt/i.test(cause instanceof Error ? cause.message : String(cause))) {
-      throw new ToolError(s.encrypted, { detail: s.encryptedHelp, cause });
+  } catch (error) {
+    if (/encrypt/i.test(error instanceof Error ? error.message : String(error))) {
+      throw new ToolError(s.encrypted, { detail: s.encryptedHelp, cause: error });
     }
-    throw new ToolError(s.couldNotRead, { detail: s.damaged, cause });
+    throw new ToolError(s.couldNotRead, { detail: s.damaged, cause: error });
   }
 }
 
@@ -267,8 +267,8 @@ export async function readPdfForm(bytes: Uint8Array): Promise<PdfForm> {
     // getForm() would drop the XFA with a console warning; reading should not change anything.
     acroForm.dict.delete(lib.PDFName.of('XFA'));
     all = pdf.getForm().getFields();
-  } catch (cause) {
-    throw new ToolError(s.formUnreadable, { cause });
+  } catch (error) {
+    throw new ToolError(s.formUnreadable, { cause: error });
   }
   const byAnnotation = annotationPages(lib, pdf);
   const fields = all.slice(0, MAX_FIELDS).map((field): FormField => {
@@ -449,8 +449,8 @@ export async function fillPdfForm(
   try {
     form = pdf.getForm();
     all = form.getFields();
-  } catch (cause) {
-    throw new ToolError(s.formUnreadable, { cause });
+  } catch (error) {
+    throw new ToolError(s.formUnreadable, { cause: error });
   }
   const byName = new Map(all.map((field) => [field.getName(), field]));
   const changed = new Set<PDFField>();
@@ -459,9 +459,9 @@ export async function fillPdfForm(
     if (!field) throw new ToolError(s.unknownField(fill.name));
     try {
       setValue(lib, field, fill);
-    } catch (cause) {
-      if (cause instanceof ToolError) throw cause;
-      throw new ToolError(s.cannotSet(fill.name), { cause });
+    } catch (error) {
+      if (error instanceof ToolError) throw error;
+      throw new ToolError(s.cannotSet(fill.name), { cause: error });
     }
     changed.add(field);
   }
@@ -499,8 +499,8 @@ export async function fillPdfForm(
     for (const field of all) blankUndrawable(lib, field, blank);
     try {
       form.flatten({ updateFieldAppearances: false });
-    } catch (cause) {
-      throw new ToolError(s.cannotFlatten, { detail: s.cannotFlattenHelp, cause });
+    } catch (error) {
+      throw new ToolError(s.cannotFlatten, { detail: s.cannotFlattenHelp, cause: error });
     }
   } else if (readerDrawn.length > 0) {
     form.acroForm.dict.set(lib.PDFName.of(NEED_APPEARANCES), lib.PDFBool.True);

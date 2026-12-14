@@ -20,8 +20,8 @@ async function describeEncrypted(
     // The reader takes over the buffer it is given, so it gets a copy.
     const pdf = await openWithReader(data.slice(0));
     await pdf.loadingTask.destroy();
-  } catch (failure) {
-    const reason = failure instanceof Error ? failure.cause : undefined;
+  } catch (error) {
+    const reason = error instanceof Error ? error.cause : undefined;
     if (reason instanceof Error && reason.name === 'PasswordException') {
       return new ToolError(
         name === undefined ? s.passwordProtected : s.namedPasswordProtected(name),
@@ -51,13 +51,13 @@ export async function openPdf(
   try {
     document = await PDFDocument.load(data, { updateMetadata: false });
     pageCount = document.getPageCount();
-  } catch (cause) {
-    if (/encrypt/i.test(cause instanceof Error ? cause.message : String(cause))) {
-      throw await describeEncrypted(data, options.name, cause);
+  } catch (error) {
+    if (/encrypt/i.test(error instanceof Error ? error.message : String(error))) {
+      throw await describeEncrypted(data, options.name, error);
     }
     throw new ToolError(
       options.name === undefined ? s.unreadable : s.namedUnreadable(options.name),
-      { detail: s.mayBeDamaged, cause },
+      { detail: s.mayBeDamaged, cause: error },
     );
   }
   if (pageCount < 1) throw new ToolError(s.noPages);

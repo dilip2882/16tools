@@ -145,10 +145,10 @@ export default function WebcamRecorder() {
       }
       setPhase('ready');
       setDevices(await listDevices());
-    } catch (caught) {
-      if (opening.signal.aborted || isAbortError(caught)) return;
+    } catch (error) {
+      if (opening.signal.aborted || isAbortError(error)) return;
       openingRef.current = null;
-      setError(caught);
+      setError(error);
       setPhase('off');
     }
   }
@@ -205,9 +205,9 @@ export default function WebcamRecorder() {
           setPhase('off');
         }
       });
-    } catch (caught) {
+    } catch (error) {
       recorderRef.current = null;
-      setError(caught);
+      setError(error);
     }
   }
 

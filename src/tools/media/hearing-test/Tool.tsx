@@ -96,8 +96,8 @@ export default function HearingTest() {
       setPlayed(true);
       setSilent(false);
       setMessage(s.playing(hz(tone)));
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
     }
   }
 

@@ -105,8 +105,8 @@ function TemplatePanel({ values }: { values: Options }) {
     setError(null);
     try {
       downloadBlob(await buildTemplate(target), templateFileName(target));
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
     } finally {
       setBusy(false);
     }

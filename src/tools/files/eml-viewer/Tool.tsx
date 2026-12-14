@@ -121,8 +121,8 @@ export default function EmlViewer() {
           ? s.messagesFound(result.entries.length)
           : s.opened(result.message.subject?.trim() || s.noSubject),
       );
-    } catch (caught) {
-      if (!controller.signal.aborted && !isAbortError(caught) && mounted.current) setError(caught);
+    } catch (error) {
+      if (!controller.signal.aborted && !isAbortError(error) && mounted.current) setError(error);
     } finally {
       if (job.current === controller) {
         job.current = null;
@@ -147,9 +147,9 @@ export default function EmlViewer() {
       setAnnouncement(s.opened(message.subject?.trim() || s.noSubject));
       // The new message's heading takes the focus once it is drawn.
       window.requestAnimationFrame(() => messageHeading.current?.focus());
-    } catch (caught) {
-      if (controller.signal.aborted || isAbortError(caught) || !mounted.current) return;
-      setSelection({ entry, status: 'error', error: caught });
+    } catch (error) {
+      if (controller.signal.aborted || isAbortError(error) || !mounted.current) return;
+      setSelection({ entry, status: 'error', error });
     } finally {
       if (entryJob.current === controller) entryJob.current = null;
     }

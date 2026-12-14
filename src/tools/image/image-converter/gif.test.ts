@@ -178,8 +178,8 @@ describe('still GIF output', () => {
     let error: unknown;
     try {
       checkGifSize(4097, 300);
-    } catch (caught) {
-      error = caught;
+    } catch (caughtError) {
+      error = caughtError;
     }
     expect(error).toBeInstanceOf(ToolError);
     expect((error as ToolError).message).toBe('This picture is too large to save as a GIF here.');

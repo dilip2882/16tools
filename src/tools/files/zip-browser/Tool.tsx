@@ -147,8 +147,8 @@ export default function ZipBrowser() {
         rows: buildTreeRows(listing.entries),
         warning: warnFile({ name, size: file.size }),
       });
-    } catch (caught) {
-      if (job === openJob.current && mounted.current) setError(caught);
+    } catch (error) {
+      if (job === openJob.current && mounted.current) setError(error);
     } finally {
       if (job === openJob.current && mounted.current) setOpening(false);
     }
@@ -188,9 +188,9 @@ export default function ZipBrowser() {
         shown.kind === 'image' ? shown.mime : 'application/octet-stream',
       );
       setSelection({ entry, status: 'ready', preview: shown, blob });
-    } catch (caught) {
-      if (controller.signal.aborted || isAbortError(caught) || !mounted.current) return;
-      setSelection({ entry, status: 'error', error: caught });
+    } catch (error) {
+      if (controller.signal.aborted || isAbortError(error) || !mounted.current) return;
+      setSelection({ entry, status: 'error', error });
     } finally {
       if (previewJob.current === controller) previewJob.current = null;
     }

@@ -45,7 +45,7 @@ const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest(
 const options = { trackers: true };
 
 async function rejects(bytes: Uint8Array, message: string) {
-  const error = await parseTorrent(bytes).catch((caught: unknown) => caught);
+  const error = await parseTorrent(bytes).catch((error: unknown) => error);
   expect(error).toBeInstanceOf(ToolError);
   expect((error as ToolError).message).toBe(message);
 }

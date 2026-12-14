@@ -361,7 +361,7 @@ async function inspect(bytes: Uint8Array) {
 }
 
 async function failure(bytes: Uint8Array): Promise<ToolError> {
-  const error = await inspect(bytes).catch((caught: unknown) => caught);
+  const error = await inspect(bytes).catch((error: unknown) => error);
   expect(error).toBeInstanceOf(ToolError);
   return error as ToolError;
 }
@@ -536,7 +536,7 @@ describe('review probes', () => {
     const error = await inspectApk(async (offset, length) => {
       largest = Math.max(largest, length);
       return reader(offset, length);
-    }, apk.length).catch((caught: unknown) => caught);
+    }, apk.length).catch((error: unknown) => error);
     expect(error).toBeInstanceOf(ToolError);
     expect((error as ToolError).message).toBe(s.badEntry('AndroidManifest.xml'));
     expect(largest).toBeLessThan(1024 * 1024);

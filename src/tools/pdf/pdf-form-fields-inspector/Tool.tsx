@@ -60,8 +60,8 @@ export default function PdfFormFieldsInspector() {
       const form = await worker.run((api) => api.read(file), controller.signal);
       if (controller.signal.aborted || !mounted.current) return;
       setLoaded({ name: file.name, form });
-    } catch (thrown) {
-      if (!controller.signal.aborted && !isAbortError(thrown) && mounted.current) setError(thrown);
+    } catch (error) {
+      if (!controller.signal.aborted && !isAbortError(error) && mounted.current) setError(error);
     } finally {
       if (running.current === controller) {
         running.current = null;

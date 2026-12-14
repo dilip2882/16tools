@@ -42,8 +42,8 @@ export async function hashBlob(
   let hasher: IHasher;
   try {
     hasher = await CREATE[algorithm]();
-  } catch (cause) {
-    throw new ToolError(s.engineUnavailable, { cause });
+  } catch (error) {
+    throw new ToolError(s.engineUnavailable, { cause: error });
   }
   hasher.init();
   for (let offset = 0; offset < blob.size; offset += chunkBytes) {

@@ -164,8 +164,8 @@ export function openFont(fontkit: FontkitModule, bytes: Uint8Array): FontkitFont
   let font: unknown;
   try {
     font = fontkit.create(bytes);
-  } catch (cause) {
-    throw new ToolError(s.badFont, { cause });
+  } catch (error) {
+    throw new ToolError(s.badFont, { cause: error });
   }
   if (!font || typeof font !== 'object' || 'fonts' in font) throw new ToolError(s.fontCollection);
   const candidate = font as Partial<FontkitFont>;
@@ -180,8 +180,8 @@ export function openFont(fontkit: FontkitModule, bytes: Uint8Array): FontkitFont
   // open without complaint and fail only when drawn, with an error no one can act on.
   try {
     void candidate.glyphForCodePoint(0x20).advanceWidth;
-  } catch (cause) {
-    throw new ToolError(s.badFont, { cause });
+  } catch (error) {
+    throw new ToolError(s.badFont, { cause: error });
   }
   return font as FontkitFont;
 }
@@ -407,8 +407,8 @@ export async function embedImage(
     return image.format === 'jpeg'
       ? await pdf.embedJpg(image.data)
       : await pdf.embedPng(image.data);
-  } catch (cause) {
-    throw new ToolError(s.badImage, { cause });
+  } catch (error) {
+    throw new ToolError(s.badImage, { cause: error });
   }
 }
 
@@ -594,10 +594,10 @@ async function openFaces(
     let bytes: Uint8Array;
     try {
       bytes = await options.loadFont(SANS_FILES[face]);
-    } catch (cause) {
+    } catch (error) {
       throwIfAborted(options.signal);
-      if (cause instanceof ToolError) throw cause;
-      throw new ToolError(s.fontUnavailable, { cause });
+      if (error instanceof ToolError) throw error;
+      throw new ToolError(s.fontUnavailable, { cause: error });
     }
     sans[face] = bytes;
     opened[face] = openFont(fontkit, bytes);

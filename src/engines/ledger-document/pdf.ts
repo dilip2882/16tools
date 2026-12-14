@@ -317,14 +317,14 @@ export async function buildLedgerPdf(doc: LedgerDocument): Promise<Uint8Array> {
       let source;
       try {
         source = await PDFDocument.load(attachment.bytes);
-      } catch (cause) {
-        if (isEncryptedError(cause)) {
+      } catch (error) {
+        if (isEncryptedError(error)) {
           throw new ToolError(s.encryptedAttachment(attachment.name), {
             detail: s.encryptedAttachmentDetail,
-            cause,
+            cause: error,
           });
         }
-        throw new ToolError(s.unreadableAttachment(attachment.name), { cause });
+        throw new ToolError(s.unreadableAttachment(attachment.name), { cause: error });
       }
       const copied = await pdf.copyPages(source, source.getPageIndices());
       copied.forEach((copy, pageIndex) => {
@@ -343,8 +343,8 @@ export async function buildLedgerPdf(doc: LedgerDocument): Promise<Uint8Array> {
         attachment.kind === 'jpeg'
           ? await pdf.embedJpg(attachment.bytes)
           : await pdf.embedPng(attachment.bytes);
-    } catch (cause) {
-      throw new ToolError(s.unreadableImage(attachment.name), { cause });
+    } catch (error) {
+      throw new ToolError(s.unreadableImage(attachment.name), { cause: error });
     }
     page = pdf.addPage([pageWidth, pageHeight]);
     text(caption, MARGIN, pageHeight - MARGIN - 10, 10, bold);

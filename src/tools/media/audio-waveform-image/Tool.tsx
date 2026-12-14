@@ -104,8 +104,8 @@ export default function AudioWaveformImage() {
       const peaks = await worker.run((api) => api.measureFile(transfer(audio, buffers)), signal);
       signal.throwIfAborted();
       setLoaded({ name: file.name, peaks });
-    } catch (caught) {
-      if (!signal.aborted && !isAbortError(caught)) setError(caught);
+    } catch (error) {
+      if (!signal.aborted && !isAbortError(error)) setError(error);
     } finally {
       if (job.current === controller) {
         job.current = null;
@@ -140,8 +140,8 @@ export default function AudioWaveformImage() {
       const peaks = await worker.run((api) => api.measureFile(transfer(audio, buffers)), signal);
       signal.throwIfAborted();
       setLoaded({ name: s.sampleName, peaks });
-    } catch (caught) {
-      if (!signal.aborted && !isAbortError(caught)) setError(caught);
+    } catch (error) {
+      if (!signal.aborted && !isAbortError(error)) setError(error);
     } finally {
       if (job.current === controller) {
         job.current = null;
@@ -168,8 +168,8 @@ export default function AudioWaveformImage() {
         releaseCanvas(target);
       }
       downloadBlob(blob, name);
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
     }
   }
 

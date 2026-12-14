@@ -202,8 +202,8 @@ export async function checkPngData(png: PngLayout, name: string): Promise<void> 
       }
     }
     inflater.push(new Uint8Array(0), true);
-  } catch (cause) {
-    throw cause instanceof ToolError ? cause : pngDamaged(name, cause);
+  } catch (error) {
+    throw error instanceof ToolError ? error : pngDamaged(name, error);
   }
   if (produced !== expected) throw pngDamaged(name);
 }

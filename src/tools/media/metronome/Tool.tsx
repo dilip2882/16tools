@@ -130,8 +130,8 @@ export default function Metronome() {
   let bpmProblem: unknown = null;
   try {
     checkBpm(values.bpm);
-  } catch (problem) {
-    bpmProblem = problem;
+  } catch (error) {
+    bpmProblem = error;
   }
   const fileKey = [
     values.bpm,
@@ -170,8 +170,8 @@ export default function Metronome() {
     let context: AudioContext;
     try {
       context = new Context();
-    } catch (cause) {
-      setError(new ToolError(s.noAudio, { cause }));
+    } catch (error) {
+      setError(new ToolError(s.noAudio, { cause: error }));
       return;
     }
     let next: Engine;
@@ -199,9 +199,9 @@ export default function Metronome() {
         }, TICK_MS),
         frame: 0,
       };
-    } catch (cause) {
+    } catch (error) {
       void Promise.resolve(context.close()).catch(() => undefined);
-      setError(new ToolError(s.noAudio, { cause }));
+      setError(new ToolError(s.noAudio, { cause: error }));
       return;
     }
     const draw = () => {
@@ -292,8 +292,8 @@ export default function Metronome() {
     };
     try {
       checkTrack(request);
-    } catch (problem) {
-      setError(problem);
+    } catch (error) {
+      setError(error);
       return;
     }
     busyRef.current?.abort();
@@ -309,8 +309,8 @@ export default function Metronome() {
         seconds: trackSeconds(request.bpm, signature.beats, request.bars),
         key: fileKey,
       });
-    } catch (problem) {
-      if (!controller.signal.aborted) setError(problem);
+    } catch (error) {
+      if (!controller.signal.aborted) setError(error);
     } finally {
       if (busyRef.current === controller) {
         busyRef.current = null;

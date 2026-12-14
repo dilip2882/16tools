@@ -88,8 +88,8 @@ function Writer() {
       const fragment = await sealNote(note, values.protect ? password : null);
       if (generation.current !== ticket) return;
       setLink(buildLink(window.location.href, fragment));
-    } catch (caught) {
-      if (generation.current === ticket) setError(caught);
+    } catch (error) {
+      if (generation.current === ticket) setError(error);
     } finally {
       if (generation.current === ticket) setBusy(false);
     }
@@ -194,8 +194,8 @@ function Reader({
       const opened = await openNote(link, link.needsPassword ? password : null);
       if (generation.current !== ticket) return;
       setNote(opened);
-    } catch (caught) {
-      if (generation.current === ticket) setError(caught);
+    } catch (error) {
+      if (generation.current === ticket) setError(error);
     } finally {
       if (generation.current === ticket) setBusy(false);
     }

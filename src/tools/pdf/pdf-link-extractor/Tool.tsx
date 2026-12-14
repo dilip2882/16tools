@@ -89,9 +89,9 @@ export default function PdfLinkExtractor() {
         },
       });
       if (job.current === controller && !signal.aborted) setFound({ extracted, logic });
-    } catch (caught) {
-      if (job.current === controller && !signal.aborted && !isAbortError(caught)) {
-        setError(caught);
+    } catch (error) {
+      if (job.current === controller && !signal.aborted && !isAbortError(error)) {
+        setError(error);
       }
     } finally {
       if (job.current === controller) {
@@ -131,8 +131,8 @@ export default function PdfLinkExtractor() {
       const bytes = await buildSamplePdf();
       if (sampleTicket.current !== ticket || !mounted.current) return;
       take(bytesToBlob(bytes, 'application/pdf'), s.sampleName);
-    } catch (caught) {
-      if (sampleTicket.current === ticket && mounted.current) setError(caught);
+    } catch (error) {
+      if (sampleTicket.current === ticket && mounted.current) setError(error);
     }
   }
 

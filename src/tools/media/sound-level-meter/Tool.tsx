@@ -187,10 +187,10 @@ export default function SoundLevelMeter() {
       setPhase('live');
       // Names are only given once permission has been granted.
       setDevices((await listDevices()).microphones);
-    } catch (caught) {
-      if (opening.signal.aborted || isAbortError(caught)) return;
+    } catch (error) {
+      if (opening.signal.aborted || isAbortError(error)) return;
       openingRef.current = null;
-      setError(caught);
+      setError(error);
       setPhase('off');
     }
   }

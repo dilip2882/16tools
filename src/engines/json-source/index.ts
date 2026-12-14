@@ -798,9 +798,9 @@ export function parseJsonSource(text: string, options: JsonParseOptions = {}): J
       }
       fail('extraContent', i, 'end');
     }
-  } catch (caught) {
-    if (!(caught instanceof Failure)) throw caught;
-    const { offset, openerOffset, openerChar, stringStartOffset, ...rest } = caught.error;
+  } catch (caughtError) {
+    if (!(caughtError instanceof Failure)) throw caughtError;
+    const { offset, openerOffset, openerChar, stringStartOffset, ...rest } = caughtError.error;
     const error: JsonSyntaxError = { ...rest, at: lines.position(offset) };
     if (openerOffset !== undefined && openerChar) {
       error.opener = { char: openerChar, at: lines.position(openerOffset) };

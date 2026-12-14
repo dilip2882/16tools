@@ -59,8 +59,8 @@ export default function DummyFileGenerator() {
           type: mimeFor(values.fill),
         },
       };
-    } catch (caught) {
-      return { error: caught };
+    } catch (error) {
+      return { error };
     }
   }, [values]);
 
@@ -88,8 +88,8 @@ export default function DummyFileGenerator() {
         const blob = await buildBlob(ready.source(), ready.type, controller.signal, report);
         setResult({ kind: 'blob', name: ready.name, blob });
       }
-    } catch (caught) {
-      if (!isAbortError(caught)) setError(caught);
+    } catch (error) {
+      if (!isAbortError(error)) setError(error);
     } finally {
       if (job.current === controller) {
         job.current = null;

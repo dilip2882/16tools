@@ -830,7 +830,7 @@ describe('what the page says', () => {
     const book = await readBook(utf8('Name\nمريم\n'), 'names.csv');
     const error = await convertBook(book, 'names.csv', opts(), { loadFont }).then(
       (): { detail?: string } => ({}),
-      (caught: unknown) => caught as { detail?: string },
+      (error: unknown) => error as { detail?: string },
     );
     expect(error.detail).toMatch(/delete or replace that text/);
   });

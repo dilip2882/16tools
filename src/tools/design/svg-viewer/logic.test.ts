@@ -121,8 +121,8 @@ describe('inspectSvg', () => {
     let error: unknown;
     try {
       await inspectSvg(`<svg ${NS}><rect></svg>`);
-    } catch (caught) {
-      error = caught;
+    } catch (caughtError) {
+      error = caughtError;
     }
     expect(error).toBeInstanceOf(ToolError);
     expect((error as ToolError).message).toBe(s.notWellFormed);

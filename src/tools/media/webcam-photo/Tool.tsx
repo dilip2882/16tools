@@ -171,10 +171,10 @@ export default function WebcamPhoto() {
       }
       setPhase('live');
       setCameras((await listDevices()).cameras);
-    } catch (caught) {
-      if (opening.signal.aborted || isAbortError(caught)) return;
+    } catch (error) {
+      if (opening.signal.aborted || isAbortError(error)) return;
       openingRef.current = null;
-      setError(caught);
+      setError(error);
       setPhase('off');
     }
   }
@@ -222,8 +222,8 @@ export default function WebcamPhoto() {
       ]);
       setStatus(s.taken(photos.length + 1));
       setNotice(scaled ? s.scaledDown : null);
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
     } finally {
       releaseCanvas(canvas);
     }

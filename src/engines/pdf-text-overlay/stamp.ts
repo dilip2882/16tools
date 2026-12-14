@@ -144,10 +144,10 @@ export async function stampPages(
         let run: RasterRun;
         try {
           run = await draw(text, style);
-        } catch (cause) {
-          if (cause instanceof ToolError) throw cause;
+        } catch (error) {
+          if (error instanceof ToolError) throw error;
           const characters = nonStandardCharacters(text).slice(0, 8).join(' ');
-          throw new ToolError(s.cannotDraw(characters), { detail: s.cannotDrawHelp, cause });
+          throw new ToolError(s.cannotDraw(characters), { detail: s.cannotDrawHelp, cause: error });
         }
         return { ...run, image: await document.embedPng(run.png) };
       })();

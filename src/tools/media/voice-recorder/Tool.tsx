@@ -181,10 +181,10 @@ export default function VoiceRecorder() {
       setPhase('ready');
       // Names are only given once permission has been granted.
       setDevices((await listDevices()).microphones);
-    } catch (caught) {
-      if (opening.signal.aborted || isAbortError(caught)) return;
+    } catch (error) {
+      if (opening.signal.aborted || isAbortError(error)) return;
       openingRef.current = null;
-      setError(caught);
+      setError(error);
       setPhase('off');
     }
   }
@@ -239,9 +239,9 @@ export default function VoiceRecorder() {
         if (!live) micOff();
         setPhase(live ? 'ready' : 'off');
       });
-    } catch (caught) {
+    } catch (error) {
       recorderRef.current = null;
-      setError(caught);
+      setError(error);
     }
   }
 
@@ -268,8 +268,8 @@ export default function VoiceRecorder() {
         // A take that was replaced meanwhile does not get this one's MP3.
         if (!signal.aborted) setMp3(made);
       }
-    } catch (caught) {
-      if (!signal.aborted) setError(caught);
+    } catch (error) {
+      if (!signal.aborted) setError(error);
     } finally {
       if (convertingRef.current === controller) {
         convertingRef.current = null;

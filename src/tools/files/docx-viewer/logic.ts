@@ -200,8 +200,8 @@ async function inflateEntry(bytes: Uint8Array, entry: ZipEntry, name: string): P
       const stop = Math.min(at + INFLATE_STEP, data.length);
       inflater.push(data.subarray(at, stop), stop === data.length);
     }
-  } catch (cause) {
-    throw new ToolError(s.damaged(name), { cause });
+  } catch (error) {
+    throw new ToolError(s.damaged(name), { cause: error });
   }
   if (overflow) throw new ToolError(s.damaged(name));
   if (written !== entry.size) throw new ToolError(s.damaged(name));

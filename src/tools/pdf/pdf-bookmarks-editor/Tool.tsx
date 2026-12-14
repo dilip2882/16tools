@@ -114,9 +114,9 @@ export default function PdfBookmarksEditor() {
       setLoaded({ file, outline });
       setEntries(outline.entries);
       set('showPanel', outline.showPanel || outline.entries.length === 0);
-    } catch (thrown) {
-      if (running.current !== controller || signal.aborted || isAbortError(thrown)) return;
-      setError(thrown);
+    } catch (error) {
+      if (running.current !== controller || signal.aborted || isAbortError(error)) return;
+      setError(error);
     } finally {
       finish(controller);
     }
@@ -139,9 +139,9 @@ export default function PdfBookmarksEditor() {
         name: outputName(loaded.file.name),
         blob: bytesToBlob(bytes, 'application/pdf'),
       });
-    } catch (thrown) {
-      if (running.current !== controller || signal.aborted || isAbortError(thrown)) return;
-      setError(thrown);
+    } catch (error) {
+      if (running.current !== controller || signal.aborted || isAbortError(error)) return;
+      setError(error);
     } finally {
       finish(controller);
     }

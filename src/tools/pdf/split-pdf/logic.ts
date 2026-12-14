@@ -111,8 +111,8 @@ async function describeEncrypted(
     // openPdf takes over the buffer it is given, so it gets a copy.
     const pdf = await openPdf(data.slice(0));
     await pdf.loadingTask.destroy();
-  } catch (failure) {
-    const reason = failure instanceof Error ? failure.cause : undefined;
+  } catch (error) {
+    const reason = error instanceof Error ? error.cause : undefined;
     if (reason instanceof Error && reason.name === 'PasswordException') {
       return new ToolError(s.thisPdfIsPasswordProtected, {
         detail: s.removeThePasswordFirst,
@@ -142,13 +142,13 @@ export async function splitPdf(
   let source;
   try {
     source = await PDFDocument.load(data, { updateMetadata: false });
-  } catch (cause) {
-    if (cause instanceof Error && /encrypt/i.test(cause.message)) {
-      throw await describeEncrypted(data, cause);
+  } catch (error) {
+    if (error instanceof Error && /encrypt/i.test(error.message)) {
+      throw await describeEncrypted(data, error);
     }
     throw new ToolError(s.thatFileCouldNot, {
       detail: s.itMayBeDamaged,
-      cause,
+      cause: error,
     });
   }
 

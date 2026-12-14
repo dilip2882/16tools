@@ -30,8 +30,8 @@ export async function hashBlob(
     let chunk: Uint8Array;
     try {
       chunk = new Uint8Array(await blob.slice(offset, offset + chunkBytes).arrayBuffer());
-    } catch (cause) {
-      throw new ToolError(s.couldNotReadFile, { cause });
+    } catch (error) {
+      throw new ToolError(s.couldNotReadFile, { cause: error });
     }
     hasher.update(chunk);
     await onBytes?.(offset + chunk.length);

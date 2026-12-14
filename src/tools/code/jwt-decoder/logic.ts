@@ -24,17 +24,17 @@ function decodeSegment(segment: string, name: string): Record<string, unknown> {
   let text: string | null;
   try {
     text = decodeText(segment).text;
-  } catch (cause) {
-    throw new ToolError(s.theCouldNotBeDecoded(name), { cause });
+  } catch (error) {
+    throw new ToolError(s.theCouldNotBeDecoded(name), { cause: error });
   }
   if (text === null) throw new ToolError(s.theCouldNotBeDecoded(name));
   let value: unknown;
   try {
     value = JSON.parse(text);
-  } catch (cause) {
+  } catch (error) {
     throw new ToolError(s.theIsNotValidJson(name), {
       detail: s.thisLooksLikeAn,
-      cause,
+      cause: error,
     });
   }
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {

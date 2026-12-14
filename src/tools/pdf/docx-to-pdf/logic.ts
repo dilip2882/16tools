@@ -30,13 +30,13 @@ export async function inspectDocx(bytes: Uint8Array, name: string): Promise<Docx
         return false;
       },
     });
-  } catch (cause) {
+  } catch (error) {
     // Word saves a password-protected .docx inside the same container an old .doc uses.
     const container = [0xd0, 0xcf, 0x11, 0xe0].every((byte, index) => bytes[index] === byte);
     if (container && extensionOf(name) === 'docx') {
-      throw new ToolError(s.protectedDocx(name), { cause });
+      throw new ToolError(s.protectedDocx(name), { cause: error });
     }
-    throw new ToolError(s.notADocx(name), { cause });
+    throw new ToolError(s.notADocx(name), { cause: error });
   }
   if (!names.some((part) => part.toLowerCase() === 'word/document.xml')) {
     throw new ToolError(s.notADocx(name));
@@ -86,8 +86,8 @@ export async function docxToHtml(
     const copy = bytes.slice().buffer;
     const result = await mammoth.convertToHtml({ arrayBuffer: copy }, { convertImage });
     return { html: result.value, images };
-  } catch (cause) {
-    throw new ToolError(s.protectedDocx(name), { cause });
+  } catch (error) {
+    throw new ToolError(s.protectedDocx(name), { cause: error });
   }
 }
 

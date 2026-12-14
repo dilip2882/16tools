@@ -237,18 +237,18 @@ export async function readGeometry(
       updateMetadata: false,
       throwOnInvalidObject: false,
     });
-  } catch (cause) {
-    throw new ToolError(s.unreadable, { detail: s.mayBeDamaged, cause });
+  } catch (error) {
+    throw new ToolError(s.unreadable, { detail: s.mayBeDamaged, cause: error });
   }
   const encrypted = document.isEncrypted;
   let pages: PageGeometry[];
   try {
     pages = await describeGeometry(document, options);
-  } catch (cause) {
-    if (options.signal?.aborted) throw cause;
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
     throw encrypted
-      ? new ToolError(s.encryptedUnreadable, { detail: s.encryptedHelp, cause })
-      : new ToolError(s.unreadable, { detail: s.mayBeDamaged, cause });
+      ? new ToolError(s.encryptedUnreadable, { detail: s.encryptedHelp, cause: error })
+      : new ToolError(s.unreadable, { detail: s.mayBeDamaged, cause: error });
   }
   if (pages.length === 0) {
     throw encrypted

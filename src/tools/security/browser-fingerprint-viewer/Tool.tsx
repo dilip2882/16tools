@@ -22,9 +22,9 @@ export default function BrowserFingerprintViewer() {
         setReadout(next);
         setError(null);
       })
-      .catch((caught: unknown) => {
+      .catch((error: unknown) => {
         if (!mounted.current || runToken.current !== token) return;
-        setError(caught);
+        setError(error);
       })
       .finally(() => {
         if (!mounted.current || runToken.current !== token) return;

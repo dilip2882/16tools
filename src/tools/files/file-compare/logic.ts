@@ -38,8 +38,8 @@ async function readRange(file: Blob, start: number, end: number): Promise<Bytes>
   if (start >= file.size) return new Uint8Array(0);
   try {
     return new Uint8Array(await file.slice(start, Math.min(end, file.size)).arrayBuffer());
-  } catch (cause) {
-    throw new ToolError(s.couldNotRead, { cause });
+  } catch (error) {
+    throw new ToolError(s.couldNotRead, { cause: error });
   }
 }
 

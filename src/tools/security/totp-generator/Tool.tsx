@@ -54,7 +54,7 @@ function useTotp(config: TotpConfig | null) {
               : { config, value },
           );
         },
-        (reason: unknown) => alive && setError(reason),
+        (error: unknown) => alive && setError(error),
       );
     };
     tick();

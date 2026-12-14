@@ -101,8 +101,8 @@ export default function SpeakerTest() {
       setRunning({ plan, startedAt: performance.now() });
       setSpeaker(speakerAt(plan.segments, 0));
       setSweepHz(sweepFrequencyAt(plan, 0));
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
     }
   }
 

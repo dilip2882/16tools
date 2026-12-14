@@ -188,9 +188,9 @@ export function Workbench({ request, dropzone, onSample }: WorkbenchProps) {
         setPicture({ ...made, id });
         setSettled(id);
       },
-      (caught: unknown) => {
-        if (signal.aborted || isAbortError(caught)) return;
-        setFailure({ of: id, error: caught });
+      (error: unknown) => {
+        if (signal.aborted || isAbortError(error)) return;
+        setFailure({ of: id, error });
         setSettled(id);
       },
     );
@@ -229,8 +229,8 @@ export function Workbench({ request, dropzone, onSample }: WorkbenchProps) {
           );
           if (job.signal.aborted) continue;
           setTrace({ of: id, result });
-        } catch (caught) {
-          if (!job.signal.aborted && !isAbortError(caught)) setFailure({ of: id, error: caught });
+        } catch (error) {
+          if (!job.signal.aborted && !isAbortError(error)) setFailure({ of: id, error });
         }
       }
     } finally {

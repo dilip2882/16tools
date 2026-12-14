@@ -1466,8 +1466,8 @@ export async function editPdf(
             font: fontFor(fontKey(item.face, item.bold)),
             color,
           });
-        } catch (cause) {
-          throw new ToolError(s.badDrawing, { cause });
+        } catch (error) {
+          throw new ToolError(s.badDrawing, { cause: error });
         }
       } else {
         let picture = pictures.get(item.image);

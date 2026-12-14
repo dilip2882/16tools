@@ -96,8 +96,8 @@ export default function ImageSteganography() {
         plainCapacity: messageCapacity(capacity, false),
         encryptedCapacity: messageCapacity(capacity, true),
       });
-    } catch (caught) {
-      if (!controller.signal.aborted) setLoadError(caught);
+    } catch (error) {
+      if (!controller.signal.aborted) setLoadError(error);
     } finally {
       if (run.current === controller && !controller.signal.aborted) setLoading(false);
     }
@@ -141,8 +141,8 @@ export default function ImageSteganography() {
         if (controller.signal.aborted) return;
         setOutcome({ inputs: started, result: { kind: 'revealed', ...revealed } });
       }
-    } catch (caught) {
-      if (!controller.signal.aborted) setOutcome({ inputs: started, error: caught });
+    } catch (error) {
+      if (!controller.signal.aborted) setOutcome({ inputs: started, error });
     } finally {
       if (run.current === controller && !controller.signal.aborted) setBusy(false);
     }

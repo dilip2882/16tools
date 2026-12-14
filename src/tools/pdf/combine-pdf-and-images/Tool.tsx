@@ -64,11 +64,11 @@ export default function CombinePdfAndImages() {
           let block;
           try {
             block = await imageBlock(await readBytes(file), { signal });
-          } catch (cause) {
-            if (signal.aborted) throw cause;
+          } catch (error) {
+            if (signal.aborted) throw error;
             throw new ToolError(s.imageUnreadable(file.name), {
-              detail: cause instanceof ToolError ? cause.message : undefined,
-              cause,
+              detail: error instanceof ToolError ? error.message : undefined,
+              cause: error,
             });
           }
           const orientation = block.format === 'jpeg' ? (block.orientation ?? 1) : 1;

@@ -165,11 +165,11 @@ function unpack(stream: PDFStream, name: string, budget: number, lib: Lib): Uint
       at += part.length;
     }
     return bytes;
-  } catch (cause) {
+  } catch (error) {
     const filter = stream.dict.lookup(lib.PDFName.of(code`Filter`));
     throw new ToolError(s.undecodable(name), {
       detail: s.undecodableDetail(String(filter ?? '')),
-      cause,
+      cause: error,
     });
   }
 }

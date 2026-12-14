@@ -145,8 +145,8 @@ export function parseWith(parser: Parser, bytes: Uint8Array, part: string): El {
   let parsed: unknown;
   try {
     parsed = parser.parse(text);
-  } catch (cause) {
-    throw new ToolError(s.damagedPart(part), { cause });
+  } catch (error) {
+    throw new ToolError(s.damagedPart(part), { cause: error });
   }
   const root = toElements(parsed, part).find((element) => !element.name.startsWith('?'));
   if (!root) throw new ToolError(s.damagedPart(part));

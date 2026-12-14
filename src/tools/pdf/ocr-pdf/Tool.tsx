@@ -140,10 +140,10 @@ async function recognise(
       signal,
     );
     return data;
-  } catch (cause) {
-    if (signal.aborted || isAbortError(cause)) throw cause;
+  } catch (error) {
+    if (signal.aborted || isAbortError(error)) throw error;
     stopEngine(ocr, pending);
-    throw new ToolError(s.recogniseFailed(pageNumber), { detail: s.recogniseFailedHelp, cause });
+    throw new ToolError(s.recogniseFailed(pageNumber), { detail: s.recogniseFailedHelp, cause: error });
   } finally {
     signal.removeEventListener('abort', stop);
   }
@@ -173,9 +173,9 @@ async function drawPage(
     signal.addEventListener('abort', cancel, { once: true });
     try {
       await task.promise;
-    } catch (cause) {
+    } catch (error) {
       signal.throwIfAborted();
-      throw new ToolError(s.drawFailed(pageNumber), { detail: s.drawFailedHelp, cause });
+      throw new ToolError(s.drawFailed(pageNumber), { detail: s.drawFailedHelp, cause: error });
     } finally {
       signal.removeEventListener('abort', cancel);
     }
@@ -386,8 +386,8 @@ export default function OcrPdf() {
     let blob: Blob;
     try {
       blob = await samplePdf();
-    } catch (caught) {
-      if (sampleTicket.current === ticket) setError(caught);
+    } catch (error) {
+      if (sampleTicket.current === ticket) setError(error);
       return;
     } finally {
       if (sampleTicket.current === ticket && job.current === null) worker.terminate();
@@ -411,9 +411,9 @@ export default function OcrPdf() {
       });
       if (job.current !== controller || signal.aborted) return;
       setResult(made);
-    } catch (caught) {
-      if (job.current !== controller || signal.aborted || isAbortError(caught)) return;
-      setError(caught);
+    } catch (error) {
+      if (job.current !== controller || signal.aborted || isAbortError(error)) return;
+      setError(error);
     } finally {
       if (job.current === controller) {
         job.current = null;

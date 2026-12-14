@@ -193,7 +193,7 @@ describe('generateToc', () => {
   });
 
   it('refuses a range with no headings in it, saying how many there are', async () => {
-    const error = await generateToc('# Only\n', { ...base, from: '2', to: '3' }).catch((e) => e);
+    const error = await generateToc('# Only\n', { ...base, from: '2', to: '3' }).catch((error) => error);
     expect(error).toBeInstanceOf(ToolError);
     expect(error.message).toBe(s.noneInRange(2, 3));
     expect(error.detail).toBe(s.foundElsewhere(1));

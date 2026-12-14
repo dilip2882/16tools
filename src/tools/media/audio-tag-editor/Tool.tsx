@@ -167,10 +167,10 @@ export default function AudioTagEditor() {
       setOpen({ file, info });
       setFields(info.fields);
       setCover(info.cover);
-    } catch (caught) {
+    } catch (error) {
       if (ticket === job.current) {
         setOpen(null);
-        setError(caught);
+        setError(error);
       }
     } finally {
       if (ticket === job.current) setBusy(null);
@@ -195,9 +195,9 @@ export default function AudioTagEditor() {
       const bytes = await sampleMp3(await sampleCover());
       if (ticket !== job.current) return;
       await load(new Blob([bytes], { type: 'audio/mpeg' }), s.sampleName);
-    } catch (caught) {
+    } catch (error) {
       if (ticket === job.current) {
-        setError(caught);
+        setError(error);
         setBusy(null);
       }
     }
@@ -214,8 +214,8 @@ export default function AudioTagEditor() {
       const next = readCover(new Uint8Array(await file.arrayBuffer()));
       if (ticket !== coverJob.current) return;
       setCover(next);
-    } catch (caught) {
-      if (ticket === coverJob.current) setError(caught);
+    } catch (error) {
+      if (ticket === coverJob.current) setError(error);
     }
   }
 
@@ -228,8 +228,8 @@ export default function AudioTagEditor() {
       const blob = await saveMp3(open.file, open.info, fields, cover);
       downloadBlob(blob, open.info.name);
       setSaved(s.saved(open.info.name, blob.size));
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
     } finally {
       setBusy(null);
     }

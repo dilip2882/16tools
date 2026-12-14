@@ -68,11 +68,11 @@ async function open(bytes: Uint8Array): Promise<{ lib: PdfLib; pdf: PDFDocument 
   const lib = await import('pdf-lib');
   try {
     return { lib, pdf: await lib.PDFDocument.load(bytes, { updateMetadata: false }) };
-  } catch (cause) {
-    if (/encrypt/i.test(cause instanceof Error ? cause.message : String(cause))) {
-      throw new ToolError(s.encrypted, { detail: s.encryptedHelp, cause });
+  } catch (error) {
+    if (/encrypt/i.test(error instanceof Error ? error.message : String(error))) {
+      throw new ToolError(s.encrypted, { detail: s.encryptedHelp, cause: error });
     }
-    throw new ToolError(s.couldNotRead, { detail: s.damaged, cause });
+    throw new ToolError(s.couldNotRead, { detail: s.damaged, cause: error });
   }
 }
 

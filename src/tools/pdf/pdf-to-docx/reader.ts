@@ -89,12 +89,12 @@ async function openWithFontNames(data: Uint8Array): Promise<PDFDocumentProxy> {
       disableStream: true,
       fontExtraProperties: true,
     }).promise;
-  } catch (cause) {
-    const name = cause instanceof Error ? cause.name : '';
+  } catch (error) {
+    const name = error instanceof Error ? error.name : '';
     if (name === 'PasswordException') {
-      throw new ToolError(s.passwordProtected, { detail: s.passwordHelp, cause });
+      throw new ToolError(s.passwordProtected, { detail: s.passwordHelp, cause: error });
     }
-    throw new ToolError(s.damaged, { detail: s.damagedHelp, cause });
+    throw new ToolError(s.damaged, { detail: s.damagedHelp, cause: error });
   }
 }
 

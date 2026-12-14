@@ -69,9 +69,9 @@ export default function MorseCodeTranslator() {
         frequency: options.frequency,
       });
       return result;
-    } catch (thrown) {
+    } catch (error) {
       setPlayable({ morse: '', wpm: options.wpm, frequency: options.frequency });
-      throw thrown;
+      throw error;
     }
   }
 
@@ -85,9 +85,9 @@ export default function MorseCodeTranslator() {
     let timeline;
     try {
       timeline = morseTimeline(playable.morse, playable.wpm);
-    } catch (thrown) {
-      if (thrown instanceof ToolError) setError(thrown);
-      else throw thrown;
+    } catch (error) {
+      if (error instanceof ToolError) setError(error);
+      else throw error;
       return;
     }
     if (timeline.tones.length === 0) return;

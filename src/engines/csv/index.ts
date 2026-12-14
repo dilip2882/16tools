@@ -313,10 +313,10 @@ export async function jsonToCsv(json: string, options: CsvWriteOptions): Promise
 
   try {
     JSON.parse(json);
-  } catch (cause) {
+  } catch (error) {
     throw new ToolError(s.invalidJson, {
-      detail: cause instanceof Error ? cause.message : undefined,
-      cause,
+      detail: error instanceof Error ? error.message : undefined,
+      cause: error,
     });
   }
 

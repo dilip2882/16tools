@@ -209,7 +209,7 @@ describe('when the parser runs out of stack in Firefox', () => {
       },
     }));
     const { formatGraphql: isolated } = await import('./logic');
-    const error: unknown = await isolated('{ a }', { indent: '2' }).catch((caught) => caught);
+    const error: unknown = await isolated('{ a }', { indent: '2' }).catch((error) => error);
     expect(isToolError(error) && error.message).toBe(s.tooDeep);
   });
 });

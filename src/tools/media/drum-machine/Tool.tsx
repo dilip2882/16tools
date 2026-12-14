@@ -188,8 +188,8 @@ export default function DrumMachine() {
     let context: AudioContext;
     try {
       context = new Context();
-    } catch (cause) {
-      setError(new ToolError(s.noAudio, { cause }));
+    } catch (error) {
+      setError(new ToolError(s.noAudio, { cause: error }));
       return null;
     }
     try {
@@ -205,9 +205,9 @@ export default function DrumMachine() {
         openHat: null,
       };
       return output.current;
-    } catch (cause) {
+    } catch (error) {
       void Promise.resolve(context.close()).catch(() => undefined);
-      setError(new ToolError(s.noAudio, { cause }));
+      setError(new ToolError(s.noAudio, { cause: error }));
       return null;
     }
   }
@@ -276,8 +276,8 @@ export default function DrumMachine() {
     setError(null);
     try {
       checkTempo(values.bpm, values.swing);
-    } catch (problem) {
-      setError(problem);
+    } catch (error) {
+      setError(error);
       return;
     }
     const out = ensureOutput();
@@ -373,8 +373,8 @@ export default function DrumMachine() {
     const job = request();
     try {
       checkRequest(job);
-    } catch (problem) {
-      setError(problem);
+    } catch (error) {
+      setError(error);
       return;
     }
     busyRef.current?.abort();
@@ -391,8 +391,8 @@ export default function DrumMachine() {
         limited: result.limited,
         key: JSON.stringify(job),
       });
-    } catch (problem) {
-      if (!controller.signal.aborted) setError(problem);
+    } catch (error) {
+      if (!controller.signal.aborted) setError(error);
     } finally {
       if (busyRef.current === controller) {
         busyRef.current = null;

@@ -57,9 +57,9 @@ export function PagePreview({
           } finally {
             signal.removeEventListener('abort', stop);
           }
-        } catch (caught) {
-          const name = caught instanceof Error ? caught.name : '';
-          if (!signal.aborted && !isAbortError(caught) && name !== 'RenderingCancelledException') {
+        } catch (error) {
+          const name = error instanceof Error ? error.name : '';
+          if (!signal.aborted && !isAbortError(error) && name !== 'RenderingCancelledException') {
             setFailedPage(page.number);
           }
         } finally {

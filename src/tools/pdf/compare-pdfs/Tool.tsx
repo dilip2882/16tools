@@ -208,8 +208,8 @@ export default function ComparePdfs() {
     try {
       const { samplePair } = await import('./sample');
       take('a', await samplePair());
-    } catch (cause) {
-      setRefusal(new ToolError(s.sampleFailed, { cause }));
+    } catch (error) {
+      setRefusal(new ToolError(s.sampleFailed, { cause: error }));
     } finally {
       setMaking(false);
     }

@@ -222,9 +222,9 @@ export default function FillPdfForm() {
       if (running.current !== controller || signal.aborted) return;
       setLoaded({ file, form });
       setEdits(startingEdits(form));
-    } catch (thrown) {
-      if (running.current !== controller || signal.aborted || isAbortError(thrown)) return;
-      setError(thrown);
+    } catch (error) {
+      if (running.current !== controller || signal.aborted || isAbortError(error)) return;
+      setError(error);
     } finally {
       finish(controller);
     }
@@ -249,9 +249,9 @@ export default function FillPdfForm() {
         blob: bytesToBlob(result.bytes, 'application/pdf'),
         readerDrawn: result.readerDrawn.length,
       });
-    } catch (thrown) {
-      if (running.current !== controller || signal.aborted || isAbortError(thrown)) return;
-      setError(thrown);
+    } catch (error) {
+      if (running.current !== controller || signal.aborted || isAbortError(error)) return;
+      setError(error);
     } finally {
       finish(controller);
     }

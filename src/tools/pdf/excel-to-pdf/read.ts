@@ -256,8 +256,8 @@ async function listZip(bytes: Uint8Array, name: string): Promise<ZipEntry[]> {
         return false;
       },
     });
-  } catch (cause) {
-    throw new ToolError(s.unreadable(name), { cause });
+  } catch (error) {
+    throw new ToolError(s.unreadable(name), { cause: error });
   }
   return entries;
 }
@@ -285,8 +285,8 @@ async function checkUnpacked(bytes: Uint8Array, name: string): Promise<void> {
     for (let at = 0; at < bytes.length && total <= MAX_UNPACKED_BYTES && !failed; at += step) {
       unzip.push(bytes.subarray(at, at + step), at + step >= bytes.length);
     }
-  } catch (cause) {
-    failed ??= cause;
+  } catch (error) {
+    failed ??= error;
   }
   if (total > MAX_UNPACKED_BYTES) {
     throw new ToolError(s.unpacksTooLarge(name, MAX_UNPACKED_BYTES / 1024 / 1024));
@@ -331,8 +331,8 @@ async function unzipOne(bytes: Uint8Array, part: string, name: string): Promise<
   let files: Record<string, Uint8Array>;
   try {
     files = unzipSync(bytes, { filter: (file) => file.name === part });
-  } catch (cause) {
-    throw new ToolError(s.unreadable(name), { cause });
+  } catch (error) {
+    throw new ToolError(s.unreadable(name), { cause: error });
   }
   return new TextDecoder('utf-8').decode(files[part] ?? new Uint8Array());
 }
@@ -433,12 +433,12 @@ async function readWithSheetJs(
       cellNF: false,
       bookVBA: false,
     });
-  } catch (cause) {
-    const message = cause instanceof Error ? cause.message : '';
+  } catch (error) {
+    const message = error instanceof Error ? error.message : '';
     if (/password|encrypt/i.test(message)) {
-      throw new ToolError(s.passwordProtected(name), { cause });
+      throw new ToolError(s.passwordProtected(name), { cause: error });
     }
-    throw new ToolError(s.unreadable(name), { cause });
+    throw new ToolError(s.unreadable(name), { cause: error });
   }
   const states = workbook.Workbook?.Sheets ?? [];
   const sheets = workbook.SheetNames.map((sheetName, index): RawSheet => {

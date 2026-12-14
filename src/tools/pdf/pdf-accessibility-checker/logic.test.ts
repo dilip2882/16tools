@@ -530,7 +530,7 @@ describe('checkPdf', () => {
 
   it('refuses a damaged file in words', async () => {
     const error = await checkPdf(latin1('%PDF-1.7\nnot a pdf at all'), 'broken.pdf').catch(
-      (caught: unknown) => caught,
+      (error: unknown) => error,
     );
     expect(error).toBeInstanceOf(ToolError);
     expect((error as ToolError).message).toBe('This PDF is too damaged to read its structure.');

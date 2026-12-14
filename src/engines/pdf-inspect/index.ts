@@ -100,7 +100,7 @@ async function open(
       throwOnInvalidObject: false,
     });
     nodes = pageNodes(lib, loaded);
-  } catch (cause) {
+  } catch (error) {
     if (header.encryption) {
       return {
         inspection: {
@@ -113,7 +113,7 @@ async function open(
         parsed: null,
       };
     }
-    throw new ToolError(s.couldNotRead, { detail: s.tryRepair, cause });
+    throw new ToolError(s.couldNotRead, { detail: s.tryRepair, cause: error });
   }
   signal?.throwIfAborted();
 

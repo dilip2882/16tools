@@ -518,7 +518,7 @@ describe('the pdf-pages engine on a damaged file', () => {
 
   it('openPdf turns the catalog TypeError into a ToolError naming the file', async () => {
     const { openPdf } = await import('@/engines/pdf-pages');
-    const error = await openPdf(damaged(), { name: 'broken.pdf' }).catch((cause: unknown) => cause);
+    const error = await openPdf(damaged(), { name: 'broken.pdf' }).catch((error) => error);
     expect(error).toBeInstanceOf(ToolError);
     expect((error as ToolError).message).toBe('broken.pdf could not be read as a PDF.');
     expect((error as ToolError).cause).toBeInstanceOf(TypeError);
@@ -528,7 +528,7 @@ describe('the pdf-pages engine on a damaged file', () => {
     const error = await buildCombinedPdf(
       [{ kind: 'pdf', name: 'broken.pdf', data: damaged() }],
       defaults,
-    ).catch((cause: unknown) => cause);
+    ).catch((error) => error);
     expect(error).toBeInstanceOf(ToolError);
     expect((error as ToolError).message).toBe('broken.pdf could not be read as a PDF.');
     expect((error as ToolError).cause).toBeInstanceOf(TypeError);
@@ -541,7 +541,7 @@ describe('the pdf-pages engine on a damaged file', () => {
     const error = await buildCombinedPdf(
       [{ kind: 'pdf', name: 'locked.pdf', data: encrypted }],
       defaults,
-    ).catch((cause: unknown) => cause);
+    ).catch((error) => error);
     expect(error).toBeInstanceOf(ToolError);
     expect((error as ToolError).message).not.toBe('locked.pdf could not be read as a PDF.');
     expect((error as ToolError).message).toMatch(/locked\.pdf/);

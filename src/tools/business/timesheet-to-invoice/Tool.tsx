@@ -80,8 +80,8 @@ export default function TimesheetToInvoice() {
       let pdfProblem: unknown = null;
       try {
         assertWritable(doc);
-      } catch (problem) {
-        pdfProblem = problem;
+      } catch (error) {
+        pdfProblem = error;
       }
       return { ok: true, invoice, doc, pdfProblem, readout: invoiceReadout(invoice, values) };
     } catch (error) {

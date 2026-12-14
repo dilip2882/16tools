@@ -81,8 +81,8 @@ async function openingForm(
     if (isAbortError(error) || !isToolError(error)) throw error;
     try {
       return { password: prepared, report: await engine.check(input, prepared, signal) };
-    } catch (second) {
-      if (isAbortError(second) || !isToolError(second)) throw second;
+    } catch (caughtError) {
+      if (isAbortError(caughtError) || !isToolError(caughtError)) throw caughtError;
       throw error;
     }
   }

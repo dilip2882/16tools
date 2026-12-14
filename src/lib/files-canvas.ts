@@ -48,10 +48,10 @@ export function resetOrientedBitmapSupport(): void {
 export async function decodeImage(file: Blob): Promise<ImageBitmap> {
   try {
     return await createOrientedBitmap(file);
-  } catch (cause) {
+  } catch (error) {
     throw new ToolError(s.imageUnreadable, {
       detail: s.imageUnreadableDetail,
-      cause,
+      cause: error,
     });
   }
 }

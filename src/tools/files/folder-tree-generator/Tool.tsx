@@ -64,8 +64,8 @@ export default function FolderTreeGenerator() {
     if (!scan) return null;
     try {
       return { ok: true as const, value: folderTree(scan, settled) };
-    } catch (failure) {
-      return { ok: false as const, error: failure };
+    } catch (error) {
+      return { ok: false as const, error };
     }
   }, [scan, settled]);
 
@@ -118,11 +118,11 @@ export default function FolderTreeGenerator() {
         setScan(null);
         setError(tooMany());
       } else setScan(found);
-    } catch (failure) {
+    } catch (error) {
       if (!mounted.current || controller.signal.aborted || walkController.current !== controller) {
         return;
       }
-      if (!isAbortError(failure)) setError(failure);
+      if (!isAbortError(error)) setError(error);
     } finally {
       if (walkController.current === controller) {
         walkController.current = null;

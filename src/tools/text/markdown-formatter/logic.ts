@@ -91,10 +91,10 @@ export async function formatMarkdown(input: string, options: Options): Promise<F
         embeddedLanguageFormatting: 'off',
       }));
     return { output, changed: output !== input, headingsConverted };
-  } catch (cause) {
+  } catch (error) {
     throw new ToolError(s.couldNotFormat, {
-      detail: cause instanceof Error ? cause.message : undefined,
-      cause,
+      detail: error instanceof Error ? error.message : undefined,
+      cause: error,
     });
   }
 }

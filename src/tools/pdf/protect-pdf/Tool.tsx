@@ -181,8 +181,8 @@ export default function ProtectPdf() {
       const read = await inspectSecurity(file, { signal });
       if (signal.aborted) return;
       setLoaded({ file, state: read });
-    } catch (thrown) {
-      if (!signal.aborted && !isAbortError(thrown)) setError(thrown);
+    } catch (error) {
+      if (!signal.aborted && !isAbortError(error)) setError(error);
     } finally {
       if (!signal.aborted) setBusy(null);
     }
@@ -200,8 +200,8 @@ export default function ProtectPdf() {
     try {
       const read = await inspectSecurity(loaded.file, { password: passwords.current, signal });
       if (!signal.aborted) setLoaded({ file: loaded.file, state: read });
-    } catch (thrown) {
-      if (!signal.aborted && !isAbortError(thrown)) setError(thrown);
+    } catch (error) {
+      if (!signal.aborted && !isAbortError(error)) setError(error);
     } finally {
       if (!signal.aborted) setBusy(null);
     }
@@ -249,8 +249,8 @@ export default function ProtectPdf() {
       setDone({ name: result.name, blob: bytesToBlob(result.bytes, 'application/pdf'), mode });
       forgetPasswords();
       setCleared(true);
-    } catch (thrown) {
-      if (!signal.aborted && !isAbortError(thrown)) setError(thrown);
+    } catch (error) {
+      if (!signal.aborted && !isAbortError(error)) setError(error);
     } finally {
       if (!signal.aborted) setBusy(null);
     }

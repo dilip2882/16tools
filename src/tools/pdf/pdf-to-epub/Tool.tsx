@@ -111,8 +111,8 @@ export default function PdfToEpub() {
         author: book.author ?? '',
         language: startingLanguage(book.language, navigator.language),
       });
-    } catch (thrown) {
-      if (!isAbortError(thrown)) setError(thrown);
+    } catch (error) {
+      if (!isAbortError(error)) setError(error);
     } finally {
       if (abort.current === controller) {
         abort.current = null;
@@ -149,8 +149,8 @@ export default function PdfToEpub() {
         dropped: result.dropped,
         emptyPages: result.emptyPages,
       });
-    } catch (thrown) {
-      if (!isAbortError(thrown)) setError(thrown);
+    } catch (error) {
+      if (!isAbortError(error)) setError(error);
     } finally {
       if (abort.current === controller) {
         abort.current = null;

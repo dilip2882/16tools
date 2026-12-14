@@ -107,14 +107,14 @@ export default function AudioInspector() {
           signal,
         );
         setInspection({ ...base, levels });
-      } catch (caught) {
-        if (isAbortError(caught)) throw caught;
+      } catch (error) {
+        if (isAbortError(error)) throw error;
         // The headers still stand; the reason decoding failed is shown beside them.
         setInspection({ ...base, decodeFailed: true });
-        setError(caught);
+        setError(error);
       }
-    } catch (caught) {
-      if (!isAbortError(caught)) setError(caught);
+    } catch (error) {
+      if (!isAbortError(error)) setError(error);
     } finally {
       if (job.current === controller) setBusy(null);
     }

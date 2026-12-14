@@ -135,8 +135,8 @@ export default function ExpenseReport() {
       let pdfProblem: unknown = null;
       try {
         assertWritable(doc);
-      } catch (problem) {
-        pdfProblem = problem;
+      } catch (error) {
+        pdfProblem = error;
       }
       return { ok: true, report, doc, pdfProblem, readout: reportReadout(report, values) };
     } catch (error) {

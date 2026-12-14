@@ -69,8 +69,8 @@ export default function RingtoneMaker() {
       if (controller.signal.aborted) return;
       count.current += 1;
       setOpened({ Editor: studio.Editor, track: { ...made, id: count.current } });
-    } catch (caught) {
-      if (!controller.signal.aborted && !isAbortError(caught)) setError(caught);
+    } catch (error) {
+      if (!controller.signal.aborted && !isAbortError(error)) setError(error);
     } finally {
       if (loadAbort.current === controller) {
         loadAbort.current = null;

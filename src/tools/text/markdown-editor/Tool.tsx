@@ -156,9 +156,9 @@ export default function MarkdownEditor() {
       const content = await readText(file);
       if (!mounted.current || inputTicket.current !== ticket) return;
       if (take(content)) setSaved(content);
-    } catch (caught) {
+    } catch (error) {
       if (!mounted.current || inputTicket.current !== ticket) return;
-      setRefusal(caught);
+      setRefusal(error);
     }
   }
 

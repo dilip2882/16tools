@@ -131,9 +131,9 @@ async function drawPages(
         signal.addEventListener('abort', cancelRender, { once: true });
         try {
           await task.promise;
-        } catch (cause) {
+        } catch (error) {
           signal.throwIfAborted();
-          throw cause;
+          throw error;
         } finally {
           signal.removeEventListener('abort', cancelRender);
         }
@@ -218,8 +218,8 @@ export default function CompressPdf() {
       const sample = bytesToBlob(await buildSamplePdf(), 'application/pdf');
       if (sampleTicket.current !== ticket) return;
       take(sample, s.sampleName);
-    } catch (caught) {
-      if (sampleTicket.current === ticket) setError(caught);
+    } catch (error) {
+      if (sampleTicket.current === ticket) setError(error);
     }
   }
 
@@ -298,9 +298,9 @@ export default function CompressPdf() {
           before,
         });
       }
-    } catch (caught) {
-      if (job.current !== controller || signal.aborted || isAbortError(caught)) return;
-      setError(caught);
+    } catch (error) {
+      if (job.current !== controller || signal.aborted || isAbortError(error)) return;
+      setError(error);
     } finally {
       if (job.current === controller) {
         job.current = null;

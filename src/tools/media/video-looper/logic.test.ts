@@ -206,8 +206,8 @@ describe('a browser without WebCodecs (review)', () => {
     let error: unknown = null;
     try {
       planLoop(input.facts, options({ mode: 'boomerang', end: '2' }), NO_CAPABILITIES);
-    } catch (caught) {
-      error = caught;
+    } catch (caughtError) {
+      error = caughtError;
     }
     expect(error).toBeInstanceOf(ToolError);
     expect((error as ToolError).message).toBe(s.boomerangNeedsCodecs);

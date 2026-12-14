@@ -143,7 +143,7 @@ const RESTRICTED: SecurityState = {
 async function failureOf(promise: Promise<unknown>): Promise<ToolError> {
   const error = await promise.then(
     () => null,
-    (caught: unknown) => caught,
+    (error: unknown) => error,
   );
   if (!isToolError(error)) throw new Error(`expected a ToolError, got ${String(error)}`);
   return error;

@@ -65,9 +65,9 @@ export async function loadVendorFont(file: string, signal?: AbortSignal): Promis
   try {
     // eslint-disable-next-line no-restricted-globals -- a font file from this site's own /vendor/ folder, never user data or another origin
     response = await fetch(url, { signal });
-  } catch (cause) {
+  } catch (error) {
     signal?.throwIfAborted();
-    throw new ToolError(s.fontUnavailable, { cause });
+    throw new ToolError(s.fontUnavailable, { cause: error });
   }
   if (!response.ok) throw new ToolError(s.fontUnavailable);
   return new Uint8Array(await response.arrayBuffer());

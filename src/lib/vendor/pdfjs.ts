@@ -49,8 +49,8 @@ export async function openPdf(
   let pdfjs: Awaited<ReturnType<typeof loadPdfJs>>;
   try {
     pdfjs = await loadPdfJs();
-  } catch (cause) {
-    throw engineFailure(cause);
+  } catch (error) {
+    throw engineFailure(error);
   }
   try {
     return await pdfjs.getDocument({
@@ -65,22 +65,22 @@ export async function openPdf(
       disableAutoFetch: true,
       disableStream: true,
     }).promise;
-  } catch (cause) {
-    const name = cause instanceof Error ? cause.name : '';
+  } catch (error) {
+    const name = error instanceof Error ? error.name : '';
     if (name === 'PasswordException') {
       throw new ToolError(s.thisPdfIsPasswordProtected, {
         detail: s.removeThePasswordFirst,
-        cause,
+        cause: error,
       });
     }
     // Its worker could not be fetched: the document was never looked at.
     if (!DOCUMENT_ERRORS.has(name)) {
-      const failure = engineFailure(cause);
+      const failure = engineFailure(error);
       if (failure.retry) throw failure;
     }
     throw new ToolError(s.thatFileCouldNot, {
-      detail: cause instanceof Error ? cause.message : undefined,
-      cause,
+      detail: error instanceof Error ? error.message : undefined,
+      cause: error,
     });
   }
 }

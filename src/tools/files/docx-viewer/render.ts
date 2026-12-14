@@ -308,10 +308,10 @@ export async function renderDocx(
 ): Promise<{ nodes: Node[]; report: RenderReport }> {
   try {
     return await layOut(bytes, options, signal, progress, labels);
-  } catch (cause) {
+  } catch (error) {
     // The renderer fails on what it does not understand with errors written for programmers.
-    if (signal?.aborted || isAbortError(cause) || isToolError(cause)) throw cause;
-    throw new ToolError(labels.failed, { cause });
+    if (signal?.aborted || isAbortError(error) || isToolError(error)) throw error;
+    throw new ToolError(labels.failed, { cause: error });
   }
 }
 

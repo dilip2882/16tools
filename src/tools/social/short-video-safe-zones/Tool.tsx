@@ -116,9 +116,9 @@ export default function ShortVideoSafeZones() {
             opened.close();
             return;
           }
-        } catch (failure) {
+        } catch (error) {
           opened.close();
-          throw failure;
+          throw error;
         }
         setTime(start);
         setFrame({
@@ -137,9 +137,9 @@ export default function ShortVideoSafeZones() {
         }
         try {
           checkFrameSize(decoded.width, decoded.height);
-        } catch (failure) {
+        } catch (error) {
           decoded.close();
-          throw failure;
+          throw error;
         }
         if (signal.aborted) {
           decoded.close();
@@ -154,8 +154,8 @@ export default function ShortVideoSafeZones() {
           close: decoded.close,
         });
       }
-    } catch (failure) {
-      if (!signal.aborted) setError(failure);
+    } catch (error) {
+      if (!signal.aborted) setError(error);
     } finally {
       if (!signal.aborted) setBusy(false);
     }
@@ -169,9 +169,9 @@ export default function ShortVideoSafeZones() {
     canvas.height = SCREEN.height;
     try {
       drawSample(context2d(canvas));
-    } catch (failure) {
+    } catch (error) {
       releaseCanvas(canvas);
-      setError(failure);
+      setError(error);
       return;
     }
     setFrame({
@@ -193,8 +193,8 @@ export default function ShortVideoSafeZones() {
       .then(() => {
         if (!controller.signal.aborted) setDrawn((n) => n + 1);
       })
-      .catch((failure: unknown) => {
-        if (!controller.signal.aborted) setError(failure);
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setError(error);
       });
     return () => controller.abort();
   }, [frame, settledTime]);
@@ -210,10 +210,10 @@ export default function ShortVideoSafeZones() {
         canvas.height = SCREEN.height;
       }
       drawSafeZones(context2d(canvas), frame, { platform, fit, labels, shade });
-    } catch (failure) {
+    } catch (error) {
       // Only a browser that hands out no drawing surface gets here; say so after this render.
       queueMicrotask(() => {
-        if (active) setError(failure);
+        if (active) setError(error);
       });
     }
     return () => {

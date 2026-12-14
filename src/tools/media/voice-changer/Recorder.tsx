@@ -99,11 +99,11 @@ export function Recorder({
       if (recording.bytes === 0) throw new ToolError(s.nothingRecorded);
       const name = captureFileName(s.recordingName, recording.extension, new Date());
       onRecorded(new File([recording.blob], name, { type: recording.mimeType }));
-    } catch (failure) {
+    } catch (error) {
       handle.current?.stop();
       handle.current = null;
       setPhase('idle');
-      if (!isAbortError(failure)) setError(failure);
+      if (!isAbortError(error)) setError(error);
     } finally {
       if (opening.current === asking) opening.current = null;
     }

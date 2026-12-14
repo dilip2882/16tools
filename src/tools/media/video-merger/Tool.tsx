@@ -27,8 +27,8 @@ export default function VideoMerger() {
       const arrived = await loadBench();
       setBench(arrived);
       return arrived;
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
       return null;
     }
   }
@@ -46,8 +46,8 @@ export default function VideoMerger() {
         asked.current += 1;
         setRequest({ id: asked.current, files: clips });
       }
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
     } finally {
       setBusy(null);
     }

@@ -99,8 +99,8 @@ export default function BpmDetector() {
       const buffers = audio.channels.map((channel) => channel.buffer as ArrayBuffer);
       const rhythm = await worker.run((api) => api.analyseRhythm(transfer(audio, buffers)), signal);
       setAnalysed({ name: chosen.name, rhythm });
-    } catch (caught) {
-      if (!isAbortError(caught)) setError(caught);
+    } catch (error) {
+      if (!isAbortError(error)) setError(error);
     } finally {
       if (job.current === controller) setBusy(null);
     }
@@ -140,8 +140,8 @@ export default function BpmDetector() {
       const estimate = findTempo(analysed.rhythm, values.range);
       estimateBpm = estimate.bpm;
       readout = tempoReadout(analysed.rhythm, estimate, values.range);
-    } catch (caught) {
-      tempoError = caught;
+    } catch (error) {
+      tempoError = error;
     }
   }
 

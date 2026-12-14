@@ -163,8 +163,8 @@ function Studio({ fields }: { fields: typeof allFields }) {
       const ready = await loadKit();
       setKit(ready);
       return ready;
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
       return null;
     }
   }
@@ -182,9 +182,9 @@ function Studio({ fields }: { fields: typeof allFields }) {
       }
       try {
         checkSource(made.bitmap);
-      } catch (refusal) {
+      } catch (error) {
         made.bitmap.close();
-        throw refusal;
+        throw error;
       }
       opened.current += 1;
       setPicture({ ...made, id: opened.current });
@@ -192,8 +192,8 @@ function Studio({ fields }: { fields: typeof allFields }) {
       setHistory(NO_MARKS);
       setSelected(null);
       setSaid('');
-    } catch (caught) {
-      if (!controller.signal.aborted && !isAbortError(caught)) setError(caught);
+    } catch (error) {
+      if (!controller.signal.aborted && !isAbortError(error)) setError(error);
     } finally {
       if (loadAbort.current === controller) {
         loadAbort.current = null;
@@ -401,8 +401,8 @@ function Studio({ fields }: { fields: typeof allFields }) {
   async function saveNow() {
     try {
       downloadBlob(await makeFile(), filename);
-    } catch (caught) {
-      setError(caught);
+    } catch (error) {
+      setError(error);
     }
   }
 
