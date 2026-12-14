@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, FileText, Sparkles } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { assertWritable, type LedgerDocument } from '@/engines/ledger-document';
 import type { Readout as ReadoutData } from '@/lib/readout';
 import { isAbortError, type ToolError } from '@/lib/errors';
@@ -21,6 +21,7 @@ import {
   ToolLayout,
   useFieldValues,
   useInputLimits,
+  useUnmount,
 } from '@/ui';
 import {
   buildInvoice,
@@ -65,13 +66,10 @@ export default function TimesheetToInvoice() {
   const [buildError, setBuildError] = useState<unknown>(null);
   const buildJob = useRef<AbortController | null>(null);
 
-  useEffect(
-    () => () => {
-      buildJob.current?.abort();
-      buildJob.current = null;
-    },
-    [],
-  );
+  useUnmount(() => {
+    buildJob.current?.abort();
+    buildJob.current = null;
+  });
 
   const result = useMemo((): Outcome | null => {
     if (text.trim() === '') return null;

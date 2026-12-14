@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { withAlpha } from '@/engines/css-effects';
 import { ToolError } from '@/lib/errors';
 import { releaseCanvas } from '@/lib/files';
 import { VisualShell } from '@/shells';
+import { useUnmount } from '@/ui';
 import {
   assertDrawable,
   canvasSize,
@@ -142,12 +143,9 @@ function draw(
 
 export default function BackgroundGenerator() {
   const grainCache = useRef<GrainCache | null>(null);
-  useEffect(
-    () => () => {
-      grainCache.current = null;
-    },
-    [],
-  );
+  useUnmount(() => {
+    grainCache.current = null;
+  });
 
   return (
     <VisualShell

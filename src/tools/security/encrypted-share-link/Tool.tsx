@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { byteLength } from '@/lib/text';
 import {
   Button,
@@ -14,6 +14,8 @@ import {
   ToolLayout,
   useFieldValues,
   useInputLimits,
+  useUnmount,
+  useWindowEvent,
 } from '@/ui';
 import {
   buildLink,
@@ -38,11 +40,7 @@ function readHash(hash: string): { link: ParsedLink | null; error: unknown } {
 export default function EncryptedShareLink() {
   // Tools render on the client only, so the address is available from the start.
   const [hash, setHash] = useState(() => window.location.hash);
-  useEffect(() => {
-    const onChange = () => setHash(window.location.hash);
-    window.addEventListener('hashchange', onChange);
-    return () => window.removeEventListener('hashchange', onChange);
-  }, []);
+  useWindowEvent('hashchange', () => setHash(window.location.hash));
   const opened = useMemo(() => readHash(hash), [hash]);
 
   function writeNew() {
@@ -67,12 +65,9 @@ function Writer() {
   const [busy, setBusy] = useState(false);
   const generation = useRef(0);
 
-  useEffect(
-    () => () => {
-      generation.current += 1;
-    },
-    [],
-  );
+  useUnmount(() => {
+    generation.current += 1;
+  });
 
   function changeNote(next: string) {
     generation.current += 1;
@@ -186,12 +181,9 @@ function Reader({
   const [busy, setBusy] = useState(false);
   const generation = useRef(0);
 
-  useEffect(
-    () => () => {
-      generation.current += 1;
-    },
-    [],
-  );
+  useUnmount(() => {
+    generation.current += 1;
+  });
 
   async function show() {
     if (!link) return;

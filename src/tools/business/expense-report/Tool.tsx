@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, FileText, Paperclip, Plus, Sparkles, Trash2, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { decodeBitmap } from '@/engines/image-canvas';
 import { assertWritable, type LedgerDocument } from '@/engines/ledger-document';
 import { isAbortError, ToolError } from '@/lib/errors';
@@ -29,6 +29,7 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import {
   CATEGORIES,
@@ -121,13 +122,10 @@ export default function ExpenseReport() {
   const attachTarget = useRef<string | null>(null);
   const buildJob = useRef<AbortController | null>(null);
 
-  useEffect(
-    () => () => {
-      buildJob.current?.abort();
-      buildJob.current = null;
-    },
-    [],
-  );
+  useUnmount(() => {
+    buildJob.current?.abort();
+    buildJob.current = null;
+  });
 
   const outcome = useMemo((): Outcome | null => {
     try {

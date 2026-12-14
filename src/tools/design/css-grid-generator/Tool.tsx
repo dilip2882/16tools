@@ -2,8 +2,6 @@
 
 import { RotateCcw } from 'lucide-react';
 import {
-  useEffect,
-  useEffectEvent,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -21,6 +19,7 @@ import {
   TextInput,
   ToolLayout,
   useFieldValues,
+  useWindowEvent,
 } from '@/ui';
 import {
   areaHue,
@@ -168,22 +167,17 @@ export default function CssGridGenerator() {
     setDrag(null);
   }
 
-  const finishWindowDrag = useEffectEvent((event: PointerEvent) => {
-    endDrag(event.pointerId, event.type === 'pointerup');
-  });
-
   const isDragging = drag !== null;
 
-  useEffect(() => {
+  useWindowEvent('pointerup', (event) => {
     if (!isDragging) return;
-    const handle = (event: PointerEvent) => finishWindowDrag(event);
-    window.addEventListener('pointerup', handle);
-    window.addEventListener('pointercancel', handle);
-    return () => {
-      window.removeEventListener('pointerup', handle);
-      window.removeEventListener('pointercancel', handle);
-    };
-  }, [isDragging]);
+    endDrag(event.pointerId, true);
+  });
+
+  useWindowEvent('pointercancel', (event) => {
+    if (!isDragging) return;
+    endDrag(event.pointerId, false);
+  });
 
   function startDrag(event: ReactPointerEvent<HTMLDivElement>) {
     if (activeDrag.current) return;

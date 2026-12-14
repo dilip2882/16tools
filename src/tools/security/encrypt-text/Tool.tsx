@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
 import { createKeyCache } from '@/engines/password-encryption';
 import { TextTransformShell } from '@/shells';
+import { useUnmount } from '@/ui';
 import { transform } from './logic';
 import { fields } from './options';
 import { s } from './strings';
@@ -11,7 +11,7 @@ import { s } from './strings';
 const keys = createKeyCache();
 
 export default function EncryptText() {
-  useEffect(() => () => keys.clear(), []);
+  useUnmount(() => keys.clear());
 
   return (
     <TextTransformShell

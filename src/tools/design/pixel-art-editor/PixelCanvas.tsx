@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { releaseCanvas } from '@/lib/files';
+import { useCanvasDraw, useUnmount } from '@/ui';
 import { composite, EMPTY, type Cell, type Drawing } from './logic';
 import { s } from './strings';
 
@@ -186,48 +187,49 @@ export function PixelCanvas({
   onFocusChange,
 }: PixelCanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const displayRef = useRef<HTMLCanvasElement | null>(null);
   const scratchRef = useRef<ScratchSurface | null>(null);
   const checkerRef = useRef<CheckerCache | null>(null);
   const cell = cellSize(drawing);
 
-  useEffect(() => {
-    const display = ref.current;
-    return () => {
-      releaseCanvas(display);
-      releaseCanvas(scratchRef.current?.canvas);
-      scratchRef.current = null;
-      releaseCanvas(checkerRef.current?.tile);
-      checkerRef.current = null;
-    };
-  }, []);
+  useUnmount(() => {
+    releaseCanvas(displayRef.current);
+    releaseCanvas(scratchRef.current?.canvas);
+    scratchRef.current = null;
+    releaseCanvas(checkerRef.current?.tile);
+    checkerRef.current = null;
+  });
 
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const displayWidth = drawing.width * cell;
-    const displayHeight = drawing.height * cell;
-    if (canvas.width !== displayWidth) canvas.width = displayWidth;
-    if (canvas.height !== displayHeight) canvas.height = displayHeight;
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    const scratch = getScratch(scratchRef.current, drawing.width, drawing.height);
-    scratchRef.current = scratch;
-    if (!scratch) return;
-    if (checkerRef.current?.context !== context || checkerRef.current.cell !== cell) {
-      releaseCanvas(checkerRef.current?.tile);
-      checkerRef.current = makeCheckerCache(context, cell);
-    }
-    paint(
-      context,
-      drawing,
-      cell,
-      grid,
-      cursor,
-      anchor,
-      scratch,
-      checkerRef.current?.pattern ?? null,
-    );
-  }, [drawing, cell, grid, cursor, anchor]);
+  useCanvasDraw(
+    ref,
+    (canvas) => {
+      displayRef.current = canvas;
+      const displayWidth = drawing.width * cell;
+      const displayHeight = drawing.height * cell;
+      if (canvas.width !== displayWidth) canvas.width = displayWidth;
+      if (canvas.height !== displayHeight) canvas.height = displayHeight;
+      const context = canvas.getContext('2d');
+      if (!context) return;
+      const scratch = getScratch(scratchRef.current, drawing.width, drawing.height);
+      scratchRef.current = scratch;
+      if (!scratch) return;
+      if (checkerRef.current?.context !== context || checkerRef.current.cell !== cell) {
+        releaseCanvas(checkerRef.current?.tile);
+        checkerRef.current = makeCheckerCache(context, cell);
+      }
+      paint(
+        context,
+        drawing,
+        cell,
+        grid,
+        cursor,
+        anchor,
+        scratch,
+        checkerRef.current?.pattern ?? null,
+      );
+    },
+    [drawing, cell, grid, cursor, anchor],
+  );
 
   const cellAt = (event: PointerEvent<HTMLCanvasElement>): Cell => {
     const box = event.currentTarget.getBoundingClientRect();

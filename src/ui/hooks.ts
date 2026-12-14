@@ -429,3 +429,24 @@ export function useCanvasDraw(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }
+
+/**
+ * Runs `effect(element)` after every render where `deps` changed, with the same cleanup timing as
+ * an effect: the previous effect's returned cleanup runs before the next run and on unmount. The
+ * element is read from `ref`, which the tool attaches to its DOM node. This is the element-agnostic
+ * counterpart to `useCanvasDraw`, for an imperative DOM API such as `element.animate()`.
+ */
+export function useElementEffect<T extends HTMLElement>(
+  ref: RefObject<T | null>,
+  effect: (element: T) => void | (() => void),
+  deps: readonly unknown[],
+): void {
+  const savedEffect = useEffectEvent(effect);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    return savedEffect(element);
+    // The caller passes the reactive inputs as `deps`, like an effect's dependency array.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+}

@@ -6,6 +6,7 @@ import {
   useCanvasDraw,
   useCleanupValue,
   useDocumentEvent,
+  useElementEffect,
   useInterval,
   useMountedRef,
   useNow,
@@ -251,6 +252,31 @@ describe('canvas drawing', () => {
 
     act(() => root.render(createElement(H, { dep: 2 })));
     expect(draw).toHaveBeenCalledTimes(2);
+    expect(cleanup).toHaveBeenCalledTimes(1);
+
+    act(() => root.unmount());
+    expect(cleanup).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('element effect', () => {
+  it('useElementEffect runs with the ref element, re-runs when deps change, and cleans up', () => {
+    const cleanup = vi.fn();
+    const effect = vi.fn(() => cleanup);
+    const div = document.createElement('div');
+    const ref: RefObject<HTMLDivElement | null> = { current: div };
+    function H({ dep }: { dep: number }) {
+      useElementEffect(ref, effect, [dep]);
+      return null;
+    }
+
+    render(createElement(H, { dep: 1 }));
+    expect(effect).toHaveBeenCalledTimes(1);
+    expect(effect).toHaveBeenCalledWith(div);
+    expect(cleanup).not.toHaveBeenCalled();
+
+    act(() => root.render(createElement(H, { dep: 2 })));
+    expect(effect).toHaveBeenCalledTimes(2);
     expect(cleanup).toHaveBeenCalledTimes(1);
 
     act(() => root.unmount());

@@ -1,7 +1,7 @@
 'use client';
 
 import { Minus, Play, Plus, RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Button,
   ColorInput,
@@ -13,6 +13,7 @@ import {
   Pane,
   Slider,
   ToolLayout,
+  useElementEffect,
   useFieldValues,
 } from '@/ui';
 import {
@@ -60,18 +61,19 @@ export default function CssKeyframesGenerator() {
   const animationKey = animation ? JSON.stringify(animation) : '';
   const nothingAnimated = !values.useTransform && !values.useOpacity && !values.useColor;
 
-  useEffect(() => {
-    const element = box.current;
-    if (!element || !animation || (reduced && plays === 0)) return;
-    if (typeof element.animate !== 'function') {
-      setCannotAnimate(true);
-      return;
-    }
-    const running = element.animate(animation.keyframes, animation.timing);
-    return () => running.cancel();
-    // The animation is compared by its serialised form; `plays` restarts it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [animationKey, plays, reduced]);
+  useElementEffect(
+    box,
+    (element) => {
+      if (!animation || (reduced && plays === 0)) return;
+      if (typeof element.animate !== 'function') {
+        setCannotAnimate(true);
+        return;
+      }
+      const running = element.animate(animation.keyframes, animation.timing);
+      return () => running.cancel();
+    },
+    [animationKey, plays, reduced],
+  );
 
   function commit(next: Frame[], nextIndex: number) {
     set('frames', serializeFrames(next));

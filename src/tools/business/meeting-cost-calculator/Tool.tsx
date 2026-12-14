@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { formatClock } from '@/engines/timer-clock';
 import { formatFixed, formatNumber } from '@/lib/format';
 import { CalculatorShell } from '@/shells';
-import { Button, Notice } from '@/ui';
+import { Button, Notice, useInterval } from '@/ui';
 import { costAfter, meetingRates, meetingReadout } from './logic';
 import { fields, type Inputs } from './options';
 import { s } from './strings';
@@ -22,11 +22,7 @@ function LiveMeter({ values }: { values: Inputs }) {
   const [clock, setClock] = useState<Clock>(IDLE);
   const [now, setNow] = useState(() => Date.now());
 
-  useEffect(() => {
-    if (!clock.running) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 250);
-    return () => window.clearInterval(timer);
-  }, [clock.running]);
+  useInterval(() => setNow(Date.now()), clock.running ? 250 : null);
 
   const rates = meetingRates(values);
   const elapsed = elapsedOf(clock, now);

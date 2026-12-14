@@ -1,7 +1,7 @@
 'use client';
 
 import { Receipt as ReceiptIcon, Trash2, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
 import {
   Button,
@@ -18,6 +18,7 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import { currentValues, parseReceipt, type Edits, type FieldKey, type ReceiptDraft } from './logic';
 import { readReceipt } from './ocr';
@@ -76,13 +77,10 @@ export default function ReceiptScanner() {
   }
 
   // Stop the engine if the page goes away mid-read.
-  useEffect(
-    () => () => {
-      queue.current = [];
-      running.current?.controller.abort();
-    },
-    [],
-  );
+  useUnmount(() => {
+    queue.current = [];
+    running.current?.controller.abort();
+  });
 
   const drafts = useMemo(() => {
     const map = new Map<number, ReceiptDraft>();

@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, FileText, Sparkles, Tags } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
 import { readText } from '@/lib/files';
 import { code } from '@/lib/strings';
@@ -22,7 +22,9 @@ import {
   useFieldValues,
   useInputLimits,
   useLiveResult,
+  useMountedRef,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import type { LabelsWorkerApi } from './labels.worker';
 import { layoutLabels, readLabels, sheetCount, withCopies, type Measure } from './logic';
@@ -73,16 +75,12 @@ export default function LabelSheetPrinter() {
   const [refusal, setRefusal] = useState<unknown>(null);
   const [job, setJob] = useState<Job>({ state: 'idle' });
   const controller = useRef<AbortController | null>(null);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      controller.current?.abort();
-      controller.current = null;
-    };
-  }, []);
+  useUnmount(() => {
+    controller.current?.abort();
+    controller.current = null;
+  });
 
   const inputs = useMemo(() => ({ text, values }), [text, values]);
   const preview = useLiveResult(inputs, previewOf, 250);

@@ -11,7 +11,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { downloadBlob, downloadText } from '@/lib/download';
 import { isAbortError, ToolError } from '@/lib/errors';
 import { readText } from '@/lib/files';
@@ -33,6 +33,8 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
+  useWindowEvent,
 } from '@/ui';
 import type { BoardWorkerApi } from './board.worker';
 import {
@@ -128,17 +130,15 @@ export default function BusinessModelCanvas() {
     (id) => countNotes(id, toBoard(drafts[id])) > 0 || drafts[id].title.trim() !== '',
   );
 
-  useEffect(() => {
+  useWindowEvent('beforeunload', (event) => {
     if (!anyContent) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = s.leaveWarning;
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [anyContent]);
+    event.preventDefault();
+    event.returnValue = s.leaveWarning;
+  });
 
-  useEffect(() => () => controller.current?.abort(), []);
+  useUnmount(() => {
+    controller.current?.abort();
+  });
 
   function update(change: (current: Draft) => Draft) {
     setDrafts((current) => ({ ...current, [template]: change(current[template]) }));

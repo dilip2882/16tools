@@ -1,7 +1,7 @@
 'use client';
 
 import { EyeOff, ImageUp, ScanSearch } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ToolError } from '@/lib/errors';
 import { baseName } from '@/lib/files';
 import { byteLength } from '@/lib/text';
@@ -23,6 +23,7 @@ import {
   useInputLimits,
   useObjectUrl,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import type { LoadedImage } from './canvas';
 import type { Revealed } from './logic';
@@ -64,7 +65,9 @@ export default function ImageSteganography() {
   const result = current?.result ?? null;
   const error = current?.error ?? loadError;
 
-  useEffect(() => () => run.current?.abort(), []);
+  useUnmount(() => {
+    run.current?.abort();
+  });
 
   async function open(files: File[]) {
     const [file] = files;

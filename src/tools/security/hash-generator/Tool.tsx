@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
 import { byteLength } from '@/lib/text';
 import { createWorkerClient, workerCallback } from '@/lib/worker';
 import { InspectorShell } from '@/shells';
+import { useUnmount } from '@/ui';
 import type { HashWorkerApi } from './hash.worker';
 import { createRunCache, hashReadout, type Digests } from './readout';
 import { s } from './strings';
@@ -34,7 +34,7 @@ const hashes = createRunCache<File | string, { digests: Digests; size: number }>
 
 export default function HashGenerator() {
   // A run outlives the requests for it, so leaving the tool is what has to stop it.
-  useEffect(() => () => hashes.clear(), []);
+  useUnmount(() => hashes.clear());
 
   return (
     <InspectorShell

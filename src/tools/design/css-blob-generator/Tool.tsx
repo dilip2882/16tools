@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { VisualShell } from '@/shells';
+import { useElementEffect } from '@/ui';
 import { background, buildCss, previewAnimation, radiusValue } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
@@ -12,18 +13,21 @@ function BlobPreview({ values }: { values: Options }) {
   const { keyframes, duration } = previewAnimation(values);
   const frames = JSON.stringify(keyframes);
 
-  useEffect(() => {
-    const element = blob.current;
-    if (!values.animate || !element || typeof element.animate !== 'function') return;
-    // People who ask for less motion get the still shape; the copied CSS does the same.
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const animation = element.animate(JSON.parse(frames) as Keyframe[], {
-      duration,
-      iterations: Infinity,
-      easing: 'ease-in-out',
-    });
-    return () => animation.cancel();
-  }, [values.animate, frames, duration]);
+  useElementEffect(
+    blob,
+    (element) => {
+      if (!values.animate || typeof element.animate !== 'function') return;
+      // People who ask for less motion get the still shape; the copied CSS does the same.
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+      const animation = element.animate(JSON.parse(frames) as Keyframe[], {
+        duration,
+        iterations: Infinity,
+        easing: 'ease-in-out',
+      });
+      return () => animation.cancel();
+    },
+    [values.animate, frames, duration],
+  );
 
   const size = Math.max(1, Math.round(values.size));
   return (

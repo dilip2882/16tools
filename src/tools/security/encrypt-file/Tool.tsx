@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
 import { createKeyCache } from '@/engines/password-encryption';
 import { FileConverterShell } from '@/shells';
+import { useUnmount } from '@/ui';
 import { convert } from './logic';
 import { fields } from './options';
 import { s } from './strings';
@@ -11,7 +11,7 @@ import { s } from './strings';
 const keys = createKeyCache();
 
 export default function EncryptFile() {
-  useEffect(() => () => keys.clear(), []);
+  useUnmount(() => keys.clear());
 
   return (
     <FileConverterShell

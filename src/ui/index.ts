@@ -73,6 +73,7 @@ export {
   useCleanupValue,
   useDebouncedValue,
   useDocumentEvent,
+  useElementEffect,
   useFieldIds,
   useFieldValues,
   useInterval,
