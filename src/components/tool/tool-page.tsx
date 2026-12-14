@@ -14,11 +14,11 @@ function paragraphs(text: string): string[] {
 export function ToolPage({ data }: { data: ToolPageData }) {
   const { tool, runtime, category, related } = data;
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pt-4 pb-12 sm:px-6 sm:pt-6">
-      <nav aria-label={m.tool__breadcrumb()} className="mb-3 text-[13px] text-ink-faint">
+    <main className="mx-auto w-full max-w-6xl px-4 pt-4 pb-12 sm:px-6 sm:pt-5">
+      <nav aria-label={m.tool__breadcrumb()} className="mb-3 text-[13px] text-muted-foreground">
         <ol className="flex flex-wrap items-center gap-1">
           <li>
-            <Link to="/" className="hover:text-ink hover:underline">
+            <Link to="/" className="hover:text-foreground">
               {m.nav__home()}
             </Link>
           </li>
@@ -29,7 +29,7 @@ export function ToolPage({ data }: { data: ToolPageData }) {
             <Link
               to="/$category/"
               params={{ category: category.id }}
-              className="hover:text-ink hover:underline"
+              className="hover:text-foreground"
             >
               {category.name}
             </Link>
@@ -37,20 +37,22 @@ export function ToolPage({ data }: { data: ToolPageData }) {
           <li aria-hidden="true">
             <ChevronRightIcon className="size-3.5" />
           </li>
-          <li aria-current="page" className="font-medium text-ink-soft">
+          <li aria-current="page" className="text-foreground">
             {tool.title}
           </li>
         </ol>
       </nav>
 
       <header className="mb-5">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[1.75rem]">
+        <h1 className="text-[21px] font-semibold tracking-[-0.015em] text-foreground">
           {tool.title}
         </h1>
-        <p className="mt-1 max-w-3xl text-[15px] text-ink-soft">{tool.description}</p>
-        <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-ink-faint">
-          <LockIcon className="size-3.5" />
-          {m.tool__privacy_note()}
+        <p className="mt-1 max-w-3xl text-[14px] text-muted-foreground">
+          {tool.description}
+          <span className="ml-2 inline-flex items-center gap-1 align-[-2px] text-[12.5px] whitespace-nowrap">
+            <LockIcon className="size-3.5" />
+            {m.tool__privacy_note()}
+          </span>
         </p>
       </header>
 
@@ -58,8 +60,8 @@ export function ToolPage({ data }: { data: ToolPageData }) {
         <ToolHost host={tool.host} runtime={runtime} />
       </section>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <article className="max-w-3xl space-y-8 text-[15px] leading-relaxed text-ink-soft">
+      <div className="mt-12 grid gap-10 border-t border-border pt-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <article className="max-w-3xl space-y-8 text-[14.5px] leading-relaxed text-muted-foreground">
           <div className="space-y-3">
             {paragraphs(tool.intro).map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -67,7 +69,9 @@ export function ToolPage({ data }: { data: ToolPageData }) {
           </div>
           {tool.howItWorks.length > 0 && (
             <section>
-              <h2 className="mb-3 text-lg font-semibold text-ink">{m.tool__how_it_works()}</h2>
+              <h2 className="mb-3 text-[15px] font-semibold tracking-[-0.015em] text-foreground">
+                {m.tool__how_it_works()}
+              </h2>
               <ol className="list-decimal space-y-1.5 pl-5">
                 {tool.howItWorks.map((step) => (
                   <li key={step}>{step}</li>
@@ -77,11 +81,13 @@ export function ToolPage({ data }: { data: ToolPageData }) {
           )}
           {tool.faq.length > 0 && (
             <section>
-              <h2 className="mb-3 text-lg font-semibold text-ink">{m.tool__faq()}</h2>
-              <dl className="divide-y divide-line border-y border-line">
+              <h2 className="mb-3 text-[15px] font-semibold tracking-[-0.015em] text-foreground">
+                {m.tool__faq()}
+              </h2>
+              <dl className="divide-y divide-border border-y border-border">
                 {tool.faq.map((item) => (
                   <div key={item.q} className="py-3.5">
-                    <dt className="font-medium text-ink">{item.q}</dt>
+                    <dt className="font-[550] text-foreground">{item.q}</dt>
                     <dd className="mt-1">{item.a}</dd>
                   </div>
                 ))}
@@ -91,7 +97,7 @@ export function ToolPage({ data }: { data: ToolPageData }) {
         </article>
         {related.length > 0 && (
           <aside>
-            <h2 className="mb-3 text-sm font-semibold text-ink">{m.tool__related()}</h2>
+            <h2 className="mb-3 text-[13px] font-semibold text-foreground">{m.tool__related()}</h2>
             <ToolList tools={related} />
           </aside>
         )}
