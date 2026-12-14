@@ -121,7 +121,7 @@ export default function AudioMixer() {
   const labels = tracks.map((track, index) => s.trackLabel(index + 1, track.name));
   const signature = JSON.stringify([tracks.map((track) => [track.id, track.settings]), output]);
 
-  const plan = useMemo((): { layout: MixLayout | null; error: unknown } => {
+  const plan = useMemo(() => {
     if (tracks.length === 0) return { layout: null, error: null };
     try {
       const shapes = tracks.map((track, index) =>

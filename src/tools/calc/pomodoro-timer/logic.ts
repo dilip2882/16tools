@@ -70,6 +70,8 @@ export function nextPhase(cycle: Cycle, endedAt: number, settings: Settings, aut
 
 const MAX_CATCH_UP = 10_000;
 
+export interface Advance { cycle: Cycle; ended: Phase[] }
+
 /**
  * Brings a cycle up to `now`. Each phase that ended is recorded and, with
  * `auto`, the next starts at the moment the last one ended, not when the page
@@ -80,7 +82,7 @@ export function advance(
   now: number,
   settings: Settings,
   auto: boolean,
-): { cycle: Cycle; ended: Phase[] } {
+): Advance {
   const ended: Phase[] = [];
   let current = cycle;
   for (let step = 0; step < MAX_CATCH_UP; step++) {

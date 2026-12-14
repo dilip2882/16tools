@@ -26,15 +26,19 @@ interface Node {
   content?: Node;
 }
 
-const CONSTANTS: Record<string, number> = {
+interface ConstantTable extends Record<string, number> {}
+
+const CONSTANTS: ConstantTable = {
   pi: Math.PI,
   e: Math.E,
   tau: 2 * Math.PI,
   phi: (1 + Math.sqrt(5)) / 2,
 };
 
+interface ArityTable extends Record<string, [number, number]> {}
+
 /** Function names a person may type, with how many values each takes. */
-const ARITY: Record<string, [number, number]> = {
+const ARITY: ArityTable = {
   sin: [1, 1],
   cos: [1, 1],
   tan: [1, 1],

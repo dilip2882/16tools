@@ -139,8 +139,10 @@ export function roll(options: DiceOptions, random: RandomBelow = secureRandomBel
     : rollDice(options.notation, random);
 }
 
+export interface TotalRange { min: number; max: number; average: number | null }
+
 /** Lowest and highest total, and the average when no dice are dropped. */
-export function totalRange(terms: Term[]): { min: number; max: number; average: number | null } {
+export function totalRange(terms: Term[]): TotalRange {
   let min = 0;
   let max = 0;
   let average: number | null = 0;

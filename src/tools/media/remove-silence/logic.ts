@@ -7,11 +7,13 @@ import { s } from './strings';
 
 const within = (value: number, min: number, max: number) => value >= min && value <= max;
 
+export interface Plan { ops: AudioOp[]; output: WavOutput }
+
 /**
  * The engine step and WAV settings the options stand for. With scope 'edges'
  * the pause settings are hidden, so they are ignored rather than checked.
  */
-export function plan(options: Options): { ops: AudioOp[]; output: WavOutput } {
+export function plan(options: Options): Plan {
   const { scope, thresholdDb, minSilence, keep } = options;
   if (!within(thresholdDb, -90, -10)) throw new ToolError(s.badThreshold);
   if (scope === 'all') {

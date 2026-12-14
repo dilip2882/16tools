@@ -2,7 +2,7 @@ import { contrastRatio, mix, px, readableOn, rule, shade } from '@/engines/css-e
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 
-export type Properties = Record<string, string>;
+export interface Properties extends Record<string, string> {}
 export interface ButtonStates {
   base: Properties;
   hover: Properties;
@@ -12,8 +12,10 @@ export interface ButtonStates {
 
 const INK = '#111111';
 
+export interface RestingColors { text: string; background: string }
+
 /** The text color and background the button shows at rest. */
-export function restingColors(options: Options): { text: string; background: string } {
+export function restingColors(options: Options): RestingColors {
   const { color, style } = options;
   let background: string;
   let auto: string;

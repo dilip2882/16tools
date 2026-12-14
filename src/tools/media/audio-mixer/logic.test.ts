@@ -710,12 +710,13 @@ describe('review: hostile and boundary input', () => {
 });
 
 const caught = (run: () => void): unknown => {
+  let error = null;
   try {
     run();
-  } catch (error) {
-    return error;
+  } catch (caughtError) {
+    error = caughtError;
   }
-  return null;
+  return error;
 };
 
 describe('trackError', () => {

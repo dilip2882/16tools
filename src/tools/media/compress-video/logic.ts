@@ -66,11 +66,13 @@ export function shapeRequest(facts: SourceFacts, options: Options): JobRequest {
   return makeRequest({ size, frameRate });
 }
 
+export interface OutputShape { width: number; height: number; frameRate: number }
+
 /** The output picture's size and frame rate for a request. */
 export function outputShape(
   facts: SourceFacts,
   request: JobRequest,
-): { width: number; height: number; frameRate: number } {
+): OutputShape {
   const { width, height } = request.size ?? shownOf(facts);
   const source = facts.video?.frameRate ?? null;
   const frameRate = outputFrameRate(source, request).rate ?? source ?? 30;

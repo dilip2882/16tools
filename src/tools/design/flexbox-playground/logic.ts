@@ -139,9 +139,11 @@ type Container = Pick<
   'direction' | 'wrap' | 'justifyContent' | 'alignItems' | 'alignContent' | 'gap'
 >;
 
+interface Properties extends Record<string, string> {}
+
 /** The container's declarations as a property map, in the order they are written. */
-export function containerProperties(options: Container): Record<string, string> {
-  const properties: Record<string, string> = {
+export function containerProperties(options: Container): Properties {
+  const properties: Properties = {
     display: 'flex',
     'flex-direction': options.direction,
     'flex-wrap': options.wrap,
@@ -154,8 +156,8 @@ export function containerProperties(options: Container): Record<string, string> 
 }
 
 /** The declarations one item needs beyond the defaults. */
-export function itemProperties(item: Item): Record<string, string> {
-  const properties: Record<string, string> = {};
+export function itemProperties(item: Item): Properties {
+  const properties: Properties = {};
   if (
     item.grow !== DEFAULT_ITEM.grow ||
     item.shrink !== DEFAULT_ITEM.shrink ||

@@ -187,11 +187,13 @@ export function root(x: number, n: number): Outcome {
   return { text, exact, approx: r, notes, rules };
 }
 
-export function calculate(inputs: Inputs): {
+export interface Calculate {
   outcome: Outcome;
   expression: string;
   check?: string;
-} {
+}
+
+export function calculate(inputs: Inputs): Calculate {
   switch (inputs.mode) {
     case 'power': {
       const outcome = power(inputs.x, inputs.exponent);

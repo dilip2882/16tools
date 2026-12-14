@@ -134,6 +134,8 @@ export const TAP_RESET_MS = 2500;
 /** The tempo follows this many of the latest taps. */
 export const TAP_MEMORY = 16;
 
+export interface TapTempo { taps: number[]; bpm: number | null }
+
 /**
  * Tempo from tap times (ms): the slope of a straight line through the
  * latest taps, which steadies faster than averaging the gaps.
@@ -141,7 +143,7 @@ export const TAP_MEMORY = 16;
 export function tapTempo(
   previous: readonly number[],
   now: number,
-): { taps: number[]; bpm: number | null } {
+): TapTempo {
   const last = previous.at(-1);
   const taps =
     last !== undefined && now - last <= TAP_RESET_MS && now > last

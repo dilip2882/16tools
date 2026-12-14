@@ -40,6 +40,8 @@ const LOUPE_SIZE = LOUPE_SPAN * CELL;
 
 interface Picture { pixels: Pixels; name: string }
 
+interface MoveSteps extends Record<string, [number, number]> {}
+
 export default function ImageColorPicker() {
   const { values, set } = useFieldValues(fields);
   const { checkFile } = useInputLimits();
@@ -144,7 +146,7 @@ export default function ImageColorPicker() {
   function onKeyDown(event: KeyboardEvent<HTMLCanvasElement>) {
     if (!picture) return;
     const step = event.shiftKey ? 10 : 1;
-    const moves: Record<string, [number, number]> = {
+    const moves: MoveSteps = {
       ArrowLeft: [-step, 0],
       ArrowRight: [step, 0],
       ArrowUp: [0, -step],

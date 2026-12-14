@@ -134,8 +134,10 @@ export function dayOfYear(ms: number): number {
   return (DAYS_BEFORE_MONTH[month] ?? 0) + date.getUTCDate() + leapDay;
 }
 
+export interface IsoWeek { year: number; week: number }
+
 /** ISO 8601 week number and week-year, computed in UTC. */
-export function isoWeek(ms: number): { year: number; week: number } {
+export function isoWeek(ms: number): IsoWeek {
   // A week belongs to the year its Thursday falls in.
   const thursday = ms + (4 - (new Date(ms).getUTCDay() || 7)) * DAY_MS;
   return {

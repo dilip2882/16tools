@@ -81,9 +81,11 @@ export function mixCoords(colors: readonly string[], weights: readonly number[],
   return result;
 }
 
+interface ColorChannels extends Record<string, number | string> {}
+
 function toColor(channels: Channels, space: MixSpace): Color {
   const info = SPACES[space];
-  const color: Record<string, number | string> = { mode: info.mode };
+  const color: ColorChannels = { mode: info.mode };
   info.keys.forEach((key, i) => {
     color[key] = channels[i] ?? 0;
   });
@@ -122,7 +124,9 @@ export function displayable(channels: Channels, space: MixSpace): Displayable {
   };
 }
 
-export function activeColors(options: Options): { colors: string[]; weights: number[] } {
+export interface ActiveColors { colors: string[]; weights: number[] }
+
+export function activeColors(options: Options): ActiveColors {
   const count = Number(options.count);
   const colors = [options.color1, options.color2, options.color3, options.color4].slice(0, count);
   const weights = [options.weight1, options.weight2, options.weight3, options.weight4]

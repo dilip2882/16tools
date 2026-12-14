@@ -126,6 +126,8 @@ export function removeFrame(frames: readonly Frame[], index: number): Frame[] {
   return frames.filter((_, i) => i !== index);
 }
 
+export interface UpdateFrame { frames: Frame[]; index: number }
+
 /**
  * Changes one frame. A new offset that another frame already has moves to the
  * nearest free percentage, so no two frames share a place on the timeline.
@@ -135,7 +137,7 @@ export function updateFrame(
   frames: readonly Frame[],
   index: number,
   change: Partial<Frame>,
-): { frames: Frame[]; index: number } {
+): UpdateFrame {
   const current = frames[index];
   if (!current) return { frames: [...frames], index };
   const updated: Frame = { ...current, ...change };
@@ -268,13 +270,10 @@ export function buildCss(options: Options): string {
   ].join('\n');
 }
 
-/**
- * The same animation for the Web Animations API, used by the preview. CSS
- * applies animation-timing-function between each pair of keyframes, so the
- * easing goes on every keyframe rather than on the whole iteration.
- */
-export function webAnimation(options: Options): {
-  keyframes: Record<string, string | number>[];
+export interface Keyframe extends Record<string, string | number> {}
+
+export interface WebAnimation {
+  keyframes: Keyframe[];
   timing: {
     duration: number;
     delay: number;
@@ -282,11 +281,18 @@ export function webAnimation(options: Options): {
     direction: PlaybackDirection;
     fill: FillMode;
   };
-} {
+}
+
+/**
+ * The same animation for the Web Animations API, used by the preview. CSS
+ * applies animation-timing-function between each pair of keyframes, so the
+ * easing goes on every keyframe rather than on the whole iteration.
+ */
+export function webAnimation(options: Options): WebAnimation {
   const easing = easingOf(options);
   const frames = parseFrames(options.frames);
   const keyframes = frameDeclarations(frames, options).map(({ offset, properties }) => {
-    const keyframe: Record<string, string | number> = { offset: offset / 100, easing };
+    const keyframe: Keyframe = { offset: offset / 100, easing };
     if (properties.transform !== undefined) keyframe.transform = properties.transform;
     if (properties.opacity !== undefined) keyframe.opacity = Number(properties.opacity);
     if (properties['background-color'] !== undefined) {

@@ -59,10 +59,12 @@ export async function optimizeSvg(input: string, options: Options): Promise<Opti
   };
 }
 
-export function savingsNotice(result: Pick<Optimized, 'before' | 'after'>): {
+export interface SavingsNotice {
   tone: Tone;
   text: string;
-} {
+}
+
+export function savingsNotice(result: Pick<Optimized, 'before' | 'after'>): SavingsNotice {
   const before = formatBytes(result.before);
   const after = formatBytes(result.after);
   const change = formatChange(result.before, result.after);

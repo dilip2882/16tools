@@ -2,7 +2,9 @@ import { supportedZones, zoneLabel } from '@/engines/time-zones';
 import { field, type Fields, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const zoneOptions: Record<string, string> = {
+interface ZoneOptions extends Record<string, string> {}
+
+const zoneOptions: ZoneOptions = {
   local: s.viewerLocal,
   ...Object.fromEntries(supportedZones().map((zone) => [zone, zoneLabel(zone)])),
 };

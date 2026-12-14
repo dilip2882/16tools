@@ -129,7 +129,9 @@ export function formatOhms(value: number): string {
 const PLAIN = /^(\d+(?:\.\d*)?|\.\d+)\s*([kKMG]?)$/;
 // RKM notation (IEC 60062): the letter stands where the decimal point goes. 4k7, 0R47, R10, 1M5.
 const RKM = /^(\d*)([RrKkMG])(\d+)$/;
-const LETTER_POWER: Record<string, number> = { '': 0, R: 0, r: 0, k: 3, K: 3, M: 6, G: 9 };
+interface LetterPowers extends Record<string, number> {}
+
+const LETTER_POWER: LetterPowers = { '': 0, R: 0, r: 0, k: 3, K: 3, M: 6, G: 9 };
 const UNIT_SUFFIXES = ['ohms', 'ohm', 'ω'];
 
 /** Reads a resistance as digits and a power of ten, keeping it exact. */

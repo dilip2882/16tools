@@ -118,7 +118,7 @@ function matchContrastFast(
   lighter: boolean,
   c: number,
   h: number,
-): { color: Srgb; ratio: number; capped: boolean } {
+) {
   const H = Number.isFinite(h) ? ((h % 360) + 360) % 360 : 0;
   const rad = (H * Math.PI) / 180;
   const cosH = Math.cos(rad);
@@ -176,6 +176,8 @@ function matchContrastFast(
   return { color, ratio, capped: false };
 }
 
+export interface MatchContrast { color: Srgb; capped: boolean }
+
 /**
  * The 8-bit color of hue `h` and chroma `c` whose contrast with `against`
  * first reaches `target`, on the lighter side of `against`
@@ -189,7 +191,7 @@ export function matchContrast(
   lighter: boolean,
   c: number,
   h: number,
-): { color: Srgb; capped: boolean } {
+): MatchContrast {
   const { color, capped } = matchContrastFast(
     relativeLuminance(against),
     toOklchParts(against).l,

@@ -70,7 +70,7 @@ function tilePath(context: Context, size: number, tile: NonNullable<IconLayout['
 function shrink(
   source: Picture,
   longest: number,
-): { picture: Picture; temporary: CanvasLike | null } {
+) {
   let picture: Picture = source;
   let temporary: CanvasLike | null = null;
   const ratio = source.width / source.height;

@@ -193,7 +193,12 @@ function grade(ratio: number, needed: number): ReadoutRow {
   };
 }
 
-function verdict(ratio: number): { tone: Tone; text: string } {
+interface Verdict {
+  tone: Tone;
+  text: string;
+}
+
+function verdict(ratio: number): Verdict {
   if (ratio >= LEVELS.normalAaa) return { tone: 'ok', text: s.verdictAaa };
   if (ratio >= LEVELS.normalAa) return { tone: 'ok', text: s.verdictAa };
   if (ratio >= LEVELS.largeAa) return { tone: 'warn', text: s.verdictLarge };

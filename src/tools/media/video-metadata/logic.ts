@@ -78,7 +78,9 @@ const CODEC_NAMES: Record<CodecFamily, string> = {
   pgs: s.codecPgs,
 };
 
-const AVC_PROFILES: Record<number, string> = {
+interface ProfileTable extends Record<number, string> {}
+
+const AVC_PROFILES: ProfileTable = {
   66: s.avcBaseline,
   77: s.avcMain,
   88: s.avcExtended,
@@ -88,20 +90,20 @@ const AVC_PROFILES: Record<number, string> = {
   244: s.avcHigh444,
 };
 
-const HEVC_PROFILES: Record<number, string> = {
+const HEVC_PROFILES: ProfileTable = {
   1: s.hevcMain,
   2: s.hevcMain10,
   3: s.hevcMainStill,
   4: s.hevcRange,
 };
 
-const AV1_PROFILES: Record<number, string> = {
+const AV1_PROFILES: ProfileTable = {
   0: s.av1Main,
   1: s.av1High,
   2: s.av1Professional,
 };
 
-const AAC_TYPES: Record<number, string> = {
+const AAC_TYPES: ProfileTable = {
   1: s.aacMain,
   2: s.aacLc,
   3: s.aacSsr,

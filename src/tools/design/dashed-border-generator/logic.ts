@@ -25,6 +25,8 @@ export function borderOf(options: Options): Border {
   };
 }
 
+export interface DashPattern { dash: number; gap: number; period: number }
+
 /**
  * The stroke's dash pattern. The rectangle fills the element, so its stroke is
  * centred on the element's edge and the outer half is cut off: the stroke is
@@ -32,7 +34,7 @@ export function borderOf(options: Options): Border {
  * dash by half the stroke at both ends, so that much is taken off the dash and
  * given to the gap, keeping the visible dash and the repeat as set.
  */
-export function dashPattern(options: Options): { dash: number; gap: number; period: number } {
+export function dashPattern(options: Options): DashPattern {
   const { width, dash, gap } = borderOf(options);
   const period = dash + gap;
   const reach = options.cap === 'butt' ? 0 : width * 2;
@@ -100,7 +102,9 @@ export function borderCss(options: Options): string {
   return lines.join('\n');
 }
 
-export function previewBox(options: Options): { width: number; height: number } {
+export interface PreviewBox { width: number; height: number }
+
+export function previewBox(options: Options): PreviewBox {
   return {
     width: Math.round(bounded(options.boxWidth, 40, 1200, 320)),
     height: Math.round(bounded(options.boxHeight, 40, 800, 200)),

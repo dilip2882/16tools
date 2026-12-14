@@ -117,7 +117,7 @@ export interface MixReport {
   clippedSamples: number;
 }
 
-const isNumber = (value: unknown): value is number =>
+const isNumber = (value: number): boolean =>
   typeof value === 'number' && Number.isFinite(value);
 
 function checkSettings(name: string, settings: TrackSettings): void {
@@ -226,12 +226,16 @@ function decoderBudgetMessage(): string | null {
  * tool's, and names that larger limit. A refusal like that is reported with
  * this tool's limit instead; every other error is returned as it is.
  */
+function budgetError(cause: unknown): ToolError {
+  return new ToolError(s.overBudget(BUDGET_MINUTES), {
+    detail: s.overBudgetDetail,
+    cause,
+  });
+}
+
 export function trackError(error: unknown): unknown {
   if (error instanceof ToolError && error.message === decoderBudgetMessage()) {
-    return new ToolError(s.overBudget(BUDGET_MINUTES), {
-      detail: s.overBudgetDetail,
-      cause: error,
-    });
+    return budgetError(error);
   }
   return error;
 }
@@ -251,6 +255,8 @@ function envelope(frames: number, rate: number, curve: FadeCurve, way: 'in' | 'o
 
 export type MixProgress = (done: number, total: number) => void;
 
+export interface MixTracks { audio: AudioData; report: MixReport }
+
 /**
  * Sums the heard tracks sample by sample at their offsets. A track at another
  * rate is resampled to the result's; a mono track goes to every channel (it is
@@ -263,7 +269,7 @@ export function mixTracks(
   tracks: readonly MixTrack[],
   options: MixOptions,
   onProgress?: MixProgress,
-): { audio: AudioData; report: MixReport } {
+): MixTracks {
   const layout = planMix(
     tracks.map((track) => shapeOf(track.name, track.audio, track.settings)),
     options,
@@ -329,12 +335,14 @@ export function mixTracks(
 
 export type MixOutput = MixOptions & { bitDepth: WavBitDepth };
 
+export interface RenderMix { wav: Uint8Array; report: MixReport }
+
 /** Mixes and writes the result as WAV. */
 export function renderMix(
   tracks: readonly MixTrack[],
   output: MixOutput,
   onProgress?: MixProgress,
-): { wav: Uint8Array; report: MixReport } {
+): RenderMix {
   const { audio, report } = mixTracks(tracks, output, onProgress);
   return {
     wav: encodeWav(audio.channels, audio.sampleRate, { bitDepth: output.bitDepth }),

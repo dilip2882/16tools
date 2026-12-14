@@ -47,7 +47,9 @@ export interface Contours { segments: Segment[]; loops: Loop[] }
 
 const DEGREE = [0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4] as const;
 /** The direction of the only set bit, for masks with exactly one. */
-const ONLY: Record<number, number> = { 1: 0, 2: 1, 4: 2, 8: 3 };
+interface SingleBitDirection extends Record<number, number> {}
+
+const ONLY: SingleBitDirection = { 1: 0, 2: 1, 4: 2, 8: 3 };
 
 /**
  * Every boundary of the label map as segments, and every closed loop around a labelled shape.

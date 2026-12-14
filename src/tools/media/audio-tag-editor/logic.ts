@@ -237,7 +237,7 @@ export function readCover(data: Uint8Array): Cover {
 }
 
 /** The value of a form field from the tag, or '' when it is not there or cannot be read. */
-function textOf(tag: ParsedTag, ids: string[]): { value: string; frame: RawFrame | null } {
+function textOf(tag: ParsedTag, ids: string[]) {
   const frame = tag.frames.find((f) => ids.includes(f.id)) ?? null;
   if (!frame) return { value: '', frame: null };
   const content = frameContent(frame, tag.version);
@@ -640,7 +640,9 @@ export function isChanged(opened: OpenedMp3, fields: TagFields, cover: Cover | n
   return FIELD_NAMES.some((key) => fields[key] !== opened.fields[key]) || cover !== opened.cover;
 }
 
-const FRAME_NAMES: Record<string, string> = {
+interface FrameNames extends Record<string, string> {}
+
+const FRAME_NAMES: FrameNames = {
   TIT2: s.title,
   TPE1: s.artist,
   TALB: s.album,

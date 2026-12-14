@@ -31,17 +31,17 @@ function paintedCorners(props: Record<string, string>): string[] {
   const W = left + right;
   const H = top + bottom;
   const inner: [number, number] = [left, top];
-  const corners: Record<string, [number, number][]> = {
+  const corners = {
     top: [[0, 0], [W, 0], inner],
     right: [[W, 0], [W, H], inner],
     bottom: [[W, H], [0, H], inner],
     left: [[0, H], [0, 0], inner],
-  };
-  const colored = Object.keys(corners).find(
-    (side) => props[`border-${side}`] && !props[`border-${side}`]?.includes('transparent'),
+  } satisfies Record<string, [number, number][]>;
+  const colored = Object.entries(corners).find(
+    ([side]) => props[`border-${side}`] && !props[`border-${side}`]?.includes('transparent'),
   );
   expect(colored).toBeDefined();
-  return (corners[colored ?? 'top'] ?? []).map(
+  return (colored?.[1] ?? []).map(
     ([x, y]) => `${Math.round((x / W) * 100)}% ${Math.round((y / H) * 100)}%`,
   );
 }

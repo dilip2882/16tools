@@ -20,7 +20,7 @@ export function tidy(value: number): number {
 }
 
 /** The shortest decimal that reads back as `value`: how many digits, how many after the point. */
-function shortest(value: number): { digits: number; decimals: number } {
+function shortest(value: number) {
   const [mantissa = '', exponent = '0'] = value.toExponential().split('e');
   const digits = mantissa.replaceAll(/[-.]/g, '').length;
   return { digits, decimals: Math.max(0, digits - 1 - Number(exponent)) };

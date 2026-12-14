@@ -26,6 +26,10 @@ const describe = oneAtATime(async (file: File): Promise<string> => {
 const TYPE_OF = { jpeg: 'image/jpeg', webp: 'image/webp' } as const;
 const PREFERRED = ['jpeg', 'webp'] as const;
 
+interface HeldCanvas {
+  canvas: ReturnType<typeof renderToCanvas> | null;
+}
+
 export default function CompressImageToSize() {
   const format = useWritableFormat(allFields, 'format', TYPE_OF, PREFERRED);
   // A moment on a first visit, while the browser is asked which formats it writes.
@@ -53,7 +57,7 @@ function Compressor({ fields }: { fields: typeof allFields }) {
         const type = resolveOutputType(options.format, null, await supportedEncodeTypes());
         const background = type === 'image/jpeg' ? options.background : '';
         const image = await decodeImage(file, { signal });
-        const held: { canvas: ReturnType<typeof renderToCanvas> | null } = { canvas: null };
+        const held: HeldCanvas = { canvas: null };
         try {
           // One drawing per size tried; every quality at that size reuses it.
           const drawnAt = (size: Size) => {

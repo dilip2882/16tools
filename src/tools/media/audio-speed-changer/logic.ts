@@ -5,11 +5,13 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
+export interface Plan { ops: AudioOp[]; output: WavOutput }
+
 /**
  * The engine steps and WAV settings the options stand for. A speed out of
  * range is refused by the engine with its own message.
  */
-export function plan(options: Options): { ops: AudioOp[]; output: WavOutput } {
+export function plan(options: Options): Plan {
   if (options.speed === 1) throw new ToolError(s.sameSpeed, { detail: s.sameSpeedDetail });
   return { ops: [{ op: 'speed', factor: options.speed }], output: { bitDepth: options.bitDepth } };
 }

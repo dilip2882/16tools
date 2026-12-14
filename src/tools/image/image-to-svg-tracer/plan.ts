@@ -43,8 +43,10 @@ export function svgName(name: string): string {
   return code`${base || 'traced'}.svg`;
 }
 
+export interface CodeExcerpt { text: string; cut: boolean }
+
 /** What is shown of a long SVG in the code view, and whether that is all of it. */
-export function codeExcerpt(svg: string, limit = 60_000): { text: string; cut: boolean } {
+export function codeExcerpt(svg: string, limit = 60_000): CodeExcerpt {
   if (svg.length <= limit) return { text: svg, cut: false };
   return { text: svg.slice(0, limit), cut: true };
 }

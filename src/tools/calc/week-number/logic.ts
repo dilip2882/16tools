@@ -72,7 +72,7 @@ export function yearInWeeks(year: number): YearInWeeks {
 }
 
 /** Reads the date field; empty means today on the device's clock. */
-function chosenDate(input: string, nowMs: number): { date: CalendarDate; today: boolean } {
+function chosenDate(input: string, nowMs: number) {
   if (input.trim() === '') return { date: localDate(nowMs), today: true };
   return { date: readDate(input), today: false };
 }

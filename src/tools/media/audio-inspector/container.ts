@@ -72,7 +72,12 @@ const MAX_TAGS = 100;
 const MAX_VALUE = 500;
 const MAX_BOX_READ = 64 * 1024 * 1024;
 
-const ID3_FRAMES: Record<string, TagId> = {
+interface TagNames extends Record<string, TagId> {}
+interface CodecNames extends Record<number, string> {}
+interface FourCcNames extends Record<string, string> {}
+interface BitrateTables extends Record<string, readonly number[]> {}
+
+const ID3_FRAMES: TagNames = {
   TIT2: 'title',
   TT2: 'title',
   TPE1: 'artist',
@@ -100,7 +105,7 @@ const ID3_FRAMES: Record<string, TagId> = {
   TCR: 'copyright',
 };
 
-const VORBIS_KEYS: Record<string, TagId> = {
+const VORBIS_KEYS: TagNames = {
   TITLE: 'title',
   ARTIST: 'artist',
   ALBUM: 'album',
@@ -119,7 +124,7 @@ const VORBIS_KEYS: Record<string, TagId> = {
   COPYRIGHT: 'copyright',
 };
 
-const INFO_KEYS: Record<string, TagId> = {
+const INFO_KEYS: TagNames = {
   INAM: 'title',
   IART: 'artist',
   IPRD: 'album',
@@ -136,7 +141,7 @@ const INFO_KEYS: Record<string, TagId> = {
   '(c) ': 'copyright',
 };
 
-const MP4_ITEMS: Record<string, TagId> = {
+const MP4_ITEMS: TagNames = {
   '©nam': 'title',
   '©ART': 'artist',
   '©alb': 'album',
@@ -302,7 +307,7 @@ export function parseId3v1(tail: Uint8Array, info: ContainerInfo): void {
 
 /* MPEG audio ------------------------------------------------------------- */
 
-const BITRATES: Record<string, readonly number[]> = {
+const BITRATES: BitrateTables = {
   '1-1': [0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448],
   '1-2': [0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384],
   '1-3': [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],
@@ -451,7 +456,7 @@ function parseAdts(head: Uint8Array, at: number, info: ContainerInfo): boolean {
 
 /* RIFF WAVE and AIFF ------------------------------------------------------ */
 
-const WAVE_CODECS: Record<number, string> = {
+const WAVE_CODECS: CodecNames = {
   0x0001: 'PCM',
   0x0003: 'PCM',
   0x0002: code`Microsoft ADPCM`,
@@ -524,7 +529,7 @@ export function extended80(bytes: Uint8Array, at: number): number {
   return sign * mantissa * 2 ** (exponent - 16_383 - 63);
 }
 
-const AIFC_CODECS: Record<string, string> = {
+const AIFC_CODECS: FourCcNames = {
   NONE: 'PCM',
   sowt: 'PCM',
   twos: 'PCM',
@@ -813,7 +818,7 @@ const child = (bytes: Uint8Array, box: Box, type: string, skip = 0): Box | undef
   return undefined;
 };
 
-const MP4_CODECS: Record<string, string> = {
+const MP4_CODECS: FourCcNames = {
   alac: 'ALAC',
   fLaC: 'FLAC',
   Opus: code`Opus`,
@@ -826,7 +831,7 @@ const MP4_CODECS: Record<string, string> = {
   twos: 'PCM',
 };
 
-const AAC_OBJECTS: Record<number, string> = {
+const AAC_OBJECTS: CodecNames = {
   1: code`AAC Main`,
   2: 'AAC LC',
   3: 'AAC SSR',
@@ -838,9 +843,9 @@ const AAC_OBJECTS: Record<number, string> = {
 };
 
 /** Reads the decoder config inside an esds box: codec and average bitrate. */
-function readEsds(bytes: Uint8Array, box: Box, info: ContainerInfo): void {
+function readEsds(bytes: Uint8Array, box: Box, info: ContainerInfo) {
   let offset = box.start + 4;
-  const descriptor = (): { tag: number; length: number } => {
+  const descriptor = () => {
     const tag = u8(bytes, offset);
     offset += 1;
     let length = 0;

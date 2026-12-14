@@ -60,8 +60,10 @@ export function endingOf(gif: GifFile): Ending {
   }
 }
 
+export interface ReadSource { gif: GifFile; facts: SourceFacts }
+
 /** Reads a GIF's structure (nothing is decompressed but, for a damaged file, its last frame). */
-export function readSource(bytes: Uint8Array): { gif: GifFile; facts: SourceFacts } {
+export function readSource(bytes: Uint8Array): ReadSource {
   const gif = readGif(bytes, { maxFrames: MAX_READ_FRAMES });
   if (gif.capped) throw new ToolError(s.tooManyInputFrames(MAX_READ_FRAMES));
   return {
@@ -120,11 +122,13 @@ export function cropRect(width: number, height: number, options: Options): Rect 
 }
 const MAX_PIXELS_SIDE = 65_535;
 
+export interface OutputSize { width: number; height: number; notEnlarged: boolean }
+
 /** The new size: the crop fitted inside the largest width and height (0: no limit), never larger. */
 export function outputSize(
   crop: Rect,
   options: Pick<Options, 'width' | 'height'>,
-): { width: number; height: number; notEnlarged: boolean } {
+): OutputSize {
   const askW = whole(options.width, 0, MAX_PIXELS_SIDE);
   const askH = whole(options.height, 0, MAX_PIXELS_SIDE);
   const fitsW = askW === 0 || askW >= crop.width;

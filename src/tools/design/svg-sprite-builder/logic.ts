@@ -128,7 +128,7 @@ const toCurrentColor = {
   }),
 };
 
-function viewBoxOf(root: RootTag): { viewBox: string; guessed: boolean } {
+function viewBoxOf(root: RootTag) {
   const given = parseViewBox(attributeOf(root, 'viewBox'));
   if (given) {
     return {

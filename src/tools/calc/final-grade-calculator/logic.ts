@@ -12,7 +12,7 @@ export const LETTER_TARGETS: readonly [letter: string, percent: number][] = [
   ['D', 60],
 ];
 
-function checked(inputs: Inputs): { current: number; weight: number; target: number } {
+function checked(inputs: Inputs) {
   const { current, weight, target } = inputs;
   if (!Number.isFinite(current) || current < 0 || current > 200) {
     throw new ToolError(s.currentRange);

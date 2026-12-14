@@ -27,7 +27,7 @@ const integer = (text: string, rule: Rule) => roundToInteger(parseRational(text)
 
 describe('roundToInteger', () => {
   // The table published for Java's RoundingMode, checked by hand.
-  const table: Record<string, Partial<Record<Rule, bigint>>> = {
+  const table = {
     '5.5': { up: 6n, down: 5n, ceiling: 6n, floor: 5n, halfUp: 6n, halfDown: 5n, halfEven: 6n },
     '2.5': { up: 3n, down: 2n, ceiling: 3n, floor: 2n, halfUp: 3n, halfDown: 2n, halfEven: 2n },
     '1.6': { up: 2n, down: 1n, ceiling: 2n, floor: 1n, halfUp: 2n, halfDown: 2n, halfEven: 2n },
@@ -54,7 +54,7 @@ describe('roundToInteger', () => {
       halfDown: -5n,
       halfEven: -6n,
     },
-  };
+  } satisfies Record<string, Partial<Record<Rule, bigint>>>;
   for (const [input, expected] of Object.entries(table)) {
     it(`rounds ${input} like the reference table`, () => {
       for (const [rule, value] of Object.entries(expected)) {

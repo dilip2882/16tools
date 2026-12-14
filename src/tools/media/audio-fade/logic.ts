@@ -7,8 +7,10 @@ import { s } from './strings';
 
 const seconds = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
 
+export interface Plan { ops: AudioOp[]; output: WavOutput }
+
 /** The engine steps and WAV settings the options stand for. */
-export function plan(options: Options): { ops: AudioOp[]; output: WavOutput } {
+export function plan(options: Options): Plan {
   const fadeIn = seconds(options.fadeIn);
   const fadeOut = seconds(options.fadeOut);
   if (fadeIn === 0 && fadeOut === 0) throw new ToolError(s.noFade, { detail: s.noFadeDetail });

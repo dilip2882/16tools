@@ -21,11 +21,13 @@ export function toSourcePoint(
   };
 }
 
+export interface ToStagePercent { left: number; top: number; width: number; height: number }
+
 /** A rectangle of the screenshot in percent of the whole picture, for laying a control over it. */
 export function toStagePercent(
   rect: Rect,
   layout: Layout,
-): { left: number; top: number; width: number; height: number } {
+): ToStagePercent {
   return {
     left: ((layout.screen.x + rect.x) / layout.canvas.width) * 100,
     top: ((layout.screen.y + rect.y) / layout.canvas.height) * 100,
@@ -67,8 +69,10 @@ export function rectAround(centre: Point, bounds: Size): Rect {
   };
 }
 
+export interface ArrowTo { from: Point; to: Point }
+
 /** An arrow pointing at `tip` from below and to the left: what a tap with the arrow tool leaves. */
-export function arrowTo(tip: Point, bounds: Size, metrics: Metrics): { from: Point; to: Point } {
+export function arrowTo(tip: Point, bounds: Size, metrics: Metrics): ArrowTo {
   const to = clampPoint(tip, bounds);
   const reach = metrics.head * 4;
   // Away from whichever edges are near, so the arrow keeps its length inside the picture.
@@ -376,8 +380,10 @@ export function arrowOutline(from: Point, to: Point, metrics: Metrics): Point[] 
   ];
 }
 
+export interface RedactionGrid { columns: number; rows: number }
+
 /** How many squares a pixelated area is cut into: at least one each way. */
-export function redactionGrid(rect: Size, block: number): { columns: number; rows: number } {
+export function redactionGrid(rect: Size, block: number): RedactionGrid {
   const side = Math.max(1, block);
   return {
     columns: Math.max(1, Math.ceil(rect.width / side)),

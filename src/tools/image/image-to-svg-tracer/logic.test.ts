@@ -108,7 +108,9 @@ interface Command { letter: string; values: number[] }
 interface TracedPath { d: string; evenodd: boolean; subpaths: Command[][] }
 interface Group { fill: string; stroke: string | null; paths: TracedPath[] }
 
-const ARITY: Record<string, number> = { M: 2, L: 2, C: 6, Z: 0 };
+interface CommandArity extends Record<string, number> {}
+
+const ARITY: CommandArity = { M: 2, L: 2, C: 6, Z: 0 };
 
 /** Path data as commands, checked against the grammar this tool writes. */
 function parsePath(d: string): Command[][] {
@@ -136,12 +138,7 @@ function parsePath(d: string): Command[][] {
   return subpaths;
 }
 
-function parseSvg(svg: string): {
-  width: number;
-  height: number;
-  viewBox: string;
-  groups: Group[];
-} {
+function parseSvg(svg: string) {
   const root =
     /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="(\d+)" height="(\d+)" viewBox="([^"]+)">\n/.exec(
       svg,

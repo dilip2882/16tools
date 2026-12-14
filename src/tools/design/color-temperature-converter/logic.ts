@@ -21,8 +21,10 @@ export const RANGE: Record<Locus, { min: number; max: number }> = {
   daylight: { min: 4000, max: 25000 },
 };
 
+export interface Chromaticity { x: number; y: number }
+
 /** CIE 1931 chromaticity of a light at `kelvin` on the chosen locus. */
-export function chromaticity(kelvin: number, locus: Locus): { x: number; y: number } {
+export function chromaticity(kelvin: number, locus: Locus): Chromaticity {
   const t = kelvin;
   const t2 = t * t;
   const t3 = t2 * t;

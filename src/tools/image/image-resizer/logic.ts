@@ -67,7 +67,9 @@ export function targetSize(source: Size, options: ResizeOptions): Size {
   }
 }
 
-const SAVEABLE: Record<string, { mime: EncodeType; extension: string }> = {
+interface SaveableTable extends Record<string, { mime: EncodeType; extension: string }> {}
+
+const SAVEABLE: SaveableTable = {
   'image/jpeg': { mime: 'image/jpeg', extension: 'jpg' },
   'image/png': { mime: 'image/png', extension: 'png' },
   'image/webp': { mime: 'image/webp', extension: 'webp' },
@@ -86,6 +88,8 @@ export const TYPE_OF: Readonly<Record<OutputFormat, EncodeType | null>> = {
 /** "Same as original" stays the starting choice in every browser. */
 export const PREFERRED: readonly OutputFormat[] = ['same'];
 
+export interface Placement { from: Rect; to: Rect }
+
 /**
  * Where a source picture is drawn on an output of exactly `target` pixels: which part of the
  * source (`from`) goes to which part of the output (`to`). Stretch maps all onto all. Fill scales
@@ -93,7 +97,7 @@ export const PREFERRED: readonly OutputFormat[] = ['same'];
  * fit inside and centres the picture, leaving equal borders. Every rectangle is in whole pixels,
  * and `to` never leaves the output, so the output is exactly the size asked with no seams.
  */
-export function placement(source: Size, target: Size, fit: ShapeFit): { from: Rect; to: Rect } {
+export function placement(source: Size, target: Size, fit: ShapeFit): Placement {
   if (!(source.width > 0 && source.height > 0)) throw new ToolError(s.thatImageHasNoPixels);
   const all: Rect = { x: 0, y: 0, width: target.width, height: target.height };
   const whole: Rect = { x: 0, y: 0, width: source.width, height: source.height };

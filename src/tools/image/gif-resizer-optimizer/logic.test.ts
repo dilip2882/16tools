@@ -803,7 +803,7 @@ function interlaceOrder(height: number): number[] {
   return rows;
 }
 
-function tableBytes(palette: number[][]): { bits: number; bytes: number[] } {
+function tableBytes(palette: number[][]) {
   const bits = Math.max(1, Math.ceil(Math.log2(palette.length)));
   const bytes: number[] = [];
   for (let i = 0; i < 1 << bits; i += 1) bytes.push(...(palette[i] ?? [0, 0, 0]));

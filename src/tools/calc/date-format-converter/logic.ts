@@ -33,12 +33,14 @@ export type Source = 'seconds' | 'milliseconds' | 'written' | 'local' | 'utc' | 
 
 const DAY_MS = 86_400_000;
 
+export interface ReadInstant { ms: number; source: Source }
+
 /** Reads a Unix timestamp (seconds or milliseconds) or an ISO style date and time. */
 export function readInstant(
   input: string,
   readAs: Inputs['readAs'],
   env: Environment,
-): { ms: number; source: Source } {
+): ReadInstant {
   const text = input.trim();
   if (/^[+-]?\d+(\.\d+)?$/.test(text)) {
     const digits = text.replace(/^[+-]/, '').split('.')[0]?.length ?? 0;

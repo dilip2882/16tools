@@ -134,7 +134,7 @@ export default function BpmDetector() {
 
   let readout = null;
   let estimateBpm: number | null = null;
-  let tempoError: unknown = null;
+  let tempoError = null;
   if (analysed) {
     try {
       const estimate = findTempo(analysed.rhythm, values.range);

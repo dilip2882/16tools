@@ -30,15 +30,17 @@ export function levelGain(levelDb: number): number {
   return 10 ** (Math.min(MAX_LEVEL_DB, Math.max(MIN_LEVEL_DB, db)) / 20);
 }
 
+export interface OfferedFrequencies {
+  offered: number[];
+  leftOut: number[];
+}
+
 /**
  * The tones this output can play. A sampled signal holds only frequencies
  * below half its sample rate, so a tone at or above that is left out, not
  * played as something else. With the rate not known yet, all are offered.
  */
-export function offeredFrequencies(sampleRate: number | null): {
-  offered: number[];
-  leftOut: number[];
-} {
+export function offeredFrequencies(sampleRate: number | null): OfferedFrequencies {
   if (sampleRate === null) return { offered: [...TEST_FREQUENCIES], leftOut: [] };
   const limit = sampleRate / 2;
   return {

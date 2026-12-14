@@ -181,8 +181,10 @@ export function convertColor(input: string): ConvertedColor {
   };
 }
 
+export interface ContrastGrade { label: string; tone: 'ok' | 'warn' | 'danger' }
+
 /** The WCAG 2 conformance a contrast ratio reaches for normal-size text. */
-export function contrastGrade(ratio: number): { label: string; tone: 'ok' | 'warn' | 'danger' } {
+export function contrastGrade(ratio: number): ContrastGrade {
   if (ratio >= 7) return { label: 'AAA', tone: 'ok' };
   if (ratio >= 4.5) return { label: 'AA', tone: 'ok' };
   if (ratio >= 3) return { label: s.aaForLargeTextOnly, tone: 'warn' };

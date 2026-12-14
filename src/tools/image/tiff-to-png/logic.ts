@@ -51,7 +51,9 @@ export interface Tiff {
 
 interface Entry { type: number; count: number; at: number }
 
-const TYPE_SIZE: Readonly<Record<number, number>> = {
+interface TypeSizes extends Record<number, number> {}
+
+const TYPE_SIZE: Readonly<TypeSizes> = {
   1: 1,
   2: 1,
   3: 2,
@@ -247,7 +249,9 @@ const PACKBITS = 32773;
 const CCITT_T4 = 3;
 const CCITT_T6 = 4;
 
-const COMPRESSION_NAMES: Readonly<Record<number, string>> = {
+interface CompressionNames extends Record<number, string> {}
+
+const COMPRESSION_NAMES: Readonly<CompressionNames> = {
   2: s.compressionRle,
   6: s.compressionOldJpeg,
   32766: s.compressionNext,
@@ -262,7 +266,9 @@ const COMPRESSION_NAMES: Readonly<Record<number, string>> = {
   52546: s.compressionJpegXl,
 };
 
-const COLOR_NAMES: Readonly<Record<number, string>> = {
+interface ColorNames extends Record<number, string> {}
+
+const COLOR_NAMES: Readonly<ColorNames> = {
   8: s.colorLab,
   9: s.colorLab,
   10: s.colorLab,
@@ -847,8 +853,10 @@ export async function decodePages(
   }
 }
 
+export interface FailureNote { name: string; text: string }
+
 /** The text file saved beside the pages when some failed while decoding. */
-export function failureNote(fileName: string, reasons: string[]): { name: string; text: string } {
+export function failureNote(fileName: string, reasons: string[]): FailureNote {
   return {
     name: s.failureNoteName(baseName(fileName) || 'image'),
     text: s.failureNote(fileName, reasons),

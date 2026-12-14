@@ -81,8 +81,10 @@ export function clockText(ms: number): string {
   return formatDuration(Math.max(0, ms) / 1000);
 }
 
+export interface MeterReading { fraction: number; text: string }
+
 /** The meter's position and its words for a level in dBFS. */
-export function meterReading(db: number): { fraction: number; text: string } {
+export function meterReading(db: number): MeterReading {
   const fraction = meterFraction(db);
   if (db <= SILENCE_DB || fraction === 0) return { fraction: 0, text: s.silent };
   return { fraction, text: s.levelText(formatFixed(db, 0)) };

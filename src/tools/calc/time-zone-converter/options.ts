@@ -9,10 +9,12 @@ import { s } from './strings';
  */
 const DEFAULT_ZONES = [code`America/New_York`, code`Europe/London`, code`Asia/Tokyo`];
 const zones = [...new Set([...supportedZones(), ...DEFAULT_ZONES])];
-const zoneOptions: Record<string, string> = Object.fromEntries(
+interface ZoneOptions extends Record<string, string> {}
+
+const zoneOptions: ZoneOptions = Object.fromEntries(
   zones.map((zone) => [zone, zoneLabel(zone)]),
 );
-const optionalZones: Record<string, string> = { none: s.none, ...zoneOptions };
+const optionalZones: ZoneOptions = { none: s.none, ...zoneOptions };
 
 export const fields = {
   date: field.text(s.date, '2026-07-01', {

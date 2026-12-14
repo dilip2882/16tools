@@ -388,7 +388,12 @@ const SOURCE_HINT: Record<IntrinsicSize['source'], string> = {
   default: s.fromDefault,
 };
 
-function summaryOf(findings: Finding[]): { tone: Tone; text: string } {
+interface Verdict {
+  tone: Tone;
+  text: string;
+}
+
+function summaryOf(findings: Finding[]): Verdict {
   if (findings.length === 0) return { tone: 'ok', text: s.safeSummary };
   if (findings.some((f) => f.severity === 'danger')) {
     return { tone: 'danger', text: s.dangerSummary(findings.length) };

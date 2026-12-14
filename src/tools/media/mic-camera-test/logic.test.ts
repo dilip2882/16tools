@@ -12,7 +12,7 @@ import {
 } from './logic';
 
 /** The rows of a readout as label → value. */
-function rows(readout: Readout): Record<string, string> {
+function rows(readout: Readout) {
   const out: Record<string, string> = {};
   for (const section of readout.sections) {
     if (section.kind !== 'rows') continue;

@@ -9,8 +9,10 @@ export interface Curve { x1: number; y1: number; x2: number; y2: number }
 export const Y_MIN = -1;
 export const Y_MAX = 2;
 
+export interface CurveMap extends Record<string, Curve> {}
+
 /** The CSS keywords that are cubic-bezier() curves, with their defined control points. */
-export const KEYWORDS: Readonly<Record<string, Curve>> = {
+export const KEYWORDS: Readonly<CurveMap> = {
   linear: { x1: 0, y1: 0, x2: 1, y2: 1 },
   ease: { x1: 0.25, y1: 0.1, x2: 0.25, y2: 1 },
   'ease-in': { x1: 0.42, y1: 0, x2: 1, y2: 1 },
@@ -19,7 +21,7 @@ export const KEYWORDS: Readonly<Record<string, Curve>> = {
 };
 
 /** Starting points offered in the tool: the keywords plus three curves that leave the 0–1 band. */
-export const STARTS: Readonly<Record<string, Curve>> = {
+export const STARTS: Readonly<CurveMap> = {
   ...KEYWORDS,
   overshoot: { x1: 0.34, y1: 1.4, x2: 0.64, y2: 1 },
   anticipate: { x1: 0.38, y1: -0.4, x2: 0.7, y2: 0.4 },
@@ -28,8 +30,10 @@ export const STARTS: Readonly<Record<string, Curve>> = {
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
+export interface ClampPoint { x: number; y: number }
+
 /** Keeps a point inside what CSS allows for x and what this tool offers for y, on a 0.01 grid. */
-export function clampPoint(x: number, y: number): { x: number; y: number } {
+export function clampPoint(x: number, y: number): ClampPoint {
   const safeX = Number.isFinite(x) ? x : 0;
   const safeY = Number.isFinite(y) ? y : 0;
   return {

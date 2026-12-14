@@ -228,7 +228,9 @@ export function masterSize(plan: IconPlan): number {
   return plan.images.reduce((largest, image) => Math.max(largest, image.size), 1);
 }
 
-export function textFile(file: { path: string; text: string }): { name: string; blob: Blob } {
+export interface TextFile { name: string; blob: Blob }
+
+export function textFile(file: { path: string; text: string }): TextFile {
   const type = file.path.endsWith('.json') ? 'application/json' : 'application/xml';
   return { name: file.path, blob: new Blob([file.text], { type }) };
 }

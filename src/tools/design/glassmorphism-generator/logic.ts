@@ -17,10 +17,12 @@ export function filterValue(options: Options): string {
   return parts.length > 0 ? parts.join(' ') : 'none';
 }
 
+export interface Properties extends Record<string, string> {}
+
 /** The card's declarations, the Safari-prefixed backdrop-filter first. */
-export function glassProperties(options: Options): Record<string, string> {
+export function glassProperties(options: Options): Properties {
   const filter = filterValue(options);
-  const properties: Record<string, string> = {
+  const properties: Properties = {
     background: withAlpha(options.tint, clamp(options.opacity, 0, 100) / 100),
     '-webkit-backdrop-filter': filter,
     'backdrop-filter': filter,

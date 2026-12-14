@@ -58,6 +58,8 @@ export function cornerAngle(smoothing: number): number {
   return ((10 + 110 * smoothing * smoothing) * Math.PI) / 180;
 }
 
+export interface ChainOf { xs: number[]; ys: number[] }
+
 /**
  * The chain of points for a segment (step 1). A closed chain repeats its first point at the end.
  * Given the picture's size, its four corners are always points of the chain.
@@ -65,7 +67,7 @@ export function cornerAngle(smoothing: number): number {
 export function chainOf(
   segment: Segment,
   frame?: { width: number; height: number },
-): { xs: number[]; ys: number[] } {
+): ChainOf {
   const { dirs, lens, closed } = segment;
   const xs: number[] = [];
   const ys: number[] = [];

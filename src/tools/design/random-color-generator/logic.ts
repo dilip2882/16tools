@@ -46,8 +46,10 @@ export function pickHsl(options: Options, random: RandomInt = secureRandomInt): 
   };
 }
 
+export interface HslToRgb { r: number; g: number; b: number }
+
 /** HSL (degrees, percent) to 8-bit sRGB, by the CSS Color 4 formula. */
-export function hslToRgb({ h, s: sat, l }: HslColor): { r: number; g: number; b: number } {
+export function hslToRgb({ h, s: sat, l }: HslColor): HslToRgb {
   const saturation = sat / 100;
   const lightness = l / 100;
   const f = (n: number) => {
@@ -64,7 +66,9 @@ export function hslToRgb({ h, s: sat, l }: HslColor): { r: number; g: number; b:
 
 const hex2 = (value: number) => value.toString(16).padStart(2, '0');
 
-export function formatColor(color: RandomColor): { hex: string; rgb: string; hsl: string } {
+export interface FormatColor { hex: string; rgb: string; hsl: string }
+
+export function formatColor(color: RandomColor): FormatColor {
   return {
     hex: `#${hex2(color.r)}${hex2(color.g)}${hex2(color.b)}`,
     rgb: code`rgb(${color.r} ${color.g} ${color.b})`,

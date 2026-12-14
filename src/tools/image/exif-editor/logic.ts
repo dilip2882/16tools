@@ -197,7 +197,9 @@ function hasEndMarker(bytes: Uint8Array, from: number): boolean {
 /* The EXIF block's structure, checked before piexifjs reads it.           */
 /* ------------------------------------------------------------------------ */
 
-const TYPE_SIZE: Readonly<Record<number, number>> = {
+interface TypeSizes extends Record<number, number> {}
+
+const TYPE_SIZE: Readonly<TypeSizes> = {
   1: 1,
   2: 1,
   3: 2,
@@ -604,7 +606,7 @@ function splice(
   return out;
 }
 
-function dumpBlock(piexif: Piexif, dict: ExifDict): { payload: Uint8Array; dropped: boolean } {
+function dumpBlock(piexif: Piexif, dict: ExifDict) {
   try {
     return { payload: fromBinary(piexif.dump(dict)), dropped: false };
   } catch (error) {
@@ -662,8 +664,10 @@ export async function writeExif(bytes: Uint8Array, options: WriteOptions): Promi
   return { bytes: out, exifBytes: data.length, thumbnailDropped: block.dropped };
 }
 
+export interface CountChanges { set: number; removed: number }
+
 /** How many fields a set of changes writes and how many it removes. */
-export function countChanges(changes: Changes): { set: number; removed: number } {
+export function countChanges(changes: Changes): CountChanges {
   let set = 0;
   let removed = 0;
   for (const key of [...FIELD_KEYS, 'location'] as const) {

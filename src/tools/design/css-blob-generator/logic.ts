@@ -47,9 +47,11 @@ export function background(options: Options): string {
 
 const durationOf = (options: Options) => Math.min(30, Math.max(2, Math.round(options.duration)));
 
+interface BlobProperties extends Record<string, string> {}
+
 export function buildCss(options: Options): string {
   const size = px(Math.max(1, Math.round(options.size)));
-  const blob: Record<string, string> = {
+  const blob: BlobProperties = {
     width: size,
     height: size,
     background: background(options),
@@ -66,11 +68,13 @@ export function buildCss(options: Options): string {
   ].join('\n\n');
 }
 
-/** Keyframes and timing for the preview, through the Web Animations API. */
-export function previewAnimation(options: Options): {
+export interface PreviewAnimation {
   keyframes: { borderRadius: string; offset: number }[];
   duration: number;
-} {
+}
+
+/** Keyframes and timing for the preview, through the Web Animations API. */
+export function previewAnimation(options: Options): PreviewAnimation {
   const [first = '', second = '', third = ''] = morphFrames(options);
   return {
     keyframes: [

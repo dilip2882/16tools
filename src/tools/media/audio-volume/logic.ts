@@ -13,8 +13,10 @@ export function signed(value: number): string {
   return value > 0 ? `+${text}` : text;
 }
 
+export interface Plan { ops: AudioOp[]; output: WavOutput }
+
 /** The engine steps and WAV settings the options stand for. */
-export function plan(options: Options): { ops: AudioOp[]; output: WavOutput } {
+export function plan(options: Options): Plan {
   const change = Number.isFinite(options.change) ? options.change : 0;
   const fadeIn = positive(options.fadeIn);
   const fadeOut = positive(options.fadeOut);

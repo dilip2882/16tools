@@ -45,11 +45,13 @@ export function formatOf(options: Pick<Options, 'format'>): Format {
   return FORMATS[options.format];
 }
 
+export interface TargetSize { width: number; height: number }
+
 /** The output size in whole pixels; the side not chosen keeps the drawing's proportions. */
 export function targetSize(
   intrinsic: Pick<IntrinsicSize, 'width' | 'height'>,
   options: Pick<Options, 'size' | 'scale' | 'width' | 'height'>,
-): { width: number; height: number } {
+): TargetSize {
   const ratio = intrinsic.width / intrinsic.height;
   let width: number;
   let height: number;
@@ -85,12 +87,14 @@ export interface PreparedSvg { markup: string; width: number; height: number }
  * the file has no usable one, so that a new width and height scale the drawing
  * rather than crop it.
  */
+interface RootChanges extends Record<string, string> {}
+
 export function prepareSvg(text: string, options: Options): PreparedSvg {
   const root = readRootTag(text);
   if (!isSvgRoot(root)) throw new ToolError(s.notSvg(root.name));
   const intrinsic = intrinsicSize(root);
   const size = targetSize(intrinsic, options);
-  const changes: Record<string, string> = {
+  const changes: RootChanges = {
     width: String(size.width),
     height: String(size.height),
   };

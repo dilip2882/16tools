@@ -157,7 +157,9 @@ export function countWords(text: string): number {
   return text.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
 }
 
-export function confidenceGrade(confidence: number): { tone: Tone; label: string } {
+export interface ConfidenceGrade { tone: Tone; label: string }
+
+export function confidenceGrade(confidence: number): ConfidenceGrade {
   if (confidence >= 85) return { tone: 'ok', label: s.highConfidence };
   if (confidence >= 60) return { tone: 'warn', label: s.moderateConfidenceCheckNamesAnd };
   return { tone: 'danger', label: s.lowConfidenceExpectMistakes };

@@ -13,8 +13,10 @@ import { s } from './strings';
 
 export interface Converted { output: string; elements: number; dropped: number }
 
+interface RenamedAttributes extends Record<string, string> {}
+
 /** Attribute names React spells differently from SVG, beyond the hyphen-to-camelCase rule. */
-const RENAMED: Readonly<Record<string, string>> = {
+const RENAMED: Readonly<RenamedAttributes> = {
   class: 'className',
   'xlink:href': 'xlinkHref',
   'xlink:title': 'xlinkTitle',

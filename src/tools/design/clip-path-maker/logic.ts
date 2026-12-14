@@ -235,11 +235,13 @@ export function outline(options: Options, width: number, height: number): Outlin
   }
 }
 
-/** The preview's size: the image, scaled down to fit, or the built-in sample. */
-export function previewSize(source: { width: number; height: number } | null): {
+export interface PreviewSize {
   width: number;
   height: number;
-} {
+}
+
+/** The preview's size: the image, scaled down to fit, or the built-in sample. */
+export function previewSize(source: { width: number; height: number } | null): PreviewSize {
   if (!source || source.width < 1 || source.height < 1) return SAMPLE_SIZE;
   const scale = Math.min(1, MAX_PREVIEW_SIDE / Math.max(source.width, source.height));
   return {

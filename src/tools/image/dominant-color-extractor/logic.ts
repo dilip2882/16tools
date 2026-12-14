@@ -8,14 +8,16 @@ export const ANALYSIS_PIXELS = 250_000;
 /** Longest side analysed: a sliver of a picture should not ask for a canvas wider than this. */
 export const ANALYSIS_SIDE = 4096;
 
+export interface AnalysisSize { width: number; height: number }
+
 /** The size to analyse a picture at: the same shape, at most `ANALYSIS_PIXELS`, never enlarged. */
-export function analysisSize(width: number, height: number): { width: number; height: number } {
+export function analysisSize(width: number, height: number): AnalysisSize {
   const scale = Math.min(1, Math.sqrt(ANALYSIS_PIXELS / Math.max(1, width * height)));
   const side = (value: number) => Math.min(ANALYSIS_SIDE, Math.max(1, Math.round(value * scale)));
   return { width: side(width), height: side(height) };
 }
 
-function hsl({ r, g, b }: Swatch): { h: number; s: number; l: number } {
+function hsl({ r, g, b }: Swatch) {
   const red = r / 255;
   const green = g / 255;
   const blue = b / 255;

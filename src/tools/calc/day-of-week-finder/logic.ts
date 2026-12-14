@@ -28,8 +28,10 @@ export const WEEK_START: Record<Inputs['weekStart'], number> = {
 /** How many of the later years to list. */
 export const LATER_YEARS = 6;
 
+export interface Occurrence { n: number; last: boolean }
+
 /** Which occurrence of its weekday in the month a day is (1 to 5), and whether it is the last. */
-export function occurrence(date: CalendarDate): { n: number; last: boolean } {
+export function occurrence(date: CalendarDate): Occurrence {
   return {
     n: Math.floor((date.day - 1) / 7) + 1,
     last: date.day + 7 > daysInMonth(date.year, date.month),

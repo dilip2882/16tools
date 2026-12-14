@@ -171,11 +171,13 @@ const clampPoint = (u: number[]) => u.map(unit);
  * reflecting, stretching and shrinking a simplex of seven points towards lower
  * error. Points that leave the cube are pulled back onto its faces.
  */
+interface SimplexResult { u: number[]; value: number }
+
 function simplexSearch(
   start: number[],
   error: (u: number[]) => number,
   iterations: number,
-): { u: number[]; value: number } {
+): SimplexResult {
   let points = [clampPoint(start)];
   for (let i = 0; i < DIMENSIONS; i += 1) {
     const next = [...start];
@@ -250,7 +252,7 @@ export interface Solution {
 export function solveFilter(target: Rgb, attempt = 1): Solution {
   const random = seededRandom(Math.max(1, Math.round(attempt)) * 7919);
   const error = (u: number[]) => deltaE(applyChain(BLACK, chainAt(u)), target);
-  let best: { u: number[]; value: number } = { u: [0, 0, 0, 0, 0.5, 0.5], value: Infinity };
+  let best: SimplexResult = { u: [0, 0, 0, 0, 0.5, 0.5], value: Infinity };
   for (let start = 0; start < STARTS && best.value >= GOOD_ENOUGH; start += 1) {
     const point = Array.from({ length: DIMENSIONS }, () => random());
     const found = simplexSearch(point, error, ITERATIONS);

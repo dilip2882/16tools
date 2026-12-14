@@ -23,6 +23,8 @@ const MAX_LENGTH = 200;
  */
 const EPSILON = 1e-5;
 
+interface ChannelList extends Record<string, readonly string[]> {}
+
 const to: Record<Gamut, (color: Color) => { r: number; g: number; b: number }> = {
   rgb: (color) => toRgb(color),
   p3: (color) => toP3(color),
@@ -53,7 +55,7 @@ export function readColor(input: string): Color {
   // CSS clamps the channels of rgb(), hsl() and hwb() when it parses them, so
   // rgb(300 0 0) is plain red; color(srgb 1.2 0 0) is not clamped.
   if (/^(rgba?|hsla?|hwb)\(/i.test(text)) {
-    const ranged: Record<string, readonly string[]> = {
+    const ranged: ChannelList = {
       rgb: ['r', 'g', 'b'],
       hsl: ['s', 'l'],
       hwb: ['w', 'b'],

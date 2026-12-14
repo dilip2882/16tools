@@ -3,8 +3,10 @@ import { baseName } from '@/lib/files';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 
+export interface Plan { ops: AudioOp[]; output: WavOutput }
+
 /** The engine steps and WAV settings the options stand for. */
-export function plan(options: Options): { ops: AudioOp[]; output: WavOutput } {
+export function plan(options: Options): Plan {
   const ops: AudioOp[] =
     options.channels === 'keep' ? [] : [{ op: 'channels', mode: options.channels }];
   const output: WavOutput = { bitDepth: options.bitDepth };

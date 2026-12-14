@@ -66,7 +66,7 @@ async function runEncoder(
 ): Promise<Encoded> {
   const packets: Uint8Array[] = [];
   let description: Uint8Array | null = null;
-  let failure: unknown = null;
+  let failure = null;
   const encoder = new AudioEncoder({
     output: (chunk, meta) => {
       const data = new Uint8Array(chunk.byteLength);

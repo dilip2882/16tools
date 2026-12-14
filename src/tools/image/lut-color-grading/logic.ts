@@ -433,10 +433,12 @@ export function isCubeFile(file: { name: string; type: string }): boolean {
   return /\.cube$/i.test(file.name.trim()) || file.type === 'text/x-cube-lut';
 }
 
+export interface SortInputs<F extends { name: string; type: string }> { images: F[]; cube: F | null }
+
 /** Splits the dropped set into the photos and at most one LUT. */
 export function sortInputs<F extends { name: string; type: string }>(
   files: readonly F[],
-): { images: F[]; cube: F | null } {
+): SortInputs<F> {
   const cubes = files.filter(isCubeFile);
   const images = files.filter((file) => !isCubeFile(file));
   if (cubes.length > 1) throw new ToolError(s.twoLuts);

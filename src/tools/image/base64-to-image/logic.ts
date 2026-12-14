@@ -27,8 +27,10 @@ export const EXTENSION: Readonly<Record<ImageFormat, string>> = {
   jxl: 'jxl',
 };
 
+interface FormatAliases extends Record<string, ImageFormat> {}
+
 /** Other names data URIs use for a format, so that they are not reported as a mismatch. */
-const ALIASES: Readonly<Record<string, ImageFormat>> = {
+const ALIASES: Readonly<FormatAliases> = {
   'image/jpg': 'jpeg',
   'image/pjpeg': 'jpeg',
   'image/x-png': 'png',

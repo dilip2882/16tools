@@ -19,17 +19,19 @@ export interface DrawOptions {
 /** Slack for decimal ends such as 0.7 × 10 = 7.000000000000001. */
 const EPSILON = 1e-9;
 
+export interface Grid {
+  low: number;
+  high: number;
+  scale: number;
+}
+
 /**
  * Decimals are drawn as whole numbers of their smallest step (hundredths for
  * two places), so every value that can be written with that many places is
  * equally likely, both ends included, and "no repeats" works exactly as it
  * does for whole numbers.
  */
-export function grid(options: Pick<DrawOptions, 'min' | 'max' | 'kind' | 'places'>): {
-  low: number;
-  high: number;
-  scale: number;
-} {
+export function grid(options: Pick<DrawOptions, 'min' | 'max' | 'kind' | 'places'>): Grid {
   const { min, max } = options;
   if (!Number.isFinite(min) || !Number.isFinite(max)) throw new ToolError(s.enterRange);
   if (min > max) throw new ToolError(s.reversed);

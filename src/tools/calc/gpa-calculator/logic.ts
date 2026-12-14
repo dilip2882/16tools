@@ -9,7 +9,9 @@ export const MAX_CREDITS = 30;
 
 type Scale = Inputs['scale'];
 
-const LETTER_POINTS: Record<string, number> = {
+interface GradePoints extends Record<string, number> {}
+
+const LETTER_POINTS: GradePoints = {
   A: 4,
   'A-': 3.7,
   'B+': 3.3,

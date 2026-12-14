@@ -8,8 +8,10 @@ import { s } from './strings';
 export const MIN_TEMPO = 0.5;
 export const MAX_TEMPO = 2;
 
+export interface Plan { ops: AudioOp[]; output: WavOutput }
+
 /** The engine steps and WAV settings the options stand for. */
-export function plan(options: Options): { ops: AudioOp[]; output: WavOutput } {
+export function plan(options: Options): Plan {
   const { tempo } = options;
   if (!(tempo >= MIN_TEMPO && tempo <= MAX_TEMPO)) throw new ToolError(s.badTempo);
   if (tempo === 1) throw new ToolError(s.sameTempo, { detail: s.sameTempoDetail });

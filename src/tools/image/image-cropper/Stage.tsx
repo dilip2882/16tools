@@ -102,7 +102,9 @@ const SHAPE: Record<Handle, string> = {
   w: '-top-[11px] -left-[3px] h-[22px] w-[3px] rounded-full',
 };
 
-const ARROWS: Record<string, readonly [number, number]> = {
+interface ArrowSteps extends Record<string, readonly [number, number]> {}
+
+const ARROWS: ArrowSteps = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
   ArrowUp: [0, -1],

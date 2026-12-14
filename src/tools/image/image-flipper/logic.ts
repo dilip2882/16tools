@@ -11,7 +11,9 @@ import type { Options } from './options';
 /** Re-encoding quality for JPEG, WebP and AVIF: high, so one more save costs little. */
 export const QUALITY = 92;
 
-export function flips(direction: Options['direction']): { flipH: boolean; flipV: boolean } {
+export interface Flips { flipH: boolean; flipV: boolean }
+
+export function flips(direction: Options['direction']): Flips {
   return {
     flipH: direction === 'horizontal' || direction === 'both',
     flipV: direction === 'vertical' || direction === 'both',

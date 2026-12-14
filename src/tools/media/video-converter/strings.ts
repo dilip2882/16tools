@@ -4,6 +4,8 @@ import { defineStrings } from '@/lib/strings';
 const CODEC = { avc: 'H.264', vp9: 'VP9', vp8: 'VP8' } as const;
 type Codec = keyof typeof CODEC;
 
+interface FamilyNames extends Record<string, string> {}
+
 export const s = defineStrings('media/video-converter', {
   format: 'Convert to',
   mp4: 'MP4 (H.264)',
@@ -42,7 +44,7 @@ export const s = defineStrings('media/video-converter', {
   unknownCodec: 'codec unknown',
   codecName: (family: string, raw: string) =>
     (
-      ({ avc: 'H.264', hevc: 'HEVC', av1: 'AV1', vp9: 'VP9', vp8: 'VP8' }) as Record<string, string>
+      ({ avc: 'H.264', hevc: 'HEVC', av1: 'AV1', vp9: 'VP9', vp8: 'VP8' }) as FamilyNames
     )[family] ?? raw,
   // Readout
   output: 'Output',

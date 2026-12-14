@@ -209,11 +209,13 @@ export function getParamLabels(type: CommandLetter): readonly string[] {
   }
 }
 
-export function extractPathData(raw: string): {
+export interface ExtractPathData {
   pathData: string;
   extractedFromSvg: boolean;
   foundPath: boolean;
-} {
+}
+
+export function extractPathData(raw: string): ExtractPathData {
   const trimmed = raw.trim();
   if (!trimmed) {
     return { pathData: '', extractedFromSvg: false, foundPath: false };

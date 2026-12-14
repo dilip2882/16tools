@@ -34,8 +34,10 @@ const AUTO_LIMIT: [Unit, number][] = [
 /** Rounds half away from zero, so the past and the future round alike, and never gives "-0". */
 const roundAmount = (value: number) => Math.sign(value) * Math.round(Math.abs(value)) || 0;
 
+export interface PickUnit { unit: Unit; value: number }
+
 /** The unit and whole amount that describe a length of time (signed: negative is the past). */
-export function pickUnit(diffMs: number, unit: Inputs['unit']): { unit: Unit; value: number } {
+export function pickUnit(diffMs: number, unit: Inputs['unit']): PickUnit {
   if (unit !== 'auto') return { unit, value: roundAmount(diffMs / UNIT_MS[unit]) };
   for (const [candidate, limit] of AUTO_LIMIT) {
     const value = roundAmount(diffMs / UNIT_MS[candidate]);

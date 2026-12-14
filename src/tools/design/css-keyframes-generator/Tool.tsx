@@ -50,7 +50,7 @@ export default function CssKeyframesGenerator() {
   const frame = frames[index];
 
   let css = '';
-  let failure: unknown = null;
+  let failure = null;
   let animation: ReturnType<typeof webAnimation> | null = null;
   try {
     css = buildCss(values);

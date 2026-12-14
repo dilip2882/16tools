@@ -236,7 +236,7 @@ export function parseBig(text: string, name: string): Big {
 }
 
 /** Exact division rounded half-up to `precision` significant digits, with exactness tracking. */
-function divideRounded(a: Big, b: Big, precision: number): { value: Big; exact: boolean } {
+function divideRounded(a: Big, b: Big, precision: number) {
   if (a.isZero()) return { value: ZERO, exact: true };
   const neg = a.coeff < 0n !== b.coeff < 0n;
   const ac = a.coeff < 0n ? -a.coeff : a.coeff;
@@ -263,7 +263,7 @@ function divideRounded(a: Big, b: Big, precision: number): { value: Big; exact: 
 }
 
 /** Truncating integer quotient and remainder with the sign of `a`. */
-function divmodExact(a: Big, b: Big): { quotient: Big; remainder: Big } {
+function divmodExact(a: Big, b: Big) {
   if (a.isZero()) return { quotient: ZERO, remainder: ZERO };
   const eMin = Math.min(a.exp, b.exp);
   const aScaled = a.exp === eMin ? a.coeff : a.coeff * pow10(a.exp - eMin);
@@ -276,11 +276,13 @@ function divmodExact(a: Big, b: Big): { quotient: Big; remainder: Big } {
   };
 }
 
+export interface SqrtRounded { value: Big; exact: boolean }
+
 /**
  * √a correctly rounded (half up) to `precision` significant digits, using
  * BigInt Newton square roots.
  */
-export function sqrtRounded(a: Big, precision: number): { value: Big; exact: boolean } {
+export function sqrtRounded(a: Big, precision: number): SqrtRounded {
   if (a.isZero()) return { value: ZERO, exact: true };
   // a = coefficient × 10^exponent with an even exponent.
   let exponent = a.exp;
@@ -351,7 +353,7 @@ function atanhInvInt(q: bigint, scaleBits: number): bigint {
   return sum;
 }
 
-function logConstants(scaleBits: number): { ln2: bigint; ln10: bigint } {
+function logConstants(scaleBits: number) {
   const cached = logConstantsCache.get(scaleBits);
   if (cached) return cached;
   // 2 = (4/3)^2 * (9/8) => ln(2) = 4*atanh(1/7) + 2*atanh(1/17); ln(10) = 3*ln(2) + 2*atanh(1/9)
@@ -448,7 +450,7 @@ function expFixedToDecimal(
   yFixed: bigint,
   scaleBits: number,
   digits: number,
-): { value: Big; ambiguous: boolean } {
+) {
   const { ln10 } = logConstants(scaleBits);
   const shiftBig = BigInt(scaleBits);
   const one = 1n << shiftBig;

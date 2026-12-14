@@ -44,8 +44,10 @@ function percent(value: number): number {
   return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) / 100 : 0;
 }
 
+export interface HueAndChroma { hue: number; chroma: number }
+
 /** HSL hue in degrees (0 to 360) and chroma (0 to 255) of 8-bit channels. */
-export function hueAndChroma(r: number, g: number, b: number): { hue: number; chroma: number } {
+export function hueAndChroma(r: number, g: number, b: number): HueAndChroma {
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   const chroma = max - min;
@@ -101,6 +103,8 @@ export function assertMatched(matched: number, from: string): void {
   }
 }
 
+export interface ReplaceColor { matched: number; changed: number }
+
 /**
  * Replaces one colour with another, in place. A pixel's weight is 1 within the tolerance, falls
  * to 0 across the soft edge, and mixes the original with its replacement:
@@ -115,7 +119,7 @@ export function assertMatched(matched: number, from: string): void {
 export function replaceColor(
   pixels: Pixels,
   settings: ReplaceSettings,
-): { matched: number; changed: number } {
+): ReplaceColor {
   const { data } = pixels;
   const { from, to, mode } = settings;
   const tolerance = percent(settings.tolerance);

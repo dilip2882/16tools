@@ -10,8 +10,10 @@ export const MAX_WORK_PIXELS = 400_000_000;
 /** The most frames read from one file. */
 export const MAX_FRAMES = 5000;
 
+export interface PickRange { from: number; to: number }
+
 /** The frames to save, 0-based and inclusive. Throws a `ToolError` for a range that is empty. */
-export function pickRange(options: Options, frameCount: number): { from: number; to: number } {
+export function pickRange(options: Options, frameCount: number): PickRange {
   if (options.range === 'all') return { from: 0, to: frameCount - 1 };
   const from = Math.max(1, Math.round(options.from));
   const to = Math.max(1, Math.round(options.to));

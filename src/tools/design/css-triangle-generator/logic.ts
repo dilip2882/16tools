@@ -4,7 +4,7 @@ import type { Options } from './options';
 
 export type Direction = Options['direction'];
 export type Side = Options['side'];
-type Props = Record<string, string>;
+interface Props extends Record<string, string> {}
 
 const MAX_SIZE = 400;
 const clampSize = (value: number, min = 0) =>

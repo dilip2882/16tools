@@ -62,13 +62,15 @@ export function isAudioFile(file: { name: string; type: string }): boolean {
   return AUDIO_EXTENSIONS.has(extensionOf(file.name));
 }
 
+export interface SplitInputs<T extends { name: string; type: string }> { images: T[]; music: T | null; extraMusic: boolean }
+
 /**
  * Splits dropped files into pictures (in the order given) and one music file: the last audio
  * file dropped, since a slideshow has one sound track. `replaced` is true when several came.
  */
 export function splitInputs<T extends { name: string; type: string }>(
   files: readonly T[],
-): { images: T[]; music: T | null; extraMusic: boolean } {
+): SplitInputs<T> {
   const images: T[] = [];
   const audio: T[] = [];
   for (const file of files) (isAudioFile(file) ? audio : images).push(file);

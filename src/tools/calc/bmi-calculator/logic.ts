@@ -45,8 +45,10 @@ export function categoryIndex(value: number): number {
   return index;
 }
 
+export interface Measurements { kg: number; metres: number }
+
 /** Height in metres and weight in kilograms from either unit system, validated. */
-export function measurements(options: Options): { kg: number; metres: number } {
+export function measurements(options: Options): Measurements {
   let metres: number;
   let kg: number;
   if (options.units === 'imperial') {

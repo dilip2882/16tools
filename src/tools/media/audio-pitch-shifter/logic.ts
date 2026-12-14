@@ -14,8 +14,10 @@ export function totalShift({ semitones, cents }: Pick<Options, 'semitones' | 'ce
   return (semitones * 100 + cents) / 100;
 }
 
+export interface Plan { ops: AudioOp[]; output: WavOutput }
+
 /** The engine steps and WAV settings the options stand for. */
-export function plan(options: Options): { ops: AudioOp[]; output: WavOutput } {
+export function plan(options: Options): Plan {
   const shift = totalShift(options);
   if (shift === 0) throw new ToolError(s.noShift, { detail: s.noShiftDetail });
   return { ops: [{ op: 'pitch', semitones: shift }], output: { bitDepth: options.bitDepth } };

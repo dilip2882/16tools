@@ -33,7 +33,9 @@ import { s } from './strings';
 const UNIT = 200;
 const PAD = 24;
 
-const START_LABELS: Record<string, string> = {
+interface StartLabels extends Record<string, string> {}
+
+const START_LABELS: StartLabels = {
   linear: s.linear,
   ease: s.ease,
   'ease-in': s.easeIn,

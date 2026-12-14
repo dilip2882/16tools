@@ -7,15 +7,21 @@ const base: Options = { mode: 'edges', pick: 'auto', color: '#ffffff', tolerance
 
 /** A picture from rows of characters: w white, k black, b sky blue, t transparent. */
 function picture(rows: string[]) {
-  const colors: Record<string, number[]> = {
-    w: [255, 255, 255, 255],
-    k: [0, 0, 0, 255],
-    b: [135, 206, 235, 255],
-    t: [0, 0, 0, 0],
-  };
+  const colors = new Map<string, number[]>([
+    ['w', [255, 255, 255, 255]],
+    ['k', [0, 0, 0, 255]],
+    ['b', [135, 206, 235, 255]],
+    ['t', [0, 0, 0, 0]],
+  ]);
   const width = rows[0]!.length;
   const data = new Uint8ClampedArray(width * rows.length * 4);
-  rows.forEach((row, y) => Array.from(row).forEach((c, x) => data.set(colors[c]!, (y * width + x) * 4)));
+  rows.forEach((row, y) =>
+    Array.from(row).forEach((c, x) => {
+      const color = colors.get(c);
+      if (!color) throw new Error(`unknown pixel letter: ${c}`);
+      data.set(color, (y * width + x) * 4);
+    }),
+  );
   return { data, width, height: rows.length };
 }
 

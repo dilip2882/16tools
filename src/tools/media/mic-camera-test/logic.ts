@@ -63,8 +63,10 @@ export function sortSpeakers(infos: readonly DeviceInfoLike[]): Speaker[] {
   return speakers;
 }
 
+export interface MeterReading { fraction: number; text: string }
+
 /** The meter's position and its words for a level in dBFS. */
-export function meterReading(db: number): { fraction: number; text: string } {
+export function meterReading(db: number): MeterReading {
   const fraction = meterFraction(db);
   if (db <= SILENCE_DB || fraction === 0) return { fraction: 0, text: s.silent };
   return { fraction, text: s.levelText(formatFixed(db, 0)) };
@@ -90,7 +92,7 @@ interface Range { max?: number }
 /** What a track's getCapabilities() may hold, where the browser has it. */
 export interface TrackCapabilities { width?: Range; height?: Range; frameRate?: Range }
 
-const isNumber = (value: unknown): value is number =>
+const isNumber = (value: number | undefined): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0;
 
 function onOff(value: boolean | string | undefined): string {

@@ -48,7 +48,7 @@ function terminateEngine(): void {
 function linkSignals(
   primary: AbortSignal,
   secondary?: AbortSignal,
-): { signal: AbortSignal; unlink: () => void } {
+) {
   if (!secondary) return { signal: primary, unlink: () => undefined };
   const combined = new AbortController();
   if (primary.aborted || secondary.aborted) {

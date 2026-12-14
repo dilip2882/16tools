@@ -22,11 +22,13 @@ export function viewsFor(options: Pick<Options, 'original'>): View[] {
   return options.original ? ['original', ...DEFICIENCIES] : [...DEFICIENCIES];
 }
 
+export interface PaneSize { width: number; height: number }
+
 /** The picture scaled so its longer side is at most `max`, never enlarged. */
 export function paneSize(
   source: { width: number; height: number },
   max: number,
-): { width: number; height: number } {
+): PaneSize {
   const longest = Math.max(1, source.width, source.height);
   const scale = Math.min(1, max / longest);
   return {

@@ -7,8 +7,11 @@ import type { EncodeMp3Options } from '@/lib/vendor/mp3';
  * what is checked here is what it asks of them. The real encoder is run by
  * tool.e2e.ts, in every browser.
  */
-const decoded: { audio: AudioData } = { audio: { sampleRate: 48_000, channels: [] } };
-const calls: { decode: unknown[]; encode: EncodeMp3Options[] } = { decode: [], encode: [] };
+interface DecodedState { audio: AudioData }
+interface RecordedCalls { decode: unknown[]; encode: EncodeMp3Options[] }
+
+const decoded: DecodedState = { audio: { sampleRate: 48_000, channels: [] } };
+const calls: RecordedCalls = { decode: [], encode: [] };
 
 vi.mock('@/engines/audio-buffer', () => ({
   decodeAudio: (blob: Blob, options: { signal?: AbortSignal }) => {

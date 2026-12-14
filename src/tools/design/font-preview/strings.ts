@@ -1,8 +1,10 @@
 import { formatBytes, pluralize } from '@/lib/format';
 import { defineStrings } from '@/lib/strings';
 
+interface FeatureNames extends Record<string, string> {}
+
 /** Short plain-language names for the OpenType features people meet most often. */
-const FEATURES: Readonly<Record<string, string>> = {
+const FEATURES: Readonly<FeatureNames> = {
   aalt: 'Access all alternates',
   afrc: 'Alternative fractions',
   calt: 'Contextual alternates',

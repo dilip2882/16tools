@@ -95,7 +95,9 @@ const PALETTE_CHOICES = [
   { value: 'greys', label: s.greys },
 ] as const;
 
-const MOVES: Record<string, Cell> = {
+interface MoveSteps extends Record<string, Cell> {}
+
+const MOVES: MoveSteps = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
   ArrowUp: [0, -1],

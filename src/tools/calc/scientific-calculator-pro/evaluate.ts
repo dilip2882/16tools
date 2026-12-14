@@ -26,8 +26,10 @@ type Token =
   | { kind: 'name'; value: string; at: number; text: string }
   | { kind: 'op'; value: string; at: number; text: string };
 
+interface OperatorAliases extends Record<string, string> {}
+
 /** Unicode operators people paste from documents, mapped to the ones the grammar reads. */
-const OPERATOR_ALIASES: Record<string, string> = {
+const OPERATOR_ALIASES: OperatorAliases = {
   '×': '*',
   '·': '*',
   '⋅': '*',
@@ -175,7 +177,9 @@ function positiveFor(name: string, x: number): number {
   return x;
 }
 
-const FUNCTIONS: Record<string, Fn> = {
+interface FunctionTable extends Record<string, Fn> {}
+
+const FUNCTIONS: FunctionTable = {
   sin: one((x, { angle }) => {
     const quarter = quarterTurns(x, angle);
     if (quarter !== null) return [0, 1, 0, -1][quarter] ?? 0;
@@ -235,7 +239,9 @@ const FUNCTIONS: Record<string, Fn> = {
   npr: { arity: [2, 2], run: ([n = 0, k = 0]) => permutations(n, k) },
 };
 
-const CONSTANTS: Record<string, number> = {
+interface ConstantTable extends Record<string, number> {}
+
+const CONSTANTS: ConstantTable = {
   pi: Math.PI,
   e: Math.E,
   tau: 2 * Math.PI,

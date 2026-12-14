@@ -53,8 +53,10 @@ export function gradientValue(options: GradientOptions): string {
   }
 }
 
+export interface ClipProperties extends Record<string, string> {}
+
 /** The declarations that clip the gradient to the glyphs, in the order they are written. */
-export function clipProperties(options: GradientOptions): Record<string, string> {
+export function clipProperties(options: GradientOptions): ClipProperties {
   return {
     'background-image': gradientValue(options),
     '-webkit-background-clip': 'text',

@@ -119,9 +119,11 @@ const isJfif = (bytes: Uint8Array, seg: Segment) =>
 const isExif = (bytes: Uint8Array, seg: Segment) =>
   seg.marker === 0xe1 && seg.end - seg.data >= 14 && startsWith(bytes, seg.data, 'Exif\0\0');
 
-const JFIF_UNITS: Record<number, DensityUnit> = { 0: 'none', 1: 'inch', 2: 'cm' };
-const EXIF_UNITS: Record<number, DensityUnit> = { 1: 'none', 2: 'inch', 3: 'cm' };
-const PHYS_UNITS: Record<number, DensityUnit> = { 0: 'none', 1: 'metre' };
+interface UnitTable extends Record<number, DensityUnit> {}
+
+const JFIF_UNITS: UnitTable = { 0: 'none', 1: 'inch', 2: 'cm' };
+const EXIF_UNITS: UnitTable = { 1: 'none', 2: 'inch', 3: 'cm' };
+const PHYS_UNITS: UnitTable = { 0: 'none', 1: 'metre' };
 // JFIF unit 0 is the one that says nothing about physical size.
 const NO_UNIT = { unit: JFIF_UNITS[0] as DensityUnit };
 

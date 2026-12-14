@@ -47,7 +47,9 @@ const HEART = [
   code`................`,
 ];
 
-const HEART_COLORS: Record<string, string> = {
+interface HeartColors extends Record<string, string> {}
+
+const HEART_COLORS: HeartColors = {
   k: '#3b0d1a',
   r: '#e11d48',
   p: '#fda4af',

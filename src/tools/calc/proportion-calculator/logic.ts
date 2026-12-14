@@ -62,8 +62,10 @@ export function solveProportion(inputs: Inputs): Solution {
   return { term, value: answer, terms, divisor, product };
 }
 
+export interface Show { text: string; exact: boolean }
+
 /** A value as people write it: an exact decimal when it ends, else rounded with the fraction alongside. */
-export function show(r: Rational): { text: string; exact: boolean } {
+export function show(r: Rational): Show {
   const expansion = decimalExpansion(r, 30);
   const exact = expansion.repeating === '' && !expansion.truncated;
   const text = exact ? toDecimalString(r, 30) : toDecimalString(r, PLACES);

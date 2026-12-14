@@ -30,7 +30,9 @@ function hexToRgb(hex: string): [number, number, number] {
 const edge = (value: number) =>
   Number.isFinite(value) ? Math.min(MAX_EDGE, Math.max(1, Math.round(value))) : 512;
 
-export function dimensions(options: Options): { width: number; height: number } {
+export interface Dimensions { width: number; height: number }
+
+export function dimensions(options: Options): Dimensions {
   return { width: edge(options.width), height: edge(options.height) };
 }
 

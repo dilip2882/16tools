@@ -39,8 +39,10 @@ export function inDaylightSaving(zone: string, instant: number): boolean {
   return offsetMs(zone, instant) === Math.max(january, july);
 }
 
+export interface NowIn { date: string; time: string }
+
 /** The date and time a clock in `zone` shows now, as the form wants them. */
-export function nowIn(zone: string, now: number): { date: string; time: string } {
+export function nowIn(zone: string, now: number): NowIn {
   const wall = wallTime(zone, now);
   return { date: formatDate(wall), time: formatTime(wall) };
 }

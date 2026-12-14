@@ -20,7 +20,9 @@ const TABLE: readonly [string, number][] = [
   ['I', 1],
 ];
 
-const LETTERS: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+interface LetterValues extends Record<string, number> {}
+
+const LETTERS: LetterValues = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
 
 /* The Unicode "Roman numeral" characters (U+2160 to U+217F), spelled with plain letters. */
 const UNICODE_NUMERALS = 'I II III IV V VI VII VIII IX X XI XII L C D M'.split(' ');

@@ -79,8 +79,10 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
 }
 
+export interface PhotoPixels { width: number; height: number }
+
 /** The photo's size in pixels at 300 DPI. */
-export function photoPixels(spec: Spec): { width: number; height: number } {
+export function photoPixels(spec: Spec): PhotoPixels {
   return { width: mmToPx(spec.width), height: mmToPx(spec.height) };
 }
 

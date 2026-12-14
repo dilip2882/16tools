@@ -127,7 +127,7 @@ export default function Metronome() {
   } | null>(null);
 
   const signature = parseSignature(values.signature);
-  let bpmProblem: unknown = null;
+  let bpmProblem: unknown;
   try {
     checkBpm(values.bpm);
   } catch (error) {

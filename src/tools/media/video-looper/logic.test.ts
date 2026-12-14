@@ -203,7 +203,7 @@ describe('the plan, in words', () => {
 describe('a browser without WebCodecs (review)', () => {
   it('says a boomerang cannot be made here and that repeating still works', async () => {
     const input = await demux(bytesSource(await clip()));
-    let error: unknown = null;
+    let error = null;
     try {
       planLoop(input.facts, options({ mode: 'boomerang', end: '2' }), NO_CAPABILITIES);
     } catch (caughtError) {

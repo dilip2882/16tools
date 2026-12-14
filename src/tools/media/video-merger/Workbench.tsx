@@ -68,6 +68,8 @@ interface Intake { refused: string[]; refusedCount: number; warnings: string[] }
 
 interface Planned { key: string; plan?: ConcatPlan; error?: unknown }
 
+interface TakeIn { items: Item[]; intake: Intake | null }
+
 type Job =
   | { status: 'idle' }
   | { status: 'working'; progress: number | null; label: string }
@@ -81,7 +83,7 @@ function takeIn(
   files: readonly File[],
   held: readonly Item[],
   admit: InputLimits['admit'],
-): { items: Item[]; intake: Intake | null } {
+): TakeIn {
   const admitted = admit(files, {
     count: held.length,
     bytes: held.reduce((sum, item) => sum + item.file.size, 0),

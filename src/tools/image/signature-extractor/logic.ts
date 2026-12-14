@@ -24,8 +24,10 @@ export interface Extracted {
 
 const INK_COLORS = { black: '#000000', blue: '#1d3a9a' } as const;
 
+export interface WorkingSize { width: number; height: number }
+
 /** The size to work at: the same shape, within `WORK_SIDE` and `WORK_PIXELS`, never enlarged. */
-export function workingSize(width: number, height: number): { width: number; height: number } {
+export function workingSize(width: number, height: number): WorkingSize {
   const scale = Math.min(
     1,
     WORK_SIDE / Math.max(1, width, height),

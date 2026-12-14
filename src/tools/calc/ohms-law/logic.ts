@@ -34,7 +34,9 @@ const UNIT_WORDS: Record<Quantity, readonly string[]> = {
   power: ['watts', 'watt', 'w'],
 };
 
-const PREFIX_POWER: Record<string, number> = {
+interface PrefixPowers extends Record<string, number> {}
+
+const PREFIX_POWER: PrefixPowers = {
   p: -12,
   n: -9,
   u: -6,
@@ -122,7 +124,9 @@ export function solve(known: Partial<Values>): Values {
   return result;
 }
 
-const PREFIXES: Record<number, string> = {
+interface PrefixNames extends Record<number, string> {}
+
+const PREFIXES: PrefixNames = {
   [-12]: 'p',
   [-9]: 'n',
   [-6]: 'µ',

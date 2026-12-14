@@ -50,7 +50,9 @@ const KNOB_STYLE: CSSProperties = {
   boxShadow: code`0 0 0 1.5px ${MARK_EDGE}, 0 1px 3px ${MARK_EDGE}`,
 };
 
-const ARROWS: Record<string, readonly [number, number]> = {
+interface ArrowSteps extends Record<string, readonly [number, number]> {}
+
+const ARROWS: ArrowSteps = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
   ArrowUp: [0, -1],

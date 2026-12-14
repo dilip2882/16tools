@@ -6,7 +6,9 @@ import type { Inputs } from './options';
 import { s } from './strings';
 
 const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-const PREFIXES: Record<number, string> = { 2: '0b', 8: '0o', 16: '0x' };
+interface BasePrefixes extends Record<number, string> {}
+
+const PREFIXES: BasePrefixes = { 2: '0b', 8: '0o', 16: '0x' };
 
 function checkBase(base: number): void {
   if (!Number.isInteger(base) || base < 2 || base > 36) throw new ToolError(s.badBase);

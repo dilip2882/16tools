@@ -7,7 +7,9 @@ import { fields, type Options } from './options';
 import { s } from './strings';
 
 const COMPONENT_NAMES = { button: s.button, card: s.card, input: s.input, tag: s.tag };
-const CAPTIONS: Record<string, string> = {
+interface Captions extends Record<string, string> {}
+
+const CAPTIONS: Captions = {
   normal: s.normal,
   hover: s.hovered,
   active: s.pressed,

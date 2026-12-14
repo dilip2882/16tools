@@ -14,8 +14,10 @@ const MAX_HEIGHT_SHARE = 0.3;
 
 const ok = (value: number) => Number.isFinite(value) && value >= 1 && value <= MAX_SIDE;
 
+export interface CheckedSize { width: number; height: number }
+
 /** Width and height rounded to whole pixels, or a `ToolError` when they are not 1 to 4096. */
-export function checkedSize(width: number, height: number): { width: number; height: number } {
+export function checkedSize(width: number, height: number): CheckedSize {
   const w = Math.round(width);
   const h = Math.round(height);
   if (!ok(w) || !ok(h)) throw new ToolError(s.badSize(MAX_SIDE));

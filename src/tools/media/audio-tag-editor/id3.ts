@@ -112,6 +112,8 @@ function idAt(bytes: Uint8Array, at: number, length: number): string {
   return id;
 }
 
+export interface ReadFrames { frames: RawFrame[]; unreadable: number; truncated: boolean }
+
 /**
  * The frames in a run of frame bytes. `version` decides the header layout.
  * Used for a whole tag body and for the frames embedded in CHAP and CTOC.
@@ -119,7 +121,7 @@ function idAt(bytes: Uint8Array, at: number, length: number): string {
 export function readFrames(
   body: Uint8Array,
   version: Id3Version,
-): { frames: RawFrame[]; unreadable: number; truncated: boolean } {
+): ReadFrames {
   const idLength = version === 2 ? 3 : 4;
   const headerLength = version === 2 ? 6 : 10;
   const frames: RawFrame[] = [];
@@ -233,12 +235,14 @@ function terminator(bytes: Uint8Array, at: number, encoding: number): number {
   return found === -1 ? bytes.length : found;
 }
 
+export interface ReadString { text: string; next: number }
+
 /** Reads a terminated string at `at`; `next` is just past its terminator. */
 export function readString(
   bytes: Uint8Array,
   at: number,
   encoding: number,
-): { text: string; next: number } {
+): ReadString {
   const end = terminator(bytes, at, encoding);
   const width = encoding === 1 || encoding === 2 ? 2 : 1;
   return {

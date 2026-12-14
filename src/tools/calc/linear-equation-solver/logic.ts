@@ -254,6 +254,8 @@ export function stepsText(system: System, steps: RowStep[], style: NumberStyle):
   return blocks.join('\n\n');
 }
 
+interface Summary { tone: 'ok' | 'warn'; text: string }
+
 export function solveReadout(inputs: Inputs): Readout {
   const style: NumberStyle = inputs.style;
   const system =
@@ -262,7 +264,7 @@ export function solveReadout(inputs: Inputs): Readout {
   const { solution, reduced, steps, rankA, rankAugmented } = solveSystem(system);
   const show = (r: Rational) => formatEntry(r, style, PLACES);
   const sections: ReadoutSection[] = [];
-  let summary: { tone: 'ok' | 'warn'; text: string };
+  let summary: Summary;
 
   if (solution.kind === 'unique') {
     const stats: ReadoutStat[] = solution.values.map((value, i) => ({

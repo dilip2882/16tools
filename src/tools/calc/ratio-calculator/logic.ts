@@ -99,11 +99,13 @@ const FACTORS: Record<Term, [Term, Term]> = {
 };
 const LABEL: Record<Term, string> = { a: s.a, b: s.b, c: s.c, d: s.d };
 
+export interface SolveProportion { value: Rational; factors: [Term, Term]; divisor: Term }
+
 /** Solves A : B = C : D for the unknown term: A × D = B × C. */
 export function solveProportion(
   terms: Record<Term, number>,
   missing: Term,
-): { value: Rational; factors: [Term, Term]; divisor: Term } {
+): SolveProportion {
   const known = (term: Term): Rational => toRational(terms[term]);
   const [first, second] = FACTORS[missing];
   const divisor = DIVISOR[missing];

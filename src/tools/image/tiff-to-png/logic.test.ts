@@ -826,7 +826,7 @@ describe('output', () => {
 
   it('turns and mirrors each page as its Orientation tag says', async () => {
     const [a, b, c, d, e, f] = [10, 20, 30, 40, 50, 60];
-    const expected: Record<number, [number, number, number[]]> = {
+    const expected = {
       1: [3, 2, [a, b, c, d, e, f]],
       2: [3, 2, [c, b, a, f, e, d]],
       3: [3, 2, [f, e, d, c, b, a]],
@@ -835,7 +835,7 @@ describe('output', () => {
       6: [2, 3, [d, a, e, b, f, c]],
       7: [2, 3, [f, c, e, b, d, a]],
       8: [2, 3, [c, f, b, e, a, d]],
-    };
+    } satisfies Record<number, [number, number, number[]]>;
     for (const [orientation, [width, height, greys]] of Object.entries(expected)) {
       const tiff = buildTiff([
         {

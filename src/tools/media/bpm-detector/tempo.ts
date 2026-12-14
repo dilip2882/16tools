@@ -33,8 +33,10 @@ function nextPow2(value: number): number {
   return size;
 }
 
+export interface FrameSizes { window: number; hop: number }
+
 /** Window and hop for a sample rate: about 46 ms windows, four hops each. */
-export function frameSizes(sampleRate: number): { window: number; hop: number } {
+export function frameSizes(sampleRate: number): FrameSizes {
   const window = sampleRate <= 32_000 ? 1024 : sampleRate <= 64_000 ? 2048 : 4096;
   return { window, hop: window / 4 };
 }
@@ -175,13 +177,15 @@ export function smoothPeaks(acf: Float64Array): Float64Array {
   return out;
 }
 
-/** Mix to mono, keep at most the analysed length, and return the autocorrelation. */
-export function analyseRhythm(audio: { sampleRate: number; channels: Float32Array[] }): {
+export interface AnalyseRhythm {
   acf: Float64Array;
   frameRate: number;
   seconds: number;
   analysedSeconds: number;
-} {
+}
+
+/** Mix to mono, keep at most the analysed length, and return the autocorrelation. */
+export function analyseRhythm(audio: { sampleRate: number; channels: Float32Array[] }): AnalyseRhythm {
   const { sampleRate, channels } = audio;
   const frames = channels[0]?.length ?? 0;
   const used = Math.min(frames, Math.floor(MAX_ANALYSIS_SECONDS * sampleRate));

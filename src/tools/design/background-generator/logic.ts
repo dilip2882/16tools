@@ -62,6 +62,8 @@ export function palette(options: Options): string[] {
 
 const round = (value: number) => Math.round(value * 1000) / 1000 + 0;
 
+export interface GradientLine { x0: number; y0: number; x1: number; y1: number }
+
 /**
  * Where a CSS-style linear gradient starts and ends inside a box: 0° points up,
  * 90° right, and the line is long enough that the corners get the end colors.
@@ -70,7 +72,7 @@ export function gradientLine(
   width: number,
   height: number,
   angleDeg: number,
-): { x0: number; y0: number; x1: number; y1: number } {
+): GradientLine {
   const radians = (angleDeg * Math.PI) / 180;
   const dx = Math.sin(radians);
   const dy = -Math.cos(radians);
@@ -136,8 +138,10 @@ export type Shape =
   | { type: 'rect'; x: number; y: number; width: number; height: number }
   | { type: 'circle'; cx: number; cy: number; r: number };
 
+export interface PatternTile { tile: number; shapes: Shape[] }
+
 /** One repeating tile of the pattern style: its side and what to paint in it. */
-export function patternTile(options: Options): { tile: number; shapes: Shape[] } {
+export function patternTile(options: Options): PatternTile {
   const spacing = Math.max(8, Math.min(400, Math.round(options.spacing)));
   const mark = Math.max(1, Math.min(spacing - 1, Math.round(options.mark)));
   switch (options.pattern) {

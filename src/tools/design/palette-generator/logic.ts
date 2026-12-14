@@ -125,6 +125,8 @@ export function toTailwind(palette: Palette): string {
   return code`@theme {\n${lines.join('\n')}\n}\n`;
 }
 
+interface ScaleMap extends Record<string, string> {}
+
 /**
  * Nested by color when there are scales, with the base under DEFAULT, which is
  * also the shape a Tailwind v3 `colors` setting takes.
@@ -132,7 +134,7 @@ export function toTailwind(palette: Palette): string {
 export function toJson(palette: Palette): string {
   const entries = palette.colors.map((color) => {
     if (color.scale.length === 0) return [color.name, color.hex] as const;
-    const scale: Record<string, string> = { DEFAULT: color.hex };
+    const scale: ScaleMap = { DEFAULT: color.hex };
     for (const step of color.scale) scale[String(step.step)] = step.hex;
     return [color.name, scale] as const;
   });

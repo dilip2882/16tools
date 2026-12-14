@@ -23,12 +23,14 @@ export function cameraRequest(
   };
 }
 
-/** The image type, extension and encoder quality (0 to 1) for the chosen format. */
-export function photoEncoding(options: Pick<Options, 'format' | 'quality'>): {
+export interface PhotoEncoding {
   type: string;
   extension: string;
   quality: number | undefined;
-} {
+}
+
+/** The image type, extension and encoder quality (0 to 1) for the chosen format. */
+export function photoEncoding(options: Pick<Options, 'format' | 'quality'>): PhotoEncoding {
   if (options.format === 'png') {
     return { type: 'image/png', extension: code`png`, quality: undefined };
   }

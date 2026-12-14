@@ -103,12 +103,14 @@ function isTrackSize(token: string): boolean {
   return false;
 }
 
+export interface ParseTracks { css: string; count: number }
+
 /**
  * Reads a grid-template-columns or -rows value and counts its tracks. Takes
  * fixed lengths, fr, the content keywords, minmax(), fit-content() and
  * repeat() with a fixed count; refuses what has no fixed number of tracks.
  */
-export function parseTracks(text: string): { css: string; count: number } {
+export function parseTracks(text: string): ParseTracks {
   const tokens = splitTopLevel(text.trim(), 'space');
   if (tokens.length === 0) throw new ToolError(s.noTracks);
   let count = 0;
@@ -159,8 +161,10 @@ export function parseAreaText(text: string): AreaGrid {
     );
 }
 
+export interface AreasOf { areas: Area[]; broken: string[] }
+
 /** The named areas of a grid of cells, in reading order, or the first one that is not a rectangle. */
-export function areasOf(cells: AreaGrid): { areas: Area[]; broken: string[] } {
+export function areasOf(cells: AreaGrid): AreasOf {
   const found = new Map<string, Area & { cells: number }>();
   cells.forEach((row, r) =>
     row.forEach((name, c) => {
@@ -233,7 +237,7 @@ export function fitCells(cells: AreaGrid, rows: number, columns: number): AreaGr
   return dropBroken(fitted).cells;
 }
 
-function dropBroken(cells: AreaGrid): { cells: AreaGrid; removed: string[] } {
+function dropBroken(cells: AreaGrid) {
   const { broken } = areasOf(cells);
   if (broken.length === 0) return { cells, removed: [] };
   const gone = new Set(broken);

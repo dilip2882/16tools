@@ -53,6 +53,8 @@ export function beatTime(cursor: Cursor, index: number, bpm: number): number {
   return cursor.anchorTime + (index - cursor.anchorIndex) * beatSeconds(bpm);
 }
 
+export interface DueClicks { clicks: Click[]; cursor: Cursor }
+
 /** The clicks due before `until`, and the cursor after them. */
 export function dueClicks(
   cursor: Cursor,
@@ -60,7 +62,7 @@ export function dueClicks(
   beats: number,
   accent: boolean,
   until: number,
-): { clicks: Click[]; cursor: Cursor } {
+): DueClicks {
   const clicks: Click[] = [];
   let next = cursor.nextIndex;
   for (;;) {
@@ -94,6 +96,8 @@ export function changeSignature(cursor: Cursor): Cursor {
 export const TAP_RESET_MS = 2000;
 export const TAP_MEMORY = 8;
 
+export interface TapTempo { taps: number[]; bpm: number | null }
+
 /**
  * Adds a tap (a time in milliseconds) and works out the tempo from the
  * average gap between the taps kept. Returns null for the tempo until there
@@ -102,7 +106,7 @@ export const TAP_MEMORY = 8;
 export function tapTempo(
   taps: readonly number[],
   now: number,
-): { taps: number[]; bpm: number | null } {
+): TapTempo {
   const last = taps.at(-1);
   const kept =
     last === undefined || now - last > TAP_RESET_MS || now <= last

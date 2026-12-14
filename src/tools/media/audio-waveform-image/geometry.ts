@@ -51,7 +51,9 @@ const safeColor = (value: string, fallback: string) =>
 const clampSize = (value: number, min: number, max: number) =>
   Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : min;
 
-export function imageSize(options: Options): { width: number; height: number } {
+export interface ImageSize { width: number; height: number }
+
+export function imageSize(options: Options): ImageSize {
   return {
     width: clampSize(options.width, MIN_SIZE.width, MAX_SIZE.width),
     height: clampSize(options.height, MIN_SIZE.height, MAX_SIZE.height),

@@ -3,8 +3,10 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
+export interface Plan { transition: Transition; output: WavOutput }
+
 /** What goes between the files, and the WAV settings, from the options. */
-export function plan(options: Options): { transition: Transition; output: WavOutput } {
+export function plan(options: Options): Plan {
   const output: WavOutput = { bitDepth: options.bitDepth };
   if (options.sampleRate !== 'highest') output.sampleRate = Number(options.sampleRate);
   if (options.transition === 'none') return { transition: { kind: 'none' }, output };

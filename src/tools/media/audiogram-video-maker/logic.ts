@@ -49,10 +49,12 @@ export function isImageFile(file: { name: string; type: string }): boolean {
   return IMAGE_EXTENSIONS.has(extensionOf(file.name));
 }
 
+export interface SplitInputs<T extends { name: string; type: string }> { audio: T | null; cover: T | null; extra: boolean }
+
 /** The sound and the cover among dropped files: the last of each; `extra` if more came. */
 export function splitInputs<T extends { name: string; type: string }>(
   files: readonly T[],
-): { audio: T | null; cover: T | null; extra: boolean } {
+): SplitInputs<T> {
   const images = files.filter(isImageFile);
   const sounds = files.filter((file) => !isImageFile(file));
   return {
@@ -83,7 +85,9 @@ export function parseCueTime(text: string): number | null {
   );
 }
 
-const ENTITIES: Record<string, string> = {
+interface EntityTable extends Record<string, string> {}
+
+const ENTITIES: EntityTable = {
   amp: '&',
   lt: '<',
   gt: '>',

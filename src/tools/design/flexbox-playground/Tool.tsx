@@ -38,7 +38,9 @@ const ALIGN_OPTIONS: { value: AlignSelf; label: string }[] = [
   { value: 'stretch', label: s.stretch },
 ];
 
-const DIRECTION_NAMES: Record<string, string> = {
+interface DirectionNames extends Record<string, string> {}
+
+const DIRECTION_NAMES: DirectionNames = {
   row: s.row,
   'row-reverse': s.rowReverse,
   column: s.column,

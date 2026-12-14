@@ -20,13 +20,15 @@ const SHORT_TERM_SEGMENTS = 30;
 /** Taps per phase of the true-peak interpolator (BS.1770-4 suggests 48 taps at 4×). */
 const TAPS_PER_PHASE = 12;
 
+export interface KWeighting { shelf: Biquad; highPass: Biquad }
+
 /**
  * The two-stage K-weighting filter at any sample rate: a high shelf of about
  * +4 dB modelling the head, then a high-pass (the "RLB" curve). The analogue
  * prototypes are matched by the bilinear transform; at 48 kHz this gives the
  * coefficients tabulated in BS.1770.
  */
-export function kWeighting(sampleRate: number): { shelf: Biquad; highPass: Biquad } {
+export function kWeighting(sampleRate: number): KWeighting {
   const shelfFrequency = 1681.974450955533;
   const shelfGainDb = 3.999843853973347;
   const shelfQ = 0.7071752369554196;
@@ -84,6 +86,8 @@ export function percentile(sorted: readonly number[], p: number): number {
   return a + (b - a) * (position - low);
 }
 
+export interface SegmentEnergies { energy: Float64Array; length: Float64Array }
+
 /**
  * Weighted, K-filtered energy in each 100 ms segment, summed over channels.
  * Segment boundaries fall at floor(k × rate / 10), so rates that are not a
@@ -92,7 +96,7 @@ export function percentile(sorted: readonly number[], p: number): number {
 export function segmentEnergies(
   channels: readonly Float32Array[],
   sampleRate: number,
-): { energy: Float64Array; length: Float64Array } {
+): SegmentEnergies {
   const frames = channels[0]?.length ?? 0;
   const count = Math.floor(frames / (sampleRate * SEGMENT_SECONDS));
   const energy = new Float64Array(count);

@@ -24,8 +24,10 @@ export function noteFrequency(midi: number, a4 = 440): number {
 const PITCH_CLASSES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'] as const;
 const BLACK = [false, true, false, true, false, false, true, false, true, false, true, false];
 
+export interface NoteName { pitch: string; octave: number }
+
 /** Scientific pitch name: middle C (MIDI 60) is C4. */
-export function noteName(midi: number): { pitch: string; octave: number } {
+export function noteName(midi: number): NoteName {
   const pitchClass = ((midi % 12) + 12) % 12;
   return { pitch: PITCH_CLASSES[pitchClass] ?? 'C', octave: Math.floor(midi / 12) - 1 };
 }
@@ -58,7 +60,9 @@ export function keyboardLayout(low: number, count = SHOWN_SEMITONES): PianoKey[]
  * keyboard does not matter) to semitones above the lowest C shown: the home
  * row plays white keys, the row above it black keys.
  */
-export const KEY_OFFSETS: Readonly<Record<string, number>> = {
+export interface KeyOffsets extends Record<string, number> {}
+
+export const KEY_OFFSETS: Readonly<KeyOffsets> = {
   KeyA: 0,
   KeyW: 1,
   KeyS: 2,
@@ -79,8 +83,10 @@ export const KEY_OFFSETS: Readonly<Record<string, number>> = {
   Quote: 17,
 };
 
+export interface KeyCaps extends Record<string, string> {}
+
 /** What a QWERTY keyboard prints on each of those keys, for the labels on the piano. */
-export const KEY_CAPS: Readonly<Record<string, string>> = {
+export const KEY_CAPS: Readonly<KeyCaps> = {
   KeyA: 'A',
   KeyW: 'W',
   KeyS: 'S',
@@ -237,6 +243,8 @@ export interface Change { kind: 'start' | 'stop'; midi: number }
 
 export const EMPTY_KEYBOARD: KeyboardState = { down: [], sounding: [], pedal: false };
 
+export interface Press { state: KeyboardState; changes: Change[] }
+
 /**
  * A key goes down. A note already sounding (under the pedal) is struck
  * again; past MAX_VOICES the oldest note not held is stopped first, or the
@@ -245,7 +253,7 @@ export const EMPTY_KEYBOARD: KeyboardState = { down: [], sounding: [], pedal: fa
 export function press(
   state: KeyboardState,
   midi: number,
-): { state: KeyboardState; changes: Change[] } {
+): Press {
   const changes: Change[] = [];
   let sounding = [...state.sounding];
   if (sounding.includes(midi)) {
@@ -264,11 +272,13 @@ export function press(
   return { state: { ...state, down, sounding }, changes };
 }
 
+export interface Release { state: KeyboardState; changes: Change[] }
+
 /** A key comes up. Without the pedal its note stops. */
 export function release(
   state: KeyboardState,
   midi: number,
-): { state: KeyboardState; changes: Change[] } {
+): Release {
   if (!state.down.includes(midi)) return { state, changes: [] };
   const down = state.down.filter((note) => note !== midi);
   if (state.pedal || !state.sounding.includes(midi)) {
@@ -280,11 +290,13 @@ export function release(
   };
 }
 
+export interface Pedal { state: KeyboardState; changes: Change[] }
+
 /** The sustain pedal goes down or up. Up stops every note whose key is not held. */
 export function pedal(
   state: KeyboardState,
   on: boolean,
-): { state: KeyboardState; changes: Change[] } {
+): Pedal {
   if (on || !state.pedal) return { state: { ...state, pedal: on }, changes: [] };
   const stopped = state.sounding.filter((note) => !state.down.includes(note));
   return {
@@ -297,11 +309,13 @@ export function pedal(
   };
 }
 
+export interface ReleaseAll { state: KeyboardState; changes: Change[] }
+
 /** Everything up: keys, pedal and sound (focus lost, octave changed, page hidden). */
 export function releaseAll(
   state: KeyboardState,
   keepPedal = state.pedal,
-): { state: KeyboardState; changes: Change[] } {
+): ReleaseAll {
   return {
     state: { down: [], sounding: [], pedal: keepPedal },
     changes: state.sounding.map((midi) => ({ kind: 'stop' as const, midi })),

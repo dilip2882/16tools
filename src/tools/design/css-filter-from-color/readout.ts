@@ -38,7 +38,9 @@ export function accuracy(difference: number): number {
   return Math.max(0, Math.round((100 - difference) * 10) / 10);
 }
 
-export function verdict(difference: number): { tone: Tone; text: string } {
+export interface Verdict { tone: Tone; text: string }
+
+export function verdict(difference: number): Verdict {
   if (difference < 1) return { tone: 'ok', text: s.exact };
   if (difference < 2.5) return { tone: 'ok', text: s.veryClose };
   if (difference < 5) return { tone: 'warn', text: s.close };

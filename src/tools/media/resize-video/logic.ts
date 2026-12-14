@@ -12,8 +12,10 @@ import { formatDuration } from '@/lib/format';
 import type { Options } from './options';
 import { s } from './strings';
 
+export interface ShownOf { width: number; height: number }
+
 /** The picture as players show it: the stored size turned by the file's rotation. */
-export function shownOf(facts: SourceFacts): { width: number; height: number } {
+export function shownOf(facts: SourceFacts): ShownOf {
   const video = facts.video;
   if (!video) return { width: 0, height: 0 };
   return shownSize(video.width, video.height, video.rotation);

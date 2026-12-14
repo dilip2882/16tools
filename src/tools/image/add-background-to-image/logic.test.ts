@@ -198,7 +198,7 @@ describe('featherAlpha', () => {
 });
 
 /** Distance in from a straight cut edge at which alpha is back to 250 of 255. */
-function fadeWidth(sigma: number): { edge: number; width: number } {
+function fadeWidth(sigma: number) {
   const columns = 600;
   const rows = 3;
   const cut = 200;

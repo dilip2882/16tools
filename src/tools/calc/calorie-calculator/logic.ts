@@ -37,7 +37,9 @@ export function mifflinStJeor(sex: 'male' | 'female', kg: number, cm: number, ag
   return 10 * kg + 6.25 * cm - 5 * age + (sex === 'male' ? 5 : -161);
 }
 
-export function bodyMeasurements(options: Options): { kg: number; cm: number } {
+export interface BodyMeasurements { kg: number; cm: number }
+
+export function bodyMeasurements(options: Options): BodyMeasurements {
   let cm: number;
   let kg: number;
   if (options.units === 'imperial') {

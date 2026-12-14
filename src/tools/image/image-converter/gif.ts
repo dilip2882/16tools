@@ -83,7 +83,7 @@ export function census(rgba: Uint8Array | Uint8ClampedArray): Census {
 function exactPalette(
   rgba: Uint8Array | Uint8ClampedArray,
   clear: number,
-): { palette: Palette; indices: Uint8Array } {
+) {
   const palette: Palette = [];
   const lookup = new Map<number, number>();
   const indices = new Uint8Array(rgba.length / 4);

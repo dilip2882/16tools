@@ -135,7 +135,7 @@ export default function CssGridGenerator() {
   const [removed, setRemoved] = useState<string[]>([]);
 
   let grid: Grid | null = null;
-  let gridError: unknown = null;
+  let gridError = null;
   let css = '';
   let html = '';
   try {

@@ -42,13 +42,16 @@ export function unitOf(source: Size): number {
 /* Colors                                                                     */
 /* ------------------------------------------------------------------------ */
 
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+const isHexString = (value: string): boolean => HEX_COLOR.test(value);
+
 export function isHexColor(value: unknown): value is string {
-  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+  return typeof value === 'string' && isHexString(value);
 }
 
 /** `#rrggbb` as three channels, 0 to 255. Anything else reads as black. */
 export function hexToRgb(hex: string): [number, number, number] {
-  if (!isHexColor(hex)) return [0, 0, 0];
+  if (!isHexString(hex)) return [0, 0, 0];
   const value = Number.parseInt(hex.slice(1), 16);
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }
@@ -163,7 +166,7 @@ export interface BackdropChoice {
   angle: number;
 }
 
-const color = (value: string) => (isHexColor(value) ? value.toLowerCase() : INK_LIGHT);
+const color = (value: string) => (isHexString(value) ? value.toLowerCase() : INK_LIGHT);
 
 /** The backdrop the options describe. A value that is not a color falls back to white. */
 export function backdropOf(choice: BackdropChoice): Backdrop {
@@ -186,11 +189,13 @@ export function backdropOf(choice: BackdropChoice): Backdrop {
   }
 }
 
+export interface GradientLine { from: Point; to: Point }
+
 /**
  * The line a CSS `linear-gradient` of this angle runs along in a box: through its centre, long
  * enough that the first and last colors reach the corners exactly.
  */
-export function gradientLine(angle: number, box: Size): { from: Point; to: Point } {
+export function gradientLine(angle: number, box: Size): GradientLine {
   const radians = ((Number.isFinite(angle) ? angle : 0) * Math.PI) / 180;
   const dx = Math.sin(radians);
   const dy = -Math.cos(radians);
@@ -330,8 +335,10 @@ export function layoutStudio(source: Size, options: FrameOptions): Layout {
   };
 }
 
+export interface BarParts { dots: Point[]; radius: number; pill: Rect }
+
 /** The parts of the plain window bar: three dots on the left and a blank pill in the middle. */
-export function barParts(bar: Rect, unit: number): { dots: Point[]; radius: number; pill: Rect } {
+export function barParts(bar: Rect, unit: number): BarParts {
   const radius = 5.5 * unit;
   const first = bar.x + 20 * unit;
   const middle = bar.y + bar.height / 2;

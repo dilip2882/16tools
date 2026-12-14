@@ -68,6 +68,8 @@ export function naturalOrder<T extends { name: string }>(files: readonly T[]): T
   return files.toSorted((a, b) => collator.compare(a.name, b.name));
 }
 
+interface PanSteps extends Record<string, [number, number]> {}
+
 /** What a key press does in the viewer, or null to let the browser have it. */
 export function keyAction(
   key: string,
@@ -75,7 +77,7 @@ export function keyAction(
 ): ViewAction | null {
   if (modifiers.ctrlOrMeta) return null;
   if (modifiers.shift) {
-    const pan: Record<string, [number, number]> = {
+    const pan: PanSteps = {
       ArrowLeft: [-1, 0],
       ArrowRight: [1, 0],
       ArrowUp: [0, -1],

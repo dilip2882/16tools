@@ -33,7 +33,9 @@ function shift(hex: string, amount: number): string {
   return toHex({ r: r + step, g: g + step, b: b + step });
 }
 
-export function tones(options: Options): { base: string; dark: string; light: string } {
+export interface Tones { base: string; dark: string; light: string }
+
+export function tones(options: Options): Tones {
   const base = toHex(parseHex(options.color));
   const amount = clamp(options.intensity, 5, 50) / 100;
   return { base, dark: shift(base, -amount), light: shift(base, amount) };
@@ -61,7 +63,9 @@ export function shadowValue(options: Options): string {
   ]);
 }
 
-export function properties(options: Options): Record<string, string> {
+export interface Properties extends Record<string, string> {}
+
+export function properties(options: Options): Properties {
   return {
     'border-radius': px(clamp(Math.round(options.radius), 0, 160)),
     background: background(options),

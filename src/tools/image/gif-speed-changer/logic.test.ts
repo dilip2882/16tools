@@ -413,7 +413,7 @@ describe('retimeGif on unusual block layouts', () => {
     0x3b,
   ];
 
-  const layouts: Record<string, number[]> = {
+  const layouts = {
     'a control block before each frame': [
       ...head(),
       ...control(5),
@@ -501,7 +501,7 @@ describe('retimeGif on unusual block layouts', () => {
       0x3b,
     ],
     'GIF87a with no control blocks': [...head('87a'), ...image, ...image, 0x3b],
-  };
+  } satisfies Record<string, number[]>;
 
   for (const [name, layout] of Object.entries(layouts)) {
     it(`agrees with readGif for ${name}`, () => {

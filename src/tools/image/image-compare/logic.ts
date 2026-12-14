@@ -79,11 +79,13 @@ export function diffReadout(stats: DiffStats, tolerance: number, notes: string[]
   return { summary, sections };
 }
 
+export interface SliderClips { first: string; second: string }
+
 /**
  * CSS clip paths for the slider view: the first image left of the divider, the second right of
  * it. Both are clipped, so transparent parts of either show the backdrop, never the other image.
  */
-export function sliderClips(position: number): { first: string; second: string } {
+export function sliderClips(position: number): SliderClips {
   return {
     first: code`inset(0 ${100 - position}% 0 0)`,
     second: code`inset(0 0 0 ${position}%)`,

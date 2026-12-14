@@ -339,8 +339,10 @@ export function layout(t: Triangle, size = 240, pad = 24): Drawing {
   };
 }
 
+export interface Drawable { triangles: Triangle[]; decimals: number }
+
 /** The triangles to draw for the current values, or none when they do not solve. */
-export function drawable(options: Options): { triangles: Triangle[]; decimals: number } {
+export function drawable(options: Options): Drawable {
   try {
     return { triangles: solveTriangle(options).triangles, decimals: decimalsOf(options) };
   } catch {

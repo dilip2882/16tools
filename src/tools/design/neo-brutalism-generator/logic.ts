@@ -2,7 +2,7 @@ import { px, readableOn, rule } from '@/engines/css-effects';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 
-export type Properties = Record<string, string>;
+export interface Properties extends Record<string, string> {}
 export interface State { selector: string; properties: Properties }
 
 const clamp = (value: number, min: number, max: number) =>

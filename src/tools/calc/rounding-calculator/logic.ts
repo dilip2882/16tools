@@ -143,8 +143,10 @@ export function toFixedExact(r: Rational, places: number): string {
   return `${negative ? '-' : ''}${whole}${p > 0 ? `.${fraction}` : ''}`;
 }
 
+export interface ExactDecimal { text: string; exact: boolean }
+
 /** The shortest exact decimal, or 20 rounded places marked approximate when it never ends. */
-export function exactDecimal(r: Rational): { text: string; exact: boolean } {
+export function exactDecimal(r: Rational): ExactDecimal {
   const places = terminatingPlaces(r);
   if (places !== undefined) return { text: toFixedExact(r, places), exact: true };
   return { text: toDecimalString(r, 20), exact: false };
@@ -201,7 +203,9 @@ function stepAfter(rounded: Rational, step: Step, options: Options): Step {
   return { unit: pow10(exponent), places: Math.max(0, -exponent) };
 }
 
-export function roundNumber(options: Options): { value: Rational; text: string; step: Step } {
+export interface RoundNumber { value: Rational; text: string; step: Step }
+
+export function roundNumber(options: Options): RoundNumber {
   const original = readNumber(options.number);
   const step = stepFor(options, original);
   const value = roundValue(original, step, options.rule);
