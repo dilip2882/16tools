@@ -4,6 +4,12 @@
  */
 import { s } from './strings';
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 export async function samplePdf(): Promise<File> {
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
   const pdf = await PDFDocument.create();
@@ -59,5 +65,5 @@ export async function samplePdf(): Promise<File> {
   }
 
   const bytes = await pdf.save();
-  return new File([bytes as Uint8Array<ArrayBuffer>], s.sampleName, { type: 'application/pdf' });
+  return new File([arrayBufferView(bytes)], s.sampleName, { type: 'application/pdf' });
 }

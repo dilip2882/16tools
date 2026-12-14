@@ -58,12 +58,11 @@ interface Source { blob: Blob; name: string; warning: string | null }
 interface Progress { fraction: number | null; label: string }
 interface Result { readout: ReadoutData; output: Blob | null; name: string; before: number }
 
-function unwrap<T extends object>(reply: T): Exclude<T, Refusal> {
+function unwrap<T extends object>(reply: T | Refusal): T {
   if ('refused' in reply) {
-    const { refused } = reply as Refusal;
-    throw new ToolError(refused.message, { detail: refused.detail });
+    throw new ToolError(reply.refused.message, { detail: reply.refused.detail });
   }
-  return reply as Exclude<T, Refusal>;
+  return reply;
 }
 
 function describeProgress(event: ProgressEvent): Progress {

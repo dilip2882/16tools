@@ -26,6 +26,14 @@ import { fields } from './options';
 import { entriesFromFiles, scanEntries, type EntryLike } from './scan';
 import { s } from './strings';
 
+function isEntryLike(entry: FileSystemEntry): entry is FileSystemEntry & EntryLike {
+  return entry.isFile || entry.isDirectory;
+}
+
+function asEntryLikes(entries: readonly FileSystemEntry[]): EntryLike[] {
+  return entries.filter(isEntryLike);
+}
+
 /*
  * A custom layout: no shell takes a folder. Folders arrive by drop (walked
  * as a tree of entries) or through a folder picker; loose files through a
@@ -128,7 +136,7 @@ export default function FolderSizeAnalyzer() {
       const entry = typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null;
       return entry !== null ? [entry] : [];
     });
-    if (roots.length > 0) void takeEntries(roots as unknown as EntryLike[]);
+    if (roots.length > 0) void takeEntries(asEntryLikes(roots));
     else takeFiles(event.dataTransfer.files);
   }
 
@@ -148,7 +156,10 @@ export default function FolderSizeAnalyzer() {
         }}
         onDragOver={(event) => event.preventDefault()}
         onDragLeave={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+          const related = event.relatedTarget;
+          if (!event.currentTarget.contains(related instanceof Node ? related : null)) {
+            setDragging(false);
+          }
         }}
         onDrop={onDrop}
         data-dragging={dragging || undefined}

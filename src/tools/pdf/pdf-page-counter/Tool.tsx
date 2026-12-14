@@ -75,7 +75,8 @@ export default function PdfPageCounter() {
     controller.current = own;
     try {
       while (pending.current.length > 0 && !own.signal.aborted) {
-        const file = pending.current.shift() as File;
+        const file = pending.current.shift();
+        if (!file) break; // the loop condition guarantees an item
         const result = await countOne(file, own.signal);
         if (own.signal.aborted) return;
         setResults((previous) => [...previous, result]);

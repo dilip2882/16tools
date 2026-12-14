@@ -110,13 +110,19 @@ function Swatches({
 const inkChoices = (colors: readonly string[]): Swatch[] =>
   colors.map((color) => ({ value: color, name: INK_NAMES[color] ?? color, color }));
 
+function isHighlightColor(value: string): value is HighlightColor {
+  return Object.hasOwn(HIGHLIGHTS, value);
+}
+
 const INK_CHOICES = inkChoices(INKS);
 const COVER_CHOICES = inkChoices(COVERS);
-const HIGHLIGHT_CHOICES: Swatch[] = (Object.keys(HIGHLIGHTS) as HighlightColor[]).map((key) => ({
-  value: key,
-  name: HIGHLIGHT_NAMES[key],
-  color: HIGHLIGHTS[key],
-}));
+const HIGHLIGHT_CHOICES: Swatch[] = Object.keys(HIGHLIGHTS)
+  .filter(isHighlightColor)
+  .map((key) => ({
+    value: key,
+    name: HIGHLIGHT_NAMES[key],
+    color: HIGHLIGHTS[key],
+  }));
 
 const FONT_OPTIONS = [
   { value: 'sans', label: s.fontSans },
@@ -232,7 +238,9 @@ export function OptionsBar({
           label={s.highlightColor}
           value={values.highlightColor}
           choices={HIGHLIGHT_CHOICES}
-          onChange={(next) => onStyle('highlightColor', next as HighlightColor)}
+          onChange={(next) => {
+            if (isHighlightColor(next)) onStyle('highlightColor', next);
+          }}
         />
       ) : null}
 

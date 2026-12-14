@@ -177,8 +177,8 @@ export function optimizeReadout(report: RecompressReport, plan: OptimizePlan): R
   } else if (!plan.images) {
     sections.push({ kind: 'note', tone: 'info', text: s.losslessImages(images.found) });
   } else {
-    const left = (Object.entries(images.skipped) as [SkipReason, number][]).filter(
-      ([, count]) => count > 0,
+    const left = Object.entries(images.skipped).filter(
+      (entry): entry is [SkipReason, number] => Object.hasOwn(REASONS, entry[0]) && entry[1] > 0,
     );
     if (left.length > 0) {
       sections.push({

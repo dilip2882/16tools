@@ -128,7 +128,7 @@ export function picturePixels(
 
 /** The resolution option as a number, refusing anything that is not one of the choices. */
 export function dpiOf(resolution: string): number {
-  if (!(RESOLUTIONS as readonly string[]).includes(resolution)) {
+  if (!RESOLUTIONS.some((choice) => choice === resolution)) {
     throw new ToolError(s.badResolution);
   }
   return Number(resolution);
@@ -153,7 +153,8 @@ export function pageList(numbers: readonly number[]): string {
   const parts: string[] = [];
   let index = 0;
   while (index < sorted.length) {
-    const start = sorted[index] as number;
+    const start = sorted[index];
+    if (start === undefined) break; // the loop condition keeps the index in range
     let end = start;
     while (sorted[index + 1] === end + 1) {
       end += 1;

@@ -276,7 +276,18 @@ export default function ExcelToPdf() {
                   variant="primary"
                   filename={built.name}
                   content={() =>
-                    new Blob([built.bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' })
+                    new Blob(
+                      [
+                        built.bytes.buffer instanceof ArrayBuffer
+                          ? new Uint8Array(
+                              built.bytes.buffer,
+                              built.bytes.byteOffset,
+                              built.bytes.byteLength,
+                            )
+                          : built.bytes.slice(),
+                      ],
+                      { type: 'application/pdf' },
+                    )
                   }
                 />
               ) : null

@@ -144,7 +144,11 @@ const STANDARD_NAMES: Record<FontKey, string> = {
   mono: code`Courier`,
   'mono-bold': code`Courier-Bold`,
 };
-const FONT_KEYS = Object.keys(STANDARD_NAMES) as FontKey[];
+function isFontKey(value: string): value is FontKey {
+  return Object.hasOwn(STANDARD_NAMES, value);
+}
+
+const FONT_KEYS = Object.keys(STANDARD_NAMES).filter(isFontKey);
 
 export const fontKey = (face: Face, bold: boolean): FontKey => (bold ? `${face}-bold` : face);
 
@@ -159,8 +163,16 @@ const LAST_STANDARD = 0x2122;
 export async function readFontTable(): Promise<FontTable> {
   const { PDFDocument } = await import('pdf-lib');
   const document = await PDFDocument.create();
-  const table = {} as FontTable;
+  const table: FontTable = {
+    sans: { widths: {} },
+    'sans-bold': { widths: {} },
+    serif: { widths: {} },
+    'serif-bold': { widths: {} },
+    mono: { widths: {} },
+    'mono-bold': { widths: {} },
+  };
   for (const key of FONT_KEYS) {
+    // SAFETY: pdf-lib types the standard font as its enum; the enum's values are these strings.
     const font = document.embedStandardFont(STANDARD_NAMES[key] as never);
     const widths: Record<string, number> = {};
     for (let point = 0x20; point <= LAST_STANDARD; point += 1) {
@@ -1397,6 +1409,7 @@ export async function editPdf(
   const fontFor = (key: FontKey) => {
     let font = fonts.get(key);
     if (!font) {
+      // SAFETY: pdf-lib types the standard font as its enum; the enum's values are these strings.
       font = document.embedStandardFont(STANDARD_NAMES[key] as never);
       fonts.set(key, font);
     }

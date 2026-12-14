@@ -52,7 +52,9 @@ const PAGE_RENDER_MS = 200;
 
 const timers: Timers = {
   set: (run, ms) => window.setTimeout(run, ms),
-  clear: (handle) => window.clearTimeout(handle as number),
+  clear: (handle) => {
+    if (typeof handle === 'number') window.clearTimeout(handle);
+  },
 };
 
 function speechAvailable(): boolean {

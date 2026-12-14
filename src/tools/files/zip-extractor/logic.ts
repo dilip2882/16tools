@@ -257,14 +257,14 @@ function unpack(
   // silently cut off a stream that holds more; with the spare byte it shows up
   // as a length that does not match.
   const out = new Uint8Array(entry.originalSize + 1);
-  let data: Uint8Array;
+  let data: Uint8Array<ArrayBuffer>;
   try {
     data = inflateSync(archive.subarray(entry.dataStart, dataEnd), { out });
   } catch (error) {
     throw damaged(error);
   }
   if (data.length !== entry.originalSize) throw damaged();
-  return data as Uint8Array<ArrayBuffer>;
+  return data;
 }
 
 /**

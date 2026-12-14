@@ -15,7 +15,8 @@ export async function buildImagesPdf(
   for (const [index, pagePlan] of plan.entries()) {
     const page = pdf.addPage([pagePlan.width, pagePlan.height]);
     for (const item of pagePlan.items) {
-      const block = images[item.image] as ImageBlock;
+      const block = images[item.image];
+      if (!block) continue; // item.image indexes images
       let image = embedded.get(item.image);
       if (!image) {
         image = await embedImage(pdf, block);

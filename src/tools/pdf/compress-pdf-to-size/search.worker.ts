@@ -26,11 +26,15 @@ async function refusing<T>(work: () => Promise<T>): Promise<T | Refusal> {
   }
 }
 
+function transferableBuffer(bytes: Uint8Array): ArrayBuffer {
+  return bytes.buffer instanceof ArrayBuffer ? bytes.buffer : bytes.slice().buffer;
+}
+
 /** The byte buffers a reply carries, each once, to hand over rather than copy. */
 function buffersOf(search: Search<Made>): ArrayBuffer[] {
   const buffers = new Set<ArrayBuffer>();
   for (const found of [search.fit, search.smallest]) {
-    if (found) buffers.add(found.payload.bytes.buffer as ArrayBuffer);
+    if (found) buffers.add(transferableBuffer(found.payload.bytes));
   }
   return [...buffers];
 }
@@ -64,7 +68,7 @@ const api = {
     if ('refused' in result) return result;
     if (result.report.outcome !== 'smaller') return { bytes: null, size: original.length };
     const { bytes } = result;
-    return transfer({ bytes, size: bytes.length }, [bytes.buffer as ArrayBuffer]);
+    return transfer({ bytes, size: bytes.length }, [transferableBuffer(bytes)]);
   },
 };
 

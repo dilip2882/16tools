@@ -7,6 +7,12 @@
 import { buildPptx, escapeXml } from '@/engines/pptx-slides';
 import { s } from './strings';
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 const EMU = 12_700;
 
 function xfrm(x: number, y: number, w: number, h: number): string {
@@ -96,7 +102,7 @@ export async function samplePresentation(): Promise<File> {
       },
     ],
   });
-  return new File([bytes as Uint8Array<ArrayBuffer>], s.sampleName, {
+  return new File([arrayBufferView(bytes)], s.sampleName, {
     type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   });
 }

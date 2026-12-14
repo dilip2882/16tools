@@ -3,6 +3,12 @@ import { openPdf } from '@/lib/vendor/pdfjs';
 import { pageCopier } from './copy-pages';
 import { s } from './strings';
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 export interface PdfInput { name: string; data: Uint8Array | ArrayBuffer }
 
 function isEncryptionError(cause: unknown): boolean {
@@ -142,7 +148,7 @@ export async function mergePdfs(
   }
   if (merged.getPageCount() === 0) throw new ToolError(s.thosePdfsContainNoPages);
   options.signal?.throwIfAborted();
-  return (await merged.save()) as Uint8Array<ArrayBuffer>;
+  return arrayBufferView(await merged.save());
 }
 
 /** "contract.pdf" + 2 more -> a sensible default name for the result. */

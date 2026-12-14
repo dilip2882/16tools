@@ -38,8 +38,14 @@ async function agreement(bodies: string[]): Promise<Uint8Array> {
   return pdf.save();
 }
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 const asFile = (bytes: Uint8Array, name: string) =>
-  new File([bytes as Uint8Array<ArrayBuffer>], name, { type: 'application/pdf' });
+  new File([arrayBufferView(bytes)], name, { type: 'application/pdf' });
 
 /** The original and the revised sample, in that order. */
 export async function samplePair(): Promise<[File, File]> {

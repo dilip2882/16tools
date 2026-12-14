@@ -131,7 +131,8 @@ export default function SearchMultiplePdfs() {
     controller.current = own;
     try {
       while (pending.current.length > 0 && !own.signal.aborted) {
-        const entry = pending.current.shift() as Entry;
+        const entry = pending.current.shift();
+        if (!entry) break; // the loop condition guarantees an item
         setReading({ key: entry.key, label: entry.file.name, fraction: null });
         const done = await readOne(entry, own.signal);
         if (own.signal.aborted) return;

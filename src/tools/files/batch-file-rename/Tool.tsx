@@ -65,10 +65,13 @@ interface DirectoryHandle {
 }
 type DirectoryPicker = (options: { mode: 'readwrite' }) => Promise<DirectoryHandle>;
 
+declare global {
+  var showDirectoryPicker: DirectoryPicker | undefined;
+}
+
 function directoryPicker(): DirectoryPicker | null {
   if (typeof window === 'undefined') return null;
-  const picker = (window as unknown as { showDirectoryPicker?: DirectoryPicker })
-    .showDirectoryPicker;
+  const picker = globalThis.showDirectoryPicker;
   return typeof picker === 'function' ? picker.bind(window) : null;
 }
 

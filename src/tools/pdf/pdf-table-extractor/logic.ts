@@ -264,7 +264,7 @@ export interface Sheet { name: string; rows: string[][] }
  * so nothing in it can run as a formula, except unambiguous numbers, which
  * are written as numbers.
  */
-export async function toXlsx(sheets: readonly Sheet[]): Promise<Uint8Array> {
+export async function toXlsx(sheets: readonly Sheet[]): Promise<Uint8Array<ArrayBuffer>> {
   const XLSX = await import('xlsx');
   const book = XLSX.utils.book_new();
   const names = sheetNames(sheets.map((sheet) => sheet.name));
@@ -277,8 +277,12 @@ export async function toXlsx(sheets: readonly Sheet[]): Promise<Uint8Array> {
     );
     XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(data), names[index]);
   });
-  const written: unknown = XLSX.write(book, { type: 'array', bookType: 'xlsx', compression: true });
-  return new Uint8Array(written as ArrayBuffer);
+  const written: ArrayBuffer = XLSX.write(book, {
+    type: 'array',
+    bookType: 'xlsx',
+    compression: true,
+  });
+  return new Uint8Array(written);
 }
 
 /** "Report.pdf" to "Report". */

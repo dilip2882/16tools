@@ -140,7 +140,12 @@ export function checkImage(
  * memory held and stalls the page while it is made.
  */
 export function imageBuffers(images: readonly Pick<ImageBlock, 'data'>[]): ArrayBuffer[] {
-  return [...new Set(images.map((image) => image.data.buffer as ArrayBuffer))];
+  const buffers = new Set<ArrayBuffer>();
+  for (const image of images) {
+    const buffer = image.data.buffer;
+    if (buffer instanceof ArrayBuffer) buffers.add(buffer);
+  }
+  return [...buffers];
 }
 
 export function pdfName(names: readonly string[]): string {

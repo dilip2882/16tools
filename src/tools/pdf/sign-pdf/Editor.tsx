@@ -77,10 +77,7 @@ interface Saved {
   hadDigitalSignature: boolean;
 }
 
-const dateOptions = fields.dateFormat.options as readonly {
-  value: (typeof fields.dateFormat.options)[number]['value'];
-  label: string;
-}[];
+const dateOptions = fields.dateFormat.options;
 
 export default function SignEditor({
   file,

@@ -261,7 +261,7 @@ export const DPI_CHOICES = [150, 200, 300] as const;
 /** The resolution chosen, as a number; anything else is refused. */
 export function chosenDpi(options: Pick<Options, 'dpi'>): number {
   const dpi = Number(options.dpi);
-  if (!(DPI_CHOICES as readonly number[]).includes(dpi)) throw new ToolError(s.badResolution);
+  if (!DPI_CHOICES.some((choice) => choice === dpi)) throw new ToolError(s.badResolution);
   return dpi;
 }
 

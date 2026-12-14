@@ -5,7 +5,6 @@ import {
   findTextUrls,
   MAX_LINKS,
   type FoundLink,
-  type LinkAnnotation,
 } from './logic';
 
 export interface Extracted { pageCount: number; links: FoundLink[]; truncated: boolean }
@@ -20,7 +19,9 @@ async function pageOfDestination(pdf: PDFDocumentProxy, dest: unknown): Promise<
       return Number.isInteger(target) && target >= 0 && target < pdf.numPages ? target + 1 : null;
     }
     if (target && typeof target === 'object' && 'num' in target && 'gen' in target) {
-      return (await pdf.getPageIndex(target as { num: number; gen: number })) + 1;
+      const { num, gen } = target;
+      if (typeof num !== 'number' || typeof gen !== 'number') return null;
+      return (await pdf.getPageIndex({ num, gen })) + 1;
     }
     return null;
   } catch {
@@ -55,7 +56,7 @@ export async function extractLinks(
       hooks.onPage(number, pdf.numPages);
       const page = await pdf.getPage(number);
       try {
-        const annotations = (await page.getAnnotations({ intent: 'display' })) as LinkAnnotation[];
+        const annotations = await page.getAnnotations({ intent: 'display' });
         for (const annotation of annotations) {
           const target = annotationTarget(annotation);
           if (target === null) continue;

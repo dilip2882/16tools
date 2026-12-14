@@ -119,8 +119,19 @@ export default function PdfScanEffect() {
                   ),
                 signal,
               );
+              const pixelData = done.data;
               glass.context.putImageData(
-                new ImageData(done.data as Uint8ClampedArray<ArrayBuffer>, size.width, size.height),
+                new ImageData(
+                  pixelData.buffer instanceof ArrayBuffer
+                    ? new Uint8ClampedArray(
+                        pixelData.buffer,
+                        pixelData.byteOffset,
+                        pixelData.byteLength,
+                      )
+                    : pixelData.slice(),
+                  size.width,
+                  size.height,
+                ),
                 0,
                 0,
               );

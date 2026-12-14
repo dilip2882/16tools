@@ -68,12 +68,11 @@ interface Result { readout: ReadoutData; output: Blob; name: string }
 type Report = (progress: Progress) => void;
 type Reply<K extends keyof OcrPdfWorkerApi> = Awaited<ReturnType<OcrPdfWorkerApi[K]>>;
 
-function unwrap<T extends object>(reply: T): Exclude<T, Refusal> {
+function unwrap<T extends object>(reply: T | Refusal): T {
   if ('refused' in reply) {
-    const { refused } = reply as Refusal;
-    throw new ToolError(refused.message, { detail: refused.detail });
+    throw new ToolError(reply.refused.message, { detail: reply.refused.detail });
   }
-  return reply as Exclude<T, Refusal>;
+  return reply;
 }
 
 /** Settles with `work`, or rejects with an AbortError as soon as `signal` fires. */
@@ -136,6 +135,7 @@ async function recognise(
   try {
     // Bytes, which the engine's types know by their Node name, go to its worker at once.
     const { data } = await untilAborted(
+      // SAFETY: tesseract.js types the bytes only by the Node name Buffer, but accepts them as-is.
       ocr.recognize(image as Buffer, {}, { blocks: true, text: false }),
       signal,
     );

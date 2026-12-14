@@ -145,19 +145,15 @@ export function dropFurniture(pages: readonly PageLines[]): Furniture {
   const kept = pages.map((page) => {
     const { lines } = page;
     let first = 0;
-    while (
-      first < EDGE_DEPTH &&
-      first < lines.length &&
-      furniture('top', lines[first] as TextLine)
-    ) {
+    while (first < EDGE_DEPTH && first < lines.length) {
+      const line = lines[first];
+      if (line === undefined || !furniture('top', line)) break;
       first += 1;
     }
     let end = lines.length;
-    while (
-      lines.length - end < EDGE_DEPTH &&
-      end > first &&
-      furniture('bottom', lines[end - 1] as TextLine)
-    ) {
+    while (lines.length - end < EDGE_DEPTH && end > first) {
+      const line = lines[end - 1];
+      if (line === undefined || !furniture('bottom', line)) break;
       end -= 1;
     }
     if (end === first && lines.length > 0) {
@@ -398,7 +394,8 @@ export function splitByBookmarks(
   for (const entry of entries) {
     let start = floor;
     while (start < paras.length) {
-      const para = paras[start] as Para;
+      const para = paras[start];
+      if (para === undefined) break; // the loop condition keeps the index in range
       if (para.page > entry.page) break;
       if (para.page === entry.page && (entry.top === null || para.y <= entry.top + 1)) break;
       start += 1;
@@ -569,11 +566,8 @@ const number = (value: unknown) =>
 /** Where a pdf.js destination array points: its page reference and, if it names one, a height. */
 export function destinationTarget(dest: unknown): { ref: unknown; top: number | null } | null {
   if (!Array.isArray(dest) || dest.length === 0) return null;
-  const [ref, mode, ...args] = dest as unknown[];
-  const name =
-    typeof mode === 'object' && mode !== null && 'name' in mode
-      ? String((mode as { name: unknown }).name)
-      : '';
+  const [ref, mode, ...args] = dest;
+  const name = typeof mode === 'object' && mode !== null && 'name' in mode ? String(mode.name) : '';
   let top: number | null = null;
   if (name === 'XYZ') top = number(args[1]);
   else if (name === 'FitH' || name === 'FitBH') top = number(args[0]);

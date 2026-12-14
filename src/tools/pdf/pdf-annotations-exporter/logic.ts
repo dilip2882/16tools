@@ -102,10 +102,14 @@ export function formatPdfDate(raw: unknown): string | null {
   return out;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
 function textOf(value: unknown): string | null {
   if (typeof value === 'string') return value;
-  if (typeof value === 'object' && value !== null) {
-    const str = (value as { str?: unknown }).str;
+  if (isRecord(value) && 'str' in value) {
+    const str = value.str;
     if (typeof str === 'string') return str;
   }
   return null;
@@ -138,9 +142,14 @@ export function cleanHighlighted(value: unknown): string | null {
   return clean === '' ? null : clean;
 }
 
+function isArrayLike(value: unknown): value is ArrayLike<unknown> {
+  if (typeof value !== 'object' || value === null || !('length' in value)) return false;
+  return typeof value.length === 'number';
+}
+
 function numberAt(list: unknown, index: number): number {
-  if (!list || typeof list !== 'object' || !('length' in list)) return 0;
-  const value = (list as ArrayLike<unknown>)[index];
+  if (!isArrayLike(list)) return 0;
+  const value = list[index];
   return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
@@ -150,8 +159,8 @@ function numberAt(list: unknown, index: number): number {
  * show their parent's text), grouped replies and shapes nobody commented on.
  */
 export function toAnnotation(raw: unknown, page: number): Annotation | null {
-  if (typeof raw !== 'object' || raw === null) return null;
-  const record = raw as Record<string, unknown>;
+  if (!isRecord(raw)) return null;
+  const record = raw;
   const subtype = typeof record.subtype === 'string' ? record.subtype : '';
   if (!TEXT_MARKUP.has(subtype) && !NOTES.has(subtype) && !SHAPES.has(subtype)) return null;
   // A grouped annotation is part of its parent, not a separate comment.

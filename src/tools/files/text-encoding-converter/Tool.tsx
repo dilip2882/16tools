@@ -40,26 +40,31 @@ import {
   MODE_LABELS,
   SOURCE_ENCODING_LABELS,
   TARGET_ENCODING_LABELS,
-  type FallbackStrategy,
-  type SourceEncodingId,
-  type TargetEncodingId,
   type ToolMode,
 } from './options';
 import { s } from './strings';
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
-const MODE_OPTIONS = (Object.keys(MODE_LABELS) as ToolMode[]).map((value) => ({
+function keysOf<T extends string>(record: Record<T, string>): T[] {
+  return Object.keys(record).filter((key): key is T => Object.hasOwn(record, key));
+}
+
+function isToolMode(value: string): value is ToolMode {
+  return Object.hasOwn(MODE_LABELS, value);
+}
+
+const MODE_OPTIONS = keysOf(MODE_LABELS).map((value) => ({
   value,
   label: MODE_LABELS[value],
 }));
 
-const TARGET_OPTIONS = (Object.keys(TARGET_ENCODING_LABELS) as TargetEncodingId[]).map((value) => ({
+const TARGET_OPTIONS = keysOf(TARGET_ENCODING_LABELS).map((value) => ({
   value,
   label: TARGET_ENCODING_LABELS[value],
 }));
 
-const FALLBACK_OPTIONS = (Object.keys(FALLBACK_LABELS) as FallbackStrategy[]).map((value) => ({
+const FALLBACK_OPTIONS = keysOf(FALLBACK_LABELS).map((value) => ({
   value,
   label: FALLBACK_LABELS[value],
 }));
@@ -245,7 +250,7 @@ export default function TextEncodingConverterTool() {
         ? s.encAscii
         : DETECTED_LABELS[detection.encoding]
       : s.encUtf8;
-    return (Object.keys(SOURCE_ENCODING_LABELS) as SourceEncodingId[]).map((value) => ({
+    return keysOf(SOURCE_ENCODING_LABELS).map((value) => ({
       value,
       label: value === 'auto' ? s.autoOption(detectedName) : SOURCE_ENCODING_LABELS[value],
     }));
@@ -279,7 +284,9 @@ export default function TextEncodingConverterTool() {
             label={s.modeLabel}
             options={MODE_OPTIONS}
             value={values.mode}
-            onChange={(mode) => set('mode', mode as ToolMode)}
+            onChange={(mode) => {
+              if (isToolMode(mode)) set('mode', mode);
+            }}
           />
           {values.mode === 'convert' && rawBytes ? (
             <div className="flex min-w-0 items-center gap-1.5 text-xs text-ink-soft">

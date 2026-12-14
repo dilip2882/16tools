@@ -31,7 +31,7 @@ export default function PdfToDocx() {
         const outputs: OutputFile[] = [
           {
             name: docxFileName(file.name),
-            blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: DOCX_TYPE }),
+            blob: new Blob([bytes], { type: DOCX_TYPE }),
           },
         ];
         const notes = notesText(model, read.skippedImages);

@@ -54,7 +54,7 @@ export function needsCurrentPassword(mode: Mode, state: SecurityState): boolean 
 }
 
 /** The mode writes new passwords (everything but removing them). */
-export function writesPasswords(mode: Mode): boolean {
+export function writesPasswords(mode: Mode): mode is Exclude<Mode, 'unlock'> {
   return mode !== 'unlock';
 }
 
@@ -91,6 +91,10 @@ export function requestFor(
  * asked to run, only fields with something typed in them are judged, so an
  * empty form is not a wall of complaints.
  */
+function isNewPasswordKey(value: string): value is keyof NewPasswords {
+  return value !== 'current' && Object.hasOwn(NO_PASSWORDS, value);
+}
+
 export function visibleProblems(
   problems: PasswordProblems,
   passwords: NewPasswords,
@@ -98,8 +102,10 @@ export function visibleProblems(
 ): PasswordProblems {
   if (submitted) return problems;
   const shown: PasswordProblems = {};
-  for (const key of Object.keys(problems) as (keyof NewPasswords)[]) {
-    if (passwords[key] !== '') shown[key] = problems[key];
+  for (const key of Object.keys(problems)) {
+    if (!isNewPasswordKey(key)) continue;
+    const problem = problems[key];
+    if (passwords[key] !== '' && problem !== undefined) shown[key] = problem;
   }
   return shown;
 }
@@ -123,7 +129,7 @@ export function passwordProblems(
   kept?: QpdfPermissions,
 ): PasswordProblems {
   if (!writesPasswords(mode)) return {};
-  return checkNewPasswords(passwords, requestFor(mode as Exclude<Mode, 'unlock'>, options, kept));
+  return checkNewPasswords(passwords, requestFor(mode, options, kept));
 }
 
 export type Phase = 'checking' | 'writing' | 'verifying';

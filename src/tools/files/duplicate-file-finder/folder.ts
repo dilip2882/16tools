@@ -24,6 +24,14 @@ export function droppedDirectories(data: DataTransfer | null): FileSystemEntry[]
   return folder ? entries : null;
 }
 
+function isFileEntry(entry: FileSystemEntry): entry is FileSystemFileEntry {
+  return entry.isFile;
+}
+
+function isDirectoryEntry(entry: FileSystemEntry): entry is FileSystemDirectoryEntry {
+  return entry.isDirectory;
+}
+
 function readBatch(reader: FileSystemDirectoryReader): Promise<FileSystemEntry[]> {
   return new Promise((resolve, reject) => reader.readEntries(resolve, reject));
 }
@@ -43,15 +51,15 @@ export async function walkEntries(
     signal?.throwIfAborted();
     const entry = stack.pop();
     if (!entry) break;
-    if (entry.isFile) {
-      const file = await fileOf(entry as FileSystemFileEntry);
+    if (isFileEntry(entry)) {
+      const file = await fileOf(entry);
       signal?.throwIfAborted();
       found.push({
         file,
         path: entry.fullPath.replace(/^\//, ''),
       });
-    } else if (entry.isDirectory) {
-      const reader = (entry as FileSystemDirectoryEntry).createReader();
+    } else if (isDirectoryEntry(entry)) {
+      const reader = entry.createReader();
       // readEntries returns a directory in batches and an empty batch at the end.
       for (let batch = await readBatch(reader); batch.length > 0; batch = await readBatch(reader)) {
         signal?.throwIfAborted();

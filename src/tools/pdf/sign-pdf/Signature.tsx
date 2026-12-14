@@ -66,10 +66,11 @@ const MOST_PAD_PIXELS = 2400;
 interface LiveStroke { id: number; rect: DOMRect; points: InkPoint[] }
 interface Scene { paths: Path2D[]; color: string; style: StrokeStyle }
 
-const STYLE_IDS = Object.keys(TYPED_STYLES) as Options['style'][];
+function isStyle(value: string): value is Options['style'] {
+  return Object.hasOwn(TYPED_STYLES, value);
+}
 
-const optionsOf = <K extends 'mode' | 'ink'>(key: K) =>
-  fields[key].options as readonly { value: Options[K]; label: string }[];
+const STYLE_IDS = Object.keys(TYPED_STYLES).filter(isStyle);
 
 function paintScene(canvas: HTMLCanvasElement | null, scene: Scene, stroke: LiveStroke | null) {
   const context = canvas?.getContext('2d');
@@ -296,7 +297,7 @@ export function SignaturePanel({
           setProblem(null);
           set('mode', mode);
         }}
-        options={optionsOf('mode')}
+        options={fields.mode.options}
       />
 
       {values.mode === 'draw' ? (
@@ -460,7 +461,7 @@ export function SignaturePanel({
           label={s.ink}
           value={values.ink}
           onChange={(ink) => set('ink', ink)}
-          options={optionsOf('ink')}
+          options={fields.ink.options}
         />
       ) : null}
       {values.mode === 'draw' ? (

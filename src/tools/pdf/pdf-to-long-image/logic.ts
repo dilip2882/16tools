@@ -198,7 +198,8 @@ export function pageList(numbers: readonly number[]): string {
   const sorted = [...new Set(numbers)].toSorted((a, b) => a - b);
   const groups: string[] = [];
   for (let at = 0; at < sorted.length;) {
-    const first = sorted[at] as number;
+    const first = sorted[at];
+    if (first === undefined) break; // the loop condition keeps the index in range
     let last = first;
     while (sorted[at + 1] === last + 1) {
       last += 1;

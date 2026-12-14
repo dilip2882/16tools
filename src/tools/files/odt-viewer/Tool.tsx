@@ -33,6 +33,10 @@ const worker = createWorkerClient<OdtWorkerApi>(
 
 interface Source { name: string; read: () => Promise<Uint8Array> }
 
+function transferableBuffer(bytes: Uint8Array): ArrayBuffer {
+  return bytes.buffer instanceof ArrayBuffer ? bytes.buffer : bytes.slice().buffer;
+}
+
 type View =
   | { status: 'idle' }
   | { status: 'loading'; name: string }
@@ -59,7 +63,7 @@ export default function OdtViewer() {
       const bytes = await source.read();
       current.signal.throwIfAborted();
       const document = await worker.run(
-        (api) => api.readOdt(transfer(bytes, [bytes.buffer as ArrayBuffer])),
+        (api) => api.readOdt(transfer(bytes, [transferableBuffer(bytes)])),
         current.signal,
       );
       if (!current.signal.aborted) setView({ status: 'ready', name: source.name, document });

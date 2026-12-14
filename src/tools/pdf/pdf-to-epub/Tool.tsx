@@ -142,7 +142,7 @@ export default function PdfToEpub() {
       const name = epubFileName(loaded.name);
       setMade({
         name,
-        blob: new Blob([result.bytes as Uint8Array<ArrayBuffer>], { type: 'application/epub+zip' }),
+        blob: new Blob([result.bytes], { type: 'application/epub+zip' }),
         chapters: result.chapters,
         source: result.source,
         missing: result.missing,

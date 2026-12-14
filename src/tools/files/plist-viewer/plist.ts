@@ -240,7 +240,9 @@ export function parseXmlPlist(text: string): PlistValue {
   const values = elementsOf(root);
   if (values.length === 0) throw new ToolError(s.noValue);
   if (values.length > 1) throw new ToolError(s.manyValues);
-  return readElement(values[0] as XmlElement);
+  const only = values[0];
+  if (!only) throw new ToolError(s.noValue);
+  return readElement(only);
 }
 
 const VALUE_ELEMENTS = new Set([
@@ -296,9 +298,11 @@ function readElement(element: XmlElement): PlistValue {
       if (children.length % 2 !== 0) throw new ToolError(s.oddDict);
       const entries: [string, PlistValue][] = [];
       for (let index = 0; index < children.length; index += 2) {
-        const key = children[index] as XmlElement;
+        const key = children[index];
+        const entry = children[index + 1];
+        if (!key || !entry) throw new ToolError(s.oddDict);
         if (key.name !== 'key') throw new ToolError(s.keyExpected(key.name));
-        entries.push([textOf(key), readElement(children[index + 1] as XmlElement)]);
+        entries.push([textOf(key), readElement(entry)]);
       }
       return { type: 'dict', value: entries };
     }
@@ -325,7 +329,7 @@ function readElement(element: XmlElement): PlistValue {
       const text = textOf(element).trim();
       const match = DATE.exec(text);
       if (!match) throw new ToolError(s.badDate(text));
-      const [, year, month, day, hour, minute, second] = match.map(Number) as number[];
+      const [, year, month, day, hour, minute, second] = match.map(Number);
       // Date.UTC reads years 0 to 99 as 1900 to 1999; setUTCFullYear does not.
       const check = new Date(0);
       check.setUTCFullYear(year!, month! - 1, day!);

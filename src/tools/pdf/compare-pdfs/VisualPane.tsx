@@ -29,7 +29,13 @@ import { pixelWorker } from './workers';
 type SetOption = <K extends keyof Options>(key: K, value: Options[K]) => void;
 
 const asImage = (pixels: Uint8ClampedArray, width: number, height: number) =>
-  new ImageData(pixels as Uint8ClampedArray<ArrayBuffer>, width, height);
+  new ImageData(
+    pixels.buffer instanceof ArrayBuffer
+      ? new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.byteLength)
+      : pixels.slice(),
+    width,
+    height,
+  );
 
 // Paper is white in both themes, as a PDF reader shows it.
 const PAPER = 'block h-auto w-full rounded-md border border-line bg-white shadow-lift';

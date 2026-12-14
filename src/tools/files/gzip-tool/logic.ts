@@ -89,12 +89,13 @@ export async function compress(
   format: Format,
   options: Pick<Options, 'level' | 'keepName'>,
   hooks: Hooks = {},
-): Promise<Uint8Array[]> {
+): Promise<Uint8Array<ArrayBuffer>[]> {
   const fflate = await import('fflate');
   hooks.signal?.throwIfAborted();
-  const level = Number(options.level) as 1 | 6 | 9;
-  const chunks: Uint8Array[] = [];
-  const onData = (chunk: Uint8Array) => {
+  const LEVELS = { '1': 1, '6': 6, '9': 9 } as const;
+  const level = LEVELS[options.level];
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  const onData = (chunk: Uint8Array<ArrayBuffer>) => {
     if (chunk.length > 0) chunks.push(chunk);
   };
   const stream =
@@ -115,7 +116,7 @@ export async function compress(
 }
 
 export interface Decompressed {
-  chunks: Uint8Array[];
+  chunks: Uint8Array<ArrayBuffer>[];
   size: number;
   members: number;
   storedName: string | null;
@@ -149,9 +150,13 @@ export function gzipStoredName(bytes: Uint8Array): string | null {
   return null;
 }
 
+function hasCode(value: unknown): value is { code?: unknown } {
+  return value instanceof Object;
+}
+
 function inflateError(error: unknown, name: string): ToolError {
   if (error instanceof ToolError) return error;
-  const code = (error as { code?: unknown } | null)?.code;
+  const code = hasCode(error) ? error.code : undefined;
   return new ToolError(code === 0 ? s.incomplete(name) : s.damaged(name));
 }
 
@@ -165,7 +170,7 @@ export async function decompress(
 ): Promise<Decompressed> {
   const fflate = await import('fflate');
   hooks.signal?.throwIfAborted();
-  const chunks: Uint8Array[] = [];
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
   let size = 0;
   let memberSize = 0;
   let members = 0;
@@ -173,7 +178,7 @@ export async function decompress(
   let crc = new Crc32();
   const adler = new Adler32();
 
-  const onData = (chunk: Uint8Array) => {
+  const onData = (chunk: Uint8Array<ArrayBuffer>) => {
     size += chunk.length;
     if (size > maxOutput) throw new ToolError(s.tooLarge(name));
     if (chunk.length === 0) return;

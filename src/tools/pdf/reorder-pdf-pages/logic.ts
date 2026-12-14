@@ -21,13 +21,17 @@ export function orderGroups(numbers: readonly number[]): string[] {
   const groups: string[] = [];
   let at = 0;
   while (at < numbers.length) {
-    const first = numbers[at] as number;
-    const step = (numbers[at + 1] as number | undefined) === first + 1 ? 1 : -1;
+    const first = numbers[at];
+    if (first === undefined) break; // the loop condition keeps the index in range
+    const step = numbers[at + 1] === first + 1 ? 1 : -1;
     let end = at;
-    while (end + 1 < numbers.length && numbers[end + 1] === (numbers[end] as number) + step) {
+    while (end + 1 < numbers.length) {
+      const endValue = numbers[end];
+      if (endValue === undefined || numbers[end + 1] !== endValue + step) break;
       end += 1;
     }
-    groups.push(end === at ? String(first) : code`${first}-${numbers[end] as number}`);
+    const last = numbers[end];
+    groups.push(end === at || last === undefined ? String(first) : code`${first}-${last}`);
     at = end + 1;
   }
   return groups;

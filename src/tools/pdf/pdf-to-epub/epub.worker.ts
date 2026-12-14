@@ -11,7 +11,7 @@ const api = {
     options: Options,
   ): Promise<EpubResult> {
     const result = await makeEpub(pages, outline, meta, options);
-    return transfer(result, [result.bytes.buffer as ArrayBuffer]);
+    return transfer(result, [result.bytes.buffer]);
   },
 };
 export type EpubWorkerApi = typeof api;

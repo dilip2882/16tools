@@ -3,6 +3,12 @@ import { openPdf } from '@/lib/vendor/pdfjs';
 import { pageCopier } from './copy-pages';
 import { s } from './strings';
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 export type SplitMode = 'ranges' | 'each' | 'chunks';
 
 export interface SplitOptions {
@@ -163,7 +169,7 @@ export async function splitPdf(
     for (const page of copyPages(part, group.pages)) part.addPage(page);
     outputs.push({
       name: `${base}-${group.label}.pdf`,
-      data: (await part.save()) as Uint8Array<ArrayBuffer>,
+      data: arrayBufferView(await part.save()),
       pages: group.pages.length,
     });
   }

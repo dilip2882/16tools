@@ -126,8 +126,8 @@ export function fitColumns(
   if (sum(los) * fontSize <= available + EPSILON) {
     const widths = columnWidths(
       all.map((index) => ({
-        min: (los[index] as number) * fontSize,
-        max: (his[index] as number) * fontSize,
+        min: (los[index] ?? 0) * fontSize,
+        max: (his[index] ?? 0) * fontSize,
       })),
       available,
     );
@@ -144,8 +144,8 @@ export function fitColumns(
     }
   }
   const size = fit === 'shrink' ? Math.min(fontSize, MIN_FONT_SIZE) : fontSize;
-  const lo = (index: number) => (los[index] as number) * size;
-  const hi = (index: number) => (his[index] as number) * size;
+  const lo = (index: number) => (los[index] ?? 0) * size;
+  const hi = (index: number) => (his[index] ?? 0) * size;
   const asked = Math.max(0, Math.min(labelColumns, naturals.length - 1));
   let labels = asked;
   while (labels > 0 && sum(all.slice(0, labels).map(lo)) > available * LABEL_SHARE) labels -= 1;
@@ -260,7 +260,8 @@ function measureTable(
       });
       if (missingHere) found.missingCells += 1;
       const widths = naturalWidths(prepared);
-      const natural = naturals[column] as Natural;
+      const natural = naturals[column];
+      if (!natural) continue; // one entry per column
       natural.min = Math.max(natural.min, widths.min);
       natural.max = Math.max(natural.max, widths.max);
       const index = rowIndex * columns + column;
@@ -359,8 +360,8 @@ function cellLines(
   metrics: FontMetrics,
 ): number {
   const room = width - 2 * PAD_X * size;
-  if ((measured.maxLine[index] as number) * size <= room + EPSILON) {
-    return measured.hardLines[index] as number;
+  if ((measured.maxLine[index] ?? 0) * size <= room + EPSILON) {
+    return measured.hardLines[index] ?? 0;
   }
   return breakLines(
     prepareCell(text, size, bold, metrics, () => {}),
@@ -377,7 +378,7 @@ function paginate(
   size: number,
 ): { chunks: Chunk[]; repeated: boolean; splitRows: number } {
   let header = 0;
-  for (let row = 0; row < headerCount; row += 1) header += heights[row] as number;
+  for (let row = 0; row < headerCount; row += 1) header += heights[row] ?? 0;
   const repeated = headerCount > 0 && header <= available * HEADER_SHARE + EPSILON;
   const top = repeated ? header : 0;
   const lineHeight = size * LINE;
@@ -392,7 +393,8 @@ function paginate(
   };
   let splitRows = 0;
   for (let row = repeated ? headerCount : 0; row < heights.length; row += 1) {
-    const height = heights[row] as number;
+    const height = heights[row];
+    if (height === undefined) continue; // the loop keeps the row in range
     if (used + height <= available + EPSILON) {
       current.segments.push({ row, from: 0, to: Infinity, height });
       used += height;
@@ -405,7 +407,8 @@ function paginate(
       continue;
     }
     splitRows += 1;
-    const count = lines[row] as number;
+    const count = lines[row];
+    if (count === undefined) continue; // the loop keeps the row in range
     let from = 0;
     while (from < count) {
       let fits = Math.floor((available - used - padding + EPSILON) / lineHeight);
@@ -454,7 +457,7 @@ export function planSheets(
 
   const headerCounts = tables.map((table) => Math.min(options.headerRows, table.rows.length));
   const measures = tables.map((table, index) =>
-    measureTable(table, headerCounts[index] as number, metrics, found, tick),
+    measureTable(table, headerCounts[index] ?? 0, metrics, found, tick),
   );
 
   const upright = options.page;
@@ -473,8 +476,9 @@ export function planSheets(
   doneRows = 0;
   let pageCount = 0;
   const planned = tables.map((table, tableIndex): Planned => {
-    const measured = measures[tableIndex] as Measured;
-    const headerCount = headerCounts[tableIndex] as number;
+    const measured = measures[tableIndex];
+    if (!measured) throw new Error('missing measurement');
+    const headerCount = headerCounts[tableIndex] ?? 0;
     const fit = fitColumns(
       measured.naturals,
       available,
@@ -496,7 +500,7 @@ export function planSheets(
             rowIndex * columns + column,
             measured,
             fit.size,
-            band.widths[position] as number,
+            band.widths[position] ?? 0,
             rowIndex < headerCount,
             metrics,
           );
@@ -610,12 +614,13 @@ export function planSheets(
     let y = tableTop;
 
     const drawRow = (row: number, from: number, to: number, height: number) => {
-      const source = table.rows[row] as TableRow;
+      const source = table.rows[row];
+      if (!source) return; // the row comes from table.rows
       const bold = row < headerCount;
       band.columns.forEach((column, position) => {
         const text = source.cells[column] ?? '';
         if (text === '') return;
-        const room = (band.widths[position] as number) - 2 * padX;
+        const room = (band.widths[position] ?? 0) - 2 * padX;
         const right = !bold && source.numeric?.has(column) === true;
         const breakCell = () =>
           breakLines(prepareCell(text, size, bold, metrics, found.note), room, metrics);
@@ -634,7 +639,7 @@ export function planSheets(
           placeLine(
             result,
             line,
-            (xs[position] as number) + padX + offset,
+            (xs[position] ?? 0) + padX + offset,
             y + padY + index * lineHeight,
           );
         });
@@ -646,7 +651,7 @@ export function planSheets(
     let headerBottom = tableTop;
     if (chunk.header) {
       for (let row = 0; row < headerCount; row += 1) {
-        drawRow(row, 0, Infinity, heights[row] as number);
+        drawRow(row, 0, Infinity, heights[row] ?? 0);
       }
       headerBottom = y;
       result.back.push({

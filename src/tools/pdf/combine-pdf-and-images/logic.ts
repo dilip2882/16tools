@@ -77,7 +77,11 @@ function crc32(bytes: Uint8Array, start: number, end: number): number {
   }
   let crc = ~0;
   for (let at = start; at < end; at += 1) {
-    crc = (crcTable[(crc ^ (bytes[at] as number)) & 0xff] as number) ^ (crc >>> 8);
+    const byte = bytes[at];
+    if (byte === undefined) continue; // the loop keeps `at` in range
+    const value = crcTable[(crc ^ byte) & 0xff];
+    if (value === undefined) continue; // the table has 256 entries
+    crc = value ^ (crc >>> 8);
   }
   return ~crc >>> 0;
 }
@@ -138,12 +142,18 @@ export function checkPngIntact(bytes: Uint8Array, name: string): PngLayout {
     if (crc32(bytes, at + 4, end) !== view.getUint32(end)) throw pngDamaged(name);
     if (!header) {
       if (type !== 'IHDR' || length !== 13) throw pngDamaged(name);
+      const depth = bytes[at + 16];
+      const colour = bytes[at + 17];
+      const interlace = bytes[at + 20];
+      if (depth === undefined || colour === undefined || interlace === undefined) {
+        throw pngDamaged(name);
+      }
       header = {
         width: view.getUint32(at + 8),
         height: view.getUint32(at + 12),
-        depth: bytes[at + 16] as number,
-        colour: bytes[at + 17] as number,
-        interlace: bytes[at + 20] as number,
+        depth,
+        colour,
+        interlace,
       };
       const depths = PNG_DEPTHS[header.colour];
       if (

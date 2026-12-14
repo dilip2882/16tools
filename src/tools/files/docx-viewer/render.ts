@@ -196,6 +196,10 @@ function isPicture(value: string): boolean {
  * address), and every address, handler and style that could load or run
  * something from outside the file is removed.
  */
+function hasStyle(element: Element): element is Element & { style: CSSStyleDeclaration } {
+  return 'style' in element;
+}
+
 export function neutralise(
   root: ParentNode,
 ): Pick<RenderReport, 'webLinks' | 'blockedLinks' | 'removedStyles'> {
@@ -268,8 +272,8 @@ export function neutralise(
         element.removeAttribute(attribute.name);
       }
     }
-    if (element.hasAttribute('style') && 'style' in element) {
-      trimSizes((element as HTMLElement).style);
+    if (element.hasAttribute('style') && hasStyle(element)) {
+      trimSizes(element.style);
     }
     if (tag === 'a' && !element.hasAttribute('href')) {
       element.removeAttribute('target');
@@ -294,7 +298,7 @@ function paint(): Promise<void> {
  * detached container, neutralised and ready to be put in the page.
  */
 export async function renderDocx(
-  bytes: Uint8Array,
+  bytes: Uint8Array<ArrayBuffer>,
   options: Options,
   {
     signal,
@@ -316,7 +320,7 @@ export async function renderDocx(
 }
 
 async function layOut(
-  bytes: Uint8Array,
+  bytes: Uint8Array<ArrayBuffer>,
   options: Options,
   signal: AbortSignal | undefined,
   progress: ((label: string) => void) | undefined,
@@ -343,8 +347,10 @@ async function layOut(
   progress?.(labels.reading);
   await paint();
   throwIfAborted(signal);
-  const parsed = (await parseAsync(new Blob([bytes as Uint8Array<ArrayBuffer>]), settings)) as
-    ParsedDocument | undefined;
+  const parsed: ParsedDocument | undefined = await parseAsync(
+    new Blob([bytes]),
+    settings,
+  );
   throwIfAborted(signal);
 
   if (!parsed) throw new TypeError('docx-preview returned no document');

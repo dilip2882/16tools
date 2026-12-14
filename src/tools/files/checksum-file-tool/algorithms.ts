@@ -15,7 +15,11 @@ export const ALGORITHMS = {
 
 export type AlgorithmId = keyof typeof ALGORITHMS;
 
-export const ALGORITHM_IDS = Object.keys(ALGORITHMS) as AlgorithmId[];
+function isAlgorithmId(id: string): id is AlgorithmId {
+  return Object.hasOwn(ALGORITHMS, id);
+}
+
+export const ALGORITHM_IDS = Object.keys(ALGORITHMS).filter(isAlgorithmId);
 
 /** The algorithm whose hex digest has this many characters, if any. */
 export function algorithmForLength(length: number): AlgorithmId | null {

@@ -51,8 +51,12 @@ interface Writable {
 interface SaveHandle { createWritable(): Promise<Writable> }
 type SavePicker = (options: { suggestedName: string }) => Promise<SaveHandle>;
 
+declare global {
+  var showSaveFilePicker: SavePicker | undefined;
+}
+
 function picker(): SavePicker | null {
-  const candidate = (globalThis as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
+  const candidate = globalThis.showSaveFilePicker;
   return typeof candidate === 'function' ? candidate.bind(globalThis) : null;
 }
 

@@ -34,6 +34,14 @@ import { folderTree } from './logic';
 import { fields } from './options';
 import { s } from './strings';
 
+function isEntryLike(entry: FileSystemEntry): entry is FileSystemEntry & EntryLike {
+  return entry.isFile || entry.isDirectory;
+}
+
+function asEntryLikes(entries: readonly FileSystemEntry[]): EntryLike[] {
+  return entries.filter(isEntryLike);
+}
+
 /*
  * A custom layout, because no shell takes a folder. A dropped folder is walked
  * as a tree of entries, which also reveals empty folders; a picked folder
@@ -144,7 +152,7 @@ export default function FolderTreeGenerator() {
       const entry = typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null;
       return entry !== null ? [entry] : [];
     });
-    if (roots.length > 0) void takeEntries(roots as unknown as EntryLike[]);
+    if (roots.length > 0) void takeEntries(asEntryLikes(roots));
     else takeFiles(event.dataTransfer.files);
   }
 
@@ -173,7 +181,10 @@ export default function FolderTreeGenerator() {
         }}
         onDragOver={(event) => event.preventDefault()}
         onDragLeave={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+          const related = event.relatedTarget;
+          if (!event.currentTarget.contains(related instanceof Node ? related : null)) {
+            setDragging(false);
+          }
         }}
         onDrop={onDrop}
         data-dragging={dragging || undefined}

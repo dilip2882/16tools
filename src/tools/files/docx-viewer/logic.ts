@@ -27,7 +27,7 @@ export interface ZipEntry {
 
 export interface UnpackedDocx {
   /** The same parts, repacked without compression and with honest sizes. */
-  bytes: Uint8Array;
+  bytes: Uint8Array<ArrayBuffer>;
   parts: number;
   pictures: number;
   unpackedBytes: number;

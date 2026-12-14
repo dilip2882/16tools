@@ -85,9 +85,10 @@ export function contentSource(
       const length = Math.max(0, Math.min(CHUNK_BYTES, size - offset));
       if (fill === 'zeros') return length === zeros.length ? zeros : zeros.slice(0, length);
       if (fill === 'random') return random(length);
-      const block = tile as Uint8Array;
-      const phase = offset % (pattern as Uint8Array).length;
-      return block.slice(phase, phase + length);
+      // Text fill sets both above; the throw only satisfies the type checker.
+      if (tile === null || pattern === null) throw new ToolError(s.emptyPattern);
+      const phase = offset % pattern.length;
+      return tile.slice(phase, phase + length);
     },
   };
 }

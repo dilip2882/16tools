@@ -707,7 +707,7 @@ let binaryExts: Set<string> | null = null;
 export function knownBinaryExtensions(): Set<string> {
   if (!binaryExts) {
     binaryExts = new Set<string>();
-    for (const type of Object.values(TYPES) as Detected[]) {
+    for (const type of Object.values(TYPES)) {
       if (type.family === 'text') continue;
       for (const ext of type.exts) binaryExts.add(ext);
     }

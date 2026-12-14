@@ -34,11 +34,15 @@ const KIND_EXTS: Record<Exclude<Kind, 'other'>, string> = {
 
 let kindByExt: Map<string, Kind> | null = null;
 
+function keysOf<T extends string>(record: Record<T, string>): T[] {
+  return Object.keys(record).filter((key): key is T => Object.hasOwn(record, key));
+}
+
 function kindOf(ext: string): Kind {
   if (!kindByExt) {
     kindByExt = new Map();
-    for (const [kind, list] of Object.entries(KIND_EXTS) as [Kind, string][]) {
-      for (const e of list.split(' ')) if (!kindByExt.has(e)) kindByExt.set(e, kind);
+    for (const kind of keysOf(KIND_EXTS)) {
+      for (const e of KIND_EXTS[kind].split(' ')) if (!kindByExt.has(e)) kindByExt.set(e, kind);
     }
   }
   return kindByExt.get(ext) ?? 'other';
@@ -56,6 +60,14 @@ const KIND_LABEL: Record<Kind, string> = {
   program: s.kindProgram,
   other: s.kindOther,
 };
+
+function isKind(value: string): value is Kind {
+  return Object.hasOwn(KIND_LABEL, value);
+}
+
+function kindLabel(name: string): string {
+  return isKind(name) ? KIND_LABEL[name] : KIND_LABEL.other;
+}
 
 interface Group { name: string; size: number; count: number }
 
@@ -173,13 +185,13 @@ export function analyze(entries: readonly Entry[], options: Options): Readout {
         { label: s.folderCount, value: formatNumber(summary.folders.length, 0) },
       ],
     });
-    const kinds = sortGroups(summary.kinds, options.sort, (g) => KIND_LABEL[g.name as Kind]);
+    const kinds = sortGroups(summary.kinds, options.sort, (g) => kindLabel(g.name));
     sections.push({
       kind: 'table',
       title: s.byKind,
       columns: [s.colKind, s.colFiles, s.colSize, s.colShare],
       rows: kinds.map((g) => [
-        KIND_LABEL[g.name as Kind],
+        kindLabel(g.name),
         formatNumber(g.count, 0),
         formatBytes(g.size),
         share(g.size, total),

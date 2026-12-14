@@ -82,7 +82,7 @@ export default function Results({ name, doc, found, update, values, set }: Resul
       const data = await toXlsx(
         tables.map((t) => ({ name: s.sheetName(t.page, t.index), rows: t.rows })),
       );
-      return new Blob([data as Uint8Array<ArrayBuffer>], { type: XLSX_TYPE });
+      return new Blob([data], { type: XLSX_TYPE });
     }
     const files = tables.map((t) => ({
       name: tableFileName(base, t.page, t.index, 'csv'),
@@ -109,7 +109,19 @@ export default function Results({ name, doc, found, update, values, set }: Resul
           <FieldsForm
             fields={SAVE_FIELDS}
             values={values}
-            onChange={(key, value) => set(key, value as Options[typeof key])}
+            onChange={(key, value: string) => {
+              switch (key) {
+                case 'output':
+                  if (value === 'csv' || value === 'xlsx') set('output', value);
+                  break;
+                case 'wrap':
+                  if (value === 'newline' || value === 'space') set('wrap', value);
+                  break;
+                case 'formulas':
+                  if (value === 'protect' || value === 'keep') set('formulas', value);
+                  break;
+              }
+            }}
             layout="row"
           />
           {tableCount > 0 ? (

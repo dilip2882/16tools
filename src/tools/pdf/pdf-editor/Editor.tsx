@@ -353,7 +353,7 @@ export default function EditorDesk({
       return;
     }
     const id = code`e${(minted.current += 1)}`;
-    const annotation = { ...draft, id, page: current } as Annotation;
+    const annotation: Annotation = { ...draft, id, page: current };
     // A text box and the words typed into it right away are one step to undo.
     if (then === 'edit') typing.current += 1;
     apply((list) => [...list, annotation], then === 'edit' ? typingTag(id) : null);
@@ -831,7 +831,9 @@ export default function EditorDesk({
                     const start = press.current;
                     press.current = null;
                     const id = markIdOf(event.target);
-                    if (!id || (event.target as Element).closest('textarea')) return;
+                    if (!id || (event.target instanceof Element && event.target.closest('textarea'))) {
+                      return;
+                    }
                     // Not every browser gives a clicked button the keyboard; arrow keys need it.
                     desk.current
                       ?.querySelector<HTMLElement>(code`[data-stage-mark="${id}"] button`)

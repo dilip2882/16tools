@@ -44,7 +44,8 @@ export function decodeBencode(bytes: Uint8Array): BValue {
     let value = 0;
     let digits = 0;
     while (pos < bytes.length && bytes[pos] !== stop) {
-      const byte = bytes[pos] as number;
+      const byte = bytes[pos];
+      if (byte === undefined) fail();
       if (byte < ZERO || byte > NINE) fail();
       value = value * 10 + (byte - ZERO);
       digits++;
@@ -91,7 +92,8 @@ export function decodeBencode(bytes: Uint8Array): BValue {
       const entries = new Map<string, BValue>();
       while (bytes[pos] !== E) {
         if (pos >= bytes.length) fail();
-        const keyByte = bytes[pos] as number;
+        const keyByte = bytes[pos];
+        if (keyByte === undefined) fail();
         if (keyByte < ZERO || keyByte > NINE) fail();
         const key = UTF8.decode(readBytes());
         entries.set(key, read(depth + 1));

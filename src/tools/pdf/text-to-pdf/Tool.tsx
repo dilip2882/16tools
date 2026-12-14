@@ -244,9 +244,18 @@ export default function TextToPdf() {
         ? [
             {
               name: built.name,
-              blob: new Blob([built.bytes as Uint8Array<ArrayBuffer>], {
-                type: 'application/pdf',
-              }),
+              blob: new Blob(
+                [
+                  built.bytes.buffer instanceof ArrayBuffer
+                    ? new Uint8Array(
+                        built.bytes.buffer,
+                        built.bytes.byteOffset,
+                        built.bytes.byteLength,
+                      )
+                    : built.bytes.slice(),
+                ],
+                { type: 'application/pdf' },
+              ),
             },
           ]
         : [],

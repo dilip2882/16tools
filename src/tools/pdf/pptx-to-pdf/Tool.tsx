@@ -127,7 +127,9 @@ export default function PptxToPdf() {
       const conversion = await worker.run(
         (api) =>
           api.convert(
-            transfer(bytes, [bytes.buffer as ArrayBuffer]),
+            transfer(bytes, [
+              bytes.buffer instanceof ArrayBuffer ? bytes.buffer : bytes.slice().buffer,
+            ]),
             values,
             // Progress travels on its own channel and can arrive after the result
             // (Firefox, Safari): it only ever updates a job that is still running.
@@ -227,9 +229,18 @@ export default function PptxToPdf() {
                   filename={done.name}
                   type="application/pdf"
                   content={() =>
-                    new Blob([done.conversion.bytes as Uint8Array<ArrayBuffer>], {
-                      type: 'application/pdf',
-                    })
+                    new Blob(
+                      [
+                        done.conversion.bytes.buffer instanceof ArrayBuffer
+                          ? new Uint8Array(
+                              done.conversion.bytes.buffer,
+                              done.conversion.bytes.byteOffset,
+                              done.conversion.bytes.byteLength,
+                            )
+                          : done.conversion.bytes.slice(),
+                      ],
+                      { type: 'application/pdf' },
+                    )
                   }
                 />
               ) : null

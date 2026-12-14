@@ -181,7 +181,8 @@ export function pageRanges(numbers: readonly number[], limit = 12): string {
   const sorted = [...new Set(numbers)].toSorted((a, b) => a - b);
   const groups: { text: string; pages: number }[] = [];
   for (let at = 0; at < sorted.length; at += 1) {
-    const start = sorted[at] as number;
+    const start = sorted[at];
+    if (start === undefined) break; // the loop condition keeps the index in range
     let end = start;
     while (sorted[at + 1] === end + 1) {
       at += 1;

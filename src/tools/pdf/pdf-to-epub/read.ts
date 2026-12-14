@@ -27,13 +27,15 @@ export interface PdfBook {
 const MAX_BOOKMARKS = 5000;
 const MAX_DEPTH = 3;
 
-function infoText(info: unknown, key: string): string | null {
-  if (typeof info !== 'object' || info === null) return null;
-  const value = (info as Record<string, unknown>)[key];
-  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
 }
 
-interface OutlineNode { title?: unknown; dest?: unknown; items?: unknown }
+function infoText(info: unknown, key: string): string | null {
+  if (!isRecord(info)) return null;
+  const value = info[key];
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
+}
 
 async function readOutline(pdf: PDFDocumentProxy, signal?: AbortSignal): Promise<OutlineEntry[]> {
   let tree: unknown;
@@ -45,7 +47,7 @@ async function readOutline(pdf: PDFDocumentProxy, signal?: AbortSignal): Promise
   const entries: OutlineEntry[] = [];
   const walk = async (nodes: unknown, depth: number): Promise<void> => {
     if (!Array.isArray(nodes) || depth >= MAX_DEPTH) return;
-    for (const node of nodes as OutlineNode[]) {
+    for (const node of nodes) {
       if (entries.length >= MAX_BOOKMARKS) return;
       signal?.throwIfAborted();
       if (typeof node !== 'object' || node === null) continue;
@@ -54,12 +56,17 @@ async function readOutline(pdf: PDFDocumentProxy, signal?: AbortSignal): Promise
           typeof node.dest === 'string' ? await pdf.getDestination(node.dest) : node.dest;
         const target = destinationTarget(dest);
         if (target && typeof node.title === 'string') {
-          const page =
-            typeof target.ref === 'number'
-              ? target.ref + 1
-              : typeof target.ref === 'object' && target.ref !== null
-                ? (await pdf.getPageIndex(target.ref as Parameters<typeof pdf.getPageIndex>[0])) + 1
+          const ref = target.ref;
+          let page = NaN;
+          if (typeof ref === 'number') page = ref + 1;
+          else if (ref && typeof ref === 'object' && 'num' in ref && 'gen' in ref) {
+            const { num, gen } = ref;
+            const index =
+              typeof num === 'number' && typeof gen === 'number'
+                ? await pdf.getPageIndex({ num, gen })
                 : NaN;
+            page = index + 1;
+          }
           entries.push({ title: node.title, page, top: target.top, depth });
         }
       } catch {

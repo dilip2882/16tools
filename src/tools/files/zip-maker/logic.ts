@@ -176,7 +176,7 @@ export async function createZipFromFiles(
       failure ??= error;
       return;
     }
-    if (data.byteLength > 0) chunks.push(data as Uint8Array<ArrayBuffer>);
+    if (data.byteLength > 0) chunks.push(data);
   });
 
   for (const [index, file] of files.entries()) {

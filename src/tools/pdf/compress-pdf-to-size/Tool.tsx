@@ -76,12 +76,15 @@ interface Offer {
 }
 interface Result { readout: ReadoutData; output: Blob | null; name: string; fits: boolean }
 
-function unwrap<T extends object>(reply: T): Exclude<T, Refusal> {
+function unwrap<T extends object>(reply: T | Refusal): T {
   if ('refused' in reply) {
-    const { refused } = reply as Refusal;
-    throw new ToolError(refused.message, { detail: refused.detail });
+    throw new ToolError(reply.refused.message, { detail: reply.refused.detail });
   }
-  return reply as Exclude<T, Refusal>;
+  return reply;
+}
+
+function transferableBuffer(bytes: Uint8Array): ArrayBuffer {
+  return bytes.buffer instanceof ArrayBuffer ? bytes.buffer : bytes.slice().buffer;
 }
 
 function describeProgress({ attempt, step, event }: SearchProgress): Progress {
@@ -285,7 +288,7 @@ export default function CompressPdfToSize() {
                     api.fromPictures(
                       transfer(
                         pages,
-                        pages.map((page) => page.jpeg.buffer as ArrayBuffer),
+                        pages.map((page) => transferableBuffer(page.jpeg)),
                       ),
                       original.slice(),
                     ),

@@ -62,11 +62,15 @@ export function targetSize(source: Size, options: PipelineOptions): Size {
   return checked({ width: source.width * factor, height: source.height * factor });
 }
 
-const SAVEABLE: Record<string, SaveFormat> = {
+type SaveableType = 'image/jpeg' | 'image/png' | 'image/webp';
+const SAVEABLE: Record<SaveableType, SaveFormat> = {
   'image/jpeg': { mime: 'image/jpeg', extension: 'jpg' },
   'image/png': { mime: 'image/png', extension: 'png' },
   'image/webp': { mime: 'image/webp', extension: 'webp' },
 };
+function isSaveableType(value: string): value is SaveableType {
+  return Object.hasOwn(SAVEABLE, value);
+}
 // Camera formats hold photographs with no transparency, which JPEG suits far better than PNG.
 const PHOTO_ONLY = new Set(['image/heic', 'image/heif']);
 
@@ -84,18 +88,13 @@ export function outputFormat(
   transparent: () => boolean = () => true,
 ): SaveFormat {
   const type = inputType.toLowerCase();
-  if (format !== 'same') return SAVEABLE[`image/${format}`] as SaveFormat;
-  const kept = SAVEABLE[type];
+  if (format !== 'same') return SAVEABLE[`image/${format}`];
+  const kept = isSaveableType(type) ? SAVEABLE[type] : undefined;
   // A format this browser cannot write (Safari and WebP): JPEG, or PNG to keep transparency.
   if (kept && !writable.includes(kept.mime)) {
-    return SAVEABLE[transparent() ? 'image/png' : 'image/jpeg'] as SaveFormat;
+    return SAVEABLE[transparent() ? 'image/png' : 'image/jpeg'];
   }
-  return (
-    kept ??
-    (PHOTO_ONLY.has(type)
-      ? (SAVEABLE['image/jpeg'] as SaveFormat)
-      : (SAVEABLE['image/png'] as SaveFormat))
-  );
+  return kept ?? (PHOTO_ONLY.has(type) ? SAVEABLE['image/jpeg'] : SAVEABLE['image/png']);
 }
 
 /** The format each choice writes ("Same as original" is not one), for narrowing the choice. */
@@ -172,7 +171,7 @@ export async function zipOutputs(
       settled = true;
       signal?.removeEventListener('abort', onAbort);
       if (error) reject(new ToolError(s.zipFailed, { detail: error.message, cause: error }));
-      else resolve(data as Uint8Array<ArrayBuffer>);
+      else resolve(data);
     });
     if (!settled) {
       if (signal?.aborted) onAbort();

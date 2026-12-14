@@ -300,7 +300,7 @@ export async function openDeck(options: {
   // Zip dates start in 1980.
   const mtime = created.getFullYear() < 1980 ? new Date(1980, 0, 1) : created;
   const records: Blob[] = [];
-  const directory: Uint8Array[] = [];
+  const directory: Uint8Array<ArrayBuffer>[] = [];
   let offset = 0;
   let added = 0;
 
@@ -339,7 +339,7 @@ export async function openDeck(options: {
       view.setUint16(10, directory.length, true);
       view.setUint32(12, length, true);
       view.setUint32(16, offset, true);
-      return new Blob([...records, ...directory, end] as BlobPart[], { type: PPTX_TYPE });
+      return new Blob([...records, ...directory, end], { type: PPTX_TYPE });
     },
   };
 }

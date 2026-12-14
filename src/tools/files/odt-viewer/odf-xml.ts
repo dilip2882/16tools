@@ -63,11 +63,13 @@ export function attribute(part: OdfPart, element: XmlElement, wanted: string): s
 export function find(part: OdfPart, element: XmlElement, wanted: string): XmlElement | null {
   const stack: XmlElement[] = [element];
   while (stack.length > 0) {
-    const current = stack.pop() as XmlElement;
+    const current = stack.pop();
+    if (!current) break; // the loop condition guarantees an item
     if (current !== element && part.name(current.name) === wanted) return current;
     const children = elementsOf(current);
     for (let index = children.length - 1; index >= 0; index -= 1) {
-      stack.push(children[index] as XmlElement);
+      const child = children[index];
+      if (child) stack.push(child);
     }
   }
   return null;
@@ -78,10 +80,12 @@ export function plainText(element: XmlElement): string {
   let text = '';
   const stack: XmlNode[] = [element];
   while (stack.length > 0) {
-    const node = stack.pop() as XmlNode;
+    const node = stack.pop();
+    if (!node) break; // the loop condition guarantees an item
     if (node.kind === 'element') {
       for (let index = node.children.length - 1; index >= 0; index -= 1) {
-        stack.push(node.children[index] as XmlNode);
+        const child = node.children[index];
+        if (child) stack.push(child);
       }
     } else if (node.kind === 'text') text += decodeEntities(node.raw);
     else if (node.kind === 'cdata') text += node.raw.slice(9, -3);

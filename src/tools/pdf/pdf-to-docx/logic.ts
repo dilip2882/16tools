@@ -56,17 +56,35 @@ export function compose(outer: Matrix, inner: Matrix): Matrix {
   ];
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object';
+}
+
+function isArrayLike(value: unknown): value is ArrayLike<unknown> {
+  if (!isRecord(value) || !('length' in value)) return false;
+  return typeof value.length === 'number';
+}
+
 function asMatrix(value: unknown): Matrix | null {
-  if (value === null || typeof value !== 'object' || !('length' in value)) return null;
-  const list = value as ArrayLike<unknown>;
-  if (list.length !== 6) return null;
+  if (!isArrayLike(value) || value.length !== 6) return null;
   const numbers: number[] = [];
   for (let index = 0; index < 6; index += 1) {
-    const item = list[index];
+    const item = value[index];
     if (typeof item !== 'number' || !Number.isFinite(item)) return null;
     numbers.push(item);
   }
-  return numbers as unknown as Matrix;
+  const [a, b, c, d, e, f] = numbers;
+  if (
+    a === undefined ||
+    b === undefined ||
+    c === undefined ||
+    d === undefined ||
+    e === undefined ||
+    f === undefined
+  ) {
+    return null;
+  }
+  return [a, b, c, d, e, f];
 }
 
 export interface Box { x0: number; y0: number; x1: number; y1: number }
@@ -90,9 +108,9 @@ export function unitSquareBox(m: Matrix): Box {
 export function textQuarterTurns(items: readonly unknown[]): number {
   const weights = [0, 0, 0, 0];
   for (const item of items) {
-    if (item === null || typeof item !== 'object') continue;
-    const { str, transform } = item as { str?: unknown; transform?: unknown };
-    const matrix = asMatrix(transform);
+    if (!isRecord(item)) continue;
+    const str = item.str;
+    const matrix = asMatrix(item.transform);
     if (typeof str !== 'string' || !matrix) continue;
     const angle = Math.atan2(matrix[1], matrix[0]) / (Math.PI / 2);
     const turns = Math.round(angle);
@@ -134,8 +152,8 @@ export function transformBox(m: Matrix, box: Box): Box {
 /** Text items with their transforms turned by `m`; anything else as it was. */
 export function transformItems<T>(items: readonly T[], m: Matrix): T[] {
   return items.map((item) => {
-    if (item === null || typeof item !== 'object') return item;
-    const matrix = asMatrix((item as { transform?: unknown }).transform);
+    if (!isRecord(item)) return item;
+    const matrix = asMatrix(item.transform);
     return matrix ? { ...item, transform: [...compose(m, matrix)] } : item;
   });
 }
@@ -181,10 +199,7 @@ export function findImageDraws(
   for (let index = 0; index < fnArray.length && draws.length < limit; index += 1) {
     const fn = fnArray[index];
     const args = argsArray[index];
-    const list =
-      args !== null && typeof args === 'object' && 'length' in args
-        ? (args as ArrayLike<unknown>)
-        : [];
+    const list = isArrayLike(args) ? args : [];
     switch (fn) {
       case ops.save:
         push(null);
@@ -204,11 +219,7 @@ export function findImageDraws(
         break;
       case ops.beginGroup: {
         const group = list[0];
-        push(
-          group !== null && typeof group === 'object' && 'matrix' in group
-            ? asMatrix((group as { matrix: unknown }).matrix)
-            : null,
-        );
+        push(isRecord(group) ? asMatrix(group.matrix) : null);
         break;
       }
       case ops.paintImageXObject:
@@ -257,8 +268,8 @@ export interface RawImage {
 }
 
 export function isRawImage(value: unknown): value is RawImage {
-  if (value === null || typeof value !== 'object') return false;
-  const image = value as Record<string, unknown>;
+  if (!isRecord(value)) return false;
+  const image = value;
   return (
     typeof image.width === 'number' &&
     typeof image.height === 'number' &&
@@ -447,7 +458,7 @@ export async function writeDocx(
   model: DocumentModel,
   images: readonly EncodedImage[],
   title: string,
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   if (model.textCharacters === 0) throw new ToolError(s.noText, { detail: s.noTextHelp });
   const docx = await import('docx');
   const { Document, HeadingLevel, ImageRun, Packer, PageOrientation, Paragraph, TextRun } = docx;

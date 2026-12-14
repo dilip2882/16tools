@@ -131,7 +131,7 @@ export default function DocxViewer() {
           .flatMap((node) =>
             node instanceof HTMLElement ? [...node.querySelectorAll('section.docx')] : [],
           )
-          .at(0) as HTMLElement | undefined;
+          .find((section): section is HTMLElement => section instanceof HTMLElement);
         setFailure(null);
         setStopped(false);
         setShown({

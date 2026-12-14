@@ -38,7 +38,7 @@ export const MAX_OUTPUT_CHARS = 100_000;
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Obj = Record<string, Json>;
 
-function isObj(value: Json | undefined): value is Obj {
+function isObj(value: unknown): value is Obj {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -206,9 +206,9 @@ const EXTENSIONS: Record<string, string> = {
 
 export function parseNotebook(text: string): Notebook {
   if (!text.trim()) throw new ToolError(s.empty);
-  let root: Json;
+  let root: unknown;
   try {
-    root = JSON.parse(text) as Json;
+    root = JSON.parse(text);
   } catch {
     throw new ToolError(s.notJson);
   }
@@ -231,22 +231,17 @@ export function parseNotebook(text: string): Notebook {
   const meta = isObj(metadata) ? metadata : {};
   const languageInfo = own(meta, 'language_info');
   const kernelspec = own(meta, 'kernelspec');
+  const languageName = isObj(languageInfo) ? own(languageInfo, 'name') : undefined;
+  const kernelLanguage = isObj(kernelspec) ? own(kernelspec, 'language') : undefined;
+  const metaLanguage = own(meta, 'language');
   const language =
-    (isObj(languageInfo) && typeof own(languageInfo, 'name') === 'string'
-      ? (own(languageInfo, 'name') as string)
-      : null) ??
-    (isObj(kernelspec) && typeof own(kernelspec, 'language') === 'string'
-      ? (own(kernelspec, 'language') as string)
-      : null) ??
-    (typeof own(meta, 'language') === 'string' ? (own(meta, 'language') as string) : null);
-  const kernel =
-    isObj(kernelspec) && typeof own(kernelspec, 'display_name') === 'string'
-      ? (own(kernelspec, 'display_name') as string)
-      : null;
-  const declaredExtension =
-    isObj(languageInfo) && typeof own(languageInfo, 'file_extension') === 'string'
-      ? (own(languageInfo, 'file_extension') as string)
-      : null;
+    (typeof languageName === 'string' ? languageName : null) ??
+    (typeof kernelLanguage === 'string' ? kernelLanguage : null) ??
+    (typeof metaLanguage === 'string' ? metaLanguage : null);
+  const kernelName = isObj(kernelspec) ? own(kernelspec, 'display_name') : undefined;
+  const kernel = typeof kernelName === 'string' ? kernelName : null;
+  const fileExtension = isObj(languageInfo) ? own(languageInfo, 'file_extension') : undefined;
+  const declaredExtension = typeof fileExtension === 'string' ? fileExtension : null;
   const extension =
     declaredExtension && /^\.[A-Za-z0-9+_-]{1,10}$/.test(declaredExtension)
       ? declaredExtension

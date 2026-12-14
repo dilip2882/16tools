@@ -285,7 +285,7 @@ export function detectEncoding(bytes: Uint8Array): DetectionResult {
   const bom = detectBom(bytes);
 
   if (bom.kind !== 'none') {
-    const enc = bom.kind as DetectedEncodingId;
+    const enc = bom.kind;
     return {
       encoding: enc,
       confidence: 100,
@@ -423,7 +423,7 @@ export function detectEncoding(bytes: Uint8Array): DetectionResult {
 
   scored.sort((a, b) => b.confidence - a.confidence);
   const top = scored[0] ?? {
-    encoding: 'windows-1252' as DetectedEncodingId,
+    encoding: 'windows-1252',
     confidence: 60,
     reason: 'heuristic' as const,
   };

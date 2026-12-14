@@ -7,7 +7,6 @@ import {
   mmToPt,
   toPageSpace,
   type PageBox,
-  type StampPosition,
 } from '@/engines/pdf-stamp';
 import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
@@ -83,7 +82,7 @@ export function placeOnPage(
   const shrink = Math.min(1, room.width / width, room.height / height);
   width *= shrink;
   height *= shrink;
-  const { u, v } = anchorBox(shown, { width, height }, options.position as StampPosition, margin);
+  const { u, v } = anchorBox(shown, { width, height }, options.position, margin);
   return { u, v, width, height };
 }
 

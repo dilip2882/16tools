@@ -80,7 +80,9 @@ export function nestingOf(root: PlistValue): number {
   const stack: [PlistValue, number][] = [[root, 0]];
   const measured = new Map<PlistValue, number>();
   while (stack.length > 0) {
-    const [value, depth] = stack.pop() as [PlistValue, number];
+    const top = stack.pop();
+    if (!top) break; // the loop condition guarantees an item
+    const [value, depth] = top;
     if (value.type !== 'dict' && value.type !== 'array') continue;
     deepest = Math.max(deepest, depth + 1);
     // A shared binary object reached again no deeper than before adds nothing new.

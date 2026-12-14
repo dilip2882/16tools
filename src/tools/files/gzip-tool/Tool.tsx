@@ -14,8 +14,7 @@ import {
 import { fields } from './options';
 import { s } from './strings';
 
-const blobOf = (chunks: Uint8Array[], type: string) =>
-  new Blob(chunks as Uint8Array<ArrayBuffer>[], { type });
+const blobOf = (chunks: Uint8Array<ArrayBuffer>[], type: string) => new Blob(chunks, { type });
 
 export default function GzipTool() {
   return (

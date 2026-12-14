@@ -364,7 +364,33 @@ export default function ProtectPdf() {
                       values={options}
                       onChange={(key, value) => {
                         setDone(null);
-                        set(key, value as (typeof options)[typeof key]);
+                        switch (key) {
+                          case 'limit':
+                            if (value === true || value === false) set('limit', value);
+                            break;
+                          case 'keepPermissions':
+                            if (value === true || value === false) set('keepPermissions', value);
+                            break;
+                          case 'printing':
+                            if (value === 'full' || value === 'low' || value === 'none') {
+                              set('printing', value);
+                            }
+                            break;
+                          case 'changing':
+                            if (
+                              value === 'all' ||
+                              value === 'comments' ||
+                              value === 'forms' ||
+                              value === 'assembly' ||
+                              value === 'none'
+                            ) {
+                              set('changing', value);
+                            }
+                            break;
+                          case 'copying':
+                            if (value === true || value === false) set('copying', value);
+                            break;
+                        }
                       }}
                     />
                     {(mode === 'restrict' || (request && needsOwnerPassword(request))) && (

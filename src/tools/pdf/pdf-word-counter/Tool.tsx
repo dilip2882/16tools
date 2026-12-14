@@ -44,9 +44,10 @@ export default function PdfWordCounter() {
       resultTitle={s.resultTitle}
       emptyHint={s.emptyHint}
       // With source="file", the shell only calls this once a file is chosen.
-      inspect={async ({ file }, options, context) =>
-        wordCountReadout(await countsFor(file as File, context), options)
-      }
+      inspect={async ({ file }, options, context) => {
+        if (!file) throw new Error('missing file');
+        return wordCountReadout(await countsFor(file, context), options);
+      }}
     />
   );
 }

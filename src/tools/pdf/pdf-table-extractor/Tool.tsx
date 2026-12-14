@@ -23,7 +23,7 @@ import {
   useMountedRef,
   useUnmount,
 } from '@/ui';
-import { fields, type Options } from './options';
+import { fields } from './options';
 import type { Found } from './run';
 import { buildSamplePdf } from './sample';
 import { s } from './strings';
@@ -225,7 +225,9 @@ export default function PdfTableExtractor() {
             <FieldsForm
               fields={READ_FIELDS}
               values={values}
-              onChange={(key, value) => set(key, value as Options[typeof key])}
+              onChange={(key, value: string) => {
+                if (key === 'pages') set('pages', value);
+              }}
               layout="row"
               className="min-w-0 flex-1"
             />

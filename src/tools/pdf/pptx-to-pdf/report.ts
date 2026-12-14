@@ -15,11 +15,14 @@ export function slideRanges(numbers: readonly number[]): string {
   const parts: string[] = [];
   let index = 0;
   while (index < sorted.length) {
-    const first = sorted[index] as number;
+    const first = sorted[index];
+    if (first === undefined) break; // the loop condition keeps the index in range
     let last = first;
     while (sorted[index + 1] === last + 1) {
       index += 1;
-      last = sorted[index] as number;
+      const next = sorted[index];
+      if (next === undefined) break;
+      last = next;
     }
     parts.push(last === first ? String(first) : s.range(first, last));
     index += 1;

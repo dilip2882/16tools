@@ -59,9 +59,10 @@ export default function PdfPageDimensions() {
       resultTitle={s.resultTitle}
       emptyHint={s.emptyHint}
       // With source="file", the shell only calls this once a file is chosen.
-      inspect={async ({ file }, options, context) =>
-        dimensionsReadout(await geometryOf(file as File, context), options)
-      }
+      inspect={async ({ file }, options, context) => {
+        if (!file) throw new ToolError(s.dropTitle);
+        return dimensionsReadout(await geometryOf(file, context), options);
+      }}
     />
   );
 }

@@ -117,7 +117,8 @@ export function parseBinaryXml(bytes: Uint8Array): XmlElement {
           value: formatValue(dataType, data, pool, dataType === TYPE_STRING ? raw : null),
         });
       }
-      const parent = stack.at(-1) as XmlElement;
+      const parent = stack.at(-1);
+      if (!parent) break; // the stack starts with the root and never empties
       const element: XmlElement = { name, depth: stack.length - 1, attributes, children: [] };
       parent.children.push(element);
       stack.push(element);

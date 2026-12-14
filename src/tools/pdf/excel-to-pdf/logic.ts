@@ -254,7 +254,8 @@ export function selectTables(book: Book, options: Options, fileName: string): Se
   };
   const first = workbook && options.sheets === 'first';
   for (const index of indexes) {
-    const sheet = book.sheets[index] as RawSheet;
+    const sheet = book.sheets[index];
+    if (!sheet) continue; // indexes come from the book's sheets
     const label = sheet.name || fileName;
     const { table, hiddenRows, hiddenColumns } = tableOf(
       sheet,
@@ -334,6 +335,10 @@ export async function convertBook(
   const margin = mmToPoints(options.margin);
   const headerRows = Number(options.headerRows);
   let report: LayoutReport | null = null;
+  const requiredReport = (value: LayoutReport | null): LayoutReport => {
+    if (!value) throw new ToolError(s.nothingToPrint(fileName));
+    return value;
+  };
   const result = await composePages(
     (metrics, progress) => {
       const planned = planSheets(
@@ -371,8 +376,7 @@ export async function convertBook(
       onProgress: context.onProgress,
     },
   );
-  const final = report as LayoutReport | null;
-  if (!final) throw new ToolError(s.nothingToPrint(fileName));
+  const final = requiredReport(report);
   return {
     bytes: result.bytes,
     pages: result.pages,

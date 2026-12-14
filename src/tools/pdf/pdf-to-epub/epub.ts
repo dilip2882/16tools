@@ -251,7 +251,7 @@ ${navPoints}
 export async function zipEpub(
   files: readonly [string, string][],
   modified: Date,
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   const { zipSync, strToU8 } = await import('fflate');
   const entries: Record<string, [Uint8Array, { level: 0 | 9; mtime: Date }]> = {};
   for (const [path, text] of files) {
@@ -264,7 +264,7 @@ export async function zipEpub(
 }
 
 export interface EpubResult {
-  bytes: Uint8Array;
+  bytes: Uint8Array<ArrayBuffer>;
   chapters: string[];
   source: ChapterSource;
   missing: ('bookmarks' | 'headings')[];

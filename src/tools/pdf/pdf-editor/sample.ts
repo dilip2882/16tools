@@ -1,5 +1,11 @@
 import { s } from './strings';
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 /*
  * A two-page project brief, made here so the editor can be tried without a
  * file: lines to highlight, a total to cover and retype, a blank to sign off.
@@ -57,6 +63,6 @@ export async function sampleFile(): Promise<File> {
   section(second, 480, s.sampleHeading5, s.sampleBody5);
   footer(second, 2);
 
-  const bytes = (await pdf.save()) as Uint8Array<ArrayBuffer>;
+  const bytes = arrayBufferView(await pdf.save());
   return new File([bytes], s.sampleName, { type: 'application/pdf' });
 }

@@ -79,7 +79,8 @@ export default function BatchImageProcessor() {
             files.length,
             offThread ? lanes() : 1,
             async (index, lane) => {
-              const file = files[index] as File;
+              const file = files[index];
+              if (!file) throw new Error('missing file');
               try {
                 const client = workers[lane];
                 const result =

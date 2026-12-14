@@ -3,7 +3,7 @@
 import { Eraser, Search, SquarePlus, Trash2, Undo2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import type { Mark } from '@/engines/page-marks';
-import { placeRuns, type Matrix } from '@/engines/pdf-text';
+import { placeRuns } from '@/engines/pdf-text';
 import { isAbortError, ToolError } from '@/lib/errors';
 import { bytesToBlob, canvasToBlob, context2d, createCanvas } from '@/lib/files';
 import { code } from '@/lib/strings';
@@ -331,7 +331,18 @@ export default function RedactEditor({
           viewport = proxy.getViewport({ scale: 1 });
           const content = await proxy.getTextContent();
           signal.throwIfAborted();
-          runs = placeRuns(content.items, viewport.transform as unknown as Matrix);
+          const [a, b, c, d, e, f] = viewport.transform;
+          if (
+            a === undefined ||
+            b === undefined ||
+            c === undefined ||
+            d === undefined ||
+            e === undefined ||
+            f === undefined
+          ) {
+            throw new Error('unexpected transform');
+          }
+          runs = placeRuns(content.items, [a, b, c, d, e, f]);
         } finally {
           proxy.cleanup();
         }

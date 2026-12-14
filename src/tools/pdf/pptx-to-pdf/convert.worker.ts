@@ -15,6 +15,12 @@ const MIME: Partial<Record<ImageFormat, string>> = {
 /** Most pixels a picture may have to be redrawn as PNG: past this, phones run out of memory. */
 const MAX_PIXELS = 24_000_000;
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 /**
  * GIF, BMP, WebP (and TIFF, in Safari) redrawn as PNG for pdf-lib, where the
  * browser can decode them in a worker. Null when it cannot: the picture is
@@ -30,9 +36,7 @@ async function toPng(bytes: Uint8Array, format: ImageFormat): Promise<Uint8Array
   ) {
     return null;
   }
-  const bitmap = await createImageBitmap(
-    new Blob([bytes as Uint8Array<ArrayBuffer>], { type: mime }),
-  );
+  const bitmap = await createImageBitmap(new Blob([arrayBufferView(bytes)], { type: mime }));
   let canvas: OffscreenCanvas | null = null;
   try {
     const maxPixels = Math.min(MAX_PIXELS, maxCanvasPixels());

@@ -98,9 +98,13 @@ async function openWithFontNames(data: Uint8Array): Promise<PDFDocumentProxy> {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object';
+}
+
 function titleOf(info: unknown): string | null {
-  if (typeof info !== 'object' || info === null) return null;
-  const title = (info as Record<string, unknown>).Title;
+  if (!isRecord(info)) return null;
+  const title = info.Title;
   return typeof title === 'string' && title.trim() !== '' ? title.trim() : null;
 }
 
@@ -116,7 +120,7 @@ async function styleOf(
   if (known) return known;
   const font = await resolveObject(page.commonObjs, fontName, signal);
   signal.throwIfAborted();
-  const record = font !== null && typeof font === 'object' ? (font as Record<string, unknown>) : {};
+  const record = isRecord(font) ? font : {};
   const style = fontStyle(record.name, {
     bold: record.bold,
     italic: record.italic,

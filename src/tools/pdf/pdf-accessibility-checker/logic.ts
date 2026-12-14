@@ -119,11 +119,14 @@ export function headingProblem(headings: readonly HeadingFact[]): string | null 
   const numbered = headings.filter((heading) => heading.level !== null);
   if (numbered.length > 0 && numbered.length < headings.length) return s.headingsMixed;
   const first = numbered[0];
-  if (first && first.level !== 1) return s.headingsFirst(first.level as number);
+  if (first && first.level !== null && first.level !== 1) return s.headingsFirst(first.level);
   for (let i = 1; i < numbered.length; i += 1) {
-    const before = (numbered[i - 1] as HeadingFact).level as number;
-    const heading = numbered[i] as HeadingFact;
-    const level = heading.level as number;
+    const previous = numbered[i - 1];
+    const heading = numbered[i];
+    if (!previous || !heading) break; // indices are within numbered
+    const before = previous.level;
+    const level = heading.level;
+    if (before === null || level === null) continue; // numbered holds only levelled headings
     if (level > before + 1) {
       return heading.page === null
         ? s.headingsSkip(before, level)
@@ -390,7 +393,9 @@ function checkFigures(
       ? make('figures', 'fail', s.figuresUntagged(images))
       : make('figures', 'pass', s.figuresUntaggedNoImages);
   }
-  const figures = (facts.structure as NonNullable<AccessibilityFacts['structure']>).figures;
+  const structure = facts.structure;
+  if (!structure) return make('figures', 'unknown', s.encryptedHidden); // tagged implies a tree
+  const figures = structure.figures;
   if (figures.without > 0) {
     return make(
       'figures',
@@ -502,7 +507,8 @@ function checkHeadings(document: DocumentFacts, facts: AccessibilityFacts): Find
       isTagged(document, facts) ? s.headingsNone : s.headingsUntagged,
     );
   }
-  const problem = headingProblem((structure as NonNullable<typeof structure>).headings);
+  if (!structure) return make('headings', 'fail', s.headingsNone); // a count above zero implies a tree
+  const problem = headingProblem(structure.headings);
   return problem
     ? make('headings', 'fail', problem)
     : make('headings', 'pass', s.headingsPass(count));
@@ -595,7 +601,8 @@ export function runChecks(result: AccessibilityInspection): Finding[] {
   const encryption = checkEncryption(result.header.encryption);
   const { document, accessibility: facts, resources } = result;
   if (!document || !facts) {
-    const hidden = (Object.keys(META) as CheckId[])
+    const hidden = Object.keys(META)
+      .filter((id): id is CheckId => Object.hasOwn(META, id))
       .filter((id) => id !== 'encryption')
       .map((id) => make(id, 'unknown', s.encryptedHidden));
     return [encryption, ...hidden];

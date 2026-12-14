@@ -41,7 +41,7 @@ export function findImageOps(
   for (let i = 0; i < fnArray.length; i += 1) {
     const fn = fnArray[i];
     const args = argsArray[i];
-    const first = Array.isArray(args) ? (args[0] as unknown) : undefined;
+    const first = Array.isArray(args) ? args[0] : undefined;
     if (fn === ops.paintImageXObject || fn === ops.paintImageXObjectRepeat) {
       if (typeof first === 'string' && !seen.has(first)) {
         seen.add(first);
@@ -56,7 +56,9 @@ export function findImageOps(
 
 export function isDecodedImage(value: unknown): value is DecodedImage {
   if (typeof value !== 'object' || value === null) return false;
-  const { width, height } = value as { width?: unknown; height?: unknown };
+  if (!('width' in value) || !('height' in value)) return false;
+  const width = value.width;
+  const height = value.height;
   return (
     typeof width === 'number' &&
     typeof height === 'number' &&
@@ -84,13 +86,21 @@ export function toRgba(image: DecodedImage): Uint8ClampedArray<ArrayBuffer> {
   if (!data) throw new ToolError(s.badImageData);
   if (kind === IMAGE_KIND.rgba32) {
     if (data.length < pixels * 4) throw new ToolError(s.badImageData);
-    for (let i = 0; i < pixels * 4; i += 1) out[i] = data[i] as number;
+    for (let i = 0; i < pixels * 4; i += 1) {
+      const component = data[i];
+      if (component === undefined) break; // data holds at least pixels * 4 bytes
+      out[i] = component;
+    }
   } else if (kind === IMAGE_KIND.rgb24) {
     if (data.length < pixels * 3) throw new ToolError(s.badImageData);
     for (let p = 0, i = 0, o = 0; p < pixels; p += 1, i += 3, o += 4) {
-      out[o] = data[i] as number;
-      out[o + 1] = data[i + 1] as number;
-      out[o + 2] = data[i + 2] as number;
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      if (r === undefined || g === undefined || b === undefined) break;
+      out[o] = r;
+      out[o + 1] = g;
+      out[o + 2] = b;
       out[o + 3] = 255;
     }
   } else if (kind === IMAGE_KIND.gray1bpp) {
@@ -98,7 +108,9 @@ export function toRgba(image: DecodedImage): Uint8ClampedArray<ArrayBuffer> {
     if (data.length < rowBytes * height) throw new ToolError(s.badImageData);
     for (let y = 0; y < height; y += 1) {
       for (let x = 0; x < width; x += 1) {
-        const bit = ((data[y * rowBytes + (x >> 3)] as number) >> (7 - (x & 7))) & 1;
+        const packed = data[y * rowBytes + (x >> 3)];
+        if (packed === undefined) continue; // the row is within data
+        const bit = (packed >> (7 - (x & 7))) & 1;
         const o = (y * width + x) * 4;
         const value = bit ? 255 : 0;
         out[o] = value;
@@ -116,13 +128,18 @@ export function toRgba(image: DecodedImage): Uint8ClampedArray<ArrayBuffer> {
 /** Composites RGBA onto white, in place: JPEG has no transparency, and paper is white. */
 export function flattenOnWhite<T extends Uint8ClampedArray>(rgba: T): T {
   for (let i = 0; i < rgba.length; i += 4) {
-    const alpha = rgba[i + 3] as number;
+    const alpha = rgba[i + 3];
+    if (alpha === undefined) continue; // indices step by four within the array
     if (alpha === 255) continue;
     const keep = alpha / 255;
     const white = 255 * (1 - keep);
-    rgba[i] = Math.round((rgba[i] as number) * keep + white);
-    rgba[i + 1] = Math.round((rgba[i + 1] as number) * keep + white);
-    rgba[i + 2] = Math.round((rgba[i + 2] as number) * keep + white);
+    const r = rgba[i];
+    const g = rgba[i + 1];
+    const b = rgba[i + 2];
+    if (r === undefined || g === undefined || b === undefined) continue;
+    rgba[i] = Math.round(r * keep + white);
+    rgba[i + 1] = Math.round(g * keep + white);
+    rgba[i + 2] = Math.round(b * keep + white);
     rgba[i + 3] = 255;
   }
   return rgba;
@@ -138,7 +155,10 @@ export function fingerprint(width: number, height: number, rgba: ArrayLike<numbe
   for (const value of [width, height]) {
     for (let shift = 0; shift < 32; shift += 8) mix(value >> shift);
   }
-  for (let i = 0; i < rgba.length; i += 1) mix(rgba[i] as number);
+  for (let i = 0; i < rgba.length; i += 1) {
+    const value = rgba[i];
+    if (value !== undefined) mix(value);
+  }
   return `${width}x${height}:${(hash >>> 0).toString(16)}`;
 }
 

@@ -153,16 +153,28 @@ function list(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 /** A box from the recogniser, inside the image, or null when it is unusable or wholly outside. */
 export function readBox(value: unknown, image: ImageSize): PixelBox | null {
   if (!isObject(value)) return null;
   const { x0, y0, x1, y1 } = value;
-  if (![x0, y0, x1, y1].every((n) => typeof n === 'number' && Number.isFinite(n))) return null;
+  if (!isFiniteNumber(x0) || !isFiniteNumber(y0) || !isFiniteNumber(x1) || !isFiniteNumber(y1)) {
+    return null;
+  }
   const box = {
-    x0: Math.max(0, x0 as number),
-    y0: Math.max(0, y0 as number),
-    x1: Math.min(image.width, x1 as number),
-    y1: Math.min(image.height, y1 as number),
+    x0: Math.max(0, x0),
+    y0: Math.max(0, y0),
+    x1: Math.min(image.width, x1),
+    y1: Math.min(image.height, y1),
   };
   return box.x1 > box.x0 && box.y1 > box.y0 ? box : null;
 }
@@ -170,10 +182,10 @@ export function readBox(value: unknown, image: ImageSize): PixelBox | null {
 function readBaseline(value: unknown): PixelBox | null {
   if (!isObject(value)) return null;
   const { x0, y0, x1, y1 } = value;
-  if (![x0, y0, x1, y1].every((n) => typeof n === 'number' && Number.isFinite(n))) return null;
-  return (x1 as number) > (x0 as number)
-    ? { x0: x0 as number, y0: y0 as number, x1: x1 as number, y1: y1 as number }
-    : null;
+  if (!isFiniteNumber(x0) || !isFiniteNumber(y0) || !isFiniteNumber(x1) || !isFiniteNumber(y1)) {
+    return null;
+  }
+  return x1 > x0 ? { x0, y0, x1, y1 } : null;
 }
 
 function union(boxes: readonly PixelBox[]): PixelBox {
@@ -341,7 +353,7 @@ const MAX_FIELD_DEPTH = 32;
  * on count and depth, and each field once, so a damaged tree cannot hang it.
  */
 export async function hasSignatures(document: PDFDocument): Promise<boolean> {
-  const { PDFArray, PDFDict, PDFName } = await import('pdf-lib');
+  const { PDFArray, PDFDict, PDFName, PDFObject } = await import('pdf-lib');
   const { context } = document;
   const key = (name: string) => PDFName.of(name);
   const form = context.lookup(document.catalog.get(key(code`AcroForm`)));
@@ -349,7 +361,8 @@ export async function hasSignatures(document: PDFDocument): Promise<boolean> {
   const seen = new Set<object>();
   const pending: { node: unknown; type: unknown; depth: number }[] = [];
   const queue = (list: unknown, type: unknown, depth: number) => {
-    const array = context.lookup(list as never);
+    if (!(list instanceof PDFObject)) return;
+    const array = context.lookup(list);
     if (!(array instanceof PDFArray) || depth > MAX_FIELD_DEPTH) return;
     for (let index = 0; index < array.size(); index += 1) {
       pending.push({ node: array.get(index), type, depth });
@@ -357,8 +370,11 @@ export async function hasSignatures(document: PDFDocument): Promise<boolean> {
   };
   queue(form.get(key(code`Fields`)), undefined, 0);
   while (pending.length > 0 && seen.size < MAX_FORM_FIELDS) {
-    const { node, type, depth } = pending.pop()!;
-    const field = context.lookup(node as never);
+    const entry = pending.pop();
+    if (!entry) break; // the loop condition guarantees an item
+    const { node, type, depth } = entry;
+    if (!(node instanceof PDFObject)) continue;
+    const field = context.lookup(node);
     if (!(field instanceof PDFDict) || seen.has(field)) continue;
     seen.add(field);
     const own = field.get(key(code`FT`)) ?? type;
@@ -444,5 +460,5 @@ export async function scanPdfFromImage(
   const isPng = image[0] === 0x89 && image[1] === 0x50;
   const picture = isPng ? await document.embedPng(image) : await document.embedJpg(image);
   page.drawImage(picture, { x: 0, y: 0, width, height });
-  return (await document.save()) as Uint8Array<ArrayBuffer>;
+  return arrayBufferView(await document.save());
 }

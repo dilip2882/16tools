@@ -169,9 +169,29 @@ export default function HexViewer() {
         <FieldsForm
           fields={fields}
           values={values}
-          onChange={(key, value) => {
-            if (key === 'offset') setOffsetText(String(value));
-            else set(key, value as never);
+          onChange={(key, value: string) => {
+            switch (key) {
+              case 'offset':
+                setOffsetText(String(value));
+                break;
+              case 'pageSize':
+                if (value === '256' || value === '512' || value === '1024' || value === '4096') {
+                  set('pageSize', value);
+                }
+                break;
+              case 'columns':
+                if (value === '8' || value === '16') set('columns', value);
+                break;
+              case 'endian':
+                if (value === 'little' || value === 'big') set('endian', value);
+                break;
+              case 'find':
+                set('find', String(value));
+                break;
+              case 'findAs':
+                if (value === 'hex' || value === 'text') set('findAs', value);
+                break;
+            }
           }}
           layout="grid"
         />

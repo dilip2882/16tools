@@ -52,35 +52,34 @@ import {
   REMINDER_LABELS,
   REPEAT_LABELS,
   TIMEZONE_LABELS,
-  type ExportFormat,
-  type ReminderChoice,
-  type RepeatChoice,
-  type TimezoneChoice,
-  type ToolMode,
 } from './options';
 import { s } from './strings';
 
-const MODE_OPTIONS = (Object.keys(MODE_LABELS) as ToolMode[]).map((value) => ({
+function keysOf<T extends string>(record: Record<T, string>): T[] {
+  return Object.keys(record).filter((key): key is T => Object.hasOwn(record, key));
+}
+
+const MODE_OPTIONS = keysOf(MODE_LABELS).map((value) => ({
   value,
   label: MODE_LABELS[value],
 }));
 
-const EXPORT_OPTIONS = (Object.keys(EXPORT_LABELS) as ExportFormat[]).map((value) => ({
+const EXPORT_OPTIONS = keysOf(EXPORT_LABELS).map((value) => ({
   value,
   label: EXPORT_LABELS[value],
 }));
 
-const TIMEZONE_OPTIONS = (Object.keys(TIMEZONE_LABELS) as TimezoneChoice[]).map((value) => ({
+const TIMEZONE_OPTIONS = keysOf(TIMEZONE_LABELS).map((value) => ({
   value,
   label: TIMEZONE_LABELS[value],
 }));
 
-const REPEAT_OPTIONS = (Object.keys(REPEAT_LABELS) as RepeatChoice[]).map((value) => ({
+const REPEAT_OPTIONS = keysOf(REPEAT_LABELS).map((value) => ({
   value,
   label: REPEAT_LABELS[value],
 }));
 
-const REMINDER_OPTIONS = (Object.keys(REMINDER_LABELS) as ReminderChoice[]).map((value) => ({
+const REMINDER_OPTIONS = keysOf(REMINDER_LABELS).map((value) => ({
   value,
   label: REMINDER_LABELS[value],
 }));

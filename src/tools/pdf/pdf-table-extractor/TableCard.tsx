@@ -73,13 +73,17 @@ function PositionInput({ value, min, max, outside, onCommit, className, ...rest 
       className={className}
       onKeyDownCapture={(event) => {
         stepping.current = event.key === 'ArrowUp' || event.key === 'ArrowDown';
-        if (event.key === 'Enter') settle((event.target as HTMLInputElement).value);
+        if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
+          settle(event.target.value);
+        }
         if (event.key === 'Escape') {
           setTyped(null);
           setRefused(false);
         }
       }}
-      onBlur={(event) => settle((event.target as HTMLInputElement).value)}
+      onBlur={(event) => {
+        if (event.target instanceof HTMLInputElement) settle(event.target.value);
+      }}
     >
       <NumberInput
         {...rest}
