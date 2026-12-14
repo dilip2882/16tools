@@ -37,7 +37,8 @@ Read first. Rewrite at the end of every slice or session.
    - Task 2a and 2b live: sidebar, panel, top bar, and the Ctrl K palette (`src/components/shell/`; trigger registered from `src/router.tsx`, palette in its own React root). Below 1024 px the sidebar is a drawer run by `BOOT_SCRIPT`.
    - Tasks 3 (grouped hairline lists, `/tools/?q` filter after hydration), 4 (the tool page frame only; tools keep the kit `ToolLayout`) and 5 (404) are live.
    - Task 7 done: [`DESIGN.md`](../DESIGN.md) and `bun run contrast` (every pair passes).
-   - Left: restyling the kit `ToolLayout`/shells to mockup-v2 (CSS and token work in `src/styles.css` costs no JS), and the noindex `/design-system/` proof page (a new route adds to the shared route tree: measure it).
+   - Left: restyling the kit `ToolLayout`/shells to mockup-v2 (CSS and token work in `src/styles.css` costs no JS), and the noindex `/design-system/` proof page, parked: `DESIGN.md` covers its purpose and there is no budget for a route.
+   - Where the 128 KB goes (2026-12-14): `index` 89.4 KB gz is React DOM plus the Start client (seroval hydration of loader data); `useSelector` 21.5 KB is the router core; the Paraglide runtime is 1.4 KB. No dev or server-only code ships. More room needs framework-level work (hydration, router), not trimming.
 3. **Owner:**
    - Set the two GitHub deploy secrets.
    - Exclude the project folder and `~/.bun/install/cache` from Kaspersky.
