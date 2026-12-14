@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   inspectVideo,
   makeRequest,
@@ -95,14 +95,14 @@ export default function TrimVideoEditor({ initialFile }: { initialFile: File }) 
     };
   }, [file]);
 
-  const planned = useMemo(() => {
+  const planned = (() => {
     if (!loaded) return null;
     try {
       return { plan: planJob(loaded.facts, requestFor(values), loaded.caps) };
     } catch (error) {
       return { error };
     }
-  }, [loaded, values]);
+  })();
 
   const duration = loaded?.facts.duration ?? 0;
   const working = job.status === 'working';

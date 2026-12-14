@@ -2,7 +2,6 @@
 
 import { Hand, RotateCcw } from 'lucide-react';
 import {
-  useCallback,
   useRef,
   useState,
   type KeyboardEvent,
@@ -40,19 +39,19 @@ export default function TapTempo() {
   const lastKeyTap = useRef(-Infinity);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const tap = useCallback((stamp: number) => {
+  function tap(stamp: number) {
     const at = tapTime(stamp, performance.now());
     setLapsed(false);
     setSeries((current) => addTap(current, at, pause.current));
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setLapsed(true), pause.current + 1);
-  }, []);
+  }
 
-  const restart = useCallback(() => {
+  function restart() {
     clearTimeout(timer.current);
     setLapsed(false);
     setSeries(NO_TAPS);
-  }, []);
+  }
 
   useWindowEvent('keydown', (event) => {
     if (event.key.toLowerCase() !== TAP_KEY) return;
@@ -84,14 +83,11 @@ export default function TapTempo() {
     tap(event.timeStamp);
   }
 
-  const compute = useCallback(
-    (values: Inputs) => {
-      pause.current = resetMs(values);
-      const stillLapsed = lapsed || hasLapsed(series, performance.now(), pause.current);
-      return tapReadout(series, values, stillLapsed && series.count > 0);
-    },
-    [series, lapsed],
-  );
+  function compute(values: Inputs) {
+    pause.current = resetMs(values);
+    const stillLapsed = lapsed || hasLapsed(series, performance.now(), pause.current);
+    return tapReadout(series, values, stillLapsed && series.count > 0);
+  }
 
   return (
     <CalculatorShell
