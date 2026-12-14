@@ -14,7 +14,6 @@ const TEXT_TOKENS = [
   "muted-foreground",
   "primary",
   "secondary-foreground",
-  "accent-foreground",
   "card-foreground",
   "popover-foreground",
   "destructive",
@@ -22,6 +21,15 @@ const TEXT_TOKENS = [
 ];
 const SURFACES = ["background", "canvas"];
 const CONTROL_TOKENS = ["input", "ring"];
+// Text that sits on a filled or tinted surface rather than on the page.
+const ON_FILL = [
+  ["primary-foreground", "primary"],
+  ["accent-foreground", "accent"],
+  ["success-foreground", "success"],
+  ["destructive-foreground", "destructive"],
+  ["muted-foreground", "muted"],
+  ["foreground", "sel"],
+];
 
 function block(selector) {
   const match = new RegExp(`(?:^|\\n)${selector}\\s*\\{([\\s\\S]*?)\\n\\}`).exec(css);
@@ -84,7 +92,7 @@ for (const [theme, selector] of [
   const checks = [
     ...TEXT_TOKENS.flatMap((token) => SURFACES.map((surface) => [token, surface, 4.5])),
     ...CONTROL_TOKENS.map((token) => [token, "background", 3]),
-    ["primary-foreground", "primary", 4.5],
+    ...ON_FILL.map(([token, fill]) => [token, fill, 4.5]),
   ];
   for (const [token, surface, minimum] of checks) {
     const measured = ratio(value(token), value(surface));
