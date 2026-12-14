@@ -6,8 +6,8 @@ Read first. Rewrite at the end of every slice or session.
 
 **2026-12-14: all 845 OpenJellyKit tools are imported and on `main`** (repo `dilip2882/16tools`): pdf 91, image 118, media 80, code 83, data 64, text 75, design 57, calc 89, security 43, business 64, social 48, files 33. None has `flags.network`.
 
-- **Live at https://16tools.dilip2882.com: all 845 tools** (deploy of `e256d29`), with engine payloads under `/vendor/` (`scripts/copy-vendor.mjs`, `vendor-manifest.json`), `/llms.txt`, `/llms-full.txt`, `/tools/<slug>/index.md`, the stale-build reload and the security headers.
-- **Shared JS on a tool page: 127,910 B gzip (90 B left)** against the 128,000 B budget. Tool and meta globs are split per category (`src/catalog/loaders/`); the tool host stays off the kit feedback module and Button; shell icons are plain SVG (`src/components/site/icons.tsx`), not lucide-react. Anything new on every tool page must pay for itself: the budget is spent, so find savings first. Controls that need no React (theme toggle, mobile nav drawer) live in the inline `BOOT_SCRIPT` (`src/theme.ts`) and CSS.
+- **Live at https://16tools.dilip2882.com: all 845 tools** (deploy of `6769c3e`), with engine payloads under `/vendor/` (`scripts/copy-vendor.mjs`, `vendor-manifest.json`), `/llms.txt`, `/llms-full.txt`, `/tools/<slug>/index.md`, the stale-build reload and the security headers.
+- **Shared JS on a tool page: 127,912 B gzip (88 B left)** against the 128,000 B budget. Tool and meta globs are split per category (`src/catalog/loaders/`); the tool host stays off the kit feedback module and Button; shell icons are plain SVG (`src/components/site/icons.tsx`), not lucide-react. Anything new on every tool page must pay for itself: the budget is spent, so find savings first. Controls that need no React (theme toggle, mobile nav drawer) live in the inline `BOOT_SCRIPT` (`src/theme.ts`) and CSS.
 - **Lazy chunks must not import what the routes import** (icons, sidebar, locales, shared messages): the bundler then splits the shared route chunks, which cost 1.7 KB on every page for the palette. Give a lazy chunk its own small copies, or pass data in.
 - **Blocker, local builds:** Kaspersky on the owner's machine quarantines JavaScript files.
   - Seen so far: `node_modules/vite/dist/vite/bin/vite.js` and its Bun cache copy, chunks in `dist/`, and `src/i18n/paraglide/runtime.js`.
@@ -31,7 +31,8 @@ Read first. Rewrite at the end of every slice or session.
    - Effects: every category is done. The ~70 `house/no-effect-hooks` entries left are kept on purpose (abort-before-start ordering, device/AudioContext lifetimes, observers); each commit says why per file.
    - `node lint/fix-rule.mjs <rule>` applied escape-case, prefer-string-replace-all, curly and consistent-type-definitions (685 entries).
    - Accessibility: scroll regions are labelled `role="region"` with `tabIndex={0}` (the lint allows that pattern and `<pre>`); left are the native checkbox switch (the rule is wrong there) and media `media-has-caption` (user files have no captions).
-   - `house/no-manual-memoization` outside media is delegated. Check a file with `node scripts/compiler-check.mjs <file>` first: the React Compiler silently skips some functions, and a manual memo there still works. Media's 34 entries come after.
+   - `house/no-manual-memoization`: done outside media (59 entries; the rest are functions the compiler skips, or memos an effect depends on); media's 34 are delegated. No new `exhaustive-deps` warnings: a memo that feeds an effect stays.
+   - Check a file with `node scripts/compiler-check.mjs <file>` first: the React Compiler silently skips some functions, and a manual memo there still works.
 2. **P01 shell:**
    - Task 1b done (theme script `src/theme.ts`, toggle `src/components/site/theme-toggle.tsx`).
    - Task 2a and 2b live: sidebar, panel, top bar, and the Ctrl K palette (`src/components/shell/`; trigger registered from `src/router.tsx`, palette in its own React root). Below 1024 px the sidebar is a drawer run by `BOOT_SCRIPT`.
