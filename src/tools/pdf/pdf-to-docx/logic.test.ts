@@ -484,26 +484,32 @@ describe('buildDocument', () => {
       ['a-', 150_000, (n) => 'a-'.repeat(n)],
       ['ab-', 100_000, (n) => `${'ab'.repeat(n)}-`],
     ];
-    for (const [line, count, expected] of shapes) {
-      const runs = lines(
-        Array.from({ length: count }, () => line),
-        700,
-      );
+    // Growth, not a wall-clock budget: a quarter of the input to all of it is
+    // about 4x when linear and 16x when quadratic, however busy the machine is.
+    const timed = (build: () => string[]) => {
       const started = performance.now();
-      const result = texts([page(runs)]);
-      const took = performance.now() - started;
-      expect(result).toEqual([expected(count)]);
-      expect(took, line).toBeLessThan(1500);
+      const result = build();
+      return { result, took: performance.now() - started };
+    };
+    for (const [line, count, expected] of shapes) {
+      const join = (n: number) => () =>
+        texts([page(lines(Array.from({ length: n }, () => line), 700))]);
+      const quarter = timed(join(count / 4));
+      const whole = timed(join(count));
+      expect(whole.result).toEqual([expected(count)]);
+      expect(whole.took, line).toBeLessThan(quarter.took * 10 + 50);
     }
     // The same across 20,000 pages that each continue the paragraph.
-    const pages = Array.from({ length: 20_000 }, (_, index) =>
-      page(lines(['and so on'], 700), index + 1),
-    );
-    const started = performance.now();
-    const joined = texts(pages, { ...options, pageBreaks: false });
-    expect(performance.now() - started).toBeLessThan(1500);
-    expect(joined).toEqual([Array.from({ length: 20_000 }, () => 'and so on').join(' ')]);
-  });
+    const across = (n: number) => () =>
+      texts(
+        Array.from({ length: n }, (_, index) => page(lines(['and so on'], 700), index + 1)),
+        { ...options, pageBreaks: false },
+      );
+    const quarter = timed(across(5_000));
+    const whole = timed(across(20_000));
+    expect(whole.took).toBeLessThan(quarter.took * 10 + 50);
+    expect(whole.result).toEqual([Array.from({ length: 20_000 }, () => 'and so on').join(' ')]);
+  }, 60_000);
 
   it('survives hostile runs', () => {
     const runs = [
