@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, FolderOpen, Files } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
+import { useMemo, useRef, useState, type DragEvent } from 'react';
 import { isAbortError } from '@/lib/errors';
 import { formatBytes } from '@/lib/format';
 import { createWorkerClient, workerCallback } from '@/lib/worker';
@@ -19,10 +19,13 @@ import {
   ProgressBar,
   Readout,
   ToolLayout,
+  useElementEffect,
   useFieldValues,
   useInputLimits,
   useLiveResult,
+  useMountedRef,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import { canPickFolders, droppedDirectories, walkEntries, type PickedFile } from './folder';
 import type { HashWorkerApi } from './hash.worker';
@@ -61,24 +64,16 @@ export default function DuplicateFileFinder() {
   const ignoreDropzone = useRef(false);
   const itemsRef = useRef<PickedFile[]>(items);
   const walkController = useRef<AbortController | null>(null);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const [folders] = useState(canPickFolders);
 
-  useEffect(() => {
-    itemsRef.current = items;
-  }, [items]);
+  useUnmount(() => {
+    walkController.current?.abort();
+    walkController.current = null;
+  });
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      walkController.current?.abort();
-      walkController.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (folderInput.current) folderInput.current.webkitdirectory = true;
+  useElementEffect(folderInput, (input) => {
+    input.webkitdirectory = true;
   }, []);
 
   function add(incoming: PickedFile[]) {

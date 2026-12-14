@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, FolderOpen, FolderTree, Files, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
+import { useMemo, useRef, useState, type DragEvent } from 'react';
 import { ToolError, isAbortError } from '@/lib/errors';
 import { cx } from '@/lib/cx';
 import { formatNumber } from '@/lib/format';
@@ -18,6 +18,8 @@ import {
   ToolLayout,
   useFieldValues,
   useInputLimits,
+  useMountedRef,
+  useUnmount,
 } from '@/ui';
 import { analyze, type Entry } from './logic';
 import { fields } from './options';
@@ -44,17 +46,13 @@ export default function FolderSizeAnalyzer() {
   const folderInput = useRef<HTMLInputElement>(null);
   const filesInput = useRef<HTMLInputElement>(null);
   const scanController = useRef<AbortController | null>(null);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const maxFiles = limits.maxFiles;
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      scanController.current?.abort();
-      scanController.current = null;
-    };
-  }, []);
+  useUnmount(() => {
+    scanController.current?.abort();
+    scanController.current = null;
+  });
 
   const readout = useMemo(() => {
     if (!entries) return null;

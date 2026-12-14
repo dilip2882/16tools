@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, FileCheck2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
 import { readText } from '@/lib/files';
 import { formatBytes } from '@/lib/format';
@@ -26,6 +26,7 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import type { AlgorithmId } from './algorithms';
 import type { ChecksumWorkerApi } from './checksum.worker';
@@ -80,7 +81,7 @@ export default function ChecksumFileTool() {
   const [stopped, setStopped] = useState(false);
   const controller = useRef<AbortController | null>(null);
 
-  useEffect(() => () => controller.current?.abort(), []);
+  useUnmount(() => controller.current?.abort());
 
   const verifying = values.mode === 'verify';
   const basis = [items, verifying ? listText : null, values];

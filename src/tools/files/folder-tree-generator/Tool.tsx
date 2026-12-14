@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, FolderOpen, FolderTree, Files, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
+import { useMemo, useRef, useState, type DragEvent } from 'react';
 import {
   scanFromFiles,
   walkEntries,
@@ -26,7 +26,9 @@ import {
   useDebouncedValue,
   useFieldValues,
   useInputLimits,
+  useMountedRef,
   useToolFileTarget,
+  useUnmount,
 } from '@/ui';
 import { folderTree } from './logic';
 import { fields } from './options';
@@ -46,21 +48,17 @@ export default function FolderTreeGenerator() {
   const [error, setError] = useState<unknown>(null);
   const [dragging, setDragging] = useState(false);
   const walkController = useRef<AbortController | null>(null);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const folderInput = useRef<HTMLInputElement>(null);
   const filesInput = useRef<HTMLInputElement>(null);
   const maxFiles = limits.maxFiles;
   // Typing a pattern redraws a tree that may have many thousands of lines.
   const settled = useDebouncedValue(values, 200);
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      walkController.current?.abort();
-      walkController.current = null;
-    };
-  }, []);
+  useUnmount(() => {
+    walkController.current?.abort();
+    walkController.current = null;
+  });
 
   const result = useMemo(() => {
     if (!scan) return null;

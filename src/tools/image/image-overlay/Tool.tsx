@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   decodeBitmap,
   decodeImage,
@@ -12,7 +12,16 @@ import { withRotation } from '@/engines/image-text-layer';
 import { isAbortError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
 import { VisualShell } from '@/shells';
-import { Button, Card, Dropzone, ErrorNotice, Notice, useInputLimits } from '@/ui';
+import {
+  Button,
+  Card,
+  Dropzone,
+  ErrorNotice,
+  Notice,
+  useCleanupValue,
+  useInputLimits,
+  useUnmount,
+} from '@/ui';
 import { compositeOperation, FILE_NAME, planOverlay, type Blend } from './logic';
 import { BLEND_LABELS, fields } from './options';
 import { s } from './strings';
@@ -45,14 +54,11 @@ export default function ImageOverlay() {
   const [drawnBase, setDrawnBase] = useState<ImageBitmap | null>(null);
   const topAbort = useRef<AbortController | null>(null);
 
-  useEffect(() => () => topImage?.image.close(), [topImage]);
-  useEffect(
-    () => () => {
-      topAbort.current?.abort();
-      topAbort.current = null;
-    },
-    [],
-  );
+  useCleanupValue(topImage, (current) => current?.image.close());
+  useUnmount(() => {
+    topAbort.current?.abort();
+    topAbort.current = null;
+  });
 
   async function chooseTop(files: File[]) {
     const file = files[0];

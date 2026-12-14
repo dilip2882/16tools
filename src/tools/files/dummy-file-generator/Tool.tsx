@@ -1,7 +1,7 @@
 'use client';
 
 import { FilePlus2, HardDriveDownload } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
 import { formatBytes, formatNumber } from '@/lib/format';
 import {
@@ -15,6 +15,7 @@ import {
   ProgressBar,
   ToolLayout,
   useFieldValues,
+  useUnmount,
 } from '@/ui';
 import {
   MAX_MEMORY_BYTES,
@@ -44,9 +45,7 @@ export default function DummyFileGenerator() {
   const [error, setError] = useState<unknown>(null);
   const job = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    return () => job.current?.abort();
-  }, []);
+  useUnmount(() => job.current?.abort());
 
   const plan = useMemo((): { plan: Plan } | { error: unknown } => {
     try {

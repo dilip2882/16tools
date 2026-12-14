@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  useEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -10,6 +9,7 @@ import {
 } from 'react';
 import { cx } from '@/lib/cx';
 import { code } from '@/lib/strings';
+import { useElementEffect } from '@/ui';
 import type { Handle, Layout, Mark, MarkKind, Marks, Metrics, Point, Size } from './logic';
 import {
   arrowTo,
@@ -120,9 +120,9 @@ export function Annotator({
   const nudging = useRef<number | null>(null);
   const [overMark, setOverMark] = useState(false);
 
-  useEffect(() => {
+  useElementEffect(surface, (element) => {
     if (!focusOn) return;
-    surface.current?.querySelector<HTMLElement>(`[data-mark="${focusOn.id}"]`)?.focus();
+    element.querySelector<HTMLElement>(`[data-mark="${focusOn.id}"]`)?.focus();
   }, [focusOn]);
 
   function pointOf(event: { clientX: number; clientY: number }): Point {

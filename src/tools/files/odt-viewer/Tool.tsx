@@ -1,7 +1,7 @@
 'use client';
 
 import { FileText, Sparkles, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
 import { code } from '@/lib/strings';
@@ -21,6 +21,7 @@ import {
   ToolLayout,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import { baseName, htmlFile, odtReadout, type OdtDocument } from './logic';
 import type { OdtWorkerApi } from './odt.worker';
@@ -47,7 +48,7 @@ export default function OdtViewer() {
   const [view, setView] = useState<View>({ status: 'idle' });
   const controller = useRef<AbortController | null>(null);
 
-  useEffect(() => () => controller.current?.abort(), []);
+  useUnmount(() => controller.current?.abort());
 
   async function open(source: Source) {
     controller.current?.abort();

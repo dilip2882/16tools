@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   decodeImage,
   LARGE_CANVAS_PIXELS,
@@ -11,7 +11,16 @@ import {
 import { isAbortError } from '@/lib/errors';
 import { context2d, createCanvas, type CanvasLike } from '@/lib/files';
 import { VisualShell } from '@/shells';
-import { Button, Card, Dropzone, ErrorNotice, Notice, useInputLimits } from '@/ui';
+import {
+  Button,
+  Card,
+  Dropzone,
+  ErrorNotice,
+  Notice,
+  useCleanupValue,
+  useInputLimits,
+  useUnmount,
+} from '@/ui';
 import {
   countTransparent,
   featherAlpha,
@@ -54,16 +63,13 @@ export default function AddBackgroundToImage() {
   // Notes describe the last picture drawn; a picture the shell has let go of reads 0 × 0.
   const [drawnSource, setDrawnSource] = useState<ImageBitmap | null>(null);
 
-  useEffect(() => () => photo?.image.close(), [photo]);
-  useEffect(
-    () => () => {
-      photoAbort.current?.abort();
-      photoAbort.current = null;
-      if (layer.current) releaseCanvas(layer.current.canvas);
-      layer.current = null;
-    },
-    [],
-  );
+  useCleanupValue(photo, (current) => current?.image.close());
+  useUnmount(() => {
+    photoAbort.current?.abort();
+    photoAbort.current = null;
+    if (layer.current) releaseCanvas(layer.current.canvas);
+    layer.current = null;
+  });
 
   async function choosePhoto(files: File[]) {
     const file = files[0];

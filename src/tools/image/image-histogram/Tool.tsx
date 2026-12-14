@@ -1,7 +1,7 @@
 'use client';
 
 import { BarChart3 } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import type { FileHistogram } from '@/engines/image-tone';
 import { isAbortError } from '@/lib/errors';
 import {
@@ -13,6 +13,7 @@ import {
   ToolLayout,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import type * as HistogramViewModule from './HistogramView';
 import { s } from './strings';
@@ -43,7 +44,7 @@ export default function ImageHistogram() {
   const [warning, setWarning] = useState<string | null>(null);
   const controller = useRef<AbortController | null>(null);
 
-  useEffect(() => () => controller.current?.abort(), []);
+  useUnmount(() => controller.current?.abort());
 
   async function take(files: File[]) {
     const file = files[0];

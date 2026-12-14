@@ -1,7 +1,7 @@
 'use client';
 
 import { ImageIcon, RotateCcw, Sparkles, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { encodeCanvas, releaseCanvas } from '@/engines/image-canvas';
 import { ToolError } from '@/lib/errors';
 import { bytesToBlob, context2d, createCanvas, readBytes } from '@/lib/files';
@@ -25,6 +25,7 @@ import {
   useInputLimits,
   useObjectUrl,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import {
   changesFrom,
@@ -140,12 +141,9 @@ export default function ExifEditor() {
   const preview = useObjectUrl(photo?.file);
   const latest = useRef(0);
 
-  useEffect(
-    () => () => {
-      latest.current += 1;
-    },
-    [],
-  );
+  useUnmount(() => {
+    latest.current += 1;
+  });
 
   async function take(name: string, file: Blob, bytes: Uint8Array, turn: number) {
     try {

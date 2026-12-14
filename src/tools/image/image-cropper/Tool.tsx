@@ -11,7 +11,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   decodeBitmap,
   ENCODE_INFO,
@@ -43,11 +43,13 @@ import {
   Slider,
   Spinner,
   ToolLayout,
+  useCleanupValue,
   useDebouncedValue,
   useFieldValues,
   useInputLimits,
   useToolFileTarget,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import { useEncodeTypes, useWritableFormat, WritableFormatNotice } from '@/ui/image-formats';
 import {
@@ -125,14 +127,11 @@ function Cropper({ fields }: { fields: typeof allFields }) {
   const loadAbort = useRef<AbortController | null>(null);
   const opened = useRef(0);
 
-  useEffect(() => () => picture?.bitmap.close(), [picture]);
-  useEffect(
-    () => () => {
-      loadAbort.current?.abort();
-      loadAbort.current = null;
-    },
-    [],
-  );
+  useCleanupValue(picture, (current) => current?.bitmap.close());
+  useUnmount(() => {
+    loadAbort.current?.abort();
+    loadAbort.current = null;
+  });
 
   const ratio = aspectRatio(values);
 

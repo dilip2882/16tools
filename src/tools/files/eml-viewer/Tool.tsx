@@ -1,7 +1,7 @@
 'use client';
 
 import { Mail, Sparkles, X } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import type { EmailMessage, MailboxEntry } from '@/engines/email-message';
 import { isAbortError } from '@/lib/errors';
 import { createWorkerClient, workerCallback } from '@/lib/worker';
@@ -16,7 +16,9 @@ import {
   ToolLayout,
   useFieldValues,
   useInputLimits,
+  useMountedRef,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import type { EmailWorkerApi } from './email.worker';
 import type { Opened as OpenedFile } from './logic';
@@ -63,19 +65,15 @@ export default function EmlViewer() {
   const [announcement, setAnnouncement] = useState('');
   const job = useRef<AbortController | null>(null);
   const entryJob = useRef<AbortController | null>(null);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const messageHeading = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      job.current?.abort();
-      job.current = null;
-      entryJob.current?.abort();
-      entryJob.current = null;
-    };
-  }, []);
+  useUnmount(() => {
+    job.current?.abort();
+    job.current = null;
+    entryJob.current?.abort();
+    entryJob.current = null;
+  });
 
   function stopAll() {
     job.current?.abort();

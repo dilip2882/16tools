@@ -1,7 +1,7 @@
 'use client';
 
 import { ImageUp, Pipette, X } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { readPixels, type Pixels } from '@/engines/pixel-effects';
 import { isAbortError } from '@/lib/errors';
 import { releaseCanvas } from '@/lib/files';
@@ -15,9 +15,11 @@ import {
   Pane,
   Readout,
   ToolLayout,
+  useCanvasDraw,
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import {
   LOUPE_SPAN,
@@ -51,48 +53,51 @@ export default function ImageColorPicker() {
   const dragging = useRef(false);
   const openAbort = useRef<AbortController | null>(null);
 
-  useEffect(
-    () => () => {
-      openAbort.current?.abort();
-      openAbort.current = null;
+  useUnmount(() => {
+    openAbort.current?.abort();
+    openAbort.current = null;
+  });
+
+  useCanvasDraw(
+    canvasRef,
+    (canvas) => {
+      if (!picture) return;
+      const { pixels } = picture;
+      canvas.width = pixels.width;
+      canvas.height = pixels.height;
+      canvas
+        .getContext('2d')
+        ?.putImageData(new ImageData(pixels.data, pixels.width, pixels.height), 0, 0);
+      return () => releaseCanvas(canvas);
     },
-    [],
+    [picture],
   );
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !picture) return;
-    const { pixels } = picture;
-    canvas.width = pixels.width;
-    canvas.height = pixels.height;
-    canvas
-      .getContext('2d')
-      ?.putImageData(new ImageData(pixels.data, pixels.width, pixels.height), 0, 0);
-    return () => releaseCanvas(canvas);
-  }, [picture]);
-
-  useEffect(() => {
-    const loupe = loupeRef.current;
-    const context = loupe?.getContext('2d');
-    if (!loupe || !context || !picture || !point) return;
-    context.clearRect(0, 0, LOUPE_SIZE, LOUPE_SIZE);
-    loupeCells(picture.pixels, point.x, point.y).forEach((cell, index) => {
-      if (!cell) return;
-      context.fillStyle = `rgba(${cell.r}, ${cell.g}, ${cell.b}, ${cell.a / 255})`;
-      context.fillRect(
-        (index % LOUPE_SPAN) * CELL,
-        Math.floor(index / LOUPE_SPAN) * CELL,
-        CELL,
-        CELL,
-      );
-    });
-    const middle = Math.floor(LOUPE_SPAN / 2) * CELL;
-    context.lineWidth = 2;
-    context.strokeStyle = '#000000';
-    context.strokeRect(middle - 1, middle - 1, CELL + 2, CELL + 2);
-    context.strokeStyle = '#ffffff';
-    context.strokeRect(middle + 1, middle + 1, CELL - 2, CELL - 2);
-  }, [picture, point]);
+  useCanvasDraw(
+    loupeRef,
+    (loupe) => {
+      const context = loupe.getContext('2d');
+      if (!context || !picture || !point) return;
+      context.clearRect(0, 0, LOUPE_SIZE, LOUPE_SIZE);
+      loupeCells(picture.pixels, point.x, point.y).forEach((cell, index) => {
+        if (!cell) return;
+        context.fillStyle = `rgba(${cell.r}, ${cell.g}, ${cell.b}, ${cell.a / 255})`;
+        context.fillRect(
+          (index % LOUPE_SPAN) * CELL,
+          Math.floor(index / LOUPE_SPAN) * CELL,
+          CELL,
+          CELL,
+        );
+      });
+      const middle = Math.floor(LOUPE_SPAN / 2) * CELL;
+      context.lineWidth = 2;
+      context.strokeStyle = '#000000';
+      context.strokeRect(middle - 1, middle - 1, CELL + 2, CELL + 2);
+      context.strokeStyle = '#ffffff';
+      context.strokeRect(middle + 1, middle + 1, CELL - 2, CELL - 2);
+    },
+    [picture, point],
+  );
 
   async function open(file: File | undefined) {
     if (!file) return;

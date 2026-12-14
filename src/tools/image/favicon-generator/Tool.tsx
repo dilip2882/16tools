@@ -1,7 +1,7 @@
 'use client';
 
 import { ImageUp, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type {
   DecodedImage,
   prepareSvgBlob as PrepareSvgBlob,
@@ -17,7 +17,16 @@ import {
 } from '@/lib/files';
 import { charCount } from '@/lib/text';
 import { VisualShell } from '@/shells';
-import { Dropzone, ErrorNotice, IconButton, Notice, useInputLimits, useToolRuntime } from '@/ui';
+import {
+  Dropzone,
+  ErrorNotice,
+  IconButton,
+  Notice,
+  useCleanupValue,
+  useInputLimits,
+  useToolRuntime,
+  useUnmount,
+} from '@/ui';
 import {
   centredBaseline,
   centredStart,
@@ -246,13 +255,10 @@ export default function FaviconGenerator() {
   const [problem, setProblem] = useState<unknown>(null);
   const loadTicket = useRef(0);
 
-  useEffect(() => () => logo?.bitmap.close(), [logo]);
-  useEffect(
-    () => () => {
-      loadTicket.current += 1;
-    },
-    [],
-  );
+  useCleanupValue(logo, (current) => current?.bitmap.close());
+  useUnmount(() => {
+    loadTicket.current += 1;
+  });
 
   async function choose(file: File | undefined) {
     if (!file) return;

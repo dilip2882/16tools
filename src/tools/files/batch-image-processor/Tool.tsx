@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
 import type { CanvasImageType as EncodeType } from '@/lib/files';
 import type { WorkerClient } from '@/lib/worker';
 import { FileConverterShell } from '@/shells';
+import { useUnmount } from '@/ui';
 import { useWritableFormat, WritableFormatNotice } from '@/ui/image-formats';
 import type { ImageWorkerApi } from './image.worker';
 import { fields, type Options } from './options';
@@ -36,14 +36,11 @@ function lanes(): number {
 
 export default function BatchImageProcessor() {
   const format = useWritableFormat(fields, 'format', TYPE_OF, PREFERRED);
-  useEffect(
-    () => () => {
-      if (pool) {
-        for (const client of pool) client.terminate();
-      }
-    },
-    [],
-  );
+  useUnmount(() => {
+    if (pool) {
+      for (const client of pool) client.terminate();
+    }
+  });
   // A moment on a first visit, while the browser is asked which formats it writes.
   if (!format.fields) return null;
   return (

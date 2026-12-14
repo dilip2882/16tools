@@ -1,7 +1,7 @@
 'use client';
 
 import { Binary, CheckCircle2, FileCode2, FileUp, Sparkles, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { code } from '@/lib/strings';
 import {
   Badge,
@@ -16,6 +16,7 @@ import {
   TextArea,
   ToolLayout,
   useFieldValues,
+  useMountedRef,
   useToolFileTarget,
 } from '@/ui';
 import {
@@ -174,15 +175,8 @@ export default function TextEncodingConverterTool() {
   const [mojibakeInput, setMojibakeInput] = useState<string>(MOJIBAKE_SAMPLES.cp1252);
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const mountedRef = useRef(true);
+  const mountedRef = useMountedRef();
   const loadTokenRef = useRef(0);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
 
   const loadFile = async (file: File) => {
     const token = ++loadTokenRef.current;

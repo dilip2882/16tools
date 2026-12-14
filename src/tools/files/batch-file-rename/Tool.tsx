@@ -1,7 +1,7 @@
 'use client';
 
 import { AlertTriangle, Download, FolderOpen, Sparkles, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { withTimeoutSignal } from '@/lib/abort';
 import { isAbortError, ToolError } from '@/lib/errors';
 import { formatBytes, formatNumber } from '@/lib/format';
@@ -21,7 +21,9 @@ import {
   useFieldValues,
   useInputLimits,
   useLiveResult,
+  useMountedRef,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import {
   compileFind,
@@ -92,17 +94,13 @@ export default function BatchFileRename() {
     cancel?: () => void;
   } | null>(null);
   const zipJob = useRef<AbortController | null>(null);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const picker = useMemo(() => directoryPicker(), []);
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      zipJob.current?.abort();
-      zipJob.current = null;
-    };
-  }, []);
+  useUnmount(() => {
+    zipJob.current?.abort();
+    zipJob.current = null;
+  });
 
   const job = useMemo(
     () => ({

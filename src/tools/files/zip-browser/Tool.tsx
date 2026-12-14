@@ -1,7 +1,7 @@
 'use client';
 
 import { Eye, File as FileIcon, Folder, Sparkles, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
 import { formatBytes, formatNumber } from '@/lib/format';
 import {
@@ -25,8 +25,10 @@ import {
   TextInput,
   ToolLayout,
   useInputLimits,
+  useMountedRef,
   useObjectUrl,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import {
   blobReader,
@@ -111,18 +113,14 @@ export default function ZipBrowser() {
   const [selection, setSelection] = useState<Selection | null>(null);
   const openJob = useRef(0);
   const previewJob = useRef<AbortController | null>(null);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const previewHeading = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      openJob.current += 1;
-      previewJob.current?.abort();
-      previewJob.current = null;
-    };
-  }, []);
+  useUnmount(() => {
+    openJob.current += 1;
+    previewJob.current?.abort();
+    previewJob.current = null;
+  });
 
   async function open(file: Blob, name: string) {
     const refusal = checkFile({ name, size: file.size });
