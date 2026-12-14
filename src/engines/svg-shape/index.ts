@@ -53,8 +53,12 @@ export function smoothPath(
   if (count < 2) return `M${pair(first, digits)}`;
 
   const at = (index: number): Point => {
-    if (closed) return points[((index % count) + count) % count] as Point;
-    return points[Math.min(count - 1, Math.max(0, index))] as Point;
+    const position = closed
+      ? ((index % count) + count) % count
+      : Math.min(count - 1, Math.max(0, index));
+    const point = points[position];
+    if (point === undefined) throw new RangeError('point index outside the path');
+    return point;
   };
   const k = tension / 6;
   const segments = closed ? count : count - 1;

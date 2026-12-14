@@ -122,11 +122,11 @@ export async function htmlToMarkdown(
   service.addRule('listItem', {
     filter: 'li',
     replacement: (content, node, turndownOptions) => {
-      const parent = node.parentNode as Element | null;
+      const parent = node.parentNode instanceof Element ? node.parentNode : null;
       let marker = `${turndownOptions.bulletListMarker ?? '-'} `;
       if (parent?.nodeName === 'OL') {
         const start = Number(parent.getAttribute('start'));
-        const index = Array.prototype.indexOf.call(parent.children, node) as number;
+        const index = Array.from(parent.children).indexOf(node);
         marker = `${(Number.isFinite(start) && start > 0 ? start : 1) + index}. `;
       }
       const indent = ' '.repeat(marker.length);
@@ -141,7 +141,8 @@ export async function htmlToMarkdown(
   service.addRule('image', {
     filter: 'img',
     replacement: (_content, node) => {
-      const element = node as Element;
+      if (!(node instanceof Element)) return '';
+      const element = node;
       const src = (element.getAttribute('src') ?? '').trim();
       if (!src) return '';
       const alt = (element.getAttribute('alt') ?? '')
@@ -173,7 +174,8 @@ export async function htmlToMarkdown(
     });
     service.addRule('table', {
       filter: 'table',
-      replacement: (_content, node) => pipeTable(node as Element, (cell) => cells.get(cell) ?? ''),
+      replacement: (_content, node) =>
+        node instanceof Element ? pipeTable(node, (cell) => cells.get(cell) ?? '') : '',
     });
   } else {
     service.keep(['table']);

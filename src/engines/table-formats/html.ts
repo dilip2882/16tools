@@ -81,8 +81,8 @@ export function cellText(root: Node): string {
       out += (node.nodeValue ?? '').replaceAll(/[ \t\n\r\f]+/g, ' ');
       continue;
     }
-    if (node.nodeType !== 1) continue;
-    const name = (node as Element).tagName.toUpperCase();
+    if (!(node instanceof Element)) continue;
+    const name = node.tagName.toUpperCase();
     if (SKIPPED.has(name)) continue;
     if (name === 'BR') {
       out += '\n';

@@ -6,13 +6,21 @@ function isControl(codePoint: number): boolean {
   return codePoint < 0x20 || codePoint === 0x7f;
 }
 
+/** The first code point of a string that for…of or Array.from keeps as one character. */
+function codePointOf(char: string): number {
+  const point = char.codePointAt(0);
+  // A code point string is never empty.
+  if (point === undefined) throw new TypeError('empty character');
+  return point;
+}
+
 const COMMON_ESCAPES = new Map<string, string>([ ['\n', '\\n'], ['\r', '\\r'], ['\t', '\\t'] ]);
 
 /** A single-quoted string literal that is valid in both JavaScript and Python 3. */
 export function quoteJs(value: string): string {
   let out = "'";
   for (const char of value) {
-    const codePoint = char.codePointAt(0) as number;
+    const codePoint = codePointOf(char);
     if (char === '\\' || char === "'") out += `\\${char}`;
     else if (COMMON_ESCAPES.get(char)) out += COMMON_ESCAPES.get(char);
     else if (isControl(codePoint)) out += `\\x${hex2(codePoint)}`;
@@ -26,7 +34,7 @@ export function quoteJs(value: string): string {
 export function quoteGo(value: string): string {
   let out = '"';
   for (const char of value) {
-    const codePoint = char.codePointAt(0) as number;
+    const codePoint = codePointOf(char);
     if (char === '\\' || char === '"') out += `\\${char}`;
     else if (COMMON_ESCAPES.get(char)) out += COMMON_ESCAPES.get(char);
     else if (isControl(codePoint)) out += `\\x${hex2(codePoint)}`;
@@ -40,12 +48,12 @@ export function quoteGo(value: string): string {
  * holds control characters, which only a double-quoted string can spell out.
  */
 export function quotePhp(value: string): string {
-  if (!Array.from(value).some((char) => isControl(char.codePointAt(0) as number))) {
+  if (!Array.from(value).some((char) => isControl(codePointOf(char)))) {
     return `'${value.replaceAll(/[\\']/g, (char) => `\\${char}`)}'`;
   }
   let out = '"';
   for (const char of value) {
-    const codePoint = char.codePointAt(0) as number;
+    const codePoint = codePointOf(char);
     if (char === '\\' || char === '"' || char === '$') out += `\\${char}`;
     else if (COMMON_ESCAPES.get(char)) out += COMMON_ESCAPES.get(char);
     else if (isControl(codePoint)) out += `\\x${hex2(codePoint)}`;

@@ -52,7 +52,11 @@ export const GROUP_KEY = '@attributes';
 type Bag = Record<string, unknown>;
 
 function bag(): Bag {
-  return Object.create(null) as Bag;
+  return Object.create(null);
+}
+
+function isBag(value: unknown): value is Bag {
+  return value instanceof Object && !Array.isArray(value);
 }
 
 /** Adds a value under a key, turning a repeated key into a list. */
@@ -287,14 +291,15 @@ function writeElement(name: string, value: unknown, depth: number, state: WriteS
   const used = new Set<string>();
   const children: [string, unknown][] = [];
   let text: string | null = null;
-  for (const [key, child] of Object.entries(value as Bag)) {
+  const entries: [string, unknown][] = isBag(value) ? Object.entries(value) : [];
+  for (const [key, child] of entries) {
     if (key === options.textKey && isScalar(child)) {
       text = (text ?? '') + scalarText(child);
     } else if (key === GROUP_KEY) {
-      if (child === null || typeof child !== 'object' || Array.isArray(child)) {
+      if (!isBag(child)) {
         throw new ToolError(s.attributeGroupNotObject(key));
       }
-      for (const [attribute, attributeValue] of Object.entries(child as Bag)) {
+      for (const [attribute, attributeValue] of Object.entries(child)) {
         if (!isScalar(attributeValue)) throw new ToolError(s.attributeNotScalar(attribute));
         attributes.push(attributePair(name, attribute, attributeValue, state, used));
       }
@@ -371,10 +376,7 @@ export function jsonToXml(value: unknown, options: JsonToXmlOptions): JsonToXmlR
   const state: WriteState = { options, lines: [], elements: 0, renamed: 0, replaced: 0 };
   if (options.declaration) state.lines.push(DECLARATION);
 
-  const entries =
-    value !== null && typeof value === 'object' && !Array.isArray(value)
-      ? Object.entries(value as Bag)
-      : [];
+  const entries: [string, unknown][] = isBag(value) ? Object.entries(value) : [];
   const only = entries.length === 1 ? entries[0] : undefined;
   if (options.unwrap && only && !Array.isArray(only[1])) {
     writeElement(elementName(only[0], state), only[1], 0, state);

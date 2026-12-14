@@ -84,10 +84,7 @@ export function findMatches(regex: RegExp, text: string, limit = Infinity): Matc
     const found = re.exec(text);
     if (!found) return { matches, truncated: false };
     if (matches.length >= limit) return { matches, truncated: true };
-    const named: Record<string, string | undefined> = Object.create(null) as Record<
-      string,
-      string | undefined
-    >;
+    const named: Record<string, string | undefined> = Object.create(null);
     if (found.groups) {
       for (const [name, value] of Object.entries(found.groups)) named[name] = value;
     }

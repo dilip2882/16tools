@@ -145,8 +145,9 @@ export function readJson(text: string): ReadTable {
   }
 
   if (objects.length === 0) {
+    const arrays = value.filter((row): row is unknown[] => Array.isArray(row));
     return {
-      rows: padRows((value as unknown[][]).map((row) => row.map(cellFromJson))),
+      rows: padRows(arrays.map((row) => row.map(cellFromJson))),
       header: false,
     };
   }

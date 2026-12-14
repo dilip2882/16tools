@@ -176,7 +176,9 @@ export function readDate(text: string): number | null {
   const day = parseDigits(text, 8, 2);
   if (year < 0 || month < 1 || month > 12 || day < 1) return null;
 
-  const maxDay = month === 2 && isLeapYear(year) ? 29 : (DAYS_IN_MONTH[month] as number);
+  const monthDays = DAYS_IN_MONTH[month];
+  if (monthDays === undefined) return null;
+  const maxDay = month === 2 && isLeapYear(year) ? 29 : monthDays;
   if (day > maxDay) return null;
 
   if (len === 10) return daysFromCivil(year, month, day) * 86_400_000;
@@ -258,8 +260,8 @@ export function quantile(sorted: ArrayLike<number>, p: number): number {
   const position = (n - 1) * p;
   const lower = Math.floor(position);
   const upper = Math.min(n - 1, lower + 1);
-  const low = sorted[lower] as number;
-  const high = sorted[upper] as number;
+  const low = sorted[lower] ?? Number.NaN;
+  const high = sorted[upper] ?? Number.NaN;
   const t = position - lower;
   if (t === 0) return low;
   // Near the limits of a double, high - low overflows to Infinity; weighting each end does not.
@@ -281,10 +283,13 @@ export function histogram(values: ArrayLike<number>, min: number, max: number, b
     count: 0,
   }));
   for (let i = 0; i < values.length; i += 1) {
-    const value = values[i] as number;
+    const value = values[i];
+    if (value === undefined) continue;
     const offset = wide ? (value / 2 - min / 2) / (width / 2) : (value - min) / width;
     const bin = Math.max(0, Math.min(count - 1, Math.floor(offset)));
-    (result[bin] as HistogramBin).count += 1;
+    const entry = result[bin];
+    if (entry === undefined) continue;
+    entry.count += 1;
   }
   return result;
 }
@@ -376,7 +381,8 @@ function profileColumn(table: Table, index: number, options: ProfileOptions): Co
   let maxDateText: string | null = null;
 
   for (let r = 0; r < table.rows.length; r += 1) {
-    const raw = (table.rows[r] as string[])[index];
+    const row = table.rows[r];
+    const raw = row === undefined ? undefined : row[index];
     const cell = raw === undefined ? '' : raw.trim();
     if (isMissing(cell, options.missingTokens)) {
       missing += 1;
@@ -442,8 +448,12 @@ function profileColumn(table: Table, index: number, options: ProfileOptions): Co
 
   if (type === 'number') {
     const sorted = Float64Array.from(numbers).toSorted();
-    const min = sorted[0] as number;
-    const max = sorted.at(-1) as number;
+    const first = sorted[0];
+    const last = sorted.at(-1);
+    // The 'number' type is set only when at least one value parsed.
+    if (first === undefined || last === undefined) throw new RangeError('no numbers to profile');
+    const min = first;
+    const max = last;
     // Unique by value, so 1, 1.0 and 1e0 are one value.
     let unique = 0;
     for (let i = 0; i < sorted.length; i += 1) if (i === 0 || sorted[i] !== sorted[i - 1]) unique++;
@@ -454,7 +464,9 @@ function profileColumn(table: Table, index: number, options: ProfileOptions): Co
     let mean = 0;
     let m2 = 0;
     for (let i = 0; i < numbers.length; i += 1) {
-      const value = (numbers[i] as number) / scale;
+      const number = numbers[i];
+      if (number === undefined) continue;
+      const value = number / scale;
       const delta = value - mean;
       mean += delta / (i + 1);
       m2 += delta * (value - mean);
@@ -467,11 +479,14 @@ function profileColumn(table: Table, index: number, options: ProfileOptions): Co
     const outliers: NumericProfile['outliers'] = [];
     let outlierCount = 0;
     for (let i = 0; i < numbers.length; i += 1) {
-      const value = numbers[i] as number;
+      const value = numbers[i];
+      if (value === undefined) continue;
       if (value < lowerFence || value > upperFence) {
         outlierCount += 1;
         if (outliers.length < options.maxOutliers) {
-          outliers.push({ row: numberRows[i] as number, value, text: numberTexts[i] as string });
+          const row = numberRows[i];
+          const text = numberTexts[i];
+          if (row !== undefined && text !== undefined) outliers.push({ row, value, text });
         }
       }
     }

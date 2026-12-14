@@ -28,8 +28,8 @@ export function waveformPeaks(
   const min = new Float32Array(count);
   const max = new Float32Array(count);
   const rms = new Float32Array(count);
-  const used =
-    source === 'mix' ? channels : channels[source] ? [channels[source] as Float32Array] : [];
+  const channel = source === 'mix' ? undefined : channels[source];
+  const used = source === 'mix' ? channels : channel ? [channel] : [];
   const frames = used[0]?.length ?? 0;
   if (frames === 0 || used.length === 0) return { min, max, rms };
 

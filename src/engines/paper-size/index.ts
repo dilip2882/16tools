@@ -33,8 +33,9 @@ const inch = (value: number) => value * MM_PER_INCH;
 function iso(prefix: 'A' | 'B' | 'C', family: PaperFamily, sides: readonly number[]): PaperSize[] {
   const sizes: PaperSize[] = [];
   for (let index = 0; index + 1 < sides.length; index += 1) {
-    const longMm = sides[index] as number;
-    const shortMm = sides[index + 1] as number;
+    const longMm = sides[index];
+    const shortMm = sides[index + 1];
+    if (longMm === undefined || shortMm === undefined) continue;
     sizes.push({
       id: `${prefix.toLowerCase()}${index}`,
       name: `${prefix}${index}`,

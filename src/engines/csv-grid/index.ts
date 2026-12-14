@@ -90,7 +90,7 @@ export async function writeGrid(
   delimiter: string,
 ): Promise<string> {
   const { default: Papa } = await import('papaparse');
-  const data = headers ? [headers as string[], ...(rows as string[][])] : (rows as string[][]);
+  const data = (headers ? [headers, ...rows] : rows).map((row) => [...row]);
   if (data.length === 0) return '';
   return Papa.unparse(data, { delimiter, newline: '\n', header: false });
 }

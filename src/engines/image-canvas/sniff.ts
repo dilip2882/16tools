@@ -35,7 +35,7 @@ export const MIME_OF: Readonly<Record<ImageFormat, string>> = {
 function ascii(bytes: Uint8Array, start: number, length: number): string {
   if (start + length > bytes.length) return '';
   let out = '';
-  for (let i = start; i < start + length; i++) out += String.fromCharCode(bytes[i] as number);
+  for (let i = start; i < start + length; i++) out += String.fromCharCode(bytes[i] ?? 0);
   return out;
 }
 
@@ -85,7 +85,8 @@ function gifFrames(bytes: Uint8Array): number {
   let frames = 0;
   const skipSubBlocks = () => {
     while (at < bytes.length) {
-      const size = bytes[at] as number;
+      const size = bytes[at];
+      if (size === undefined) return false;
       at += 1 + size;
       if (size === 0) return true;
     }
@@ -140,7 +141,7 @@ function jpegSize(bytes: Uint8Array): { width: number; height: number } | null {
   let at = 2;
   while (at + 4 <= bytes.length) {
     if (bytes[at] !== 0xff) return null;
-    const marker = bytes[at + 1] as number;
+    const marker = bytes[at + 1] ?? 0;
     if (marker === 0xff) {
       at += 1;
       continue;
@@ -231,8 +232,8 @@ export function sniffImageType(bytes: Uint8Array): SniffResult | null {
   if (ascii(bytes, 4, 8) === 'JXL \r\n\x87\n') return result('jxl');
   if (bytes[0] === 0 && bytes[1] === 0 && bytes[2] === 1 && bytes[3] === 0 && u16le(bytes, 4) > 0) {
     return result('ico', false, {
-      width: bytes[6] === 0 ? 256 : (bytes[6] as number),
-      height: bytes[7] === 0 ? 256 : (bytes[7] as number),
+      width: bytes[6] === 0 ? 256 : (bytes[6] ?? 0),
+      height: bytes[7] === 0 ? 256 : (bytes[7] ?? 0),
     });
   }
   if (bytes[0] === 0x42 && bytes[1] === 0x4d && bytes.length >= 26) {

@@ -100,13 +100,13 @@ export const MAPPED_STYLES = {
   monospace: mathStyle(0x1d670, 0x1d7f6),
   circled: withDigits(lettersFrom(0x24b6, 0x24d0), 0x24ea, 0x2460),
   negativeCircled: withDigits(capitalsOnly(0x1f150), 0x24ff, 0x2776),
-  squared: capitalsOnly(0x1f130) as CharMap,
-  negativeSquared: capitalsOnly(0x1f170) as CharMap,
+  squared: capitalsOnly(0x1f130),
+  negativeSquared: capitalsOnly(0x1f170),
   parenthesized: withDigits(lettersFrom(0x1f110, 0x249c), 0x30, 0x2474),
   fullwidth: (() => {
     const map = new Map<string, string>([[' ', cp(0x3000)]]);
     for (let code = 0x21; code <= 0x7e; code++) map.set(cp(code), cp(code + 0xfee0));
-    return map as CharMap;
+    return map;
   })(),
   // Unicode has no small capital X, and few fonts draw the small capital Q
   // (U+A7AF, added in 2018); both stay ordinary small letters.
@@ -135,7 +135,7 @@ export const MAPPED_STYLES = {
     ['w', 0x1d21],
     ['y', 0x028f],
     ['z', 0x1d22],
-  ]) as CharMap,
+  ]),
   // Few fonts draw the superscript small q (U+107A5); it stays as it is.
   superscript: fromPairs([
     ['a', 0x1d43],
@@ -178,7 +178,7 @@ export const MAPPED_STYLES = {
     ['=', 0x207c],
     ['(', 0x207d],
     [')', 0x207e],
-  ]) as CharMap,
+  ]),
 } satisfies Record<string, CharMap>;
 
 /**

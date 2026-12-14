@@ -151,7 +151,8 @@ export function modes(sorted: readonly number[]): Modes {
   let found: number[] = [];
   let index = 0;
   while (index < sorted.length) {
-    const value = sorted[index] as number;
+    const value = sorted[index];
+    if (value === undefined) break;
     let end = index + 1;
     while (end < sorted.length && sorted[end] === value) end += 1;
     const run = end - index;
@@ -195,8 +196,8 @@ export function summarize(
   const iqr = q1 !== null && q3 !== null ? q3 - q1 : null;
   const lowerFence = iqr !== null && q1 !== null ? q1 - 1.5 * iqr : null;
   const upperFence = iqr !== null && q3 !== null ? q3 + 1.5 * iqr : null;
-  const min = n > 0 ? (sorted[0] as number) : Number.NaN;
-  const max = n > 0 ? (sorted[n - 1] as number) : Number.NaN;
+  const min = sorted[0] ?? Number.NaN;
+  const max = sorted[n - 1] ?? Number.NaN;
   return {
     ...spread(values),
     count: n,

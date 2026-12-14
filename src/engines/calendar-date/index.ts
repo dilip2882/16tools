@@ -109,7 +109,10 @@ export function parseDate(input: string): CalendarDate {
   if (!match) throw new ToolError(s.notADate(text), { detail: s.dateFormatHint });
   const parts =
     match.length === 5 ? [match[1], match[3], match[4]] : [match[1], match[2], match[3]];
-  const [year, month, day] = parts.map(Number) as [number, number, number];
+  const [year, month, day] = parts.map(Number);
+  if (year === undefined || month === undefined || day === undefined) {
+    throw new ToolError(s.notADate(text), { detail: s.dateFormatHint });
+  }
   return checkedDate(year, month, day, text);
 }
 
@@ -123,7 +126,7 @@ export function localDate(ms: number): CalendarDate {
 export function isoWeekday(date: CalendarDate): number {
   const dayNumber = toDayNumber(date);
   // 1970-01-01 was a Thursday.
-  return ((((dayNumber % 7) + 7 + 3) % 7) + 1) as number;
+  return ((((dayNumber % 7) + 7 + 3) % 7) + 1);
 }
 
 export function addDays(date: CalendarDate, days: number): CalendarDate {

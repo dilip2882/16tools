@@ -81,10 +81,9 @@ export function localZone(): string {
  * any other valid name can still be used where a tool accepts typed names.
  */
 export function supportedZones(): string[] {
-  const intl = Intl as typeof Intl & { supportedValuesOf?: (key: string) => string[] };
   let zones: string[] = [];
   try {
-    zones = intl.supportedValuesOf?.('timeZone') ?? [];
+    zones = 'supportedValuesOf' in Intl ? Intl.supportedValuesOf('timeZone') : [];
   } catch {
     zones = [];
   }

@@ -83,8 +83,11 @@ export function sample<T>(
   const pool = items.slice();
   for (let index = 0; index < count; index++) {
     const pick = index + random(pool.length - index);
-    const chosen = pool[pick] as T;
-    pool[pick] = pool[index] as T;
+    const chosen = pool[pick];
+    const displaced = pool[index];
+    // random() returns an index below the pool it is given.
+    if (chosen === undefined || displaced === undefined) break;
+    pool[pick] = displaced;
     pool[index] = chosen;
   }
   return pool.slice(0, count);
@@ -93,5 +96,7 @@ export function sample<T>(
 /** One item, every item equally likely. */
 export function pickOne<T>(items: readonly T[], random: RandomBelow = secureRandomBelow): T {
   if (items.length === 0) throw new RangeError('cannot pick from an empty list');
-  return items[random(items.length)] as T;
+  const item = items[random(items.length)];
+  if (item === undefined) throw new RangeError('index outside the list');
+  return item;
 }

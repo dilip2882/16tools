@@ -20,10 +20,18 @@ export type MappedStyleId = keyof typeof MAPPED_STYLES;
 export type MarkStyleId = keyof typeof MARKS;
 export type StyleId = MappedStyleId | MarkStyleId | 'upsideDown';
 
+function isMappedStyle(value: string): value is MappedStyleId {
+  return Object.hasOwn(MAPPED_STYLES, value);
+}
+
+function isMarkStyle(value: string): value is MarkStyleId {
+  return Object.hasOwn(MARKS, value);
+}
+
 export const STYLE_IDS: readonly StyleId[] = [
-  ...(Object.keys(MAPPED_STYLES) as MappedStyleId[]),
+  ...Object.keys(MAPPED_STYLES).filter(isMappedStyle),
   'upsideDown',
-  ...(Object.keys(MARKS) as MarkStyleId[]),
+  ...Object.keys(MARKS).filter(isMarkStyle),
 ];
 
 const COMBINING = /^\p{M}+$/u;
@@ -98,16 +106,16 @@ function addMark(text: string, mark: number): string {
 /** Writes `text` in one style. Characters a style has no form for are kept as they are. */
 export function applyStyle(text: string, style: StyleId): string {
   if (style === 'upsideDown') return flipText(text);
-  if (style in MARKS) return addMark(text, MARKS[style as MarkStyleId]);
-  return mapText(text, MAPPED_STYLES[style as MappedStyleId]);
+  if (isMarkStyle(style)) return addMark(text, MARKS[style]);
+  return mapText(text, MAPPED_STYLES[style]);
 }
 
 export interface StyleCoverage { letters: boolean; digits: boolean }
 
 /** Whether a style has its own form for capitals, small letters and digits. */
 export function styleCoverage(style: StyleId): StyleCoverage {
-  if (style === 'upsideDown' || style in MARKS) return { letters: true, digits: true };
-  const map = MAPPED_STYLES[style as MappedStyleId];
+  if (style === 'upsideDown' || isMarkStyle(style)) return { letters: true, digits: true };
+  const map = MAPPED_STYLES[style];
   return { letters: map.has('a') && map.has('A'), digits: map.has('5') };
 }
 

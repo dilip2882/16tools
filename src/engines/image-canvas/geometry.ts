@@ -57,14 +57,16 @@ export function normalizeAngle(degrees: number): number {
 function cosSin(degrees: number): [number, number] {
   if (degrees % 90 === 0) {
     const quarter = (((degrees / 90) % 4) + 4) % 4;
-    return (
-      [
-        [1, 0],
-        [0, 1],
-        [-1, 0],
-        [0, -1],
-      ] as const
-    )[quarter] as [number, number];
+    switch (quarter) {
+      case 0:
+        return [1, 0];
+      case 1:
+        return [0, 1];
+      case 2:
+        return [-1, 0];
+      case 3:
+        return [0, -1];
+    }
   }
   const radians = (degrees * Math.PI) / 180;
   return [Math.cos(radians), Math.sin(radians)];

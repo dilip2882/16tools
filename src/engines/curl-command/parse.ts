@@ -570,7 +570,8 @@ export function parseCurl(command: string): ParsedCurl {
   };
 
   while (index < args.length) {
-    const word = args[index] as string;
+    const word = args[index];
+    if (word === undefined) break;
     index += 1;
     if (optionsEnded || !word.startsWith('-') || word === '-') {
       state.urls.push(word);
@@ -594,7 +595,7 @@ export function parseCurl(command: string): ParsedCurl {
       apply(state, long, shown, value);
     } else {
       for (let at = 1; at < word.length; at += 1) {
-        const letter = word[at] as string;
+        const letter = word.charAt(at);
         const shown = `-${letter}`;
         const long = SHORT.get(letter);
         if (long === undefined) {

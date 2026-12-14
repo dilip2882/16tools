@@ -24,6 +24,13 @@ const SIMPLE_ANSI = new Map<string, number>([
 
 const encoder = new TextEncoder();
 
+/** The code point at an index the caller knows is inside the string. */
+function codePointAt(text: string, index: number): number {
+  const point = text.codePointAt(index);
+  if (point === undefined) throw new RangeError('index outside the string');
+  return point;
+}
+
 function readDigits(text: string, from: number, max: number, pattern: RegExp): string {
   let digits = '';
   while (digits.length < max && pattern.test(text[from + digits.length] ?? '')) {
@@ -40,12 +47,12 @@ function readAnsiC(text: string, start: number) {
   const bytes: number[] = [];
   let index = start;
   while (index < text.length) {
-    const char = text[index] as string;
+    const char = text.charAt(index);
     if (char === "'") {
       return { value: new TextDecoder().decode(new Uint8Array(bytes)), end: index + 1 };
     }
     if (char !== '\\') {
-      const codePoint = text.codePointAt(index) as number;
+      const codePoint = codePointAt(text, index);
       const width = codePoint > 0xffff ? 2 : 1;
       bytes.push(...encoder.encode(text.slice(index, index + width)));
       index += width;
@@ -72,7 +79,7 @@ function readAnsiC(text: string, start: number) {
       bytes.push(parseInt(octal, 8) & 0xff);
       index += 1 + octal.length;
     } else if (next === 'c' && index + 2 < text.length) {
-      bytes.push((text.charCodeAt(index + 2) & 0x1f) as number);
+      bytes.push(text.charCodeAt(index + 2) & 0x1f);
       index += 3;
     } else {
       bytes.push(0x5c);
@@ -104,7 +111,7 @@ export function splitCommand(text: string): SplitCommand {
   };
 
   while (index < text.length) {
-    const char = text[index] as string;
+    const char = text.charAt(index);
     if (SPACE.has(char)) {
       push();
       index += 1;
@@ -114,7 +121,7 @@ export function splitCommand(text: string): SplitCommand {
       else if (next === '\r' && text[index + 2] === '\n') index += 3;
       else if (next === undefined) index += 1;
       else {
-        const width = (text.codePointAt(index + 1) as number) > 0xffff ? 2 : 1;
+        const width = codePointAt(text, index + 1) > 0xffff ? 2 : 1;
         current += text.slice(index + 1, index + 1 + width);
         inWord = true;
         index += 1 + width;
@@ -134,7 +141,7 @@ export function splitCommand(text: string): SplitCommand {
       let cursor = index + 1;
       for (;;) {
         if (cursor >= text.length) throw new ToolError(s.unclosedDouble);
-        const inner = text[cursor] as string;
+        const inner = text.charAt(cursor);
         if (inner === '"') break;
         const next = text[cursor + 1] ?? '';
         if (inner === '\\' && next === '\n') cursor += 2;

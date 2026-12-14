@@ -150,10 +150,8 @@ export function countdownProgress(countdown: Countdown, now: number): number {
 type AudioContextClass = new () => AudioContext;
 
 function audioContextClass(): AudioContextClass | undefined {
-  const scope = globalThis as typeof globalThis & {
-    AudioContext?: AudioContextClass;
-    webkitAudioContext?: AudioContextClass;
-  };
+  const scope: { AudioContext?: AudioContextClass; webkitAudioContext?: AudioContextClass } =
+    globalThis;
   return scope.AudioContext ?? scope.webkitAudioContext;
 }
 

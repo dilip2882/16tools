@@ -20,12 +20,14 @@ export function parseDate(text: string, order: DateOrder = 'ymd'): string | null
   const trimmed = text.trim();
   const yearFirst = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(trimmed);
   if (yearFirst) {
-    const [year, month, day] = yearFirst.slice(1).map(Number) as [number, number, number];
+    const [year, month, day] = yearFirst.slice(1).map(Number);
+    if (year === undefined || month === undefined || day === undefined) return null;
     return valid(year, month, day) ? iso(year, month, day) : null;
   }
   const yearLast = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(trimmed);
   if (!yearLast || order === 'ymd') return null;
-  const [first, second, year] = yearLast.slice(1).map(Number) as [number, number, number];
+  const [first, second, year] = yearLast.slice(1).map(Number);
+  if (first === undefined || second === undefined || year === undefined) return null;
   const [day, month] = order === 'dmy' ? [first, second] : [second, first];
   return valid(year, month, day) ? iso(year, month, day) : null;
 }

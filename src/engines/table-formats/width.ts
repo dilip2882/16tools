@@ -32,10 +32,10 @@ let segmenter: Segmenter | null | undefined;
 
 function graphemes(text: string): Iterable<string> {
   if (segmenter === undefined) {
-    const Ctor = (Intl as { Segmenter?: new (locale?: string, options?: object) => Segmenter })
-      .Segmenter;
     segmenter =
-      typeof Ctor === 'function' ? new Ctor(undefined, { granularity: 'grapheme' }) : null;
+      typeof Intl !== 'undefined' && 'Segmenter' in Intl
+        ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+        : null;
   }
   if (segmenter === null) return Array.from(text);
   const active = segmenter;

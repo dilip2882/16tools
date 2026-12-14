@@ -61,7 +61,7 @@ function toDegrees(value: unknown, ref: unknown): number | null {
   let degrees: number | null = null;
   if (typeof value === 'number') degrees = value;
   else if (Array.isArray(value) && value.length > 0 && value.every((v) => typeof v === 'number')) {
-    const [d = 0, m = 0, sec = 0] = value as number[];
+    const [d = 0, m = 0, sec = 0] = value;
     degrees = d + m / 60 + sec / 3600;
   }
   if (degrees === null || !Number.isFinite(degrees)) return null;
@@ -153,6 +153,7 @@ async function parseWithExifr(input: Uint8Array): Promise<ExifrOutput> {
       reviveValues: false,
       sanitize: true,
     });
+    // SAFETY: exifr returns the requested tag groups as a plain object; its types are untyped.
     return (output ?? {}) as ExifrOutput;
   } catch {
     throw new ToolError(s.unreadable);

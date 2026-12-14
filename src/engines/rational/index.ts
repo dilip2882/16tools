@@ -101,7 +101,9 @@ export function decimalExpansion(r: Rational, maxDigits = 60): DecimalExpansion 
   }
   const repeatsNow = remainder !== 0n && seen.has(remainder);
   if (repeatsNow) {
-    const at = seen.get(remainder) as number;
+    const at = seen.get(remainder);
+    // repeatsNow means the remainder is in the map.
+    if (at === undefined) throw new RangeError('remainder was not recorded');
     return {
       negative: r.num < 0n,
       whole,

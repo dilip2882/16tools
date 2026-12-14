@@ -68,7 +68,9 @@ export function pageNodes(lib: PdfLib, document: PDFDocument): PDFPageLeaf[] {
     { kids: kidsOf(root), next: 0 },
   ];
   while (stack.length > 0) {
-    const top = stack.at(-1) as (typeof stack)[number];
+    const top = stack.at(-1);
+    // The loop condition keeps the stack non-empty.
+    if (top === undefined) break;
     if (!top.kids || top.next >= top.kids.size()) {
       stack.pop();
       continue;
@@ -134,7 +136,8 @@ function rectangle(lib: PdfLib, context: PDFContext, value: unknown, unit: numbe
     if (!Number.isFinite(number)) return null;
     numbers.push(number * unit);
   }
-  const [x1, y1, x2, y2] = numbers as [number, number, number, number];
+  const [x1, y1, x2, y2] = numbers;
+  if (x1 === undefined || y1 === undefined || x2 === undefined || y2 === undefined) return null;
   return {
     x: Math.min(x1, x2),
     y: Math.min(y1, y2),
@@ -156,7 +159,11 @@ export function intersect(a: Box, b: Box): Box | null {
 /** Readers ignore a /Rotate that is not a multiple of 90. */
 export function normalizeRotate(value: number): 0 | 90 | 180 | 270 {
   if (!Number.isInteger(value) || value % 90 !== 0) return 0;
-  return (((value % 360) + 360) % 360) as 0 | 90 | 180 | 270;
+  const normalized = ((value % 360) + 360) % 360;
+  if (normalized === 90) return 90;
+  if (normalized === 180) return 180;
+  if (normalized === 270) return 270;
+  return 0;
 }
 
 /** One page's geometry, from its page dictionary. */
@@ -213,7 +220,9 @@ export async function describeGeometry(
   const result: PageGeometry[] = [];
   for (let index = 0; index < pages.length; index += 1) {
     if (index % 500 === 0) options.signal?.throwIfAborted();
-    result.push(pageGeometry(lib, document.context, pages[index] as PDFPageLeaf, index + 1));
+    const page = pages[index];
+    if (page === undefined) continue;
+    result.push(pageGeometry(lib, document.context, page, index + 1));
   }
   return result;
 }

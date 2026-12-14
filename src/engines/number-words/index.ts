@@ -13,7 +13,13 @@ const UNITS = s.units.split(' ');
 const TENS = s.tens.split(' ');
 const SCALES = s.scales.split(' ');
 const IRREGULAR = new Map(
-  s.ordinalIrregular.split(' ').map((pair) => pair.split(':') as [string, string]),
+  s.ordinalIrregular.split(' ').map((pair): [string, string] => {
+    const [word, ordinal] = pair.split(':');
+    if (word === undefined || ordinal === undefined) {
+      throw new TypeError(`bad ordinal pair: ${pair}`);
+    }
+    return [word, ordinal];
+  }),
 );
 
 /** The longest whole number that can be named: one group of three per scale word, plus units. */

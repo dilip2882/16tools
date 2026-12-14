@@ -18,7 +18,7 @@ export const MAX_RANDOM_BYTES = 1024 * 1024;
 const QUOTA = 65_536;
 
 function source(): Crypto {
-  const candidate = (globalThis as { crypto?: Crypto }).crypto;
+  const candidate: Crypto | undefined = globalThis.crypto;
   if (!candidate || typeof candidate.getRandomValues !== 'function') {
     throw new ToolError(s.noGenerator);
   }

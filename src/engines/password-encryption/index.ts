@@ -232,6 +232,16 @@ function encodeMeta(meta: Meta): Uint8Array<ArrayBuffer> {
   return new TextEncoder().encode(JSON.stringify(meta));
 }
 
+interface MetaEnvelope {
+  kind?: unknown;
+  name?: unknown;
+  type?: unknown;
+}
+
+function isMetaEnvelope(value: unknown): value is MetaEnvelope {
+  return value instanceof Object && !Array.isArray(value);
+}
+
 function decodeMeta(bytes: Uint8Array): Meta {
   let parsed: unknown;
   try {
@@ -239,15 +249,10 @@ function decodeMeta(bytes: Uint8Array): Meta {
   } catch {
     throw new ToolError(s.badMetadata);
   }
-  if (typeof parsed !== 'object' || parsed === null) throw new ToolError(s.badMetadata);
-  const record = parsed as Record<string, unknown>;
-  if (record.kind === 'text') return { kind: 'text' };
-  if (
-    record.kind === 'file' &&
-    typeof record.name === 'string' &&
-    typeof record.type === 'string'
-  ) {
-    return { kind: 'file', name: record.name, type: record.type };
+  if (!isMetaEnvelope(parsed)) throw new ToolError(s.badMetadata);
+  if (parsed.kind === 'text') return { kind: 'text' };
+  if (parsed.kind === 'file' && typeof parsed.name === 'string' && typeof parsed.type === 'string') {
+    return { kind: 'file', name: parsed.name, type: parsed.type };
   }
   throw new ToolError(s.badMetadata);
 }

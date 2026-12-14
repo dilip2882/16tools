@@ -15,11 +15,15 @@ export interface SplitText {
 
 const BREAK = /\r\n|\r|\n/;
 
+function asLineEnding(value: string): LineEnding {
+  return value === '\r\n' || value === '\r' || value === '\n' ? value : '\n';
+}
+
 /** Splits on `\r\n`, `\r` or `\n`. Empty text has no lines. */
 export function splitLines(text: string): SplitText {
   if (text === '') return { lines: [], eol: '\n', trailingNewline: false };
   const found = BREAK.exec(text);
-  const eol = (found?.[0] ?? '\n') as LineEnding;
+  const eol = asLineEnding(found?.[0] ?? '\n');
   const lines = text.split(/\r\n|\r|\n/);
   const trailingNewline = lines.length > 1 && lines.at(-1) === '';
   if (trailingNewline) lines.pop();

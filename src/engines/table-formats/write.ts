@@ -242,7 +242,7 @@ export function writeJson(table: TableToWrite, shape: JsonShape, indent = 2): st
   const headers = table.headers;
   const objects = table.rows.map((row) => {
     // A column named __proto__ must stay an ordinary key.
-    const item = Object.create(null) as Record<string, string>;
+    const item: Record<string, string> = Object.create(null);
     headers.forEach((key, i) =>
       Object.defineProperty(item, key, {
         value: cellAt(row, i),

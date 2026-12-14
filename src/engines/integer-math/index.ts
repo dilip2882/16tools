@@ -258,7 +258,8 @@ export function factorize(n: bigint, budget = DEFAULT_FACTOR_BUDGET): Factorizat
   const allowance = { steps: budget };
   const pending: bigint[] = rest > 1n ? [rest] : [];
   while (pending.length > 0) {
-    const m = pending.pop() as bigint;
+    const m = pending.pop();
+    if (m === undefined) break;
     const verdict = primality(m);
     if (verdict.prime) {
       add(m);

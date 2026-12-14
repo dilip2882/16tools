@@ -184,7 +184,8 @@ export function readGif(bytes: Uint8Array, options: ReadGifOptions = {}): GifFil
           const disposal = (flags >> 2) & 7;
           control = {
             delayMs: ((data[1] ?? 0) | ((data[2] ?? 0) << 8)) * 10,
-            disposal: disposal <= 3 ? (disposal as GifDisposal) : 0,
+            disposal:
+              disposal === 0 || disposal === 1 || disposal === 2 || disposal === 3 ? disposal : 0,
             transparentIndex: flags & 1 ? (data[3] ?? 0) : null,
           };
         } else if (label === 0xff) {
