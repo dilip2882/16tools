@@ -45,8 +45,13 @@ export type ReadoutSection =
   /** A sentence of guidance or a caveat. */
   | { kind: 'note'; tone: Tone; text: string };
 
+export interface ReadoutSummary {
+  tone: Tone;
+  text: string;
+}
+
 export interface Readout {
   /** One-line verdict shown at the top and announced to screen readers. */
-  summary?: { tone: Tone; text: string };
+  summary?: ReadoutSummary;
   sections: ReadoutSection[];
 }

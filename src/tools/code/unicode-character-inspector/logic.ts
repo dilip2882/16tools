@@ -184,13 +184,13 @@ export function approximateGraphemes(
 const JAPANESE = code`Jpan`;
 const KOREAN = code`Kore`;
 const BOPOMOFO_HAN = code`Hanb`;
-const AUGMENT: Record<string, string[]> = {
-  Hani: [JAPANESE, KOREAN, BOPOMOFO_HAN],
-  Hira: [JAPANESE],
-  Kana: [JAPANESE],
-  Hang: [KOREAN],
-  Bopo: [BOPOMOFO_HAN],
-};
+const AUGMENT = new Map<string, string[]>([
+  ["Hani", [JAPANESE, KOREAN, BOPOMOFO_HAN]],
+  ["Hira", [JAPANESE]],
+  ["Kana", [JAPANESE]],
+  ["Hang", [KOREAN]],
+  ["Bopo", [BOPOMOFO_HAN]],
+]);
 
 /** Latin and the scripts that are not really scripts: a joiner after them has no shaping role. */
 const LATIN_OR_NONE = new Set([code`Latn`, code`Zyyy`, code`Zinh`, code`Zzzz`]);
@@ -201,7 +201,7 @@ function scriptSet(extensions: readonly string[]): Set<string> | undefined {
   for (const script of extensions) {
     if (script === 'Zyyy' || script === 'Zinh') return undefined;
     set.add(script);
-    for (const extra of AUGMENT[script] ?? []) set.add(extra);
+    for (const extra of AUGMENT.get(script) ?? []) set.add(extra);
   }
   return set;
 }

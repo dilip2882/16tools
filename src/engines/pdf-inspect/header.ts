@@ -150,7 +150,7 @@ export function tokenize(text: string): Token[] {
 }
 
 /** Top-level entries of the dictionary that starts at tokens[0] ("<<"), plus every nested key. */
-function readDict(tokens: Token[]): { top: Map<string, Token>; nested: Map<string, Token> } {
+function readDict(tokens: Token[]) {
   const top = new Map<string, Token>();
   const nested = new Map<string, Token>();
   let depth = 0;

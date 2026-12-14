@@ -331,11 +331,7 @@ function leftovers(document: Document): number {
   ).length;
 }
 
-function collectLinks(document: Document): {
-  links: EmailLink[];
-  linkCount: number;
-  mismatchedLinks: number;
-} {
+function collectLinks(document: Document) {
   const links: EmailLink[] = [];
   let mismatchedLinks = 0;
   const anchors = Array.from(document.querySelectorAll('a[href], area[href]'));

@@ -335,22 +335,22 @@ export function opusHeadFromDops(dops: Uint8Array): Uint8Array | null {
   return out;
 }
 
-const PRIMARIES: Record<number, ColorSpace['primaries']> = {
-  1: 'bt709',
-  5: 'bt470bg',
-  6: 'smpte170m',
-};
-const TRANSFER: Record<number, ColorSpace['transfer']> = {
-  1: 'bt709',
-  6: 'smpte170m',
-  13: 'iec61966-2-1',
-};
-const MATRIX: Record<number, ColorSpace['matrix']> = {
-  0: 'rgb',
-  1: 'bt709',
-  5: 'bt470bg',
-  6: 'smpte170m',
-};
+const PRIMARIES = new Map<number, ColorSpace['primaries']>([
+  [1, 'bt709'],
+  [5, 'bt470bg'],
+  [6, 'smpte170m'],
+]);
+const TRANSFER = new Map<number, ColorSpace['transfer']>([
+  [1, 'bt709'],
+  [6, 'smpte170m'],
+  [13, 'iec61966-2-1'],
+]);
+const MATRIX = new Map<number, ColorSpace['matrix']>([
+  [0, 'rgb'],
+  [1, 'bt709'],
+  [5, 'bt470bg'],
+  [6, 'smpte170m'],
+]);
 
 /** The colour description of an `nclx` box, in WebCodecs names, keeping only names mp4-muxer writes. */
 export function colorSpaceOf(entry: { colr?: LooseColr; colrs?: LooseColr[] }): ColorSpace | null {
@@ -358,9 +358,9 @@ export function colorSpaceOf(entry: { colr?: LooseColr; colrs?: LooseColr[] }): 
     (c) => c.colour_type === 'nclx',
   );
   if (!colr) return null;
-  const primaries = PRIMARIES[colr.colour_primaries ?? -1];
-  const transfer = TRANSFER[colr.transfer_characteristics ?? -1];
-  const matrix = MATRIX[colr.matrix_coefficients ?? -1];
+  const primaries = PRIMARIES.get(colr.colour_primaries ?? -1);
+  const transfer = TRANSFER.get(colr.transfer_characteristics ?? -1);
+  const matrix = MATRIX.get(colr.matrix_coefficients ?? -1);
   if (!primaries || !transfer || !matrix) return null;
   return { primaries, transfer, matrix, fullRange: Boolean(colr.full_range_flag) };
 }

@@ -49,8 +49,10 @@ function decodeSalvaging(run: string, bad: { count: number }): string {
   return out;
 }
 
+export interface QueryPart { query: string; hasQuery: boolean }
+
 /** The query part of a URL, or the text itself when it is a bare query string. */
-export function queryPart(text: string): { query: string; hasQuery: boolean } {
+export function queryPart(text: string): QueryPart {
   const trimmed = text.trim();
   const question = trimmed.indexOf('?');
   if (question < 0 && /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) {

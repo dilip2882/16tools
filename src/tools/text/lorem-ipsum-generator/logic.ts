@@ -130,8 +130,10 @@ export function generateLorem(options: Options, random: Random = Math.random): s
   return formatBlocks(generateBlocks(options, random), options.format);
 }
 
+export interface Measure { words: number; characters: number }
+
 /** Word and character counts of the text itself, markup excluded. */
-export function measure(blocks: readonly LoremBlock[]): { words: number; characters: number } {
+export function measure(blocks: readonly LoremBlock[]): Measure {
   const text = blocks.map((block) => block.text).join(' ');
   return {
     words: text.split(/\s+/).filter(Boolean).length,

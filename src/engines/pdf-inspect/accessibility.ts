@@ -632,13 +632,13 @@ export function readContent(r: PdfReader, pages: PDFDict[], signal?: AbortSignal
   return facts;
 }
 
-const XML_ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-};
+const XML_ENTITIES = new Map<string, string>([
+  ["amp", '&'],
+  ["lt", '<'],
+  ["gt", '>'],
+  ["quot", '"'],
+  ["apos", "'"],
+]);
 
 /** The first `rdf:li` of `dc:title` in an XMP packet, or null. */
 export function xmpTitle(xmp: string): string | null {
@@ -647,7 +647,7 @@ export function xmpTitle(xmp: string): string | null {
   const item = /<rdf:li\b[^>]*>([^<]{0,4000})<\/rdf:li>/.exec(block[1]);
   if (!item?.[1]) return null;
   const text = item[1]
-    .replaceAll(/&(amp|lt|gt|quot|apos);/g, (_, name: string) => XML_ENTITIES[name] ?? '')
+    .replaceAll(/&(amp|lt|gt|quot|apos);/g, (_, name: string) => XML_ENTITIES.get(name) ?? '')
     .replaceAll(/&#x([0-9a-fA-F]{1,6});/g, (_, hex: string) => safeCodePoint(parseInt(hex, 16)))
     .replaceAll(/&#(\d{1,7});/g, (_, dec: string) => safeCodePoint(Number(dec)))
     .trim();

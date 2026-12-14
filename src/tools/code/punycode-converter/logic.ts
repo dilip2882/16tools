@@ -222,8 +222,10 @@ export async function convertNames(input: string, options: Options): Promise<Con
   return { output: output.join('\n'), converted, unchanged, issues };
 }
 
+export interface DescribeResult { tone: 'ok' | 'warn'; text: string }
+
 /** The remark shown under the panes: the counts, then the first few problems. */
-export function describeResult(result: ConversionResult): { tone: 'ok' | 'warn'; text: string } {
+export function describeResult(result: ConversionResult): DescribeResult {
   const parts = [s.summary(result.converted, result.unchanged)];
   for (const issue of result.issues.slice(0, MAX_ISSUES_SHOWN)) parts.push(issue.message);
   if (result.issues.length > MAX_ISSUES_SHOWN) {

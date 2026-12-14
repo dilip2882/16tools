@@ -255,8 +255,10 @@ export function detectDelimiter(text: string): DelimiterName {
   return best;
 }
 
+export interface MostCommon { value: number; count: number }
+
 /** The most frequent value and how often it occurs; the larger value wins a tie. */
-export function mostCommon(values: readonly number[]): { value: number; count: number } {
+export function mostCommon(values: readonly number[]): MostCommon {
   const counts = new Map<number, number>();
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
   let value = 0;

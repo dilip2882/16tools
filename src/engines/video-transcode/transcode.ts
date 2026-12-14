@@ -280,8 +280,8 @@ export async function encodeVideo(
 ): Promise<number> {
   const vplan = plan.video as Encode;
   const speed = Math.max(1e-6, (plan.end - plan.start) / Math.max(1e-6, plan.outputDuration));
-  let failure: unknown = null;
-  let decodeFailure: unknown = null;
+  let failure: unknown;
+  let decodeFailure: unknown;
   let decoder: VideoDecoder | null = null;
   let encoder: VideoEncoder | null = null;
   let painter: FramePainter | null = null;
@@ -707,8 +707,8 @@ export async function encodeAudio(
 ): Promise<void> {
   const aplan = plan.audio as AudioEncode;
   const level = aplan.gain ? new LevelChange(aplan.gain.db, aplan.gain.guard) : null;
-  let failure: unknown = null;
-  let thrown: unknown = null;
+  let failure: unknown;
+  let thrown: unknown;
   let written = 0;
   let decoder: AudioDecoder | null = null;
   let encoder: AudioEncoder | null = null;
@@ -868,7 +868,7 @@ async function encodeAudioWith(
 
     /** Decodes the clip's packets, handing each piece of sound (cut to the clip) to `take`. */
     const decodeClip = async (take: (planes: Float32Array[], rate: number) => void) => {
-      let decodeFailure: unknown = null;
+      let decodeFailure: unknown;
       const clipStop = new AbortController();
       const onParentAbort = () => clipStop.abort(stopSignal.reason);
       if (stopSignal.aborted) clipStop.abort(stopSignal.reason);

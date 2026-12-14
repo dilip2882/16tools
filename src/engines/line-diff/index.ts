@@ -111,7 +111,7 @@ function pushSegment(segments: Segment[], text: string, changed: boolean): void 
   else segments.push({ text, changed });
 }
 
-function wholeSegments(before: string, after: string): { before: Segment[]; after: Segment[] } {
+function wholeSegments(before: string, after: string) {
   return {
     before: before === '' ? [] : [{ text: before, changed: true }],
     after: after === '' ? [] : [{ text: after, changed: true }],
@@ -281,7 +281,7 @@ function trimCommonAffixes(
   before: string,
   after: string,
   ignoreCase: boolean,
-): { prefix: number; suffix: number } {
+) {
   const minLen = Math.min(before.length, after.length);
   let rawPrefix = 0;
   while (
@@ -346,7 +346,7 @@ function affixHighlightedSegments(
   after: string,
   prefix: number,
   suffix: number,
-): { before: Segment[]; after: Segment[] } {
+) {
   const left: Segment[] = [];
   const right: Segment[] = [];
   const prefixBefore = before.slice(0, prefix);
@@ -378,7 +378,7 @@ function pairSegments(
   after: string,
   options: LineDiffOptions,
   budget: CharDiffBudget,
-): { before: Segment[]; after: Segment[] } {
+) {
   if (before === '' || after === '') return wholeSegments(before, after);
   const remainingMs = budget.limitMs - budget.usedMs;
   if (!(remainingMs > 0)) return wholeSegments(before, after);

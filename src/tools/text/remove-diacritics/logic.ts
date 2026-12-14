@@ -13,40 +13,40 @@ const VOWEL_MARK =
   /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u064B-\u0652\u0656-\u065F\u0670]/gu;
 
 /** Letters with a stroke, a ligature or a special form: they have no decomposition to strip. */
-const PLAIN: Readonly<Record<string, string>> = {
-  ø: 'o',
-  Ø: 'O',
-  ł: 'l',
-  Ł: 'L',
-  đ: 'd',
-  Đ: 'D',
-  ð: 'd',
-  Ð: 'D',
-  ħ: 'h',
-  Ħ: 'H',
-  ı: 'i',
-  ŀ: 'l',
-  Ŀ: 'L',
-  ŧ: 't',
-  Ŧ: 'T',
-  ƀ: 'b',
-  ƚ: 'l',
-  ɨ: 'i',
-  ʉ: 'u',
-  ƶ: 'z',
-  Ƶ: 'Z',
-  ǥ: 'g',
-  Ǥ: 'G',
-  ſ: 's',
-  ß: 'ss',
-  ẞ: 'SS',
-  æ: 'ae',
-  Æ: 'AE',
-  œ: 'oe',
-  Œ: 'OE',
-  þ: 'th',
-  Þ: 'TH',
-};
+const PLAIN = new Map<string, string>([
+  ["ø", 'o'],
+  ["Ø", 'O'],
+  ["ł", 'l'],
+  ["Ł", 'L'],
+  ["đ", 'd'],
+  ["Đ", 'D'],
+  ["ð", 'd'],
+  ["Ð", 'D'],
+  ["ħ", 'h'],
+  ["Ħ", 'H'],
+  ["ı", 'i'],
+  ["ŀ", 'l'],
+  ["Ŀ", 'L'],
+  ["ŧ", 't'],
+  ["Ŧ", 'T'],
+  ["ƀ", 'b'],
+  ["ƚ", 'l'],
+  ["ɨ", 'i'],
+  ["ʉ", 'u'],
+  ["ƶ", 'z'],
+  ["Ƶ", 'Z'],
+  ["ǥ", 'g'],
+  ["Ǥ", 'G'],
+  ["ſ", 's'],
+  ["ß", 'ss'],
+  ["ẞ", 'SS'],
+  ["æ", 'ae'],
+  ["Æ", 'AE'],
+  ["œ", 'oe'],
+  ["Œ", 'OE'],
+  ["þ", 'th'],
+  ["Þ", 'TH'],
+]);
 
 /*
  * A base character with the marks that follow it, or marks with no base. ASCII letters on their
@@ -61,7 +61,7 @@ export function removeDiacritics(input: string, options: Options): Stripped {
   let letters = 0;
   const output = input.replaceAll(CLUSTER, (cluster: string, offset: number, whole: string) => {
     const next = whole.charAt(offset + cluster.length);
-    if (options.plainLetters && PLAIN[cluster] !== undefined) {
+    if (options.plainLetters && PLAIN.get(cluster) !== undefined) {
       letters += 1;
       return plainFor(cluster, next);
     }
@@ -79,7 +79,7 @@ export function removeDiacritics(input: string, options: Options): Stripped {
     // Nothing removed: hand the cluster back exactly as it was, not in another normal form.
     if (stripped === decomposed) return cluster;
     const recomposed = stripped.normalize('NFC');
-    if (options.plainLetters && PLAIN[recomposed] !== undefined) {
+    if (options.plainLetters && PLAIN.get(recomposed) !== undefined) {
       letters += 1;
       return plainFor(recomposed, next);
     }
@@ -90,7 +90,7 @@ export function removeDiacritics(input: string, options: Options): Stripped {
 
 /** "Æ" before a lowercase letter starts a capitalised word: "Ærø" becomes "Aero", not "AEro". */
 function plainFor(letter: string, next: string): string {
-  const plain = PLAIN[letter] ?? letter;
+  const plain = PLAIN.get(letter) ?? letter;
   if (plain.length > 1 && plain === plain.toUpperCase() && /\p{Ll}/u.test(next)) {
     return plain.charAt(0) + plain.slice(1).toLowerCase();
   }

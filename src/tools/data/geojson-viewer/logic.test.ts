@@ -266,7 +266,12 @@ describe('parseGeoJson: problems', () => {
   });
 
   it('stops deeply nested collections without overflowing the stack', () => {
-    let geometry: unknown = { type: 'Point', coordinates: [0, 0] };
+    interface NestedGeometry {
+      type: string;
+      coordinates?: number[];
+      geometries?: NestedGeometry[];
+    }
+    let geometry: NestedGeometry = { type: 'Point', coordinates: [0, 0] };
     for (let i = 0; i < 1000; i++) {
       geometry = { type: 'GeometryCollection', geometries: [geometry] };
     }

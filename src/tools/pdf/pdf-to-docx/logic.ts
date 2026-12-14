@@ -327,12 +327,14 @@ export function isOpaque(rgba: ArrayLike<number>): boolean {
   return true;
 }
 
+export interface StoredSize { width: number; height: number }
+
 /** The size to store an image at: its own, scaled down to fit `maxSide`. */
 export function storedSize(
   width: number,
   height: number,
   maxSide = MAX_IMAGE_SIDE,
-): { width: number; height: number } {
+): StoredSize {
   const scale = Math.min(1, maxSide / Math.max(width, height));
   return {
     width: Math.max(1, Math.round(width * scale)),

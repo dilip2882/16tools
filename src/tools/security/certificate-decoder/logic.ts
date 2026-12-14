@@ -437,18 +437,18 @@ const KEY_USAGE_TEXT: Record<KeyUsageName, string> = {
   decipherOnly: s.decipherOnly,
 };
 
-const PURPOSE_TEXT: Readonly<Record<string, string>> = {
-  '1.3.6.1.5.5.7.3.1': s.serverAuth,
-  '1.3.6.1.5.5.7.3.2': s.clientAuth,
-  '1.3.6.1.5.5.7.3.3': s.codeSigning,
-  '1.3.6.1.5.5.7.3.4': s.emailProtection,
-  '1.3.6.1.5.5.7.3.8': s.timeStamping,
-  '1.3.6.1.5.5.7.3.9': s.ocspSigning,
-  '2.5.29.37.0': s.anyExtendedKeyUsage,
-};
+const PURPOSE_TEXT = new Map<string, string>([
+  ['1.3.6.1.5.5.7.3.1', s.serverAuth],
+  ['1.3.6.1.5.5.7.3.2', s.clientAuth],
+  ['1.3.6.1.5.5.7.3.3', s.codeSigning],
+  ['1.3.6.1.5.5.7.3.4', s.emailProtection],
+  ['1.3.6.1.5.5.7.3.8', s.timeStamping],
+  ['1.3.6.1.5.5.7.3.9', s.ocspSigning],
+  ['2.5.29.37.0', s.anyExtendedKeyUsage],
+]);
 
 function purposeText(oid: string): string {
-  return Object.hasOwn(PURPOSE_TEXT, oid) ? (PURPOSE_TEXT[oid] ?? oid) : oidLabel(oid);
+  return PURPOSE_TEXT.has(oid) ? (PURPOSE_TEXT.get(oid) ?? oid) : oidLabel(oid);
 }
 
 export function keyText(key: KeyDescription): string {

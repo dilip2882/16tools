@@ -29,7 +29,7 @@ import {
 import { fields } from './options';
 import { s } from './strings';
 
-function readHash(hash: string): { link: ParsedLink | null; error: unknown } {
+function readHash(hash: string) {
   try {
     return { link: parseFragment(hash), error: null };
   } catch (error) {

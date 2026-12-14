@@ -155,6 +155,8 @@ export function blobTypeFor(container: Container | null, kind: RecordingKind): s
   }
 }
 
+export interface SettleFormat { container: Container | null; extension: string; mimeType: string }
+
 /**
  * What a finished recording really is: the bytes decide, the type the
  * recorder reported is the fallback, and an unknown container stays unknown.
@@ -163,7 +165,7 @@ export function settleFormat(
   head: Uint8Array,
   reportedType: string,
   kind: RecordingKind,
-): { container: Container | null; extension: string; mimeType: string } {
+): SettleFormat {
   const container = sniffContainer(head) ?? containerOf(reportedType);
   const mimeType =
     container && containerOf(reportedType) === container && reportedType

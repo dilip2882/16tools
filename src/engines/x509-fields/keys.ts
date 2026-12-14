@@ -16,16 +16,16 @@ export interface KeyDescription {
   curve?: string;
 }
 
-const KIND_BY_OID: Readonly<Record<string, KeyDescription['kind']>> = {
-  '1.2.840.113549.1.1.1': 'rsa',
-  '1.2.840.113549.1.1.10': 'rsa-pss',
-  '1.2.840.10045.2.1': 'ec',
-  '1.3.101.112': 'ed25519',
-  '1.3.101.113': 'ed448',
-  '1.3.101.110': 'x25519',
-  '1.3.101.111': 'x448',
-  '1.2.840.10040.4.1': 'dsa',
-};
+const KIND_BY_OID = new Map<string, KeyDescription['kind']>([
+  ['1.2.840.113549.1.1.1', 'rsa'],
+  ['1.2.840.113549.1.1.10', 'rsa-pss'],
+  ['1.2.840.10045.2.1', 'ec'],
+  ['1.3.101.112', 'ed25519'],
+  ['1.3.101.113', 'ed448'],
+  ['1.3.101.110', 'x25519'],
+  ['1.3.101.111', 'x448'],
+  ['1.2.840.10040.4.1', 'dsa'],
+]);
 
 const FIXED_BITS: Partial<Record<KeyDescription['kind'], number>> = {
   ed25519: 256,
@@ -34,15 +34,15 @@ const FIXED_BITS: Partial<Record<KeyDescription['kind'], number>> = {
   x448: 448,
 };
 
-const CURVE_BITS: Readonly<Record<string, number>> = {
-  'P-256': 256,
-  'P-384': 384,
-  'P-521': 521,
-  secp256k1: 256,
-  brainpoolP256r1: 256,
-  brainpoolP384r1: 384,
-  brainpoolP512r1: 512,
-};
+const CURVE_BITS = new Map<string, number>([
+  ['P-256', 256],
+  ['P-384', 384],
+  ['P-521', 521],
+  ["secp256k1", 256],
+  ["brainpoolP256r1", 256],
+  ["brainpoolP384r1", 384],
+  ["brainpoolP512r1", 512],
+]);
 
 function bitLength(bytes: Uint8Array): number {
   let start = 0;
@@ -54,7 +54,7 @@ function bitLength(bytes: Uint8Array): number {
 /** Describes a SubjectPublicKeyInfo: RSA size, EC curve, or the Edwards/Montgomery key type. */
 export async function describePublicKey(spki: PublicKeyInfo): Promise<KeyDescription> {
   const oid = spki.algorithm.algorithmId;
-  const kind = KIND_BY_OID[oid] ?? 'other';
+  const kind = KIND_BY_OID.get(oid) ?? 'other';
   const keyBytes = spki.subjectPublicKey.valueBlock.valueHexView;
   if (kind === 'rsa' || kind === 'rsa-pss') {
     const { pkijs } = await loadPki();
@@ -72,7 +72,7 @@ export async function describePublicKey(spki: PublicKeyInfo): Promise<KeyDescrip
     const curveOid =
       params instanceof asn1js.ObjectIdentifier ? params.valueBlock.toString() : undefined;
     const curve = curveOid ? oidLabel(curveOid) : undefined;
-    const known = curve ? CURVE_BITS[curve] : undefined;
+    const known = curve ? CURVE_BITS.get(curve) : undefined;
     // An uncompressed point is 04 || x || y, each coordinate the curve's size.
     const fromPoint = keyBytes[0] === 4 ? ((keyBytes.length - 1) / 2) * 8 : undefined;
     const bits = known ?? fromPoint;
@@ -85,16 +85,16 @@ export async function describePublicKey(spki: PublicKeyInfo): Promise<KeyDescrip
   return bits ? { kind, oid, bits } : { kind, oid };
 }
 
-const RSA_SIGNATURES: Readonly<Record<string, string>> = {
-  'SHA-256': '1.2.840.113549.1.1.11',
-  'SHA-384': '1.2.840.113549.1.1.12',
-  'SHA-512': '1.2.840.113549.1.1.13',
-};
-const ECDSA_BY_CURVE: Readonly<Record<string, { hash: string; oid: string }>> = {
-  'P-256': { hash: 'SHA-256', oid: '1.2.840.10045.4.3.2' },
-  'P-384': { hash: 'SHA-384', oid: '1.2.840.10045.4.3.3' },
-  'P-521': { hash: 'SHA-512', oid: '1.2.840.10045.4.3.4' },
-};
+const RSA_SIGNATURES = new Map<string, string>([
+  ['SHA-256', '1.2.840.113549.1.1.11'],
+  ['SHA-384', '1.2.840.113549.1.1.12'],
+  ['SHA-512', '1.2.840.113549.1.1.13'],
+]);
+const ECDSA_BY_CURVE = new Map<string, { hash: string; oid: string }>([
+  ['P-256', { hash: 'SHA-256', oid: '1.2.840.10045.4.3.2' }],
+  ['P-384', { hash: 'SHA-384', oid: '1.2.840.10045.4.3.3' }],
+  ['P-521', { hash: 'SHA-512', oid: '1.2.840.10045.4.3.4' }],
+]);
 const ED25519 = '1.3.101.112';
 
 /**
@@ -118,7 +118,7 @@ export async function signTbs(
     namedCurve?: string;
   };
   if (algorithm.name === 'RSASSA-PKCS1-v1_5') {
-    const oid = RSA_SIGNATURES[algorithm.hash?.name ?? ''];
+    const oid = RSA_SIGNATURES.get(algorithm.hash?.name ?? '');
     if (!oid) throw new ToolError(s.unsupportedKey);
     const signature = await subtle.sign('RSASSA-PKCS1-v1_5', privateKey, data);
     return {
@@ -130,7 +130,7 @@ export async function signTbs(
     };
   }
   if (algorithm.name === 'ECDSA') {
-    const choice = ECDSA_BY_CURVE[algorithm.namedCurve ?? ''];
+    const choice = ECDSA_BY_CURVE.get(algorithm.namedCurve ?? '');
     if (!choice) throw new ToolError(s.unsupportedKey);
     const raw = await subtle.sign({ name: 'ECDSA', hash: choice.hash }, privateKey, data);
     return {

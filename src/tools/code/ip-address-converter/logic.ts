@@ -21,8 +21,10 @@ export type InputForm = 'dotted' | 'integer' | 'hex' | 'binary' | 'mapped';
 
 const MAX = 2 ** 32 - 1;
 
+export interface ReadAnyIpv4 { value: number; form: InputForm }
+
 /** Works out which form the text is written in and reads the 32-bit value from it. */
-export function readAnyIpv4(text: string): { value: number; form: InputForm } {
+export function readAnyIpv4(text: string): ReadAnyIpv4 {
   const trimmed = text.trim();
   if (trimmed === '') throw new ToolError(s.empty);
 

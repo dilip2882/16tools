@@ -13,10 +13,12 @@ export type SplitOptions = Pick<
 export const MIN_LIMIT = 40;
 export const MAX_LIMIT = 5000;
 
-export function platformRule(options: Pick<Options, 'platform' | 'customLimit'>): {
+export interface PlatformRule {
   limit: number;
   counting: Counting;
-} {
+}
+
+export function platformRule(options: Pick<Options, 'platform' | 'customLimit'>): PlatformRule {
   switch (options.platform) {
     case 'x':
       return { limit: 280, counting: 'x' };
@@ -191,10 +193,12 @@ export function splitThread(input: string, options: SplitOptions): SplitResult {
 
 const DIVIDERS = { rule: code`\n\n---\n\n`, blank: code`\n\n\n` } as const;
 
+export interface Transform { output: string; notice?: { tone: Tone; text: string } }
+
 export function transform(
   input: string,
   options: Options,
-): { output: string; notice?: { tone: Tone; text: string } } {
+): Transform {
   const result = splitThread(input, options);
   if (result.posts.length === 0) return { output: '' };
   return {

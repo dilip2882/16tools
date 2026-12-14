@@ -154,15 +154,17 @@ export function browserForbiddenHeaders(headers: readonly Header[]): string[] {
   });
 }
 
+export interface MergeHeaders {
+  headers: Header[];
+  merged: string[];
+}
+
 /**
  * Joins headers that share a name, which an object literal cannot hold twice.
  * Values are joined with ", " as RFC 9110 allows, except Cookie, whose pairs
  * are joined with "; " (RFC 6265 §5.4). Returns the names that were joined.
  */
-export function mergeHeaders(headers: readonly Header[]): {
-  headers: Header[];
-  merged: string[];
-} {
+export function mergeHeaders(headers: readonly Header[]): MergeHeaders {
   const byName = new Map<string, Header>();
   const merged: string[] = [];
   for (const header of headers) {

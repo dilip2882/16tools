@@ -713,12 +713,14 @@ function layoutTable(flow: Flow, block: Extract<Block, { type: 'table' }>, ctx: 
   flow.gap(paragraphGap(flow, ctx.listDepth));
 }
 
+export interface ImageSize { width: number; height: number }
+
 /** Display size of an image: its pixel size at 96 per inch, or the wanted width, within the column and page. */
 export function imageSize(
   block: ImageBlock,
   maxWidth: number,
   maxHeight: number,
-): { width: number; height: number } {
+): ImageSize {
   const turned = (block.orientation ?? 1) >= 5;
   const pixelWidth = turned ? block.pixelHeight : block.pixelWidth;
   const pixelHeight = turned ? block.pixelWidth : block.pixelHeight;

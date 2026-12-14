@@ -8,20 +8,20 @@
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 /** Offsets in minutes for the zone names RFC 5322 still allows. */
-const ZONES: Record<string, number> = {
-  ut: 0,
-  utc: 0,
-  gmt: 0,
-  z: 0,
-  est: -300,
-  edt: -240,
-  cst: -360,
-  cdt: -300,
-  mst: -420,
-  mdt: -360,
-  pst: -480,
-  pdt: -420,
-};
+const ZONES = new Map<string, number>([
+  ["ut", 0],
+  ["utc", 0],
+  ["gmt", 0],
+  ["z", 0],
+  ["est", -300],
+  ["edt", -240],
+  ["cst", -360],
+  ["cdt", -300],
+  ["mst", -420],
+  ["mdt", -360],
+  ["pst", -480],
+  ["pdt", -420],
+]);
 
 const PATTERN =
   /^(?:[a-z]{3,9},?\s+)?(\d{1,2})[\s-]+([a-z]{3,9})\.?[\s-]+(\d{2,4})\s+(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?\s*([+-]\d{4}|[a-z]{1,5})?$/i;
@@ -63,7 +63,7 @@ export function parseEmailDate(text: string | null | undefined): string | null {
     if (minutes > 59) return null;
     offset = sign * (hours * 60 + minutes);
   } else if (zoneText) {
-    offset = ZONES[zoneText.toLowerCase()] ?? 0;
+    offset = ZONES.get(zoneText.toLowerCase()) ?? 0;
   }
   const local = Date.UTC(year, month, day, hour, minute, Math.min(second, 59));
   const check = new Date(local);

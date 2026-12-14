@@ -6,21 +6,21 @@ const SPACE = new Set([' ', '\t', '\n', '\r']);
 const OPERATORS = new Set(['|', ';', '&', '<', '>']);
 const DOUBLE_QUOTE_ESCAPES = new Set(['"', '\\', '$', '`']);
 
-const SIMPLE_ANSI: Record<string, number> = {
-  a: 0x07,
-  b: 0x08,
-  e: 0x1b,
-  E: 0x1b,
-  f: 0x0c,
-  n: 0x0a,
-  r: 0x0d,
-  t: 0x09,
-  v: 0x0b,
-  '\\': 0x5c,
-  "'": 0x27,
-  '"': 0x22,
-  '?': 0x3f,
-};
+const SIMPLE_ANSI = new Map<string, number>([
+  ["a", 0x07],
+  ["b", 0x08],
+  ["e", 0x1b],
+  ["E", 0x1b],
+  ["f", 0x0c],
+  ["n", 0x0a],
+  ["r", 0x0d],
+  ["t", 0x09],
+  ["v", 0x0b],
+  ['\\', 0x5c],
+  ["'", 0x27],
+  ['"', 0x22],
+  ['?', 0x3f],
+]);
 
 const encoder = new TextEncoder();
 
@@ -36,7 +36,7 @@ function readDigits(text: string, from: number, max: number, pattern: RegExp): s
  * Bash's $'…' quoting. \x and octal escapes are bytes (so \xc3\xa9 is "é"),
  * \u and \U are code points; the bytes are read back as UTF-8.
  */
-function readAnsiC(text: string, start: number): { value: string; end: number } {
+function readAnsiC(text: string, start: number) {
   const bytes: number[] = [];
   let index = start;
   while (index < text.length) {
@@ -52,7 +52,7 @@ function readAnsiC(text: string, start: number): { value: string; end: number } 
       continue;
     }
     const next = text[index + 1] ?? '';
-    const simple = SIMPLE_ANSI[next];
+    const simple = SIMPLE_ANSI.get(next);
     if (simple !== undefined) {
       bytes.push(simple);
       index += 2;
@@ -82,12 +82,14 @@ function readAnsiC(text: string, start: number): { value: string; end: number } 
   throw new ToolError(s.unclosedSingle);
 }
 
+export interface SplitCommand { words: string[]; truncated: boolean }
+
 /**
  * Splits a POSIX shell command line into words the way bash would, without
  * expanding anything: $VAR stays as written. Stops at the first unquoted
  * operator (| ; & < >), because what follows is another command.
  */
-export function splitCommand(text: string): { words: string[]; truncated: boolean } {
+export function splitCommand(text: string): SplitCommand {
   const words: string[] = [];
   let current = '';
   let inWord = false;

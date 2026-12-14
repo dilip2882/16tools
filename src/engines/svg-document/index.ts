@@ -34,19 +34,19 @@ const NAME_CHAR = /[\w.:-]/;
 const SPACE = /\s/;
 
 /** CSS absolute units and the font-relative ones at the browser's default 16 px font. */
-const PX_PER_UNIT: Record<string, number> = {
-  '': 1,
-  px: 1,
-  pt: 96 / 72,
-  pc: 16,
-  in: 96,
-  cm: 96 / 2.54,
-  mm: 96 / 25.4,
-  q: 96 / 101.6,
-  em: 16,
-  rem: 16,
-  ex: 8,
-};
+const PX_PER_UNIT = new Map<string, number>([
+  ['', 1],
+  ["px", 1],
+  ["pt", 96 / 72],
+  ["pc", 16],
+  ["in", 96],
+  ["cm", 96 / 2.54],
+  ["mm", 96 / 25.4],
+  ["q", 96 / 101.6],
+  ["em", 16],
+  ["rem", 16],
+  ["ex", 8],
+]);
 
 const LENGTH = /^([+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*([a-z]*)$/i;
 
@@ -175,7 +175,7 @@ export function parseLength(value: string | undefined): number | null {
   const match = LENGTH.exec(value.trim());
   if (!match) return null;
   const unit = (match[2] ?? '').toLowerCase();
-  const factor = PX_PER_UNIT[unit];
+  const factor = PX_PER_UNIT.get(unit);
   if (factor === undefined) return null;
   const px = Number(match[1]) * factor;
   return Number.isFinite(px) && px > 0 ? px : null;

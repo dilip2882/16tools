@@ -93,8 +93,10 @@ function isValueToken(token: string): boolean {
   return priorityOf(token) !== null || FREQUENCIES.has(token.toLowerCase()) || isW3cDate(token);
 }
 
+export interface ParseLines { entries: SitemapEntry[]; duplicates: number }
+
 /** Reads the pasted lines: an address, then optional date, frequency and priority. */
-export function parseLines(text: string): { entries: SitemapEntry[]; duplicates: number } {
+export function parseLines(text: string): ParseLines {
   const entries: SitemapEntry[] = [];
   const seen = new Set<string>();
   let duplicates = 0;

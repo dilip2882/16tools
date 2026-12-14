@@ -109,6 +109,8 @@ export function hasTextLayer(characters: number): boolean {
   return characters >= TEXT_LAYER_MIN_CHARACTERS;
 }
 
+export interface ChoosePages { read: number[]; kept: number[] }
+
 /**
  * Which pages to read (zero-based) and which to leave, from the letters and
  * digits each page's text layer holds. Throws when there is nothing to read.
@@ -116,7 +118,7 @@ export function hasTextLayer(characters: number): boolean {
 export function choosePages(
   characters: readonly number[],
   mode: Options['pagesWithText'],
-): { read: number[]; kept: number[] } {
+): ChoosePages {
   const read: number[] = [];
   const kept: number[] = [];
   characters.forEach((count, index) => {

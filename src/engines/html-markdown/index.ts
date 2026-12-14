@@ -80,7 +80,7 @@ function parseDocument(html: string): Document {
 }
 
 /** Images whose address is a file: path, taken out before the sanitiser counts them as removed. */
-function withoutLocalImages(html: string): { html: string; count: number } {
+function withoutLocalImages(html: string) {
   if (!/<img\b[^<>]*?\bsrc\s*=\s*["']?\s*file:/i.test(html)) return { html, count: 0 };
   const doc = parseDocument(html);
   let count = 0;

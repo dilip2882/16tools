@@ -1,10 +1,12 @@
 import { clampNumber, luma, type Pixels } from './pixels';
 
+export interface Sobel { gx: Float32Array; gy: Float32Array }
+
 /**
  * Sobel gradient of the luma plane, edges extended. The kernels' weights sum to 4 on each side,
  * so a full black-to-white step gives a component of ±1020; callers divide by 4 to map that to 255.
  */
-export function sobel(pixels: Pixels): { gx: Float32Array; gy: Float32Array } {
+export function sobel(pixels: Pixels): Sobel {
   const { data, width, height } = pixels;
   const count = width * height;
   const y = new Float32Array(count);

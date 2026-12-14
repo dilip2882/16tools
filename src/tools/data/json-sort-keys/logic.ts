@@ -73,10 +73,12 @@ export function sortKeys(value: JsonValue, order: SortOrder, descending: boolean
 
 export interface SortNotice { tone: 'ok' | 'warn'; text: string }
 
+export interface SortJsonText { output: string; notice: SortNotice }
+
 export function sortJsonText(
   input: string,
   options: Options,
-): { output: string; notice: SortNotice } {
+): SortJsonText {
   const parsed = parseJson(input);
   const result = sortKeys(parsed.value, options.order, options.descending);
   const output = stringifyJson(result.value, INDENTS[options.indent]);

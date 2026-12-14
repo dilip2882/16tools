@@ -43,31 +43,31 @@ const SHAPES = new Set([
   'Sound',
 ]);
 
-const TYPE_LABELS: Record<string, string> = {
-  Highlight: s.highlight,
-  Underline: s.underline,
-  StrikeOut: s.strikeOut,
-  Squiggly: s.squiggly,
-  Text: s.note,
-  FreeText: s.textBox,
-  Caret: s.caret,
-  Square: s.rectangle,
-  Circle: s.ellipse,
-  Line: s.line,
-  Polygon: s.polygon,
-  PolyLine: s.polyline,
-  Ink: s.drawing,
-  Stamp: s.stamp,
-  FileAttachment: s.attachment,
-  Redact: s.redaction,
-  Sound: s.sound,
-};
+const TYPE_LABELS = new Map<string, string>([
+  ["Highlight", s.highlight],
+  ["Underline", s.underline],
+  ["StrikeOut", s.strikeOut],
+  ["Squiggly", s.squiggly],
+  ["Text", s.note],
+  ["FreeText", s.textBox],
+  ["Caret", s.caret],
+  ["Square", s.rectangle],
+  ["Circle", s.ellipse],
+  ["Line", s.line],
+  ["Polygon", s.polygon],
+  ["PolyLine", s.polyline],
+  ["Ink", s.drawing],
+  ["Stamp", s.stamp],
+  ["FileAttachment", s.attachment],
+  ["Redact", s.redaction],
+  ["Sound", s.sound],
+]);
 
 /** What a person calls the annotation. */
 export function typeLabel(annotation: Pick<Annotation, 'subtype' | 'replyTo'>): string {
   if (annotation.replyTo !== null) return s.reply;
-  return Object.hasOwn(TYPE_LABELS, annotation.subtype)
-    ? (TYPE_LABELS[annotation.subtype] ?? annotation.subtype)
+  return TYPE_LABELS.has(annotation.subtype)
+    ? (TYPE_LABELS.get(annotation.subtype) ?? annotation.subtype)
     : annotation.subtype;
 }
 

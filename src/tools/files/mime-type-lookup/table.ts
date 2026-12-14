@@ -150,46 +150,46 @@ video/x-msvideo avi
 `;
 
 /** Unregistered or outdated names seen in the wild, and the type to use instead. */
-export const ALIASES: Readonly<Record<string, string>> = {
-  'application/javascript': 'text/javascript',
-  'application/x-javascript': 'text/javascript',
-  'text/x-javascript': 'text/javascript',
-  'application/x-json': 'application/json',
-  'text/json': 'application/json',
-  'application/x-pdf': 'application/pdf',
-  'application/x-zip-compressed': 'application/zip',
-  'application/x-zip': 'application/zip',
-  'application/x-gzip': 'application/gzip',
-  'application/x-rar-compressed': 'application/vnd.rar',
-  'application/x-yaml': 'application/yaml',
-  'text/yaml': 'application/yaml',
-  'text/x-yaml': 'application/yaml',
-  'audio/mp3': 'audio/mpeg',
-  'audio/x-mp3': 'audio/mpeg',
-  'audio/mpeg3': 'audio/mpeg',
-  'audio/x-wav': 'audio/wav',
-  'audio/wave': 'audio/wav',
-  'audio/vnd.wave': 'audio/wav',
-  'audio/x-m4a': 'audio/mp4',
-  'audio/x-flac': 'audio/flac',
-  'audio/x-aiff': 'audio/aiff',
-  'image/jpg': 'image/jpeg',
-  'image/pjpeg': 'image/jpeg',
-  'image/x-png': 'image/png',
-  'image/x-ms-bmp': 'image/bmp',
-  'image/svg': 'image/svg+xml',
-  'image/x-tiff': 'image/tiff',
-  'font/x-woff': 'font/woff',
-  'application/font-woff': 'font/woff',
-  'application/x-font-woff': 'font/woff',
-  'application/x-font-ttf': 'font/ttf',
-  'application/x-font-otf': 'font/otf',
-  'text/x-markdown': 'text/markdown',
-  'text/x-csv': 'text/csv',
-  'application/csv': 'text/csv',
-  'video/x-mp4': 'video/mp4',
-  'video/avi': 'video/x-msvideo',
-};
+export const ALIASES = new Map<string, string>([
+  ['application/javascript', 'text/javascript'],
+  ['application/x-javascript', 'text/javascript'],
+  ['text/x-javascript', 'text/javascript'],
+  ['application/x-json', 'application/json'],
+  ['text/json', 'application/json'],
+  ['application/x-pdf', 'application/pdf'],
+  ['application/x-zip-compressed', 'application/zip'],
+  ['application/x-zip', 'application/zip'],
+  ['application/x-gzip', 'application/gzip'],
+  ['application/x-rar-compressed', 'application/vnd.rar'],
+  ['application/x-yaml', 'application/yaml'],
+  ['text/yaml', 'application/yaml'],
+  ['text/x-yaml', 'application/yaml'],
+  ['audio/mp3', 'audio/mpeg'],
+  ['audio/x-mp3', 'audio/mpeg'],
+  ['audio/mpeg3', 'audio/mpeg'],
+  ['audio/x-wav', 'audio/wav'],
+  ['audio/wave', 'audio/wav'],
+  ['audio/vnd.wave', 'audio/wav'],
+  ['audio/x-m4a', 'audio/mp4'],
+  ['audio/x-flac', 'audio/flac'],
+  ['audio/x-aiff', 'audio/aiff'],
+  ['image/jpg', 'image/jpeg'],
+  ['image/pjpeg', 'image/jpeg'],
+  ['image/x-png', 'image/png'],
+  ['image/x-ms-bmp', 'image/bmp'],
+  ['image/svg', 'image/svg+xml'],
+  ['image/x-tiff', 'image/tiff'],
+  ['font/x-woff', 'font/woff'],
+  ['application/font-woff', 'font/woff'],
+  ['application/x-font-woff', 'font/woff'],
+  ['application/x-font-ttf', 'font/ttf'],
+  ['application/x-font-otf', 'font/otf'],
+  ['text/x-markdown', 'text/markdown'],
+  ['text/x-csv', 'text/csv'],
+  ['application/csv', 'text/csv'],
+  ['video/x-mp4', 'video/mp4'],
+  ['video/avi', 'video/x-msvideo'],
+]);
 
 export interface MimeIndex {
   /** Every type in the table, in table order. */
@@ -200,19 +200,19 @@ export interface MimeIndex {
 }
 
 /** Types listed second or later for an extension they share, where the first is less apt. */
-const PREFERRED: Readonly<Record<string, string>> = {
-  exe: 'application/vnd.microsoft.portable-executable',
-  dll: 'application/vnd.microsoft.portable-executable',
-  ico: 'image/vnd.microsoft.icon',
-  xml: 'application/xml',
-  ts: 'video/mp2t',
-  ogg: 'audio/ogg',
-  opus: 'audio/opus',
-  m4v: 'video/mp4',
-  iso: 'application/x-iso9660-image',
-  dmg: 'application/x-apple-diskimage',
-  msi: 'application/x-msdownload',
-};
+const PREFERRED = new Map<string, string>([
+  ["exe", 'application/vnd.microsoft.portable-executable'],
+  ["dll", 'application/vnd.microsoft.portable-executable'],
+  ["ico", 'image/vnd.microsoft.icon'],
+  ["xml", 'application/xml'],
+  ["ts", 'video/mp2t'],
+  ["ogg", 'audio/ogg'],
+  ["opus", 'audio/opus'],
+  ["m4v", 'video/mp4'],
+  ["iso", 'application/x-iso9660-image'],
+  ["dmg", 'application/x-apple-diskimage'],
+  ["msi", 'application/x-msdownload'],
+]);
 
 let index: MimeIndex | null = null;
 
@@ -232,7 +232,7 @@ export function mimeIndex(): MimeIndex {
       typesByExt.set(ext, list);
     }
   }
-  for (const [ext, preferred] of Object.entries(PREFERRED)) {
+  for (const [ext, preferred] of PREFERRED) {
     const list = typesByExt.get(ext);
     if (list?.includes(preferred)) {
       typesByExt.set(ext, [preferred, ...list.filter((type) => type !== preferred)]);

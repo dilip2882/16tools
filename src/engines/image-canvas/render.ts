@@ -137,7 +137,7 @@ export type RenderOptions = RenderGeometry & {
 
 type Drawable = ImageBitmap | HTMLCanvasElement | OffscreenCanvas | HTMLImageElement;
 
-function sizeOf(source: Drawable): { width: number; height: number } {
+function sizeOf(source: Drawable) {
   if (typeof HTMLImageElement !== 'undefined' && source instanceof HTMLImageElement) {
     return { width: source.naturalWidth, height: source.naturalHeight };
   }

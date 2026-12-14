@@ -132,7 +132,7 @@ export default function ExpenseReport() {
       const report = buildReport(values, rows);
       if (report.items.length === 0) return null;
       const doc = reportDocument(report, values);
-      let pdfProblem: unknown = null;
+      let pdfProblem = null;
       try {
         assertWritable(doc);
       } catch (error) {

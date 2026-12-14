@@ -283,12 +283,14 @@ export function looksLikePdf(bytes: Uint8Array): boolean {
 /** Longest side of a receipt photo in the PDF: sharp when printed, a fraction of a phone photo's size. */
 export const RECEIPT_MAX_SIDE = 2000;
 
+export interface FitWithin { width: number; height: number }
+
 /** Scales a picture down (never up) so its longest side is at most `max`. */
 export function fitWithin(
   width: number,
   height: number,
   max = RECEIPT_MAX_SIDE,
-): { width: number; height: number } {
+): FitWithin {
   const scale = Math.min(1, max / Math.max(width, height, 1));
   return {
     width: Math.max(1, Math.round(width * scale)),

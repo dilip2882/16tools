@@ -47,6 +47,8 @@ export function orderNote(list: PageList): string | undefined {
     : s.newOrderLong(groups.slice(0, SHOWN_GROUPS).join(', '), pages.length);
 }
 
+export interface ReorderPlan { files: { name: string; pages: PageEntry[] }[] }
+
 /**
  * What to write: every page, in the order shown, as "<name>-reordered.pdf".
  * Refuses while the order is still the file's own: the result would be a copy.
@@ -54,7 +56,7 @@ export function orderNote(list: PageList): string | undefined {
 export function reorderPlan(
   list: PageList,
   fileName: string,
-): { files: { name: string; pages: PageEntry[] }[] } {
+): ReorderPlan {
   if (!isReordered(list)) throw new ToolError(s.unchanged, { detail: s.unchangedDetail });
   return { files: [{ name: pdfFileName(fileName, s.suffix), pages: livePages(list) }] };
 }

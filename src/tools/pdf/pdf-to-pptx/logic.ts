@@ -100,6 +100,8 @@ export function placePicture(page: Size, slide: SlideSize): Placement & { fitted
 
 export interface PixelLimits { maxPixels: number; maxSide: number }
 
+export interface PicturePixels { width: number; height: number; reduced: boolean }
+
 /**
  * The picture's pixel size for a page (points) at a resolution, kept within what the browser can
  * draw: scaled down, proportions kept, when a side or the area would pass the limits. `reduced`
@@ -109,7 +111,7 @@ export function picturePixels(
   page: Size,
   dpi: number,
   limits: PixelLimits,
-): { width: number; height: number; reduced: boolean } {
+): PicturePixels {
   if (!(Number.isFinite(dpi) && dpi > 0)) throw new ToolError(s.badResolution);
   const w = (page.width * dpi) / 72;
   const h = (page.height * dpi) / 72;

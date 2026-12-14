@@ -116,13 +116,13 @@ export function findCodes(query: string, group: Inputs['group']): StatusCode[] {
   });
 }
 
-const CLASS_TEXT: Record<string, () => string> = {
-  '1': () => s.classInfo,
-  '2': () => s.classSuccess,
-  '3': () => s.classRedirect,
-  '4': () => s.classClient,
-  '5': () => s.classServer,
-};
+const CLASS_TEXT = new Map<string, () => string>([
+  ['1', () => s.classInfo],
+  ['2', () => s.classSuccess],
+  ['3', () => s.classRedirect],
+  ['4', () => s.classClient],
+  ['5', () => s.classServer],
+]);
 
 export function lookup(inputs: Inputs): Readout {
   const found = findCodes(inputs.query, inputs.group);
@@ -137,7 +137,7 @@ export function lookup(inputs: Inputs): Readout {
   const sections: ReadoutSection[] = [];
   const classes = new Set(found.map((entry) => String(entry.code)[0] ?? ''));
   const only = classes.size === 1 ? [...classes][0] : undefined;
-  if (only) sections.push({ kind: 'note', tone: 'info', text: CLASS_TEXT[only]?.() ?? '' });
+  if (only) sections.push({ kind: 'note', tone: 'info', text: CLASS_TEXT.get(only)?.() ?? '' });
 
   if (found.length > DETAIL_LIMIT) {
     sections.push(

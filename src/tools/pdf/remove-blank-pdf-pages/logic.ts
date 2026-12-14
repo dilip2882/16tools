@@ -44,11 +44,13 @@ export interface InkMeasure {
 export type PageScan =
   { pageIndex: number; measure: InkMeasure } | { pageIndex: number; failed: true };
 
+export interface RenderSize { width: number; height: number; scale: number }
+
 /** The canvas size and scale for a page of this shown size, in points. */
 export function renderSize(
   width: number,
   height: number,
-): { width: number; height: number; scale: number } {
+): RenderSize {
   const longer = Math.max(width, height);
   if (!(longer > 0) || !Number.isFinite(longer)) return { width: 1, height: 1, scale: 1 };
   const scale = RENDER_SIDE / longer;
@@ -212,6 +214,8 @@ export function removalNote(list: PageList): string | undefined {
   return s.note(removed.length, list.pages.length, pageRanges(removed));
 }
 
+export interface RemovalPlan { files: { name: string; pages: PageEntry[] }[] }
+
 /**
  * What to write: the pages not marked, in the file's order, copied as they
  * are, as "<name>-blank-pages-removed.pdf". Refuses when nothing is marked
@@ -220,7 +224,7 @@ export function removalNote(list: PageList): string | undefined {
 export function removalPlan(
   list: PageList,
   fileName: string,
-): { files: { name: string; pages: PageEntry[] }[] } {
+): RemovalPlan {
   const kept = livePages(list);
   if (kept.length === list.pages.length) {
     throw new ToolError(s.nothingMarked, { detail: s.nothingMarkedDetail });

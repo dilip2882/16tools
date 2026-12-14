@@ -6,7 +6,7 @@ function isControl(codePoint: number): boolean {
   return codePoint < 0x20 || codePoint === 0x7f;
 }
 
-const COMMON_ESCAPES: Record<string, string> = { '\n': '\\n', '\r': '\\r', '\t': '\\t' };
+const COMMON_ESCAPES = new Map<string, string>([ ['\n', '\\n'], ['\r', '\\r'], ['\t', '\\t'] ]);
 
 /** A single-quoted string literal that is valid in both JavaScript and Python 3. */
 export function quoteJs(value: string): string {
@@ -14,7 +14,7 @@ export function quoteJs(value: string): string {
   for (const char of value) {
     const codePoint = char.codePointAt(0) as number;
     if (char === '\\' || char === "'") out += `\\${char}`;
-    else if (COMMON_ESCAPES[char]) out += COMMON_ESCAPES[char];
+    else if (COMMON_ESCAPES.get(char)) out += COMMON_ESCAPES.get(char);
     else if (isControl(codePoint)) out += `\\x${hex2(codePoint)}`;
     else if (codePoint === 0x2028 || codePoint === 0x2029) out += `\\u${codePoint.toString(16)}`;
     else out += char;
@@ -28,7 +28,7 @@ export function quoteGo(value: string): string {
   for (const char of value) {
     const codePoint = char.codePointAt(0) as number;
     if (char === '\\' || char === '"') out += `\\${char}`;
-    else if (COMMON_ESCAPES[char]) out += COMMON_ESCAPES[char];
+    else if (COMMON_ESCAPES.get(char)) out += COMMON_ESCAPES.get(char);
     else if (isControl(codePoint)) out += `\\x${hex2(codePoint)}`;
     else out += char;
   }
@@ -47,7 +47,7 @@ export function quotePhp(value: string): string {
   for (const char of value) {
     const codePoint = char.codePointAt(0) as number;
     if (char === '\\' || char === '"' || char === '$') out += `\\${char}`;
-    else if (COMMON_ESCAPES[char]) out += COMMON_ESCAPES[char];
+    else if (COMMON_ESCAPES.get(char)) out += COMMON_ESCAPES.get(char);
     else if (isControl(codePoint)) out += `\\x${hex2(codePoint)}`;
     else out += char;
   }

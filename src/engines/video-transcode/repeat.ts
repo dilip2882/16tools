@@ -203,6 +203,8 @@ export function repeatAudioTiming(
   return out;
 }
 
+export interface BoomerangSpan { firstEnd: number; lastStart: number; frames: number }
+
 /**
  * Where a boomerang turns, from the frames shown in `[start, end)`: the end of the first frame and
  * the start of the last (source seconds). The backward pass plays the frames between them, so the
@@ -212,7 +214,7 @@ export function boomerangSpan(
   table: SampleTable,
   start: number,
   end: number,
-): { firstEnd: number; lastStart: number; frames: number } {
+): BoomerangSpan {
   let firstStart = Infinity;
   let firstEnd = start;
   let lastStart = start;

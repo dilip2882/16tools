@@ -118,7 +118,7 @@ function waitFor(
       reject(abortError());
       return;
     }
-    let timer: unknown = null;
+    let timer: unknown = undefined;
     const finish = (error?: Error) => {
       for (const type of events) video.removeEventListener(type, onEvent);
       video.removeEventListener('error', onError);

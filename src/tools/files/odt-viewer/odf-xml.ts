@@ -9,19 +9,19 @@ import { s } from './strings';
  * prefix declared on the root is mapped to the conventional one.
  */
 
-const NAMESPACES: Record<string, string> = {
-  'urn:oasis:names:tc:opendocument:xmlns:office:1.0': 'office',
-  'urn:oasis:names:tc:opendocument:xmlns:style:1.0': 'style',
-  'urn:oasis:names:tc:opendocument:xmlns:text:1.0': 'text',
-  'urn:oasis:names:tc:opendocument:xmlns:table:1.0': 'table',
-  'urn:oasis:names:tc:opendocument:xmlns:drawing:1.0': 'draw',
-  'urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0': 'fo',
-  'urn:oasis:names:tc:opendocument:xmlns:meta:1.0': 'meta',
-  'urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0': 'svg',
-  'urn:oasis:names:tc:opendocument:xmlns:manifest:1.0': 'manifest',
-  'http://www.w3.org/1999/xlink': 'xlink',
-  'http://purl.org/dc/elements/1.1/': 'dc',
-};
+const NAMESPACES = new Map<string, string>([
+  ['urn:oasis:names:tc:opendocument:xmlns:office:1.0', 'office'],
+  ['urn:oasis:names:tc:opendocument:xmlns:style:1.0', 'style'],
+  ['urn:oasis:names:tc:opendocument:xmlns:text:1.0', 'text'],
+  ['urn:oasis:names:tc:opendocument:xmlns:table:1.0', 'table'],
+  ['urn:oasis:names:tc:opendocument:xmlns:drawing:1.0', 'draw'],
+  ['urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0', 'fo'],
+  ['urn:oasis:names:tc:opendocument:xmlns:meta:1.0', 'meta'],
+  ['urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0', 'svg'],
+  ['urn:oasis:names:tc:opendocument:xmlns:manifest:1.0', 'manifest'],
+  ['http://www.w3.org/1999/xlink', 'xlink'],
+  ['http://purl.org/dc/elements/1.1/', 'dc'],
+]);
 
 export interface OdfPart {
   root: XmlElement;
@@ -36,7 +36,7 @@ export function parsePart(text: string, part: string): OdfPart {
   const prefixes = new Map<string, string>();
   for (const attribute of root.attributes) {
     if (!attribute.name.startsWith(code`xmlns:`)) continue;
-    const known = NAMESPACES[decodeEntities(attribute.value)];
+    const known = NAMESPACES.get(decodeEntities(attribute.value));
     if (known) prefixes.set(attribute.name.slice(6), known);
   }
   const name = (raw: string) => {
@@ -94,13 +94,13 @@ export function plainText(element: XmlElement): string {
 }
 
 const ENTITY = /&(?:#(\d+)|#x([0-9a-fA-F]+)|(amp|lt|gt|quot|apos));/g;
-const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+const NAMED = new Map<string, string>([ ["amp", '&'], ["lt", '<'], ["gt", '>'], ["quot", '"'], ["apos", "'"] ]);
 
 export function decodeEntities(raw: string): string {
   return raw.replaceAll(
     ENTITY,
     (whole, dec: string | undefined, hexa: string | undefined, named?: string) => {
-      if (named) return NAMED[named] ?? whole;
+      if (named) return NAMED.get(named) ?? whole;
       const point = dec ? Number.parseInt(dec, 10) : Number.parseInt(hexa ?? '', 16);
       return point <= 0x10ffff ? String.fromCodePoint(point) : whole;
     },

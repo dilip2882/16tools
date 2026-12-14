@@ -97,7 +97,7 @@ export function withoutNulls(value: unknown, counts: { nulls: number; keys: numb
       if (item === null) counts.nulls++;
       else kept.push(withoutNulls(item, counts));
     }
-    return kept;
+    return kept.slice();
   }
   if (value !== null && typeof value === 'object') {
     const out = Object.create(null) as Record<string, unknown>;

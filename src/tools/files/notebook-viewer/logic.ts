@@ -62,7 +62,7 @@ export function stripAnsi(text: string): string {
   return text.replaceAll(ANSI, '');
 }
 
-function cut(text: string): { text: string; truncated: boolean } {
+function cut(text: string) {
   if (text.length <= MAX_OUTPUT_CHARS) return { text, truncated: false };
   return { text: text.slice(0, MAX_OUTPUT_CHARS), truncated: true };
 }
@@ -105,17 +105,17 @@ export function pickRepresentation(bundle: Obj): Output | null {
 }
 
 /** nbformat 3 named representations by short keys. */
-const V3_KEYS: Record<string, string> = {
-  png: 'image/png',
-  jpeg: 'image/jpeg',
-  svg: 'image/svg+xml',
-  html: 'text/html',
-  markdown: 'text/markdown',
-  latex: 'text/latex',
-  json: 'application/json',
-  javascript: 'application/javascript',
-  text: code`text/plain`,
-};
+const V3_KEYS = new Map<string, string>([
+  ["png", 'image/png'],
+  ["jpeg", 'image/jpeg'],
+  ["svg", 'image/svg+xml'],
+  ["html", 'text/html'],
+  ["markdown", 'text/markdown'],
+  ["latex", 'text/latex'],
+  ["json", 'application/json'],
+  ["javascript", 'application/javascript'],
+  ["text", code`text/plain`],
+]);
 
 function readOutput(raw: Json, v3: boolean): Output | null {
   if (!isObj(raw)) return null;
@@ -140,7 +140,7 @@ function readOutput(raw: Json, v3: boolean): Output | null {
     const data = own(raw, 'data');
     if (isObj(data)) bundle = data;
     else if (v3) {
-      for (const [key, mime] of Object.entries(V3_KEYS)) {
+      for (const [key, mime] of V3_KEYS) {
         const value = own(raw, key);
         if (value !== undefined) bundle[mime] = value;
       }
@@ -191,18 +191,18 @@ function readCell(raw: Json, v3: boolean): Cell | null {
   return null;
 }
 
-const EXTENSIONS: Record<string, string> = {
-  python: code`.py`,
-  r: code`.r`,
-  julia: code`.jl`,
-  scala: code`.scala`,
-  javascript: code`.js`,
-  typescript: code`.ts`,
-  'c++': code`.cpp`,
-  java: code`.java`,
-  ruby: code`.rb`,
-  sql: code`.sql`,
-};
+const EXTENSIONS = new Map<string, string>([
+  ["python", code`.py`],
+  ["r", code`.r`],
+  ["julia", code`.jl`],
+  ["scala", code`.scala`],
+  ["javascript", code`.js`],
+  ["typescript", code`.ts`],
+  ['c++', code`.cpp`],
+  ["java", code`.java`],
+  ["ruby", code`.rb`],
+  ["sql", code`.sql`],
+]);
 
 export function parseNotebook(text: string): Notebook {
   if (!text.trim()) throw new ToolError(s.empty);
@@ -245,7 +245,7 @@ export function parseNotebook(text: string): Notebook {
   const extension =
     declaredExtension && /^\.[A-Za-z0-9+_-]{1,10}$/.test(declaredExtension)
       ? declaredExtension
-      : (EXTENSIONS[(language ?? '').toLowerCase()] ?? code`.txt`);
+      : (EXTENSIONS.get((language ?? '').toLowerCase()) ?? code`.txt`);
 
   return {
     format:

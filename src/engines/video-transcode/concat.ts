@@ -346,8 +346,10 @@ export function spliceFacts(demuxed: Demuxed, firstSample: Uint8Array | null): S
   };
 }
 
+export interface ClipShownSize { width: number; height: number }
+
 /** A clip's picture as it is shown: turned as the file says. */
-export function clipShownSize(clip: ConcatClip): { width: number; height: number } {
+export function clipShownSize(clip: ConcatClip): ClipShownSize {
   const video = clip.facts.video;
   if (!video) return { width: 0, height: 0 };
   return shownSize(video.width, video.height, video.rotation);
@@ -482,6 +484,8 @@ export function concatFrameRate(clips: readonly ConcatClip[]): number {
   return Math.max(1, Math.min(240, Math.round(rate * 1000) / 1000));
 }
 
+export interface ClipTransform { transform: FrameTransform | null; fitted: 'same' | 'scaled' | 'letterboxed' | 'cropped' }
+
 /**
  * The drawing that puts one clip's frames on the output canvas: turned as the file says, then
  * shown whole and centred with black bars (`fit`) or scaled to fill it, its edges cut evenly
@@ -492,7 +496,7 @@ export function clipTransform(
   source: { width: number; height: number; rotation: 0 | 90 | 180 | 270 },
   canvas: { width: number; height: number },
   framing: ConcatRequest['framing'],
-): { transform: FrameTransform | null; fitted: 'same' | 'scaled' | 'letterboxed' | 'cropped' } {
+): ClipTransform {
   const shown = shownSize(source.width, source.height, source.rotation);
   const same = shown.width === canvas.width && shown.height === canvas.height;
   if (same && source.rotation === 0) return { transform: null, fitted: 'same' };
@@ -865,6 +869,8 @@ export function concatVideoTiming(table: SampleTable, at: number, delay: number)
 /** One clip's copied sound: the packets taken, and when each is written (output seconds). */
 export type ConcatAudioTile = { index: Uint32Array } & ConcatTiming;
 
+export interface ConcatAudioTiming { tiles: ConcatAudioTile[]; edit: EditTiming; gaps: number }
+
 /**
  * Timing for the sound of joined clips, copied packet by packet. Packets do not divide a clip
  * exactly, so each clip gives the packets whose middle falls inside it and they are written back
@@ -878,7 +884,7 @@ export type ConcatAudioTile = { index: Uint32Array } & ConcatTiming;
 export function concatAudioTiming(
   clips: readonly { table: SampleTable; zero: number; at: number; length: number }[],
   preroll = AUDIO_PREROLL,
-): { tiles: ConcatAudioTile[]; edit: EditTiming; gaps: number } {
+): ConcatAudioTiming {
   const picked: { index: number[]; at: number[]; length: number[] }[] = [];
   const total = clips.reduce((end, clip) => Math.max(end, clip.at + clip.length), 0);
   let cursor = 0;

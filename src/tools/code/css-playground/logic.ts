@@ -110,7 +110,7 @@ function skipString(
   css: string,
   start: number,
   quote: string,
-): { end: number; broken: boolean; newlines: number } {
+) {
   let index = start + 1;
   let newlines = 0;
   while (index < css.length) {
@@ -145,7 +145,7 @@ function isUnquotedUrl(css: string, start: number): boolean {
 }
 
 /** Walks an unquoted url() to just past its `)`, or to the end of the text. */
-function skipUnquotedUrl(css: string, start: number): { end: number; newlines: number } {
+function skipUnquotedUrl(css: string, start: number) {
   let index = start + 4;
   let newlines = 0;
   while (index < css.length) {

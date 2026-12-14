@@ -112,7 +112,7 @@ const ENGLISH = [
 ];
 
 /** Letter counts A to Z, ignoring case. */
-function letterCounts(text: string): { counts: number[]; total: number } {
+function letterCounts(text: string) {
   const counts = new Array<number>(26).fill(0);
   let total = 0;
   for (let i = 0; i < text.length; i += 1) {
@@ -139,8 +139,10 @@ function chiSquared(counts: readonly number[], total: number, shift: number): nu
   return score;
 }
 
+export interface RankShifts { shifts: number[]; scored: boolean }
+
 /** The 25 non-trivial Caesar shifts, the likeliest English first (ties by shift). */
-export function rankShifts(text: string): { shifts: number[]; scored: boolean } {
+export function rankShifts(text: string): RankShifts {
   const { counts, total } = letterCounts(text);
   const shifts = Array.from({ length: 25 }, (_, i) => i + 1);
   if (total === 0) return { shifts, scored: false };

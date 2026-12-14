@@ -67,7 +67,7 @@ function put(target: Bag, key: string, value: unknown, forceList: boolean): void
   else target[key] = [existing, value];
 }
 
-const PREDEFINED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+const PREDEFINED = new Map<string, string>([ ["amp", '&'], ["lt", '<'], ["gt", '>'], ["quot", '"'], ["apos", "'"] ]);
 const REFERENCE = /&(?:#(\d+)|#x([0-9a-fA-F]+)|([^\s&;]+));/g;
 
 /** Expands character references and the predefined entities; counts the rest. */
@@ -75,7 +75,7 @@ function decode(raw: string, counter: { custom: number }): string {
   return raw.replaceAll(REFERENCE, (whole, decimal?: string, hex?: string, name?: string) => {
     if (decimal !== undefined) return String.fromCodePoint(Number.parseInt(decimal, 10));
     if (hex !== undefined) return String.fromCodePoint(Number.parseInt(hex, 16));
-    const known = name === undefined ? undefined : PREDEFINED[name];
+    const known = name === undefined ? undefined : PREDEFINED.get(name);
     if (known !== undefined) return known;
     counter.custom++;
     return whole;

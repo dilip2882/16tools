@@ -86,12 +86,14 @@ export function qrToSvg(
   );
 }
 
+export interface MatrixToPixels { data: Uint8ClampedArray; width: number; height: number }
+
 /** Renders the matrix as RGBA pixels (black on white), `cell` pixels a module, with a margin. */
 export function matrixToPixels(
   matrix: QrMatrix,
   cell = 4,
   margin = 4,
-): { data: Uint8ClampedArray; width: number; height: number } {
+): MatrixToPixels {
   const side = (matrix.size + margin * 2) * cell;
   const data = new Uint8ClampedArray(side * side * 4).fill(255);
   for (const run of darkRuns(matrix)) {

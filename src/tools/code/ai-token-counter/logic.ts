@@ -847,7 +847,7 @@ export function tokenKindLabel(kind: TokenKind): string {
   }
 }
 
-function measureTextStats(text: string): { words: number; lines: number; utf8Bytes: number } {
+function measureTextStats(text: string) {
   const len = text.length;
   if (len === 0) return { words: 0, lines: 0, utf8Bytes: 0 };
 

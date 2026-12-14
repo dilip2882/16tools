@@ -94,11 +94,13 @@ export function describeXmlPosition(problem: XmlProblem): string {
   return s.position(problem.line, problem.column);
 }
 
+export interface FormatXml { output: string; stats: XmlStats }
+
 /**
  * Re-lays out well-formed XML. Throws a ToolError naming the first
  * well-formedness problem, with its position as the detail.
  */
-export function formatXml(text: string, layout: XmlLayout): { output: string; stats: XmlStats } {
+export function formatXml(text: string, layout: XmlLayout): FormatXml {
   const result = parseXml(text);
   if (!result.ok) {
     throw new ToolError(describeXmlProblem(result.problem), {

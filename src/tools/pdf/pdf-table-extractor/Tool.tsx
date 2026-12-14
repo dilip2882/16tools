@@ -44,7 +44,7 @@ const READ_FIELDS = { pages: fields.pages };
 interface Opened { name: string; doc: PDFDocumentProxy; warning: string | null }
 interface Job { fraction: number | null; label: string }
 
-function countTables(found: Found): { tables: number; pagesWith: number } {
+function countTables(found: Found) {
   let tables = 0;
   let pagesWith = 0;
   for (const page of found.pages) {

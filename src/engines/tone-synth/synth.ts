@@ -304,8 +304,10 @@ export function createSynth(spec: SynthSpec): Synth {
   };
 }
 
+export interface Synthesize { sampleRate: number; channels: Float32Array[] }
+
 /** The whole sound at once, as `{ sampleRate, channels }`. */
-export function synthesize(spec: SynthSpec): { sampleRate: number; channels: Float32Array[] } {
+export function synthesize(spec: SynthSpec): Synthesize {
   const synth = createSynth(spec);
   return { sampleRate: spec.sampleRate, channels: synth.next(synth.frames) };
 }

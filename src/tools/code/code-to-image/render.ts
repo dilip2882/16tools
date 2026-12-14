@@ -74,8 +74,10 @@ function layoutFor(values: Options): Layout {
   );
 }
 
+export interface SizeFor { width: number; height: number }
+
 /** The canvas size for these values; a small placeholder when they cannot be drawn. */
-export function sizeFor(values: Options): { width: number; height: number } {
+export function sizeFor(values: Options): SizeFor {
   try {
     const layout = layoutFor(values);
     const scale = Number(values.scale);

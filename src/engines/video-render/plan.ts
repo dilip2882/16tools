@@ -243,8 +243,10 @@ export function isKeyframe(index: number, frameRate: number): boolean {
 
 const even = (side: number) => Math.max(MIN_SIDE, evenSide(side));
 
+export interface EvenSize { width: number; height: number }
+
 /** Even sides (4:2:0 video needs them), never under the minimum. */
-export function evenSize(width: number, height: number): { width: number; height: number } {
+export function evenSize(width: number, height: number): EvenSize {
   return { width: even(width), height: even(height) };
 }
 

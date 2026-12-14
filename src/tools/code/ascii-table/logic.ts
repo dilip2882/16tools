@@ -51,17 +51,17 @@ const ABBREVIATIONS = [
   'US',
 ];
 
-const ESCAPES: Record<number, string> = {
-  0: code`\\0`,
-  7: code`\\a`,
-  8: code`\\b`,
-  9: code`\\t`,
-  10: code`\\n`,
-  11: code`\\v`,
-  12: code`\\f`,
-  13: code`\\r`,
-  27: code`\\e`,
-};
+const ESCAPES = new Map<number, string>([
+  [0, code`\\0`],
+  [7, code`\\a`],
+  [8, code`\\b`],
+  [9, code`\\t`],
+  [10, code`\\n`],
+  [11, code`\\v`],
+  [12, code`\\f`],
+  [13, code`\\r`],
+  [27, code`\\e`],
+]);
 
 function controlIndex(value: number): number {
   return value === 127 ? 32 : value;
@@ -84,7 +84,7 @@ export function asciiTable(): AsciiRow[] {
     if (control) {
       char = value === 127 ? 'DEL' : (ABBREVIATIONS[value] ?? '');
       notations.push(`^${String.fromCharCode(value ^ 0x40)}`);
-      const escape = ESCAPES[value];
+      const escape = ESCAPES.get(value);
       if (escape) notations.push(escape);
       name = s.controlDetail(controlNames[controlIndex(value)] ?? '', notations.join(', '));
     } else if (/[A-Z]/.test(character)) {

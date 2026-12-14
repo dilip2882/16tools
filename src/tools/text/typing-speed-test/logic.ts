@@ -88,6 +88,8 @@ export function segmentsOf(target: string, typed: string): Segment[] {
   return segments;
 }
 
+export interface KeysTyped { keys: number; mistakes: number }
+
 /**
  * The keys behind a change of the typed text: characters added after the
  * part that stayed the same, and how many of those did not match the text.
@@ -96,7 +98,7 @@ export function keysTyped(
   before: string,
   after: string,
   target: string,
-): { keys: number; mistakes: number } {
+): KeysTyped {
   const old = Array.from(before);
   const now = Array.from(after);
   const want = Array.from(target);

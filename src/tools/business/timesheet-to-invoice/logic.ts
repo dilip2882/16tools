@@ -60,6 +60,8 @@ function onLine(line: number, text: string, problem: string): ToolError {
   return new ToolError(s.onLine(line, problem), { detail: s.lineWas(text.trim()) });
 }
 
+export interface ParseEntries { entries: Entry[]; skippedHeader: boolean }
+
 /**
  * Reads the timesheet: one entry per line as date, task, hours and an optional
  * rate. The task may itself contain the separator: the date is the first part
@@ -70,7 +72,7 @@ export function parseEntries(
   text: string,
   order: DateOrder,
   digits: number,
-): { entries: Entry[]; skippedHeader: boolean } {
+): ParseEntries {
   const entries: Entry[] = [];
   let skippedHeader = false;
   const lines = text.split(/\r\n|\r|\n/);

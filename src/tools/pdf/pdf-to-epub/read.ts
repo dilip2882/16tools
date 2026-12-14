@@ -89,7 +89,7 @@ export async function readPdfBook(
   try {
     signal?.throwIfAborted();
     if (pdf.numPages > MAX_PAGES) throw new ToolError(s.tooManyPages(MAX_PAGES));
-    let info: unknown = null;
+    let info: unknown;
     try {
       info = (await pdf.getMetadata()).info;
     } catch {

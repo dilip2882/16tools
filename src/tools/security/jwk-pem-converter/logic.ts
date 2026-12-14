@@ -293,7 +293,7 @@ export function readPemBlocks(text: string): PemBlock[] {
   return blocks;
 }
 
-function fromPoint(point: Uint8Array, crv: string): { x: Uint8Array; y: Uint8Array } {
+function fromPoint(point: Uint8Array, crv: string) {
   const curve = EC_CURVES.find((c) => c.crv === crv);
   if (!curve) throw new ToolError(s.unknownCurve(crv));
   if (point[0] === 2 || point[0] === 3) throw new ToolError(s.compressedPoint);
@@ -324,7 +324,7 @@ function rsaFromPrivate(der: Element): RsaKey {
 function ecFromSec1(
   der: Element,
   outerCrv?: string,
-): { crv: string; d: Uint8Array; point?: Uint8Array } {
+) {
   const parts = children(expectTag(der, TAG.sequence));
   if (readSmall(parts[0]) !== 1) throw new ToolError(s.badDer);
   const d = expectTag(parts[1], TAG.octetString).content;
@@ -429,25 +429,22 @@ export function keyFromBlock(block: PemBlock): Key | null {
 // ---------------------------------------------------------------------------
 // JWK out
 
-const WEBCRYPTO_ALGORITHMS: Record<
-  string,
-  { algorithm: EcKeyImportParams | Algorithm; usage: KeyUsage }
-> = {
-  'P-256': {
+const WEBCRYPTO_ALGORITHMS = new Map<string, { algorithm: EcKeyImportParams | Algorithm; usage: KeyUsage }>([
+  ['P-256', {
     algorithm: { name: 'ECDSA', namedCurve: 'P-256' } as EcKeyImportParams,
     usage: 'sign',
-  },
-  'P-384': {
+  }],
+  ['P-384', {
     algorithm: { name: 'ECDSA', namedCurve: 'P-384' } as EcKeyImportParams,
     usage: 'sign',
-  },
-  'P-521': {
+  }],
+  ['P-521', {
     algorithm: { name: 'ECDSA', namedCurve: 'P-521' } as EcKeyImportParams,
     usage: 'sign',
-  },
-  Ed25519: { algorithm: { name: 'Ed25519' }, usage: 'sign' },
-  X25519: { algorithm: { name: 'X25519' }, usage: 'deriveBits' },
-};
+  }],
+  ["Ed25519", { algorithm: { name: 'Ed25519' }, usage: 'sign' }],
+  ["X25519", { algorithm: { name: 'X25519' }, usage: 'deriveBits' }],
+]);
 
 /**
  * Fills in the public half of an EC or OKP private key stored without it, by
@@ -456,8 +453,8 @@ const WEBCRYPTO_ALGORITHMS: Record<
  */
 export async function completePublicPart(key: Key): Promise<Key> {
   if (!needsPublicPart(key) || key.kty === 'RSA') return key;
-  const known = Object.hasOwn(WEBCRYPTO_ALGORITHMS, key.crv)
-    ? WEBCRYPTO_ALGORITHMS[key.crv]
+  const known = WEBCRYPTO_ALGORITHMS.has(key.crv)
+    ? WEBCRYPTO_ALGORITHMS.get(key.crv)
     : undefined;
   const subtle = globalThis.crypto?.subtle;
   if (!known) throw new ToolError(s.cannotDeriveCurve(key.crv));
@@ -489,10 +486,13 @@ export async function completePublicPart(key: Key): Promise<Key> {
 }
 
 /** The members of a JWK, in the conventional order. */
-export function jwkMembers(key: Key, publicOnly: boolean): Record<string, string> {
+export function jwkMembers(key: Key, publicOnly: boolean) {
   const withPrivate = !publicOnly && isPrivate(key);
   if (key.kty === 'RSA') {
-    const out: Record<string, string> = { kty: 'RSA', n: b64url(key.n), e: b64url(key.e) };
+    const out: Record<string, string> = {};
+    out.kty = 'RSA';
+    out.n = b64url(key.n);
+    out.e = b64url(key.e);
     if (withPrivate) {
       for (const name of ['d', 'p', 'q', 'dp', 'dq', 'qi'] as const) {
         const part = key[name];
@@ -502,20 +502,18 @@ export function jwkMembers(key: Key, publicOnly: boolean): Record<string, string
     return out;
   }
   if (key.kty === 'EC') {
-    const out: Record<string, string> = {
-      kty: 'EC',
-      crv: key.crv,
-      x: b64url(key.x),
-      y: b64url(key.y),
-    };
+    const out: Record<string, string> = {};
+    out.kty = 'EC';
+    out.crv = key.crv;
+    out.x = b64url(key.x);
+    out.y = b64url(key.y);
     if (withPrivate && key.d) out.d = b64url(key.d);
     return out;
   }
-  const out: Record<string, string> = {
-    kty: 'OKP',
-    crv: key.crv,
-    x: b64url(key.x ?? new Uint8Array(0)),
-  };
+  const out: Record<string, string> = {};
+  out.kty = 'OKP';
+  out.crv = key.crv;
+  out.x = b64url(key.x ?? new Uint8Array(0));
   if (withPrivate && key.d) out.d = b64url(key.d);
   return out;
 }

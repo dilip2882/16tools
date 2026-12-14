@@ -50,11 +50,13 @@ export function insertionAt(x: number, y: number, grid: GridGeometry): Insertion
   return { index: Math.min(count, row * columns + column), row, column };
 }
 
+export interface MarkerAt { x: number; y: number; height: number }
+
 /** The marker for an insertion: a vertical bar in the gap, the height of a cell. */
 export function markerAt(
   insertion: Insertion,
   grid: GridGeometry,
-): { x: number; y: number; height: number } {
+): MarkerAt {
   return {
     x: grid.left + insertion.column * (grid.cellWidth + grid.columnGap) - grid.columnGap / 2,
     y: grid.top + insertion.row * (grid.cellHeight + grid.rowGap),

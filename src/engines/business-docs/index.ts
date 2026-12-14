@@ -30,6 +30,12 @@ export {
 } from './draft';
 export type { DocumentDraft, DraftFile, LineDraft } from './draft';
 
+export interface DraftTotals {
+  totals: Totals;
+  /** Index into `file.draft.lines` of each entry of `totals.lines`. */
+  lineIndexes: number[];
+}
+
 /**
  * Totals of a draft as a document shows them: blank lines are left out
  * (keeping the numbers of the others for messages), and with `paidInFull`
@@ -38,11 +44,7 @@ export type { DocumentDraft, DraftFile, LineDraft } from './draft';
 export function draftTotals(
   file: DraftFile,
   paidInFull = false,
-): {
-  totals: Totals;
-  /** Index into `file.draft.lines` of each entry of `totals.lines`. */
-  lineIndexes: number[];
-} {
+): DraftTotals {
   const lineIndexes: number[] = [];
   const lines = file.draft.lines.flatMap((line, index) => {
     if (isBlankLine(line)) return [];

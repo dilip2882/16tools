@@ -15,11 +15,11 @@ function childElements(node: Element): Element[] {
 
 /** The rows of a table in document order: head, body, then foot. */
 function tableRows(table: Element): Element[] {
-  const sections: Record<string, Element[]> = { THEAD: [], TBODY: [], TFOOT: [] };
+  const sections = new Map<string, Element[]>([ ["THEAD", []], ["TBODY", []], ["TFOOT", []] ]);
   for (const child of childElements(table)) {
-    if (child.tagName === 'TR') sections.TBODY?.push(child);
-    else if (child.tagName in sections) {
-      const target = sections[child.tagName];
+    if (child.tagName === 'TR') sections.get("TBODY")?.push(child);
+    else if (sections.has(child.tagName)) {
+      const target = sections.get(child.tagName);
       if (target) {
         for (const row of childElements(child)) {
           if (row.tagName === 'TR') target.push(row);
@@ -27,10 +27,10 @@ function tableRows(table: Element): Element[] {
       }
     }
   }
-  return [...(sections.THEAD ?? []), ...(sections.TBODY ?? []), ...(sections.TFOOT ?? [])];
+  return [...(sections.get("THEAD") ?? []), ...(sections.get("TBODY") ?? []), ...(sections.get("TFOOT") ?? [])];
 }
 
-const ALIGN: Record<string, string> = { left: ':---', center: ':---:', right: '---:' };
+const ALIGN = new Map<string, string>([ ["left", ':---'], ["center", ':---:'], ["right", '---:'] ]);
 
 const line = (cells: string[]) => `| ${cells.join(' | ')} |`;
 
@@ -60,7 +60,7 @@ function pipeTable(table: Element, cellToMarkdown: (html: string) => string): st
   if (!header || width === 0) return '';
   const fill = (row: { text: string }[]) =>
     Array.from({ length: width }, (_, i) => row[i]?.text ?? '');
-  const rule = Array.from({ length: width }, (_, i) => ALIGN[header[i]?.align ?? ''] ?? '---');
+  const rule = Array.from({ length: width }, (_, i) => ALIGN.get(header[i]?.align ?? '') ?? '---');
   return code`\n\n${[line(fill(header)), line(rule), ...body.map((row) => line(fill(row)))].join('\n')}\n\n`;
 }
 

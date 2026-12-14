@@ -71,12 +71,14 @@ export function checkFrameCount(count: number, max: number): void {
   }
 }
 
+export interface ClipRange { start: number; end: number }
+
 /** The part of the video to use, from options in seconds; an end of 0 or less means the end. */
 export function clipRange(
   duration: number,
   start: number,
   end: number,
-): { start: number; end: number } {
+): ClipRange {
   const last = lastFrameTime(duration);
   const from = clampTime(start, duration);
   const to = end > 0 ? Math.min(end, last) : last;

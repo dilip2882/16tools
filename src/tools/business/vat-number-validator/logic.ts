@@ -1,5 +1,5 @@
 import { ToolError } from '@/lib/errors';
-import type { Readout, ReadoutRow, Tone } from '@/lib/readout';
+import type { Readout, ReadoutRow, ReadoutSummary } from '@/lib/readout';
 import { ruleFor } from './rules';
 import { s } from './strings';
 
@@ -94,7 +94,7 @@ export function countryName(code: string): string {
   return code;
 }
 
-function summaryOf(check: VatCheck): { tone: Tone; text: string } {
+function summaryOf(check: VatCheck): ReadoutSummary {
   const name = countryName(check.country);
   switch (check.status) {
     case 'valid':

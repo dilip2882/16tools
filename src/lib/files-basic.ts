@@ -26,39 +26,39 @@ export function withSuffix(name: string, suffix: string): string {
   return extension ? `${baseName(name)}${suffix}.${extension}` : `${name}${suffix}`;
 }
 
-const MIME_BY_EXTENSION: Record<string, string> = {
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  webp: 'image/webp',
-  avif: 'image/avif',
-  gif: 'image/gif',
-  svg: 'image/svg+xml',
-  bmp: 'image/bmp',
-  ico: 'image/x-icon',
-  pdf: 'application/pdf',
-  zip: 'application/zip',
-  json: 'application/json',
-  csv: 'text/csv',
-  txt: 'text/plain',
-  md: 'text/markdown',
-  html: 'text/html',
-  css: 'text/css',
-  js: 'text/javascript',
-  xml: 'application/xml',
-  mp3: 'audio/mpeg',
-  wav: 'audio/wav',
-  m4a: 'audio/mp4',
-  ogg: 'audio/ogg',
-  flac: 'audio/flac',
-  mp4: 'video/mp4',
-  webm: 'video/webm',
-  mov: 'video/quicktime',
-};
+const MIME_BY_EXTENSION = new Map<string, string>([
+  ["png", 'image/png'],
+  ["jpg", 'image/jpeg'],
+  ["jpeg", 'image/jpeg'],
+  ["webp", 'image/webp'],
+  ["avif", 'image/avif'],
+  ["gif", 'image/gif'],
+  ["svg", 'image/svg+xml'],
+  ["bmp", 'image/bmp'],
+  ["ico", 'image/x-icon'],
+  ["pdf", 'application/pdf'],
+  ["zip", 'application/zip'],
+  ["json", 'application/json'],
+  ["csv", 'text/csv'],
+  ["txt", 'text/plain'],
+  ["md", 'text/markdown'],
+  ["html", 'text/html'],
+  ["css", 'text/css'],
+  ["js", 'text/javascript'],
+  ["xml", 'application/xml'],
+  ["mp3", 'audio/mpeg'],
+  ["wav", 'audio/wav'],
+  ["m4a", 'audio/mp4'],
+  ["ogg", 'audio/ogg'],
+  ["flac", 'audio/flac'],
+  ["mp4", 'video/mp4'],
+  ["webm", 'video/webm'],
+  ["mov", 'video/quicktime'],
+]);
 
 /** Best-guess MIME type from a file name. Unknown extensions are octet-stream. */
 export function mimeFromName(name: string): string {
-  return MIME_BY_EXTENSION[extensionOf(name)] ?? 'application/octet-stream';
+  return MIME_BY_EXTENSION.get(extensionOf(name)) ?? 'application/octet-stream';
 }
 
 /** The last segment of a path: "photos/2026/a.png" -> "a.png". */

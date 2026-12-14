@@ -65,7 +65,7 @@ export class Chunks {
     return this.has(offset, 4) ? this.view.getFloat32(offset, true) : 0;
   }
 
-  header(offset: number): { type: number; headerSize: number; size: number } {
+  header(offset: number) {
     return { type: this.u16(offset), headerSize: this.u16(offset + 2), size: this.u32(offset + 4) };
   }
 }

@@ -38,6 +38,16 @@ export interface ConcatIO {
 /** Samples of one track to write: which, and when. */
 interface Lane { table: SampleTable; index: ArrayLike<number> | null; timing: ConcatTiming }
 
+interface DecoderConfigs {
+  video?: DecoderConfigMeta;
+  audio?: DecoderConfigMeta;
+}
+
+interface CopyLanes {
+  video?: Lane;
+  audio?: Lane;
+}
+
 /** Writes one clip's copied samples, picture and sound in decode-time order. */
 async function copyClip(
   source: ByteSource,
@@ -172,7 +182,7 @@ export async function runConcat(
 
   const whole = { empty: 0, mediaTime: 0, duration: plan.outputDuration };
   const edits: TrackEdits = {};
-  const config: { video?: DecoderConfigMeta; audio?: DecoderConfigMeta } = {};
+  const config: DecoderConfigs = {};
   const head = demuxed[0];
   if (copyVideo && head?.video && head.facts.video) {
     const videoConfig: DecoderConfigMeta = {
@@ -228,7 +238,7 @@ export async function runConcat(
       }
 
       if (copyVideo || copyAudio) {
-        const lanes: { video?: Lane; audio?: Lane } = {};
+        const lanes: CopyLanes = {};
         if (plan.video.mode === 'copy') {
           const table = trackOf(index, 'video').table;
           lanes.video = {

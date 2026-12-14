@@ -23,6 +23,10 @@ import {
 } from './logic';
 import { s } from './strings';
 
+interface TbsCertificate {
+  encodeTBS(): { toBER(): ArrayBuffer };
+}
+
 const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 0, 15, 12, 0, 0);
 const bytes = (...values: number[]) => new Uint8Array(values);
@@ -88,7 +92,7 @@ async function makeCertificate(spec: CertSpec): Promise<Uint8Array<ArrayBuffer>>
   certificate.signatureAlgorithm = algorithm;
   // encodeTBS is protected in the typings; it is how pkijs builds the part that is signed.
   const tbs = new Uint8Array(
-    (certificate as unknown as { encodeTBS(): { toBER(): ArrayBuffer } }).encodeTBS().toBER(),
+    (certificate as unknown as TbsCertificate).encodeTBS().toBER(),
   );
   const signature = spec.signatureOid
     ? crypto.getRandomValues(new Uint8Array(64))
@@ -634,7 +638,7 @@ async function withTimes(
   certificate.notBefore = new pkijs.Time(notBefore);
   certificate.notAfter = new pkijs.Time(notAfter);
   const tbs = new Uint8Array(
-    (certificate as unknown as { encodeTBS(): { toBER(): ArrayBuffer } }).encodeTBS().toBER(),
+    (certificate as unknown as TbsCertificate).encodeTBS().toBER(),
   );
   const signed = await signTbs(tbs, key.privateKey);
   certificate.signatureValue = new asn1js.BitString({ valueHex: signed.signature });
@@ -691,7 +695,7 @@ describe('review probes', () => {
     certificate.subject = name;
     certificate.issuer = name;
     const tbs = new Uint8Array(
-      (certificate as unknown as { encodeTBS(): { toBER(): ArrayBuffer } }).encodeTBS().toBER(),
+      (certificate as unknown as TbsCertificate).encodeTBS().toBER(),
     );
     certificate.signatureValue = new asn1js.BitString({
       valueHex: (await signTbs(tbs, key.privateKey)).signature,
@@ -714,7 +718,7 @@ describe('review probes', () => {
       { type: 'CN', value: 'multi.example' },
     ]);
     const splitTbs = new Uint8Array(
-      (certificate as unknown as { encodeTBS(): { toBER(): ArrayBuffer } }).encodeTBS().toBER(),
+      (certificate as unknown as TbsCertificate).encodeTBS().toBER(),
     );
     certificate.signatureValue = new asn1js.BitString({
       valueHex: (await signTbs(splitTbs, key.privateKey)).signature,

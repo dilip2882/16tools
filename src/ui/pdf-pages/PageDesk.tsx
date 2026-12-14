@@ -41,7 +41,7 @@ export interface PageDeskProps {
 }
 
 /** A live region and the function that speaks through it. */
-function useAnnouncer(): { announce: (message: string) => void; region: ReactNode } {
+function useAnnouncer() {
   const [spoken, setSpoken] = useState({ text: '', turn: 0 });
   const announce = (text: string) => setSpoken((last) => ({ text, turn: last.turn + 1 }));
   return {

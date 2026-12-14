@@ -9,6 +9,8 @@ import type { JobReport } from './types';
 export const dbToLinear = (db: number): number => 10 ** (db / 20);
 export const linearToDb = (value: number): number => 20 * Math.log10(value);
 
+export interface DecideGain { appliedDb: number; limited: boolean }
+
 /**
  * The gain to apply for `requestedDb` to sound whose loudest sample is `peak` (linear, 0 to 1 or
  * more). With the guard on, a boost stops where that sample reaches `GAIN_CEILING_DB`, never below
@@ -18,7 +20,7 @@ export function decideGain(
   requestedDb: number,
   peak: number,
   guard: boolean,
-): { appliedDb: number; limited: boolean } {
+): DecideGain {
   if (!guard || requestedDb <= 0 || !(peak > 0)) return { appliedDb: requestedDb, limited: false };
   const room = GAIN_CEILING_DB - linearToDb(peak);
   if (requestedDb <= room + 1e-9) return { appliedDb: requestedDb, limited: false };

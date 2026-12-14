@@ -745,13 +745,13 @@ export function describePreview(
 export async function buildSampleArchive(image: Uint8Array | null): Promise<Uint8Array> {
   const { strToU8, zipSync } = await import('fflate');
   const mtime = new Date(2025, 3, 14, 9, 30);
-  const files: Record<string, Uint8Array> = {
-    'field-notes/README.md': strToU8(s.sampleReadme),
-    'field-notes/data/counts.csv': strToU8(s.sampleCsv.repeat(20)),
-    'field-notes/notes/to do.txt': strToU8(s.sampleTodo),
-  };
-  if (image) files['field-notes/photos/meadow.png'] = image;
-  return zipSync(files, { mtime, level: 6 });
+  const files = new Map<string, Uint8Array>([
+    ['field-notes/README.md', strToU8(s.sampleReadme)],
+    ['field-notes/data/counts.csv', strToU8(s.sampleCsv.repeat(20))],
+    ['field-notes/notes/to do.txt', strToU8(s.sampleTodo)],
+  ]);
+  if (image) files.set('field-notes/photos/meadow.png', image);
+  return zipSync(Object.fromEntries(files), { mtime, level: 6 });
 }
 
 export function bytesReader(bytes: Uint8Array): ByteReader {

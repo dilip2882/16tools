@@ -21,12 +21,12 @@ const DELIMITERS: Record<DelimiterName, string> = {
   pipe: '|',
 };
 
-const DELIMITER_NAMES: Record<string, DelimiterName> = {
-  ',': 'comma',
-  ';': 'semicolon',
-  '\t': 'tab',
-  '|': 'pipe',
-};
+const DELIMITER_NAMES = new Map<string, DelimiterName>([
+  [',', 'comma'],
+  [';', 'semicolon'],
+  ['\t', 'tab'],
+  ['|', 'pipe'],
+]);
 
 export interface Table {
   /** Column names made unique, or null when the first row is data. */
@@ -62,7 +62,7 @@ export async function parseTable(
   }
   const all = parsed.data;
   if (all.length === 0) throw new ToolError(s.noCsv);
-  const delimiter = DELIMITER_NAMES[parsed.meta.delimiter] ?? 'custom';
+  const delimiter = DELIMITER_NAMES.get(parsed.meta.delimiter) ?? 'custom';
 
   if (options.header) {
     const [first = [], ...rows] = all;

@@ -76,8 +76,10 @@ export const UNKNOWN = '�';
 
 export interface Translation { output: string; notice?: { tone: Tone; text: string } }
 
+export interface EncodeMorse { output: string; skipped: string[] }
+
 /** Turns text into Morse: a space between letters, " / " between words, lines kept. */
-export function encodeMorse(text: string): { output: string; skipped: string[] } {
+export function encodeMorse(text: string): EncodeMorse {
   const skipped = new Set<string>();
   const lines = text
     .normalize('NFD')
@@ -121,10 +123,12 @@ function parseMorse(plain: string): string[][][] {
   );
 }
 
+export interface DecodeMorse { output: string; unknown: string[] }
+
 export function decodeMorse(
   morse: string,
   letterCase: 'upper' | 'lower' = 'upper',
-): { output: string; unknown: string[] } {
+): DecodeMorse {
   const unknown = new Set<string>();
   const lines = parseMorse(normaliseMorse(morse)).map((words) =>
     words
@@ -224,8 +228,10 @@ export function unitSeconds(wpm: number): number {
 
 export interface ToneEvent { start: number; duration: number }
 
+export interface MorseTimeline { tones: ToneEvent[]; total: number }
+
 /** When each tone starts and how long it lasts, in seconds from the start. */
-export function morseTimeline(morse: string, wpm: number): { tones: ToneEvent[]; total: number } {
+export function morseTimeline(morse: string, wpm: number): MorseTimeline {
   const { symbols } = measureMorse(morse);
   if (symbols > MAX_PLAY_SYMBOLS) throw new ToolError(s.tooLongToPlay(MAX_PLAY_SYMBOLS));
   const unit = unitSeconds(wpm);

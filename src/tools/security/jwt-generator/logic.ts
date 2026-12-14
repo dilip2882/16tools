@@ -163,7 +163,9 @@ export async function signJwt(
 ): Promise<Signed> {
   cryptoAvailable();
   const payload = buildPayload(options, nowSeconds);
-  const header: Record<string, unknown> = { alg: options.alg, typ: 'JWT' };
+  const header: Record<string, unknown> = {};
+  header.alg = options.alg;
+  header.typ = 'JWT';
   const kid = options.kid.trim();
   if (kid) header.kid = kid;
 

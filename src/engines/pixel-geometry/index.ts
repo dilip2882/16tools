@@ -124,12 +124,14 @@ export function pixelsPerInch(width: number, height: number, diagonalInches: num
   return Math.hypot(width, height) / diagonalInches;
 }
 
+export interface ScreenSize { width: number; height: number }
+
 /** The physical width and height, in inches, of a screen with the given diagonal. */
 export function screenSize(
   width: number,
   height: number,
   diagonalInches: number,
-): { width: number; height: number } {
+): ScreenSize {
   assertPositive(width, height, diagonalInches);
   const diagonalPixels = Math.hypot(width, height);
   return {

@@ -54,8 +54,10 @@ function prereleaseIdentifiers(text: string): Identifier[] {
   });
 }
 
+export interface StripPrefix { text: string; stripped: boolean }
+
 /** Removes surrounding space and a leading `v` or `=`, as npm does. */
-export function stripPrefix(text: string): { text: string; stripped: boolean } {
+export function stripPrefix(text: string): StripPrefix {
   const trimmed = text.trim();
   const match = /^(?:=\s*)?v?/i.exec(trimmed);
   const prefix = match ? match[0] : '';

@@ -21,6 +21,8 @@ export function scaleForDpi(dpi: number): number {
   return dpi / 72;
 }
 
+export interface PagePixels { width: number; height: number }
+
 /**
  * The pixel size of a page drawn at `dpi`. Refuses, naming the page, what no
  * browser could encode as WebP or what an iPhone would draw blank.
@@ -30,7 +32,7 @@ export function pagePixels(
   widthPoints: number,
   heightPoints: number,
   dpi: number,
-): { width: number; height: number } {
+): PagePixels {
   const scale = scaleForDpi(dpi);
   const width = Math.max(1, Math.floor(Math.abs(widthPoints) * scale));
   const height = Math.max(1, Math.floor(Math.abs(heightPoints) * scale));

@@ -3,24 +3,24 @@ import { COMMANDS, GROUPS, type Command, type GroupId } from './commands';
 export type GroupFilter = GroupId | 'all';
 
 /** Words people use for a task that the commands' own wording may not contain. */
-const SYNONYMS: Readonly<Record<string, string>> = {
-  delete: 'remove',
-  remove: 'delete',
-  undo: 'reset',
-  discard: 'restore',
-  uncommit: 'head~1',
-  unstage: 'unstage',
-  rename: 'rename',
-  copy: 'clone',
-  download: 'fetch',
-  upload: 'push',
-  publish: 'push',
-  save: 'commit',
-  shelve: 'stash',
-  squash: 'squash',
-  history: 'log',
-  conflict: 'abort',
-};
+const SYNONYMS = new Map<string, string>([
+  ["delete", 'remove'],
+  ["remove", 'delete'],
+  ["undo", 'reset'],
+  ["discard", 'restore'],
+  ["uncommit", 'head~1'],
+  ["unstage", 'unstage'],
+  ["rename", 'rename'],
+  ["copy", 'clone'],
+  ["download", 'fetch'],
+  ["upload", 'push'],
+  ["publish", 'push'],
+  ["save", 'commit'],
+  ["shelve", 'stash'],
+  ["squash", 'squash'],
+  ["history", 'log'],
+  ["conflict", 'abort'],
+]);
 
 function normalise(text: string): string {
   return text.toLowerCase().normalize('NFKC');
@@ -46,7 +46,7 @@ export function searchCommands(
     );
     return words.every((word) => {
       if (haystack.includes(word)) return true;
-      const synonym = Object.hasOwn(SYNONYMS, word) ? SYNONYMS[word] : undefined;
+      const synonym = SYNONYMS.has(word) ? SYNONYMS.get(word) : undefined;
       return synonym !== undefined && haystack.includes(synonym);
     });
   });

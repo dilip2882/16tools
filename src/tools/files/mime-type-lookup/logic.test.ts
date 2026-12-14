@@ -143,7 +143,7 @@ describe('table', () => {
       expect(type).toMatch(/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/);
       expect(extsByType.get(type)?.length).toBeGreaterThan(0);
     }
-    for (const target of Object.values(ALIASES)) expect(types).toContain(target);
-    for (const alias of Object.keys(ALIASES)) expect(types).not.toContain(alias);
+    for (const target of ALIASES.values()) expect(types).toContain(target);
+    for (const alias of ALIASES.keys()) expect(types).not.toContain(alias);
   });
 });

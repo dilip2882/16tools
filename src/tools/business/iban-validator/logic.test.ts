@@ -30,7 +30,7 @@ const KNOWN_VALID = [
 
 describe('country table', () => {
   it('lists layouts that add up to the country length', () => {
-    for (const [code, country] of Object.entries(IBAN_COUNTRIES)) {
+    for (const [code, country] of IBAN_COUNTRIES) {
       expect(code).toMatch(/^[A-Z]{2}$/u);
       expect(country.length).toBeGreaterThanOrEqual(15);
       expect(country.length).toBeLessThanOrEqual(34);

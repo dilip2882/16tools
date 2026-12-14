@@ -23,8 +23,10 @@ export interface Element {
   content: Uint8Array;
 }
 
+export interface ReadElement { element: Element; end: number }
+
 /** Reads one element at `offset`. Returns it and the offset just past it. */
-export function readElement(bytes: Uint8Array, offset = 0): { element: Element; end: number } {
+export function readElement(bytes: Uint8Array, offset = 0): ReadElement {
   const tag = bytes[offset];
   const first = bytes[offset + 1];
   if (tag === undefined || first === undefined) throw new ToolError(s.badDer);

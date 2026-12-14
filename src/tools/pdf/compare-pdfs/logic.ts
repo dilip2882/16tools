@@ -259,6 +259,8 @@ export function summarize(verdicts: readonly PageVerdict[]): Summary {
   };
 }
 
+export interface Headline { tone: 'info' | 'ok' | 'warn'; text: string }
+
 /**
  * The verdict in a sentence. While pages are still being compared it says only that; a comparison
  * that was stopped says what is known of the pages it reached.
@@ -266,7 +268,7 @@ export function summarize(verdicts: readonly PageVerdict[]): Summary {
 export function headline(
   summary: Summary,
   state: 'working' | 'stopped' | 'done',
-): { tone: 'info' | 'ok' | 'warn'; text: string } {
+): Headline {
   if (state === 'working' || summary.textPending) return { tone: 'info', text: s.working };
   if (summary.visualPending > 0) return { tone: 'info', text: s.soFar(summary.differing) };
   return summary.differing === 0
@@ -463,7 +465,7 @@ export function pageRows(
 }
 
 /** Where line `line` (one-based, counted through the document) sits: its page and line there. */
-function placeLine(counts: readonly number[], line: number): { page: number; line: number } {
+function placeLine(counts: readonly number[], line: number) {
   let before = 0;
   for (let index = 0; index < counts.length; index++) {
     const count = counts[index] ?? 0;
@@ -533,11 +535,13 @@ export function rowsIdentical(rows: readonly ViewRow[]): boolean {
   return rows.every((row) => row.kind === 'same' || row.kind === 'skip' || row.kind === 'page');
 }
 
+export interface CapRows { rows: ViewRow[]; total: number }
+
 /** The first `max` rows, and how many there were. */
 export function capRows(
   rows: readonly ViewRow[],
   max = MAX_ROWS,
-): { rows: ViewRow[]; total: number } {
+): CapRows {
   return { rows: rows.length > max ? rows.slice(0, max) : [...rows], total: rows.length };
 }
 

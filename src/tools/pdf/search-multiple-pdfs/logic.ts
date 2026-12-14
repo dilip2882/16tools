@@ -109,12 +109,14 @@ function safeIndex(text: string, index: number, direction: -1 | 1): number {
   return index;
 }
 
+export interface ContextAround { before: string; after: string }
+
 /** Up to CONTEXT characters each side of a match, cut at a space where one is near, with ellipses. */
 export function contextAround(
   text: string,
   start: number,
   end: number,
-): { before: string; after: string } {
+): ContextAround {
   let from = safeIndex(text, Math.max(0, start - CONTEXT), 1);
   if (from > 0) {
     const space = text.indexOf(' ', from);

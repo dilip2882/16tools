@@ -9,7 +9,7 @@ export interface Failure { message: string; detail?: string }
  * An error loses its detail line on the way out of a worker, so an expected
  * failure travels as data and becomes a ToolError again on the page.
  */
-function failure(error: unknown): { failure: Failure } {
+function failure(error: unknown) {
   if (!isToolError(error)) throw error;
   return { failure: { message: error.message, detail: error.detail } };
 }

@@ -193,10 +193,12 @@ export function jsonToSql(value: JsonValue, options: Options): SqlResult {
   };
 }
 
+export interface Convert { output: string; notice: { tone: 'ok'; text: string } }
+
 export function convert(
   input: string,
   options: Options,
-): { output: string; notice: { tone: 'ok'; text: string } } {
+): Convert {
   const result = jsonToSql(parseJson(input).value, options);
   return {
     output: result.output,

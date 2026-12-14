@@ -37,7 +37,7 @@ function has(target: Settings, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(target, key);
 }
 
-function isSettings(value: unknown): value is Settings {
+function isSettings<T>(value: T): value is Settings & T {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -84,7 +84,7 @@ function closingQuote(text: string, quote: string): number {
  * Looks for the closing quote from `from` on. When there is none, `resume` is where to carry on
  * once more text is appended, so a value spread over many lines is scanned only once.
  */
-function scanQuote(text: string, quote: string, from: number): { close: number; resume: number } {
+function scanQuote(text: string, quote: string, from: number) {
   let i = from;
   for (; i < text.length; i += 1) {
     if (text[i] === '\\' && quote !== "'") {
@@ -252,7 +252,7 @@ export function parseIni(text: string, types: boolean): Parsed {
 // ── JSON and YAML ───────────────────────────────────────────────────────────
 
 /** Copies parsed data into prototype-free objects, counting values and checking depth. */
-function normalize(root: unknown): { data: Value; count: number } {
+function normalize(root: unknown) {
   let values = 0;
   let leaves = 0;
   const copy = (value: unknown, depth: number): Value => {

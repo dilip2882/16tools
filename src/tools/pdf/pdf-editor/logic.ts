@@ -1113,11 +1113,13 @@ export function countByPage(annotations: readonly Pick<Annotation, 'page'>[]): M
   return counts;
 }
 
-/** How much is on the document, for the line under it. */
-export function summarize(annotations: readonly Pick<Annotation, 'page'>[]): {
+export interface Summarize {
   edits: number;
   pages: number;
-} {
+}
+
+/** How much is on the document, for the line under it. */
+export function summarize(annotations: readonly Pick<Annotation, 'page'>[]): Summarize {
   return { edits: annotations.length, pages: countByPage(annotations).size };
 }
 
@@ -1247,7 +1249,7 @@ export function drawPages(
   return [...pages.values()].toSorted((a, b) => a.page - b.page);
 }
 
-function channels(hex: string): { r: number; g: number; b: number } {
+function channels(hex: string) {
   const value = colorOf(hex);
   const channel = (at: number) => parseInt(value.slice(at, at + 2), 16) / 255;
   return { r: channel(1), g: channel(3), b: channel(5) };

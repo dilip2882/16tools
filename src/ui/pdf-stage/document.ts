@@ -6,6 +6,10 @@ import { readBytes } from '@/lib/files';
 import { openPdf, type PDFDocumentProxy } from '@/lib/vendor/pdfjs';
 import { s } from '@/strings/ui/pdf-stage';
 
+interface EncryptedInfo {
+  EncryptFilterName?: unknown;
+}
+
 /** How a file is protected: not at all, by a password to open it, or by restrictions only. */
 export type StageProtection = 'none' | 'password' | 'restricted';
 
@@ -79,8 +83,8 @@ async function attempt(
     if (pdf.numPages < 1) throw new ToolError(s.noPages(source.name));
     // Says how the file is encrypted, if it is.
     const info = await pdf.getMetadata().then(
-      (metadata) => metadata.info as { EncryptFilterName?: unknown },
-      () => ({}) as { EncryptFilterName?: unknown },
+      (metadata) => metadata.info as EncryptedInfo,
+      () => ({}) as EncryptedInfo,
     );
     if (stale()) {
       void pdf.loadingTask.destroy();

@@ -42,7 +42,7 @@ const cachedContexts = new Map<number, BaseAudioContext>();
 function sharedContext(
   Context: OfflineContextClass,
   rate: number,
-): { context: BaseAudioContext; rate: number } {
+) {
   if (cachedCtor !== Context) {
     cachedContexts.clear();
     cachedCtor = Context;

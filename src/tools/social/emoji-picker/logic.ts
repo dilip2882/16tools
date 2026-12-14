@@ -63,20 +63,20 @@ const ZWJ = '‍';
 const VS16 = '️';
 const MODIFIERS = /[\u{1F3FB}-\u{1F3FF}]/gu;
 
-const GROUP_LABELS: Readonly<Record<string, string>> = {
-  'smileys-emotion': s.groupSmileys,
-  'people-body': s.groupPeople,
-  'animals-nature': s.groupAnimals,
-  'food-drink': s.groupFood,
-  'travel-places': s.groupTravel,
-  activities: s.groupActivities,
-  objects: s.groupObjects,
-  symbols: s.groupSymbols,
-  flags: s.groupFlags,
-};
+const GROUP_LABELS = new Map<string, string>([
+  ['smileys-emotion', s.groupSmileys],
+  ['people-body', s.groupPeople],
+  ['animals-nature', s.groupAnimals],
+  ['food-drink', s.groupFood],
+  ['travel-places', s.groupTravel],
+  ["activities", s.groupActivities],
+  ["objects", s.groupObjects],
+  ["symbols", s.groupSymbols],
+  ["flags", s.groupFlags],
+]);
 
 /** The groups of the installed data, in its order. */
-export const GROUP_KEYS = Object.keys(GROUP_LABELS);
+export const GROUP_KEYS = [...GROUP_LABELS.keys()];
 
 /** The key of a group from its name in the data. */
 export function groupKey(name: string): string {
@@ -88,8 +88,8 @@ export function groupKey(name: string): string {
 
 /** What the tool calls a group: its own label, or the data's name for a group added later. */
 export function groupLabel(group: Group): string {
-  return Object.hasOwn(GROUP_LABELS, group.key)
-    ? (GROUP_LABELS[group.key] ?? group.name)
+  return GROUP_LABELS.has(group.key)
+    ? (GROUP_LABELS.get(group.key) ?? group.name)
     : group.name;
 }
 
@@ -187,13 +187,13 @@ const CODE_POINT_QUERY = /^(?:u\+|0x|\\u\{?)?([0-9a-f]{4,6})\}?$/i;
 const PICTOGRAPH = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u20E3]/u;
 
 /** Plurals that no suffix rule reaches, by the singular the emoji names use. */
-const IRREGULAR_PLURALS: Readonly<Record<string, string>> = {
-  children: 'child',
-  feet: 'foot',
-  geese: 'goose',
-  mice: 'mouse',
-  teeth: 'tooth',
-};
+const IRREGULAR_PLURALS = new Map<string, string>([
+  ["children", 'child'],
+  ["feet", 'foot'],
+  ["geese", 'goose'],
+  ["mice", 'mouse'],
+  ["teeth", 'tooth'],
+]);
 
 /**
  * Other singulars a plural may have, beside `singular`'s: "cookies" is "cookie", not "cooky";
@@ -201,7 +201,7 @@ const IRREGULAR_PLURALS: Readonly<Record<string, string>> = {
  */
 function otherSingulars(token: string): string[] {
   const forms: string[] = [];
-  if (Object.hasOwn(IRREGULAR_PLURALS, token)) forms.push(IRREGULAR_PLURALS[token]!);
+  if (IRREGULAR_PLURALS.has(token)) forms.push(IRREGULAR_PLURALS.get(token)!);
   if (token.length > 4 && token.endsWith('ies')) forms.push(token.slice(0, -1));
   // "buses" is "bus": the shared rule keeps the e of "roses" and "houses", rightly for those.
   if (token.length > 4 && token.endsWith('ses')) forms.push(token.slice(0, -2));

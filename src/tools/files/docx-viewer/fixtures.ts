@@ -55,28 +55,28 @@ export interface DocxSpec {
   mainType?: string;
 }
 
-export function docxParts(spec: DocxSpec): Record<string, Uint8Array> {
+export function docxParts(spec: DocxSpec) {
   const mainType =
     spec.mainType ??
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml';
-  const files: Record<string, Uint8Array> = {
-    '[Content_Types].xml': strToU8(
+  const files = new Map<string, Uint8Array>([
+    ['[Content_Types].xml', strToU8(
       code`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="htm" ContentType="text/html"/><Override PartName="/word/document.xml" ContentType="${mainType}"/></Types>`,
-    ),
-    '_rels/.rels': strToU8(
+    )],
+    ['_rels/.rels', strToU8(
       code`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${PACKAGE_RELS}"><Relationship Id="rId1" Type="${RELS}/officeDocument" Target="word/document.xml"/></Relationships>`,
-    ),
-    'word/document.xml': strToU8(
+    )],
+    ['word/document.xml', strToU8(
       code`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${MAIN}" xmlns:r="${RELS}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"><w:body>${spec.body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`,
-    ),
-    'word/_rels/document.xml.rels': strToU8(
+    )],
+    ['word/_rels/document.xml.rels', strToU8(
       code`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${PACKAGE_RELS}">${spec.rels ?? ''}</Relationships>`,
-    ),
-  };
+    )],
+  ]);
   for (const [name, content] of Object.entries(spec.parts ?? {})) {
-    files[name] = typeof content === 'string' ? strToU8(content) : content;
+    files.set(name, typeof content === 'string' ? strToU8(content) : content);
   }
-  return files;
+  return Object.fromEntries(files);
 }
 
 export function makeDocx(spec: DocxSpec): Uint8Array {

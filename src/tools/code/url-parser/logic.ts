@@ -2,13 +2,13 @@ import { ToolError } from '@/lib/errors';
 import type { Readout, ReadoutRow, ReadoutSection } from '@/lib/readout';
 import { s } from './strings';
 
-const DEFAULT_PORTS: Record<string, string> = {
-  'http:': '80',
-  'https:': '443',
-  'ws:': '80',
-  'wss:': '443',
-  'ftp:': '21',
-};
+const DEFAULT_PORTS = new Map<string, string>([
+  ['http:', '80'],
+  ['https:', '443'],
+  ['ws:', '80'],
+  ['wss:', '443'],
+  ['ftp:', '21'],
+]);
 
 /** Rows of a table are capped so a pathological URL cannot flood the page. */
 export const MAX_ROWS = 500;
@@ -75,7 +75,7 @@ export function inspectUrl(text: string): Readout {
   if (assumedScheme) notes.push({ kind: 'note', tone: 'info', text: s.assumedScheme });
   if (url.password) notes.push({ kind: 'note', tone: 'warn', text: s.passwordWarning });
 
-  const defaultPort = DEFAULT_PORTS[url.protocol];
+  const defaultPort = DEFAULT_PORTS.get(url.protocol);
   const rows: ReadoutRow[] = [
     row(s.protocol, url.protocol),
     row(s.username, safeDecode(url.username)),

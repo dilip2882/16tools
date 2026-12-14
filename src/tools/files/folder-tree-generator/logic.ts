@@ -204,14 +204,16 @@ export function renderTree(root: Node, options: Options): Rendered {
   return { text: lines.join('\n'), folders, files };
 }
 
+export interface FolderTree {
+  readout: Readout;
+  text: string;
+}
+
 /** The whole job: tree text plus a summary, as a readout. */
 export function folderTree(
   scan: Pick<FolderScan, 'files' | 'folders'>,
   options: Options,
-): {
-  readout: Readout;
-  text: string;
-} {
+): FolderTree {
   if (scan.files.length === 0 && scan.folders.length === 0) throw new ToolError(s.nothingDropped);
   const tree = buildTree(scan, compileIgnore(options.ignore));
   if (tree.root.children.size === 0 && tree.ignored > 0) throw new ToolError(s.everythingIgnored);

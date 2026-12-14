@@ -19,14 +19,14 @@ const TEXT_TYPES = new Set([
   'application/vnd.oasis.opendocument.text-master',
 ]);
 
-const OTHER_TYPES: Record<string, string> = {
-  'application/vnd.oasis.opendocument.spreadsheet': s.kindSpreadsheet,
-  'application/vnd.oasis.opendocument.presentation': s.kindPresentation,
-  'application/vnd.oasis.opendocument.graphics': s.kindDrawing,
-  'application/vnd.oasis.opendocument.formula': s.kindFormula,
-  'application/vnd.oasis.opendocument.chart': s.kindChart,
-  'application/vnd.oasis.opendocument.database': s.kindDatabase,
-};
+const OTHER_TYPES = new Map<string, string>([
+  ['application/vnd.oasis.opendocument.spreadsheet', s.kindSpreadsheet],
+  ['application/vnd.oasis.opendocument.presentation', s.kindPresentation],
+  ['application/vnd.oasis.opendocument.graphics', s.kindDrawing],
+  ['application/vnd.oasis.opendocument.formula', s.kindFormula],
+  ['application/vnd.oasis.opendocument.chart', s.kindChart],
+  ['application/vnd.oasis.opendocument.database', s.kindDatabase],
+]);
 
 export interface OdtMeta {
   title: string | null;
@@ -84,7 +84,7 @@ export async function readOdt(bytes: Uint8Array): Promise<OdtDocument> {
   const utf8 = new TextDecoder();
   const mimetype = files.mimetype ? utf8.decode(files.mimetype).trim() : null;
   if (mimetype && !TEXT_TYPES.has(mimetype)) {
-    const other = OTHER_TYPES[mimetype];
+    const other = OTHER_TYPES.get(mimetype);
     throw new ToolError(other ? s.otherKind(other) : s.notOdf);
   }
   const manifest = files[MANIFEST];

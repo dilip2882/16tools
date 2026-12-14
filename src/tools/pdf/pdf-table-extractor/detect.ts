@@ -465,7 +465,7 @@ export function slot(boundaries: readonly number[], x: number): number {
 function lineCells(
   line: Line,
   columns: readonly number[],
-): { filled: Set<number>; numeric: boolean; text: string[] } {
+) {
   const filled = new Set<number>();
   const text: string[] = [];
   for (const fragment of line.fragments) {

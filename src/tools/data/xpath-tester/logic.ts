@@ -173,11 +173,7 @@ function markupOf(node: Node, serializer: XMLSerializer): string {
   return serializer.serializeToString(node);
 }
 
-function collectNamespaces(doc: Document): {
-  map: Map<string, string>;
-  defaultNamespace: string | null;
-  conflicts: string[];
-} {
+function collectNamespaces(doc: Document) {
   const map = new Map<string, string>();
   const conflicts = new Set<string>();
   let defaultNamespace: string | null = null;

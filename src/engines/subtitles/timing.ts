@@ -76,12 +76,14 @@ export function offsetMap(offsetMs: number): TimeMap {
 
 export interface SyncPoints { from1: number; to1: number; from2: number; to2: number }
 
+export interface SyncPointMap { map: TimeMap; scale: number; offset: number }
+
 /**
  * The straight line through two sync points: a time now at `from1` moves to `to1`, one at
  * `from2` to `to2`, and every other time in proportion. Fixes both a constant delay and a
  * drift (a file made for 25 fps played at 23.976).
  */
-export function syncPointMap(points: SyncPoints): { map: TimeMap; scale: number; offset: number } {
+export function syncPointMap(points: SyncPoints): SyncPointMap {
   const { from1, to1, from2, to2 } = points;
   if (from1 === from2) throw new ToolError(s.samePoints);
   const scale = (to2 - to1) / (from2 - from1);

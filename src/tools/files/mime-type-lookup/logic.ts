@@ -34,7 +34,7 @@ export function lookupOne(line: string): Lookup {
           types: types.filter((t) => t.startsWith(prefix)),
         };
       }
-      const standard = Object.hasOwn(ALIASES, bare) ? ALIASES[bare] : undefined;
+      const standard = ALIASES.get(bare);
       if (standard) {
         return {
           query,

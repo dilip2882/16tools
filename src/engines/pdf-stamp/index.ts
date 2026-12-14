@@ -103,6 +103,8 @@ export function displaySize(box: PageBox): { width: number; height: number } {
     : { width: box.width, height: box.height };
 }
 
+export interface AnchorBox { u: number; v: number }
+
 /**
  * Where a box of `width` by `height` goes on a displayed page of `page` size:
  * its bottom-left corner, measured from the displayed bottom-left corner.
@@ -113,7 +115,7 @@ export function anchorBox(
   box: { width: number; height: number },
   position: StampPosition,
   margin: number,
-): { u: number; v: number } {
+): AnchorBox {
   const [vertical, horizontal] = position.split('-');
   const u =
     horizontal === 'left'
@@ -130,6 +132,8 @@ export function anchorBox(
   return { u, v };
 }
 
+export interface ToPageSpace { x: number; y: number; angle: number }
+
 /**
  * A point on the displayed page (`u` across, `v` up, from its displayed
  * bottom-left corner) in the page's own coordinates, and the angle, counter-
@@ -139,7 +143,7 @@ export function toPageSpace(
   box: PageBox,
   u: number,
   v: number,
-): { x: number; y: number; angle: number } {
+): ToPageSpace {
   const angle = normalizeRotation(box.rotation);
   switch (angle) {
     case 90:

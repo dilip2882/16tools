@@ -250,7 +250,8 @@ describe('measure', () => {
   });
 
   it('refuses data nested too deeply once expanded', () => {
-    let value: unknown = 1;
+    type NestedValue = number | NestedValue[];
+    let value: NestedValue = 1;
     for (let depth = 0; depth < MAX_HEIGHT + 5; depth++) value = [value];
     expect(() => measure([value])).toThrow(s.tooDeep(MAX_HEIGHT));
   });

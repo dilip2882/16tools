@@ -14,7 +14,7 @@ export const SANS_STACK = code`system-ui, -apple-system, 'Segoe UI', Roboto, san
 export interface Token { text: string; scope: string | null }
 export type Line = Token[];
 
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+const ENTITIES = new Map<string, string>([ ["amp", '&'], ["lt", '<'], ["gt", '>'], ["quot", '"'], ["apos", "'"] ]);
 
 export function decodeEntities(text: string): string {
   return text.replaceAll(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
@@ -25,7 +25,7 @@ export function decodeEntities(text: string): string {
           : Number(name.slice(1));
       return Number.isFinite(point) && point <= 0x10ffff ? String.fromCodePoint(point) : whole;
     }
-    return ENTITIES[name.toLowerCase()] ?? whole;
+    return ENTITIES.get(name.toLowerCase()) ?? whole;
   });
 }
 
@@ -170,45 +170,45 @@ export function checkPixels(layout: Layout, scale: number): void {
   }
 }
 
-const SCOPE_ROLE: Record<string, keyof Theme['syntax']> = {
-  keyword: 'keyword',
-  'selector-tag': 'keyword',
-  doctag: 'keyword',
-  name: 'keyword',
-  string: 'string',
-  regexp: 'string',
-  char: 'string',
-  number: 'number',
-  literal: 'number',
-  comment: 'comment',
-  quote: 'comment',
+const SCOPE_ROLE = new Map<string, keyof Theme['syntax']>([
+  ["keyword", 'keyword'],
+  ['selector-tag', 'keyword'],
+  ["doctag", 'keyword'],
+  ["name", 'keyword'],
+  ["string", 'string'],
+  ["regexp", 'string'],
+  ["char", 'string'],
+  ["number", 'number'],
+  ["literal", 'number'],
+  ["comment", 'comment'],
+  ["quote", 'comment'],
   // eslint-disable-next-line toolbox/no-hardcoded-strings -- a highlight.js scope name, not prose
-  title: 'title',
-  section: 'title',
-  function: 'title',
-  type: 'type',
-  class: 'type',
-  built_in: 'type',
-  'selector-class': 'type',
-  'selector-id': 'type',
-  attr: 'attr',
-  attribute: 'attr',
-  property: 'attr',
-  'selector-attr': 'attr',
-  'selector-pseudo': 'attr',
-  meta: 'meta',
-  symbol: 'meta',
-  bullet: 'meta',
-  link: 'meta',
-  variable: 'variable',
-  'template-variable': 'variable',
-  deletion: 'deletion',
-  addition: 'addition',
-};
+  ["title", 'title'],
+  ["section", 'title'],
+  ["function", 'title'],
+  ["type", 'type'],
+  ["class", 'type'],
+  ["built_in", 'type'],
+  ['selector-class', 'type'],
+  ['selector-id', 'type'],
+  ["attr", 'attr'],
+  ["attribute", 'attr'],
+  ["property", 'attr'],
+  ['selector-attr', 'attr'],
+  ['selector-pseudo', 'attr'],
+  ["meta", 'meta'],
+  ["symbol", 'meta'],
+  ["bullet", 'meta'],
+  ["link", 'meta'],
+  ["variable", 'variable'],
+  ['template-variable', 'variable'],
+  ["deletion", 'deletion'],
+  ["addition", 'addition'],
+]);
 
 export function colorFor(theme: Theme, scope: string | null): string {
   if (scope === null) return theme.foreground;
-  const role = Object.hasOwn(SCOPE_ROLE, scope) ? SCOPE_ROLE[scope] : undefined;
+  const role = SCOPE_ROLE.has(scope) ? SCOPE_ROLE.get(scope) : undefined;
   return role ? theme.syntax[role] : theme.foreground;
 }
 

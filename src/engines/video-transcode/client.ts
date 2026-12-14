@@ -84,14 +84,14 @@ export function playsInElement(file: Blob, facts: SourceFacts): boolean {
  */
 export function withDetail(error: unknown): unknown {
   if (!isToolError(error) || error.detail) return error;
-  const details: Record<string, string> = {
-    [s.encodeFailed]: s.encodeFailedDetail,
-    [s.decodeFailed]: s.decodeFailedDetail,
-    [s.cannotDecode]: s.cannotDecodeDetail,
-    [s.outputTooLarge]: s.outputTooLargeDetail,
-    [s.codecsStalled]: s.codecsStalledDetail(STALL_SECONDS),
-    [s.repeatOpenGop]: s.repeatOpenGopDetail,
-  };
-  const detail = details[error.message];
+  const details = new Map<string, string>([
+    [s.encodeFailed, s.encodeFailedDetail],
+    [s.decodeFailed, s.decodeFailedDetail],
+    [s.cannotDecode, s.cannotDecodeDetail],
+    [s.outputTooLarge, s.outputTooLargeDetail],
+    [s.codecsStalled, s.codecsStalledDetail(STALL_SECONDS)],
+    [s.repeatOpenGop, s.repeatOpenGopDetail],
+  ]);
+  const detail = details.get(error.message);
   return detail ? new ToolError(error.message, { detail, cause: error }) : error;
 }

@@ -14,16 +14,16 @@ import { s } from './strings';
  * a row of native radio buttons drawn as colour swatches.
  */
 
-const INK_NAMES: Record<string, string> = {
-  '#111111': s.black,
-  '#d92d20': s.red,
-  '#1d4ed8': s.navy,
-  '#15803d': s.forest,
-  '#f59e0b': s.amber,
-  '#ffffff': s.white,
-  '#fffbeb': s.cream,
-  '#fde68a': s.yellow,
-};
+const INK_NAMES = new Map<string, string>([
+  ['#111111', s.black],
+  ['#d92d20', s.red],
+  ['#1d4ed8', s.navy],
+  ['#15803d', s.forest],
+  ['#f59e0b', s.amber],
+  ['#ffffff', s.white],
+  ['#fffbeb', s.cream],
+  ['#fde68a', s.yellow],
+]);
 const HIGHLIGHT_NAMES: Record<HighlightColor, string> = {
   yellow: s.yellow,
   green: s.green,
@@ -108,7 +108,7 @@ function Swatches({
 }
 
 const inkChoices = (colors: readonly string[]): Swatch[] =>
-  colors.map((color) => ({ value: color, name: INK_NAMES[color] ?? color, color }));
+  colors.map((color) => ({ value: color, name: INK_NAMES.get(color) ?? color, color }));
 
 function isHighlightColor(value: string): value is HighlightColor {
   return Object.hasOwn(HIGHLIGHTS, value);

@@ -88,8 +88,10 @@ export function gridCells(
   return cells;
 }
 
+export interface FitInCell { x: number; y: number; scale: number }
+
 /** The largest scale at which `page` fits in `cell`, and where it sits centred there. */
-export function fitInCell(page: Size, cell: Cell): { x: number; y: number; scale: number } {
+export function fitInCell(page: Size, cell: Cell): FitInCell {
   const scale = Math.min(cell.width / page.width, cell.height / page.height);
   return {
     x: cell.x + (cell.width - page.width * scale) / 2,
@@ -97,6 +99,8 @@ export function fitInCell(page: Size, cell: Cell): { x: number; y: number; scale
     scale,
   };
 }
+
+export interface PlaceTurned { x: number; y: number; angle: number }
 
 /**
  * How to draw a page of `width` by `height` (unturned) that its file displays
@@ -111,7 +115,7 @@ export function placeTurned(
   scale: number,
   x: number,
   y: number,
-): { x: number; y: number; angle: number } {
+): PlaceTurned {
   switch (normalizeRotation(rotation)) {
     case 90:
       return { x, y: y + width * scale, angle: -90 };

@@ -122,7 +122,7 @@ function runStep(
   step: EffectStep,
   owned: boolean,
   context: RunContext,
-): { audio: AudioData; limiter?: LimitReport } {
+) {
   switch (step.effect) {
     case 'filter':
       return {
@@ -152,6 +152,8 @@ function runStep(
   }
 }
 
+export interface RunChain { audio: AudioData; report: ChainReport }
+
 /**
  * Runs the steps in order and returns the result with facts about it. The
  * input is left as it is; each step's result replaces the one before, which
@@ -166,7 +168,7 @@ export function runChain(
   audio: AudioData,
   chain: EffectChain,
   context: RunContext = {},
-): { audio: AudioData; report: ChainReport } {
+): RunChain {
   checkAudio(audio);
   checkChain(chain, audio.sampleRate);
   const inputPeak = peak(audio);

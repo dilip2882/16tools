@@ -458,45 +458,41 @@ function readTrack(b: Uint8Array, trak: Box, movieTimescale: number, state: Stat
   return track;
 }
 
-const ILST_KEYS: Record<string, TagKey> = {
-  '©nam': 'title',
-  '©ART': 'artist',
-  '©alb': 'album',
-  '©cmt': 'comment',
-  desc: 'description',
-  '©des': 'description',
-  '©day': 'date',
-  '©too': 'encoder',
-  '©enc': 'encoder',
-  cprt: 'copyright',
-  '©cpy': 'copyright',
-  '©aut': 'author',
-  '©mak': 'make',
-  '©mod': 'model',
-  '©swr': 'software',
-};
+const ILST_KEYS = new Map<string, TagKey>([
+  ['©nam', 'title'],
+  ['©ART', 'artist'],
+  ['©alb', 'album'],
+  ['©cmt', 'comment'],
+  ["desc", 'description'],
+  ['©des', 'description'],
+  ['©day', 'date'],
+  ['©too', 'encoder'],
+  ['©enc', 'encoder'],
+  ["cprt", 'copyright'],
+  ['©cpy', 'copyright'],
+  ['©aut', 'author'],
+  ['©mak', 'make'],
+  ['©mod', 'model'],
+  ['©swr', 'software'],
+]);
 
-const MDTA_KEYS: Record<string, TagKey> = {
-  'com.apple.quicktime.title': 'title',
-  'com.apple.quicktime.artist': 'artist',
-  'com.apple.quicktime.author': 'author',
-  'com.apple.quicktime.album': 'album',
-  'com.apple.quicktime.comment': 'comment',
-  'com.apple.quicktime.description': 'description',
-  'com.apple.quicktime.copyright': 'copyright',
-  'com.apple.quicktime.make': 'make',
-  'com.apple.quicktime.model': 'model',
-  'com.apple.quicktime.software': 'software',
-  'com.apple.quicktime.creationdate': 'creationDate',
-  'com.android.manufacturer': 'make',
-  'com.android.model': 'model',
-};
+const MDTA_KEYS = new Map<string, TagKey>([
+  ['com.apple.quicktime.title', 'title'],
+  ['com.apple.quicktime.artist', 'artist'],
+  ['com.apple.quicktime.author', 'author'],
+  ['com.apple.quicktime.album', 'album'],
+  ['com.apple.quicktime.comment', 'comment'],
+  ['com.apple.quicktime.description', 'description'],
+  ['com.apple.quicktime.copyright', 'copyright'],
+  ['com.apple.quicktime.make', 'make'],
+  ['com.apple.quicktime.model', 'model'],
+  ['com.apple.quicktime.software', 'software'],
+  ['com.apple.quicktime.creationdate', 'creationDate'],
+  ['com.android.manufacturer', 'make'],
+  ['com.android.model', 'model'],
+]);
 
 const LOCATION_KEY = 'com.apple.quicktime.location.ISO6709';
-
-function own<T>(record: Record<string, T>, key: string): T | undefined {
-  return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
-}
 
 function addTag(state: State, key: TagKey, value: string) {
   if (!value || state.tags.length >= MAX_TAGS) return;
@@ -549,10 +545,10 @@ function readMeta(b: Uint8Array, meta: Box, state: State, depth: number) {
       const text = dataText(b, item, state);
       if (text === null) continue;
       if (keyName === LOCATION_KEY) addLocation(state, text);
-      const key = own(MDTA_KEYS, keyName);
+      const key = MDTA_KEYS.get(keyName);
       if (key) addTag(state, key, text);
     } else {
-      const key = own(ILST_KEYS, item.type);
+      const key = ILST_KEYS.get(item.type);
       if (!key) continue;
       const text = dataText(b, item, state);
       if (text !== null) addTag(state, key, text);
@@ -560,14 +556,14 @@ function readMeta(b: Uint8Array, meta: Box, state: State, depth: number) {
   }
 }
 
-const THREE_GPP_KEYS: Record<string, TagKey> = {
-  titl: 'title',
-  auth: 'author',
-  dscp: 'description',
-  cprt: 'copyright',
-  perf: 'artist',
-  albm: 'album',
-};
+const THREE_GPP_KEYS = new Map<string, TagKey>([
+  ["titl", 'title'],
+  ["auth", 'author'],
+  ["dscp", 'description'],
+  ["cprt", 'copyright'],
+  ["perf", 'artist'],
+  ["albm", 'album'],
+]);
 
 /** 3GPP asset text: a full box, a packed language, then UTF-8 or UTF-16 (with its BOM). */
 function threeGppText(b: Uint8Array, box: Box): string {
@@ -601,7 +597,7 @@ function readUdta(b: Uint8Array, udta: Box, state: State, depth: number) {
         }
       }
     } else if (type.charCodeAt(0) === 0xa9) {
-      const key = own(ILST_KEYS, type);
+      const key = ILST_KEYS.get(type);
       if (!key) continue;
       if (fourcc(b, child.payload + 4) === 'data') {
         const text = dataText(b, child, state);
@@ -615,7 +611,7 @@ function readUdta(b: Uint8Array, udta: Box, state: State, depth: number) {
         );
       }
     } else {
-      const key = own(THREE_GPP_KEYS, type);
+      const key = THREE_GPP_KEYS.get(type);
       if (key) addTag(state, key, threeGppText(b, child));
     }
   }

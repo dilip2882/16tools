@@ -77,7 +77,7 @@ export default function TimesheetToInvoice() {
       const invoice = buildInvoice(values, text, new Date());
       if (invoice.lines.length === 0) return null;
       const doc = invoiceDocument(invoice, values);
-      let pdfProblem: unknown = null;
+      let pdfProblem = null;
       try {
         assertWritable(doc);
       } catch (error) {

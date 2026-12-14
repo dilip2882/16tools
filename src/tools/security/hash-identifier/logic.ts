@@ -1,6 +1,6 @@
 import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
-import type { Readout, ReadoutRow, ReadoutSection } from '@/lib/readout';
+import type { Readout, ReadoutRow, ReadoutSection, ReadoutSummary } from '@/lib/readout';
 import { s } from './strings';
 
 export const MAX_LINES = 1000;
@@ -40,33 +40,33 @@ const CRYPT64 = /^[./0-9A-Za-z]+$/;
 type Entry = [name: string, likelihood: Likelihood, why?: string];
 
 /** Plain digests by length in bytes, most common first. */
-const BY_BYTES: Record<number, Entry[]> = {
-  4: [
+const BY_BYTES = new Map<number, Entry[]>([
+  [4, [
     [s.crc32, 'medium', s.whyCrc],
     [s.adler32, 'low', s.whyCrc],
-  ],
-  8: [
+  ]],
+  [8, [
     [s.mysql323, 'medium'],
     [s.crc64, 'low', s.whyCrc],
     [s.fnv64, 'low', s.whyCrc],
-  ],
-  16: [
+  ]],
+  [16, [
     [s.md5, 'high'],
     [s.ntlm, 'medium'],
     [s.md4, 'low'],
     [s.ripemd128, 'low'],
-  ],
-  20: [
+  ]],
+  [20, [
     [s.sha1, 'high'],
     [s.ripemd160, 'medium'],
-  ],
-  24: [[s.tiger, 'medium']],
-  28: [
+  ]],
+  [24, [[s.tiger, 'medium']]],
+  [28, [
     [s.sha224, 'high'],
     [s.sha3_224, 'medium'],
     [s.sha512t224, 'low'],
-  ],
-  32: [
+  ]],
+  [32, [
     [s.sha256, 'high'],
     [s.sha3_256, 'medium'],
     [s.keccak256, 'medium', s.whyEthereum],
@@ -74,19 +74,19 @@ const BY_BYTES: Record<number, Entry[]> = {
     [s.blake3, 'medium'],
     [s.sha512t256, 'low'],
     [s.ripemd256, 'low'],
-  ],
-  40: [[s.ripemd320, 'medium']],
-  48: [
+  ]],
+  [40, [[s.ripemd320, 'medium']]],
+  [48, [
     [s.sha384, 'high'],
     [s.sha3_384, 'medium'],
-  ],
-  64: [
+  ]],
+  [64, [
     [s.sha512, 'high'],
     [s.sha3_512, 'medium'],
     [s.blake2b, 'medium'],
     [s.whirlpool, 'medium'],
-  ],
-};
+  ]],
+]);
 
 /** Fast digests that are a poor way to store a password. */
 const FAST = new Set([4, 8, 16, 20, 24, 28, 32, 48, 64]);
@@ -97,7 +97,7 @@ function base64Bytes(text: string): number {
 }
 
 function plainDigest(id: Identification, bytes: number, why: string): boolean {
-  const entries = BY_BYTES[bytes];
+  const entries = BY_BYTES.get(bytes);
   if (!entries) return false;
   id.bits = bytes * 8;
   id.candidates = entries.map(([name, likelihood, reason]) => ({
@@ -290,19 +290,19 @@ function prefixed(id: Identification): boolean {
     id.encoding = 'ldap';
     id.candidates = [{ name: s.ldap(scheme), likelihood: 'high', why: s.whyPrefix(`{${scheme}}`) }];
     const body = m[2] ?? '';
-    const digestBytes: Record<string, number> = {
-      SHA: 20,
-      SSHA: 20,
-      MD5: 16,
-      SMD5: 16,
-      SHA256: 32,
-      SSHA256: 32,
-      SHA384: 48,
-      SSHA384: 48,
-      SHA512: 64,
-      SSHA512: 64,
-    };
-    const digest = digestBytes[scheme];
+    const digestBytes = new Map<string, number>([
+      ["SHA", 20],
+      ["SSHA", 20],
+      ["MD5", 16],
+      ["SMD5", 16],
+      ["SHA256", 32],
+      ["SSHA256", 32],
+      ["SHA384", 48],
+      ["SSHA384", 48],
+      ["SHA512", 64],
+      ["SSHA512", 64],
+    ]);
+    const digest = digestBytes.get(scheme);
     if (digest && BASE64.test(body) && body.length % 4 === 0) {
       const total = base64Bytes(body);
       const salted = scheme.startsWith('SS') || scheme === 'SMD5';
@@ -474,7 +474,7 @@ const LIKELIHOOD_LABEL: Record<Likelihood, string> = {
 
 const LIKELIHOOD_TONE = { high: 'ok', medium: 'info', low: 'neutral' } as const;
 
-function summarise(id: Identification): { tone: 'ok' | 'warn' | 'info'; text: string } {
+function summarise(id: Identification): ReadoutSummary {
   const [first, ...rest] = id.candidates;
   if (!first) return { tone: 'warn', text: s.unknown };
   const close = rest.filter((c) => c.likelihood !== 'low').length;

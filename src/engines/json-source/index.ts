@@ -206,6 +206,8 @@ export function positionAt(text: string, offset: number): JsonPosition {
   return new LineIndex(text).position(offset);
 }
 
+export interface ExcerptAt { before: string; at: string; after: string; clippedStart: boolean; clippedEnd: boolean }
+
 /**
  * The line around an offset, cut to at most `width` code points either side,
  * split into the text before the offset, the character at it and the rest.
@@ -214,7 +216,7 @@ export function excerptAt(
   text: string,
   offset: number,
   width = 60,
-): { before: string; at: string; after: string; clippedStart: boolean; clippedEnd: boolean } {
+): ExcerptAt {
   const index = new LineIndex(text);
   const pos = index.position(offset);
   const line = Array.from(index.lineText(pos.line));

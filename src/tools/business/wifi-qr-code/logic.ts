@@ -100,6 +100,8 @@ function graphemes(text: string): string[] {
   return Array.from(text);
 }
 
+export interface FitText { size: number; lines: string[] }
+
 /**
  * Chooses the largest font size (from `sizes`, largest first) at which `text`
  * fits `maxWidth` on one line; failing that, breaks it at the smallest size
@@ -110,7 +112,7 @@ export function fitText(
   maxWidth: number,
   sizes: readonly number[],
   measure: (text: string, size: number) => number,
-): { size: number; lines: string[] } {
+): FitText {
   for (const size of sizes) {
     if (measure(text, size) <= maxWidth) return { size, lines: [text] };
   }

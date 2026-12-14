@@ -100,7 +100,7 @@ export function cssText(declarations: Declarations): string {
 }
 
 /** The same declarations as a React style object, for the preview. */
-export function styleObject(...lists: Declarations[]): Record<string, string> {
+export function styleObject(...lists: Declarations[]) {
   const out: Record<string, string> = {};
   for (const list of lists) {
     for (const [property, value] of list) {

@@ -5,58 +5,58 @@ import { s } from './strings';
 import { splitCommand } from './tokenize';
 import { curlUrlEncode } from './urlencode';
 
-const SHORT: Record<string, string> = {
-  X: 'request',
-  H: 'header',
-  d: 'data',
-  F: 'form',
-  u: 'user',
-  A: 'user-agent',
-  e: 'referer',
-  b: 'cookie',
-  m: 'max-time',
-  o: 'output',
-  w: 'write-out',
-  x: 'proxy',
-  c: 'cookie-jar',
-  r: 'range',
-  T: 'upload-file',
-  D: 'dump-header',
-  E: 'cert',
-  K: 'config',
-  U: 'proxy-user',
-  Y: 'speed-limit',
-  y: 'speed-time',
-  z: 'time-cond',
-  C: 'continue-at',
-  P: 'ftp-port',
-  Q: 'quote',
-  t: 'telnet-option',
-  s: 'silent',
-  S: 'show-error',
-  v: 'verbose',
-  i: 'include',
-  I: 'head',
-  L: 'location',
-  k: 'insecure',
-  G: 'get',
-  f: 'fail',
-  g: 'globoff',
-  N: 'no-buffer',
-  O: 'remote-name',
-  J: 'remote-header-name',
-  R: 'remote-time',
-  '#': 'progress-bar',
-  '0': 'http1.0',
-  '4': 'ipv4',
-  '6': 'ipv6',
-  j: 'junk-session-cookies',
-  n: 'netrc',
-  q: 'disable',
-  Z: 'parallel',
-  V: 'version',
-  h: 'help',
-};
+const SHORT = new Map<string, string>([
+  ["X", 'request'],
+  ["H", 'header'],
+  ["d", 'data'],
+  ["F", 'form'],
+  ["u", 'user'],
+  ["A", 'user-agent'],
+  ["e", 'referer'],
+  ["b", 'cookie'],
+  ["m", 'max-time'],
+  ["o", 'output'],
+  ["w", 'write-out'],
+  ["x", 'proxy'],
+  ["c", 'cookie-jar'],
+  ["r", 'range'],
+  ["T", 'upload-file'],
+  ["D", 'dump-header'],
+  ["E", 'cert'],
+  ["K", 'config'],
+  ["U", 'proxy-user'],
+  ["Y", 'speed-limit'],
+  ["y", 'speed-time'],
+  ["z", 'time-cond'],
+  ["C", 'continue-at'],
+  ["P", 'ftp-port'],
+  ["Q", 'quote'],
+  ["t", 'telnet-option'],
+  ["s", 'silent'],
+  ["S", 'show-error'],
+  ["v", 'verbose'],
+  ["i", 'include'],
+  ["I", 'head'],
+  ["L", 'location'],
+  ["k", 'insecure'],
+  ["G", 'get'],
+  ["f", 'fail'],
+  ["g", 'globoff'],
+  ["N", 'no-buffer'],
+  ["O", 'remote-name'],
+  ["J", 'remote-header-name'],
+  ["R", 'remote-time'],
+  ['#', 'progress-bar'],
+  ['0', 'http1.0'],
+  ['4', 'ipv4'],
+  ['6', 'ipv6'],
+  ["j", 'junk-session-cookies'],
+  ["n", 'netrc'],
+  ["q", 'disable'],
+  ["Z", 'parallel'],
+  ["V", 'version'],
+  ["h", 'help'],
+]);
 
 /** Long options that take a value. Everything else is a switch. */
 const TAKES_VALUE = new Set([
@@ -290,7 +290,7 @@ function unquoteFormValue(value: string): string {
 }
 
 /** Splits `path;type=x;filename=y`, honouring a quoted path. */
-function splitFormParams(spec: string): { value: string; params: Map<string, string> } {
+function splitFormParams(spec: string) {
   const params = new Map<string, string>();
   let value = spec;
   let rest = '';
@@ -439,7 +439,7 @@ function applyNegated(state: State, long: string, shown: string): boolean {
 
 const KNOWN_LONG = new Set([
   ...TAKES_VALUE,
-  ...Object.values(SHORT),
+  ...SHORT.values(),
   ...LOCAL_ONLY,
   ...OTHER_AUTH,
   'location-trusted',
@@ -596,7 +596,7 @@ export function parseCurl(command: string): ParsedCurl {
       for (let at = 1; at < word.length; at += 1) {
         const letter = word[at] as string;
         const shown = `-${letter}`;
-        const long = SHORT[letter];
+        const long = SHORT.get(letter);
         if (long === undefined) {
           state.notes.push({ kind: 'unknown-option', option: shown });
           continue;

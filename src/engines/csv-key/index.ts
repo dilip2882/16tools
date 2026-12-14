@@ -80,11 +80,13 @@ export function groupRows(
   return groups;
 }
 
-/** How many keys occur on more than one row, and how many rows those keys cover. */
-export function countDuplicates(groups: ReadonlyMap<string, readonly number[]>): {
+export interface CountDuplicates {
   keys: number;
   rows: number;
-} {
+}
+
+/** How many keys occur on more than one row, and how many rows those keys cover. */
+export function countDuplicates(groups: ReadonlyMap<string, readonly number[]>): CountDuplicates {
   let keys = 0;
   let rows = 0;
   for (const group of groups.values()) {

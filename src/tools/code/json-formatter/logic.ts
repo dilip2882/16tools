@@ -55,8 +55,10 @@ export function parseJsonLossless(text: string): ParsedJson {
   }
 }
 
+export interface Locate { line: number; column: number }
+
 /** 1-based line and column of a character offset. */
-export function locate(text: string, position: number): { line: number; column: number } {
+export function locate(text: string, position: number): Locate {
   let line = 1;
   let lineStart = 0;
   const end = Math.min(position, text.length);
@@ -325,7 +327,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 /** Returns a copy with object keys sorted at every depth. Arrays keep their order. */
-export function sortKeysDeep(value: unknown): unknown {
+export function sortKeysDeep(value: unknown): ParsedJson['value'] {
   if (Array.isArray(value)) return value.map(sortKeysDeep);
   if (isPlainObject(value)) {
     const sorted: Record<string, unknown> = {};

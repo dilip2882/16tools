@@ -77,7 +77,7 @@ function decode(segment: string): string {
   }
 }
 
-function checkNames(owner: string, rawRepo: string): { owner: string; repo: string } {
+function checkNames(owner: string, rawRepo: string) {
   if (RESERVED.has(owner.toLowerCase())) throw new ToolError(s.notRepo);
   if (!OWNER.test(owner)) throw new ToolError(s.badOwner(decode(owner)));
   const repo = rawRepo.replace(/\.git$/i, '');

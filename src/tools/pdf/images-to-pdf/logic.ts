@@ -31,14 +31,14 @@ export function uprightSize(image: Pick<ImageBlock, 'pixelWidth' | 'pixelHeight'
 
 /** Columns and rows for a number of images per page, the long way along the page's long side. */
 export function gridFor(perPage: number, landscape: boolean): { columns: number; rows: number } {
-  const grids: Record<number, [number, number]> = {
-    1: [1, 1],
-    2: [1, 2],
-    4: [2, 2],
-    6: [2, 3],
-    9: [3, 3],
-  };
-  const [columns, rows] = grids[perPage] ?? [1, 1];
+  const grids = new Map<number, [number, number]>([
+    [1, [1, 1]],
+    [2, [1, 2]],
+    [4, [2, 2]],
+    [6, [2, 3]],
+    [9, [3, 3]],
+  ]);
+  const [columns, rows] = grids.get(perPage) ?? [1, 1];
   return landscape ? { columns: rows, rows: columns } : { columns, rows };
 }
 

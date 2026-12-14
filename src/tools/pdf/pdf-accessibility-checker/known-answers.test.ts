@@ -928,38 +928,38 @@ describe('review: every check against every kind of incomplete evidence', () => 
     pages: 1,
   };
 
-  const columns: Record<string, (r: Inspection, facts: Facts) => void> = {
-    complete: () => {},
-    contentStopped: (_, facts) => {
+  const columns = new Map<string, (r: Inspection, facts: Facts) => void>([
+    ["complete", () => {}],
+    ["contentStopped", (_, facts) => {
       facts.content!.truncated = true;
-    },
-    contentUnreadable: (_, facts) => {
+    }],
+    ["contentUnreadable", (_, facts) => {
       facts.content!.pagesUnreadable = [2];
-    },
-    encrypted: encrypt,
-    treeStopped: (_, facts) => stopTree(facts.structure!),
-    treeStoppedEmpty: (_, facts) => stopTreeEarly(facts.structure!),
-    untagged: untag,
-    resourcesStopped: (r) => {
+    }],
+    ["encrypted", encrypt],
+    ["treeStopped", (_, facts) => stopTree(facts.structure!)],
+    ["treeStoppedEmpty", (_, facts) => stopTreeEarly(facts.structure!)],
+    ["untagged", untag],
+    ["resourcesStopped", (r) => {
       r.resources!.truncated = true;
-    },
-    encryptedUntagged: (r, facts) => {
+    }],
+    ["encryptedUntagged", (r, facts) => {
       encrypt(r, facts);
       untag(r, facts);
-    },
-    encryptedUntaggedNoImages: (r, facts) => {
+    }],
+    ["encryptedUntaggedNoImages", (r, facts) => {
       encrypt(r, facts);
       untag(r, facts);
       r.resources!.images = [];
-    },
-    encryptedUntaggedStopped: (r, facts) => {
+    }],
+    ["encryptedUntaggedStopped", (r, facts) => {
       encrypt(r, facts);
       untag(r, facts);
       r.resources!.images = [];
       r.resources!.truncated = true;
-    },
+    }],
     // Objects in an encrypted object stream: references that resolve to nothing.
-    encryptedObjectStream: (r, facts) => {
+    ["encryptedObjectStream", (r, facts) => {
       encrypt(r, facts);
       facts.unresolved = dangling;
       // What the dangling entries leave the reader with.
@@ -967,12 +967,12 @@ describe('review: every check against every kind of incomplete evidence', () => 
       facts.titleDeclared = false;
       r.document!.hasXmp = false;
       r.document!.outlineItems = 0;
-    },
+    }],
     // The same references to nothing in a plain file are damage: read as absent.
-    plainDangling: (_, facts) => {
+    ["plainDangling", (_, facts) => {
       facts.unresolved = dangling;
-    },
-  };
+    }],
+  ]);
 
   // One letter per column above, in order: P pass, F fail, U cannot tell.
   const expected: Record<CheckId, string> = {
@@ -1000,7 +1000,7 @@ describe('review: every check against every kind of incomplete evidence', () => 
     expect(encryption?.permissions?.accessibility).toBe(true);
     const letter: Record<Status, string> = { pass: 'P', fail: 'F', unknown: 'U' };
     const actual: Record<string, string> = {};
-    for (const change of Object.values(columns)) {
+    for (const change of columns.values()) {
       const result = structuredClone(base);
       change(result, result.accessibility!);
       for (const finding of runChecks(result)) {
@@ -1010,7 +1010,7 @@ describe('review: every check against every kind of incomplete evidence', () => 
     expect(actual).toEqual(expected);
     // The encrypted columns pass encryption on its permissions, not as "not encrypted".
     const encrypted = structuredClone(base);
-    columns.encrypted!(encrypted, encrypted.accessibility!);
+    columns.get("encrypted")!(encrypted, encrypted.accessibility!);
     const finding = runChecks(encrypted).find((each) => each.id === 'encryption');
     expect(finding?.found).toMatch(/permissions allow/);
   });

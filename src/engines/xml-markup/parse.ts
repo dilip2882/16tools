@@ -129,8 +129,10 @@ function isXmlChar(cp: number): boolean {
   );
 }
 
+export interface PositionOf { line: number; column: number }
+
 /** Line and column of an offset, counting columns in characters. */
-export function positionOf(text: string, offset: number): { line: number; column: number } {
+export function positionOf(text: string, offset: number): PositionOf {
   let line = 1;
   let lineStart = 0;
   for (let i = 0; i < offset && i < text.length; i++) {

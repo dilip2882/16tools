@@ -301,6 +301,8 @@ export function removePrivateData(lib: PdfLib, document: PDFDocument): number {
   return count;
 }
 
+export interface CleanDocumentDicts { scripts: number; privateData: number }
+
 /**
  * Removes JavaScript actions and/or private application data (/PieceInfo) in a
  * single pass over indirect objects when either or both are requested.
@@ -309,7 +311,7 @@ export function cleanDocumentDicts(
   lib: PdfLib,
   document: PDFDocument,
   options: { removeJavaScript?: boolean; removePrivateData?: boolean },
-): { scripts: number; privateData: number } {
+): CleanDocumentDicts {
   let scripts = 0;
   let privateData = 0;
   const doJs = Boolean(options.removeJavaScript);

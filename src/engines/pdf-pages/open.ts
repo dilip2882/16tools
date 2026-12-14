@@ -106,8 +106,10 @@ export interface PageFacts {
   rotation: number;
 }
 
+export interface DescribePdf { pageCount: number; pages: PageFacts[] }
+
 /** Page count and each page's size and rotation. */
-export function describePdf(document: PDFDocument): { pageCount: number; pages: PageFacts[] } {
+export function describePdf(document: PDFDocument): DescribePdf {
   const pages = document.getPages().map((page) => {
     let width = 612;
     let height = 792;

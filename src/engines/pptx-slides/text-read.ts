@@ -81,15 +81,15 @@ function spacing(element: El | undefined, fallback: Spacing): Spacing {
   return fallback;
 }
 
-const ALIGN: Readonly<Record<string, Alignment>> = {
-  l: 'left',
-  ctr: 'center',
-  r: 'right',
-  just: 'justify',
-  justLow: 'justify',
-  dist: 'justify',
-  thaiDist: 'justify',
-};
+const ALIGN = new Map<string, Alignment>([
+  ["l", 'left'],
+  ["ctr", 'center'],
+  ["r", 'right'],
+  ["just", 'justify'],
+  ["justLow", 'justify'],
+  ["dist", 'justify'],
+  ["thaiDist", 'justify'],
+]);
 
 function roman(value: number): string {
   const table: [number, string][] = [
@@ -319,7 +319,7 @@ function readParagraph(
 
   return {
     runs,
-    align: ALIGN[firstAttr(pSources, 'algn') ?? 'l'] ?? 'left',
+    align: ALIGN.get(firstAttr(pSources, 'algn') ?? 'l') ?? 'left',
     marginLeft: emu(Number(firstAttr(pSources, 'marL') ?? 0) || 0),
     indent: emu(Number(firstAttr(pSources, 'indent') ?? 0) || 0),
     bullet,

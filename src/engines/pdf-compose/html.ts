@@ -78,17 +78,17 @@ const BOLD = new Set(['strong', 'b', 'th', 'dt']);
 const ITALIC = new Set(['em', 'i', 'cite', 'var', 'dfn', 'figcaption']);
 const CODE = new Set(['code', 'kbd', 'samp', 'tt']);
 const STRIKE = new Set(['s', 'del', 'strike']);
-const HEADINGS: Record<string, 1 | 2 | 3 | 4 | 5 | 6> = {
-  h1: 1,
-  h2: 2,
-  h3: 3,
-  h4: 4,
-  h5: 5,
-  h6: 6,
-};
+const HEADINGS = new Map<string, 1 | 2 | 3 | 4 | 5 | 6>([
+  ["h1", 1],
+  ["h2", 2],
+  ["h3", 3],
+  ["h4", 4],
+  ["h5", 5],
+  ["h6", 6],
+]);
 const BLOCK_TAGS = new Set([
   ...BLOCK_CONTAINERS,
-  ...Object.keys(HEADINGS),
+  ...HEADINGS.keys(),
   'p',
   'ul',
   'ol',
@@ -104,7 +104,7 @@ const BLOCK_TAGS = new Set([
 ]);
 
 const MAX_NESTING = 400;
-const TASK_MARKS: Record<string, boolean> = { '☐': false, '☑': true, '☒': true };
+const TASK_MARKS = new Map<string, boolean>([ ['☐', false], ['☑', true], ['☒', true] ]);
 
 const isElement = (node: Node): node is Element => node.nodeType === 1;
 const isText = (node: Node): boolean => node.nodeType === 3;
@@ -300,8 +300,8 @@ class Mapper {
       if (tag === 'input' && (target.getAttribute('type') ?? '').toLowerCase() === 'checkbox') {
         checked = target.hasAttribute('checked');
         target.remove();
-      } else if (tag === 'span' && target.getAttribute('role') === 'img' && mark in TASK_MARKS) {
-        checked = TASK_MARKS[mark];
+      } else if (tag === 'span' && target.getAttribute('role') === 'img' && TASK_MARKS.has(mark)) {
+        checked = TASK_MARKS.get(mark);
         target.remove();
       }
     }
@@ -367,7 +367,7 @@ class Mapper {
     if (depth > MAX_NESTING) throw new ToolError(s.tooDeep);
     const tag = tagOf(element);
     if (element.hasAttribute('hidden')) return;
-    const level = HEADINGS[tag];
+    const level = HEADINGS.get(tag);
     if (level) {
       const inlines: Inline[] = [];
       const images: ImageBlock[] = [];

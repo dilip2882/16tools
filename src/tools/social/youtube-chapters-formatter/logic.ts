@@ -159,10 +159,12 @@ export function formatChapters(input: string, options: Options): Formatted {
   return { output, chapters, problems, skipped: parsed.skipped };
 }
 
+export interface Transform { output: string; notice: { tone: 'ok' | 'warn'; text: string } }
+
 export function transform(
   input: string,
   options: Options,
-): { output: string; notice: { tone: 'ok' | 'warn'; text: string } } {
+): Transform {
   const result = formatChapters(input, options);
   const notes = [...result.problems];
   if (result.skipped > 0) notes.push(s.skipped(result.skipped));

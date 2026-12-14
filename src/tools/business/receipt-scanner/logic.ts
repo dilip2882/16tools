@@ -106,13 +106,13 @@ interface Amount { cents: number; start: number; end: number; symbol: string | n
 const AMOUNT =
   /(\()?(-)?((?:[$€£¥₹]|S(?=\s?\d)|USD|EUR|GBP|CAD|AUD|NZD|CHF)\s?)?(-)?(\d{1,3}(?:[,.']\d{3})+|\d+)\s?([.,])\s?(\d{2})(?!\d)(-|\))?/gu;
 
-const OCR_DIGITS: Readonly<Record<string, string>> = {
-  O: '0',
-  o: '0',
-  I: '1',
-  l: '1',
-  '|': '1',
-};
+const OCR_DIGITS = new Map<string, string>([
+  ["O", '0'],
+  ["o", '0'],
+  ["I", '1'],
+  ["l", '1'],
+  ['|', '1'],
+]);
 const isDigit = (char: string | undefined) => char !== undefined && char >= '0' && char <= '9';
 const isLetter = (char: string | undefined) => char !== undefined && /\p{L}/u.test(char);
 
@@ -124,8 +124,8 @@ export function repairDigits(line: string): string {
   const chars = Array.from(line);
   const out = chars.slice();
   for (let i = 0; i < chars.length; i += 1) {
-    const digit = Object.hasOwn(OCR_DIGITS, chars[i] ?? '')
-      ? OCR_DIGITS[chars[i] ?? '']
+    const digit = OCR_DIGITS.has(chars[i] ?? '')
+      ? OCR_DIGITS.get(chars[i] ?? '')
       : undefined;
     if (digit === undefined) continue;
     const before = chars[i - 1];

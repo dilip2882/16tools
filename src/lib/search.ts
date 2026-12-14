@@ -111,21 +111,21 @@ const CONVERSION_WORDS = new Set([
  * Everyday names for a family of file kinds. The family names themselves
  * ("image", "video", "document") come from the kind table.
  */
-const FAMILY_WORDS: Readonly<Record<string, string>> = {
-  picture: 'image',
-  photo: 'image',
-  pic: 'image',
-  img: 'image',
-  screenshot: 'image',
-  movie: 'video',
-  sound: 'audio',
-  music: 'audio',
-  song: 'audio',
-  word: 'document',
-  excel: 'sheet',
-  spreadsheet: 'sheet',
-  powerpoint: 'slides',
-};
+const FAMILY_WORDS = new Map<string, string>([
+  ["picture", 'image'],
+  ["photo", 'image'],
+  ["pic", 'image'],
+  ["img", 'image'],
+  ["screenshot", 'image'],
+  ["movie", 'video'],
+  ["sound", 'audio'],
+  ["music", 'audio'],
+  ["song", 'audio'],
+  ["word", 'document'],
+  ["excel", 'sheet'],
+  ["spreadsheet", 'sheet'],
+  ["powerpoint", 'slides'],
+]);
 
 /** Lowercases, strips accents and reduces punctuation to single spaces. */
 export function normalise(text: string): string {
@@ -355,7 +355,7 @@ export function createKindLookup(kinds: readonly KindWords[]): KindLookup {
     for (const extension of kind.extensions) add(extension, kind.id);
     add(kind.family, kind.id);
   }
-  for (const [word, family] of Object.entries(FAMILY_WORDS)) {
+  for (const [word, family] of FAMILY_WORDS) {
     for (const kind of kinds) if (kind.family === family) add(word, kind.id);
   }
   return (word) => byWord.get(word) ?? byWord.get(singular(word));

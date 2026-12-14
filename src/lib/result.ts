@@ -5,8 +5,10 @@
  */
 import { extensionOf, fileNameOf, mimeFromName } from './files';
 
+export interface SplitFileName { stem: string; extension: string }
+
 /** "report.final.pdf" -> { stem: "report.final", extension: ".pdf" }. */
-export function splitFileName(name: string): { stem: string; extension: string } {
+export function splitFileName(name: string): SplitFileName {
   const extension = extensionOf(name);
   if (!extension) return { stem: name, extension: '' };
   // Sliced from the name, not rebuilt, so "SCAN.PDF" keeps its capitals.
@@ -62,11 +64,11 @@ export type SizeStory =
   /** Inputs became some other number of files: only what was made. */
   | { kind: 'made'; count: number; after: number };
 
-const SAME_FORMAT: Record<string, string> = { jpeg: 'jpg', tif: 'tiff', htm: 'html', mpeg: 'mpg' };
+const SAME_FORMAT = new Map<string, string>([ ["jpeg", 'jpg'], ["tif", 'tiff'], ["htm", 'html'], ["mpeg", 'mpg'] ]);
 
 function formatOf(file: Sized): string {
   const extension = extensionOf(fileNameOf(file.name));
-  if (extension) return SAME_FORMAT[extension] ?? extension;
+  if (extension) return SAME_FORMAT.get(extension) ?? extension;
   return file.type || mimeFromName(file.name);
 }
 

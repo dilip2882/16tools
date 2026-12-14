@@ -23,42 +23,42 @@ const loadMsgReader = lazyLib(async () => {
 });
 
 /** Windows code pages Outlook records, as the labels TextDecoder knows them by. */
-const CODE_PAGES: Record<number, string> = {
-  65001: 'utf-8',
-  1200: 'utf-16le',
-  1201: 'utf-16be',
-  20127: 'us-ascii',
-  28591: 'iso-8859-1',
-  28592: 'iso-8859-2',
-  28595: 'iso-8859-5',
-  28597: 'iso-8859-7',
-  28599: 'iso-8859-9',
-  28605: 'iso-8859-15',
-  874: 'windows-874',
-  932: 'shift_jis',
-  936: 'gbk',
-  949: 'euc-kr',
-  950: 'big5',
-  1250: 'windows-1250',
-  1251: 'windows-1251',
-  1252: 'windows-1252',
-  1253: 'windows-1253',
-  1254: 'windows-1254',
-  1255: 'windows-1255',
-  1256: 'windows-1256',
-  1257: 'windows-1257',
-  1258: 'windows-1258',
-  866: 'ibm866',
-  20866: 'koi8-r',
-  21866: 'koi8-u',
-  50220: 'iso-2022-jp',
-  51932: 'euc-jp',
-  54936: 'gb18030',
-};
+const CODE_PAGES = new Map<number, string>([
+  [65001, 'utf-8'],
+  [1200, 'utf-16le'],
+  [1201, 'utf-16be'],
+  [20127, 'us-ascii'],
+  [28591, 'iso-8859-1'],
+  [28592, 'iso-8859-2'],
+  [28595, 'iso-8859-5'],
+  [28597, 'iso-8859-7'],
+  [28599, 'iso-8859-9'],
+  [28605, 'iso-8859-15'],
+  [874, 'windows-874'],
+  [932, 'shift_jis'],
+  [936, 'gbk'],
+  [949, 'euc-kr'],
+  [950, 'big5'],
+  [1250, 'windows-1250'],
+  [1251, 'windows-1251'],
+  [1252, 'windows-1252'],
+  [1253, 'windows-1253'],
+  [1254, 'windows-1254'],
+  [1255, 'windows-1255'],
+  [1256, 'windows-1256'],
+  [1257, 'windows-1257'],
+  [1258, 'windows-1258'],
+  [866, 'ibm866'],
+  [20866, 'koi8-r'],
+  [21866, 'koi8-u'],
+  [50220, 'iso-2022-jp'],
+  [51932, 'euc-jp'],
+  [54936, 'gb18030'],
+]);
 
 /** Bytes in a Windows code page as text; UTF-8 when the page is unknown. */
 export function decodeCodePage(bytes: Uint8Array, codePage: number | undefined): string {
-  const label = (codePage !== undefined && CODE_PAGES[codePage]) || 'utf-8';
+  const label = (codePage !== undefined && CODE_PAGES.get(codePage)) || 'utf-8';
   try {
     return new TextDecoder(label).decode(bytes);
   } catch {

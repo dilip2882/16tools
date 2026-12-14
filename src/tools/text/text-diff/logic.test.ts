@@ -384,40 +384,40 @@ describe('unifiedDiff', () => {
       return change === undefined ? [line] : change === null ? [] : [change];
     });
 
-  const cases: Record<string, [string, string]> = {
-    'one changed line': ['a\nb\nc\n', 'a\nB\nc\n'],
-    'changes far apart, in separate hunks': [
+  const cases = new Map<string, [string, string]>([
+    ['one changed line', ['a\nb\nc\n', 'a\nB\nc\n']],
+    ['changes far apart, in separate hunks', [
       book.join(''),
       edit({ 4: 'four\n', 30: null }).join(''),
-    ],
-    'changes six lines apart, in one hunk': [
+    ]],
+    ['changes six lines apart, in one hunk', [
       book.join(''),
       edit({ 10: 'ten\n', 17: 'x\n' }).join(''),
-    ],
-    'changes seven lines apart, in two hunks': [
+    ]],
+    ['changes seven lines apart, in two hunks', [
       book.join(''),
       edit({ 10: 'ten\n', 18: 'x\n' }).join(''),
-    ],
-    'changes on the first and last lines': [
+    ]],
+    ['changes on the first and last lines', [
       book.join(''),
       edit({ 1: 'first\n', 40: 'last\n' }).join(''),
-    ],
-    'lines inserted in the middle': [
+    ]],
+    ['lines inserted in the middle', [
       book.join(''),
       edit({ 20: 'line 20\nextra a\nextra b\n' }).join(''),
-    ],
-    'everything added': ['', 'new\ntext\n'],
-    'everything removed': ['old\ntext\n', ''],
-    'no final newline on either side': ['a\nb\nc', 'a\nB\nc'],
-    'final newline added': ['a\nb', 'a\nb\n'],
-    'final newline removed': ['a\nb\n', 'a\nb'],
-    'lines added after an unterminated last line': ['a\nb', 'a\nb\nc\nd'],
-    'Windows line endings': ['a\r\nb\r\nc\r\n', 'a\r\nB\r\nc\r\n'],
-    'blank lines': ['a\n\n\nb\n', 'a\n\nb\n\n'],
-    'nothing in common': ['a\nb\n', 'c\nd\ne\n'],
-  };
+    ]],
+    ['everything added', ['', 'new\ntext\n']],
+    ['everything removed', ['old\ntext\n', '']],
+    ['no final newline on either side', ['a\nb\nc', 'a\nB\nc']],
+    ['final newline added', ['a\nb', 'a\nb\n']],
+    ['final newline removed', ['a\nb\n', 'a\nb']],
+    ['lines added after an unterminated last line', ['a\nb', 'a\nb\nc\nd']],
+    ['Windows line endings', ['a\r\nb\r\nc\r\n', 'a\r\nB\r\nc\r\n']],
+    ['blank lines', ['a\n\n\nb\n', 'a\n\nb\n\n']],
+    ['nothing in common', ['a\nb\n', 'c\nd\ne\n']],
+  ]);
 
-  for (const [name, [original, changed]] of Object.entries(cases)) {
+  for (const [name, [original, changed]] of cases) {
     it(`matches the reference implementation and applies cleanly: ${name}`, async () => {
       const patch = await patchOf(original, changed);
       expect(patch).toBe(

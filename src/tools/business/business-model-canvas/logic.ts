@@ -214,12 +214,14 @@ const TITLE = /^#\s+(.+?)\s*#*\s*$/;
 const ITEM = /^ {0,3}(?:[-*+]|\d{1,9}[.)])\s+(.*)$/;
 const TASK = /^\[[ xX]\]\s+/;
 
+export interface ParseBoardMarkdown { template: TemplateId; board: Board }
+
 /**
  * Reads a board back from Markdown: the first `#` heading is the title, each `##` heading a
  * section, and each list item (or paragraph) under it a note. The template is the one whose
  * headings match best.
  */
-export function parseBoardMarkdown(text: string): { template: TemplateId; board: Board } {
+export function parseBoardMarkdown(text: string): ParseBoardMarkdown {
   const found: { heading: string; notes: string[] }[] = [];
   let title = '';
   let current: { heading: string; notes: string[] } | null = null;

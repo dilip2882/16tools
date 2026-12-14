@@ -67,7 +67,7 @@ export function toChmodExpression(mode: number): string {
 }
 
 const LISTING = /^[-dlbcpsD]?([r-][w-][xsS-])([r-][w-][xsS-])([r-][w-][xtT-])$/;
-const WHO_BITS: Record<string, number> = { u: 0o4700, g: 0o2070, o: 0o1007 };
+const WHO_BITS = new Map<string, number>([ ["u", 0o4700], ["g", 0o2070], ["o", 0o1007] ]);
 
 function fromListing(match: RegExpExecArray): number {
   let mode = 0;
@@ -91,7 +91,7 @@ function applyExpression(text: string, current: number): number | null {
     const mask =
       who === '' || who.includes('a')
         ? 0o7777
-        : Array.from(who).reduce((sum, letter) => sum | (WHO_BITS[letter] ?? 0), 0);
+        : Array.from(who).reduce((sum, letter) => sum | (WHO_BITS.get(letter) ?? 0), 0);
     for (const action of (match[2] ?? '').match(/[-+=][rwxXst]*/g) ?? []) {
       const op = action[0];
       let bits = 0;
@@ -134,7 +134,9 @@ export function parseUmask(text: string): number {
   return Number.parseInt(value, 8) & 0o777;
 }
 
-export function applyUmask(umask: number): { file: number; directory: number } {
+export interface ApplyUmask { file: number; directory: number }
+
+export function applyUmask(umask: number): ApplyUmask {
   return { file: 0o666 & ~umask, directory: 0o777 & ~umask };
 }
 

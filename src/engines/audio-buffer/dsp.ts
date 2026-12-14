@@ -109,6 +109,8 @@ export function fade(audio: AudioData, { fadeIn, fadeOut, curve }: FadeOptions):
   });
 }
 
+export interface Normalize { audio: AudioData; gainDb: number }
+
 /**
  * Scales the audio so that its peak lands on `targetDb` dBFS (0 is full
  * scale). Returns the gain that was applied, in dB.
@@ -116,7 +118,7 @@ export function fade(audio: AudioData, { fadeIn, fadeOut, curve }: FadeOptions):
 export function normalize(
   audio: AudioData,
   targetDb: number,
-): { audio: AudioData; gainDb: number } {
+): Normalize {
   const top = peak(audio);
   if (top === 0) throw new ToolError(s.silent);
   const gainDb = targetDb - gainToDb(top);

@@ -143,8 +143,10 @@ export function payback(inputs: Inputs): PaybackResult {
 // Adding zero turns -0 into 0, so nothing prints as "-0.00".
 const money = (value: number) => formatFixed(Math.round(value * 100) / 100 + 0, 2);
 
+export interface YearsAndMonths { years: number; months: number }
+
 /** Whole years and months in a number of years, with 12 months carried into a year. */
-export function yearsAndMonths(years: number): { years: number; months: number } {
+export function yearsAndMonths(years: number): YearsAndMonths {
   let whole = Math.floor(years);
   let months = Math.round((years - whole) * 12);
   if (months === 12) {

@@ -120,6 +120,8 @@ export function projectedHeight(height: number, tiltDegrees: number, distance: n
   return (height * cos * distance) / (distance + height * sin);
 }
 
+export interface LidRow { sourceY: number; scale: number }
+
 /**
  * For a row `y` measured down from the top of the tilted lid as drawn (0 to `projectedHeight`),
  * the matching row of the flat lid (0 at its top) and the horizontal scale of that row.
@@ -129,7 +131,7 @@ export function lidRow(
   height: number,
   tiltDegrees: number,
   distance: number,
-): { sourceY: number; scale: number } {
+): LidRow {
   const { cos, sin } = tiltTrig(tiltDegrees);
   const drawn = projectedHeight(height, tiltDegrees, distance);
   const fromBottom = Math.min(drawn, Math.max(0, drawn - y));

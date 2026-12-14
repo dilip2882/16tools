@@ -86,12 +86,12 @@ export function placeOnPage(
   return { u, v, width, height };
 }
 
-const QUARTER: Record<number, [number, number]> = {
-  0: [1, 0],
-  90: [0, 1],
-  180: [-1, 0],
-  270: [0, -1],
-};
+const QUARTER = new Map<number, [number, number]>([
+  [0, [1, 0]],
+  [90, [0, 1]],
+  [180, [-1, 0]],
+  [270, [0, -1]],
+]);
 
 /**
  * The PDF matrix that maps the unit square onto the placement, upright as the
@@ -102,7 +102,7 @@ export function placementMatrix(
   placement: Placement,
 ): [number, number, number, number, number, number] {
   const { x, y, angle } = toPageSpace(page, placement.u, placement.v);
-  const [cos, sin] = QUARTER[angle] ?? [1, 0];
+  const [cos, sin] = QUARTER.get(angle) ?? [1, 0];
   const { width, height } = placement;
   // Adding zero turns -0 into 0, which reads better in the content stream.
   return [width * cos + 0, width * sin + 0, -height * sin + 0, height * cos + 0, x, y];

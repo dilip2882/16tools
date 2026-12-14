@@ -22,12 +22,12 @@ const DELIMITERS: Record<DelimiterName, string> = {
   pipe: '|',
 };
 
-const DELIMITER_NAMES: Record<string, DelimiterName> = {
-  ',': 'comma',
-  ';': 'semicolon',
-  '\t': 'tab',
-  '|': 'pipe',
-};
+const DELIMITER_NAMES = new Map<string, DelimiterName>([
+  [',', 'comma'],
+  [';', 'semicolon'],
+  ['\t', 'tab'],
+  ['|', 'pipe'],
+]);
 
 export interface CsvReadOptions {
   /** `auto` picks whichever delimiter splits the first rows most consistently. */
@@ -132,7 +132,7 @@ export async function csvToJson(csv: string, options: CsvReadOptions): Promise<C
 
   const rows = parsed.data;
   if (rows.length === 0) throw new ToolError(s.noCsv);
-  const delimiter = DELIMITER_NAMES[parsed.meta.delimiter] ?? 'custom';
+  const delimiter = DELIMITER_NAMES.get(parsed.meta.delimiter) ?? 'custom';
   const typed = (cell: string): JsonCell => (options.detectTypes ? detectType(cell) : cell);
 
   if (!options.header) {

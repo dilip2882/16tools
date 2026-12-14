@@ -107,12 +107,14 @@ export async function splitFile(
 
 interface Numbered { file: NamedBlob; stem: string; number: number; digits: string }
 
+export interface OrderParts { parts: NamedBlob[]; name: string }
+
 /**
  * Puts the parts in order. Parts named `stem.001`, `stem.002`… (or `.part1`, `.part2`…) are
  * sorted by number, checked for gaps and repeats, and joined as `stem`; any other names are
  * joined in the order given.
  */
-export function orderParts(files: readonly NamedBlob[]): { parts: NamedBlob[]; name: string } {
+export function orderParts(files: readonly NamedBlob[]): OrderParts {
   const numbered: Numbered[] = [];
   for (const file of files) {
     const match = /^(.+?)\.(?:part)?(\d{1,6})$/i.exec(file.name);

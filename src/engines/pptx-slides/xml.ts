@@ -19,13 +19,13 @@ export interface El {
 /** Nesting deeper than this is no presentation PowerPoint writes. */
 export const MAX_XML_DEPTH = 256;
 
-const NAMED: Readonly<Record<string, string>> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-};
+const NAMED = new Map<string, string>([
+  ["amp", '&'],
+  ["lt", '<'],
+  ["gt", '>'],
+  ["quot", '"'],
+  ["apos", "'"],
+]);
 
 /** Decodes the predefined entities and numeric character references; nothing else. */
 export function decodeEntities(text: string): string {
@@ -47,7 +47,7 @@ export function decodeEntities(text: string): string {
       }
       return String.fromCodePoint(point);
     }
-    return NAMED[name] ?? all;
+    return NAMED.get(name) ?? all;
   });
 }
 

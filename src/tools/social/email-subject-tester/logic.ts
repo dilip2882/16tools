@@ -49,8 +49,10 @@ function normalizeQuotes(text: string): string {
   return text.replaceAll(/[’‘`]/g, "'");
 }
 
+export interface Truncate { text: string; cut: boolean }
+
 /** Cut `text` to `max` characters as people count them, with an ellipsis when cut. */
-export function truncate(text: string, max: number): { text: string; cut: boolean } {
+export function truncate(text: string, max: number): Truncate {
   const parts = graphemes(text);
   if (parts.length <= max) return { text, cut: false };
   return { text: parts.slice(0, max).join('').trimEnd() + s.ellipsis, cut: true };
@@ -87,7 +89,7 @@ export function findPhrases(text: string, list: readonly string[]): string[] {
   return found;
 }
 
-function capsWords(text: string): { words: string[]; all: boolean } {
+function capsWords(text: string) {
   const words = text.match(WORD) ?? [];
   const cased = words.filter((w) => w.toLowerCase() !== w.toUpperCase());
   const shouting = cased.filter(

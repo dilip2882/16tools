@@ -511,6 +511,8 @@ export function coverRect(source: Size, target: Size): Rect {
 
 const round = (v: number) => Math.round(v * 1e6) / 1e6 + 0;
 
+export interface GradientLine { x0: number; y0: number; x1: number; y1: number }
+
 /**
  * End points of a linear gradient across a box, with CSS's meaning of the
  * angle: 0° runs bottom to top, 90° left to right, and the line is long
@@ -519,7 +521,7 @@ const round = (v: number) => Math.round(v * 1e6) / 1e6 + 0;
 export function gradientLine(
   size: Size,
   angleDeg: number,
-): { x0: number; y0: number; x1: number; y1: number } {
+): GradientLine {
   const theta = (angleDeg * Math.PI) / 180;
   const dx = Math.sin(theta);
   const dy = -Math.cos(theta);

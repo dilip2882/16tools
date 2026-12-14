@@ -69,10 +69,10 @@ export function backwardPass(
     const reader = new SampleReader(source);
     let held: { frame: VideoFrame; time: number; duration: number }[] = [];
     let wanted = new Map<number, { time: number; duration: number }>();
-    let failure: unknown = null;
+    let failure: unknown;
     const stop = new AbortController();
     const recordFailure = (error: unknown) => {
-      if (failure === null) failure = error;
+      if (failure === undefined) failure = error;
       if (!stop.signal.aborted) stop.abort(error);
     };
     const onExternalAbort = () => {

@@ -71,8 +71,10 @@ function inLinearGamut(rgb: Srgb, eps = 0): boolean {
   );
 }
 
+export interface ToOklchParts { l: number; c: number; h: number }
+
 /** OKLCH lightness (0..1), chroma and hue (degrees, 0 when there is none). */
-export function toOklchParts(color: Srgb): { l: number; c: number; h: number } {
+export function toOklchParts(color: Srgb): ToOklchParts {
   const r = srgbToLinear(color.r);
   const g = srgbToLinear(color.g);
   const b = srgbToLinear(color.b);

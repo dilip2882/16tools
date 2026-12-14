@@ -38,11 +38,13 @@ export function matrixFromFixed(raw: ArrayLike<number>): number[] {
   return out;
 }
 
-/** The clockwise rotation and mirroring a matrix shows the picture with. */
-export function describeMatrix(matrix: readonly number[]): {
+export interface DescribeMatrix {
   rotation: Rotation;
   mirrored: boolean;
-} {
+}
+
+/** The clockwise rotation and mirroring a matrix shows the picture with. */
+export function describeMatrix(matrix: readonly number[]): DescribeMatrix {
   const a = matrix[0] ?? 1;
   const b = matrix[1] ?? 0;
   const c = matrix[3] ?? 0;
@@ -206,6 +208,8 @@ export function evenRound(value: number): number {
 const given = (value: number | null) =>
   value !== null && Number.isFinite(value) && value > 0 ? value : null;
 
+export interface FitSize { width: number; height: number; limited: boolean }
+
 /**
  * A new picture size for scaling. With `keepAspect` (the default) the picture keeps its shape and
  * fits inside the width and height given (either may be null: then the other decides); without
@@ -216,7 +220,7 @@ export function fitSize(
   source: { width: number; height: number },
   target: { width: number | null; height: number | null },
   options: { keepAspect?: boolean; upscale?: boolean } = {},
-): { width: number; height: number; limited: boolean } {
+): FitSize {
   const keepAspect = options.keepAspect ?? true;
   const sw = Math.max(1, source.width);
   const sh = Math.max(1, source.height);

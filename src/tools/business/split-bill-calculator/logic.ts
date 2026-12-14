@@ -67,8 +67,10 @@ const toCents = (amount: number) => Math.round(Number((amount * 100).toPrecision
 const CURRENCY_EDGES = /^\p{Sc}+|\p{Sc}+$/gu;
 const PRICE = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
 
+export interface ParseItems { people: Person[]; shared: number }
+
 /** Reads "Name: 12.50 + 4" lines. Lines with the same name (any case) are one person. */
-export function parseItems(text: string): { people: Person[]; shared: number } {
+export function parseItems(text: string): ParseItems {
   const people = new Map<string, Person>();
   let shared = 0;
   let sawShared = false;
@@ -106,7 +108,7 @@ export function parseItems(text: string): { people: Person[]; shared: number } {
   return { people: [...people.values()], shared };
 }
 
-function charges(subtotal: number, options: Options): { tax: number; tip: number } {
+function charges(subtotal: number, options: Options) {
   if (!Number.isFinite(options.tax) || options.tax < 0 || options.tax > 100) {
     throw new ToolError(s.taxRange);
   }

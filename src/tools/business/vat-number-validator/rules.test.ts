@@ -47,7 +47,7 @@ const KNOWN_VALID = [
 
 describe('VAT rules', () => {
   it('cover the 27 EU member states, the UK and Northern Ireland', () => {
-    expect(Object.keys(VAT_RULES)).toHaveLength(29);
+    expect([...VAT_RULES.keys()]).toHaveLength(29);
   });
 
   it.each(KNOWN_VALID)('accept %s', (number) => {
@@ -74,7 +74,7 @@ describe('VAT rules', () => {
   });
 
   it('match their example shapes', () => {
-    for (const [code, rule] of Object.entries(VAT_RULES)) {
+    for (const [code, rule] of VAT_RULES) {
       expect(rule.pattern.test(rule.shape), code).toBe(true);
     }
   });

@@ -186,7 +186,7 @@ function netlifyPath(path: string): string {
 function netlifyRules(
   redirects: Redirect[],
   options: Options,
-): { lines: string[]; skipped: number } {
+) {
   const lines: string[] = [];
   let skipped = 0;
   let width = 0;

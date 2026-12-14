@@ -3,7 +3,7 @@ import type { ReadoutSection } from '@/lib/readout';
 import { MAX_LISTED_WARNINGS, validateJson } from './logic';
 import { s } from './strings';
 
-function rowsOf(sections: ReadoutSection[]): Record<string, string> {
+function rowsOf(sections: ReadoutSection[]) {
   const out: Record<string, string> = {};
   for (const section of sections) {
     if (section.kind === 'rows') for (const row of section.rows) out[row.label] = row.value;

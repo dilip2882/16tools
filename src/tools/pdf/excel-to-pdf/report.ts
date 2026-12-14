@@ -25,12 +25,12 @@ const ENCODING_LABELS: Record<Encoding, () => string> = {
   'windows-1252': () => s.encodingWindows1252,
 };
 
-const DELIMITER_LABELS: Record<string, () => string> = {
-  comma: () => s.comma,
-  semicolon: () => s.semicolon,
-  tab: () => s.tab,
-  pipe: () => s.pipe,
-};
+const DELIMITER_LABELS = new Map<string, () => string>([
+  ["comma", () => s.comma],
+  ["semicolon", () => s.semicolon],
+  ["tab", () => s.tab],
+  ["pipe", () => s.pipe],
+]);
 
 /** What is not drawn, for the notes before and after the run. */
 function extrasNotes(extras: Extras): ReadoutSection[] {
@@ -60,7 +60,7 @@ export function fileReadout(summary: BookSummary): Readout {
           ? [{ label: s.encodingLabel, value: ENCODING_LABELS[summary.encoding]() }]
           : []),
         ...(summary.delimiter
-          ? [{ label: s.delimiterLabel, value: DELIMITER_LABELS[summary.delimiter]?.() ?? '' }]
+          ? [{ label: s.delimiterLabel, value: DELIMITER_LABELS.get(summary.delimiter)?.() ?? '' }]
           : []),
       ],
     });

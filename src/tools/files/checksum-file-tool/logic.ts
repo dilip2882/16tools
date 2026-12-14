@@ -1,6 +1,6 @@
 import { ToolError } from '@/lib/errors';
 import { formatBytes, formatNumber } from '@/lib/format';
-import type { Readout, ReadoutSection, Tone } from '@/lib/readout';
+import type { Readout, ReadoutSection, ReadoutSummary } from '@/lib/readout';
 import { ALGORITHMS, algorithmForLength, algorithmForTag, type AlgorithmId } from './algorithms';
 import type { Options } from './options';
 import { s } from './strings';
@@ -471,7 +471,7 @@ function oneLine(name: string): string {
 export function verifyReadout(list: ParsedList, verification: Verification): Readout {
   const { counts } = verification;
   const listed = verification.results.length - counts.unlisted;
-  let summary: { tone: Tone; text: string };
+  let summary: ReadoutSummary;
   if (counts.changed || counts.unreadable) {
     summary = {
       tone: 'danger',

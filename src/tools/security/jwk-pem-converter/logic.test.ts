@@ -27,9 +27,7 @@ import { s } from './strings';
 const PKCS8: Options = { style: 'pkcs8', publicOnly: false, kid: false };
 const TRADITIONAL: Options = { style: 'traditional', publicOnly: false, kid: false };
 
-interface Pair { publicKey: KeyObject; privateKey: KeyObject }
-
-function pairs(): Record<string, Pair> {
+function pairs() {
   return {
     rsa: generateKeyPairSync('rsa', { modulusLength: 1024 }),
     'P-256': generateKeyPairSync('ec', { namedCurve: 'P-256' }),

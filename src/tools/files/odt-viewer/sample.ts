@@ -28,11 +28,11 @@ function sampleMeta(): string {
 /** Builds a package from its parts. */
 export async function buildOdt(parts: Record<string, string>): Promise<Uint8Array> {
   const { strToU8, zipSync } = await import('fflate');
-  const files: Record<string, [Uint8Array, { level: 0 | 6 }]> = {
-    mimetype: [strToU8(code`application/vnd.oasis.opendocument.text`), { level: 0 }],
-  };
-  for (const [name, text] of Object.entries(parts)) files[name] = [strToU8(text), { level: 6 }];
-  return zipSync(files);
+  const files = new Map<string, [Uint8Array, { level: 0 | 6 }]>([
+    ["mimetype", [strToU8(code`application/vnd.oasis.opendocument.text`), { level: 0 }]],
+  ]);
+  for (const [name, text] of Object.entries(parts)) files.set(name, [strToU8(text), { level: 6 }]);
+  return zipSync(Object.fromEntries(files));
 }
 
 export function buildSampleOdt(): Promise<Uint8Array> {

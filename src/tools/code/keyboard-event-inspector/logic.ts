@@ -185,41 +185,41 @@ export function logRow(k: KeySnapshot): string[] {
 
 export interface KeyCap { code: string; label: string; width: number }
 
-const SYMBOLS: Record<string, string> = {
-  Backquote: '`',
-  Minus: '-',
-  Equal: '=',
-  BracketLeft: '[',
-  BracketRight: ']',
-  Backslash: '\\',
-  Semicolon: ';',
-  Quote: "'",
-  Comma: ',',
-  Period: '.',
-  Slash: '/',
-  ArrowUp: '↑',
-  ArrowDown: '↓',
-  ArrowLeft: '←',
-  ArrowRight: '→',
-};
+const SYMBOLS = new Map<string, string>([
+  ["Backquote", '`'],
+  ["Minus", '-'],
+  ["Equal", '='],
+  ["BracketLeft", '['],
+  ["BracketRight", ']'],
+  ["Backslash", '\\'],
+  ["Semicolon", ';'],
+  ["Quote", "'"],
+  ["Comma", ','],
+  ["Period", '.'],
+  ["Slash", '/'],
+  ["ArrowUp", '↑'],
+  ["ArrowDown", '↓'],
+  ["ArrowLeft", '←'],
+  ["ArrowRight", '→'],
+]);
 
-const WORDS: Record<string, string> = {
-  Escape: s.capEsc,
-  Backspace: s.capBackspace,
-  Tab: s.capTab,
-  CapsLock: s.capCaps,
-  Enter: s.capEnter,
-  ShiftLeft: s.capShift,
-  ShiftRight: s.capShift,
-  ControlLeft: s.capCtrl,
-  ControlRight: s.capCtrl,
-  AltLeft: s.capAlt,
-  AltRight: s.capAlt,
-  MetaLeft: s.capMeta,
-  MetaRight: s.capMeta,
-  ContextMenu: s.capMenu,
-  Space: s.capSpace,
-};
+const WORDS = new Map<string, string>([
+  ["Escape", s.capEsc],
+  ["Backspace", s.capBackspace],
+  ["Tab", s.capTab],
+  ["CapsLock", s.capCaps],
+  ["Enter", s.capEnter],
+  ["ShiftLeft", s.capShift],
+  ["ShiftRight", s.capShift],
+  ["ControlLeft", s.capCtrl],
+  ["ControlRight", s.capCtrl],
+  ["AltLeft", s.capAlt],
+  ["AltRight", s.capAlt],
+  ["MetaLeft", s.capMeta],
+  ["MetaRight", s.capMeta],
+  ["ContextMenu", s.capMenu],
+  ["Space", s.capSpace],
+]);
 
 /** What is printed on the cap for a physical key code. */
 export function capLabel(keyCode: string): string {
@@ -229,29 +229,29 @@ export function capLabel(keyCode: string): string {
   if (digit) return digit[1] ?? '';
   if (/^F\d{1,2}$/.test(keyCode)) return keyCode;
   return (
-    (Object.hasOwn(SYMBOLS, keyCode) ? SYMBOLS[keyCode] : undefined) ??
-    (Object.hasOwn(WORDS, keyCode) ? WORDS[keyCode] : undefined) ??
+    (SYMBOLS.has(keyCode) ? SYMBOLS.get(keyCode) : undefined) ??
+    (WORDS.has(keyCode) ? WORDS.get(keyCode) : undefined) ??
     keyCode
   );
 }
 
-const WIDTHS: Record<string, number> = {
-  Backspace: 2,
-  Tab: 1.5,
-  Backslash: 1.5,
-  CapsLock: 1.75,
-  Enter: 2.25,
-  ShiftLeft: 2.25,
-  ShiftRight: 2.75,
-  ControlLeft: 1.25,
-  MetaLeft: 1.25,
-  AltLeft: 1.25,
-  Space: 6.25,
-  AltRight: 1.25,
-  MetaRight: 1.25,
-  ContextMenu: 1.25,
-  ControlRight: 1.25,
-};
+const WIDTHS = new Map<string, number>([
+  ["Backspace", 2],
+  ["Tab", 1.5],
+  ["Backslash", 1.5],
+  ["CapsLock", 1.75],
+  ["Enter", 2.25],
+  ["ShiftLeft", 2.25],
+  ["ShiftRight", 2.75],
+  ["ControlLeft", 1.25],
+  ["MetaLeft", 1.25],
+  ["AltLeft", 1.25],
+  ["Space", 6.25],
+  ["AltRight", 1.25],
+  ["MetaRight", 1.25],
+  ["ContextMenu", 1.25],
+  ["ControlRight", 1.25],
+]);
 
 const ROWS = [
   code`Escape F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12`,
@@ -264,7 +264,7 @@ const ROWS = [
 
 /** A US (ANSI) main block, by physical key code. Every full row is 15 units wide. */
 export const KEYBOARD: KeyCap[][] = ROWS.map((row) =>
-  row.split(' ').map((c) => ({ code: c, label: capLabel(c), width: WIDTHS[c] ?? 1 })),
+  row.split(' ').map((c) => ({ code: c, label: capLabel(c), width: WIDTHS.get(c) ?? 1 })),
 );
 
 export const ARROWS: KeyCap[] = code`ArrowLeft ArrowUp ArrowDown ArrowRight`

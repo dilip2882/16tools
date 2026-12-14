@@ -1,14 +1,14 @@
 import { pluralize } from '@/lib/format';
 import { defineStrings } from '@/lib/strings';
 
-const COMPRESSION_METHODS: Record<number, string> = {
-  9: 'Deflate64',
-  12: 'bzip2',
-  14: 'LZMA',
-  93: 'Zstandard',
-  95: 'XZ',
-  98: 'PPMd',
-};
+const COMPRESSION_METHODS = new Map<number, string>([
+  [9, 'Deflate64'],
+  [12, 'bzip2'],
+  [14, 'LZMA'],
+  [93, 'Zstandard'],
+  [95, 'XZ'],
+  [98, 'PPMd'],
+]);
 
 /** Every word this tool shows. Use them as s.<key>; lint rejects text written anywhere else. */
 export const s = defineStrings('files/zip-browser', {
@@ -90,7 +90,7 @@ export const s = defineStrings('files/zip-browser', {
   corruptData: 'This entry’s compressed data is damaged.',
   sizeMismatch: 'This entry unpacks to a different size than the directory states.',
   crcMismatch: 'This entry failed its integrity check (CRC-32), so the archive is damaged.',
-  methodName: (method: number) => COMPRESSION_METHODS[method] ?? `method ${method}`,
+  methodName: (method: number) => COMPRESSION_METHODS.get(method) ?? `method ${method}`,
 
   // Sample archive
   sampleName: 'sample-project.zip',

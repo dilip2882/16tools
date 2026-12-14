@@ -78,7 +78,7 @@ const TOOLBAR: { action: FormatAction; label: string; icon: ReactNode }[] = [
   { action: 'table', label: s.table, icon: <Table aria-hidden="true" /> },
 ];
 
-const SHORTCUTS: Record<string, FormatAction> = { b: 'bold', i: 'italic', k: 'link' };
+const SHORTCUTS = new Map<string, FormatAction>([ ["b", 'bold'], ["i", 'italic'], ["k", 'link'] ]);
 const PLACEHOLDERS = { linkText: s.linkText, cell: s.cell };
 
 export default function MarkdownEditor() {
@@ -139,7 +139,7 @@ export default function MarkdownEditor() {
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
-    const action = SHORTCUTS[event.key.toLowerCase()];
+    const action = SHORTCUTS.get(event.key.toLowerCase());
     if (!action) return;
     event.preventDefault();
     format(action);

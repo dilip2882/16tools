@@ -159,10 +159,12 @@ function hasLocale(tag: string): boolean {
   return Intl.NumberFormat.supportedLocalesOf([tag]).length > 0;
 }
 
+export interface FormatAmounts { output: string; notice?: { tone: Tone; text: string } }
+
 export function formatAmounts(
   input: string,
   options: Options,
-): { output: string; notice?: { tone: Tone; text: string } } {
+): FormatAmounts {
   const formatter = makeFormatter(options);
   let formatted = 0;
   let skipped = 0;

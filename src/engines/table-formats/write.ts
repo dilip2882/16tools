@@ -117,22 +117,22 @@ export function writeHtml(table: TableToWrite, options: { caption?: string } = {
   return `${lines.join('\n')}\n`;
 }
 
-const LATEX_ESCAPES: Record<string, string> = {
-  '\\': '\\textbackslash{}',
-  '&': '\\&',
-  '%': '\\%',
-  $: '\\$',
-  '#': '\\#',
-  _: '\\_',
-  '{': '\\{',
-  '}': '\\}',
-  '~': '\\textasciitilde{}',
-  '^': '\\textasciicircum{}',
-};
+const LATEX_ESCAPES = new Map<string, string>([
+  ['\\', '\\textbackslash{}'],
+  ['&', '\\&'],
+  ['%', '\\%'],
+  ["$", '\\$'],
+  ['#', '\\#'],
+  ["_", '\\_'],
+  ['{', '\\{'],
+  ['}', '\\}'],
+  ['~', '\\textasciitilde{}'],
+  ['^', '\\textasciicircum{}'],
+]);
 
 export function escapeLatex(cell: string): string {
   return cell
-    .replaceAll(/[\\&%$#_{}~^]/g, (char) => LATEX_ESCAPES[char] ?? char)
+    .replaceAll(/[\\&%$#_{}~^]/g, (char) => LATEX_ESCAPES.get(char) ?? char)
     .replaceAll(/\s+/g, (m) => (/[\r\n]/.test(m) ? ' ' : m));
 }
 

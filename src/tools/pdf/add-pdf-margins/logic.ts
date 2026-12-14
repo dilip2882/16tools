@@ -30,6 +30,8 @@ export function marginSides(options: Options): Sides {
   return sides;
 }
 
+export interface PlanPage { box: Box; clip: Box }
+
 /**
  * The new page box for one page: its visible area grown by the margins. The
  * margins are read as the page is shown, so "left" is the left of the screen
@@ -41,7 +43,7 @@ export function planPage(
   sides: Sides,
   pageIndex: number,
   mirror: boolean,
-): { box: Box; clip: Box } {
+): PlanPage {
   const shown =
     mirror && pageIndex % 2 === 1 ? { ...sides, left: sides.right, right: sides.left } : sides;
   const own = unrotateSides(shown, geometry.rotation);

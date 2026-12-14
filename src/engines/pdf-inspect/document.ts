@@ -171,21 +171,21 @@ const STANDARD_14 = new Set([
   'ZapfDingbats',
 ]);
 
-const DEVICE_COMPONENTS: Record<string, number> = {
-  DeviceGray: 1,
-  DeviceRGB: 3,
-  DeviceCMYK: 4,
-  CalGray: 1,
-  CalRGB: 3,
-  Lab: 3,
-};
+const DEVICE_COMPONENTS = new Map<string, number>([
+  ["DeviceGray", 1],
+  ["DeviceRGB", 3],
+  ["DeviceCMYK", 4],
+  ["CalGray", 1],
+  ["CalRGB", 3],
+  ["Lab", 3],
+]);
 
-const ABBREVIATIONS: Record<string, string> = {
-  G: 'DeviceGray',
-  RGB: 'DeviceRGB',
-  CMYK: 'DeviceCMYK',
-  I: 'Indexed',
-};
+const ABBREVIATIONS = new Map<string, string>([
+  ["G", 'DeviceGray'],
+  ["RGB", 'DeviceRGB'],
+  ["CMYK", 'DeviceCMYK'],
+  ["I", 'Indexed'],
+]);
 
 /** Work limits: a hostile file must not keep the walk going forever. */
 export const LIMITS = {
@@ -323,15 +323,15 @@ export class PdfReader {
     const object = this.deref(value);
     const simple = this.name(object);
     if (simple !== null) {
-      fact.family = ABBREVIATIONS[simple] ?? simple;
-      fact.components = DEVICE_COMPONENTS[fact.family] ?? null;
+      fact.family = ABBREVIATIONS.get(simple) ?? simple;
+      fact.components = DEVICE_COMPONENTS.get(fact.family) ?? null;
       return fact;
     }
     const items = this.array(object);
     const family = this.name(items[0]);
     if (family === null) return fact;
-    fact.family = ABBREVIATIONS[family] ?? family;
-    fact.components = DEVICE_COMPONENTS[fact.family] ?? null;
+    fact.family = ABBREVIATIONS.get(family) ?? family;
+    fact.components = DEVICE_COMPONENTS.get(fact.family) ?? null;
     if (depth > 3) return fact;
     switch (fact.family) {
       case 'ICCBased': {
@@ -634,11 +634,13 @@ function fileSpec(
   return { name, size };
 }
 
+export interface PageSize { width: number; height: number }
+
 /**
  * Displayed size of a page in points, as readers show it: the crop box clipped
  * to the media box, scaled by the user unit and turned by /Rotate.
  */
-export function pageSize(r: PdfReader, node: PDFDict): { width: number; height: number } {
+export function pageSize(r: PdfReader, node: PDFDict): PageSize {
   const { width, height } = pageGeometry(r.lib, r.context, node, 0);
   return { width, height };
 }

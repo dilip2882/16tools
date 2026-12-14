@@ -11,11 +11,11 @@ import type { Options } from './options';
 import { fields } from './options';
 import { s } from './strings';
 
-const REACT_ATTRIBUTES: Record<string, string> = {
-  cellpadding: 'cellPadding',
-  cellspacing: 'cellSpacing',
-  colspan: 'colSpan',
-};
+const REACT_ATTRIBUTES = new Map<string, string>([
+  ["cellpadding", 'cellPadding'],
+  ["cellspacing", 'cellSpacing'],
+  ["colspan", 'colSpan'],
+]);
 
 function cssObject(style: Readonly<Record<string, string>> | undefined): CSSProperties {
   const result: Record<string, string> = {};
@@ -50,9 +50,11 @@ function render(node: SigNode | string, key: number): ReactNode {
       </span>
     );
   }
-  const props: Record<string, unknown> = { key, style };
+  const props: Record<string, unknown> = {};
+  props.key = key;
+  props.style = style;
   for (const [name, value] of Object.entries(node.attrs ?? {})) {
-    props[REACT_ATTRIBUTES[name] ?? name] = value;
+    props[REACT_ATTRIBUTES.get(name) ?? name] = value;
   }
   if (node.tag === 'a') {
     props.target = '_blank';

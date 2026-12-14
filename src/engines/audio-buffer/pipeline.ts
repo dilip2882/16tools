@@ -62,11 +62,13 @@ export interface RenderReport {
 
 export interface RenderResult { wav: Uint8Array; report: RenderReport }
 
+export interface ApplyOps { audio: AudioData; normalizeGainDb?: number; silence?: RenderReport['silence'] }
+
 /** Runs the steps in order. Pure: the input is not changed. */
 export function applyOps(
   audio: AudioData,
   ops: readonly AudioOp[],
-): { audio: AudioData; normalizeGainDb?: number; silence?: RenderReport['silence'] } {
+): ApplyOps {
   let current = audio;
   let normalizeGainDb: number | undefined;
   let silence: RenderReport['silence'];

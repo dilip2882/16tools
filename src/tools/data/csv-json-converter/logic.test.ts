@@ -386,14 +386,18 @@ describe('jsonToCsv', () => {
       Array.from({ length: Math.floor(random() * longest) }, () => pick(pieces)).join('');
     // Keys and strings start with a letter: JSON.parse then keeps the keys in the order written,
     // and nothing looks like a formula.
-    const record = (depth: number, fewest: number): Record<string, unknown> =>
+    interface NestedObject {
+      [key: string]: NestedValue;
+    }
+    type NestedValue = string | number | boolean | null | NestedValue[] | NestedObject;
+    const record = (depth: number, fewest: number): NestedObject =>
       Object.fromEntries(
         Array.from({ length: fewest + Math.floor(random() * 4) }, () => [
           `k${text(4)}`,
           value(depth),
         ]),
       );
-    const value = (depth: number): unknown => {
+    const value = (depth: number): NestedValue => {
       const roll = random();
       if (depth > 0 && roll < 0.15) {
         return Array.from({ length: Math.floor(random() * 3) }, () => value(depth - 1));

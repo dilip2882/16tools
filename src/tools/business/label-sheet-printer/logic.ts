@@ -232,6 +232,8 @@ function shorten(
   return characters.join('').trimEnd() + ELLIPSIS;
 }
 
+export interface PlaceLabel { lines: PlacedLine[]; overflowed: boolean }
+
 /**
  * Fits a label's lines into its box: each line stays one line (addresses read badly wrapped), the
  * text is made smaller until the widest line and every line fit, and below the smallest size lines
@@ -242,7 +244,7 @@ export function placeLabel(
   box: Rect,
   options: Pick<Options, 'fontSize' | 'align'>,
   measure: Measure,
-): { lines: PlacedLine[]; overflowed: boolean } {
+): PlaceLabel {
   const padX = Math.min(0.08 * INCH, box.width * 0.06);
   const padY = Math.min(4, box.height * 0.08);
   const width = box.width - 2 * padX;

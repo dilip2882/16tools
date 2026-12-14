@@ -76,7 +76,7 @@ function unquote(text: string): string {
 }
 
 /** Finds which column a condition line starts with, and where the rest of the line begins. */
-function leadingColumn(line: string, headers: readonly string[]): { column: number; rest: string } {
+function leadingColumn(line: string, headers: readonly string[]) {
   if (line.startsWith('"')) {
     const close = line.indexOf('"', 1);
     if (close > 0) {

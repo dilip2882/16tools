@@ -286,20 +286,20 @@ function textProp(value: unknown): string | undefined {
   return undefined;
 }
 
-const XML_ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-};
+const XML_ENTITIES = new Map<string, string>([
+  ["amp", '&'],
+  ["lt", '<'],
+  ["gt", '>'],
+  ["quot", '"'],
+  ["apos", "'"],
+]);
 const XML_ENTITY_RE = /&(?:#(\d+)|#x([0-9a-fA-F]+)|([^\s&;]+));/g;
 
 function decodeXmlText(raw: string): string {
   return raw.replaceAll(XML_ENTITY_RE, (whole, dec?: string, hex?: string, name?: string) => {
     if (dec !== undefined) return String.fromCodePoint(Number.parseInt(dec, 10));
     if (hex !== undefined) return String.fromCodePoint(Number.parseInt(hex, 16));
-    return name !== undefined && Object.hasOwn(XML_ENTITIES, name) ? XML_ENTITIES[name]! : whole;
+    return name !== undefined && XML_ENTITIES.has(name) ? XML_ENTITIES.get(name)! : whole;
   });
 }
 
@@ -621,7 +621,7 @@ function serializeGeoJson(collection: GeoFeatureCollection, pretty: boolean): st
 function serializeGpx(
   collection: GeoFeatureCollection,
   pretty: boolean,
-): { output: string; convertedPolygonsToTracks: boolean } {
+) {
   const nl = pretty ? '\n' : '';
   const indent = (n: number) => (pretty ? '  '.repeat(n) : '');
   const parts: string[] = [

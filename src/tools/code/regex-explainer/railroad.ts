@@ -244,8 +244,10 @@ export function layoutDiagram(root: DiagramNode): Diagram {
   };
 }
 
+export interface DiagramSize { nodes: number; depth: number }
+
 /** How many nodes the diagram has, and how deeply they nest. */
-export function diagramSize(root: DiagramNode): { nodes: number; depth: number } {
+export function diagramSize(root: DiagramNode): DiagramSize {
   let nodes = 0;
   let depth = 0;
   const stack: { node: DiagramNode; level: number }[] = [{ node: root, level: 1 }];

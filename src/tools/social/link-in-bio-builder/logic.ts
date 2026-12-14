@@ -165,8 +165,10 @@ export function isAvatarDataUrl(value: string): boolean {
   return /^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(value);
 }
 
+export interface SquareCrop { x: number; y: number; side: number }
+
 /** Where to crop an image of the given size to a centred square. */
-export function squareCrop(width: number, height: number): { x: number; y: number; side: number } {
+export function squareCrop(width: number, height: number): SquareCrop {
   const side = Math.min(width, height);
   return { x: (width - side) / 2, y: (height - side) / 2, side };
 }

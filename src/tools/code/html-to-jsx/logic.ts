@@ -23,10 +23,6 @@ type Node = ElementNode | TextNode | CommentNode;
 const set = (words: string) => new Set(words.split(' '));
 
 /** A lookup that ignores what every object inherits, so a tag named "constructor" finds nothing. */
-function own<T>(record: Record<string, T>, key: string): T | undefined {
-  return Object.hasOwn(record, key) ? record[key] : undefined;
-}
-
 const VOID = set(code`area base br col embed hr img input keygen link meta param source track wbr`);
 /** Elements whose content is not markup. */
 const RAW = set(code`script style`);
@@ -38,101 +34,101 @@ const BLOCK_CLOSES_P = set(
   code`address article aside blockquote details dialog div dl fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr main menu nav ol p pre section table ul`,
 );
 /** An opening tag that implicitly ends an open element of these names. */
-const IMPLIED_END: Record<string, Set<string>> = {
-  li: set(code`li`),
-  dt: set(code`dt dd`),
-  dd: set(code`dt dd`),
-  tr: set(code`tr td th`),
-  td: set(code`td th`),
-  th: set(code`td th`),
-  option: set(code`option`),
-  optgroup: set(code`option optgroup`),
-  thead: set(code`tbody tfoot tr td th`),
-  tbody: set(code`thead tbody tfoot tr td th`),
-  tfoot: set(code`thead tbody tr td th`),
-};
+const IMPLIED_END = new Map<string, Set<string>>([
+  ["li", set(code`li`)],
+  ["dt", set(code`dt dd`)],
+  ["dd", set(code`dt dd`)],
+  ["tr", set(code`tr td th`)],
+  ["td", set(code`td th`)],
+  ["th", set(code`td th`)],
+  ["option", set(code`option`)],
+  ["optgroup", set(code`option optgroup`)],
+  ["thead", set(code`tbody tfoot tr td th`)],
+  ["tbody", set(code`thead tbody tfoot tr td th`)],
+  ["tfoot", set(code`thead tbody tr td th`)],
+]);
 
 /** HTML attribute names whose React name is not a plain camel-casing of them. */
-const ATTRIBUTE_NAMES: Record<string, string> = {
-  class: code`className`,
-  for: code`htmlFor`,
-  'accept-charset': code`acceptCharset`,
-  'http-equiv': code`httpEquiv`,
-  accesskey: code`accessKey`,
-  allowfullscreen: code`allowFullScreen`,
-  autocapitalize: code`autoCapitalize`,
-  autocomplete: code`autoComplete`,
-  autofocus: code`autoFocus`,
-  autoplay: code`autoPlay`,
-  cellpadding: code`cellPadding`,
-  cellspacing: code`cellSpacing`,
-  charset: code`charSet`,
-  colspan: code`colSpan`,
-  contenteditable: code`contentEditable`,
-  controlslist: code`controlsList`,
-  crossorigin: code`crossOrigin`,
-  datetime: code`dateTime`,
-  enctype: code`encType`,
-  enterkeyhint: code`enterKeyHint`,
-  fetchpriority: code`fetchPriority`,
-  formaction: code`formAction`,
-  formenctype: code`formEncType`,
-  formmethod: code`formMethod`,
-  formnovalidate: code`formNoValidate`,
-  formtarget: code`formTarget`,
-  frameborder: code`frameBorder`,
-  hreflang: code`hrefLang`,
-  inputmode: code`inputMode`,
-  ismap: code`isMap`,
-  itemid: code`itemID`,
-  itemprop: code`itemProp`,
-  itemref: code`itemRef`,
-  itemscope: code`itemScope`,
-  itemtype: code`itemType`,
-  marginheight: code`marginHeight`,
-  marginwidth: code`marginWidth`,
-  maxlength: code`maxLength`,
-  minlength: code`minLength`,
-  nomodule: code`noModule`,
-  novalidate: code`noValidate`,
-  playsinline: code`playsInline`,
-  popovertarget: code`popoverTarget`,
-  popovertargetaction: code`popoverTargetAction`,
-  readonly: code`readOnly`,
-  referrerpolicy: code`referrerPolicy`,
-  rowspan: code`rowSpan`,
-  spellcheck: code`spellCheck`,
-  srcdoc: code`srcDoc`,
-  srclang: code`srcLang`,
-  srcset: code`srcSet`,
-  tabindex: code`tabIndex`,
-  usemap: code`useMap`,
-};
+const ATTRIBUTE_NAMES = new Map<string, string>([
+  ["class", code`className`],
+  ["for", code`htmlFor`],
+  ['accept-charset', code`acceptCharset`],
+  ['http-equiv', code`httpEquiv`],
+  ["accesskey", code`accessKey`],
+  ["allowfullscreen", code`allowFullScreen`],
+  ["autocapitalize", code`autoCapitalize`],
+  ["autocomplete", code`autoComplete`],
+  ["autofocus", code`autoFocus`],
+  ["autoplay", code`autoPlay`],
+  ["cellpadding", code`cellPadding`],
+  ["cellspacing", code`cellSpacing`],
+  ["charset", code`charSet`],
+  ["colspan", code`colSpan`],
+  ["contenteditable", code`contentEditable`],
+  ["controlslist", code`controlsList`],
+  ["crossorigin", code`crossOrigin`],
+  ["datetime", code`dateTime`],
+  ["enctype", code`encType`],
+  ["enterkeyhint", code`enterKeyHint`],
+  ["fetchpriority", code`fetchPriority`],
+  ["formaction", code`formAction`],
+  ["formenctype", code`formEncType`],
+  ["formmethod", code`formMethod`],
+  ["formnovalidate", code`formNoValidate`],
+  ["formtarget", code`formTarget`],
+  ["frameborder", code`frameBorder`],
+  ["hreflang", code`hrefLang`],
+  ["inputmode", code`inputMode`],
+  ["ismap", code`isMap`],
+  ["itemid", code`itemID`],
+  ["itemprop", code`itemProp`],
+  ["itemref", code`itemRef`],
+  ["itemscope", code`itemScope`],
+  ["itemtype", code`itemType`],
+  ["marginheight", code`marginHeight`],
+  ["marginwidth", code`marginWidth`],
+  ["maxlength", code`maxLength`],
+  ["minlength", code`minLength`],
+  ["nomodule", code`noModule`],
+  ["novalidate", code`noValidate`],
+  ["playsinline", code`playsInline`],
+  ["popovertarget", code`popoverTarget`],
+  ["popovertargetaction", code`popoverTargetAction`],
+  ["readonly", code`readOnly`],
+  ["referrerpolicy", code`referrerPolicy`],
+  ["rowspan", code`rowSpan`],
+  ["spellcheck", code`spellCheck`],
+  ["srcdoc", code`srcDoc`],
+  ["srclang", code`srcLang`],
+  ["srcset", code`srcSet`],
+  ["tabindex", code`tabIndex`],
+  ["usemap", code`useMap`],
+]);
 
-const ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: '\u00A0',
-  copy: '©',
-  reg: '®',
-  trade: '™',
-  hellip: '…',
-  mdash: '—',
-  ndash: '–',
-  lsquo: '‘',
-  rsquo: '’',
-  ldquo: '“',
-  rdquo: '”',
-  laquo: '«',
-  raquo: '»',
-  middot: '·',
-  bull: '•',
-  times: '×',
-  euro: '€',
-};
+const ENTITIES = new Map<string, string>([
+  ["amp", '&'],
+  ["lt", '<'],
+  ["gt", '>'],
+  ["quot", '"'],
+  ["apos", "'"],
+  ["nbsp", '\u00A0'],
+  ["copy", '©'],
+  ["reg", '®'],
+  ["trade", '™'],
+  ["hellip", '…'],
+  ["mdash", '—'],
+  ["ndash", '–'],
+  ["lsquo", '‘'],
+  ["rsquo", '’'],
+  ["ldquo", '“'],
+  ["rdquo", '”'],
+  ["laquo", '«'],
+  ["raquo", '»'],
+  ["middot", '·'],
+  ["bull", '•'],
+  ["times", '×'],
+  ["euro", '€'],
+]);
 
 /** Decodes numeric references and the common named ones; others are left as written. */
 export function decodeEntities(text: string): string {
@@ -145,7 +141,7 @@ export function decodeEntities(text: string): string {
       const valid = value > 0 && value <= 0x10ffff && (value < 0xd800 || value > 0xdfff);
       return valid ? String.fromCodePoint(value) : '\uFFFD';
     }
-    return own(ENTITIES, body) ?? whole;
+    return ENTITIES.get(body) ?? whole;
   });
 }
 
@@ -154,12 +150,12 @@ export function decodeEntities(text: string): string {
 const TAG_NAME_RE = /[^\s/>]+/y;
 const ATTR_NAME_RE = /[^\s"'>/=]+/y;
 const UNQUOTED_ATTR_RE = /[^\s>]*/y;
-const RAW_CLOSE_RE: Record<string, RegExp> = {
-  script: /<\/script[\s>/]/gi,
-  style: /<\/style[\s>/]/gi,
-  textarea: /<\/textarea[\s>/]/gi,
-  title: /<\/title[\s>/]/gi,
-};
+const RAW_CLOSE_RE = new Map<string, RegExp>([
+  ["script", /<\/script[\s>/]/gi],
+  ["style", /<\/style[\s>/]/gi],
+  ["textarea", /<\/textarea[\s>/]/gi],
+  ["title", /<\/title[\s>/]/gi],
+]);
 
 /** Builds a tree from HTML the way a forgiving reader would: unclosed tags close at their parent's end. */
 export function parseHtml(html: string): ElementNode {
@@ -283,14 +279,14 @@ export function parseHtml(html: string): ElementNode {
       const openLower = open.name.toLowerCase();
       const implied =
         (openLower === 'p' && BLOCK_CLOSES_P.has(lower)) ||
-        (own(IMPLIED_END, lower)?.has(openLower) ?? false);
+        (IMPLIED_END.get(lower)?.has(openLower) ?? false);
       if (!implied) break;
       stack.pop();
     }
     const element: ElementNode = { type: 'element', name, attrs, children: [] };
     top().children.push(element);
     if (selfClosing || VOID.has(lower)) continue;
-    const closePattern = own(RAW_CLOSE_RE, lower);
+    const closePattern = RAW_CLOSE_RE.get(lower);
     if (closePattern) {
       closePattern.lastIndex = at;
       const match = closePattern.exec(html);
@@ -400,7 +396,7 @@ function convertAttributes(element: ElementNode, context: Context): string {
       continue;
     }
     let jsxName =
-      own(ATTRIBUTE_NAMES, lower) ??
+      ATTRIBUTE_NAMES.get(lower) ??
       (lower.startsWith('data-') || lower.startsWith('aria-')
         ? lower
         : // An all-capitals name (ID, BGCOLOR) is old HTML, not an SVG name like viewBox.

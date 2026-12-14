@@ -127,16 +127,16 @@ export function toSshKey(material: KeyMaterial): SshKey {
 const PUBLIC_MEMBERS = ['kty', 'crv', 'x', 'y', 'n', 'e'] as const;
 const PRIVATE_MEMBERS = ['d', 'p', 'q', 'dp', 'dq', 'qi'] as const;
 // RFC 7638 §3.2: the thumbprint hashes only the required public members, in this order.
-const THUMBPRINT_MEMBERS: Record<string, readonly string[]> = {
-  OKP: ['crv', 'kty', 'x'],
-  EC: ['crv', 'kty', 'x', 'y'],
-  RSA: ['e', 'kty', 'n'],
-};
+const THUMBPRINT_MEMBERS = new Map<string, readonly string[]>([
+  ["OKP", ['crv', 'kty', 'x']],
+  ["EC", ['crv', 'kty', 'x', 'y']],
+  ["RSA", ['e', 'kty', 'n']],
+]);
 
 /** The RFC 7638 JWK thumbprint (SHA-256, Base64URL), a standard key id. */
 export async function jwkThumbprint(jwk: JsonWebKey, subtle: SubtleCrypto): Promise<string> {
   const record = jwk as Record<string, unknown>;
-  const names = THUMBPRINT_MEMBERS[String(record.kty)] ?? [];
+  const names = THUMBPRINT_MEMBERS.get(String(record.kty)) ?? [];
   const canonical = `{${names.map((name) => `"${name}":${JSON.stringify(record[name])}`).join(',')}}`;
   const digest = await subtle.digest('SHA-256', new TextEncoder().encode(canonical));
   return bytesToBase64(new Uint8Array(digest), true);
@@ -148,7 +148,8 @@ export async function jwkThumbprint(jwk: JsonWebKey, subtle: SubtleCrypto): Prom
  */
 export function cleanJwk(jwk: JsonWebKey, kid: string, withPrivate: boolean): string {
   const record = jwk as Record<string, unknown>;
-  const out: Record<string, unknown> = { kid };
+  const out: Record<string, unknown> = {};
+  out.kid = kid;
   const names = withPrivate ? [...PUBLIC_MEMBERS, ...PRIVATE_MEMBERS] : PUBLIC_MEMBERS;
   for (const name of names) if (typeof record[name] === 'string') out[name] = record[name];
   return `${JSON.stringify(out, null, 2)}\n`;

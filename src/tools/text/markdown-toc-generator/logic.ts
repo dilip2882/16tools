@@ -40,14 +40,14 @@ export function createSlugger(): (text: string) => string {
   };
 }
 
-const NAMED_ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-};
+const NAMED_ENTITIES = new Map<string, string>([
+  ["amp", '&'],
+  ["lt", '<'],
+  ["gt", '>'],
+  ["quot", '"'],
+  ["apos", "'"],
+  ["nbsp", ' '],
+]);
 
 function decodeEntities(text: string): string {
   return text.replaceAll(/&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|[a-z]+);/gi, (match, body: string) => {
@@ -56,7 +56,7 @@ function decodeEntities(text: string): string {
       const code = Number.parseInt(body.slice(hex ? 2 : 1), hex ? 16 : 10);
       return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '�';
     }
-    return Object.hasOwn(NAMED_ENTITIES, body) ? (NAMED_ENTITIES[body] ?? match) : match;
+    return NAMED_ENTITIES.has(body) ? (NAMED_ENTITIES.get(body) ?? match) : match;
   });
 }
 

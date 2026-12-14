@@ -78,7 +78,7 @@ const RULES: Record<Dialect, Rules> = {
   hive: { ...NONE, backslashEscapes: true, backticks: true },
 };
 
-const ORACLE_CLOSERS: Record<string, string> = { '[': ']', '(': ')', '{': '}', '<': '>' };
+const ORACLE_CLOSERS = new Map<string, string>([ ['[', ']'], ['(', ')'], ['{', '}'], ['<', '>'] ]);
 
 const SPACE = /[ \t\n\r\f\v]/;
 const WORD = /[A-Za-z0-9_$\u0080-￿]/;
@@ -246,7 +246,7 @@ export function minifySql(source: string, dialect: Dialect, keepHints: boolean):
     // Oracle alternative quoting: q'[ ... ]', with any delimiter character.
     if (rules.oracleQ && (ch === 'q' || ch === 'Q') && next === "'" && startsToken()) {
       const open = source[i + 2] ?? '';
-      const close = `${ORACLE_CLOSERS[open] ?? open}'`;
+      const close = `${ORACLE_CLOSERS.get(open) ?? open}'`;
       const end = source.indexOf(close, i + 3);
       if (open === '' || end === -1) unclosedString(source, i);
       emit(source.slice(i, end + 2));

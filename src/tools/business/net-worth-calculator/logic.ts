@@ -29,7 +29,7 @@ export interface NetWorthResult {
 /** Beyond this, sums of several amounts stop being exact to the cent. */
 const MAX_AMOUNT = 1e13;
 
-function group(inputs: Inputs, keys: readonly (keyof Inputs)[]): { items: Item[]; total: number } {
+function group(inputs: Inputs, keys: readonly (keyof Inputs)[]) {
   const items = keys.map((key) => {
     const amount = inputs[key];
     const label = fields[key].label;
@@ -122,11 +122,13 @@ export function netWorthReadout(inputs: Inputs): Readout {
 
 export interface Bar { key: string; label: string; width: number }
 
+export interface Bars { assets: Bar[]; liabilities: Bar[] }
+
 /**
  * Bar lengths for the breakdown chart, as fractions of the larger of the two totals, so that
  * assets and liabilities are drawn to one scale. Items of zero are left out.
  */
-export function bars(result: NetWorthResult): { assets: Bar[]; liabilities: Bar[] } {
+export function bars(result: NetWorthResult): Bars {
   const scale = Math.max(result.totalAssets, result.totalLiabilities);
   const toBars = (items: Item[]) =>
     items.flatMap((item) =>

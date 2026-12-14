@@ -328,7 +328,8 @@ describe('writeJson and previewValue', () => {
   });
 
   it('writes nesting deeper than the call stack allows', () => {
-    let deep: unknown = 1;
+    type NestedValue = number | NestedValue[];
+    let deep: NestedValue = 1;
     for (let i = 0; i < 100_000; i++) deep = [deep];
     const { text, complete } = writeJson(deep, '', 1e7);
     expect(complete).toBe(true);

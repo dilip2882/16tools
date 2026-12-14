@@ -102,8 +102,10 @@ export function applyStyle(text: string, style: StyleId): string {
   return mapText(text, MAPPED_STYLES[style as MappedStyleId]);
 }
 
+export interface StyleCoverage { letters: boolean; digits: boolean }
+
 /** Whether a style has its own form for capitals, small letters and digits. */
-export function styleCoverage(style: StyleId): { letters: boolean; digits: boolean } {
+export function styleCoverage(style: StyleId): StyleCoverage {
   if (style === 'upsideDown' || style in MARKS) return { letters: true, digits: true };
   const map = MAPPED_STYLES[style as MappedStyleId];
   return { letters: map.has('a') && map.has('A'), digits: map.has('5') };

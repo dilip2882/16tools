@@ -143,11 +143,19 @@ describe('diffJson', () => {
   it('memoizes canonical keys across deeply nested array/object subtrees', () => {
     // Build a deep nested structure where each level contains an array with one edited branch
     // and several large identical sibling subtrees.
-    const makeTree = (depth: number, leafValue: string): unknown => {
+    type TreeValue =
+      | { leaf: string; payload: number[] }
+      | [
+          { branch: string; depth: number; items: number[] },
+          { nested: TreeValue },
+          { branch: string; depth: number; items: number[] },
+        ];
+    const buildTree = (depth: number, leafValue: string): TreeValue => {
       if (depth === 0) return { leaf: leafValue, payload: Array.from({ length: 20 }, (_, i) => i) };
       const unchanged = { branch: 'same', depth, items: Array.from({ length: 10 }, (_, i) => i) };
-      return [unchanged, { nested: makeTree(depth - 1, leafValue) }, unchanged];
+      return [unchanged, { nested: buildTree(depth - 1, leafValue) }, unchanged];
     };
+    const makeTree = (depth: number, leafValue: string): unknown => buildTree(depth, leafValue);
     const a = parseJson(JSON.stringify(makeTree(40, 'before'))).value;
     const b = parseJson(JSON.stringify(makeTree(40, 'after'))).value;
     const result = diffJson(a, b, 'match');

@@ -80,52 +80,52 @@ const PRIVATE: ReadonlySet<Kind> = new Set([
 ]);
 
 // Names of algorithms and curves, by object identifier. These are technical names, not prose.
-const KEY_ALGORITHMS: Record<string, string> = {
-  '1.2.840.113549.1.1.1': 'RSA',
-  '1.2.840.113549.1.1.10': 'RSA-PSS',
-  '1.2.840.10045.2.1': 'EC',
-  '1.2.840.10040.4.1': 'DSA',
-  '1.2.840.113549.1.3.1': 'DH',
-  '1.3.101.110': 'X25519',
-  '1.3.101.111': 'X448',
-  '1.3.101.112': code`Ed25519`,
-  '1.3.101.113': code`Ed448`,
-};
+const KEY_ALGORITHMS = new Map<string, string>([
+  ['1.2.840.113549.1.1.1', 'RSA'],
+  ['1.2.840.113549.1.1.10', 'RSA-PSS'],
+  ['1.2.840.10045.2.1', 'EC'],
+  ['1.2.840.10040.4.1', 'DSA'],
+  ['1.2.840.113549.1.3.1', 'DH'],
+  ['1.3.101.110', 'X25519'],
+  ['1.3.101.111', 'X448'],
+  ['1.3.101.112', code`Ed25519`],
+  ['1.3.101.113', code`Ed448`],
+]);
 
-const CURVES: Record<string, { name: string; bits: number }> = {
-  '1.2.840.10045.3.1.7': { name: 'P-256', bits: 256 },
-  '1.3.132.0.34': { name: 'P-384', bits: 384 },
-  '1.3.132.0.35': { name: 'P-521', bits: 521 },
-  '1.3.132.0.10': { name: 'secp256k1', bits: 256 },
-  '1.3.36.3.3.2.8.1.1.7': { name: 'brainpoolP256r1', bits: 256 },
-  '1.3.36.3.3.2.8.1.1.11': { name: 'brainpoolP384r1', bits: 384 },
-  '1.3.36.3.3.2.8.1.1.13': { name: 'brainpoolP512r1', bits: 512 },
-};
+const CURVES = new Map<string, { name: string; bits: number }>([
+  ['1.2.840.10045.3.1.7', { name: 'P-256', bits: 256 }],
+  ['1.3.132.0.34', { name: 'P-384', bits: 384 }],
+  ['1.3.132.0.35', { name: 'P-521', bits: 521 }],
+  ['1.3.132.0.10', { name: 'secp256k1', bits: 256 }],
+  ['1.3.36.3.3.2.8.1.1.7', { name: 'brainpoolP256r1', bits: 256 }],
+  ['1.3.36.3.3.2.8.1.1.11', { name: 'brainpoolP384r1', bits: 384 }],
+  ['1.3.36.3.3.2.8.1.1.13', { name: 'brainpoolP512r1', bits: 512 }],
+]);
 
-const SIGNATURES: Record<string, string> = {
-  '1.2.840.113549.1.1.4': 'md5WithRSAEncryption',
-  '1.2.840.113549.1.1.5': 'sha1WithRSAEncryption',
-  '1.2.840.113549.1.1.10': 'RSASSA-PSS',
-  '1.2.840.113549.1.1.11': 'sha256WithRSAEncryption',
-  '1.2.840.113549.1.1.12': 'sha384WithRSAEncryption',
-  '1.2.840.113549.1.1.13': 'sha512WithRSAEncryption',
-  '1.2.840.10045.4.1': 'ecdsa-with-SHA1',
-  '1.2.840.10045.4.3.2': 'ecdsa-with-SHA256',
-  '1.2.840.10045.4.3.3': 'ecdsa-with-SHA384',
-  '1.2.840.10045.4.3.4': 'ecdsa-with-SHA512',
-  '1.2.840.10040.4.3': 'dsa-with-SHA1',
-  '2.16.840.1.101.3.4.3.2': 'dsa-with-SHA256',
-  '1.3.101.112': code`Ed25519`,
-  '1.3.101.113': code`Ed448`,
-};
+const SIGNATURES = new Map<string, string>([
+  ['1.2.840.113549.1.1.4', 'md5WithRSAEncryption'],
+  ['1.2.840.113549.1.1.5', 'sha1WithRSAEncryption'],
+  ['1.2.840.113549.1.1.10', 'RSASSA-PSS'],
+  ['1.2.840.113549.1.1.11', 'sha256WithRSAEncryption'],
+  ['1.2.840.113549.1.1.12', 'sha384WithRSAEncryption'],
+  ['1.2.840.113549.1.1.13', 'sha512WithRSAEncryption'],
+  ['1.2.840.10045.4.1', 'ecdsa-with-SHA1'],
+  ['1.2.840.10045.4.3.2', 'ecdsa-with-SHA256'],
+  ['1.2.840.10045.4.3.3', 'ecdsa-with-SHA384'],
+  ['1.2.840.10045.4.3.4', 'ecdsa-with-SHA512'],
+  ['1.2.840.10040.4.3', 'dsa-with-SHA1'],
+  ['2.16.840.1.101.3.4.3.2', 'dsa-with-SHA256'],
+  ['1.3.101.112', code`Ed25519`],
+  ['1.3.101.113', code`Ed448`],
+]);
 
-const ENCRYPTIONS: Record<string, string> = {
-  '1.2.840.113549.1.5.13': 'PBES2',
-  '1.2.840.113549.1.5.3': 'PBE-MD5-DES',
-  '1.2.840.113549.1.5.10': 'PBE-SHA1-DES',
-  '1.2.840.113549.1.12.1.3': 'PBE-SHA1-3DES',
-  '1.2.840.113549.1.12.1.6': 'PBE-SHA1-RC2-40',
-};
+const ENCRYPTIONS = new Map<string, string>([
+  ['1.2.840.113549.1.5.13', 'PBES2'],
+  ['1.2.840.113549.1.5.3', 'PBE-MD5-DES'],
+  ['1.2.840.113549.1.5.10', 'PBE-SHA1-DES'],
+  ['1.2.840.113549.1.12.1.3', 'PBE-SHA1-3DES'],
+  ['1.2.840.113549.1.12.1.6', 'PBE-SHA1-RC2-40'],
+]);
 
 const OID_PKCS7_DATA = '1.2.840.113549.1.7.1';
 const OID_PKCS7_PREFIX = '1.2.840.113549.1.7.';
@@ -152,7 +152,7 @@ function algorithmName(table: Record<string, string>, oid: string | null): strin
 function describeSpki(data: Uint8Array, spki: Node | undefined): Partial<Identity> {
   const [algorithm, key] = spki?.children ?? [];
   const oid = oidOf(data, algorithm?.children[0]);
-  const name = algorithmName(KEY_ALGORITHMS, oid);
+  const name = algorithmName(Object.fromEntries(KEY_ALGORITHMS), oid);
   const params = algorithm?.children[1];
   const result: Partial<Identity> = { keyAlgorithm: name };
   if (name === 'RSA' || name === 'RSA-PSS') {
@@ -165,7 +165,7 @@ function describeSpki(data: Uint8Array, spki: Node | undefined): Partial<Identit
       }
     }
   } else if (name === 'EC') {
-    const curve = CURVES[oidOf(data, params) ?? ''];
+    const curve = CURVES.get(oidOf(data, params) ?? '');
     if (curve) Object.assign(result, { curve: curve.name, bits: curve.bits });
   } else if (name === 'DSA' || name === 'DH') {
     result.bits = integerBits(data, params?.children[0]) || undefined;
@@ -177,7 +177,7 @@ function describeSpki(data: Uint8Array, spki: Node | undefined): Partial<Identit
 function describePkcs8(data: Uint8Array, nodes: Node[]): Partial<Identity> {
   const [, algorithm, privateKey] = nodes;
   const oid = oidOf(data, algorithm?.children[0]);
-  const name = algorithmName(KEY_ALGORITHMS, oid);
+  const name = algorithmName(Object.fromEntries(KEY_ALGORITHMS), oid);
   const result: Partial<Identity> = { keyAlgorithm: name };
   if (name === 'RSA' || name === 'RSA-PSS') {
     const inner = nested(data, privateKey);
@@ -189,7 +189,7 @@ function describePkcs8(data: Uint8Array, nodes: Node[]): Partial<Identity> {
       }
     }
   } else if (name === 'EC') {
-    const curve = CURVES[oidOf(data, algorithm?.children[1]) ?? ''];
+    const curve = CURVES.get(oidOf(data, algorithm?.children[1]) ?? '');
     if (curve) Object.assign(result, { curve: curve.name, bits: curve.bits });
   } else if (name === 'DSA' || name === 'DH') {
     result.bits = integerBits(data, algorithm?.children[1]?.children[0]) || undefined;
@@ -203,7 +203,7 @@ function describePkcs8(data: Uint8Array, nodes: Node[]): Partial<Identity> {
  */
 export function identify(data: Uint8Array, root: Node, hint: string | null = null): Identity {
   if (root.tag === TAG.oid) {
-    const curve = CURVES[oidOf(data, root) ?? ''];
+    const curve = CURVES.get(oidOf(data, root) ?? '');
     return curve
       ? { kind: 'ec-parameters', curve: curve.name, bits: curve.bits }
       : { kind: 'unknown' };
@@ -214,7 +214,7 @@ export function identify(data: Uint8Array, root: Node, hint: string | null = nul
 
   // Signed structures: to-be-signed SEQUENCE, algorithm SEQUENCE, signature BIT STRING.
   if (c.length === 3 && isSequence(first) && isSequence(second) && third?.tag === TAG.bitString) {
-    const signatureAlgorithm = algorithmName(SIGNATURES, oidOf(data, second?.children[0]));
+    const signatureAlgorithm = algorithmName(Object.fromEntries(SIGNATURES), oidOf(data, second?.children[0]));
     const tbs = first?.children ?? [];
     if (tbs.some(isTime)) return { kind: 'crl', signatureAlgorithm };
     const validity = tbs.findIndex(
@@ -244,7 +244,7 @@ export function identify(data: Uint8Array, root: Node, hint: string | null = nul
     second?.tag === TAG.octetString
   ) {
     const oid = oidOf(data, first.children[0]);
-    return { kind: 'encrypted-private-key', encryption: algorithmName(ENCRYPTIONS, oid) };
+    return { kind: 'encrypted-private-key', encryption: algorithmName(Object.fromEntries(ENCRYPTIONS), oid) };
   }
 
   const version = smallInteger(data, first);
@@ -259,7 +259,7 @@ export function identify(data: Uint8Array, root: Node, hint: string | null = nul
 
   if (version === 1 && second?.tag === TAG.octetString && c.length <= 4) {
     const parameters = c.find((node) => node.tag === TAG.context0);
-    const curve = CURVES[oidOf(data, parameters?.children[0]) ?? ''];
+    const curve = CURVES.get(oidOf(data, parameters?.children[0]) ?? '');
     const identity: Identity = { kind: 'ec-private-key', keyAlgorithm: 'EC' };
     if (curve) {
       identity.curve = curve.name;

@@ -79,12 +79,12 @@ const TAP_SLOP = 4;
 const FRAME = '#0b6e6a';
 const PAPER = '#ffffff';
 
-const ARROWS: Record<string, Direction> = {
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-};
+const ARROWS = new Map<string, Direction>([
+  ["ArrowLeft", 'left'],
+  ["ArrowRight", 'right'],
+  ["ArrowUp", 'up'],
+  ["ArrowDown", 'down'],
+]);
 
 const HANDLE_PLACE: Record<Handle, string> = {
   nw: 'left-0 top-0 -translate-x-1/2 -translate-y-1/2 cursor-nwse-resize',
@@ -318,7 +318,7 @@ export function PdfStage({
       onSelect(null);
       return;
     }
-    const direction = ARROWS[event.key];
+    const direction = ARROWS.get(event.key);
     if (!direction || event.metaKey || event.ctrlKey) return;
     event.preventDefault();
     const step = event.shiftKey ? BIG_STEP : STEP;

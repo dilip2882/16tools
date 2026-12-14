@@ -15,7 +15,7 @@ interface Algorithm {
   read: (reader: Reader) => number;
 }
 
-const CURVE_BITS: Record<string, number> = { nistp256: 256, nistp384: 384, nistp521: 521 };
+const CURVE_BITS = new Map<string, number>([ ["nistp256", 256], ["nistp384", 384], ["nistp521", 521] ]);
 
 function ecdsa(curve: string): Algorithm {
   return {
@@ -24,20 +24,20 @@ function ecdsa(curve: string): Algorithm {
       const named = reader.text();
       if (named !== curve) throw new KeyFormatError();
       reader.bytes();
-      return CURVE_BITS[curve] ?? 0;
+      return CURVE_BITS.get(curve) ?? 0;
     },
   };
 }
 
-const ALGORITHMS: Record<string, Algorithm> = {
-  'ssh-rsa': {
+const ALGORITHMS = new Map<string, Algorithm>([
+  ['ssh-rsa', {
     label: 'RSA',
     read: (reader) => {
       reader.bytes();
       return bitLength(reader.bytes());
     },
-  },
-  'ssh-dss': {
+  }],
+  ['ssh-dss', {
     label: 'DSA',
     read: (reader) => {
       const p = reader.bytes();
@@ -46,34 +46,34 @@ const ALGORITHMS: Record<string, Algorithm> = {
       reader.bytes();
       return bitLength(p);
     },
-  },
-  'ecdsa-sha2-nistp256': ecdsa('nistp256'),
-  'ecdsa-sha2-nistp384': ecdsa('nistp384'),
-  'ecdsa-sha2-nistp521': ecdsa('nistp521'),
-  'ssh-ed25519': {
+  }],
+  ['ecdsa-sha2-nistp256', ecdsa('nistp256')],
+  ['ecdsa-sha2-nistp384', ecdsa('nistp384')],
+  ['ecdsa-sha2-nistp521', ecdsa('nistp521')],
+  ['ssh-ed25519', {
     label: 'ED25519',
     read: (reader) => {
       if (reader.bytes().length !== 32) throw new KeyFormatError();
       return 256;
     },
-  },
-  'sk-ecdsa-sha2-nistp256@openssh.com': {
+  }],
+  ['sk-ecdsa-sha2-nistp256@openssh.com', {
     label: 'ECDSA-SK',
     read: (reader) => {
       const bits = ecdsa('nistp256').read(reader);
       reader.bytes();
       return bits;
     },
-  },
-  'sk-ssh-ed25519@openssh.com': {
+  }],
+  ['sk-ssh-ed25519@openssh.com', {
     label: 'ED25519-SK',
     read: (reader) => {
       if (reader.bytes().length !== 32) throw new KeyFormatError();
       reader.bytes();
       return 256;
     },
-  },
-};
+  }],
+]);
 
 const CERT_SUFFIX = '-cert-v01@openssh.com';
 const SK_SUFFIX = '@openssh.com';
@@ -260,7 +260,7 @@ export function readKeyBlob(
   const type = reader.text();
   const base = certificateBase(type);
   if (base && !allowCertificate) throw new KeyFormatError();
-  const algorithm = ALGORITHMS[base ?? type];
+  const algorithm = ALGORITHMS.get(base ?? type);
   if (!algorithm) throw new UnknownTypeError(type);
 
   let plain = blob;

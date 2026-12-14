@@ -24,6 +24,16 @@ import { AUDIO_PREROLL } from './timeline';
 import type { PageFrame, PagePcm } from './transcode';
 import type { JobReport, Plan, SourceFacts } from './types';
 
+interface CopyJobs {
+  video?: CopyJob;
+  audio?: CopyJob;
+}
+
+interface DecoderConfigs {
+  video?: DecoderConfigMeta;
+  audio?: DecoderConfigMeta;
+}
+
 export interface JobIO {
   onProgress?: (fraction: number) => void;
   /** The <video> fallback: the next frame from the page, or null after the last. */
@@ -92,7 +102,7 @@ export async function runPlan(
   // A repeat or a boomerang: its layout comes from the file's own frames (see repeat.ts).
   const shape = passShape(plan, vtrack?.table ?? null);
   const whole = { empty: 0, mediaTime: 0, duration: shape ? shape.total : plan.outputDuration };
-  const jobs: { video?: CopyJob; audio?: CopyJob } = {};
+  const jobs: CopyJobs = {};
   if (plan.video.mode === 'copy' && vtrack) {
     jobs.video = shape
       ? repeatVideoJob(vtrack, plan.start, shape)
@@ -110,7 +120,7 @@ export async function runPlan(
   const copyShare = encoding ? (jobs.video ? 0.9 : 0.05) : 1;
 
   if (jobs.video || jobs.audio) {
-    const config: { video?: DecoderConfigMeta; audio?: DecoderConfigMeta } = {
+    const config: DecoderConfigs = {
       video: undefined,
     };
     if (vtrack && video) {

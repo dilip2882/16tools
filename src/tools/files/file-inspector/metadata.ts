@@ -36,17 +36,17 @@ function seconds(value: number): string {
 
 function png(b: Uint8Array): Fact[] {
   if (!has(b, 29)) return [];
-  const colorTypes: Record<number, string> = {
-    0: s.grayscale,
-    2: s.rgb,
-    3: s.indexed,
-    4: s.grayscaleAlpha,
-    6: s.rgba,
-  };
+  const colorTypes = new Map<number, string>([
+    [0, s.grayscale],
+    [2, s.rgb],
+    [3, s.indexed],
+    [4, s.grayscaleAlpha],
+    [6, s.rgba],
+  ]);
   return [
     dims(u32be(b, 16), u32be(b, 20)),
     { label: s.bitDepth, value: s.bits(b[24] ?? 0) },
-    { label: s.colorType, value: colorTypes[b[25] ?? -1] ?? s.unknownValue },
+    { label: s.colorType, value: colorTypes.get(b[25] ?? -1) ?? s.unknownValue },
     { label: s.interlaced, value: b[28] === 1 ? s.yes : s.no },
   ];
 }
@@ -206,43 +206,43 @@ function flac(b: Uint8Array): Fact[] {
   return facts;
 }
 
-const ELF_MACHINES: Record<number, string> = {
-  0x03: 'x86',
-  0x08: 'MIPS',
-  0x14: code`PowerPC`,
-  0x15: code`PowerPC 64`,
-  0x28: 'ARM',
-  0x3e: 'x86-64',
-  0xb7: code`AArch64`,
-  0xf3: 'RISC-V',
-};
+const ELF_MACHINES = new Map<number, string>([
+  [0x03, 'x86'],
+  [0x08, 'MIPS'],
+  [0x14, code`PowerPC`],
+  [0x15, code`PowerPC 64`],
+  [0x28, 'ARM'],
+  [0x3e, 'x86-64'],
+  [0xb7, code`AArch64`],
+  [0xf3, 'RISC-V'],
+]);
 
 function elf(b: Uint8Array): Fact[] {
   if (!has(b, 20)) return [];
   const little = b[5] !== 2;
   const type = little ? u16le(b, 16) : u16be(b, 16);
   const machine = little ? u16le(b, 18) : u16be(b, 18);
-  const types: Record<number, string> = {
-    1: s.relocatable,
-    2: s.executable,
-    3: s.sharedObject,
-    4: s.coreDump,
-  };
+  const types = new Map<number, string>([
+    [1, s.relocatable],
+    [2, s.executable],
+    [3, s.sharedObject],
+    [4, s.coreDump],
+  ]);
   return [
     { label: s.wordSize, value: b[4] === 2 ? s.bit64 : s.bit32 },
     { label: s.byteOrder, value: little ? s.littleEndian : s.bigEndian },
-    { label: s.objectType, value: types[type] ?? s.unknownValue },
-    { label: s.architecture, value: ELF_MACHINES[machine] ?? s.machineCode(machine) },
+    { label: s.objectType, value: types.get(type) ?? s.unknownValue },
+    { label: s.architecture, value: ELF_MACHINES.get(machine) ?? s.machineCode(machine) },
   ];
 }
 
-const PE_MACHINES: Record<number, string> = {
-  0x014c: 'x86',
-  0x8664: 'x86-64',
-  0xaa64: 'ARM64',
-  0x01c0: 'ARM',
-  0x01c4: code`ARMv7`,
-};
+const PE_MACHINES = new Map<number, string>([
+  [0x014c, 'x86'],
+  [0x8664, 'x86-64'],
+  [0xaa64, 'ARM64'],
+  [0x01c0, 'ARM'],
+  [0x01c4, code`ARMv7`],
+]);
 
 function pe(b: Uint8Array): Fact[] {
   const o = u32le(b, 0x3c);
@@ -250,7 +250,7 @@ function pe(b: Uint8Array): Fact[] {
   const machine = u16le(b, o + 4);
   const characteristics = u16le(b, o + 22);
   return [
-    { label: s.architecture, value: PE_MACHINES[machine] ?? s.machineCode(machine) },
+    { label: s.architecture, value: PE_MACHINES.get(machine) ?? s.machineCode(machine) },
     { label: s.objectType, value: characteristics & 0x2000 ? s.library : s.executable },
   ];
 }
@@ -279,11 +279,11 @@ function sqlite(b: Uint8Array): Fact[] {
   if (!has(b, 60)) return [];
   const raw = u16be(b, 16);
   const pageSize = raw === 1 ? 65536 : raw;
-  const encodings: Record<number, string> = { 1: 'UTF-8', 2: 'UTF-16LE', 3: 'UTF-16BE' };
+  const encodings = new Map<number, string>([ [1, 'UTF-8'], [2, 'UTF-16LE'], [3, 'UTF-16BE'] ]);
   return [
     { label: s.pageSize, value: formatBytes(pageSize) },
     { label: s.pages, value: formatNumber(u32be(b, 28), 0) },
-    { label: s.textEncoding, value: encodings[u32be(b, 56)] ?? s.unknownValue },
+    { label: s.textEncoding, value: encodings.get(u32be(b, 56)) ?? s.unknownValue },
   ];
 }
 

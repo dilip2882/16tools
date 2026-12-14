@@ -442,16 +442,16 @@ async function drawLayout(
   // Ligatures off, so each character draws as the glyph the layout measured.
   const features = { liga: false, clig: false, dlig: false, calt: false, rlig: false };
   const embedded = new Map<Face, PDFFont>();
-  const standard: Record<string, string> = {
-    mono: StandardFonts.Courier,
-    'mono-bold': StandardFonts.CourierBold,
-    'mono-italic': StandardFonts.CourierOblique,
-    'mono-bold-italic': StandardFonts.CourierBoldOblique,
-  };
+  const standard = new Map<string, string>([
+    ["mono", StandardFonts.Courier],
+    ['mono-bold', StandardFonts.CourierBold],
+    ['mono-italic', StandardFonts.CourierOblique],
+    ['mono-bold-italic', StandardFonts.CourierBoldOblique],
+  ]);
   const fontFor = async (face: Face): Promise<PDFFont> => {
     let font = embedded.get(face);
     if (font) return font;
-    const name = standard[face];
+    const name = standard.get(face);
     if (name) font = await pdf.embedFont(name);
     else if (face === 'custom') {
       font = await pdf.embedFont(fonts.custom as Uint8Array, {

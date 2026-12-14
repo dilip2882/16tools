@@ -37,10 +37,12 @@ export function isBinaryPlist(bytes: Uint8Array): boolean {
   return BPLIST.every((byte, index) => bytes[index] === byte);
 }
 
+export interface ParseBinaryPlist { root: PlistValue; objects: number }
+
 // ---------------------------------------------------------------- binary
 
 /** Reads a binary property list (format bplist00). */
-export function parseBinaryPlist(bytes: Uint8Array): { root: PlistValue; objects: number } {
+export function parseBinaryPlist(bytes: Uint8Array): ParseBinaryPlist {
   const version = String.fromCharCode(bytes[6] ?? 0x3f, bytes[7] ?? 0x3f);
   if (version !== '00') throw new ToolError(s.binaryVersion(version));
   if (bytes.length < 8 + 32 + 1) throw new ToolError(s.truncated);
@@ -79,7 +81,7 @@ export function parseBinaryPlist(bytes: Uint8Array): { root: PlistValue; objects
   }
 
   /** The length that follows a marker: its low nibble, or an integer object after it. */
-  function lengthAt(ref: number, marker: number, at: number): { length: number; next: number } {
+  function lengthAt(ref: number, marker: number, at: number) {
     const nibble = marker & 0x0f;
     if (nibble !== 0x0f) return { length: nibble, next: at + 1 };
     const intMarker = bytes[at + 1] ?? 0;
@@ -277,13 +279,13 @@ function textNode(node: Exclude<XmlNode, XmlElement>): string {
 }
 
 const ENTITY = /&(?:#(\d+)|#x([0-9a-fA-F]+)|(amp|lt|gt|quot|apos));/g;
-const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+const NAMED = new Map<string, string>([ ["amp", '&'], ["lt", '<'], ["gt", '>'], ["quot", '"'], ["apos", "'"] ]);
 
 export function decodeEntities(raw: string): string {
   return raw
     .replaceAll(/\r\n?/g, '\n')
     .replaceAll(ENTITY, (whole, dec: string | undefined, hexa: string | undefined, name?: string) => {
-      if (name) return NAMED[name] ?? whole;
+      if (name) return NAMED.get(name) ?? whole;
       const point = dec ? Number.parseInt(dec, 10) : Number.parseInt(hexa ?? '', 16);
       return point <= 0x10ffff ? String.fromCodePoint(point) : whole;
     });

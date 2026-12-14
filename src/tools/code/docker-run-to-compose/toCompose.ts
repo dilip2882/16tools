@@ -60,14 +60,14 @@ const volume: Handler = (context, value) => {
   }
 };
 
-const MOUNT_KEYS: Record<string, string> = {
-  type: code`type`,
-  source: code`source`,
-  src: code`source`,
-  target: code`target`,
-  destination: code`target`,
-  dst: code`target`,
-};
+const MOUNT_KEYS = new Map<string, string>([
+  ["type", code`type`],
+  ["source", code`source`],
+  ["src", code`source`],
+  ["target", code`target`],
+  ["destination", code`target`],
+  ["dst", code`target`],
+]);
 
 const mount: Handler = (context, value) => {
   const entry: YamlMap = new Map();
@@ -77,8 +77,8 @@ const mount: Handler = (context, value) => {
     const setting = rest.join('=');
     if (key === 'readonly' || key === 'ro') {
       if (setting === '' || setting === 'true' || setting === '1') entry.set(code`read_only`, true);
-    } else if (Object.hasOwn(MOUNT_KEYS, key) && setting !== '') {
-      entry.set(MOUNT_KEYS[key] ?? key, setting);
+    } else if (MOUNT_KEYS.has(key) && setting !== '') {
+      entry.set(MOUNT_KEYS.get(key) ?? key, setting);
     } else {
       throw new ToolError(s.badMount(value));
     }
@@ -268,8 +268,10 @@ export function serviceName(containerName: string | undefined, image: string): s
   return cleaned === '' ? code`app` : cleaned;
 }
 
+export interface DockerRunToCompose { output: string; notes: string[] }
+
 /** Reads a docker run command and writes the docker-compose.yml that starts the same container. */
-export function dockerRunToCompose(command: string): { output: string; notes: string[] } {
+export function dockerRunToCompose(command: string): DockerRunToCompose {
   const { words } = splitCommand(command);
   let index = 0;
   if (words[index] === 'sudo') index += 1;

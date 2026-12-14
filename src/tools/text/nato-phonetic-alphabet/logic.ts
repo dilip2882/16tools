@@ -30,12 +30,14 @@ function casing(word: string, wordCase: Options['wordCase']): string {
   return word;
 }
 
+export interface EncodeNato { output: string; folded: string[]; kept: string[] }
+
 /** Spells text as code words. Characters with no code word are kept as written. */
 export function encodeNato(
   text: string,
   digits: Options['digits'] = 'plain',
   wordCase: Options['wordCase'] = 'title',
-): { output: string; folded: string[]; kept: string[] } {
+): EncodeNato {
   const folded = new Set<string>();
   const kept = new Set<string>();
   const numbers = digits === 'radio' ? RADIO_DIGITS : PLAIN_DIGITS;
@@ -66,8 +68,10 @@ export function encodeNato(
   return { output: lines.join('\n'), folded: [...folded], kept: [...kept] };
 }
 
+export interface DecodeNato { output: string; unknown: string[] }
+
 /** Reads code words back into text. Words are split at a slash; line breaks are kept. */
-export function decodeNato(text: string): { output: string; unknown: string[] } {
+export function decodeNato(text: string): DecodeNato {
   const unknown = new Set<string>();
   const read = (token: string): string => {
     const key = keyOf(token);

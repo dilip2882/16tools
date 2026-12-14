@@ -29,63 +29,63 @@ function utf16Units(cp: number): string {
 
 // ---------------------------------------------------------------- escaping
 
-const JS_NAMED: Readonly<Record<string, string>> = {
-  '\\': '\\\\',
-  '"': '\\"',
-  "'": "\\'",
-  '`': '\\`',
-  '\n': '\\n',
-  '\r': '\\r',
-  '\t': '\\t',
-  '\b': '\\b',
-  '\f': '\\f',
-  '\v': '\\v',
-};
+const JS_NAMED = new Map<string, string>([
+  ['\\', '\\\\'],
+  ['"', '\\"'],
+  ["'", "\\'"],
+  ['`', '\\`'],
+  ['\n', '\\n'],
+  ['\r', '\\r'],
+  ['\t', '\\t'],
+  ['\b', '\\b'],
+  ['\f', '\\f'],
+  ['\v', '\\v'],
+]);
 
-const JAVA_NAMED: Readonly<Record<string, string>> = {
-  '\\': '\\\\',
-  '"': '\\"',
-  "'": "\\'",
-  '\n': '\\n',
-  '\r': '\\r',
-  '\t': '\\t',
-  '\b': '\\b',
-  '\f': '\\f',
-};
+const JAVA_NAMED = new Map<string, string>([
+  ['\\', '\\\\'],
+  ['"', '\\"'],
+  ["'", "\\'"],
+  ['\n', '\\n'],
+  ['\r', '\\r'],
+  ['\t', '\\t'],
+  ['\b', '\\b'],
+  ['\f', '\\f'],
+]);
 
-const CSHARP_NAMED: Readonly<Record<string, string>> = {
+const CSHARP_NAMED = new Map<string, string>([
   ...JAVA_NAMED,
-  '\0': '\\0',
-  '\x07': '\\a',
-  '\v': '\\v',
-};
+  ['\0', '\\0'],
+  ['\x07', '\\a'],
+  ['\v', '\\v'],
+]);
 
-const PYTHON_NAMED: Readonly<Record<string, string>> = {
+const PYTHON_NAMED = new Map<string, string>([
   ...JAVA_NAMED,
-  '\x07': '\\a',
-  '\v': '\\v',
-};
+  ['\x07', '\\a'],
+  ['\v', '\\v'],
+]);
 
-const MYSQL_NAMED: Readonly<Record<string, string>> = {
-  '\\': '\\\\',
-  "'": "\\'",
-  '"': '\\"',
-  '\0': '\\0',
-  '\n': '\\n',
-  '\r': '\\r',
-  '\x1A': '\\Z',
-};
+const MYSQL_NAMED = new Map<string, string>([
+  ['\\', '\\\\'],
+  ["'", "\\'"],
+  ['"', '\\"'],
+  ['\0', '\\0'],
+  ['\n', '\\n'],
+  ['\r', '\\r'],
+  ['\x1A', '\\Z'],
+]);
 
 /** JavaScript's syntax characters plus "/", which may all be escaped under every flag. */
 const REGEX_SPECIAL = new Set(Array.from('\\^$.*+?()[]{}|/'));
 
-const REGEX_NAMED: Readonly<Record<string, string>> = {
-  '\n': '\\n',
-  '\r': '\\r',
-  '\t': '\\t',
-  '\f': '\\f',
-  '\v': '\\v',
-};
+const REGEX_NAMED = new Map<string, string>([
+  ['\n', '\\n'],
+  ['\r', '\\r'],
+  ['\t', '\\t'],
+  ['\f', '\\f'],
+  ['\v', '\\v'],
+]);
 
 /*
  * Each escaper finds the characters that may need work with one pattern and rewrites only
@@ -101,7 +101,7 @@ const REGEX_FIND = /[\\^$.*+?()[\]{}|/\x00-\x1F\x7F\u2028\u2029\uD800-\uDFFF]/gu
 function jsChar(char: string): string {
   // "${" would start a substitution inside a template literal.
   if (char === '${') return '\\${';
-  const named = JS_NAMED[char];
+  const named = JS_NAMED.get(char);
   if (named) return named;
   const cp = char.codePointAt(0) ?? 0;
   // \x00 rather than \0, which a following digit would turn into an octal escape.
@@ -116,7 +116,7 @@ function escapeJs(text: string, asciiOnly: boolean): string {
 }
 
 function javaChar(char: string): string {
-  const named = JAVA_NAMED[char];
+  const named = JAVA_NAMED.get(char);
   if (named) return named;
   const cp = char.codePointAt(0) ?? 0;
   // Octal, not \u: Java turns \u000a into a real line break before it reads the string.
@@ -129,7 +129,7 @@ function escapeJava(text: string, asciiOnly: boolean): string {
 }
 
 function csharpChar(char: string): string {
-  const named = CSHARP_NAMED[char];
+  const named = CSHARP_NAMED.get(char);
   if (named) return named;
   const cp = char.codePointAt(0) ?? 0;
   // \u with four digits, not \x, whose length varies and swallows a following hex digit.
@@ -141,7 +141,7 @@ function escapeCsharp(text: string, asciiOnly: boolean): string {
 }
 
 function pythonChar(char: string): string {
-  const named = PYTHON_NAMED[char];
+  const named = PYTHON_NAMED.get(char);
   if (named) return named;
   const cp = char.codePointAt(0) ?? 0;
   if (cp <= 0xff) return esc('x', hex(cp, 2));
@@ -154,7 +154,7 @@ function escapePython(text: string, asciiOnly: boolean): string {
 }
 
 function escapeMysql(text: string): string {
-  return text.replaceAll(MYSQL_FIND, (char) => MYSQL_NAMED[char] ?? char);
+  return text.replaceAll(MYSQL_FIND, (char) => MYSQL_NAMED.get(char) ?? char);
 }
 
 /** Characters that never need quoting in a POSIX shell word, as Python's shlex.quote decides. */
@@ -168,7 +168,7 @@ function escapeShell(text: string, always: boolean): string {
 
 function regexChar(char: string): string {
   if (REGEX_SPECIAL.has(char)) return '\\' + char;
-  const named = REGEX_NAMED[char];
+  const named = REGEX_NAMED.get(char);
   if (named) return named;
   const cp = char.codePointAt(0) ?? 0;
   return isControl(cp) ? esc('x', hex(cp, 2)) : esc('u', hex(cp, 4));
@@ -267,15 +267,15 @@ function bad(text: string, start: number, end: number, offset: number): ToolErro
   return new ToolError(s.badEscape(text.slice(start, end), start + 1 + offset));
 }
 
-const SIMPLE: Readonly<Record<string, string>> = {
-  n: '\n',
-  r: '\r',
-  t: '\t',
-  b: '\b',
-  f: '\f',
-  v: '\v',
-  a: '\x07',
-};
+const SIMPLE = new Map<string, string>([
+  ["n", '\n'],
+  ["r", '\r'],
+  ["t", '\t'],
+  ["b", '\b'],
+  ["f", '\f'],
+  ["v", '\v'],
+  ["a", '\x07'],
+]);
 
 function unescapeJs(text: string, offset: number): string {
   const out: string[] = [];
@@ -291,7 +291,8 @@ function unescapeJs(text: string, offset: number): string {
     const nextCode = text.charCodeAt(i + 1);
     const start = i;
     i += 1;
-    if (next !== 'a' && SIMPLE[next] !== undefined) out.push(SIMPLE[next]);
+    const simple = SIMPLE.get(next);
+    if (next !== 'a' && simple !== undefined) out.push(simple);
     else if (next === '0' && !isDigitCode(text.charCodeAt(i + 1))) out.push('\0');
     else if (isDigitCode(nextCode)) {
       throw new ToolError(s.legacyOctal(text.slice(start, i + 1), start + 1 + offset));
@@ -368,7 +369,7 @@ function unescapeJava(raw: string, offset: number): string {
     const start = i;
     i += 1;
     if (next === 'n' || next === 't' || next === 'b' || next === 'f' || next === 'r') {
-      out.push(SIMPLE[next] ?? '');
+      out.push(SIMPLE.get(next) ?? '');
     } else if (next === 's') out.push(' ');
     else if (next === '"' || next === "'" || next === '\\') out.push(next);
     else if (isOctalCode(nextCode)) {
@@ -399,7 +400,8 @@ function unescapeCsharp(text: string, offset: number): string {
     const next = text.charAt(i + 1);
     const start = i;
     i += 1;
-    if (SIMPLE[next] !== undefined) out.push(SIMPLE[next]);
+    const simple = SIMPLE.get(next);
+    if (simple !== undefined) out.push(simple);
     else if (next === '0') out.push('\0');
     else if (next === 'e') out.push('\x1B');
     else if (next === '"' || next === "'" || next === '\\') out.push(next);
@@ -441,7 +443,8 @@ function unescapePython(text: string, offset: number): string {
     const nextCode = text.charCodeAt(i + 1);
     const start = i;
     i += 1;
-    if (SIMPLE[next] !== undefined) out.push(SIMPLE[next]);
+    const simple = SIMPLE.get(next);
+    if (simple !== undefined) out.push(simple);
     else if (next === '"' || next === "'" || next === '\\') out.push(next);
     else if (next === '\n') {
       // Line continuation: the backslash and the line break vanish.
@@ -472,17 +475,17 @@ function unescapePython(text: string, offset: number): string {
   return out.join('');
 }
 
-const MYSQL_ESCAPES: Readonly<Record<string, string>> = {
-  '0': '\0',
-  b: '\b',
-  n: '\n',
-  r: '\r',
-  t: '\t',
-  Z: '\x1A',
+const MYSQL_ESCAPES = new Map<string, string>([
+  ['0', '\0'],
+  ["b", '\b'],
+  ["n", '\n'],
+  ["r", '\r'],
+  ["t", '\t'],
+  ["Z", '\x1A'],
   // MySQL keeps these two escaped, so LIKE patterns can still use them as literals.
-  '%': '\\%',
-  _: '\\_',
-};
+  ['%', '\\%'],
+  ["_", '\\_'],
+]);
 
 function unescapeSqlQuotes(text: string, offset: number, mysql: boolean, quote: string): string {
   const quoteCode = quote.charCodeAt(0);
@@ -495,7 +498,7 @@ function unescapeSqlQuotes(text: string, offset: number, mysql: boolean, quote: 
       if (i + 1 >= text.length) throw new ToolError(s.loneBackslash);
       i += 1;
       const next = text.charAt(i);
-      out.push(MYSQL_ESCAPES[next] ?? next);
+      out.push(MYSQL_ESCAPES.get(next) ?? next);
       plainStart = i + 1;
     } else if (code === quoteCode) {
       if (i > plainStart) out.push(text.slice(plainStart, i));
@@ -607,7 +610,8 @@ function unescapeRegex(text: string): string {
     const nextCode = text.charCodeAt(i + 1);
     const start = i;
     i += 1;
-    if (next !== 'a' && next !== 'b' && SIMPLE[next] !== undefined) out.push(SIMPLE[next]);
+    const simple = SIMPLE.get(next);
+    if (next !== 'a' && next !== 'b' && simple !== undefined) out.push(simple);
     else if (next === '0' && !isDigitCode(text.charCodeAt(i + 1))) out.push('\0');
     else if (REGEX_NOT_LITERAL.has(next) || next === '0') {
       throw new ToolError(s.notLiteral(text.slice(start, i + 1), start + 1));

@@ -210,7 +210,7 @@ export function createRecorder(stream: MediaStream, options: RecorderOptions): R
   let state: RecorderState = 'idle';
   let reason: StopReason = 'user';
   let failure: ToolError | undefined;
-  let ticker: unknown = null;
+  let ticker: unknown;
   let resolveDone: (recording: Recording) => void = () => {};
   const done = new Promise<Recording>((resolve) => {
     resolveDone = resolve;
@@ -222,8 +222,8 @@ export function createRecorder(stream: MediaStream, options: RecorderOptions): R
   const onTrackEnded = () => finish('track-ended');
 
   function detach() {
-    if (ticker !== null) timers.clearInterval(ticker);
-    ticker = null;
+    if (ticker !== undefined) timers.clearInterval(ticker);
+    ticker = undefined;
     for (const track of endedTracks) track.removeEventListener('ended', onTrackEnded);
   }
 

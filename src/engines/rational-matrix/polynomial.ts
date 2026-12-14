@@ -35,7 +35,9 @@ export function subtractPoly(a: Poly, b: Poly): Poly {
   return trim(out);
 }
 
-export function divMod(a: Poly, b: Poly): { quotient: Poly; remainder: Poly } {
+export interface DivMod { quotient: Poly; remainder: Poly }
+
+export function divMod(a: Poly, b: Poly): DivMod {
   const divisor = trim(b);
   let remainder = trim(a);
   if (divisor.length === 0) throw new RangeError('polynomial division by zero');

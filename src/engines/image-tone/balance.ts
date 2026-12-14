@@ -174,8 +174,10 @@ export function balanceGains(pixels: Pixels, balance: Balance): Gains {
   }
 }
 
+export interface WhiteBalance { pixels: Pixels; gains: Gains }
+
 /** New pixels with the colour cast corrected, and the gains used. Alpha is kept. */
-export function whiteBalance(pixels: Pixels, balance: Balance): { pixels: Pixels; gains: Gains } {
+export function whiteBalance(pixels: Pixels, balance: Balance): WhiteBalance {
   const gains = balanceGains(pixels, balance);
   return { pixels: applyLuts(pixels, gainLuts(gains)), gains };
 }

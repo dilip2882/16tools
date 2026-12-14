@@ -85,23 +85,23 @@ type A =
 interface El { name: string; attrs?: A[]; children?: El[] }
 
 const ANDROID = 'http://schemas.android.com/apk/res/android';
-const ATTR_IDS: Record<string, number> = {
-  label: 0x01010001,
-  name: 0x01010003,
-  debuggable: 0x0101000f,
-  exported: 0x01010010,
-  minSdkVersion: 0x0101020c,
-  versionCode: 0x0101021b,
-  versionName: 0x0101021c,
-  targetSdkVersion: 0x01010270,
-  required: 0x0101028e,
-  usesCleartextTraffic: 0x010104ec,
-  compileSdkVersion: 0x01010572,
-};
+const ATTR_IDS = new Map<string, number>([
+  ["label", 0x01010001],
+  ["name", 0x01010003],
+  ["debuggable", 0x0101000f],
+  ["exported", 0x01010010],
+  ["minSdkVersion", 0x0101020c],
+  ["versionCode", 0x0101021b],
+  ["versionName", 0x0101021c],
+  ["targetSdkVersion", 0x01010270],
+  ["required", 0x0101028e],
+  ["usesCleartextTraffic", 0x010104ec],
+  ["compileSdkVersion", 0x01010572],
+]);
 
 /** Compiled XML for a tree; attributes are in the android namespace unless `ns: false`. */
 function binaryXml(root: El, { utf8 = false, stripNames = false } = {}): Uint8Array {
-  const attrNames = Object.keys(ATTR_IDS);
+  const attrNames = [...ATTR_IDS.keys()];
   const strings = attrNames.map((name) => (stripNames ? '' : name));
   const index = (text: string) => {
     let at = strings.indexOf(text, attrNames.length);
@@ -174,7 +174,7 @@ function binaryXml(root: El, { utf8 = false, stripNames = false } = {}): Uint8Ar
   map.u16(0x0180);
   map.u16(8);
   map.u32(8 + attrNames.length * 4);
-  for (const name of attrNames) map.u32(ATTR_IDS[name] as number);
+  for (const name of attrNames) map.u32(ATTR_IDS.get(name) as number);
   const mapBytes = map.done();
   const out = new Out();
   out.u16(0x0003);

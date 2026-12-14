@@ -49,20 +49,20 @@ function first(headers: readonly Header[], name: string): string | undefined {
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 // Zone names RFC 5322 still allows for old mail, in minutes east of UTC.
-const ZONES: Record<string, number> = {
-  ut: 0,
-  utc: 0,
-  gmt: 0,
-  z: 0,
-  est: -300,
-  edt: -240,
-  cst: -360,
-  cdt: -300,
-  mst: -420,
-  mdt: -360,
-  pst: -480,
-  pdt: -420,
-};
+const ZONES = new Map<string, number>([
+  ["ut", 0],
+  ["utc", 0],
+  ["gmt", 0],
+  ["z", 0],
+  ["est", -300],
+  ["edt", -240],
+  ["cst", -360],
+  ["cdt", -300],
+  ["mst", -420],
+  ["mdt", -360],
+  ["pst", -480],
+  ["pdt", -420],
+]);
 
 /**
  * Milliseconds since 1970 for an RFC 5322 date ("Tue, 3 Nov 2026 09:02:03 +0000"),
@@ -87,7 +87,7 @@ export function parseMailDate(text: string): number | null {
     const sign = zone.startsWith('-') ? -1 : 1;
     offset = sign * (Number(zone.slice(1, 3)) * 60 + Number(zone.slice(3, 5)));
   } else if (zone) {
-    offset = ZONES[zone.toLowerCase()] ?? 0;
+    offset = ZONES.get(zone.toLowerCase()) ?? 0;
   }
   return Date.UTC(year, month, d, h, m, Math.min(sec, 59)) - offset * 60_000;
 }
@@ -273,16 +273,16 @@ function related(a: string, b: string): boolean {
 // ---------------------------------------------------------------------------
 // The readout
 
-const RESULT_TONE: Record<string, Tone> = {
-  pass: 'ok',
-  fail: 'danger',
-  permerror: 'danger',
-  softfail: 'warn',
-  neutral: 'warn',
-  none: 'warn',
-  temperror: 'warn',
-  policy: 'warn',
-};
+const RESULT_TONE = new Map<string, Tone>([
+  ["pass", 'ok'],
+  ["fail", 'danger'],
+  ["permerror", 'danger'],
+  ["softfail", 'warn'],
+  ["neutral", 'warn'],
+  ["none", 'warn'],
+  ["temperror", 'warn'],
+  ["policy", 'warn'],
+]);
 
 const names = (list: [string, string | undefined][]) =>
   list.map(([m]) => m.toUpperCase()).join(', ');
@@ -435,7 +435,7 @@ export function inspectHeaders(text: string, partial = false): Readout {
     failed.length > 0
       ? 'danger'
       : checks.dmarc
-        ? (RESULT_TONE[checks.dmarc] ?? 'neutral')
+        ? (RESULT_TONE.get(checks.dmarc) ?? 'neutral')
         : 'neutral';
   return {
     summary: {

@@ -306,15 +306,15 @@ export function formatAlarmTrigger(raw: string): string {
   return mins < 0 ? s.triggerBefore(compact) : s.triggerAfter(compact);
 }
 
-const DAY_MAP: Record<string, string> = {
-  MO: s.dayMon,
-  TU: s.dayTue,
-  WE: s.dayWed,
-  TH: s.dayThu,
-  FR: s.dayFri,
-  SA: s.daySat,
-  SU: s.daySun,
-};
+const DAY_MAP = new Map<string, string>([
+  ["MO", s.dayMon],
+  ["TU", s.dayTue],
+  ["WE", s.dayWed],
+  ["TH", s.dayThu],
+  ["FR", s.dayFri],
+  ["SA", s.daySat],
+  ["SU", s.daySun],
+]);
 
 /** Decode an RFC 5545 RRULE string into a readable summary. */
 export function summarizeRrule(rrule: string): string {
@@ -343,7 +343,7 @@ export function summarizeRrule(rrule: string): string {
 
   if (map.BYDAY) {
     const days = map.BYDAY.split(',')
-      .map((code) => DAY_MAP[code.replace(/^[+-]?\d+/, '').toUpperCase()] ?? code)
+      .map((code) => DAY_MAP.get(code.replace(/^[+-]?\d+/, '').toUpperCase()) ?? code)
       .join(', ');
     if (days) pieces.push(s.onDays(days));
   }
@@ -718,10 +718,12 @@ export function exportEventsToIcs(events: IcsEvent[], calName?: string, method?:
   return lines.map(foldIcsLine).join('\r\n') + '\r\n';
 }
 
+export interface ExportCalendar { content: string; extension: string; mimeType: string }
+
 export function exportCalendar(
   calendar: ParsedCalendar,
   format: ExportFormat,
-): { content: string; extension: string; mimeType: string } {
+): ExportCalendar {
   if (format === 'csv') {
     return {
       content: exportCalendarToCsv(calendar),

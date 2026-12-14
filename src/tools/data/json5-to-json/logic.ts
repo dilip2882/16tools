@@ -16,8 +16,10 @@ function isContainer(value: unknown): value is Container {
   return typeof value === 'object' && value !== null;
 }
 
+export interface Survey { values: number; nonFinite: number; unsafe: number }
+
 /** Counts values and the numbers JSON cannot hold, checking depth without recursion. */
-export function survey(root: unknown): { values: number; nonFinite: number; unsafe: number } {
+export function survey(root: unknown): Survey {
   let values = 0;
   let nonFinite = 0;
   let unsafe = 0;

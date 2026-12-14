@@ -10,7 +10,7 @@ const LISTED = 20;
 
 const shown = (value: number | null) => (value === null ? '–' : formatStat(value));
 
-function list(values: readonly number[]): { text: string; rest: number } {
+function list(values: readonly number[]) {
   return {
     text: values.slice(0, LISTED).map(formatStat).join(', '),
     rest: Math.max(0, values.length - LISTED),

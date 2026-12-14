@@ -28,8 +28,10 @@ export function multiply(first: Matrix, second: Matrix): Matrix {
   ];
 }
 
+export interface DrawnSize { width: number; height: number }
+
 /** Width and height, in points, at which the unit square is painted under `ctm`. */
-export function drawnSize(ctm: Matrix): { width: number; height: number } {
+export function drawnSize(ctm: Matrix): DrawnSize {
   return { width: Math.hypot(ctm[0], ctm[1]), height: Math.hypot(ctm[2], ctm[3]) };
 }
 

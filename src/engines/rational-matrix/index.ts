@@ -96,7 +96,9 @@ export function parseMatrix(text: string, maxDimension = MAX_DIMENSION): Matrix 
   return rows;
 }
 
-export function size(m: Matrix): { rows: number; columns: number } {
+export interface Size { rows: number; columns: number }
+
+export function size(m: Matrix): Size {
   return { rows: m.length, columns: m[0]?.length ?? 0 };
 }
 
@@ -250,7 +252,7 @@ export function rank(m: Matrix): number {
  * numbers. Working on these avoids a gcd after every operation, which is what
  * makes fractions with many different denominators slow.
  */
-function wholeNumbers(m: Matrix): { b: bigint[][]; scale: bigint } {
+function wholeNumbers(m: Matrix) {
   const scale = m.reduce((l, row) => row.reduce((acc, x) => lcm(acc, x.den), l), 1n) || 1n;
   return { b: m.map((row) => row.map((x) => (x.num * scale) / x.den)), scale };
 }

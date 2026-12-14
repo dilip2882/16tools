@@ -115,11 +115,13 @@ export async function readBook(
   return readDelimited(bytes, name, delimiter);
 }
 
+export interface DecodeText { text: string; encoding: Encoding }
+
 // ---------------------------------------------------------------------------
 // Delimited text
 
 /** Text from bytes: a byte order mark decides, then UTF-8 if the bytes are valid, else Windows-1252. */
-export function decodeText(bytes: Uint8Array, name: string): { text: string; encoding: Encoding } {
+export function decodeText(bytes: Uint8Array, name: string): DecodeText {
   let encoding: Encoding | null = null;
   let start = 0;
   if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
@@ -271,7 +273,7 @@ async function listZip(bytes: Uint8Array, name: string): Promise<ZipEntry[]> {
 async function checkUnpacked(bytes: Uint8Array, name: string): Promise<void> {
   const { Unzip, UnzipInflate } = await import('fflate');
   let total = 0;
-  let failed: unknown = null;
+  let failed: unknown;
   const unzip = new Unzip((file) => {
     file.ondata = (error, chunk) => {
       if (error) failed ??= error;

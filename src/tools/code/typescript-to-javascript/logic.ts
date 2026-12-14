@@ -53,8 +53,10 @@ function hasTypeAssertion(source: string): boolean {
 // Only these make the extra parse in findProblems worth doing.
 const NEEDS_TOKENS = /@|\bnamespace\b|\bmodule\b|\benum\b/;
 
+export interface LineColumnAt { line: number; column: number }
+
 /** 1-based line and column of a UTF-16 offset, counting one column per character, not per code unit. */
-export function lineColumnAt(source: string, offset: number): { line: number; column: number } {
+export function lineColumnAt(source: string, offset: number): LineColumnAt {
   const before = source.slice(0, Math.max(0, Math.min(offset, source.length)));
   const lineStart = before.lastIndexOf('\n') + 1;
   const line = before.split('\n').length;

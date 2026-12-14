@@ -90,7 +90,7 @@ interface Item { ref: PDFRef | null; dict: PDFDict; depth: number }
  * The outline's items in reading order, each once, however the file links
  * them. Stops at `MAX_BOOKMARKS` items or `MAX_DEPTH` levels.
  */
-function outlineItems(lib: PdfLib, pdf: PDFDocument): { items: Item[]; truncated: boolean } {
+function outlineItems(lib: PdfLib, pdf: PDFDocument) {
   const root = pdf.catalog.lookup(lib.PDFName.of(N.outlines));
   const items: Item[] = [];
   if (!(root instanceof lib.PDFDict)) return { items, truncated: false };
@@ -307,7 +307,7 @@ export async function writeOutline(
   const name = (key: string) => lib.PDFName.of(key);
   const context = pdf.context;
 
-  const write = (nodes: Node[], parent: PDFRef): { first?: PDFRef; last?: PDFRef } => {
+  const write = (nodes: Node[], parent: PDFRef) => {
     const refs = nodes.map(() => context.nextRef());
     nodes.forEach((node, index) => {
       const { entry } = node;

@@ -179,6 +179,13 @@ function matrixOf(lib: PdfLib, context: PDFContext, value: PDFObject | undefined
   return values as unknown as Matrix;
 }
 
+export interface CollectImages {
+  candidates: Map<PDFRef, Candidate>;
+  maskUses: Map<PDFRef, number>;
+  /** The images each page carries (its resources, forms followed, and annotation appearances), in page order. */
+  pages: PDFRef[][];
+}
+
 /**
  * Every image painted by the pages, through form XObjects and annotation
  * appearances, with the sizes it is painted at. Where a page's content cannot
@@ -190,12 +197,7 @@ export function collectImages(
   fflate: Fflate,
   document: PDFDocument,
   options: { measureSizes?: boolean } = {},
-): {
-  candidates: Map<PDFRef, Candidate>;
-  maskUses: Map<PDFRef, number>;
-  /** The images each page carries (its resources, forms followed, and annotation appearances), in page order. */
-  pages: PDFRef[][];
-} {
+): CollectImages {
   const { context } = document;
   const N = names(lib);
   const measureSizes = options.measureSizes ?? true;

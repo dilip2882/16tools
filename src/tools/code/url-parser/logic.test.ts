@@ -3,7 +3,7 @@ import type { Readout, ReadoutRow } from '@/lib/readout';
 import { inspectUrl, parseUrl, safeDecode } from './logic';
 import { s } from './strings';
 
-function rows(readout: Readout): Record<string, string> {
+function rows(readout: Readout) {
   const section = readout.sections.find((entry) => entry.kind === 'rows');
   const out: Record<string, string> = {};
   for (const row of (section?.kind === 'rows' ? section.rows : []) as ReadoutRow[]) {

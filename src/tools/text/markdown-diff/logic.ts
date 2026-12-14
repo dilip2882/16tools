@@ -34,8 +34,13 @@ function itemKey(item: string, ignoreWhitespace: boolean): string {
   return ignoreWhitespace ? item.replaceAll(/\s+/g, ' ').trim() : item;
 }
 
-function sharedTokens(ids: number[], other: Set<number>): { at: number[]; ids: number[] } {
-  const shared: { at: number[]; ids: number[] } = { at: [], ids: [] };
+interface SharedTokens {
+  at: number[];
+  ids: number[];
+}
+
+function sharedTokens(ids: number[], other: Set<number>) {
+  const shared: SharedTokens = { at: [], ids: [] };
   ids.forEach((id, index) => {
     if (other.has(id)) {
       shared.at.push(index);

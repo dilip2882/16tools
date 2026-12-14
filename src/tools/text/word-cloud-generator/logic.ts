@@ -196,8 +196,10 @@ export const FONT_STACKS: Record<Options['font'], string> = {
   mono: code`ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace`,
 };
 
+export interface PictureSize { width: number; height: number }
+
 /** The picture's size in pixels, from the size option. */
-export function pictureSize(size: Options['size']): { width: number; height: number } {
+export function pictureSize(size: Options['size']): PictureSize {
   const [width, height] = size.split('x').map(Number);
   return { width: width || 1200, height: height || 630 };
 }

@@ -114,6 +114,8 @@ function own(container: unknown, key: string): unknown {
   return undefined;
 }
 
+export interface DescribeLocation { path: string; arrayLength: boolean }
+
 /**
  * Rebuilds a match's normalized path from its JSON Pointer, walking the
  * document so an array index and an object key that looks like a number are
@@ -122,7 +124,7 @@ function own(container: unknown, key: string): unknown {
 export function describeLocation(
   root: unknown,
   pointer: string,
-): { path: string; arrayLength: boolean } {
+): DescribeLocation {
   let path = '$';
   let current: unknown = root;
   let arrayLength = false;
@@ -145,6 +147,8 @@ type Frame =
   | { kind: 'array'; items: unknown[]; i: number; depth: number }
   | { kind: 'object'; target: Record<string, unknown>; keys: string[]; i: number; depth: number };
 
+export interface WriteJson { text: string; complete: boolean }
+
 /**
  * JSON text for a value, stopping once it passes `limit` characters. Iterative,
  * so a deeply nested match cannot overflow the stack, and bounded, so a match
@@ -154,7 +158,7 @@ export function writeJson(
   value: unknown,
   indent: string,
   limit: number,
-): { text: string; complete: boolean } {
+): WriteJson {
   let out = '';
   const stack: Frame[] = [];
   const newline = (depth: number) => (indent ? `\n${indent.repeat(depth)}` : '');
@@ -248,7 +252,7 @@ export async function selectMatches(
 function resultText(
   matches: readonly Match[],
   copyAs: Options['copyAs'],
-): { text: string; shown: number } {
+) {
   if (copyAs !== 'values') {
     let text = '';
     let shown = 0;

@@ -35,24 +35,24 @@ export interface XmlElement {
 }
 
 /** Names of framework attributes, for files whose attribute names were stripped by an obfuscator. */
-const ANDROID_ATTRIBUTES: Record<number, string> = {
-  0x01010001: 'label',
-  0x01010002: 'icon',
-  0x01010003: 'name',
-  0x0101000f: 'debuggable',
-  0x01010010: 'exported',
-  0x01010018: 'authorities',
-  0x0101020c: 'minSdkVersion',
-  0x0101021b: 'versionCode',
-  0x0101021c: 'versionName',
-  0x01010270: 'targetSdkVersion',
-  0x01010271: 'maxSdkVersion',
-  0x0101028e: 'required',
-  0x01010280: 'allowBackup',
-  0x010104ec: 'usesCleartextTraffic',
-  0x01010572: 'compileSdkVersion',
-  0x01010573: 'compileSdkVersionCodename',
-};
+const ANDROID_ATTRIBUTES = new Map<number, string>([
+  [0x01010001, 'label'],
+  [0x01010002, 'icon'],
+  [0x01010003, 'name'],
+  [0x0101000f, 'debuggable'],
+  [0x01010010, 'exported'],
+  [0x01010018, 'authorities'],
+  [0x0101020c, 'minSdkVersion'],
+  [0x0101021b, 'versionCode'],
+  [0x0101021c, 'versionName'],
+  [0x01010270, 'targetSdkVersion'],
+  [0x01010271, 'maxSdkVersion'],
+  [0x0101028e, 'required'],
+  [0x01010280, 'allowBackup'],
+  [0x010104ec, 'usesCleartextTraffic'],
+  [0x01010572, 'compileSdkVersion'],
+  [0x01010573, 'compileSdkVersionCodename'],
+]);
 
 const ANDROID_NS = 'http://schemas.android.com/apk/res/android';
 const MAX_DEPTH = 512;
@@ -104,7 +104,7 @@ export function parseBinaryXml(bytes: Uint8Array): XmlElement {
         const resourceId = resourceIds[nameIndex] ?? 0;
         const namespace = nsIndex === 0xffffffff ? '' : pool.get(nsIndex);
         const attrName =
-          pool.get(nameIndex) || ANDROID_ATTRIBUTES[resourceId] || `attr_${nameIndex}`;
+          pool.get(nameIndex) || ANDROID_ATTRIBUTES.get(resourceId) || `attr_${nameIndex}`;
         const raw = rawIndex === 0xffffffff ? null : pool.get(rawIndex);
         attributes.push({
           prefix: namespace

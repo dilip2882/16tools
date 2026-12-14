@@ -5,32 +5,32 @@ import { s } from './strings';
 // Latin letters that Unicode does not decompose into a base letter plus an
 // accent, so normalisation alone would leave them in place (or, in ASCII mode,
 // drop them). Each maps to its usual plain-letter spelling.
-const LATIN_EXTRAS: Readonly<Record<string, string>> = {
-  ß: 'ss',
-  ẞ: 'SS',
-  æ: 'ae',
-  Æ: 'AE',
-  œ: 'oe',
-  Œ: 'OE',
-  ø: 'o',
-  Ø: 'O',
-  đ: 'd',
-  Đ: 'D',
-  ð: 'd',
-  Ð: 'D',
-  þ: 'th',
-  Þ: 'TH',
-  ł: 'l',
-  Ł: 'L',
-  ı: 'i',
-  ħ: 'h',
-  Ħ: 'H',
-  ŧ: 't',
-  Ŧ: 'T',
-  ŋ: 'ng',
-  Ŋ: 'NG',
-};
-const LATIN_EXTRA = new RegExp(`[${Object.keys(LATIN_EXTRAS).join('')}]`, 'gu');
+const LATIN_EXTRAS = new Map<string, string>([
+  ["ß", 'ss'],
+  ["ẞ", 'SS'],
+  ["æ", 'ae'],
+  ["Æ", 'AE'],
+  ["œ", 'oe'],
+  ["Œ", 'OE'],
+  ["ø", 'o'],
+  ["Ø", 'O'],
+  ["đ", 'd'],
+  ["Đ", 'D'],
+  ["ð", 'd'],
+  ["Ð", 'D'],
+  ["þ", 'th'],
+  ["Þ", 'TH'],
+  ["ł", 'l'],
+  ["Ł", 'L'],
+  ["ı", 'i'],
+  ["ħ", 'h'],
+  ["Ħ", 'H'],
+  ["ŧ", 't'],
+  ["Ŧ", 'T'],
+  ["ŋ", 'ng'],
+  ["Ŋ", 'NG'],
+]);
+const LATIN_EXTRA = new RegExp(`[${[...LATIN_EXTRAS.keys()].join('')}]`, 'gu');
 // Marks sitting on a Latin letter are accents to remove; marks on other
 // scripts (Devanagari vowel signs, Arabic vowels) are part of the word.
 const LATIN_ACCENTS = /(\p{Script=Latin})\p{M}+/gu;
@@ -61,7 +61,7 @@ export function truncateSlug(slug: string, max: number, separator: string): stri
 /** Makes one slug from one line of text. */
 export function slugify(line: string, options: Options): string {
   const plain = line
-    .replaceAll(LATIN_EXTRA, (letter) => LATIN_EXTRAS[letter] ?? letter)
+    .replaceAll(LATIN_EXTRA, (letter) => LATIN_EXTRAS.get(letter) ?? letter)
     .normalize('NFKD')
     .replaceAll(LATIN_ACCENTS, '$1')
     .normalize('NFC')

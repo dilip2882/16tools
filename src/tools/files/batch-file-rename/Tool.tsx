@@ -429,7 +429,7 @@ export default function BatchFileRename() {
   );
 }
 
-function status(item: PlannedName): { text: string; problem: boolean } {
+function status(item: PlannedName) {
   if (item.problem) return { text: item.problem, problem: true };
   if (item.duplicate) return { text: s.statusDuplicate, problem: true };
   return { text: item.to === item.from ? s.statusSame : s.statusRenamed, problem: false };

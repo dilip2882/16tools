@@ -99,14 +99,14 @@ export interface PngLayout {
 }
 
 /** Samples per pixel, and the bit depths allowed, for each PNG colour type. */
-const PNG_CHANNELS: Readonly<Record<number, number>> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
-const PNG_DEPTHS: Readonly<Record<number, readonly number[]>> = {
-  0: [1, 2, 4, 8, 16],
-  2: [8, 16],
-  3: [1, 2, 4, 8],
-  4: [8, 16],
-  6: [8, 16],
-};
+const PNG_CHANNELS = new Map<number, number>([ [0, 1], [2, 3], [3, 1], [4, 2], [6, 4] ]);
+const PNG_DEPTHS = new Map<number, readonly number[]>([
+  [0, [1, 2, 4, 8, 16]],
+  [2, [8, 16]],
+  [3, [1, 2, 4, 8]],
+  [4, [8, 16]],
+  [6, [8, 16]],
+]);
 /** Adam7: each pass's first column, first row, column step and row step. */
 const ADAM7 = [
   [0, 0, 8, 8],
@@ -155,7 +155,7 @@ export function checkPngIntact(bytes: Uint8Array, name: string): PngLayout {
         colour,
         interlace,
       };
-      const depths = PNG_DEPTHS[header.colour];
+      const depths = PNG_DEPTHS.get(header.colour);
       if (
         header.width < 1 ||
         header.height < 1 ||
@@ -176,7 +176,7 @@ export function checkPngIntact(bytes: Uint8Array, name: string): PngLayout {
 
 /** How many bytes a PNG's pixel data inflates to: filter byte plus samples, row by row, per pass. */
 export function pngDataLength(png: Omit<PngLayout, 'data'>): number {
-  const bits = (PNG_CHANNELS[png.colour] ?? 0) * png.depth;
+  const bits = (PNG_CHANNELS.get(png.colour) ?? 0) * png.depth;
   const rows = (width: number, height: number) =>
     width > 0 && height > 0 ? height * (1 + Math.ceil((width * bits) / 8)) : 0;
   if (png.interlace === 0) return rows(png.width, png.height);

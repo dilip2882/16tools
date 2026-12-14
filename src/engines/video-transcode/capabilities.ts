@@ -142,8 +142,13 @@ async function encodeAndDecode(
   return !failed && decoded === PROOF_FRAMES;
 }
 
+interface CodecPair {
+  encoder: VideoEncoder | null;
+  decoder: VideoDecoder | null;
+}
+
 async function prove(config: VideoEncoderConfig, seconds: number): Promise<Outcome> {
-  const made: { encoder: VideoEncoder | null; decoder: VideoDecoder | null } = {
+  const made: CodecPair = {
     encoder: null,
     decoder: null,
   };

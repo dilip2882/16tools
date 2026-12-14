@@ -69,30 +69,30 @@ const TYPE_IDS: Record<PhysicalType, number> = {
   FIXED_LEN_BYTE_ARRAY: 7,
 };
 const REPETITION_IDS: Record<Repetition, number> = { REQUIRED: 0, OPTIONAL: 1, REPEATED: 2 };
-const CONVERTED_IDS: Record<string, number> = {
-  UTF8: 0,
-  MAP: 1,
-  MAP_KEY_VALUE: 2,
-  LIST: 3,
-  ENUM: 4,
-  DECIMAL: 5,
-  DATE: 6,
-  TIME_MILLIS: 7,
-  TIME_MICROS: 8,
-  TIMESTAMP_MILLIS: 9,
-  TIMESTAMP_MICROS: 10,
-  UINT_8: 11,
-  UINT_16: 12,
-  UINT_32: 13,
-  UINT_64: 14,
-  INT_8: 15,
-  INT_16: 16,
-  INT_32: 17,
-  INT_64: 18,
-  JSON: 19,
-  BSON: 20,
-  INTERVAL: 21,
-};
+const CONVERTED_IDS = new Map<string, number>([
+  ["UTF8", 0],
+  ["MAP", 1],
+  ["MAP_KEY_VALUE", 2],
+  ["LIST", 3],
+  ["ENUM", 4],
+  ["DECIMAL", 5],
+  ["DATE", 6],
+  ["TIME_MILLIS", 7],
+  ["TIME_MICROS", 8],
+  ["TIMESTAMP_MILLIS", 9],
+  ["TIMESTAMP_MICROS", 10],
+  ["UINT_8", 11],
+  ["UINT_16", 12],
+  ["UINT_32", 13],
+  ["UINT_64", 14],
+  ["INT_8", 15],
+  ["INT_16", 16],
+  ["INT_32", 17],
+  ["INT_64", 18],
+  ["JSON", 19],
+  ["BSON", 20],
+  ["INTERVAL", 21],
+]);
 const CODEC_IDS: Record<Codec, number> = {
   UNCOMPRESSED: 0,
   SNAPPY: 1,
@@ -283,7 +283,7 @@ function schemaElements(specs: SchemaSpec[]): TField[][] {
     fields.push([4, 'bin', spec.name]);
     if (isGroup(spec)) fields.push([5, 'i32', spec.children.length]);
     if (spec.converted !== undefined) {
-      const id = CONVERTED_IDS[spec.converted];
+      const id = CONVERTED_IDS.get(spec.converted);
       if (id === undefined) throw new Error(`Unknown converted type ${spec.converted}`);
       fields.push([6, 'i32', id]);
     }

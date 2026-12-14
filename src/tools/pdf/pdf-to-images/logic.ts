@@ -17,13 +17,15 @@ export function scaleForDpi(dpi: number): number {
   return dpi / 72;
 }
 
+export interface PixelSize { width: number; height: number }
+
 /** Pixel size of a page at a resolution. Throws if a browser could not draw it. */
 export function pixelSize(
   pageWidth: number,
   pageHeight: number,
   dpi: number,
   maxArea = MAX_AREA,
-): { width: number; height: number } {
+): PixelSize {
   const scale = scaleForDpi(dpi);
   const width = Math.max(1, Math.floor(pageWidth * scale));
   const height = Math.max(1, Math.floor(pageHeight * scale));

@@ -32,6 +32,8 @@ export function isHidden(path: string): boolean {
   return path.split('/').some((part) => part.startsWith('.') && part !== '.' && part !== '..');
 }
 
+export interface SizeBuckets { considered: number; buckets: number[][] }
+
 /**
  * Splits the items into those the scan considers and, among those, the sets
  * that share a size. Only those sets can hold duplicates, so only their
@@ -40,7 +42,7 @@ export function isHidden(path: string): boolean {
 export function sizeBuckets(
   items: readonly ScanItem[],
   options: ScanOptions,
-): { considered: number; buckets: number[][] } {
+): SizeBuckets {
   const bySize = new Map<number, number[]>();
   let considered = 0;
   items.forEach((item, index) => {

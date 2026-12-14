@@ -7,11 +7,11 @@ import { code } from '@/lib/strings';
  * the rate is not certain; the caller then picks a rate.
  */
 
-const MPEG_RATES: Record<number, readonly number[]> = {
-  3: [44_100, 48_000, 32_000],
-  2: [22_050, 24_000, 16_000],
-  0: [11_025, 12_000, 8000],
-};
+const MPEG_RATES = new Map<number, readonly number[]>([
+  [3, [44_100, 48_000, 32_000]],
+  [2, [22_050, 24_000, 16_000]],
+  [0, [11_025, 12_000, 8000]],
+]);
 
 const AAC_RATES = [
   96_000, 88_200, 64_000, 48_000, 44_100, 32_000, 24_000, 22_050, 16_000, 12_000, 11_025, 8000,
@@ -46,7 +46,7 @@ function mpegFrameRate(bytes: Uint8Array, offset: number): number | null {
   }
   const rateIndex = (b2 >> 2) & 3;
   if (rateIndex === 3 || b2 >> 4 === 15) return null;
-  return MPEG_RATES[version]?.[rateIndex] ?? null;
+  return MPEG_RATES.get(version)?.[rateIndex] ?? null;
 }
 
 function sniffMpeg(bytes: Uint8Array): number | null {

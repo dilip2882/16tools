@@ -217,54 +217,54 @@ function unitedKingdom(body: string): boolean | null {
   return sum % 97 === 0 || (sum + 55) % 97 === 0;
 }
 
-export const VAT_RULES: Readonly<Record<string, VatRule>> = {
-  AT: { shape: 'U12345678', pattern: /^U\d{8}$/u, check: austria },
-  BE: { shape: '0123456789', pattern: /^[01]\d{9}$/u, check: belgium },
-  BG: { shape: '123456789', pattern: /^\d{9,10}$/u, check: bulgaria },
-  CY: { shape: '12345678X', pattern: /^[013-59]\d{7}[A-Z]$/u, check: cyprus },
-  CZ: { shape: '12345678', pattern: /^\d{8,10}$/u, check: czechia },
-  DE: { shape: '123456789', pattern: /^[1-9]\d{8}$/u, check: mod11_10Valid },
-  DK: { shape: '12345678', pattern: /^[1-9]\d{7}$/u, check: denmark },
-  EE: { shape: '101234567', pattern: /^10\d{7}$/u, check: estonia },
-  EL: { shape: '123456789', pattern: /^\d{9}$/u, check: greece },
-  ES: { shape: 'X1234567X', pattern: /^[A-Z0-9]\d{7}[A-Z0-9]$/u, check: spain },
-  FI: { shape: '12345678', pattern: /^\d{8}$/u, check: finland },
-  FR: {
+export const VAT_RULES = new Map<string, VatRule>([
+  ["AT", { shape: 'U12345678', pattern: /^U\d{8}$/u, check: austria }],
+  ["BE", { shape: '0123456789', pattern: /^[01]\d{9}$/u, check: belgium }],
+  ["BG", { shape: '123456789', pattern: /^\d{9,10}$/u, check: bulgaria }],
+  ["CY", { shape: '12345678X', pattern: /^[013-59]\d{7}[A-Z]$/u, check: cyprus }],
+  ["CZ", { shape: '12345678', pattern: /^\d{8,10}$/u, check: czechia }],
+  ["DE", { shape: '123456789', pattern: /^[1-9]\d{8}$/u, check: mod11_10Valid }],
+  ["DK", { shape: '12345678', pattern: /^[1-9]\d{7}$/u, check: denmark }],
+  ["EE", { shape: '101234567', pattern: /^10\d{7}$/u, check: estonia }],
+  ["EL", { shape: '123456789', pattern: /^\d{9}$/u, check: greece }],
+  ["ES", { shape: 'X1234567X', pattern: /^[A-Z0-9]\d{7}[A-Z0-9]$/u, check: spain }],
+  ["FI", { shape: '12345678', pattern: /^\d{8}$/u, check: finland }],
+  ["FR", {
     shape: '12345678901',
     pattern: /^[0-9A-HJ-NP-Z]{2}\d{9}$/u,
     check: france,
-  },
-  HR: { shape: '12345678901', pattern: /^\d{11}$/u, check: mod11_10Valid },
-  HU: { shape: '12345678', pattern: /^\d{8}$/u, check: hungary },
-  IE: {
+  }],
+  ["HR", { shape: '12345678901', pattern: /^\d{11}$/u, check: mod11_10Valid }],
+  ["HU", { shape: '12345678', pattern: /^\d{8}$/u, check: hungary }],
+  ["IE", {
     shape: '1234567T',
     pattern: /^(\d{7}[A-W][A-IW]?|\d[A-Z+*]\d{5}[A-W])$/u,
     check: ireland,
-  },
-  IT: { shape: '12345678901', pattern: /^\d{11}$/u, check: luhnValid },
-  LT: { shape: '123456715', pattern: /^(\d{7}1\d|\d{10}1\d)$/u, check: lithuania },
-  LU: { shape: '12345678', pattern: /^\d{8}$/u, check: luxembourg },
-  LV: { shape: '12345678901', pattern: /^\d{11}$/u, check: latvia },
-  MT: { shape: '12345678', pattern: /^[1-9]\d{7}$/u, check: malta },
-  NL: { shape: '123456789B01', pattern: /^\d{9}B\d{2}$/u, check: netherlands },
-  PL: { shape: '1234567890', pattern: /^\d{10}$/u, check: poland },
-  PT: { shape: '123456789', pattern: /^[1-9]\d{8}$/u, check: portugal },
-  RO: { shape: '12345678', pattern: /^[1-9]\d{1,9}$/u, check: romania },
-  SE: { shape: '123456789001', pattern: /^\d{10}01$/u, check: sweden },
-  SI: { shape: '12345678', pattern: /^[1-9]\d{7}$/u, check: slovenia },
-  SK: { shape: '1234567890', pattern: /^[1-9]\d[2-47-9]\d{7}$/u, check: slovakia },
-  GB: {
+  }],
+  ["IT", { shape: '12345678901', pattern: /^\d{11}$/u, check: luhnValid }],
+  ["LT", { shape: '123456715', pattern: /^(\d{7}1\d|\d{10}1\d)$/u, check: lithuania }],
+  ["LU", { shape: '12345678', pattern: /^\d{8}$/u, check: luxembourg }],
+  ["LV", { shape: '12345678901', pattern: /^\d{11}$/u, check: latvia }],
+  ["MT", { shape: '12345678', pattern: /^[1-9]\d{7}$/u, check: malta }],
+  ["NL", { shape: '123456789B01', pattern: /^\d{9}B\d{2}$/u, check: netherlands }],
+  ["PL", { shape: '1234567890', pattern: /^\d{10}$/u, check: poland }],
+  ["PT", { shape: '123456789', pattern: /^[1-9]\d{8}$/u, check: portugal }],
+  ["RO", { shape: '12345678', pattern: /^[1-9]\d{1,9}$/u, check: romania }],
+  ["SE", { shape: '123456789001', pattern: /^\d{10}01$/u, check: sweden }],
+  ["SI", { shape: '12345678', pattern: /^[1-9]\d{7}$/u, check: slovenia }],
+  ["SK", { shape: '1234567890', pattern: /^[1-9]\d[2-47-9]\d{7}$/u, check: slovakia }],
+  ["GB", {
     shape: '123456789',
     pattern: /^(\d{9}|\d{12}|GD[0-4]\d{2}|HA[5-9]\d{2})$/u,
     check: unitedKingdom,
-  },
-  XI: {
+  }],
+  ["XI", {
     shape: '123456789',
     pattern: /^(\d{9}|\d{12}|GD[0-4]\d{2}|HA[5-9]\d{2})$/u,
     check: unitedKingdom,
-  },
-};
+  }],
+]);
 
 export function ruleFor(code: string): VatRule | undefined {
-  return Object.prototype.hasOwnProperty.call(VAT_RULES, code) ? VAT_RULES[code] : undefined;
+  return VAT_RULES.has(code) ? VAT_RULES.get(code) : undefined;
 }

@@ -34,12 +34,14 @@ const BOX_MAX_CHARS = 28;
 const FLAG_ORDER = 'dgimsuvy';
 const SYNTAX_CHARS = '^$\\.*+?()[]{}|/-';
 
+export interface ReadInput { source: string; flags: string }
+
 /**
  * Reads what the person typed: a bare pattern, or a literal such as /a+b/gi whose flags are then
  * added to the ones in the flags box. Known flags come back in a fixed order, each once; anything
  * else is kept so that the browser's own check reports it.
  */
-export function readInput(pattern: string, flags: string): { source: string; flags: string } {
+export function readInput(pattern: string, flags: string): ReadInput {
   let source = pattern;
   let all = flags.replaceAll(/\s+/g, '');
   const literal = /^\/([\s\S]+)\/([dgimsuvy]*)$/.exec(pattern.trim());
@@ -93,9 +95,8 @@ function listOf(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
-function isCharNode(value: unknown): value is CharNode {
+function isCharNode(value: RawNode): value is CharNode {
   return (
-    isRawNode(value) &&
     value.type === 'Char' &&
     typeof value.value === 'string' &&
     typeof value.kind === 'string'
@@ -103,6 +104,7 @@ function isCharNode(value: unknown): value is CharNode {
 }
 
 function charNodeOf(value: unknown): CharNode | null {
+  if (!isRawNode(value)) return null;
   return isCharNode(value) ? value : null;
 }
 
@@ -144,7 +146,7 @@ function wellFormed(text: string): boolean {
  * With the u or v flag, a character outside the Basic Multilingual Plane is one character, but the
  * parser reads a typed one as two halves: hand it over as a \u{…} escape instead.
  */
-function prepare(source: string, unicode: boolean): { text: string; map: number[] } {
+function prepare(source: string, unicode: boolean) {
   let text = '';
   const map: number[] = [];
   let inClass = false;
@@ -377,21 +379,21 @@ function visible(code: number): string | null {
   return printable(char) ? char : null;
 }
 
-const META: Record<string, (ctx: Context) => string> = {
-  '.': (ctx) => (ctx.dotAll ? s.anyCharDotAll : s.anyChar),
-  '\\d': () => s.digit,
-  '\\D': () => s.notDigit,
-  '\\w': () => s.word,
-  '\\W': () => s.notWord,
-  '\\s': () => s.space,
-  '\\S': () => s.notSpace,
-  '\\n': () => s.newline,
-  '\\r': () => s.carriageReturn,
-  '\\t': () => s.tab,
-  '\\v': () => s.verticalTab,
-  '\\f': () => s.formFeed,
-  '\\b': () => s.backspace,
-};
+const META = new Map<string, (ctx: Context) => string>([
+  ['.', (ctx) => (ctx.dotAll ? s.anyCharDotAll : s.anyChar)],
+  ['\\d', () => s.digit],
+  ['\\D', () => s.notDigit],
+  ['\\w', () => s.word],
+  ['\\W', () => s.notWord],
+  ['\\s', () => s.space],
+  ['\\S', () => s.notSpace],
+  ['\\n', () => s.newline],
+  ['\\r', () => s.carriageReturn],
+  ['\\t', () => s.tab],
+  ['\\v', () => s.verticalTab],
+  ['\\f', () => s.formFeed],
+  ['\\b', () => s.backspace],
+]);
 
 function explainChar(node: CharNode, ctx: Context): Token {
   const source = sourceOf(node, ctx);
@@ -409,7 +411,7 @@ function explainChar(node: CharNode, ctx: Context): Token {
       return token(s.literalChar(char, ctx.ignoreCase && hasCase(char)));
     }
     case 'meta': {
-      const describe = META[node.value];
+      const describe = META.get(node.value);
       return token(describe ? describe(ctx) : s.unknownPart(node.value));
     }
     case 'control':
@@ -533,12 +535,7 @@ function explainProperty(node: RawNode): string {
   return s.propertyValue(name, value, negative);
 }
 
-function quantifierOf(value: unknown): {
-  text: string;
-  min: number;
-  max: number | null;
-  greedy: boolean;
-} {
+function quantifierOf(value: unknown) {
   const q = rawNodeOf(value);
   if (!q) return { text: '', min: 0, max: null, greedy: true };
   const greedy = q.greedy !== false;
@@ -873,22 +870,22 @@ export async function explainRegex(source: string, flags: string): Promise<Expla
   };
 }
 
-const FLAG_TEXT: Record<string, string> = {
-  d: s.flagD,
-  g: s.flagG,
-  i: s.flagI,
-  m: s.flagM,
-  s: s.flagS,
-  u: s.flagU,
-  v: s.flagV,
-  y: s.flagY,
-};
+const FLAG_TEXT = new Map<string, string>([
+  ["d", s.flagD],
+  ["g", s.flagG],
+  ["i", s.flagI],
+  ["m", s.flagM],
+  ["s", s.flagS],
+  ["u", s.flagU],
+  ["v", s.flagV],
+  ["y", s.flagY],
+]);
 
 /** The summary, the figures and the flags, for the shared readout. */
 export function explanationReadout(result: Explanation): Readout {
   const flagRows = Array.from(result.flags).map((flag) => ({
     label: flag,
-    value: FLAG_TEXT[flag] ?? flag,
+    value: FLAG_TEXT.get(flag) ?? flag,
   }));
   return {
     summary: { tone: 'ok', text: s.summary(result.parts, result.groups) },

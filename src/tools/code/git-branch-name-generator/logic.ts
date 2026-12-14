@@ -5,25 +5,25 @@ import type { Inputs } from './options';
 import { s } from './strings';
 
 /** Letters that Unicode decomposition does not reduce to plain Latin. */
-const FOLD: Record<string, string> = {
-  ß: 'ss',
-  ẞ: 'SS',
-  æ: 'ae',
-  Æ: 'AE',
-  œ: 'oe',
-  Œ: 'OE',
-  ø: 'o',
-  Ø: 'O',
-  đ: 'd',
-  Đ: 'D',
-  ł: 'l',
-  Ł: 'L',
-  þ: 'th',
-  Þ: 'TH',
-  ð: 'd',
-  Ð: 'D',
-  ı: 'i',
-};
+const FOLD = new Map<string, string>([
+  ["ß", 'ss'],
+  ["ẞ", 'SS'],
+  ["æ", 'ae'],
+  ["Æ", 'AE'],
+  ["œ", 'oe'],
+  ["Œ", 'OE'],
+  ["ø", 'o'],
+  ["Ø", 'O'],
+  ["đ", 'd'],
+  ["Đ", 'D'],
+  ["ł", 'l'],
+  ["Ł", 'L'],
+  ["þ", 'th'],
+  ["Þ", 'TH'],
+  ["ð", 'd'],
+  ["Ð", 'D'],
+  ["ı", 'i'],
+]);
 
 export interface Slug { words: string[]; dropped: boolean }
 
@@ -32,7 +32,7 @@ export function slugWords(text: string): Slug {
   const folded = text
     .normalize('NFKD')
     .replaceAll(/\p{M}+/gu, '')
-    .replaceAll(/[ßẞæÆœŒøØđĐłŁþÞðÐı]/g, (letter) => FOLD[letter] ?? '');
+    .replaceAll(/[ßẞæÆœŒøØđĐłŁþÞðÐı]/g, (letter) => FOLD.get(letter) ?? '');
   const words = folded.split(/[^A-Za-z0-9]+/).filter(Boolean);
   const dropped = /[^\x20-\x7E\s]/.test(folded.replaceAll(/[A-Za-z0-9]/g, ''));
   return { words, dropped };

@@ -67,7 +67,7 @@ function lookupTable(alphabet: string): Int8Array {
 
 const Z85_TABLE = lookupTable(Z85_ALPHABET);
 
-function maxChunkDigits(radix: number): { digits: number; base: number } {
+function maxChunkDigits(radix: number) {
   let digits = 1;
   let base = radix;
   while (base * radix <= Number.MAX_SAFE_INTEGER) {

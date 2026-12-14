@@ -165,8 +165,10 @@ function sum(pieces: readonly Piece[]): number {
   return total;
 }
 
+export interface NaturalWidths { min: number; max: number }
+
 /** The narrowest a column can be without splitting a word, and the width of its longest line. */
-export function naturalWidths(prepared: Prepared): { min: number; max: number } {
+export function naturalWidths(prepared: Prepared): NaturalWidths {
   let min = 0;
   let max = 0;
   let line = 0;

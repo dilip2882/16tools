@@ -30,6 +30,8 @@ function cornerRadius(shape: Shape, side: number, outerSide: number, inset: numb
   return Math.max(0, outerSide * ROUNDED_CORNER - inset);
 }
 
+export interface AvatarGeometry { outer: Box; inner: Box; ring: number }
+
 /**
  * The outer shape (the ring's outside edge) and the inner one the photo
  * fills. The ring is the difference between them.
@@ -38,7 +40,7 @@ export function avatarGeometry(
   side: number,
   ringPercent: number,
   shape: Shape,
-): { outer: Box; inner: Box; ring: number } {
+): AvatarGeometry {
   // Never let the ring eat more than a third of the picture.
   const ring = Math.min(side / 3, (side * clamp(ringPercent, 0, 15)) / 100);
   const innerSide = side - 2 * ring;

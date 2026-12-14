@@ -356,35 +356,35 @@ export function plainCodecString(fourcc: string): string | null {
 
 /** The family of a Matroska CodecID. Ids are matched on their documented prefixes. */
 export function familyOfMatroskaId(id: string): CodecFamily | null {
-  const exact: Record<string, CodecFamily> = {
-    V_VP8: 'vp8',
-    V_VP9: 'vp9',
-    V_AV1: 'av1',
-    'V_MPEG4/ISO/AVC': 'h264',
-    'V_MPEGH/ISO/HEVC': 'hevc',
-    V_MPEG1: 'mpeg1',
-    V_MPEG2: 'mpeg2',
-    V_THEORA: 'theora',
-    V_PRORES: 'prores',
-    V_MJPEG: 'mjpeg',
-    A_OPUS: 'opus',
-    A_VORBIS: 'vorbis',
-    A_FLAC: 'flac',
-    A_ALAC: 'alac',
-    A_AC3: 'ac3',
-    A_EAC3: 'eac3',
-    A_DTS: 'dts',
-    A_TRUEHD: 'truehd',
-    'A_MPEG/L3': 'mp3',
-    'A_MPEG/L2': 'mp2',
-    'S_TEXT/UTF8': 'srt',
-    'S_TEXT/ASS': 'ass',
-    'S_TEXT/SSA': 'ass',
-    'S_TEXT/WEBVTT': 'webvtt',
-    S_VOBSUB: 'vobsub',
-    'S_HDMV/PGS': 'pgs',
-  };
-  const found = Object.prototype.hasOwnProperty.call(exact, id) ? exact[id] : undefined;
+  const exact = new Map<string, CodecFamily>([
+    ["V_VP8", 'vp8'],
+    ["V_VP9", 'vp9'],
+    ["V_AV1", 'av1'],
+    ['V_MPEG4/ISO/AVC', 'h264'],
+    ['V_MPEGH/ISO/HEVC', 'hevc'],
+    ["V_MPEG1", 'mpeg1'],
+    ["V_MPEG2", 'mpeg2'],
+    ["V_THEORA", 'theora'],
+    ["V_PRORES", 'prores'],
+    ["V_MJPEG", 'mjpeg'],
+    ["A_OPUS", 'opus'],
+    ["A_VORBIS", 'vorbis'],
+    ["A_FLAC", 'flac'],
+    ["A_ALAC", 'alac'],
+    ["A_AC3", 'ac3'],
+    ["A_EAC3", 'eac3'],
+    ["A_DTS", 'dts'],
+    ["A_TRUEHD", 'truehd'],
+    ['A_MPEG/L3', 'mp3'],
+    ['A_MPEG/L2', 'mp2'],
+    ['S_TEXT/UTF8', 'srt'],
+    ['S_TEXT/ASS', 'ass'],
+    ['S_TEXT/SSA', 'ass'],
+    ['S_TEXT/WEBVTT', 'webvtt'],
+    ["S_VOBSUB", 'vobsub'],
+    ['S_HDMV/PGS', 'pgs'],
+  ]);
+  const found = exact.has(id) ? exact.get(id) : undefined;
   if (found) return found;
   if (id.startsWith('V_MPEG4/ISO/')) return 'mpeg4';
   if (id.startsWith('A_AAC')) return 'aac';

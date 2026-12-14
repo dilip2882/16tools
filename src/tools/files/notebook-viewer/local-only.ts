@@ -17,7 +17,9 @@ function isEmbedded(value: string): boolean {
   return /^\s*data:image\//i.test(value);
 }
 
-export function keepLocalOnly(html: string): { html: string; removed: number } {
+export interface KeepLocalOnly { html: string; removed: number }
+
+export function keepLocalOnly(html: string): KeepLocalOnly {
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
   let removed = 0;
   for (const element of Array.from(doc.body.querySelectorAll(MEDIA))) {

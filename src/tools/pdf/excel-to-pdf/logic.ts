@@ -172,7 +172,7 @@ function tableOf(
   includeHidden: boolean,
   letters: boolean,
   label: string,
-): { table: Table | null; hiddenRows: number; hiddenColumns: number } {
+) {
   const keepRow = (row: number) => includeHidden || !sheet.hiddenRows.has(row);
   const keepColumn = (column: number) => includeHidden || !sheet.hiddenColumns.has(column);
   const hiddenRows = includeHidden ? 0 : countWithText(sheet, sheet.hiddenRows);

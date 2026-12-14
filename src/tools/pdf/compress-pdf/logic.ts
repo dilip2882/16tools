@@ -78,6 +78,8 @@ export function outputName(name: string): string {
   return withSuffix(`${base}.pdf`, s.outputSuffix);
 }
 
+export interface FlattenPixels { width: number; height: number }
+
 /**
  * Pixel size of a page of `width` x `height` points drawn at `dpi`. Refuses a
  * page that would be larger than iPhones can draw, naming the page.
@@ -87,7 +89,7 @@ export function flattenPixels(
   width: number,
   height: number,
   dpi: number,
-): { width: number; height: number } {
+): FlattenPixels {
   const pixelsWide = Math.max(1, Math.ceil((width * dpi) / 72));
   const pixelsHigh = Math.max(1, Math.ceil((height * dpi) / 72));
   if (pixelsWide > 16_384 || pixelsHigh > 16_384 || pixelsWide * pixelsHigh > CANVAS_PIXEL_LIMIT) {

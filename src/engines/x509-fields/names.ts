@@ -22,21 +22,21 @@ type Encoding = 'directory' | 'printable' | 'ia5' | 'country';
 interface Rule { max: number; encoding: Encoding }
 
 // Upper bounds from RFC 5280 Appendix A where it sets one; DC is one DNS label.
-const RULES: Readonly<Record<string, Rule>> = {
-  '2.5.4.3': { max: 64, encoding: 'directory' },
-  '2.5.4.5': { max: 64, encoding: 'printable' },
-  '2.5.4.6': { max: 2, encoding: 'country' },
-  '2.5.4.7': { max: 128, encoding: 'directory' },
-  '2.5.4.8': { max: 128, encoding: 'directory' },
-  '2.5.4.10': { max: 64, encoding: 'directory' },
-  '2.5.4.11': { max: 64, encoding: 'directory' },
-  '2.5.4.12': { max: 64, encoding: 'directory' },
-  '2.5.4.17': { max: 40, encoding: 'directory' },
-  '2.5.4.46': { max: 64, encoding: 'printable' },
-  '0.9.2342.19200300.100.1.25': { max: 63, encoding: 'ia5' },
-  '1.2.840.113549.1.9.1': { max: 255, encoding: 'ia5' },
-  '1.3.6.1.4.1.311.60.2.1.3': { max: 2, encoding: 'country' },
-};
+const RULES = new Map<string, Rule>([
+  ['2.5.4.3', { max: 64, encoding: 'directory' }],
+  ['2.5.4.5', { max: 64, encoding: 'printable' }],
+  ['2.5.4.6', { max: 2, encoding: 'country' }],
+  ['2.5.4.7', { max: 128, encoding: 'directory' }],
+  ['2.5.4.8', { max: 128, encoding: 'directory' }],
+  ['2.5.4.10', { max: 64, encoding: 'directory' }],
+  ['2.5.4.11', { max: 64, encoding: 'directory' }],
+  ['2.5.4.12', { max: 64, encoding: 'directory' }],
+  ['2.5.4.17', { max: 40, encoding: 'directory' }],
+  ['2.5.4.46', { max: 64, encoding: 'printable' }],
+  ['0.9.2342.19200300.100.1.25', { max: 63, encoding: 'ia5' }],
+  ['1.2.840.113549.1.9.1', { max: 255, encoding: 'ia5' }],
+  ['1.3.6.1.4.1.311.60.2.1.3', { max: 2, encoding: 'country' }],
+]);
 const DEFAULT_RULE: Rule = { max: 256, encoding: 'directory' };
 
 // Name-field OIDs are the ones before the extensions in the table (2.5.4.*, DC, UID, e-mail, EV).
@@ -98,7 +98,7 @@ export function checkName(attributes: readonly NameAttribute[]): NameAttribute[]
     const oid = nameTypeOid(type);
     if (!oid) throw new ToolError(s.unknownNameType(type));
     const name = oidLabel(oid);
-    const rule = RULES[oid] ?? DEFAULT_RULE;
+    const rule = RULES.get(oid) ?? DEFAULT_RULE;
     if (value === '') throw new ToolError(s.emptyNameValue(name));
     if (CONTROL.test(value)) throw new ToolError(s.controlCharacter(name));
     if (rule.encoding === 'country') {
@@ -132,7 +132,7 @@ export async function buildName(
   const { pkijs, asn1js } = await loadPki();
   const rdns = fields.map(({ type, value }) => {
     const oid = nameTypeOid(type) ?? type;
-    const encoding = (RULES[oid] ?? DEFAULT_RULE).encoding;
+    const encoding = (RULES.get(oid) ?? DEFAULT_RULE).encoding;
     const asn1Value =
       encoding === 'ia5'
         ? new asn1js.IA5String({ value })
@@ -148,7 +148,7 @@ export async function buildName(
   return pkijs.RelativeDistinguishedNames.fromBER(der);
 }
 
-function attributeValue(field: AttributeTypeAndValue): { value: string; encoded?: boolean } {
+function attributeValue(field: AttributeTypeAndValue) {
   const asn1 = field.value as unknown as {
     valueBlock?: { value?: unknown };
     toBER?: () => ArrayBuffer;

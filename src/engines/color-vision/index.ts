@@ -200,7 +200,7 @@ let decode: Float32Array | null = null;
 let encode: Uint8Array | null = null;
 const ENCODE_STEPS = 65535;
 
-function tables(): { decode: Float32Array; encode: Uint8Array } {
+function tables() {
   if (!decode || !encode) {
     decode = new Float32Array(256);
     for (let index = 0; index < 256; index += 1) decode[index] = toLinear(index / 255);

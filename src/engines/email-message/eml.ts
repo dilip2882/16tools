@@ -74,6 +74,8 @@ export interface RawFile {
   message: boolean;
 }
 
+export interface ArrangeFiles { attachments: EmailFile[]; inlineImages: EmailFile[] }
+
 /**
  * Names the files of a message and separates the images its HTML shows by
  * Content-ID from the attachments. Names are unique across both lists.
@@ -81,7 +83,7 @@ export interface RawFile {
 export function arrangeFiles(
   files: RawFile[],
   html: string | null,
-): { attachments: EmailFile[]; inlineImages: EmailFile[] } {
+): ArrangeFiles {
   const inline = files.map(
     (file) => INLINE_IMAGE.test(file.type) && referencedBy(html, file.contentId),
   );

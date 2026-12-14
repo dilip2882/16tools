@@ -91,7 +91,7 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
 const cellEms = (content: number) => content + 2 * PAD_X;
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
 
-function bounds(natural: Natural): { lo: number; hi: number } {
+function bounds(natural: Natural) {
   const hi = clamp(natural.max, MIN_EMS, CAP_EMS);
   const lo = clamp(Math.max(natural.min, Math.min(natural.max, WRAP_EMS)), MIN_EMS, hi);
   return { lo, hi };
@@ -376,7 +376,7 @@ function paginate(
   headerCount: number,
   available: number,
   size: number,
-): { chunks: Chunk[]; repeated: boolean; splitRows: number } {
+) {
   let header = 0;
   for (let row = 0; row < headerCount; row += 1) header += heights[row] ?? 0;
   const repeated = headerCount > 0 && header <= available * HEADER_SHARE + EPSILON;
@@ -431,6 +431,8 @@ function paginate(
   return { chunks, repeated, splitRows };
 }
 
+export interface PlanSheets { document: PagedDocument; report: LayoutReport }
+
 /**
  * Plans the pages of every table: measures, picks the orientation and the columns, paginates,
  * and returns the pages as a generator for `composePages`, with a report of what it did.
@@ -440,7 +442,7 @@ export function planSheets(
   options: SheetLayoutOptions,
   metrics: FontMetrics,
   progress: (fraction: number) => void = () => {},
-): { document: PagedDocument; report: LayoutReport } {
+): PlanSheets {
   const found = collector();
   const totalRows = Math.max(
     1,

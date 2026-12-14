@@ -107,6 +107,8 @@ export function placePage(
   };
 }
 
+export interface RenderSize { width: number; height: number; scale: number }
+
 /**
  * The pixel size to draw a page at, and the scale from points: the chosen
  * resolution, reduced in proportion when a large page would pass what an
@@ -116,7 +118,7 @@ export function renderSize(
   widthPt: number,
   heightPt: number,
   dpi: number,
-): { width: number; height: number; scale: number } {
+): RenderSize {
   let scale = dpi / 72;
   const fit = Math.min(
     MAX_SIDE / (widthPt * scale),

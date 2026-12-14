@@ -69,7 +69,7 @@ function entropyByEnumeration(poolSizes: readonly number[], length: number): num
 function entropyByMix(
   poolSizes: readonly number[],
   length: number,
-): { bits: number; probability: number } {
+) {
   const types = poolSizes.length;
   const everything = poolSizes.reduce((sum, size) => sum + size, 0);
   const logFactorial = [0];

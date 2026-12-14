@@ -48,6 +48,8 @@ export function encodeText(text: string, urlSafe = false): string {
   return bytesToBase64(new TextEncoder().encode(text), urlSafe);
 }
 
+export interface DecodeText { text: string | null; bytes: Uint8Array<ArrayBuffer> }
+
 /**
  * The text some Base64 stands for, or null when the bytes are not valid UTF-8
  * (a file or a key rather than a message). Throws like `base64ToBytes`.
@@ -55,7 +57,7 @@ export function encodeText(text: string, urlSafe = false): string {
  * A leading byte order mark is kept as U+FEFF. By default TextDecoder drops
  * those three bytes, and the text would no longer encode back to its input.
  */
-export function decodeText(text: string): { text: string | null; bytes: Uint8Array<ArrayBuffer> } {
+export function decodeText(text: string): DecodeText {
   const bytes = base64ToBytes(text);
   try {
     return {

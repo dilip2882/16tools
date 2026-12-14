@@ -2,8 +2,10 @@ import { livePages, pdfFileName, type PageEntry, type PageList } from '@/engines
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
+export interface CountMarked { deleted: number; kept: number }
+
 /** How many pages are marked for deletion and how many are left. */
-export function countMarked(list: PageList): { deleted: number; kept: number } {
+export function countMarked(list: PageList): CountMarked {
   const kept = livePages(list).length;
   return { deleted: list.pages.length - kept, kept };
 }
@@ -14,6 +16,8 @@ export function deletionNote(list: PageList): string | undefined {
   return deleted === 0 ? undefined : s.note(deleted, kept);
 }
 
+export interface DeletionPlan { files: { name: string; pages: PageEntry[] }[] }
+
 /**
  * What to write: the pages that are not marked, in the order of the file, as
  * "<name>-pages-deleted.pdf". Refuses when nothing is marked (the result would
@@ -22,7 +26,7 @@ export function deletionNote(list: PageList): string | undefined {
 export function deletionPlan(
   list: PageList,
   fileName: string,
-): { files: { name: string; pages: PageEntry[] }[] } {
+): DeletionPlan {
   const { deleted, kept } = countMarked(list);
   if (deleted === 0) throw new ToolError(s.nothingMarked, { detail: s.nothingMarkedDetail });
   if (kept === 0) throw new ToolError(s.everythingMarked, { detail: s.everythingMarkedDetail });

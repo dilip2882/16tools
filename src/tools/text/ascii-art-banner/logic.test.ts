@@ -40,29 +40,29 @@ describe('the font list', () => {
   const require = createRequire(import.meta.url);
   const dir = require.resolve('figlet/importable-fonts/Letter.js').replace(/Letter\.js$/, '');
   const headerOf = (file: string) => readFileSync(`${dir}${file}.js`, 'utf8').slice(0, 1500);
-  const fileNames: Record<string, string> = {
-    'ansi-compact': 'ANSI Compact',
-    classy: 'Classy',
-    'coder-mini': 'Coder Mini',
-    emboss: 'Emboss',
-    'emboss-2': 'Emboss 2',
-    future: 'Future',
-    'future-smooth': 'Future Smooth',
-    'future-thin': 'Future Thin',
-    pagga: 'Pagga',
-    'small-block': 'Small Block',
-    'small-braille': 'Small Braille',
-    letter: 'Letter',
-  };
+  const fileNames = new Map<string, string>([
+    ['ansi-compact', 'ANSI Compact'],
+    ["classy", 'Classy'],
+    ['coder-mini', 'Coder Mini'],
+    ["emboss", 'Emboss'],
+    ['emboss-2', 'Emboss 2'],
+    ["future", 'Future'],
+    ['future-smooth', 'Future Smooth'],
+    ['future-thin', 'Future Thin'],
+    ["pagga", 'Pagga'],
+    ['small-block', 'Small Block'],
+    ['small-braille', 'Small Braille'],
+    ["letter", 'Letter'],
+  ]);
 
   it('offers exactly the fields’ fonts, each with a credit', () => {
-    expect(FONT_IDS.toSorted()).toEqual(Object.keys(fileNames).toSorted());
+    expect(FONT_IDS.toSorted()).toEqual([...fileNames.keys()].toSorted());
     for (const id of FONT_IDS) expect(FONTS[id].credit.length).toBeGreaterThan(20);
   });
 
   it('offers only fonts whose header lets them be passed on', () => {
     for (const id of FONT_IDS) {
-      const header = headerOf(fileNames[id] ?? '');
+      const header = headerOf(fileNames.get(id) ?? '');
       expect(
         /free to use and distribute \/ MIT License|You can redistribute it and\/or modify it/.test(
           header,
@@ -74,7 +74,7 @@ describe('the font list', () => {
 
   it('credits the author named in each header', () => {
     for (const id of FONT_IDS) {
-      const header = headerOf(fileNames[id] ?? '');
+      const header = headerOf(fileNames.get(id) ?? '');
       const author = /Loic Cressot|Francesco Poli|Sam Hocevar/.exec(header)?.[0];
       expect(author, id).toBeDefined();
       expect(FONTS[id].credit).toContain(author);

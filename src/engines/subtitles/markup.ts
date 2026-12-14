@@ -38,20 +38,20 @@ export function balanceTags(text: string): string {
   return out.replaceAll(/<([ibu])><\/\1>/g, '');
 }
 
-const ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-  lrm: '‎',
-  rlm: '‏',
-};
+const ENTITIES = new Map<string, string>([
+  ["amp", '&'],
+  ["lt", '<'],
+  ["gt", '>'],
+  ["quot", '"'],
+  ["apos", "'"],
+  ["nbsp", ' '],
+  ["lrm", '‎'],
+  ["rlm", '‏'],
+]);
 
 function decodeEntities(text: string): string {
   return text.replaceAll(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]+));/gi, (whole, dec, hex, name) => {
-    if (typeof name === 'string') return ENTITIES[name.toLowerCase()] ?? whole;
+    if (typeof name === 'string') return ENTITIES.get(name.toLowerCase()) ?? whole;
     const code = dec ? Number(dec) : Number.parseInt(String(hex), 16);
     return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff)
       ? String.fromCodePoint(code)

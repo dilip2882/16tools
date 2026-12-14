@@ -233,6 +233,8 @@ export function spectrogram(
   };
 }
 
+export interface AverageSpectrum { db: Float32Array; binHz: number }
+
 /**
  * The average power spectrum of the whole sound, in dB (Welch's method: the
  * mean of overlapping windowed frames, at most `maxFrames` of them spread
@@ -246,7 +248,7 @@ export function averageSpectrum(
     window = 'hann',
     maxFrames = 2048,
   }: { windowSize: number; window?: WindowKind; maxFrames?: number },
-): { db: Float32Array; binHz: number } {
+): AverageSpectrum {
   if (!isPowerOfTwo(windowSize) || windowSize < MIN_WINDOW || windowSize > MAX_WINDOW) {
     throw new RangeError('The window size must be a power of two from 64 to 32,768');
   }

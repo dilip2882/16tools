@@ -43,11 +43,13 @@ const TARGET_MARGIN = 0.95;
 
 export { DEFAULT_REQUEST, makeRequest, NO_CAPABILITIES } from './request';
 
+export interface ResolveRange { start: number; end: number }
+
 /** The part of the video a request covers, checked: `[start, end)` in seconds. */
 export function resolveRange(
   duration: number,
   request: Pick<JobRequest, 'start' | 'end'>,
-): { start: number; end: number } {
+): ResolveRange {
   const start = Math.max(0, Number.isFinite(request.start) ? request.start : 0);
   if (start >= duration - TIME_EPSILON) throw new ToolError(s.startPastEnd);
   const asked = request.end === null || !Number.isFinite(request.end) ? duration : request.end;
@@ -72,6 +74,8 @@ export function needsPixels(request: JobRequest): boolean {
   );
 }
 
+export interface OutputFrameRate { rate: number | null; kept: boolean; capped: boolean }
+
 /**
  * The output frame rate for a re-encode, or null to keep every frame's own timing. A rate asked
  * for only ever lowers it (frames are dropped by timestamp, never repeated): one at or above the
@@ -81,7 +85,7 @@ export function needsPixels(request: JobRequest): boolean {
 export function outputFrameRate(
   sourceRate: number | null,
   request: Pick<JobRequest, 'frameRate' | 'speed'>,
-): { rate: number | null; kept: boolean; capped: boolean } {
+): OutputFrameRate {
   const speed = request.speed > 0 ? request.speed : 1;
   const source = sourceRate && sourceRate > 0 ? sourceRate : null;
   const ceiling = Math.max(MAX_OUTPUT_RATE, source ?? 0);
@@ -118,6 +122,8 @@ function codedSize(video: VideoTrackFacts, source: 'samples' | 'element') {
   };
 }
 
+export interface EncodeGeometry { width: number; height: number; transform: FrameTransform | null; rotation: Rotation }
+
 /**
  * The output picture of a re-encode: its size, the drawing that makes each frame (null when the
  * decoded frames can go to the encoder as they are), and the rotation written as a setting.
@@ -129,7 +135,7 @@ export function encodeGeometry(
   request: JobRequest,
   source: 'samples' | 'element',
   container: OutputContainer,
-): { width: number; height: number; transform: FrameTransform | null; rotation: Rotation } {
+): EncodeGeometry {
   const coded = codedSize(video, source);
   const draw =
     request.bakeRotation ||
@@ -168,11 +174,13 @@ export function encodeGeometry(
   return { width, height, transform, rotation };
 }
 
+export interface ProbeSize { width: number; height: number; frameRate: number }
+
 /** The size to ask encoders about before a container is chosen: the turned, drawn picture. */
 export function probeSize(
   video: VideoTrackFacts,
   request: JobRequest,
-): { width: number; height: number; frameRate: number } {
+): ProbeSize {
   const g = drawnSize(
     video,
     extrasRequest(request, (r) => drawnSize(video, r)),
@@ -444,13 +452,15 @@ function encodeAudioPlan(
   };
 }
 
+export interface ElementFrameTimes { rate: number; times: number[] }
+
 /**
  * The source times at which frames are taken from a playing <video> for an element-source plan,
  * and how many a second of source that is. The output's fixed rate counts frames per second of
  * output, and a second of output spans `speed` seconds of source, so the source is sampled at
  * the output rate divided by the speed: one seek per output frame, at most `ELEMENT_MAX_RATE`.
  */
-export function elementFrameTimes(plan: Plan): { rate: number; times: number[] } {
+export function elementFrameTimes(plan: Plan): ElementFrameTimes {
   const outputRate = plan.video.mode === 'encode' ? (plan.video.frameRate ?? 30) : 30;
   const speed = (plan.end - plan.start) / Math.max(1e-6, plan.outputDuration);
   const rate = Math.min(ELEMENT_MAX_RATE, outputRate / Math.max(1e-6, speed));
@@ -460,6 +470,8 @@ export function elementFrameTimes(plan: Plan): { rate: number; times: number[] }
   }
   return { rate, times };
 }
+
+export interface PlanToSize { plan: Plan; videoBitrate: number; poor: boolean }
 
 /**
  * Plans a re-encode whose file should come out near `targetBytes`. The sound is planned first
@@ -474,7 +486,7 @@ export function planToSize(
   request: JobRequest,
   caps: Capabilities,
   targetBytes: number,
-): { plan: Plan; videoBitrate: number; poor: boolean } {
+): PlanToSize {
   const first = planJob(facts, { ...request, videoBitrate: MIN_VIDEO_BITRATE }, caps);
   const length = first.outputDuration;
   const audioBits =

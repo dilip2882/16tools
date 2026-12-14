@@ -9,7 +9,7 @@ import { code } from '@/lib/strings';
 const MAX_COLUMNS = 256;
 const MAX_ROW_SPAN = 1000;
 
-const RULE: Record<string, string> = { left: ':---', center: ':---:', right: '---:' };
+const RULE = new Map<string, string>([ ["left", ':---'], ["center", ':---:'], ["right", '---:'] ]);
 
 interface Cell { text: string; align: string }
 
@@ -81,7 +81,7 @@ export function pipeTable(table: Element, toMarkdown: (cell: Element) => string)
   if (!header || width === 0) return '';
   const cells = (line: (Cell | undefined)[]) =>
     Array.from({ length: width }, (_, i) => line[i]?.text ?? '');
-  const rule = Array.from({ length: width }, (_, i) => RULE[header[i]?.align ?? ''] ?? '---');
+  const rule = Array.from({ length: width }, (_, i) => RULE.get(header[i]?.align ?? '') ?? '---');
   const lines = [format(cells(header)), format(rule), ...body.map((line) => format(cells(line)))];
   return code`\n\n${lines.join('\n')}\n\n`;
 }

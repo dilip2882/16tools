@@ -24,31 +24,31 @@ const COLOR_ELEMENTS = new Set([
   'a:hslClr',
 ]);
 
-const PRESET: Readonly<Record<string, string>> = {
-  black: '000000',
-  white: 'FFFFFF',
-  red: 'FF0000',
-  green: '008000',
-  lime: '00FF00',
-  blue: '0000FF',
-  yellow: 'FFFF00',
-  cyan: '00FFFF',
-  magenta: 'FF00FF',
-  gray: '808080',
-  grey: '808080',
-  silver: 'C0C0C0',
-  maroon: '800000',
-  navy: '000080',
-  olive: '808000',
-  purple: '800080',
-  teal: '008080',
-  orange: 'FFA500',
-  darkGray: 'A9A9A9',
-  lightGray: 'D3D3D3',
-  darkBlue: '00008B',
-  darkRed: '8B0000',
-  darkGreen: '006400',
-};
+const PRESET = new Map<string, string>([
+  ["black", '000000'],
+  ["white", 'FFFFFF'],
+  ["red", 'FF0000'],
+  ["green", '008000'],
+  ["lime", '00FF00'],
+  ["blue", '0000FF'],
+  ["yellow", 'FFFF00'],
+  ["cyan", '00FFFF'],
+  ["magenta", 'FF00FF'],
+  ["gray", '808080'],
+  ["grey", '808080'],
+  ["silver", 'C0C0C0'],
+  ["maroon", '800000'],
+  ["navy", '000080'],
+  ["olive", '808000'],
+  ["purple", '800080'],
+  ["teal", '008080'],
+  ["orange", 'FFA500'],
+  ["darkGray", 'A9A9A9'],
+  ["lightGray", 'D3D3D3'],
+  ["darkBlue", '00008B'],
+  ["darkRed", '8B0000'],
+  ["darkGreen", '006400'],
+]);
 
 export const BLACK: Paint = { rgb: [0, 0, 0], alpha: 1 };
 export const WHITE: Paint = { rgb: [1, 1, 1], alpha: 1 };
@@ -179,7 +179,7 @@ export function colorOf(element: El, context: ColorContext): Paint | null {
       break;
     }
     case 'a:prstClr': {
-      const rgb = hexToRgb(PRESET[attr(element, 'val') ?? '']);
+      const rgb = hexToRgb(PRESET.get(attr(element, 'val') ?? ''));
       base = rgb ? { rgb, alpha: 1 } : null;
       break;
     }

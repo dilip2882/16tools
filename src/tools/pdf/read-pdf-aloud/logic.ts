@@ -266,6 +266,8 @@ export function onDeviceVoices(voices: readonly VoiceInfo[]): VoiceInfo[] {
     .toSorted((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name));
 }
 
+export interface PickVoice { voice: VoiceInfo | null; matched: boolean }
+
 /**
  * The voice to start with: one for the document's language (the exact tag
  * first, then the same language in another region; the system default first
@@ -277,7 +279,7 @@ export function pickVoice(
   voices: readonly VoiceInfo[],
   documentLanguage: string | null,
   browserLanguages: readonly string[],
-): { voice: VoiceInfo | null; matched: boolean } {
+): PickVoice {
   const find = (language: string): VoiceInfo | null => {
     const exact = voices.filter((voice) => tag(voice.lang) === tag(language));
     const near = voices.filter((voice) => primary(voice.lang) === primary(language));
@@ -379,8 +381,8 @@ export class ReadingQueue {
    * end a pause (Web Speech API), so the next utterance would wait for ever.
    */
   private enginePaused = false;
-  private watchdog: unknown = null;
-  private check: unknown = null;
+  private watchdog: unknown = undefined;
+  private check: unknown = undefined;
 
   constructor(
     private readonly speaker: Speaker,
@@ -427,7 +429,7 @@ export class ReadingQueue {
     this.enginePaused = true;
     this.set({ status: 'paused', problem: null });
     this.check = this.timers.set(() => {
-      this.check = null;
+      this.check = undefined;
       // Not confirmed: the engine may still be speaking. Stop it; the
       // sentence starts again on resume.
       if (generation === this.generation && this.native) this.halt();
@@ -492,10 +494,10 @@ export class ReadingQueue {
   }
 
   private clearTimers(): void {
-    if (this.watchdog !== null) this.timers.clear(this.watchdog);
-    if (this.check !== null) this.timers.clear(this.check);
-    this.watchdog = null;
-    this.check = null;
+    if (this.watchdog !== undefined) this.timers.clear(this.watchdog);
+    if (this.check !== undefined) this.timers.clear(this.check);
+    this.watchdog = undefined;
+    this.check = undefined;
   }
 
   /** Cancels whatever is being spoken; its late events are ignored from now on. */
@@ -558,15 +560,15 @@ export class ReadingQueue {
         });
       },
       onPause: () => {
-        if (!mine() || !this.native || this.check === null) return;
+        if (!mine() || !this.native || this.check === undefined) return;
         this.timers.clear(this.check);
-        this.check = null;
+        this.check = undefined;
       },
       onResume: () => {
         if (!mine()) return;
         this.started = true;
-        if (this.check !== null) this.timers.clear(this.check);
-        this.check = null;
+        if (this.check !== undefined) this.timers.clear(this.check);
+        this.check = undefined;
       },
     });
     this.armWatchdog(text);
@@ -576,7 +578,7 @@ export class ReadingQueue {
     const generation = this.generation;
     this.watchdog = this.timers.set(
       () => {
-        this.watchdog = null;
+        this.watchdog = undefined;
         if (generation !== this.generation || this.state.status !== 'playing') return;
         if (this.started) {
           // It was spoken, but the end never came: some engines drop the event.

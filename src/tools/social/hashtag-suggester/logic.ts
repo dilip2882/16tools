@@ -45,11 +45,13 @@ function isCapitalised(word: string): boolean {
   return first !== first.toLowerCase();
 }
 
+export interface Suggest { suggestions: Suggestion[]; existing: number }
+
 /** Keywords and repeated two-word phrases from a draft, best first. */
 export function suggest(
   text: string,
   phrases: boolean,
-): { suggestions: Suggestion[]; existing: number } {
+): Suggest {
   const existingTags = scanHashtags(text, true);
   const existingKeys = new Set(existingTags.map((t) => keyOf(t.key)));
   const cleaned = text.replaceAll(NOT_WORDS, '\n');
@@ -118,10 +120,12 @@ export function toTag(suggestion: Suggestion, letterCase: Options['letterCase'])
   return `#${body.replaceAll(/['’]/g, '')}`;
 }
 
+export interface SuggestHashtags { output: string; notice: { tone: 'info'; text: string } }
+
 export function suggestHashtags(
   text: string,
   options: Options,
-): { output: string; notice: { tone: 'info'; text: string } } {
+): SuggestHashtags {
   const { suggestions, existing } = suggest(text, options.phrases);
   const limit = Math.min(30, Math.max(1, Math.round(options.maxCount) || 1));
   const tags: string[] = [];

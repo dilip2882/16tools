@@ -69,12 +69,14 @@ export function compile(template: string, headers: readonly string[]): Compiled 
   return { parts, placeholders };
 }
 
+export interface Fill { text: string; blanks: number }
+
 /** Fills a compiled template with one row. */
 export function fill(
   parts: readonly Part[],
   row: readonly string[],
   rowNumber: number,
-): { text: string; blanks: number } {
+): Fill {
   let text = '';
   let blanks = 0;
   for (const part of parts) {

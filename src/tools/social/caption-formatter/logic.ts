@@ -135,10 +135,12 @@ export function formatCaption(input: string, options: Options): CaptionResult {
   };
 }
 
+export interface Transform { output: string; notice?: { tone: Tone; text: string } }
+
 export function transform(
   input: string,
   options: Options,
-): { output: string; notice?: { tone: Tone; text: string } } {
+): Transform {
   const result = formatCaption(input, options);
   if (!result.output) return { output: '' };
 

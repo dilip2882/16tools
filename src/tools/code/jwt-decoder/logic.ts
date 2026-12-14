@@ -76,15 +76,15 @@ export function decodeJwt(token: string): DecodedJwt {
   };
 }
 
-const CLAIM_NAMES: Record<string, string> = {
-  iss: s.issuer,
-  sub: s.subject,
-  aud: s.audience,
-  exp: s.expires,
-  nbf: s.notValidBefore,
-  iat: s.issuedAt,
-  jti: s.tokenId,
-};
+const CLAIM_NAMES = new Map<string, string>([
+  ["iss", s.issuer],
+  ["sub", s.subject],
+  ["aud", s.audience],
+  ["exp", s.expires],
+  ["nbf", s.notValidBefore],
+  ["iat", s.issuedAt],
+  ["jti", s.tokenId],
+]);
 
 /** "in 5 minutes", "3 days ago". Largest sensible unit, rounded down. */
 export function relativeTime(targetMs: number, nowMs: number): string {
@@ -107,7 +107,7 @@ export function relativeTime(targetMs: number, nowMs: number): string {
   return s.rightNow;
 }
 
-function isTimestamp(value: unknown): value is number {
+function isTimestamp<T>(value: T): value is number & T {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 && value < 1e11;
 }
 
@@ -165,7 +165,7 @@ export function inspectJwt(token: string, nowMs: number = Date.now()): Readout {
 
   const claims: ReadoutRow[] = [];
   for (const [key, value] of Object.entries(decoded.payload)) {
-    const label = CLAIM_NAMES[key] ? `${CLAIM_NAMES[key]} (${key})` : key;
+    const label = CLAIM_NAMES.get(key) ? `${CLAIM_NAMES.get(key)} (${key})` : key;
     if ((key === 'exp' || key === 'nbf' || key === 'iat') && isTimestamp(value)) {
       claims.push({
         label,

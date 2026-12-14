@@ -122,7 +122,7 @@ class Parser {
   }
 
   /** The text between a ( at the current position and its matching ), skipping strings. */
-  readArguments(): { inner: string; start: number } {
+  readArguments() {
     this.pos += 1;
     const start = this.pos;
     let level = 1;

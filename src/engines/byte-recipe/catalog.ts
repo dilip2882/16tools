@@ -674,7 +674,7 @@ export function hexBytes(bytes: Uint8Array, upper = false, separator = ''): Uint
 // Parameters
 
 /** Every parameter of an operation at its default. */
-export function defaultParams(operation: Operation): Record<string, ParamValue> {
+export function defaultParams(operation: Operation) {
   const values: Record<string, ParamValue> = {};
   for (const param of operation.params) values[param.name] = param.default;
   return values;
@@ -723,7 +723,8 @@ export function withoutSecrets(steps: readonly RecipeStep[]): RecipeStep[] {
   return steps.map((step) => {
     const operation = getOperation(step.op);
     if (!operation) return step;
-    const params: Record<string, ParamValue> = { ...step.params };
+    const params: Record<string, ParamValue> = {};
+    Object.assign(params, step.params);
     for (const param of operation.params) {
       if (param.kind === 'text' && param.secret) params[param.name] = '';
     }
@@ -760,13 +761,19 @@ export function paramProblem(param: ParamSpec, value: ParamValue | undefined): s
 // The JSON form
 
 /** The recipe as JSON text: `{ format, version, steps: [{ op, params, enabled? }] }`. */
+interface RecipeStepJson {
+  op: string;
+  params: ParamValues;
+  enabled?: false;
+}
+
 export function recipeToJson(steps: readonly RecipeStep[]): string {
   return JSON.stringify(
     {
       format: RECIPE_FORMAT,
       version: RECIPE_VERSION,
       steps: steps.map((step) => {
-        const json: { op: string; params: ParamValues; enabled?: false } = {
+        const json: RecipeStepJson = {
           op: step.op,
           params: step.params,
         };

@@ -78,7 +78,7 @@ async function checkFooter(source: AsyncBuffer): Promise<void> {
 }
 
 /** Turns what the reader throws into a sentence for the person. */
-function readError(error: unknown): unknown {
+function readError(error: unknown) {
   if (isToolError(error) || isAbortError(error)) return error;
   if (error instanceof RangeError) return new ToolError(s.tooComplex);
   const detail = error instanceof Error ? error.message : String(error);
@@ -772,7 +772,7 @@ export interface ParquetSummary {
   readout: Readout;
 }
 
-function capped<T>(items: T[]): { shown: T[]; rest: number } {
+function capped<T>(items: T[]) {
   return { shown: items.slice(0, TABLE_ROWS), rest: Math.max(0, items.length - TABLE_ROWS) };
 }
 

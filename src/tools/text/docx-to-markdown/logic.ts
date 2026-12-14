@@ -9,20 +9,20 @@ import { s } from './strings';
 
 const loadMammoth = lazyLib(() => import('mammoth/mammoth.browser'));
 
-const EXTENSIONS: Record<string, string> = {
-  'image/png': 'png',
-  'image/jpeg': 'jpg',
-  'image/jpg': 'jpg',
-  'image/gif': 'gif',
-  'image/bmp': 'bmp',
-  'image/tiff': 'tif',
-  'image/webp': 'webp',
-  'image/svg+xml': 'svg',
-  'image/x-emf': 'emf',
-  'image/emf': 'emf',
-  'image/x-wmf': 'wmf',
-  'image/wmf': 'wmf',
-};
+const EXTENSIONS = new Map<string, string>([
+  ['image/png', 'png'],
+  ['image/jpeg', 'jpg'],
+  ['image/jpg', 'jpg'],
+  ['image/gif', 'gif'],
+  ['image/bmp', 'bmp'],
+  ['image/tiff', 'tif'],
+  ['image/webp', 'webp'],
+  ['image/svg+xml', 'svg'],
+  ['image/x-emf', 'emf'],
+  ['image/emf', 'emf'],
+  ['image/x-wmf', 'wmf'],
+  ['image/wmf', 'wmf'],
+]);
 
 // Word's own style names that have a plain HTML meaning mammoth does not map by itself.
 const STYLE_MAP = [
@@ -33,7 +33,7 @@ const STYLE_MAP = [
 
 /** The file extension for an image's MIME type: "image/jpeg" -> "jpg". */
 export function imageExtension(contentType: string): string {
-  return EXTENSIONS[contentType.toLowerCase()] ?? 'bin';
+  return EXTENSIONS.get(contentType.toLowerCase()) ?? 'bin';
 }
 
 /** Says why bytes are not a .docx before the converter is loaded. */

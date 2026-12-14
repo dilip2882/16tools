@@ -10,6 +10,8 @@ import {
 
 export { checkLimit, DEFAULT_LOOKAHEAD, DEFAULT_RELEASE, type LimitParams, type LimitReport };
 
+export interface RunLimit { audio: AudioData; report: LimitReport }
+
 /**
  * A look-ahead peak limiter with one gain for all channels, so the stereo
  * image does not move. Per frame the needed gain is ceiling / peak (at most 1).
@@ -28,7 +30,7 @@ export function runLimit(
   params: LimitParams,
   inPlace: boolean,
   context?: RunContext,
-): { audio: AudioData; report: LimitReport } {
+): RunLimit {
   const length = checkAudio(audio);
   checkLimit(params);
   const rate = audio.sampleRate;

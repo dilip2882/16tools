@@ -83,8 +83,10 @@ interface MeasuredLine { runs: MeasuredRun[]; box: LineBox; size: number }
 
 const channel = (hex: string | undefined) => Number.parseInt(hex ?? '0', 16) / 255;
 
+export interface ParseHexColor { r: number; g: number; b: number }
+
 /** `#rrggbb` to pdf-lib's 0-1 channels. */
-export function parseHexColor(value: string): { r: number; g: number; b: number } {
+export function parseHexColor(value: string): ParseHexColor {
   const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value.trim());
   if (!match) throw new ToolError(s.badColor(value));
   return { r: channel(match[1]), g: channel(match[2]), b: channel(match[3]) };

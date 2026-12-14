@@ -73,7 +73,7 @@ type Voices =
   | { kind: 'ready'; all: number; local: VoiceInfo[] };
 
 /** The browser's voices, as they arrive: some engines list them only after `voiceschanged`. */
-function useVoices(): { voices: Voices; byId: { current: Map<string, SpeechSynthesisVoice> } } {
+function useVoices() {
   const [voices, setVoices] = useState<Voices>(() =>
     speechAvailable() ? { kind: 'checking' } : { kind: 'unsupported' },
   );

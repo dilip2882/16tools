@@ -6,7 +6,7 @@ const base: StatisticsInputs = { data: '2 4 4 4 5 5 7 9', method: 'inclusive' };
 
 const run = (inputs: Partial<StatisticsInputs> = {}) => statisticsReadout({ ...base, ...inputs });
 
-function rows(sections: ReadoutSection[]): Record<string, string> {
+function rows(sections: ReadoutSection[]) {
   const found: Record<string, string> = {};
   for (const section of sections) {
     if (section.kind === 'rows') {

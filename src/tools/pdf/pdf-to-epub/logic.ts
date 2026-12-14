@@ -32,17 +32,17 @@ export function cleanText(text: string): string {
     .trim();
 }
 
-const ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&apos;',
-};
+const ESCAPES = new Map<string, string>([
+  ['&', '&amp;'],
+  ['<', '&lt;'],
+  ['>', '&gt;'],
+  ['"', '&quot;'],
+  ["'", '&apos;'],
+]);
 
 /** Escapes text for XML content or a quoted attribute. Clean it first with `cleanText`. */
 export function escapeXml(text: string): string {
-  return text.replaceAll(/[&<>"']/g, (character) => ESCAPES[character] ?? character);
+  return text.replaceAll(/[&<>"']/g, (character) => ESCAPES.get(character) ?? character);
 }
 
 const norm = (text: string) =>
@@ -207,6 +207,8 @@ const SUSPENDING = new Set(['and', 'or', 'nor', 'und', 'oder', 'et', 'ou']);
 const BROKEN_WORD = /([\p{L}\p{M}]+)[-‐]$/u;
 const LEADING_WORD = /^[\p{L}\p{M}]+/u;
 
+export interface JoinBreak { left: string; space: boolean }
+
 /**
  * How the end of one line joins the start of the next. A soft hyphen is
  * always a break and goes. A hyphen after a letter, before a lower-case letter,
@@ -222,7 +224,7 @@ export function joinBreak(
   left: string,
   right: string,
   vocabulary: Vocabulary,
-): { left: string; space: boolean } {
+): JoinBreak {
   if (/[\p{L}\p{M}]­$/u.test(left)) return { left: left.slice(0, -1), space: false };
   const broken = BROKEN_WORD.exec(left);
   if (broken) {

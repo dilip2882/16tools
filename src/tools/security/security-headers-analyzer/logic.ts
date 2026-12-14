@@ -377,7 +377,7 @@ const STATUS_WORD: Record<Status, string> = {
   info: s.info,
 };
 
-const GRADE_TONE: Record<string, Tone> = { A: 'ok', B: 'ok', C: 'warn', D: 'danger', F: 'danger' };
+const GRADE_TONE = new Map<string, Tone>([ ["A", 'ok'], ["B", 'ok'], ["C", 'warn'], ["D", 'danger'], ["F", 'danger'] ]);
 
 export function inspect(text: string): Readout {
   if (text.trim() === '') throw new ToolError(s.empty);
@@ -417,7 +417,7 @@ export function inspect(text: string): Readout {
     sections.push({ kind: 'note', tone: 'neutral', text: s.ignoredLines(parsed.ignored) });
   }
   return {
-    summary: { tone: GRADE_TONE[grade] ?? 'neutral', text: s.summary(grade, bad, warn) },
+    summary: { tone: GRADE_TONE.get(grade) ?? 'neutral', text: s.summary(grade, bad, warn) },
     sections,
   };
 }

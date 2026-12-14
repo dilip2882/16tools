@@ -24,21 +24,21 @@ const TAG_NAME = /^<\/?\s*([a-zA-Z][a-zA-Z0-9-]*)/;
 const LOOKS_LIKE_HTML =
   /<(?:!doctype|html|head|body|p|div|span|a|h[1-6]|br|li|ul|ol|article|section|main|img)\b[^>]*>/i;
 
-const NAMED_ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-  rsquo: '’',
-  lsquo: '‘',
-  rdquo: '”',
-  ldquo: '“',
-  ndash: '–',
-  mdash: '—',
-  hellip: '…',
-};
+const NAMED_ENTITIES = new Map<string, string>([
+  ["amp", '&'],
+  ["lt", '<'],
+  ["gt", '>'],
+  ["quot", '"'],
+  ["apos", "'"],
+  ["nbsp", ' '],
+  ["rsquo", '’'],
+  ["lsquo", '‘'],
+  ["rdquo", '”'],
+  ["ldquo", '“'],
+  ["ndash", '–'],
+  ["mdash", '—'],
+  ["hellip", '…'],
+]);
 
 function decodeEntities(text: string): string {
   return text.replaceAll(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,8});/gi, (whole, body: string) => {
@@ -49,7 +49,7 @@ function decodeEntities(text: string): string {
           : Number.parseInt(body.slice(1), 10);
       return point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : whole;
     }
-    return NAMED_ENTITIES[body.toLowerCase()] ?? whole;
+    return NAMED_ENTITIES.get(body.toLowerCase()) ?? whole;
   });
 }
 

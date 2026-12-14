@@ -787,7 +787,7 @@ export function ResultBar({
     const source = image ? image.blob : single?.blob;
     if (!source) return;
     // Kept, so a picture that could not be made is not blamed on the clipboard.
-    let failure: unknown = null;
+    let failure: unknown;
     const picture = async () => {
       try {
         return await (typeof source === 'function' ? source() : source);

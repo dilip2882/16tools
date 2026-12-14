@@ -1,7 +1,7 @@
 import { graphemeCount, isCommonWord, syllables, wordTokens } from '@/engines/text-stats';
 import { ToolError } from '@/lib/errors';
 import { formatFixed, formatNumber } from '@/lib/format';
-import type { Readout, ReadoutRow, ReadoutSection, Tone } from '@/lib/readout';
+import type { Readout, ReadoutRow, ReadoutSection, ReadoutSummary, Tone } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
 
@@ -189,7 +189,7 @@ const LABELS: Record<PartKey, string> = {
   form: s.form,
 };
 
-function verdict(score: number): { tone: Tone; text: string } {
+function verdict(score: number): ReadoutSummary {
   if (score >= 75) return { tone: 'ok', text: s.verdictGreat(score) };
   if (score >= 50) return { tone: 'info', text: s.verdictGood(score) };
   return { tone: 'warn', text: s.verdictWeak(score) };

@@ -21,13 +21,13 @@ export function cleanUserAgent(text: string): string {
   return trimmed;
 }
 
-const DEVICES: Record<string, string> = {
-  desktop: s.desktop,
-  mobile: s.mobile,
-  tablet: s.tablet,
-  tv: s.tv,
-  bot: s.bot,
-};
+const DEVICES = new Map<string, string>([
+  ["desktop", s.desktop],
+  ["mobile", s.mobile],
+  ["tablet", s.tablet],
+  ["tv", s.tv],
+  ["bot", s.bot],
+]);
 
 function named(name: string | undefined, version: string | undefined): string | null {
   if (!name) return null;
@@ -49,7 +49,7 @@ export function describeUserAgent(ua: string, parsed: ParsedUserAgent): Readout 
       ? s.osWithName(os.name, os.version, os.versionName)
       : (named(os.name, os.version) ?? os.name)
     : null;
-  const device = (platform.type && DEVICES[platform.type]) || s.unknownDevice;
+  const device = (platform.type && DEVICES.get(platform.type)) || s.unknownDevice;
   const recognised = Boolean(browser.name || os.name || platform.type);
   // Firefox fixes the Gecko/ token at the build date 20100101; its engine version is the rv: value.
   const engineVersion =

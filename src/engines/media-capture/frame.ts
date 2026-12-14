@@ -9,6 +9,8 @@ export const MAX_FRAME_PIXELS = 16_777_216;
 /** The longest side any browser will draw a canvas at. */
 export const MAX_FRAME_SIDE = 16_384;
 
+export interface FitFrame { width: number; height: number; scaled: boolean }
+
 /**
  * The size to draw a video frame at: its own size, or scaled down evenly so
  * it fits within `maxPixels` and MAX_FRAME_SIDE. Zero or invalid sizes come back as 0 × 0.
@@ -17,7 +19,7 @@ export function fitFrame(
   width: number,
   height: number,
   maxPixels = MAX_FRAME_PIXELS,
-): { width: number; height: number; scaled: boolean } {
+): FitFrame {
   if (!(width > 0) || !(height > 0) || !Number.isFinite(width) || !Number.isFinite(height)) {
     return { width: 0, height: 0, scaled: false };
   }

@@ -274,6 +274,8 @@ export function drawableSize(source: CanvasImageSource): PixelSize | null {
   return typeof width === 'number' && typeof height === 'number' ? { width, height } : null;
 }
 
+export interface StepDown { image: CanvasImageSource; release: () => void }
+
 /**
  * `source`, or a copy of it shrunk by halving to within 2x of `target` (see `halvingSteps`).
  * Draw the returned image at the target size, then call `release` to free the copy.
@@ -281,7 +283,7 @@ export function drawableSize(source: CanvasImageSource): PixelSize | null {
 export function stepDown(
   source: CanvasImageSource,
   target: PixelSize,
-): { image: CanvasImageSource; release: () => void } {
+): StepDown {
   const size = drawableSize(source);
   const steps = size ? halvingSteps(size, target) : [];
   let image: CanvasImageSource = source;

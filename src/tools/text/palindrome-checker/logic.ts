@@ -110,11 +110,13 @@ export function firstMismatch(units: readonly Unit[]): number {
   return -1;
 }
 
+export interface LongestPalindrome { from: number; to: number }
+
 /**
  * The longest run of units that is itself a palindrome (Manacher's algorithm,
  * linear time). Returns its first and last unit index, inclusive.
  */
-export function longestPalindrome(units: readonly Unit[]): { from: number; to: number } {
+export function longestPalindrome(units: readonly Unit[]): LongestPalindrome {
   const n = units.length;
   if (n === 0) return { from: 0, to: -1 };
   const ids = new Int32Array(n);

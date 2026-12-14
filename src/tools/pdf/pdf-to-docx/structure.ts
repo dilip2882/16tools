@@ -112,6 +112,8 @@ const ITALIC_WORDS = new Set([
 const TEX_BOLD = /^(?:cm|ec|lm|sf)?(?:bx|cmb\d)/;
 const TEX_ITALIC = /^(?:cm|ec|lm)(?:ti|sl|bxti|bxsl|itt)\d/;
 
+export interface FontStyle { bold: boolean; italic: boolean }
+
 /**
  * Bold and italic from a font's PostScript name ("ABCDEF+Arial-BoldItalicMT")
  * and from what the PDF library already worked out. The family, the first
@@ -120,7 +122,7 @@ const TEX_ITALIC = /^(?:cm|ec|lm)(?:ti|sl|bxti|bxsl|itt)\d/;
 export function fontStyle(
   name: unknown,
   known: { bold?: unknown; italic?: unknown; black?: unknown } = {},
-): { bold: boolean; italic: boolean } {
+): FontStyle {
   let bold = known.bold === true || known.black === true;
   let italic = known.italic === true;
   if (typeof name === 'string' && name !== '') {
@@ -443,8 +445,10 @@ export function buildLine(runs: readonly StyledRun[], column = 0): Line | null {
   };
 }
 
+export interface PageLines { lines: Line[]; gutter: number | null }
+
 /** Lines of a page, with the gutter used to split them (null: one column). */
-export function pageLines(runs: readonly StyledRun[]): { lines: Line[]; gutter: number | null } {
+export function pageLines(runs: readonly StyledRun[]): PageLines {
   const groups = baselineGroups(runs);
   const perGroup = groups.map(segmentsOf);
   const gutter = findGutter(perGroup.flat());
@@ -535,6 +539,8 @@ const DASH_END = /\S[-‐‑–—]$/u;
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 const JOIN_TAIL = 64;
 
+export interface LineJoin { drop: number; space: boolean }
+
 /**
  * How two lines of one paragraph meet: the text to remove from the end of the
  * first (a hyphen that only split a word) and whether a space goes between.
@@ -548,7 +554,7 @@ const JOIN_TAIL = 64;
  *   "COVID-" "19", "1990–" "2000".
  * - Lines of Chinese, Japanese or Korean meet without a space.
  */
-export function lineJoin(whole: string, after: string): { drop: number; space: boolean } {
+export function lineJoin(whole: string, after: string): LineJoin {
   if (whole.endsWith('­')) return { drop: 1, space: false };
   // Only the end matters. Matching the patterns against all of a long
   // paragraph, or a line with no spaces, would take time growing with the
@@ -687,8 +693,10 @@ function isPageNumber(line: Line, view: PageContent['view']): boolean {
   return line.y < bottom + height * 0.12 || line.y > top - height * 0.12;
 }
 
+export interface PageFlowResult { flow: PageFlow; twoColumns: boolean }
+
 /** One page as paragraphs and images, in reading order. */
-export function pageFlow(page: PageContent): { flow: PageFlow; twoColumns: boolean } {
+export function pageFlow(page: PageContent): PageFlowResult {
   const runs = usableRuns(page.runs);
   const horizontal = runs.filter((run) => run.horizontal);
   const rotated = runs.filter((run) => !run.horizontal);

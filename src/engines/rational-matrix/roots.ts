@@ -46,7 +46,7 @@ function cdiv(a: C, b: C): C {
   return { re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d };
 }
 
-function horner(coefficients: number[], z: C): { value: C; slope: C } {
+function horner(coefficients: number[], z: C) {
   let value: C = { re: 0, im: 0 };
   let slope: C = { re: 0, im: 0 };
   for (let i = coefficients.length - 1; i >= 0; i--) {
@@ -123,7 +123,7 @@ function wholeCoefficients(p: Poly): bigint[] {
  * bⁿ·P(a/b) for whole-number coefficients, and bⁿ⁻¹·P′(a/b): exact values with
  * no fractions to reduce, which keeps checks quick on very long coefficients.
  */
-function homogeneous(c: bigint[], a: bigint, b: bigint): { value: bigint; slope: bigint } {
+function homogeneous(c: bigint[], a: bigint, b: bigint) {
   const n = c.length - 1;
   let value = 0n;
   let slope = 0n;

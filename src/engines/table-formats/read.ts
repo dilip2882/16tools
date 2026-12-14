@@ -192,21 +192,21 @@ function skipGroup(text: string, at: number): number {
   return text.length;
 }
 
-const LATEX_SYMBOLS: Record<string, string> = {
-  '\\textbackslash{}': '\\',
-  '\\textasciitilde{}': '~',
-  '\\textasciicircum{}': '^',
-  '\\textbackslash': '\\',
-  '\\textasciitilde': '~',
-  '\\textasciicircum': '^',
-  '\\&': '&',
-  '\\%': '%',
-  '\\$': '$',
-  '\\#': '#',
-  '\\_': '_',
-  '\\{': '{',
-  '\\}': '}',
-};
+const LATEX_SYMBOLS = new Map<string, string>([
+  ['\\textbackslash{}', '\\'],
+  ['\\textasciitilde{}', '~'],
+  ['\\textasciicircum{}', '^'],
+  ['\\textbackslash', '\\'],
+  ['\\textasciitilde', '~'],
+  ['\\textasciicircum', '^'],
+  ['\\&', '&'],
+  ['\\%', '%'],
+  ['\\$', '$'],
+  ['\\#', '#'],
+  ['\\_', '_'],
+  ['\\{', '{'],
+  ['\\}', '}'],
+]);
 
 const FORMATTING =
   /\\(?:textbf|textit|texttt|emph|underline|textrm|textsf|textsc|mbox|text)\{([^{}]*)\}/g;
@@ -235,7 +235,7 @@ function latexCell(raw: string): string[] {
       (m) => {
         if (m === '~') return ' ';
         if (m.startsWith('\\newline') || m.startsWith('\\linebreak')) return '\n';
-        return LATEX_SYMBOLS[m] ?? m;
+        return LATEX_SYMBOLS.get(m) ?? m;
       },
     );
   return [cell, ...Array.from({ length: span - 1 }, () => '')];

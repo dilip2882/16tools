@@ -31,7 +31,7 @@ function isCompoundFile(bytes: Uint8Array): boolean {
   return bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0;
 }
 
-function openArchive(bytes: Uint8Array): { entries: ZipEntry[]; kind: DocumentKind } {
+function openArchive(bytes: Uint8Array) {
   if (isCompoundFile(bytes)) {
     throw new ToolError(s.oldOrProtected, { detail: s.oldOrProtectedDetail });
   }

@@ -296,6 +296,8 @@ const DATE_HIGH = 0.013;
 /** Space between a signature and its date, as a share of the page's height. */
 const DATE_GAP = 0.006;
 
+export interface SignatureMark { mark: Mark; ratio: number }
+
 /**
  * Where a new signature goes: centred on `at` (or low on the page), 30% of the
  * page wide in its own proportions, smaller where that would be too tall, and
@@ -305,7 +307,7 @@ export function signatureMark(
   shown: Size,
   picture: Size,
   at: Point = DEFAULT_SPOT,
-): { mark: Mark; ratio: number } {
+): SignatureMark {
   const ratio = fractionRatio(picture, shown);
   let width = SIGNATURE_WIDTH;
   let height = width / ratio;
@@ -320,6 +322,8 @@ export function signatureMark(
   return { mark: centeredMark(at, { width, height }), ratio };
 }
 
+export interface DateMark { mark: Mark; ratio: number }
+
 /**
  * Where a signature's date goes: under it, starting at its left edge; above
  * it when there is no room below.
@@ -328,7 +332,7 @@ export function dateMark(
   signature: Mark,
   shown: Size,
   picture: Size,
-): { mark: Mark; ratio: number } {
+): DateMark {
   const ratio = fractionRatio(picture, shown);
   let height = DATE_HIGH;
   let width = height * ratio;

@@ -14,36 +14,36 @@ const EN_DASH = '–';
 const ELLIPSIS = '…';
 
 /** Typographic characters and the ASCII each one is typed as. Primes become ' and ". */
-const STRAIGHT_QUOTES: Record<string, string> = {
-  '‘': SINGLE,
-  '’': SINGLE,
-  '‚': SINGLE,
-  '‛': SINGLE,
-  '′': SINGLE,
-  '“': DOUBLE,
-  '”': DOUBLE,
-  '„': DOUBLE,
-  '‟': DOUBLE,
-  '″': DOUBLE,
-};
+const STRAIGHT_QUOTES = new Map<string, string>([
+  ['‘', SINGLE],
+  ['’', SINGLE],
+  ['‚', SINGLE],
+  ['‛', SINGLE],
+  ['′', SINGLE],
+  ['“', DOUBLE],
+  ['”', DOUBLE],
+  ['„', DOUBLE],
+  ['‟', DOUBLE],
+  ['″', DOUBLE],
+]);
 
-const STRAIGHT_DASHES: Record<string, string> = {
-  '‐': code`-`,
-  '‑': code`-`,
-  '‒': code`-`,
-  '–': code`-`,
-  '−': code`-`,
-  '—': code`--`,
-  '―': code`--`,
-};
+const STRAIGHT_DASHES = new Map<string, string>([
+  ['‐', code`-`],
+  ['‑', code`-`],
+  ['‒', code`-`],
+  ['–', code`-`],
+  ['−', code`-`],
+  ['—', code`--`],
+  ['―', code`--`],
+]);
 
 function straighten(text: string, options: Options): QuoteResult {
   let changed = 0;
   let output = '';
   for (const char of text) {
     const replacement =
-      (options.quotes ? STRAIGHT_QUOTES[char] : undefined) ??
-      (options.dashes ? STRAIGHT_DASHES[char] : undefined) ??
+      (options.quotes ? STRAIGHT_QUOTES.get(char) : undefined) ??
+      (options.dashes ? STRAIGHT_DASHES.get(char) : undefined) ??
       (options.ellipses && char === ELLIPSIS ? code`...` : undefined);
     if (replacement === undefined) {
       output += char;

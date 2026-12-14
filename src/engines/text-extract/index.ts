@@ -78,7 +78,7 @@ const URL_START = /\b(?:https?:\/\/|www\.)/giu;
 /** Characters that end a link: whitespace, quotes and brackets that cannot appear raw, CJK punctuation. */
 const URL_STOP = /[\s<>"`{}|\\^　-〿！（），：；？]/u;
 const TRAILING = /^[.,;:!?'"*…]$/u;
-const PAIRS: Record<string, string> = { ')': '(', ']': '[', '}': '{' };
+const PAIRS = new Map<string, string>([ [')', '('], [']', '['], ['}', '{'] ]);
 const HOST = /^[\p{L}\p{N}](?:[\p{L}\p{N}.-]*[\p{L}\p{N}])?(?::\d{1,5})?$/u;
 
 function occurrences(text: string, character: string): number {
@@ -92,7 +92,7 @@ function trimLink(link: string): string {
   // Bracket counts are taken once and updated as characters are dropped, so a
   // link ending in thousands of brackets is not rescanned for each one.
   const excess = new Map<string, number>();
-  for (const [closer, opener] of Object.entries(PAIRS)) {
+  for (const [closer, opener] of PAIRS) {
     excess.set(closer, occurrences(link, closer) - occurrences(link, opener));
   }
   let end = link.length;

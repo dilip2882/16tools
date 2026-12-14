@@ -293,49 +293,49 @@ export function mixedScripts(label: string): Script[] | null {
  * Letters from other alphabets that are drawn like Latin ones. A short,
  * hand-written selection of the most convincing; accents are handled apart.
  */
-const LOOKALIKES: Readonly<Record<string, string>> = {
+const LOOKALIKES = new Map<string, string>([
   // Cyrillic
-  а: 'a',
-  с: 'c',
-  ԁ: 'd',
-  е: 'e',
-  һ: 'h',
-  і: 'i',
-  ј: 'j',
-  ӏ: 'l',
-  о: 'o',
-  р: 'p',
-  ԛ: 'q',
-  ѕ: 's',
-  ԝ: 'w',
-  х: 'x',
-  у: 'y',
-  ү: 'y',
+  ["а", 'a'],
+  ["с", 'c'],
+  ["ԁ", 'd'],
+  ["е", 'e'],
+  ["һ", 'h'],
+  ["і", 'i'],
+  ["ј", 'j'],
+  ["ӏ", 'l'],
+  ["о", 'o'],
+  ["р", 'p'],
+  ["ԛ", 'q'],
+  ["ѕ", 's'],
+  ["ԝ", 'w'],
+  ["х", 'x'],
+  ["у", 'y'],
+  ["ү", 'y'],
   // Greek
-  α: 'a',
-  ι: 'i',
-  κ: 'k',
-  ν: 'v',
-  ο: 'o',
-  ρ: 'p',
-  τ: 't',
-  υ: 'u',
-  χ: 'x',
-  ϲ: 'c',
-  ϳ: 'j',
+  ["α", 'a'],
+  ["ι", 'i'],
+  ["κ", 'k'],
+  ["ν", 'v'],
+  ["ο", 'o'],
+  ["ρ", 'p'],
+  ["τ", 't'],
+  ["υ", 'u'],
+  ["χ", 'x'],
+  ["ϲ", 'c'],
+  ["ϳ", 'j'],
   // Armenian
-  օ: 'o',
-  ս: 'u',
-  ո: 'n',
-  հ: 'h',
-  զ: 'q',
-  ց: 'g',
+  ["օ", 'o'],
+  ["ս", 'u'],
+  ["ո", 'n'],
+  ["հ", 'h'],
+  ["զ", 'q'],
+  ["ց", 'g'],
   // Latin letters that pass for others
-  ı: 'i',
-  ɩ: 'i',
-  ɑ: 'a',
-  ɡ: 'g',
-};
+  ["ı", 'i'],
+  ["ɩ", 'i'],
+  ["ɑ", 'a'],
+  ["ɡ", 'g'],
+]);
 
 const COMBINING = /\p{M}/gu;
 const PLAIN_LABEL = /^[a-z0-9-]+$/;
@@ -350,7 +350,7 @@ export function lookalike(label: string): { reads: string; letters: string[] } |
   let borrowed = false;
   const letters: string[] = [];
   for (const char of label) {
-    const mapped = Object.hasOwn(LOOKALIKES, char) ? LOOKALIKES[char] : undefined;
+    const mapped = LOOKALIKES.has(char) ? LOOKALIKES.get(char) : undefined;
     if (mapped) borrowed = true;
     const plain = (mapped ?? char).normalize('NFD').replaceAll(COMBINING, '');
     if (plain !== char && !letters.includes(char)) letters.push(char);

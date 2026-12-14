@@ -141,9 +141,7 @@ export function rule(selector: string, properties: Readonly<Record<string, strin
 }
 
 /** "box-shadow" -> "boxShadow"; "-webkit-backdrop-filter" -> "WebkitBackdropFilter". */
-export function toStyleObject(
-  properties: Readonly<Record<string, string>>,
-): Record<string, string> {
+export function toStyleObject(properties: Readonly<Record<string, string>>) {
   const style: Record<string, string> = {};
   for (const [property, value] of Object.entries(properties)) {
     const camel = property

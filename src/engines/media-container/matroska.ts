@@ -197,7 +197,7 @@ function emptyTrack(): MediaTrack {
   };
 }
 
-const AAC_PROFILES: Record<string, number> = { MAIN: 1, LC: 2, SSR: 3, LTP: 4, SBR: 5 };
+const AAC_PROFILES = new Map<string, number>([ ["MAIN", 1], ["LC", 2], ["SSR", 3], ["LTP", 4], ["SBR", 5] ]);
 
 function codecDetails(id: string, priv: Uint8Array | null): CodecDetails {
   const family = familyOfMatroskaId(id);
@@ -230,8 +230,8 @@ function codecDetails(id: string, priv: Uint8Array | null): CodecDetails {
       const suffix = id.split('/').pop() ?? '';
       const type =
         config?.objectType ??
-        (Object.prototype.hasOwnProperty.call(AAC_PROFILES, suffix)
-          ? AAC_PROFILES[suffix]
+        (AAC_PROFILES.has(suffix)
+          ? AAC_PROFILES.get(suffix)
           : null) ??
         null;
       return { string: type === null ? null : `mp4a.40.${type}`, profile: type, level: null };
@@ -411,19 +411,19 @@ export function parseTagDuration(text: string): number | null {
   return Number.isFinite(seconds) ? seconds : null;
 }
 
-const GLOBAL_TAGS: Record<string, TagKey> = {
-  TITLE: 'title',
-  ARTIST: 'artist',
-  ALBUM: 'album',
-  COMMENT: 'comment',
-  DESCRIPTION: 'description',
-  DATE: 'date',
-  DATE_RECORDED: 'date',
-  DATE_RELEASED: 'date',
-  ENCODER: 'encoder',
-  COPYRIGHT: 'copyright',
-  AUTHOR: 'author',
-};
+const GLOBAL_TAGS = new Map<string, TagKey>([
+  ["TITLE", 'title'],
+  ["ARTIST", 'artist'],
+  ["ALBUM", 'album'],
+  ["COMMENT", 'comment'],
+  ["DESCRIPTION", 'description'],
+  ["DATE", 'date'],
+  ["DATE_RECORDED", 'date'],
+  ["DATE_RELEASED", 'date'],
+  ["ENCODER", 'encoder'],
+  ["COPYRIGHT", 'copyright'],
+  ["AUTHOR", 'author'],
+]);
 
 interface Collected {
   timestampScale: number;
@@ -491,8 +491,8 @@ function readTags(b: Uint8Array, tags: Element, collected: Collected, state: Sta
     const trackTargets = targets.filter((t) => t !== '0');
     if (trackTargets.length === 0) {
       for (const { name, value } of simple) {
-        const key = Object.prototype.hasOwnProperty.call(GLOBAL_TAGS, name)
-          ? GLOBAL_TAGS[name]
+        const key = GLOBAL_TAGS.has(name)
+          ? GLOBAL_TAGS.get(name)
           : undefined;
         if (key) addTag(collected, key, value);
       }

@@ -39,11 +39,13 @@ function opensAt(previous: string | undefined): boolean {
   return previous === undefined || WHITESPACE.test(previous) || previous === '(';
 }
 
+export interface EncodeBraille { output: string; folded: string[]; kept: string[] }
+
 /** Text to uncontracted Unified English Braille. */
 export function encodeBraille(
   text: string,
   capitals: Options['capitals'] = 'mark',
-): { output: string; folded: string[]; kept: string[] } {
+): EncodeBraille {
   const folded = new Set<string>();
   const kept = new Set<string>();
   const out: string[] = [];
@@ -146,8 +148,10 @@ function isBraille(char: string): boolean {
   return char.length === 1 && code >= 0x2800 && code <= 0x28ff;
 }
 
+export interface DecodeBraille { output: string; unknown: string[] }
+
 /** Uncontracted Unified English Braille back to text. */
-export function decodeBraille(braille: string): { output: string; unknown: string[] } {
+export function decodeBraille(braille: string): DecodeBraille {
   const unknown = new Set<string>();
   const out: string[] = [];
   let numeric = false;

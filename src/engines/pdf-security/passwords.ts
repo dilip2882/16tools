@@ -18,15 +18,17 @@ export function preparePassword(password: string): string {
 
 export type PasswordStrength = 'empty' | 'weak' | 'fair' | 'strong';
 
+export interface PasswordStrengthResult {
+  level: PasswordStrength;
+  characters: number;
+}
+
 /**
  * A plain length rule, counted in characters as a person sees them: under 8
  * is weak, 8 to 11 fair, 12 or more strong. One character repeated is weak
  * at any length. It cannot see that a password is a common word or reused.
  */
-export function passwordStrength(password: string): {
-  level: PasswordStrength;
-  characters: number;
-} {
+export function passwordStrength(password: string): PasswordStrengthResult {
   const characters = charCount(password);
   if (characters === 0) return { level: 'empty', characters };
   const distinct = new Set(password).size;

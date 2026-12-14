@@ -59,11 +59,11 @@ const CHAPTER_TWO = page(`
   <p>1999. A year like no other.</p>`);
 
 function epub(files: Record<string, string | Uint8Array>): Uint8Array {
-  const entries: Record<string, Uint8Array> = { mimetype: strToU8('application/epub+zip') };
+  const entries = new Map<string, Uint8Array>([ ["mimetype", strToU8('application/epub+zip')] ]);
   for (const [name, content] of Object.entries(files)) {
-    entries[name] = typeof content === 'string' ? strToU8(content) : content;
+    entries.set(name, typeof content === 'string' ? strToU8(content) : content);
   }
-  return zipSync(entries);
+  return zipSync(Object.fromEntries(entries));
 }
 
 const ITEMS = `
@@ -245,17 +245,17 @@ describe('readEpub', () => {
 
   it('converts a long book quickly', async () => {
     const paragraph = `<p>${'Words of a long novel, with <em>emphasis</em> now and then. '.repeat(20)}</p>`;
-    const files: Record<string, string> = { 'META-INF/container.xml': CONTAINER };
+    const files = new Map<string, string>([ ['META-INF/container.xml', CONTAINER] ]);
     let items = '';
     let spine = '';
     for (let index = 0; index < 150; index += 1) {
-      files[`OEBPS/c${index}.xhtml`] = page(`<h1>Chapter ${index + 1}</h1>${paragraph.repeat(40)}`);
+      files.set(`OEBPS/c${index}.xhtml`, page(`<h1>Chapter ${index + 1}</h1>${paragraph.repeat(40)}`));
       items += `<item id="c${index}" href="c${index}.xhtml" media-type="application/xhtml+xml"/>`;
       spine += `<itemref idref="c${index}"/>`;
     }
-    files['OEBPS/content.opf'] = opf(items, spine);
+    files.set('OEBPS/content.opf', opf(items, spine));
     const started = performance.now();
-    const book = await readEpub(epub(files), 'markdown');
+    const book = await readEpub(epub(Object.fromEntries(files)), 'markdown');
     expect(book.chapters).toHaveLength(150);
     expect(book.chapters[149]?.title).toBe('Chapter 150');
     expect(performance.now() - started).toBeLessThan(10_000);

@@ -25,8 +25,10 @@ export function angleAt(params: RotateParams, seconds: number): number {
   return params.direction === 'clockwise' ? turn : -turn;
 }
 
+export interface PanGains { left: number; right: number }
+
 /** Left and right gains for an angle: equal-power panning by its sine (front and back alike). */
-export function panGains(angle: number): { left: number; right: number } {
+export function panGains(angle: number): PanGains {
   const position = Math.sin(angle);
   const theta = ((position + 1) * Math.PI) / 4;
   return { left: Math.cos(theta), right: Math.sin(theta) };

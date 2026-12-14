@@ -245,13 +245,13 @@ describe('the package', () => {
     expect(hrefs.toSorted()).toEqual(packaged.toSorted());
     expect(new Set(hrefs).size).toBe(hrefs.length);
     expect(new Set(items.map((m) => m[1])).size).toBe(items.length);
-    const types: Record<string, string> = {
-      xhtml: 'application/xhtml+xml',
-      css: 'text/css',
-      ncx: 'application/x-dtbncx+xml',
-    };
+    const types = new Map<string, string>([
+      ["xhtml", 'application/xhtml+xml'],
+      ["css", 'text/css'],
+      ["ncx", 'application/x-dtbncx+xml'],
+    ]);
     for (const [, , href, type] of items) {
-      expect(type, href).toBe(types[href?.split('.').pop() ?? '']);
+      expect(type, href).toBe(types.get(href?.split('.').pop() ?? ''));
     }
     expect(opf.match(/properties="nav"/g)).toHaveLength(1);
     // The spine lists every content document but the navigation, in reading order.

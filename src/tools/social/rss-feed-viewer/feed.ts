@@ -53,13 +53,13 @@ const ATOM_NS = 'http://www.w3.org/2005/Atom';
 
 // ---------------------------------------------------------------- text
 
-const XML_ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-};
+const XML_ENTITIES = new Map<string, string>([
+  ["amp", '&'],
+  ["lt", '<'],
+  ["gt", '>'],
+  ["quot", '"'],
+  ["apos", "'"],
+]);
 
 function fromCodePoint(cp: number, whole: string): string {
   return Number.isInteger(cp) && cp >= 0 && cp <= 0x10ffff && (cp < 0xd800 || cp > 0xdfff)
@@ -75,27 +75,27 @@ export function decodeXmlText(raw: string): string {
     (whole: string, dec?: string, hex?: string, name?: string) => {
       if (dec !== undefined) return fromCodePoint(Number(dec), whole);
       if (hex !== undefined) return fromCodePoint(parseInt(hex, 16), whole);
-      return name !== undefined && Object.hasOwn(XML_ENTITIES, name)
-        ? (XML_ENTITIES[name] ?? whole)
+      return name !== undefined && XML_ENTITIES.has(name)
+        ? (XML_ENTITIES.get(name) ?? whole)
         : whole;
     },
   );
 }
 
-const HTML_ENTITIES: Record<string, string> = {
+const HTML_ENTITIES = new Map<string, string>([
   ...XML_ENTITIES,
-  nbsp: ' ',
-  ndash: '–',
-  mdash: '—',
-  hellip: '…',
-  lsquo: '‘',
-  rsquo: '’',
-  ldquo: '“',
-  rdquo: '”',
-  copy: '©',
-  reg: '®',
-  trade: '™',
-};
+  ["nbsp", ' '],
+  ["ndash", '–'],
+  ["mdash", '—'],
+  ["hellip", '…'],
+  ["lsquo", '‘'],
+  ["rsquo", '’'],
+  ["ldquo", '“'],
+  ["rdquo", '”'],
+  ["copy", '©'],
+  ["reg", '®'],
+  ["trade", '™'],
+]);
 
 const MAX_HTML_CHARS = 20_000;
 
@@ -140,8 +140,8 @@ export function htmlToText(html: string): string {
         (whole: string, dec?: string, hex?: string, name?: string) => {
           if (dec !== undefined) return fromCodePoint(Number(dec), whole);
           if (hex !== undefined) return fromCodePoint(parseInt(hex, 16), whole);
-          return name !== undefined && Object.hasOwn(HTML_ENTITIES, name)
-            ? (HTML_ENTITIES[name] ?? whole)
+          return name !== undefined && HTML_ENTITIES.has(name)
+            ? (HTML_ENTITIES.get(name) ?? whole)
             : whole;
         },
       )
@@ -171,20 +171,20 @@ export function textOf(element: XmlElement): string {
 // ---------------------------------------------------------------- dates
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const ZONES: Record<string, number> = {
-  ut: 0,
-  utc: 0,
-  gmt: 0,
-  z: 0,
-  est: -5 * 60,
-  edt: -4 * 60,
-  cst: -6 * 60,
-  cdt: -5 * 60,
-  mst: -7 * 60,
-  mdt: -6 * 60,
-  pst: -8 * 60,
-  pdt: -7 * 60,
-};
+const ZONES = new Map<string, number>([
+  ["ut", 0],
+  ["utc", 0],
+  ["gmt", 0],
+  ["z", 0],
+  ["est", -5 * 60],
+  ["edt", -4 * 60],
+  ["cst", -6 * 60],
+  ["cdt", -5 * 60],
+  ["mst", -7 * 60],
+  ["mdt", -6 * 60],
+  ["pst", -8 * 60],
+  ["pdt", -7 * 60],
+]);
 
 function utc(
   year: number,
@@ -226,8 +226,8 @@ export function parseRfc822(value: string): ParsedDate | null {
     offset = (m[7] === '-' ? -1 : 1) * (hours * 60 + minutes);
   } else if (m[10]) {
     const zone = m[10].toLowerCase();
-    if (!Object.hasOwn(ZONES, zone)) return null;
-    offset = ZONES[zone] ?? 0;
+    if (!ZONES.has(zone)) return null;
+    offset = ZONES.get(zone) ?? 0;
   } else {
     noZone = true;
   }

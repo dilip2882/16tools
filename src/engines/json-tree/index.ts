@@ -51,8 +51,10 @@ export function isJsonArray(value: JsonValue | undefined): value is JsonValue[] 
   return Array.isArray(value);
 }
 
+export interface Locate { line: number; column: number }
+
 /** 1-based line and column (in characters as people count them) of a code-unit offset. */
-export function locate(text: string, offset: number): { line: number; column: number } {
+export function locate(text: string, offset: number): Locate {
   const end = Math.max(0, Math.min(offset, text.length));
   let line = 1;
   let lineStart = 0;

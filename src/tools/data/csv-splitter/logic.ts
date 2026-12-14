@@ -151,14 +151,16 @@ export class Splitter {
   }
 }
 
+export interface Sniff {
+  delimiter: DelimiterName;
+  newline: Newline;
+}
+
 /** The delimiter and line ending to read and write with, from the start of the file. */
 export function sniff(
   head: string,
   choice: SplitOptions['delimiter'],
-): {
-  delimiter: DelimiterName;
-  newline: Newline;
-} {
+): Sniff {
   const firstBreak = head.search(/\r\n|\n|\r/);
   return {
     delimiter: choice === 'auto' ? detectDelimiter(head) : choice,

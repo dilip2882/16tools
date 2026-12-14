@@ -261,6 +261,8 @@ export function imagesFixed(report: RecompressReport): boolean {
   return recompressed === 0 && !skipped['not-smaller'] && !skipped['too-large'];
 }
 
+export interface PicturePixels { width: number; height: number }
+
 /**
  * Pixel size of a page of `width` x `height` points drawn at `dpi`, made
  * smaller where needed so that it never exceeds what iPhones can draw.
@@ -269,7 +271,7 @@ export function picturePixels(
   width: number,
   height: number,
   dpi: number,
-): { width: number; height: number } {
+): PicturePixels {
   const wide = Math.max(1, Math.abs(width));
   const high = Math.max(1, Math.abs(height));
   const fit = Math.min(

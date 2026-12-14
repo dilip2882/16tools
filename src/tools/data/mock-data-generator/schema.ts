@@ -129,72 +129,72 @@ function dateRange(args: string[], line: number, defaults: [string, string]): [n
   return [from, to];
 }
 
-export const TYPES: Record<string, Factory> = {
-  id: noArgs((row) => row.index + 1, 'integer'),
-  uuid: noArgs(({ random }) => {
+export const TYPES = new Map<string, Factory>([
+  ["id", noArgs((row) => row.index + 1, 'integer')],
+  ["uuid", noArgs(({ random }) => {
     const h = hex(random, 32);
     const variant = '89ab'[Math.floor(random() * 4)] ?? '8';
     return code`${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${variant}${h.slice(17, 20)}-${h.slice(20, 32)}`;
-  }),
-  firstName: noArgs((row) => row.person().first),
-  lastName: noArgs((row) => row.person().last),
-  fullName: noArgs((row) => {
+  })],
+  ["firstName", noArgs((row) => row.person().first)],
+  ["lastName", noArgs((row) => row.person().last)],
+  ["fullName", noArgs((row) => {
     const { first, last } = row.person();
     return code`${first} ${last}`;
-  }),
-  email: noArgs((row) => {
+  })],
+  ["email", noArgs((row) => {
     const { first, last } = row.person();
     return code`${ASCII(first).toLowerCase()}.${ASCII(last).toLowerCase()}${int(row.random, 1, 99)}@${pick(row.random, row.words.emailDomains)}`;
-  }),
-  username: noArgs((row) => {
+  })],
+  ["username", noArgs((row) => {
     const { first, last } = row.person();
     return code`${ASCII(first).toLowerCase()}${ASCII(last).charAt(0).toLowerCase()}${int(row.random, 10, 999)}`;
-  }),
-  phone: noArgs(
+  })],
+  ["phone", noArgs(
     ({ random }) =>
       code`(${int(random, 201, 989)}) 555-01${String(int(random, 0, 99)).padStart(2, '0')}`,
-  ),
-  company: noArgs(
+  )],
+  ["company", noArgs(
     ({ random, words }) =>
       code`${pick(random, words.companyWords)} ${pick(random, words.companyKinds)}`,
-  ),
-  jobTitle: noArgs(({ random, words }) => pick(random, words.jobTitles)),
-  street: noArgs(
+  )],
+  ["jobTitle", noArgs(({ random, words }) => pick(random, words.jobTitles))],
+  ["street", noArgs(
     ({ random, words }) =>
       code`${int(random, 1, 240)} ${pick(random, words.streets)} ${pick(random, words.streetKinds)}`,
-  ),
-  city: noArgs((row) => row.place()[0] ?? ''),
-  country: noArgs((row) => row.place()[1] ?? ''),
-  countryCode: noArgs((row) => row.place()[2] ?? ''),
-  postcode: noArgs(({ random }) => String(int(random, 0, 99_999)).padStart(5, '0')),
-  latitude: noArgs(({ random }) => decimal(random, -90, 90, 6), 'decimal'),
-  longitude: noArgs(({ random }) => decimal(random, -180, 180, 6), 'decimal'),
-  product: noArgs(
+  )],
+  ["city", noArgs((row) => row.place()[0] ?? '')],
+  ["country", noArgs((row) => row.place()[1] ?? '')],
+  ["countryCode", noArgs((row) => row.place()[2] ?? '')],
+  ["postcode", noArgs(({ random }) => String(int(random, 0, 99_999)).padStart(5, '0'))],
+  ["latitude", noArgs(({ random }) => decimal(random, -90, 90, 6), 'decimal')],
+  ["longitude", noArgs(({ random }) => decimal(random, -180, 180, 6), 'decimal')],
+  ["product", noArgs(
     ({ random, words }) =>
       code`${pick(random, words.productAdjectives)} ${pick(random, words.productMaterials)} ${pick(random, words.productNouns)}`,
-  ),
-  sku: noArgs(({ random }) => {
+  )],
+  ["sku", noArgs(({ random }) => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let out = '';
     for (let i = 0; i < 6; i++) out += chars[Math.floor(random() * chars.length)] ?? 'A';
     return code`SKU-${out}`;
-  }),
-  word: noArgs(({ random, words }) => pick(random, words.loremWords)),
-  sentence: noArgs(({ random, words }) => sentence(random, words)),
-  paragraph: noArgs(({ random, words }) =>
+  })],
+  ["word", noArgs(({ random, words }) => pick(random, words.loremWords))],
+  ["sentence", noArgs(({ random, words }) => sentence(random, words))],
+  ["paragraph", noArgs(({ random, words }) =>
     Array.from({ length: int(random, 3, 5) }, () => sentence(random, words)).join(' '),
-  ),
-  url: noArgs(
+  )],
+  ["url", noArgs(
     ({ random, words }) =>
       code`https://example.com/${pick(random, words.loremWords)}-${pick(random, words.loremWords)}`,
-  ),
-  ipv4: noArgs(
+  )],
+  ["ipv4", noArgs(
     ({ random }) =>
       code`${pick(random, ['192.0.2', '198.51.100', '203.0.113'])}.${int(random, 1, 254)}`,
-  ),
-  color: noArgs(({ random }) => code`#${hex(random, 6)}`),
-  currency: noArgs(({ random, words }) => pick(random, words.currencies)),
-  boolean: {
+  )],
+  ["color", noArgs(({ random }) => code`#${hex(random, 6)}`)],
+  ["currency", noArgs(({ random, words }) => pick(random, words.currencies))],
+  ["boolean", {
     kind: 'boolean',
     build: (args, line) => {
       if (args.length > 1) throw new ToolError(s.needsPercent(line));
@@ -202,15 +202,15 @@ export const TYPES: Record<string, Factory> = {
       if (percent < 0 || percent > 100) throw new ToolError(s.needsPercent(line));
       return ({ random }) => random() * 100 < percent;
     },
-  },
-  integer: {
+  }],
+  ["integer", {
     kind: 'integer',
     build: (args, line) => {
       const [min, max] = range([0, 1000], line, args, true);
       return ({ random }) => int(random, min, max);
     },
-  },
-  decimal: {
+  }],
+  ["decimal", {
     kind: 'decimal',
     build: (args, line) => {
       if (args.length === 3) {
@@ -224,23 +224,23 @@ export const TYPES: Record<string, Factory> = {
       const [min, max] = range([0, 1000], line, args, false);
       return ({ random }) => decimal(random, min, max, 2);
     },
-  },
-  price: {
+  }],
+  ["price", {
     kind: 'decimal',
     build: (args, line) => {
       const [min, max] = range([1, 500], line, args, false);
       return ({ random }) => decimal(random, min, max, 2);
     },
-  },
-  date: {
+  }],
+  ["date", {
     kind: 'date',
     build: (args, line) => {
       const [from, to] = dateRange(args, line, ['2020-01-01', '2025-12-31']);
       return ({ random }) =>
         new Date(from + int(random, 0, (to - from) / DAY_MS) * DAY_MS).toISOString().slice(0, 10);
     },
-  },
-  datetime: {
+  }],
+  ["datetime", {
     kind: 'datetime',
     build: (args, line) => {
       const [from, to] = dateRange(args, line, ['2020-01-01', '2025-12-31']);
@@ -248,16 +248,16 @@ export const TYPES: Record<string, Factory> = {
       return ({ random }) =>
         `${new Date(from + int(random, 0, seconds) * 1000).toISOString().slice(0, 19)}Z`;
     },
-  },
-  oneOf: {
+  }],
+  ["oneOf", {
     kind: 'text',
     build: (args, line) => {
       const choices = args.filter((arg) => arg !== '');
       if (choices.length === 0) throw new ToolError(s.needsChoices(line));
       return ({ random }) => pick(random, choices);
     },
-  },
-  words: {
+  }],
+  ["words", {
     kind: 'text',
     build: (args, line) => {
       const count = args.length === 0 ? 3 : parseNumber(args[0] ?? '', line);
@@ -267,10 +267,10 @@ export const TYPES: Record<string, Factory> = {
       return ({ random, words }) =>
         Array.from({ length: count }, () => pick(random, words.loremWords)).join(' ');
     },
-  },
-};
+  }],
+]);
 
-export const TYPE_NAMES = Object.keys(TYPES);
+export const TYPE_NAMES = [...TYPES.keys()];
 
 const LINE = /^([^:#]*[^:#\s])\s*:\s*([A-Za-z][A-Za-z0-9]*)\s*(?:\((.*)\))?\s*(\?)?\s*$/;
 
@@ -288,7 +288,7 @@ function column(
 ): Column {
   const lowered = typeText.toLowerCase();
   const type = TYPE_NAMES.find((candidate) => candidate.toLowerCase() === lowered);
-  const factory = type === undefined ? undefined : TYPES[type];
+  const factory = type === undefined ? undefined : TYPES.get(type);
   if (type === undefined || factory === undefined) {
     throw new ToolError(s.unknownType(typeText, line), {
       detail: s.knownTypes(TYPE_NAMES.join(', ')),

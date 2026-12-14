@@ -26,6 +26,8 @@ export async function fingerprints(der: Uint8Array): Promise<{ sha1: string; sha
   return { sha1: colonHex(sha1(data)), sha256: colonHex(sha256(data)) };
 }
 
+export interface SerialNumberHex { hex: string; negative: boolean }
+
 /**
  * A DER INTEGER's content bytes (a serial number) as upper-case hex with no
  * separators. The 00 byte DER adds before a high bit, so that the number stays
@@ -33,7 +35,7 @@ export async function fingerprints(der: Uint8Array): Promise<{ sha1: string; sha
  * number, which RFC 5280 forbids but some certificates carry; the hex is then
  * the raw two's-complement bytes.
  */
-export function serialNumberHex(bytes: Uint8Array): { hex: string; negative: boolean } {
+export function serialNumberHex(bytes: Uint8Array): SerialNumberHex {
   if (bytes.length === 0) return { hex: '00', negative: false };
   const first = bytes[0] ?? 0;
   const negative = first >= 0x80;

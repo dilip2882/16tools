@@ -18,32 +18,32 @@ const RESERVED = /^(?:con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³]|conin\$|cono
 /** Names that are special as object keys in the code that zips files. */
 const SPECIAL_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
-const EXTENSIONS: Record<string, string> = {
-  'text/plain': 'txt',
-  'text/html': 'html',
-  'text/calendar': 'ics',
-  'text/csv': 'csv',
-  'text/vcard': 'vcf',
-  'text/x-vcard': 'vcf',
-  'message/rfc822': 'eml',
-  'application/vnd.ms-outlook': 'msg',
-  'application/pdf': 'pdf',
-  'application/zip': 'zip',
-  'application/json': 'json',
-  'application/ics': 'ics',
-  'image/png': 'png',
-  'image/jpeg': 'jpg',
-  'image/gif': 'gif',
-  'image/webp': 'webp',
-  'image/bmp': 'bmp',
-  'image/svg+xml': 'svg',
-  'audio/mpeg': 'mp3',
-  'video/mp4': 'mp4',
-};
+const EXTENSIONS = new Map<string, string>([
+  ['text/plain', 'txt'],
+  ['text/html', 'html'],
+  ['text/calendar', 'ics'],
+  ['text/csv', 'csv'],
+  ['text/vcard', 'vcf'],
+  ['text/x-vcard', 'vcf'],
+  ['message/rfc822', 'eml'],
+  ['application/vnd.ms-outlook', 'msg'],
+  ['application/pdf', 'pdf'],
+  ['application/zip', 'zip'],
+  ['application/json', 'json'],
+  ['application/ics', 'ics'],
+  ['image/png', 'png'],
+  ['image/jpeg', 'jpg'],
+  ['image/gif', 'gif'],
+  ['image/webp', 'webp'],
+  ['image/bmp', 'bmp'],
+  ['image/svg+xml', 'svg'],
+  ['audio/mpeg', 'mp3'],
+  ['video/mp4', 'mp4'],
+]);
 
 /** The usual extension for a MIME type, without the dot; `bin` when there is none. */
 export function extensionForType(type: string): string {
-  return EXTENSIONS[type] ?? 'bin';
+  return EXTENSIONS.get(type) ?? 'bin';
 }
 
 /**

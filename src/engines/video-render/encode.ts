@@ -21,7 +21,7 @@ import {
 } from './plan';
 import { soundPieces } from './soundtrack';
 import { s } from './strings';
-import type { DrawFrame, RenderContext } from './types';
+import type { DrawFrame } from './types';
 
 interface Packet { data: Uint8Array; pts: number; duration: number; config?: DecoderConfigMeta }
 
@@ -106,7 +106,7 @@ async function encodeSound(
   signal: AbortSignal | undefined,
 ): Promise<Packet[]> {
   const packets: Packet[] = [];
-  let failure: unknown = null;
+  let failure: unknown;
   let written = 0;
   const stop = new AbortController();
   const onExternalAbort = () => stop.abort(signal?.reason);
@@ -212,10 +212,7 @@ export interface EncodeJob {
 function newCanvas(
   width: number,
   height: number,
-): {
-  canvas: HTMLCanvasElement;
-  context: RenderContext;
-} {
+) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -259,7 +256,7 @@ export async function encodeVideoFile(job: EncodeJob): Promise<Uint8Array[]> {
     }
   };
 
-  let failure: unknown = null;
+  let failure: unknown;
   let lastPts = -Infinity;
   const stop = new AbortController();
   const onExternalAbort = () => stop.abort(signal?.reason);

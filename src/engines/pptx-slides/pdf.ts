@@ -382,7 +382,7 @@ function drawPaths(
 
 const PDF_LIB_FORMATS = new Set<ImageFormat>(['png', 'jpeg']);
 
-function pngSize(bytes: Uint8Array): { width: number; height: number } {
+function pngSize(bytes: Uint8Array) {
   if (bytes.byteLength < 24) return { width: 0, height: 0 };
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   return { width: view.getUint32(16), height: view.getUint32(20) };

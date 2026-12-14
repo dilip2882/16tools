@@ -202,7 +202,7 @@ async function decodeHexText(written: string): Promise<Uint8Array> {
   return parseBytes(written, 'hex');
 }
 
-const SEPARATORS: Record<string, string> = { none: '', space: ' ', colon: ':' };
+const SEPARATORS = new Map<string, string>([ ["none", ''], ["space", ' '], ["colon", ':'] ]);
 
 // ---------------------------------------------------------------------------
 // Hashes, AES & compression
@@ -241,26 +241,26 @@ function decompressRunner(format: CompressionFormat): OperationRunner {
 }
 
 /** Every operation runner, keyed by its operation id from `OPERATIONS`. */
-export const OPERATION_RUNNERS: Readonly<Record<string, OperationRunner>> = {
-  'base64-encode': async (input, values) =>
-    new TextEncoder().encode(bytesToBase64(input, text(values, 'alphabet') === 'url')),
-  'hex-encode': async (input, values) =>
-    hexBytes(input, text(values, 'case') === 'upper', SEPARATORS[text(values, 'separator')] ?? ''),
-  'url-encode': async (input, values) => percentEncode(input, text(values, 'spaces') === 'plus'),
-  'base64-decode': async (input) => base64ToBytes(asText(input)),
-  'hex-decode': async (input) => decodeHexText(asText(input)),
-  'url-decode': async (input, values) => percentDecode(input, text(values, 'plus') === 'space'),
-  md5: async (input, _values, signal) => (await loadWasmHashes()).md5(input, signal),
-  'sha-1': webDigestRunner('SHA-1'),
-  'sha-256': webDigestRunner('SHA-256'),
-  'sha-384': webDigestRunner('SHA-384'),
-  'sha-512': webDigestRunner('SHA-512'),
-  'sha3-256': async (input, _values, signal) => (await loadWasmHashes()).sha3_256(input, signal),
-  blake2b: async (input, values, signal) =>
-    (await loadWasmHashes()).blake2b(input, Number(text(values, 'bits')) || 512, signal),
-  blake3: async (input, _values, signal) => (await loadWasmHashes()).blake3(input, signal),
-  crc32: async (input, _values, signal) => (await loadWasmHashes()).crc32(input, signal),
-  hmac: async (input, values) => {
+export const OPERATION_RUNNERS = new Map<string, OperationRunner>([
+  ['base64-encode', async (input, values) =>
+    new TextEncoder().encode(bytesToBase64(input, text(values, 'alphabet') === 'url'))],
+  ['hex-encode', async (input, values) =>
+    hexBytes(input, text(values, 'case') === 'upper', SEPARATORS.get(text(values, 'separator')) ?? '')],
+  ['url-encode', async (input, values) => percentEncode(input, text(values, 'spaces') === 'plus')],
+  ['base64-decode', async (input) => base64ToBytes(asText(input))],
+  ['hex-decode', async (input) => decodeHexText(asText(input))],
+  ['url-decode', async (input, values) => percentDecode(input, text(values, 'plus') === 'space')],
+  ["md5", async (input, _values, signal) => (await loadWasmHashes()).md5(input, signal)],
+  ['sha-1', webDigestRunner('SHA-1')],
+  ['sha-256', webDigestRunner('SHA-256')],
+  ['sha-384', webDigestRunner('SHA-384')],
+  ['sha-512', webDigestRunner('SHA-512')],
+  ['sha3-256', async (input, _values, signal) => (await loadWasmHashes()).sha3_256(input, signal)],
+  ["blake2b", async (input, values, signal) =>
+    (await loadWasmHashes()).blake2b(input, Number(text(values, 'bits')) || 512, signal)],
+  ["blake3", async (input, _values, signal) => (await loadWasmHashes()).blake3(input, signal)],
+  ["crc32", async (input, _values, signal) => (await loadWasmHashes()).crc32(input, signal)],
+  ["hmac", async (input, values) => {
     const key = await textOrHex(values, 'keyFormat', 'key', s.nKey);
     if (key.length === 0) throw new ToolError(s.paramEmpty(s.nKey));
     const [{ hmac }, { sha256, sha512 }] = await Promise.all([
@@ -268,8 +268,8 @@ export const OPERATION_RUNNERS: Readonly<Record<string, OperationRunner>> = {
       import('@noble/hashes/sha2.js'),
     ]);
     return hmac(text(values, 'hash') === 'sha-512' ? sha512 : sha256, key, input);
-  },
-  'pbkdf2-sha256': async (input, values) => {
+  }],
+  ['pbkdf2-sha256', async (input, values) => {
     const password =
       text(values, 'passwordFrom') === 'field'
         ? new TextEncoder().encode(text(values, 'password'))
@@ -284,15 +284,15 @@ export const OPERATION_RUNNERS: Readonly<Record<string, OperationRunner>> = {
       integer(values, 'length') * 8,
     );
     return new Uint8Array(bits);
-  },
-  'aes-gcm-encrypt': async (input, values) => {
+  }],
+  ['aes-gcm-encrypt', async (input, values) => {
     const key = await aesKey(values);
     const nonce = await gcmNonce(values);
     const aad = await hexParam(values, 'aad', s.nAad);
     const { gcm } = await loadAes();
     return gcm(key, nonce, aad.length > 0 ? aad : undefined).encrypt(input);
-  },
-  'aes-cbc-encrypt': async (input, values) => {
+  }],
+  ['aes-cbc-encrypt', async (input, values) => {
     const key = await aesKey(values);
     const iv = await block(values, 'iv', s.nIv);
     const disablePadding = text(values, 'padding') === 'none';
@@ -301,18 +301,18 @@ export const OPERATION_RUNNERS: Readonly<Record<string, OperationRunner>> = {
     }
     const { cbc } = await loadAes();
     return cbc(key, iv, { disablePadding }).encrypt(input);
-  },
-  'aes-ctr-encrypt': async (input, values) => {
+  }],
+  ['aes-ctr-encrypt', async (input, values) => {
     const key = await aesKey(values);
     const counter = await block(values, 'counter', s.nCounter);
     const { ctr } = await loadAes();
     return ctr(key, counter).encrypt(input);
-  },
-  'envelope-encrypt': async (input, values, signal) => {
+  }],
+  ['envelope-encrypt', async (input, values, signal) => {
     const { encryptBytes } = await import('@/engines/password-encryption');
     return encryptBytes(input, text(values, 'password'), { kind: 'text' }, { signal });
-  },
-  'aes-gcm-decrypt': async (input, values) => {
+  }],
+  ['aes-gcm-decrypt', async (input, values) => {
     const key = await aesKey(values);
     const nonce = await gcmNonce(values);
     const aad = await hexParam(values, 'aad', s.nAad);
@@ -323,8 +323,8 @@ export const OPERATION_RUNNERS: Readonly<Record<string, OperationRunner>> = {
     } catch {
       throw new ToolError(s.gcmTag);
     }
-  },
-  'aes-cbc-decrypt': async (input, values) => {
+  }],
+  ['aes-cbc-decrypt', async (input, values) => {
     const key = await aesKey(values);
     const iv = await block(values, 'iv', s.nIv);
     const disablePadding = text(values, 'padding') === 'none';
@@ -336,27 +336,27 @@ export const OPERATION_RUNNERS: Readonly<Record<string, OperationRunner>> = {
     } catch {
       throw new ToolError(s.cbcPadding);
     }
-  },
-  'aes-ctr-decrypt': async (input, values) => {
+  }],
+  ['aes-ctr-decrypt', async (input, values) => {
     const key = await aesKey(values);
     const counter = await block(values, 'counter', s.nCounter);
     const { ctr } = await loadAes();
     return ctr(key, counter).decrypt(input);
-  },
-  'envelope-decrypt': async (input, values, signal) => {
+  }],
+  ['envelope-decrypt', async (input, values, signal) => {
     const { decryptBytes } = await import('@/engines/password-encryption');
     return (await decryptBytes(input, text(values, 'password'), { signal })).bytes;
-  },
-  'gzip-compress': compressRunner('gzip'),
-  'zlib-compress': compressRunner('zlib'),
-  'deflate-compress': compressRunner('deflate'),
-  'gzip-decompress': decompressRunner('gzip'),
-  'zlib-decompress': decompressRunner('zlib'),
-  'deflate-decompress': decompressRunner('deflate'),
-};
+  }],
+  ['gzip-compress', compressRunner('gzip')],
+  ['zlib-compress', compressRunner('zlib')],
+  ['deflate-compress', compressRunner('deflate')],
+  ['gzip-decompress', decompressRunner('gzip')],
+  ['zlib-decompress', decompressRunner('zlib')],
+  ['deflate-decompress', decompressRunner('deflate')],
+]);
 
 function getRunner(id: string): OperationRunner | undefined {
-  return Object.hasOwn(OPERATION_RUNNERS, id) ? OPERATION_RUNNERS[id] : undefined;
+  return OPERATION_RUNNERS.has(id) ? OPERATION_RUNNERS.get(id) : undefined;
 }
 
 // ---------------------------------------------------------------------------

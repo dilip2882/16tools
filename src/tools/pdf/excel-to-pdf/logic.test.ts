@@ -13,6 +13,10 @@ import {
   type BookSummary,
 } from './logic';
 import meta from './meta';
+
+interface FailureDetail {
+  detail?: string;
+}
 import { fields, type Options } from './options';
 import { checkOdsCells, columnLetters, decodeText, MAX_ROWS, type Book } from './read';
 import { fileReadout, pdfName, resultReadout } from './report';
@@ -834,7 +838,7 @@ describe('what the page says', () => {
     }
     const book = await readBook(utf8('Name\nمريم\n'), 'names.csv');
     const error = await convertBook(book, 'names.csv', opts(), { loadFont }).then(
-      (): { detail?: string } => ({}),
+      (): FailureDetail => ({}),
       (error: unknown) => error as { detail?: string },
     );
     expect(error.detail).toMatch(/delete or replace that text/);

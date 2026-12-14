@@ -132,11 +132,13 @@ export function parseCodePoints(text: string, radix: Radix): number[] {
   return values;
 }
 
+export interface DecodeUtf8 { text: string; invalid: number[] }
+
 /**
  * Decodes UTF-8 the way browsers do (each broken sequence becomes one U+FFFD)
  * and reports the byte offset where each broken sequence starts.
  */
-export function decodeUtf8(bytes: Uint8Array): { text: string; invalid: number[] } {
+export function decodeUtf8(bytes: Uint8Array): DecodeUtf8 {
   const text = new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes);
   const invalid: number[] = [];
   let at = 0;

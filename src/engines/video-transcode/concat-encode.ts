@@ -85,8 +85,8 @@ export function openConcatSession(
   const vplan: VideoEncode | null = plan.video.mode === 'encode' ? plan.video : null;
   const aplan: AudioEncode | null = plan.audio.mode === 'encode' ? plan.audio : null;
   const total = Math.max(1e-6, plan.outputDuration);
-  let failure: unknown = null;
-  let decodeFailure: unknown = null;
+  let failure: unknown;
+  let decodeFailure: unknown;
   let videoDecoder: VideoDecoder | null = null;
   let audioDecoder: AudioDecoder | null = null;
   let videoEncoder: VideoEncoder | null = null;

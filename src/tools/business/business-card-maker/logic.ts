@@ -42,8 +42,10 @@ export function cardGeometry(
   };
 }
 
+export interface PixelSize { width: number; height: number }
+
 /** Pixel size of a side with its bleed at a resolution. */
-export function pixelSize(geometry: CardGeometry, dpi: number): { width: number; height: number } {
+export function pixelSize(geometry: CardGeometry, dpi: number): PixelSize {
   const scale = dpi / MM_PER_INCH;
   return {
     width: Math.round((geometry.width + geometry.bleed * 2) * scale),
@@ -90,6 +92,8 @@ export function contrastOn(hex: string): string {
   return 1.05 / (luminance + 0.05) >= (luminance + 0.05) / 0.05 ? '#ffffff' : '#000000';
 }
 
+export interface FitText { size: number; squeezed: boolean }
+
 /**
  * The largest size, from `size` down to `min`, at which `text` fits `width`.
  * `squeezed` is true when it does not fit even at `min`.
@@ -102,7 +106,7 @@ export function fitText(
   weight: Weight,
   font: FontFace,
   measure: Measure,
-): { size: number; squeezed: boolean } {
+): FitText {
   let current = size;
   while (current > min && measure(text, current, weight, font) > width) current *= 0.94;
   current = Math.max(min, current);

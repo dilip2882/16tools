@@ -404,30 +404,30 @@ export const TYPES = {
   ),
 } as const satisfies Record<string, Detected>;
 
-const ISO_BRANDS: Record<string, Detected> = {
-  heic: TYPES.heic,
-  heix: TYPES.heic,
-  hevc: TYPES.heic,
-  hevx: TYPES.heic,
-  heim: TYPES.heic,
-  heis: TYPES.heic,
-  avif: TYPES.avif,
-  avis: TYPES.avif,
-  'qt  ': TYPES.mov,
-  'M4A ': TYPES.m4a,
-  'M4B ': TYPES.m4a,
-  'M4P ': TYPES.m4a,
-  'M4V ': TYPES.m4v,
-  M4VH: TYPES.m4v,
-  M4VP: TYPES.m4v,
-  'crx ': TYPES.cr3,
-};
+const ISO_BRANDS = new Map<string, Detected>([
+  ["heic", TYPES.heic],
+  ["heix", TYPES.heic],
+  ["hevc", TYPES.heic],
+  ["hevx", TYPES.heic],
+  ["heim", TYPES.heic],
+  ["heis", TYPES.heic],
+  ["avif", TYPES.avif],
+  ["avis", TYPES.avif],
+  ['qt  ', TYPES.mov],
+  ['M4A ', TYPES.m4a],
+  ['M4B ', TYPES.m4a],
+  ['M4P ', TYPES.m4a],
+  ['M4V ', TYPES.m4v],
+  ["M4VH", TYPES.m4v],
+  ["M4VP", TYPES.m4v],
+  ['crx ', TYPES.cr3],
+]);
 
 function isoBmff(b: Uint8Array): Detected | null {
   if (!at(b, 4, 'ftyp')) return null;
   const boxSize = u32be(b, 0);
   const major = ascii(b, 8, 12);
-  const known = ISO_BRANDS[major];
+  const known = ISO_BRANDS.get(major);
   if (known) return known;
   if (major.startsWith('3g')) return TYPES.threegp;
   const brands: string[] = [];

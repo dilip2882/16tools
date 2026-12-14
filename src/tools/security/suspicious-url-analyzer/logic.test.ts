@@ -455,18 +455,18 @@ describe('the same answer in every engine', () => {
   }
 
   // Chromium keeps a space (written, encoded, or mapped from another space) and * in a host, escaped.
-  const CHROMIUM: Record<string, string> = {
-    'https://a%20b.example.com/': 'a%20b.example.com',
-    'https://a%C2%A0b.example.com/': 'a%20b.example.com',
-    'https://a%E3%80%80b.example.com/': 'a%20b.example.com',
-    'https://a*b.example.com/': 'a%2Ab.example.com',
-    'https://a%2Ab.example.com/': 'a%2Ab.example.com',
-  };
+  const CHROMIUM = new Map<string, string>([
+    ['https://a%20b.example.com/', 'a%20b.example.com'],
+    ['https://a%C2%A0b.example.com/', 'a%20b.example.com'],
+    ['https://a%E3%80%80b.example.com/', 'a%20b.example.com'],
+    ['https://a*b.example.com/', 'a%2Ab.example.com'],
+    ['https://a%2Ab.example.com/', 'a%2Ab.example.com'],
+  ]);
   const chromium = (text: string) =>
-    Object.hasOwn(CHROMIUM, text) ? { hostname: CHROMIUM[text] } : {};
+    CHROMIUM.has(text) ? { hostname: CHROMIUM.get(text) } : {};
 
   it('refuses a space in the host however it is written, in every engine', async () => {
-    for (const text of Object.keys(CHROMIUM).slice(0, 3)) {
+    for (const text of [...CHROMIUM.keys()].slice(0, 3)) {
       await expect(analyzeUrl(text)).rejects.toThrow('cannot be read as a link');
       await expect(asEngine(chromium, () => analyzeUrl(text))).rejects.toThrow(
         'cannot be read as a link',

@@ -255,6 +255,8 @@ export function frameSlots(from: number, to: number, rate: number): [number, num
 /** An edit list entry as stored: duration on the movie clock, media time on the track's (-1: empty). */
 export interface EditEntry { segmentDuration: number; mediaTime: number }
 
+export interface EditStart { mediaStart: number; delay: number }
+
 /**
  * Where a track's presentation starts, from its edit list: the media time shown first and the
  * empty stretch before it. Only the leading empty edits and the first real one matter for a cut;
@@ -263,7 +265,7 @@ export interface EditEntry { segmentDuration: number; mediaTime: number }
 export function editStart(
   entries: readonly EditEntry[],
   movieTimescale: number,
-): { mediaStart: number; delay: number } {
+): EditStart {
   let delay = 0;
   for (const entry of entries) {
     if (entry.mediaTime === -1) {
