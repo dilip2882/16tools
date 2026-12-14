@@ -260,11 +260,12 @@ export function identify(data: Uint8Array, root: Node, hint: string | null = nul
   if (version === 1 && second?.tag === TAG.octetString && c.length <= 4) {
     const parameters = c.find((node) => node.tag === TAG.context0);
     const curve = CURVES[oidOf(data, parameters?.children[0]) ?? ''];
-    return {
-      kind: 'ec-private-key',
-      keyAlgorithm: 'EC',
-      ...(curve ? { curve: curve.name, bits: curve.bits } : {}),
-    };
+    const identity: Identity = { kind: 'ec-private-key', keyAlgorithm: 'EC' };
+    if (curve) {
+      identity.curve = curve.name;
+      identity.bits = curve.bits;
+    }
+    return identity;
   }
 
   const allIntegers = c.length > 0 && c.every((node) => node.tag === TAG.integer);

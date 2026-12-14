@@ -131,10 +131,14 @@ export async function buildEncryptedZip(
 
   try {
     const writeAll = async (password: string | undefined): Promise<Blob> => {
-      const writer = new zip.ZipWriter(new zip.BlobWriter('application/zip'), {
-        ...(password ? { password, encryptionStrength: 3 as const, zipCrypto: false } : {}),
-        signal,
-      });
+      const writerOptions: ZipJs.ZipWriterConstructorOptions = {};
+      if (password) {
+        writerOptions.password = password;
+        writerOptions.encryptionStrength = 3;
+        writerOptions.zipCrypto = false;
+      }
+      writerOptions.signal = signal;
+      const writer = new zip.ZipWriter(new zip.BlobWriter('application/zip'), writerOptions);
       let done = 0;
       for (const [index, entry] of entries.entries()) {
         const name = names[index] ?? entry.name;

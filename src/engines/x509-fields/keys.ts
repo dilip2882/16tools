@@ -76,7 +76,10 @@ export async function describePublicKey(spki: PublicKeyInfo): Promise<KeyDescrip
     // An uncompressed point is 04 || x || y, each coordinate the curve's size.
     const fromPoint = keyBytes[0] === 4 ? ((keyBytes.length - 1) / 2) * 8 : undefined;
     const bits = known ?? fromPoint;
-    return { kind, oid, ...(curve ? { curve } : {}), ...(bits ? { bits } : {}) };
+    const description: KeyDescription = { kind, oid };
+    if (curve) description.curve = curve;
+    if (bits) description.bits = bits;
+    return description;
   }
   const bits = FIXED_BITS[kind];
   return bits ? { kind, oid, bits } : { kind, oid };

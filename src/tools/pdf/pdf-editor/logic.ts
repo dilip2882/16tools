@@ -975,14 +975,16 @@ export function styleOf(annotation: Annotation): Partial<Options> {
     case 'ink':
       return { penColor: annotation.color, penWidth: annotation.width };
     case 'rect':
-    case 'ellipse':
-      return {
+    case 'ellipse': {
+      const style: Partial<Options> = {
         shape: annotation.kind,
         strokeColor: annotation.color,
         strokeWidth: annotation.width,
         fill: annotation.fill !== null,
-        ...(annotation.fill === null ? {} : { fillColor: annotation.fill }),
       };
+      if (annotation.fill !== null) style.fillColor = annotation.fill;
+      return style;
+    }
     case 'line':
     case 'arrow':
       return {
@@ -1441,16 +1443,18 @@ export async function editPdf(
         if (item.steps.length === 0 || (item.fill === null && item.stroke === null)) continue;
         const clear = item.opacity < 1 ? clamp(item.opacity, 0, 1) : undefined;
         // pdf-lib reads SVG path data with y downwards from the point it is given: the top left.
-        page.drawSvgPath(pathData(item.steps), {
-          x: 0,
-          y: top,
-          ...(item.fill === null ? {} : { color: paintOf(item.fill) }),
-          ...(item.stroke === null
-            ? {}
-            : { borderColor: paintOf(item.stroke), borderWidth: Math.max(0.1, item.strokeWidth) }),
-          ...(clear === undefined ? {} : { opacity: clear, borderOpacity: clear }),
-          ...(item.multiply ? { blendMode: lib.BlendMode.Multiply } : {}),
-        });
+        const pathOptions: Parameters<typeof page.drawSvgPath>[1] = { x: 0, y: top };
+        if (item.fill !== null) pathOptions.color = paintOf(item.fill);
+        if (item.stroke !== null) {
+          pathOptions.borderColor = paintOf(item.stroke);
+          pathOptions.borderWidth = Math.max(0.1, item.strokeWidth);
+        }
+        if (clear !== undefined) {
+          pathOptions.opacity = clear;
+          pathOptions.borderOpacity = clear;
+        }
+        if (item.multiply) pathOptions.blendMode = lib.BlendMode.Multiply;
+        page.drawSvgPath(pathData(item.steps), pathOptions);
       } else if (item.type === 'text') {
         if (item.text.trim() === '') continue;
         const color = paintOf(item.color);

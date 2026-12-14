@@ -167,13 +167,14 @@ export async function writePosterPdf(
     });
     page.pushOperators(popGraphicsState());
     for (const mark of sheetMarks(plan, tile)) {
-      page.drawLine({
+      const line: Parameters<typeof page.drawLine>[0] = {
         start: { x: mark.x1, y: flipY(mark.y1) },
         end: { x: mark.x2, y: flipY(mark.y2) },
         thickness: mark.kind === 'cut' ? 0.5 : 0.75,
         color: mark.kind === 'cut' ? black : grey,
-        ...(mark.kind === 'join' ? { dashArray: [1.5, 1.5] } : {}),
-      });
+      };
+      if (mark.kind === 'join') line.dashArray = [1.5, 1.5];
+      page.drawLine(line);
     }
     if (plan.labels) {
       page.drawText(tileLabel(plan, tile), {

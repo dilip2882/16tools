@@ -223,6 +223,10 @@ function opusPlan(
   const encoder = caps.encodeAudio.opus;
   if (!encoder || !facts.audio) return null;
   const tempo = request.speed;
+  const pitch: Partial<Pick<Extract<AudioPlan, { mode: 'encode' }>, 'pitch'>> = {};
+  if (Math.abs(tempo - 1) > 1e-9) {
+    pitch.pitch = request.speedAudio === 'change-pitch' ? 'change' : 'keep';
+  }
   return {
     mode: 'encode',
     codec: 'opus',
@@ -231,9 +235,7 @@ function opusPlan(
     channels: encoder.channels,
     bitrate: audioBitrate(encoder.channels),
     tempo,
-    ...(Math.abs(tempo - 1) > 1e-9
-      ? { pitch: request.speedAudio === 'change-pitch' ? ('change' as const) : ('keep' as const) }
-      : {}),
+    ...pitch,
     from: facts.demuxed && caps.decodeAudio ? 'samples' : 'pcm',
   };
 }

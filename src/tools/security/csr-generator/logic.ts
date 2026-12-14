@@ -13,7 +13,7 @@ import {
   type SanEntry,
 } from '@/engines/x509-fields';
 import { ToolError, isToolError } from '@/lib/errors';
-import type { Readout } from '@/lib/readout';
+import type { Readout, ReadoutRow } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
@@ -257,12 +257,15 @@ export function requestReadout(signed: SignedRequest, keyType: KeyType): Readout
         rows:
           signed.sans.length === 0
             ? [{ label: s.alternativeNames, value: s.none }]
-            : signed.sans.map((entry) => ({
-                label: sanKind(entry),
-                value: entry.value,
-                mono: true,
-                ...(entry.unicode ? { hint: entry.unicode } : {}),
-              })),
+            : signed.sans.map((entry) => {
+                const row: ReadoutRow = {
+                  label: sanKind(entry),
+                  value: entry.value,
+                  mono: true,
+                };
+                if (entry.unicode) row.hint = entry.unicode;
+                return row;
+              }),
       },
       { kind: 'code', title: s.check, text: signed.checkCommand },
     ],

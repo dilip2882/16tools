@@ -18,6 +18,12 @@ export function drawCaption(caption: Caption, layout: CaptionLayout): CanvasLike
   }
   // The base direction of each line: right-to-left text keeps its punctuation where it belongs.
   context.direction = layout.direction;
+  const style: Parameters<typeof drawTextLines>[6] = {
+    family: caption.font as FontFamily,
+    bold: caption.bold,
+    color: caption.color,
+  };
+  if (layout.outline > 0) style.outline = { width: layout.outline, color: caption.backColor };
   drawTextLines(
     context,
     layout.lines,
@@ -25,14 +31,7 @@ export function drawCaption(caption: Caption, layout: CaptionLayout): CanvasLike
     layout.fontSize,
     layout.lineHeight,
     layout.align,
-    {
-      family: caption.font as FontFamily,
-      bold: caption.bold,
-      color: caption.color,
-      ...(layout.outline > 0
-        ? { outline: { width: layout.outline, color: caption.backColor } }
-        : {}),
-    },
+    style,
   );
   return canvas;
 }

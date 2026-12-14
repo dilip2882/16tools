@@ -212,10 +212,13 @@ function detailSections(
   preheader: string,
   title?: string,
 ): ReadoutSection[] {
+  const statsSection: Omit<Extract<ReadoutSection, { kind: 'stats' }>, 'stats'> = {
+    kind: 'stats',
+  };
+  if (title) statsSection.title = title;
   return [
     {
-      kind: 'stats',
-      ...(title ? { title } : {}),
+      ...statsSection,
       stats: [
         { label: s.characters, value: formatNumber(report.characters, 0) },
         { label: s.words, value: formatNumber(report.words, 0) },

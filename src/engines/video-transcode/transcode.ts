@@ -384,7 +384,7 @@ export async function encodeVideo(
       },
     });
     encoder = videoEncoder;
-    videoEncoder.configure({
+    const encoderConfig: VideoEncoderConfig = {
       codec: vplan.codecString,
       width: vplan.width,
       height: vplan.height,
@@ -393,8 +393,9 @@ export async function encodeVideo(
       bitrateMode: 'variable',
       latencyMode: 'quality',
       hardwareAcceleration: vplan.hardware ? 'prefer-hardware' : 'no-preference',
-      ...(vplan.codec === 'avc' ? { avc: { format: 'avc' as const } } : {}),
-    });
+    };
+    if (vplan.codec === 'avc') encoderConfig.avc = { format: 'avc' };
+    videoEncoder.configure(encoderConfig);
 
     const coded =
       input.kind === 'samples'
@@ -503,12 +504,13 @@ export async function encodeVideo(
         },
       });
       decoder = videoDecoder;
-      videoDecoder.configure({
+      const videoConfig: VideoDecoderConfig = {
         codec: track.codec,
         codedWidth: coded.width,
         codedHeight: coded.height,
-        ...(track.description ? { description: track.description } : {}),
-      });
+      };
+      if (track.description) videoConfig.description = track.description;
+      videoDecoder.configure(videoConfig);
       const range = videoRange(table, plan.start, plan.end);
       const reader = new SampleReader(source);
       try {
@@ -903,12 +905,13 @@ async function encodeAudioWith(
       onDecoder(decoder);
       const reader = new SampleReader(input.source);
       try {
-        decoder.configure({
+        const audioConfig: AudioDecoderConfig = {
           codec: input.track.codec,
           sampleRate: facts?.sampleRate ?? aplan.sampleRate,
           numberOfChannels: facts?.channels ?? aplan.channels,
-          ...(input.track.description ? { description: input.track.description } : {}),
-        });
+        };
+        if (input.track.description) audioConfig.description = input.track.description;
+        decoder.configure(audioConfig);
         if (range) {
           for (let i = range.first; i <= range.last; i += 1) {
             await waitForQueue(decoder, MAX_QUEUE * 4, checkFailed, clipStop.signal);

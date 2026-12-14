@@ -90,8 +90,8 @@ async function encode(codec: string, signal?: AbortSignal): Promise<EncodedClip[
     height: HEIGHT,
     bitrate: 900_000,
     framerate: RATE,
-    ...(avc ? { avc: { format: 'avc' as const } } : {}),
   };
+  if (avc) config.avc = { format: 'avc' };
   const supported = await VideoEncoder.isConfigSupported(config).then(
     (result) => result.supported === true,
     () => false,

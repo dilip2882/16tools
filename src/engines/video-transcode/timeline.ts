@@ -32,8 +32,8 @@ export function makeTable(input: {
     sync: new Uint8Array(count),
     mediaStart: input.mediaStart ?? 0,
     delay: input.delay ?? 0,
-    ...(input.shown != null ? { shown: input.shown } : {}),
   };
+  if (input.shown != null) table.shown = input.shown;
   for (let i = 0; i < count; i += 1) {
     table.dts[i] = input.dts[i] ?? 0;
     table.cts[i] = input.cts[i] ?? 0;

@@ -765,11 +765,14 @@ export function recipeToJson(steps: readonly RecipeStep[]): string {
     {
       format: RECIPE_FORMAT,
       version: RECIPE_VERSION,
-      steps: steps.map((step) => ({
-        op: step.op,
-        params: step.params,
-        ...(step.enabled ? {} : { enabled: false }),
-      })),
+      steps: steps.map((step) => {
+        const json: { op: string; params: ParamValues; enabled?: false } = {
+          op: step.op,
+          params: step.params,
+        };
+        if (!step.enabled) json.enabled = false;
+        return json;
+      }),
     },
     null,
     2,

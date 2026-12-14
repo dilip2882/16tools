@@ -122,16 +122,18 @@ export function makeFormatter(options: Options): Formatter {
   const asked = localeTag(options.locale);
   const currency = currencyCode(options.currency);
   const digits = options.decimals === 'auto' ? undefined : Number(options.decimals);
-  const intl = new Intl.NumberFormat(asked, {
+  const formatOptions: Intl.NumberFormatOptions = {
     style: 'currency',
     currency,
     currencyDisplay: options.display,
     currencySign: options.negatives,
     useGrouping: options.grouping,
-    ...(digits === undefined
-      ? {}
-      : { minimumFractionDigits: digits, maximumFractionDigits: digits }),
-  });
+  };
+  if (digits !== undefined) {
+    formatOptions.minimumFractionDigits = digits;
+    formatOptions.maximumFractionDigits = digits;
+  }
+  const intl = new Intl.NumberFormat(asked, formatOptions);
   const resolved = intl.resolvedOptions();
   const fractionDigits = resolved.maximumFractionDigits ?? 2;
   const format = (amount: Amount) => {

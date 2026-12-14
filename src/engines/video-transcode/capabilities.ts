@@ -214,8 +214,8 @@ async function videoEncoder(
     height,
     framerate: frameRate,
     bitrate,
-    ...(codec.startsWith('avc1') ? { avc: { format: 'avc' as const } } : {}),
   };
+  if (codec.startsWith('avc1')) base.avc = { format: 'avc' };
   for (const hardware of [true, false]) {
     const config: VideoEncoderConfig = {
       ...base,

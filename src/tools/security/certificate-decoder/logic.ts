@@ -510,6 +510,22 @@ function decodedRow<T>(
 
 function certificateSections(certificate: CertificateReport, total: number): ReadoutSection[] {
   const name = displayName(certificate);
+  const serialRow: ReadoutRow = {
+    label: s.serialNumber,
+    value: certificate.serial.hex.replaceAll(/(..)(?=.)/g, '$1:'),
+    mono: true,
+    copy: true,
+  };
+  if (certificate.serial.negative) {
+    serialRow.tone = 'warn';
+    serialRow.hint = s.negativeSerial;
+  }
+  const algorithmRow: ReadoutRow = {
+    label: s.signatureAlgorithm,
+    value: oidLabel(certificate.signatureAlgorithm),
+    mono: true,
+  };
+  if (oidName(certificate.signatureAlgorithm)) algorithmRow.hint = certificate.signatureAlgorithm;
   const rows: ReadoutRow[] = [
     {
       label: s.subject,
@@ -523,24 +539,13 @@ function certificateSections(certificate: CertificateReport, total: number): Rea
       mono: certificate.issuer.length > 0,
       copy: certificate.issuer.length > 0,
     },
-    {
-      label: s.serialNumber,
-      value: certificate.serial.hex.replaceAll(/(..)(?=.)/g, '$1:'),
-      mono: true,
-      copy: true,
-      ...(certificate.serial.negative ? { tone: 'warn' as const, hint: s.negativeSerial } : {}),
-    },
+    serialRow,
     { label: s.version, value: String(certificate.version), mono: true },
     { label: s.notBefore, value: utcText(certificate.validity.notBefore), mono: true },
     { label: s.notAfter, value: utcText(certificate.validity.notAfter), mono: true },
     statusRow(certificate.validity),
     { label: s.publicKey, value: keyText(certificate.publicKey) },
-    {
-      label: s.signatureAlgorithm,
-      value: oidLabel(certificate.signatureAlgorithm),
-      mono: true,
-      ...(oidName(certificate.signatureAlgorithm) ? { hint: certificate.signatureAlgorithm } : {}),
-    },
+    algorithmRow,
     { label: s.selfSigned, value: selfSignedText(certificate) },
   ];
   const sections: ReadoutSection[] = [
@@ -561,12 +566,15 @@ function certificateSections(certificate: CertificateReport, total: number): Rea
           ? decodedRow(s.alternativeNames, sans, () => '')
           : sans.value.length === 0
             ? [{ label: s.alternativeNames, value: s.none }]
-            : sans.value.map((entry) => ({
-                label: SAN_KIND[entry.kind],
-                value: entry.value,
-                mono: true,
-                ...(entry.unicode ? { hint: entry.unicode } : {}),
-              })),
+            : sans.value.map((entry) => {
+                const row: ReadoutRow = {
+                  label: SAN_KIND[entry.kind],
+                  value: entry.value,
+                  mono: true,
+                };
+                if (entry.unicode) row.hint = entry.unicode;
+                return row;
+              }),
     });
   }
 

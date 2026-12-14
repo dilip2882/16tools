@@ -183,14 +183,13 @@ export async function convert(input: string, options: Options): Promise<Conversi
     output = yaml.present(ast, { schema: yaml.CORE_SCHEMA, indent, lineWidth: -1 });
   } else {
     output = documents
-      .map((document) =>
-        yaml.dump(document, {
-          indent,
-          lineWidth: -1,
-          noRefs: true,
-          ...(options.sortKeys ? { transform: (ast: YamlDocument[]) => sortAst(yaml, ast) } : {}),
-        }),
-      )
+      .map((document) => {
+        const dumpOptions: JsYaml.DumpOptions = { indent, lineWidth: -1, noRefs: true };
+        if (options.sortKeys) {
+          dumpOptions.transform = (ast: YamlDocument[]) => sortAst(yaml, ast);
+        }
+        return yaml.dump(document, dumpOptions);
+      })
       .join('---\n');
     if (size.unsafe > 0) warnings.push(s.roundedIntegers(size.unsafe));
   }

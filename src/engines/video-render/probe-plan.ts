@@ -59,9 +59,8 @@ export interface ProbeAnswers {
 
 export function renderProbeCandidates(input: ProbeInput): ProbeCandidates {
   const { width, height, frameRate } = input;
-  const video = (family: VideoCodec, codec: string): ProbeCandidates['video'][number] => ({
-    family,
-    config: {
+  const video = (family: VideoCodec, codec: string): ProbeCandidates['video'][number] => {
+    const config: ProbeCandidates['video'][number]['config'] = {
       codec,
       width,
       height,
@@ -69,20 +68,25 @@ export function renderProbeCandidates(input: ProbeInput): ProbeCandidates {
       bitrate: Math.max(500_000, Math.round(width * height * frameRate * 0.08)),
       bitrateMode: 'variable',
       latencyMode: 'quality',
-      ...(family === 'avc' ? { avc: { format: 'avc' as const } } : {}),
-    },
-  });
+    };
+    if (family === 'avc') config.avc = { format: 'avc' };
+    return { family, config };
+  };
   const channels = Math.min(2, Math.max(0, Math.floor(input.channels)));
-  const audio = (family: AudioCodec, codec: string, sampleRate: number) => ({
-    family,
-    config: {
+  const audio = (
+    family: AudioCodec,
+    codec: string,
+    sampleRate: number,
+  ): ProbeCandidates['audio'][number] => {
+    const config: ProbeCandidates['audio'][number]['config'] = {
       codec,
       sampleRate,
       numberOfChannels: channels,
       bitrate: 128_000,
-      ...(family === 'opus' ? { opus: { frameDuration: OPUS_FRAME_MICROSECONDS } } : {}),
-    },
-  });
+    };
+    if (family === 'opus') config.opus = { frameDuration: OPUS_FRAME_MICROSECONDS };
+    return { family, config };
+  };
   return {
     video: [
       ...RENDER_AVC_PROFILES.map((profile) =>

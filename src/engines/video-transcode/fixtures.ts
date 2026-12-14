@@ -4,6 +4,7 @@
  * by the tools themselves.
  */
 import { writeVideoFile } from './write';
+import type { DecoderConfigMeta } from './mux';
 
 /** What `encodeClipInPage` hands back across the page boundary: plain data, bytes as Base64. */
 export interface EncodedClip {
@@ -44,8 +45,8 @@ export async function encodeClipInPage(options: {
       height,
       bitrate: 400_000,
       framerate: rate,
-      ...(avc ? { avc: { format: 'avc' as const } } : {}),
     };
+    if (avc) config.avc = { format: 'avc' };
     const ok = await VideoEncoder.isConfigSupported(config).then(
       (r) => r.supported === true,
       () => false,
@@ -106,26 +107,23 @@ function fromBase64(text: string): Uint8Array {
 /** An MP4 of the clip `encodeClipInPage` made (H.264 or VP9 inside). */
 export async function clipFromEncoded(encoded: EncodedClip): Promise<Uint8Array> {
   const vp9 = encoded.codec.startsWith('vp09');
+  const videoConfig: DecoderConfigMeta = { codec: encoded.codec };
+  if (encoded.description) videoConfig.description = fromBase64(encoded.description);
+  // VP9 in MP4 must say its colour space; the clip is drawn in sRGB, encoded as BT.709.
+  if (vp9) {
+    videoConfig.colorSpace = {
+      primaries: 'bt709',
+      transfer: 'bt709',
+      matrix: 'bt709',
+      fullRange: false,
+    };
+  }
+  videoConfig.codedWidth = encoded.width;
+  videoConfig.codedHeight = encoded.height;
   return writeVideoFile({
     video: {
       spec: { codec: vp9 ? 'vp9' : 'avc', width: encoded.width, height: encoded.height },
-      config: {
-        codec: encoded.codec,
-        ...(encoded.description ? { description: fromBase64(encoded.description) } : {}),
-        // VP9 in MP4 must say its colour space; the clip is drawn in sRGB, encoded as BT.709.
-        ...(vp9
-          ? {
-              colorSpace: {
-                primaries: 'bt709' as const,
-                transfer: 'bt709' as const,
-                matrix: 'bt709' as const,
-                fullRange: false,
-              },
-            }
-          : {}),
-        codedWidth: encoded.width,
-        codedHeight: encoded.height,
-      },
+      config: videoConfig,
       samples: encoded.chunks.map((c) => ({
         data: fromBase64(c.data),
         key: c.key,

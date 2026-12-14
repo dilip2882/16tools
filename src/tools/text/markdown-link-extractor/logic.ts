@@ -2,7 +2,7 @@ import type { Token } from 'marked';
 import { jsonToCsv } from '@/engines/csv';
 import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
-import type { Readout, ReadoutSection } from '@/lib/readout';
+import type { Readout, ReadoutSection, ReadoutStat } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
 
@@ -170,6 +170,12 @@ export async function inspectLinks(markdown: string, options: Options): Promise<
   const unused = definitions.filter((d) => d.uses === 0).length;
   const targets = new Set(links.map((l) => l.target)).size;
 
+  const definitionsStat: ReadoutStat = {
+    label: s.statDefinitions,
+    value: formatNumber(definitions.length),
+  };
+  if (unused > 0) definitionsStat.hint = s.unusedHint(unused);
+
   const sections: ReadoutSection[] = [
     {
       kind: 'stats',
@@ -177,11 +183,7 @@ export async function inspectLinks(markdown: string, options: Options): Promise<
         { label: s.statLinks, value: formatNumber(links.length - images) },
         { label: s.statImages, value: formatNumber(images) },
         { label: s.statTargets, value: formatNumber(targets) },
-        {
-          label: s.statDefinitions,
-          value: formatNumber(definitions.length),
-          ...(unused > 0 ? { hint: s.unusedHint(unused) } : {}),
-        },
+        definitionsStat,
       ],
     },
   ];

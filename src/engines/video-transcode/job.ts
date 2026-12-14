@@ -15,6 +15,7 @@ import {
   videoCopyJob,
   type AudioTrackSpec,
   type CopyJob,
+  type DecoderConfigMeta,
   type VideoTrackSpec,
 } from './mux';
 import { passShape, recordingSink, repeatAudioJob, repeatVideoJob } from './repeat';
@@ -109,31 +110,32 @@ export async function runPlan(
   const copyShare = encoding ? (jobs.video ? 0.9 : 0.05) : 1;
 
   if (jobs.video || jobs.audio) {
+    const config: { video?: DecoderConfigMeta; audio?: DecoderConfigMeta } = {
+      video: undefined,
+    };
+    if (vtrack && video) {
+      config.video = {
+        codec: vtrack.codec,
+        description: vtrack.description ?? undefined,
+        codedWidth: video.width,
+        codedHeight: video.height,
+      };
+      if (video.colorSpace) config.video.colorSpace = video.colorSpace;
+    }
+    config.audio =
+      atrack && facts.audio
+        ? {
+            codec: atrack.codec,
+            description: atrack.description ?? undefined,
+            sampleRate: facts.audio.sampleRate,
+            numberOfChannels: facts.audio.channels,
+          }
+        : undefined;
     await copySamples(
       source,
       sink,
       jobs,
-      {
-        video:
-          vtrack && video
-            ? {
-                codec: vtrack.codec,
-                description: vtrack.description ?? undefined,
-                codedWidth: video.width,
-                codedHeight: video.height,
-                ...(video.colorSpace ? { colorSpace: video.colorSpace } : {}),
-              }
-            : undefined,
-        audio:
-          atrack && facts.audio
-            ? {
-                codec: atrack.codec,
-                description: atrack.description ?? undefined,
-                sampleRate: facts.audio.sampleRate,
-                numberOfChannels: facts.audio.channels,
-              }
-            : undefined,
-      },
+      config,
       { signal: io.signal, onProgress: (f) => report(f * copyShare) },
     );
     if (jobs.video) edits.video = jobs.video.timing.edit;

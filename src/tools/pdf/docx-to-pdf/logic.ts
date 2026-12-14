@@ -125,15 +125,16 @@ export function setupFor(options: Options, title?: string): PageSetup {
       : options.pageNumbers === 'number-of-total'
         ? s.pageNumberTemplate
         : undefined;
-  return pageSetup({
+  const setup: Parameters<typeof pageSetup>[0] = {
     paper: options.paper,
     orientation: options.orientation,
     marginMm: options.margin,
     fontSize: options.fontSize,
     lineHeight: options.lineHeight,
-    ...(footer ? { footer } : {}),
-    ...(title ? { title } : {}),
-  });
+  };
+  if (footer) setup.footer = footer;
+  if (title) setup.title = title;
+  return pageSetup(setup);
 }
 
 export function pdfName(name: string): string {

@@ -429,6 +429,8 @@ function encodeAudioPlan(
     return { mode: 'drop', why: 'cannot-encode' };
   }
   notes.push('audio-reencoded');
+  const pitchPart: Partial<Pick<Extract<AudioPlan, { mode: 'encode' }>, 'pitch'>> = {};
+  if (Math.abs(tempo - 1) > 1e-9) pitchPart.pitch = pitch;
   return {
     mode: 'encode',
     codec,
@@ -437,7 +439,7 @@ function encodeAudioPlan(
     channels: encoder.channels,
     bitrate: audioBitrate(encoder.channels),
     tempo,
-    ...(Math.abs(tempo - 1) > 1e-9 ? { pitch } : {}),
+    ...pitchPart,
     from,
   };
 }

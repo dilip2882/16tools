@@ -76,7 +76,9 @@ function toMeta(config: DecoderConfigMeta | undefined) {
   if (!config) return undefined;
   const { colorSpace, ...rest } = config;
   const space = writableColorSpace(colorSpace);
-  return { decoderConfig: { ...rest, ...(space ? { colorSpace: space } : {}) } } as never;
+  const decoderConfig: DecoderConfigMeta = { ...rest };
+  if (space) decoderConfig.colorSpace = space;
+  return { decoderConfig } as never;
 }
 
 const us = (seconds: number) => Math.max(0, seconds * 1e6);
@@ -89,30 +91,27 @@ export async function createSink(
   const writer = new PieceWriter();
   if (container === 'mp4') {
     const { Muxer, StreamTarget } = await import('mp4-muxer');
-    const muxer = new Muxer({
+    const options: ConstructorParameters<typeof Muxer>[0] = {
       target: new StreamTarget({ onData: (data, position) => writer.write(data, position) }),
       fastStart: false,
       firstTimestampBehavior: 'strict',
-      ...(video
-        ? {
-            video: {
-              codec: video.codec as 'avc' | 'hevc' | 'av1' | 'vp9',
-              width: video.width,
-              height: video.height,
-              rotation: (video.matrix ?? 0) as never,
-            },
-          }
-        : {}),
-      ...(audio
-        ? {
-            audio: {
-              codec: audio.codec,
-              numberOfChannels: audio.channels,
-              sampleRate: audio.sampleRate,
-            },
-          }
-        : {}),
-    });
+    };
+    if (video) {
+      options.video = {
+        codec: video.codec as 'avc' | 'hevc' | 'av1' | 'vp9',
+        width: video.width,
+        height: video.height,
+        rotation: (video.matrix ?? 0) as never,
+      };
+    }
+    if (audio) {
+      options.audio = {
+        codec: audio.codec,
+        numberOfChannels: audio.channels,
+        sampleRate: audio.sampleRate,
+      };
+    }
+    const muxer = new Muxer(options);
     return {
       addVideo(data, key, pts, duration, dts = pts, config) {
         muxer.addVideoChunkRaw(
@@ -134,28 +133,25 @@ export async function createSink(
     };
   }
   const { Muxer, StreamTarget } = await import('webm-muxer');
-  const muxer = new Muxer({
+  const options: ConstructorParameters<typeof Muxer>[0] = {
     target: new StreamTarget({ onData: (data, position) => writer.write(data, position) }),
     firstTimestampBehavior: 'permissive',
-    ...(video
-      ? {
-          video: {
-            codec: video.codec === 'vp8' ? 'V_VP8' : video.codec === 'av1' ? 'V_AV1' : 'V_VP9',
-            width: video.width,
-            height: video.height,
-          },
-        }
-      : {}),
-    ...(audio
-      ? {
-          audio: {
-            codec: 'A_OPUS',
-            numberOfChannels: audio.channels,
-            sampleRate: audio.sampleRate,
-          },
-        }
-      : {}),
-  });
+  };
+  if (video) {
+    options.video = {
+      codec: video.codec === 'vp8' ? 'V_VP8' : video.codec === 'av1' ? 'V_AV1' : 'V_VP9',
+      width: video.width,
+      height: video.height,
+    };
+  }
+  if (audio) {
+    options.audio = {
+      codec: 'A_OPUS',
+      numberOfChannels: audio.channels,
+      sampleRate: audio.sampleRate,
+    };
+  }
+  const muxer = new Muxer(options);
   return {
     addVideo(data, key, pts, _duration, _dts, config) {
       muxer.addVideoChunkRaw(data, key ? 'key' : 'delta', us(pts), toMeta(config));

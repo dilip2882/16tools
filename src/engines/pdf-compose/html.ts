@@ -354,7 +354,13 @@ class Mapper {
       } else body.push(values);
       if (!align && cells.length > 0) align = cells.map((cell) => alignmentOf(cell) ?? 'left');
     }
-    return { type: 'table', header, rows: body, ...(align ? { align } : {}) };
+    const tableBlock: Extract<Block, { type: 'table' }> = {
+      type: 'table',
+      header,
+      rows: body,
+    };
+    if (align) tableBlock.align = align;
+    return tableBlock;
   }
 
   async block(element: Element, depth: number, out: Block[]): Promise<void> {
@@ -405,12 +411,13 @@ class Mapper {
         }
         if (items.length === 0) return;
         const start = tag === 'ol' ? numberAttribute(element, 'start') : undefined;
-        out.push({
+        const listBlock: Extract<Block, { type: 'list' }> = {
           type: 'list',
           ordered: tag === 'ol',
           items,
-          ...(start !== undefined ? { start } : {}),
-        });
+        };
+        if (start !== undefined) listBlock.start = start;
+        out.push(listBlock);
         return;
       }
       case 'pre': {

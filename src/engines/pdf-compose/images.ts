@@ -34,10 +34,9 @@ export async function jpegOrientation(data: Uint8Array): Promise<number> {
  */
 export async function imageBlock(data: Uint8Array, input: ImageInput = {}): Promise<ImageBlock> {
   const sniffed = sniffImageType(data);
-  const extra = {
-    ...(input.alt ? { alt: input.alt } : {}),
-    ...(input.width ? { width: input.width } : {}),
-  };
+  const extra: Partial<Pick<ImageBlock, 'alt' | 'width'>> = {};
+  if (input.alt) extra.alt = input.alt;
+  if (input.width) extra.width = input.width;
   if (sniffed?.format === 'jpeg' && sniffed.width && sniffed.height) {
     return {
       type: 'image',

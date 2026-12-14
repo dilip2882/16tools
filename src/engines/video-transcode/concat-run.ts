@@ -175,13 +175,14 @@ export async function runConcat(
   const config: { video?: DecoderConfigMeta; audio?: DecoderConfigMeta } = {};
   const head = demuxed[0];
   if (copyVideo && head?.video && head.facts.video) {
-    config.video = {
+    const videoConfig: DecoderConfigMeta = {
       codec: head.video.codec,
       description: head.video.description ?? undefined,
       codedWidth: head.facts.video.width,
       codedHeight: head.facts.video.height,
-      ...(head.facts.video.colorSpace ? { colorSpace: head.facts.video.colorSpace } : {}),
     };
+    if (head.facts.video.colorSpace) videoConfig.colorSpace = head.facts.video.colorSpace;
+    config.video = videoConfig;
   }
   if (copyAudio && head?.audio && head.facts.audio) {
     config.audio = {

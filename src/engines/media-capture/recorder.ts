@@ -269,7 +269,7 @@ export function createRecorder(stream: MediaStream, options: RecorderOptions): R
       options.kind,
     );
     const blob = new Blob(chunks, { type: mimeType });
-    resolveDone({
+    const result: Recording = {
       blob,
       mimeType,
       container,
@@ -277,8 +277,9 @@ export function createRecorder(stream: MediaStream, options: RecorderOptions): R
       durationMs: Math.round(clock.read(now())),
       bytes: blob.size,
       reason,
-      ...(failure ? { error: failure } : {}),
-    });
+    };
+    if (failure) result.error = failure;
+    resolveDone(result);
   }
 
   recorder.ondataavailable = (event) => {

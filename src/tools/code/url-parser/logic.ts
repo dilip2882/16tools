@@ -63,9 +63,10 @@ export function parseUrl(text: string): ParsedUrl {
 }
 
 function row(label: string, value: string, hint?: string): ReadoutRow {
-  return value
-    ? { label, value, mono: true, copy: true, ...(hint ? { hint } : {}) }
-    : { label, value: s.notSet, tone: 'neutral' };
+  if (!value) return { label, value: s.notSet, tone: 'neutral' };
+  const result: ReadoutRow = { label, value, mono: true, copy: true };
+  if (hint) result.hint = hint;
+  return result;
 }
 
 export function inspectUrl(text: string): Readout {

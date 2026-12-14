@@ -49,10 +49,11 @@ export function toneSpec(options: Options, sampleRate = Number(options.sampleRat
     const toneGain = peak / (1 + noiseShare);
     const noise =
       options.noise === 'none' ? undefined : { color: options.noise, gain: peak - toneGain };
-    const ear = (frequency: number): ChannelSpec => ({
-      tones: [{ waveform: 'sine', frequency, gain: toneGain }],
-      ...(noise ? { noise } : {}),
-    });
+    const ear = (frequency: number): ChannelSpec => {
+      const channel: ChannelSpec = { tones: [{ waveform: 'sine', frequency, gain: toneGain }] };
+      if (noise) channel.noise = noise;
+      return channel;
+    };
     channels = [ear(options.carrier - options.beat / 2), ear(options.carrier + options.beat / 2)];
   } else if (options.mode === 'sweep') {
     channels = place(

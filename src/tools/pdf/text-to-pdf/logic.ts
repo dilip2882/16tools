@@ -92,7 +92,9 @@ export async function sourceBlocks(
   if (result.missingImages > 0) notes.push(s.missingImages(result.missingImages));
   if (result.unreadableImages > 0) notes.push(s.unreadableImages(result.unreadableImages));
   const title = firstHeading(result.blocks);
-  return { blocks: result.blocks, notes, ...(title ? { title } : {}) };
+  const source: Source = { blocks: result.blocks, notes };
+  if (title) source.title = title;
+  return source;
 }
 
 /** Page setup from the options. Plain text with kept line breaks shows its blank lines exactly. */
@@ -104,17 +106,18 @@ export function setupFor(options: Options, title?: string): PageSetup {
         ? s.pageNumberTemplate
         : undefined;
   const plain = options.format === 'text';
-  return pageSetup({
+  const setup: Parameters<typeof pageSetup>[0] = {
     paper: options.paper,
     orientation: options.orientation,
     marginMm: options.margin,
     fontSize: options.fontSize,
     lineHeight: options.lineHeight,
-    ...(plain && options.font === 'monospace' ? { monospace: true } : {}),
-    ...(plain && options.lineBreaks === 'keep' ? { paragraphSpacing: 0 } : {}),
-    ...(footer ? { footer } : {}),
-    ...(title ? { title } : {}),
-  });
+  };
+  if (plain && options.font === 'monospace') setup.monospace = true;
+  if (plain && options.lineBreaks === 'keep') setup.paragraphSpacing = 0;
+  if (footer) setup.footer = footer;
+  if (title) setup.title = title;
+  return pageSetup(setup);
 }
 
 /** The PDF's file name: the opened file's name, or one from the format. */

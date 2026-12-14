@@ -233,10 +233,14 @@ export function describeKind(t: Triangle): string {
 function triangleSections(t: Triangle, decimals: number, title?: string): ReadoutSection[] {
   const n = (value: number) => formatNumber(value, decimals);
   const m = measures(t);
+  const tableSection: Omit<
+    Extract<ReadoutSection, { kind: 'table' }>,
+    'columns' | 'rows' | 'numeric'
+  > = { kind: 'table' };
+  if (title) tableSection.title = title;
   return [
     {
-      kind: 'table',
-      ...(title ? { title } : {}),
+      ...tableSection,
       columns: [s.columnSide, s.columnLength, s.columnAngle, s.columnRadians],
       rows: [
         [s.edgeA, n(t.a), s.degrees(n(t.A)), n(t.A * RAD)],

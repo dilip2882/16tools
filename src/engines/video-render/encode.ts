@@ -148,13 +148,14 @@ async function encodeSound(
         fail(error);
       },
     });
-    encoder.configure({
+    const audioConfig: AudioEncoderConfig = {
       codec: audioCodecString(codec),
       sampleRate: sound.sampleRate,
       numberOfChannels: channels,
       bitrate: audioBitrate(channels),
-      ...(codec === 'opus' ? { opus: { frameDuration: OPUS_FRAME_MICROSECONDS } } : {}),
-    });
+    };
+    if (codec === 'opus') audioConfig.opus = { frameDuration: OPUS_FRAME_MICROSECONDS };
+    encoder.configure(audioConfig);
     for (const { offset, planes } of soundPieces(sound, SOUND_PIECE)) {
       try {
         await waitForQueue(encoder, MAX_QUEUE * 4, () => failure, stop.signal);
@@ -324,7 +325,7 @@ export async function encodeVideoFile(job: EncodeJob): Promise<Uint8Array[]> {
     const surface = newCanvas(job.width, job.height);
     canvas = surface.canvas;
     const { context } = surface;
-    encoder.configure({
+    const encoderConfig: VideoEncoderConfig = {
       codec: job.codecString,
       width: job.width,
       height: job.height,
@@ -332,8 +333,9 @@ export async function encodeVideoFile(job: EncodeJob): Promise<Uint8Array[]> {
       framerate: job.frameRate,
       bitrateMode: 'variable',
       latencyMode: 'quality',
-      ...(job.video === 'avc' ? { avc: { format: 'avc' as const } } : {}),
-    });
+    };
+    if (job.video === 'avc') encoderConfig.avc = { format: 'avc' };
+    encoder.configure(encoderConfig);
     for (let index = 0; index < job.frames; index += 1) {
       try {
         await waitForQueue(encoder, MAX_QUEUE, () => failure, stop.signal);

@@ -718,12 +718,13 @@ function whitespaceTable(block: readonly Line[], hRules: readonly Segment[]): Ta
       const firstLine = lines[0]!;
       return y > lineMiddle(firstLine) && y <= firstBoundary + size;
     });
-  return {
+  const table: Table = {
     grid,
     ruled: false,
     header: looksLikeHeader(cells, ruleUnder),
-    ...(found > MAX_COLUMNS + 1 ? { columnsFound: found } : {}),
   };
+  if (found > MAX_COLUMNS + 1) table.columnsFound = found;
+  return table;
 }
 
 function ruledTable(box: Box, lines: readonly Line[]): Table | null {
@@ -757,12 +758,13 @@ function ruledTable(box: Box, lines: readonly Line[]): Table | null {
   };
   const cells = quickCells(within, grid);
   if (cells.length < 2 || cells.flat().filter((cell) => cell !== '').length < 2) return null;
-  return {
+  const table: Table = {
     grid,
     ruled: true,
     header: looksLikeHeader(cells, box.ys.length > 0),
-    ...(found > MAX_COLUMNS + 1 ? { columnsFound: found } : {}),
   };
+  if (found > MAX_COLUMNS + 1) table.columnsFound = found;
+  return table;
 }
 
 export interface Detection { tables: Table[]; text: PageText }

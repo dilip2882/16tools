@@ -535,17 +535,16 @@ function writeFrame(
   }
   const palette =
     frame.palette.slot === undefined ? frame.palette.visible : paletteWithSlot(frame.palette);
-  return {
+  const indexed: Omit<IndexedFrame, 'delayMs' | 'dispose'> = {
     width: rect.width,
     height: rect.height,
     left: rect.x,
     top: rect.y,
     indices,
     palette,
-    ...(slot === undefined ? {} : { transparentIndex: slot }),
-    delayMs: frame.delayMs,
-    dispose: clearAfter ? 2 : 1,
   };
+  if (slot !== undefined) indexed.transparentIndex = slot;
+  return { ...indexed, delayMs: frame.delayMs, dispose: clearAfter ? 2 : 1 };
 }
 
 const withSlot = new WeakMap<FramePalette, Palette>();

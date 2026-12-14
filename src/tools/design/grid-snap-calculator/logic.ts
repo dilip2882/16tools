@@ -1,6 +1,6 @@
 import { formatLength, formatNumber, requireNumber, roundTo } from '@/engines/css-length';
 import { ToolError } from '@/lib/errors';
-import type { Readout } from '@/lib/readout';
+import type { Readout, ReadoutStat } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
@@ -69,6 +69,11 @@ export function snapReadout(inputs: Inputs): Readout {
   const gridText = px(grid);
   const distance = Math.abs(result.nearest - value);
   const list = parseSizes(inputs.list).map((size) => snap(size, grid));
+  const nearestStat: ReadoutStat = {
+    label: s.nearest,
+    value: px(result.nearest),
+  };
+  if (result.tie) nearestStat.hint = s.tieHint;
 
   return {
     summary: {
@@ -82,11 +87,7 @@ export function snapReadout(inputs: Inputs): Readout {
       {
         kind: 'stats',
         stats: [
-          {
-            label: s.nearest,
-            value: px(result.nearest),
-            ...(result.tie ? { hint: s.tieHint } : {}),
-          },
+          nearestStat,
           { label: s.down, value: px(result.down) },
           { label: s.up, value: px(result.up) },
         ],

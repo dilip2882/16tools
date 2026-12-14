@@ -441,14 +441,15 @@ async function drawText(
     const font = await drawing.fonts.font(piece.face);
     const color = lib.rgb(...rgbOf(piece.paint));
     const y = height - piece.y;
-    page.drawText(piece.text, {
+    const textOptions: Parameters<typeof page.drawText>[1] = {
       x: piece.x,
       y,
       size: piece.size,
       font,
       color,
-      ...(piece.paint.alpha < 1 ? { opacity: piece.paint.alpha } : {}),
-    });
+    };
+    if (piece.paint.alpha < 1) textOptions.opacity = piece.paint.alpha;
+    page.drawText(piece.text, textOptions);
     const thickness = Math.max(0.4, piece.size * 0.06);
     if (piece.underline) {
       page.drawLine({

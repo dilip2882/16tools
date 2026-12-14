@@ -110,12 +110,13 @@ export function backwardPass(
       },
     });
     try {
-      decoder.configure({
+      const config: VideoDecoderConfig = {
         codec: track.codec,
         codedWidth: facts.video?.width ?? 0,
         codedHeight: facts.video?.height ?? 0,
-        ...(track.description ? { description: track.description } : {}),
-      });
+      };
+      if (track.description) config.description = track.description;
+      decoder.configure(config);
       for (let g = 0; g < groups.length; g += 1) {
         const group = groups[g];
         if (!group) continue;

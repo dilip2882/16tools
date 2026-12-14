@@ -44,11 +44,12 @@ function ImageSize({ state }: { state: FieldState<typeof fields> }) {
       const { width, height } = image.reducedFrom ?? image;
       if (turn !== latest.current) return;
       setError(null);
-      state.patch({
+      const patch: Parameters<typeof state.patch>[0] = {
         pixelWidth: width,
         pixelHeight: height,
-        ...(state.values.mode === 'pixels' ? { mode: 'size' as const } : {}),
-      });
+      };
+      if (state.values.mode === 'pixels') patch.mode = 'size';
+      state.patch(patch);
       setLoaded(s.loadedImage(file.name, formatNumber(width, 0), formatNumber(height, 0)));
     } catch (cause) {
       if (turn === latest.current) setError(cause);

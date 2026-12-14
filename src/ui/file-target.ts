@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useEffectEvent } from 'react';
-import { registerFileTarget, registerTextTarget } from '@/lib/file-targets';
+import { registerFileTarget, registerTextTarget, type TextTarget } from '@/lib/file-targets';
 import { useToolRuntime } from './tool-runtime';
 
 const ANY: readonly string[] = [];
@@ -75,10 +75,8 @@ export function useToolTextTarget(receive: (text: string) => void, enabled = tru
 
   useEffect(() => {
     if (!enabled) return;
-    return registerTextTarget({
-      toolId,
-      ...(declaresFiles ? { accept: acceptKey ? acceptKey.split(',') : ANY } : {}),
-      takeText: (text) => take(text),
-    });
+    const textTarget: Omit<TextTarget, 'takeText'> = { toolId };
+    if (declaresFiles) textTarget.accept = acceptKey ? acceptKey.split(',') : ANY;
+    return registerTextTarget({ ...textTarget, takeText: (text) => take(text) });
   }, [toolId, enabled, acceptKey, declaresFiles]);
 }

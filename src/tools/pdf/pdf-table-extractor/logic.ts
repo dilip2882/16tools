@@ -424,7 +424,7 @@ export function manualTable(
   const middles = lines.map(lineMiddle).toSorted((p, q) => p - q);
   const rows: number[] = [];
   for (let i = 1; i < middles.length; i += 1) rows.push((middles[i - 1]! + middles[i]!) / 2);
-  return {
+  const table: Table = {
     grid: {
       ...box,
       columns: tidy(columns, box.left, box.right),
@@ -432,8 +432,9 @@ export function manualTable(
     },
     ruled: false,
     header: false,
-    ...(found.length > MAX_COLUMNS ? { columnsFound: found.length + 1 } : {}),
   };
+  if (found.length > MAX_COLUMNS) table.columnsFound = found.length + 1;
+  return table;
 }
 
 /** One decimal place is finer than anyone places a column by hand. */

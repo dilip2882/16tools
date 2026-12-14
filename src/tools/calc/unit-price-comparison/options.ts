@@ -19,13 +19,14 @@ function pack(
   unit: keyof typeof SIZE_UNITS,
   help?: string,
 ) {
+  const sizeOptions: Parameters<typeof field.number>[2] = {
+    min: 0,
+    max: 1_000_000_000,
+  };
+  if (help) sizeOptions.help = help;
   return {
     price: field.number(s.price(name), price, { min: 0, max: 1_000_000_000 }),
-    size: field.number(s.size(name), size, {
-      min: 0,
-      max: 1_000_000_000,
-      ...(help ? { help } : {}),
-    }),
+    size: field.number(s.size(name), size, sizeOptions),
     unit: field.select(s.unit(name), SIZE_UNITS, unit),
   };
 }

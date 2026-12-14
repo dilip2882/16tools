@@ -224,17 +224,22 @@ export function buildSignature(options: Options): Signature {
     if (!photo) warnings.push(s.badPhotoUrl(photoText));
   }
 
+  const detailsBase = {
+    ...base,
+    'font-size': '13px',
+    'line-height': '20px',
+    'vertical-align': 'top',
+  };
   const details: SigNode = {
     tag: 'td',
-    style: {
-      ...base,
-      'font-size': '13px',
-      'line-height': '20px',
-      'vertical-align': 'top',
-      ...(photo && options.layout === 'side'
-        ? { 'border-left': code`2px solid ${accent}`, 'padding-left': '14px' }
-        : {}),
-    },
+    style:
+      photo && options.layout === 'side'
+        ? {
+            ...detailsBase,
+            'border-left': code`2px solid ${accent}`,
+            'padding-left': '14px',
+          }
+        : detailsBase,
     children: lines,
   };
 

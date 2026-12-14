@@ -214,13 +214,16 @@ function detail(check: IbanCheck): Readout {
     sections.push({
       kind: 'rows',
       title: s.parts,
-      rows: check.parts.map((part) => ({
-        label: roleLabel(part.role),
-        value: part.value,
-        mono: true,
-        copy: part.ok,
-        ...(part.ok ? {} : { tone: 'danger' as const }),
-      })),
+      rows: check.parts.map((part) => {
+        const row: ReadoutRow = {
+          label: roleLabel(part.role),
+          value: part.value,
+          mono: true,
+          copy: part.ok,
+        };
+        if (!part.ok) row.tone = 'danger';
+        return row;
+      }),
     });
   } else if (lengthRight) {
     sections.push({

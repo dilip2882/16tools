@@ -393,14 +393,15 @@ export function daylightSaving(zone: string, instant: number): DaylightSaving {
   const observed =
     previous !== undefined && next !== undefined && direction(previous) === -direction(next);
   const inEffect = observed && next !== undefined && direction(next) < 0;
-  return {
+  const saving: DaylightSaving = {
     observed,
     inEffect,
     offset,
     standardOffset: inEffect && next ? next.offsetAfter : offset,
-    ...(previous ? { previous } : {}),
-    ...(next ? { next } : {}),
   };
+  if (previous) saving.previous = previous;
+  if (next) saving.next = next;
+  return saving;
 }
 
 export interface ZoneNames {
@@ -441,5 +442,8 @@ export function zoneNames(zone: string, instant: number, locale = 'en-US'): Zone
   checkedInstant(instant);
   const short = zoneNamePart(zone, 'short', locale, instant);
   const long = zoneNamePart(zone, 'long', locale, instant);
-  return { ...(short ? { short } : {}), ...(long ? { long } : {}) };
+  const names: ZoneNames = {};
+  if (short) names.short = short;
+  if (long) names.long = long;
+  return names;
 }

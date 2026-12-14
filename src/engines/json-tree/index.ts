@@ -225,7 +225,9 @@ export function parseJson(input: string): ParsedJson {
   const value = readValue(0);
   skip();
   if (pos < text.length) fail(pos, s.trailing(describe(pos)));
-  return { value, duplicateKeys, ...(firstDuplicate ? { firstDuplicate } : {}) };
+  const parsed: ParsedJson = { value, duplicateKeys };
+  if (firstDuplicate) parsed.firstDuplicate = firstDuplicate;
+  return parsed;
 }
 
 /**

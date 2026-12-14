@@ -96,13 +96,14 @@ async function handMade(options: { loop?: boolean } = {}): Promise<Uint8Array> {
       A: context.obj({ S: 'GoTo', D: PDFHexString.fromText('chapter-two') }),
     }),
   );
+  const loopNext = options.loop ? { Next: a } : {};
   context.assign(
     d,
     context.obj({
       Title: PDFHexString.fromText('Section\n2.1'),
       Parent: b,
       Dest: context.obj([2, 'Fit']),
-      ...(options.loop ? { Next: a } : {}),
+      ...loopNext,
     }),
   );
   context.assign(

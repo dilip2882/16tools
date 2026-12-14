@@ -39,18 +39,25 @@ function rules(style: LoaderStyle, cls: string, z: Sizes): string[] {
       // A ring thicker than half its size would have no hole and nothing to see turning.
       const thick = Math.min(z.thick, Math.floor(z.size / 2) - 1);
       const dual = style === 'dual-ring';
+      const ring = {
+        'box-sizing': 'border-box',
+        display: 'inline-block',
+        width: px(z.size),
+        height: px(z.size),
+        border: code`${px(thick)} solid ${dual ? 'transparent' : z.track}`,
+        'border-top-color': z.color,
+      };
+      const ringRest = {
+        'border-radius': '50%',
+        animation: code`${spin} ${seconds(z.cycle)} linear infinite`,
+      };
       return [
-        rule(root, {
-          'box-sizing': 'border-box',
-          display: 'inline-block',
-          width: px(z.size),
-          height: px(z.size),
-          border: code`${px(thick)} solid ${dual ? 'transparent' : z.track}`,
-          'border-top-color': z.color,
-          ...(dual ? { 'border-bottom-color': z.color } : {}),
-          'border-radius': '50%',
-          animation: code`${spin} ${seconds(z.cycle)} linear infinite`,
-        }),
+        rule(
+          root,
+          dual
+            ? { ...ring, 'border-bottom-color': z.color, ...ringRest }
+            : { ...ring, ...ringRest },
+        ),
         code`@keyframes ${spin} {\n  to {\n    transform: rotate(360deg);\n  }\n}`,
       ];
     }

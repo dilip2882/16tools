@@ -129,7 +129,9 @@ export function zoneSeason(zone: string, now: number): ZoneSeason {
     else if (dst.observed) daylight = s.standardUntil(date, time, changeAmount(next));
     else daylight = s.offsetChange(formatOffset(next.offsetAfter), date, time);
   }
-  return { ...(name ? { name } : {}), daylight, until };
+  const seasonName: Pick<ZoneSeason, 'name'> = {};
+  if (name) seasonName.name = name;
+  return { ...seasonName, daylight, until };
 }
 
 /**

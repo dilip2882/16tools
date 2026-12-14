@@ -44,7 +44,12 @@ export function classifyFile(head: Uint8Array, name: string): InputKind {
       sniffed.width && sniffed.height
         ? { width: sniffed.width, height: sniffed.height }
         : undefined;
-    return { kind: 'image', format: sniffed.format, ...(size ? { size } : {}) };
+    const inputKind: Extract<InputKind, { kind: 'image' }> = {
+      kind: 'image',
+      format: sniffed.format,
+    };
+    if (size) inputKind.size = size;
+    return inputKind;
   }
   throw new ToolError(s.notSupported(name), { detail: s.notSupportedDetail });
 }

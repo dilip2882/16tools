@@ -31,8 +31,8 @@ export async function clipPoster(
     codec: track.codec,
     codedWidth: video.width,
     codedHeight: video.height,
-    ...(track.description ? { description: track.description } : {}),
   };
+  if (track.description) config.description = track.description;
   const supported = await VideoDecoder.isConfigSupported(config).then(
     (result) => result.supported === true,
     () => false,

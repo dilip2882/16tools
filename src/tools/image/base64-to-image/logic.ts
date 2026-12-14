@@ -181,13 +181,18 @@ export function decodeImageText(text: string): Decoded | null {
     });
   }
   const declaredFormat = declared ? formatOfType(declared) : null;
+  const dimensions: Pick<Decoded, 'width' | 'height'> = {};
+  if (sniffed.width && sniffed.height) {
+    dimensions.width = sniffed.width;
+    dimensions.height = sniffed.height;
+  }
   return {
     bytes,
     format: sniffed.format,
     mime: sniffed.mime,
     label: FORMAT_LABEL[sniffed.format],
     extension: EXTENSION[sniffed.format],
-    ...(sniffed.width && sniffed.height ? { width: sniffed.width, height: sniffed.height } : {}),
+    ...dimensions,
     animated: sniffed.animated,
     declared,
     mismatch: declared !== null && declaredFormat !== sniffed.format,
@@ -221,12 +226,13 @@ export function describeDecoded(
     { label: s.size, value: s.bytes(decoded.bytes.length) },
   ];
   if (decoded.declared) {
-    rows.push({
+    const declaredRow: ReadoutRow = {
       label: s.declared,
       value: decoded.declared,
       mono: true,
-      ...(decoded.mismatch ? { tone: 'warn' as const } : {}),
-    });
+    };
+    if (decoded.mismatch) declaredRow.tone = 'warn';
+    rows.push(declaredRow);
   }
   if (['gif', 'png', 'webp', 'avif'].includes(decoded.format)) {
     rows.push({ label: s.frames, value: decoded.animated ? s.animated : s.still });

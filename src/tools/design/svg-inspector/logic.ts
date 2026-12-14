@@ -402,26 +402,30 @@ function dimension(value: number): string {
 export function reportReadout(report: SvgReport): Readout {
   const { root } = report;
   const viewBoxValid = parseViewBox(root.viewBox) !== null;
+  const viewBoxRow: ReadoutRow = {
+    label: s.viewBox,
+    value: root.viewBox ?? s.notSet,
+    mono: true,
+  };
+  if (root.viewBox !== undefined && !viewBoxValid) {
+    viewBoxRow.tone = 'warn';
+    viewBoxRow.hint = s.invalidViewBox;
+  }
+  const namespaceRow: ReadoutRow = {
+    label: s.namespace,
+    value: root.xmlns ?? s.notSet,
+    mono: true,
+  };
+  if (root.name === 'svg' && root.xmlns === undefined) {
+    namespaceRow.tone = 'warn';
+    namespaceRow.hint = s.noNamespace;
+  }
   const rootRows: ReadoutRow[] = [
     { label: s.width, value: root.width ?? s.notSet, mono: true },
     { label: s.height, value: root.height ?? s.notSet, mono: true },
-    {
-      label: s.viewBox,
-      value: root.viewBox ?? s.notSet,
-      mono: true,
-      ...(root.viewBox !== undefined && !viewBoxValid
-        ? { tone: 'warn' as const, hint: s.invalidViewBox }
-        : {}),
-    },
+    viewBoxRow,
     { label: s.preserveAspectRatio, value: root.preserveAspectRatio ?? s.notSet, mono: true },
-    {
-      label: s.namespace,
-      value: root.xmlns ?? s.notSet,
-      mono: true,
-      ...(root.name === 'svg' && root.xmlns === undefined
-        ? { tone: 'warn' as const, hint: s.noNamespace }
-        : {}),
-    },
+    namespaceRow,
   ];
 
   const sections: ReadoutSection[] = [

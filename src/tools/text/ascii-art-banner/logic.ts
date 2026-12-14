@@ -45,12 +45,17 @@ export function loadFont(id: FontId): Promise<BannerFont> {
       return {
         height,
         hasGlyph: (codePoint) => glyphHasInk(glyphs?.[codePoint], hardBlank),
-        draw: (line, layout, width) =>
-          figlet.textSync(line, {
+        draw: (line, layout, width) => {
+          const textOptions: NonNullable<Parameters<typeof figlet.textSync>[1]> = {
             font: id,
             horizontalLayout: HORIZONTAL[layout],
-            ...(width === undefined ? {} : { width, whitespaceBreak: true }),
-          }),
+          };
+          if (width !== undefined) {
+            textOptions.width = width;
+            textOptions.whitespaceBreak = true;
+          }
+          return figlet.textSync(line, textOptions);
+        },
       };
     })().catch((error: unknown) => {
       loaded.delete(id);

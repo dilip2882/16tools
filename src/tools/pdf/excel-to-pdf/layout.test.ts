@@ -52,11 +52,11 @@ function table(rows: string[][], name = '', numeric?: number[]): Table {
   return {
     name,
     columnNames: Array.from({ length: columns }, (_, index) => String.fromCharCode(65 + index)),
-    rows: rows.map((cells, index): TableRow => ({
-      cells,
-      source: index + 1,
-      ...(numeric ? { numeric: new Set(numeric) } : {}),
-    })),
+    rows: rows.map((cells, index): TableRow => {
+      const row: TableRow = { cells, source: index + 1 };
+      if (numeric) row.numeric = new Set(numeric);
+      return row;
+    }),
   };
 }
 

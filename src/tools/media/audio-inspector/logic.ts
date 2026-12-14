@@ -1,7 +1,7 @@
 import { waveformPeaks, type Peaks } from '@/engines/audio-analysis';
 import { gainToDb } from '@/engines/audio-buffer';
 import { formatBytes, formatDuration, formatNumber } from '@/lib/format';
-import type { Readout, ReadoutRow, ReadoutSection } from '@/lib/readout';
+import type { Readout, ReadoutRow, ReadoutSection, ReadoutStat } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import type { ContainerInfo, TagId } from './container';
 import { s } from './strings';
@@ -150,15 +150,13 @@ export function inspectorReadout(
     };
   }
 
+  const durationStat: ReadoutStat = { label: s.duration, value: length };
+  if (seconds !== undefined) durationStat.hint = s.seconds(formatNumber(seconds, 3));
   const sections: ReadoutSection[] = [
     {
       kind: 'stats',
       stats: [
-        {
-          label: s.duration,
-          value: length,
-          ...(seconds === undefined ? {} : { hint: s.seconds(formatNumber(seconds, 3)) }),
-        },
+        durationStat,
         { label: s.sampleRate, value: rate ? s.hertz(formatNumber(rate, 0)) : '–' },
         { label: s.channels, value: channels ? channelsText(channels) : '–' },
         {
@@ -211,14 +209,18 @@ export function inspectorReadout(
   }
 
   if (levels) {
+    const fullScaleRow: ReadoutRow = {
+      label: s.fullScale,
+      value: formatNumber(levels.fullScale, 0),
+    };
+    if (levels.fullScale > 0) {
+      fullScaleRow.tone = 'warn';
+      fullScaleRow.hint = s.fullScaleHint;
+    }
     const rows: ReadoutRow[] = [
       { label: s.peak, value: dbText(levels.peak) },
       { label: s.rms, value: dbText(levels.rms) },
-      {
-        label: s.fullScale,
-        value: formatNumber(levels.fullScale, 0),
-        ...(levels.fullScale > 0 ? { tone: 'warn' as const, hint: s.fullScaleHint } : {}),
-      },
+      fullScaleRow,
     ];
     sections.push({ kind: 'rows', title: s.levelsSection, rows });
     if (info.sampleRate && Math.round(info.sampleRate) !== levels.sampleRate) {

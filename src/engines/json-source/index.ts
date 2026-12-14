@@ -393,19 +393,19 @@ export function parseJsonSource(text: string, options: JsonParseOptions = {}): J
       opener?: Frame;
     } = {},
   ): never => {
-    throw new Failure({
+    const error: FailureDetail = {
       code,
       offset,
       expected,
       found: extra.found ?? charAt(offset),
-      ...(extra.numberReason ? { numberReason: extra.numberReason } : {}),
-      ...(extra.stringStartOffset !== undefined
-        ? { stringStartOffset: extra.stringStartOffset }
-        : {}),
-      ...(extra.opener
-        ? { openerOffset: extra.opener.openOffset, openerChar: extra.opener.kind }
-        : {}),
-    });
+    };
+    if (extra.numberReason) error.numberReason = extra.numberReason;
+    if (extra.stringStartOffset !== undefined) error.stringStartOffset = extra.stringStartOffset;
+    if (extra.opener) {
+      error.openerOffset = extra.opener.openOffset;
+      error.openerChar = extra.opener.kind;
+    }
+    throw new Failure(error);
   };
 
   const top = (): Frame | undefined => stack[stack.length - 1];
@@ -434,7 +434,9 @@ export function parseJsonSource(text: string, options: JsonParseOptions = {}): J
     if (i >= n) {
       const frame = top();
       if (!frame && !rootDone && text.trim() === '') fail('empty', i, expected, { found: '' });
-      return fail('unexpectedEnd', i, expected, { found: '', ...(frame ? { opener: frame } : {}) });
+      const endExtra: NonNullable<Parameters<typeof fail>[3]> = { found: '' };
+      if (frame) endExtra.opener = frame;
+      return fail('unexpectedEnd', i, expected, endExtra);
     }
     const c = text.charCodeAt(i);
     const ch = charAt(i);

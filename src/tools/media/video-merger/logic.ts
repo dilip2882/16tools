@@ -165,12 +165,13 @@ export function describeJoin(
       ? canvas
       : { width: evenSize(canvas.width), height: evenSize(canvas.height) };
   // The picture leads: on a phone the first figure has a row to itself, and this is the longest.
+  const outputStat: ReadoutStat = {
+    label: s.outputResolution,
+    value: s.resolution(size.width, size.height),
+  };
+  if (plan) outputStat.hint = outputFormat(plan);
   const stats: ReadoutStat[] = [
-    {
-      label: s.outputResolution,
-      value: s.resolution(size.width, size.height),
-      ...(plan ? { hint: outputFormat(plan) } : {}),
-    },
+    outputStat,
     { label: s.totalClips, value: clips.length.toLocaleString('en-US') },
     { label: s.totalDuration, value: timeText(plan?.outputDuration ?? totalLength(clips)) },
     {
@@ -231,8 +232,12 @@ export function describeJoin(
 export function wordRefusal(error: unknown): unknown {
   if (!(error instanceof ConcatRefusal)) return error;
   const { problem } = error;
-  const say = (message: string, detail?: string) =>
-    new ToolError(message, { ...(detail ? { detail } : {}), cause: error });
+  const say = (message: string, detail?: string) => {
+    const options: NonNullable<ConstructorParameters<typeof ToolError>[1]> = {};
+    if (detail) options.detail = detail;
+    options.cause = error;
+    return new ToolError(message, options);
+  };
   switch (problem.code) {
     case 'no-clips':
       return say(s.needMore);

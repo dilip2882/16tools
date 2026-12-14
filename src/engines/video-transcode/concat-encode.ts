@@ -181,7 +181,7 @@ export function openConcatSession(
         },
       });
       videoEncoder = encoder;
-      encoder.configure({
+      const encoderConfig: VideoEncoderConfig = {
         codec: vplan.codecString,
         width: vplan.width,
         height: vplan.height,
@@ -190,8 +190,9 @@ export function openConcatSession(
         bitrateMode: 'variable',
         latencyMode: 'quality',
         hardwareAcceleration: vplan.hardware ? 'prefer-hardware' : 'no-preference',
-        ...(vplan.codec === 'avc' ? { avc: { format: 'avc' as const } } : {}),
-      });
+      };
+      if (vplan.codec === 'avc') encoderConfig.avc = { format: 'avc' };
+      encoder.configure(encoderConfig);
     }
 
     if (aplan) {
@@ -325,12 +326,13 @@ export function openConcatSession(
         videoDecoder = decoder;
         const reader = new SampleReader(source);
         try {
-          decoder.configure({
+          const videoConfig: VideoDecoderConfig = {
             codec: track.codec,
             codedWidth: coded.width,
             codedHeight: coded.height,
-            ...(track.description ? { description: track.description } : {}),
-          });
+          };
+          if (track.description) videoConfig.description = track.description;
+          decoder.configure(videoConfig);
           for (let i = 0; i < table.count; i += 1) {
             await waitForQueue(decoder, MAX_QUEUE, failed, stop.signal);
             await waitForQueue(encoder, MAX_QUEUE, failed, stop.signal);
@@ -486,12 +488,13 @@ export function openConcatSession(
       audioDecoder = decoder;
       const reader = new SampleReader(source);
       try {
-        decoder.configure({
+        const audioConfig: AudioDecoderConfig = {
           codec: track.codec,
           sampleRate: facts.sampleRate,
           numberOfChannels: facts.channels,
-          ...(track.description ? { description: track.description } : {}),
-        });
+        };
+        if (track.description) audioConfig.description = track.description;
+        decoder.configure(audioConfig);
         for (let i = 0; i < table.count; i += 1) {
           await waitForQueue(decoder, MAX_QUEUE * 4, failed, stop.signal);
           await waitForQueue(encoder, MAX_QUEUE * 4, failed, stop.signal);

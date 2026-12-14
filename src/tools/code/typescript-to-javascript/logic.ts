@@ -65,18 +65,20 @@ function sucraseOptions(options: Options): SucraseOptions {
   const transforms: Transform[] = ['typescript'];
   if (options.jsx !== 'none') transforms.push('jsx');
   if (options.modules === 'commonjs') transforms.push('imports');
-  return {
+  const result: SucraseOptions = {
     transforms,
     // Leave optional chaining, class fields and the like exactly as written: no down-levelling.
     disableESTransforms: true,
     production: true,
     keepUnusedImports: options.keepUnusedImports,
-    ...(options.jsx === 'none' ? {} : { jsxRuntime: options.jsx }),
-    ...(options.jsx === 'automatic' ? { jsxImportSource: options.importSource.trim() } : {}),
-    ...(options.jsx === 'classic'
-      ? { jsxPragma: options.pragma.trim(), jsxFragmentPragma: options.fragmentPragma.trim() }
-      : {}),
   };
+  if (options.jsx !== 'none') result.jsxRuntime = options.jsx;
+  if (options.jsx === 'automatic') result.jsxImportSource = options.importSource.trim();
+  if (options.jsx === 'classic') {
+    result.jsxPragma = options.pragma.trim();
+    result.jsxFragmentPragma = options.fragmentPragma.trim();
+  }
+  return result;
 }
 
 function checkJsxOptions(options: Options): void {

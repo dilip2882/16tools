@@ -10,7 +10,7 @@ import {
 } from './concat';
 import { runConcat } from './concat-run';
 import { demux } from './demux';
-import { runPlan } from './job';
+import { runPlan, type JobIO } from './job';
 import { clipPoster } from './poster';
 import type { PageFrame, PagePcm } from './transcode';
 import type { Capabilities, JobReport, JobRequest, Plan, SourceFacts } from './types';
@@ -58,10 +58,12 @@ const api = {
         playsInElement: caps.playsInElement,
       });
     }
+    const failed: Partial<Pick<ConcatCapabilities, 'encoderFailedTest'>> = {};
+    if (encoders.encoderFailedTest) failed.encoderFailedTest = true;
     return {
       webCodecs: encoders.webCodecs,
       encodeVideo: encoders.encodeVideo,
-      ...(encoders.encoderFailedTest ? { encoderFailedTest: true } : {}),
+      ...failed,
       encodeAudio: encoders.encodeAudio,
       clips: each,
     };
@@ -121,7 +123,7 @@ const api = {
     // A report crosses to the page on a channel of its own, which can be overtaken by the result:
     // the job returns only once the page has it.
     const reported: Promise<unknown>[] = [];
-    const parts = await runPlan(source, facts, demuxed, plan, {
+    const io: JobIO = {
       // Progress crosses to the page at most a hundred times.
       onProgress: (fraction) => {
         if (fraction - last >= 0.01 || fraction >= 1) {
@@ -131,10 +133,11 @@ const api = {
       },
       nextFrame: nextFrame ?? undefined,
       pcm,
-      ...(onReport
-        ? { onReport: (report: JobReport) => void reported.push(Promise.resolve(onReport(report))) }
-        : {}),
-    });
+    };
+    if (onReport) {
+      io.onReport = (report: JobReport) => void reported.push(Promise.resolve(onReport(report)));
+    }
+    const parts = await runPlan(source, facts, demuxed, plan, io);
     await Promise.all(reported);
     return new Blob(parts as BlobPart[], { type: plan.mime });
   },

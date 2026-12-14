@@ -822,10 +822,8 @@ function readTable(
       };
 
       const far: LevelStyles[] = master ? [parts.defaults, master.other] : [parts.defaults];
-      const context = {
-        ...textContext(state, [], far, [], textPaint),
-        ...(textBold !== undefined ? { styleBold: textBold } : {}),
-      };
+      const context: TextContext = textContext(state, [], far, [], textPaint);
+      if (textBold !== undefined) context.styleBold = textBold;
       const inset = (name: string, fallback: number) =>
         Math.max(0, pt(intAttr(tcPr, name) ?? fallback));
       const anchor = attr(tcPr, 'anchor');

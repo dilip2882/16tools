@@ -4,7 +4,15 @@
  * drawn with pdf-lib, with link annotations, bookmarks and metadata. pdf-lib
  * is synchronous inside: call composePdf from a worker.
  */
-import type { PDFDocument, PDFFont, PDFImage, PDFPage, PDFRef } from 'pdf-lib';
+import type {
+  PDFDocument,
+  PDFFont,
+  PDFImage,
+  PDFPage,
+  PDFPageDrawCircleOptions,
+  PDFPageDrawRectangleOptions,
+  PDFRef,
+} from 'pdf-lib';
 import { formatNumber } from '@/lib/format';
 import { throwIfAborted, ToolError } from '@/lib/errors';
 import {
@@ -480,18 +488,21 @@ async function drawLayout(
             color: color(item.color),
           });
           break;
-        case 'rect':
-          page.drawRectangle({
+        case 'rect': {
+          const rect: PDFPageDrawRectangleOptions = {
             x: item.x,
             y: height - item.y - item.height,
             width: item.width,
             height: item.height,
-            ...(item.fill ? { color: color(item.fill) } : {}),
-            ...(item.stroke
-              ? { borderColor: color(item.stroke), borderWidth: item.lineWidth ?? 0.5 }
-              : {}),
-          });
+          };
+          if (item.fill) rect.color = color(item.fill);
+          if (item.stroke) {
+            rect.borderColor = color(item.stroke);
+            rect.borderWidth = item.lineWidth ?? 0.5;
+          }
+          page.drawRectangle(rect);
           break;
+        }
         case 'line':
           page.drawLine({
             start: { x: item.x1, y: height - item.y1 },
@@ -500,15 +511,20 @@ async function drawLayout(
             color: color(item.color),
           });
           break;
-        case 'circle':
-          page.drawCircle({
+        case 'circle': {
+          const circle: PDFPageDrawCircleOptions = {
             x: item.x,
             y: height - item.y,
             size: item.r,
-            ...(item.fill ? { color: color(item.fill) } : {}),
-            ...(item.stroke ? { borderColor: color(item.stroke), borderWidth: 0.75 } : {}),
-          });
+          };
+          if (item.fill) circle.color = color(item.fill);
+          if (item.stroke) {
+            circle.borderColor = color(item.stroke);
+            circle.borderWidth = 0.75;
+          }
+          page.drawCircle(circle);
           break;
+        }
         case 'image': {
           const block = layout.images[item.image] as ImageBlock;
           let image = images.get(item.image);

@@ -17,7 +17,7 @@ const AVCC = new Uint8Array([
 ]);
 
 async function clip(withSound: boolean): Promise<Uint8Array> {
-  return writeVideoFile({
+  const file: Parameters<typeof writeVideoFile>[0] = {
     video: {
       spec: { codec: 'avc', width: 64, height: 48, matrix: rotationMatrix(90) },
       config: { codec: 'avc1.42c01e', description: AVCC, codedWidth: 64, codedHeight: 48 },
@@ -28,21 +28,20 @@ async function clip(withSound: boolean): Promise<Uint8Array> {
         duration: 1 / 15,
       })),
     },
-    ...(withSound
-      ? {
-          audio: {
-            spec: { codec: 'aac' as const, sampleRate: 44100, channels: 1 },
-            config: { codec: 'mp4a.40.2', description: new Uint8Array([0x12, 0x08]) },
-            samples: Array.from({ length: 130 }, (_, i) => ({
-              data: new Uint8Array([0x21, i]),
-              key: true,
-              pts: (i * 1024) / 44100,
-              duration: 1024 / 44100,
-            })),
-          },
-        }
-      : {}),
-  });
+  };
+  if (withSound) {
+    file.audio = {
+      spec: { codec: 'aac' as const, sampleRate: 44100, channels: 1 },
+      config: { codec: 'mp4a.40.2', description: new Uint8Array([0x12, 0x08]) },
+      samples: Array.from({ length: 130 }, (_, i) => ({
+        data: new Uint8Array([0x21, i]),
+        key: true,
+        pts: (i * 1024) / 44100,
+        duration: 1024 / 44100,
+      })),
+    };
+  }
+  return writeVideoFile(file);
 }
 
 function facts(over: Partial<SourceFacts>): SourceFacts {

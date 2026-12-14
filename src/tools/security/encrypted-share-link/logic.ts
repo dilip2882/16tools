@@ -4,6 +4,7 @@ import {
   encryptBytes,
   secureRandomBytes,
   type RandomBytes,
+  type RunOptions,
 } from '@/engines/password-encryption';
 import { ToolError } from '@/lib/errors';
 import { byteLength } from '@/lib/text';
@@ -74,15 +75,9 @@ export async function sealNote(
   data.set(iv);
   data.set(sealed, iv.length);
   if (password !== null) {
-    data = await encryptBytes(
-      data,
-      password,
-      { kind: 'text' },
-      {
-        random,
-        ...(options.iterations ? { iterations: options.iterations } : {}),
-      },
-    );
+    const runOptions: RunOptions = { random };
+    if (options.iterations) runOptions.iterations = options.iterations;
+    data = await encryptBytes(data, password, { kind: 'text' }, runOptions);
   }
   return `${prefix}.${bytesToBase64(rawKey, true)}.${bytesToBase64(data, true)}`;
 }

@@ -67,7 +67,7 @@ async function clipBytes(options: ClipOptions): Promise<Uint8Array> {
   const width = options.width ?? 640;
   const height = options.height ?? 360;
   const channels = options.channels ?? 2;
-  return writeVideoFile({
+  const file: Parameters<typeof writeVideoFile>[0] = {
     video: {
       spec: { codec: 'avc', width, height, matrix: rotationMatrix(options.rotation ?? 0) },
       config: {
@@ -78,27 +78,27 @@ async function clipBytes(options: ClipOptions): Promise<Uint8Array> {
       },
       samples: video,
     },
-    ...(options.audio
-      ? {
-          audio: {
-            spec: { codec: 'aac' as const, sampleRate: 48000, channels },
-            config: {
-              codec: 'mp4a.40.2',
-              description: ASC,
-              sampleRate: 48000,
-              numberOfChannels: channels,
-            },
-            samples: audio,
-          },
-        }
-      : {}),
-    edits: {
-      video: { empty: 0, mediaTime: 0, duration: seconds },
-      ...(options.audio
-        ? { audio: { empty: 0, mediaTime: PRIMING / 48000, duration: seconds } }
-        : {}),
-    },
-  });
+  };
+  if (options.audio) {
+    file.audio = {
+      spec: { codec: 'aac' as const, sampleRate: 48000, channels },
+      config: {
+        codec: 'mp4a.40.2',
+        description: ASC,
+        sampleRate: 48000,
+        numberOfChannels: channels,
+      },
+      samples: audio,
+    };
+  }
+  const edits: Parameters<typeof writeVideoFile>[0]['edits'] = {
+    video: { empty: 0, mediaTime: 0, duration: seconds },
+  };
+  if (options.audio) {
+    edits.audio = { empty: 0, mediaTime: PRIMING / 48000, duration: seconds };
+  }
+  file.edits = edits;
+  return writeVideoFile(file);
 }
 
 async function clipOf(bytes: Uint8Array): Promise<ConcatClip> {
