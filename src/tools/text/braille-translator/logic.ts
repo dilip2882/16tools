@@ -16,7 +16,7 @@ import {
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Translation = { output: string; notice?: { tone: Tone; text: string } };
+export interface Translation { output: string; notice?: { tone: Tone; text: string } }
 
 const UNKNOWN = '�';
 const LIST_MAX = 20;

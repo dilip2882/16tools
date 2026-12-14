@@ -3,7 +3,7 @@
  * Money never passes through binary floating point, so 0.1 + 0.2 is 0.3 and a
  * long invoice adds up to the cent.
  */
-export type Dec = { readonly units: bigint; readonly scale: number };
+export interface Dec { readonly units: bigint; readonly scale: number }
 
 export const ZERO: Dec = { units: 0n, scale: 0 };
 

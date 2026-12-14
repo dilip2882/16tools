@@ -8,10 +8,10 @@ import { s } from './strings';
 export const WRAP_WIDTH = 72;
 export const HEADER_ADVISORY = 72;
 
-export type Footer = { token: string; separator: ': ' | ' #'; value: string };
+export interface Footer { token: string; separator: ': ' | ' #'; value: string }
 export type Impact = 'major' | 'minor' | 'patch' | 'none';
 
-export type Commit = {
+export interface Commit {
   header: string;
   body: string;
   footers: Footer[];
@@ -19,7 +19,7 @@ export type Commit = {
   breaking: boolean;
   impact: Impact;
   advice: string[];
-};
+}
 
 const FOOTER_LINE = /^(BREAKING CHANGE|BREAKING-CHANGE|[A-Za-z][A-Za-z0-9-]*)(: | #)(.*)$/;
 const LIST_MARKER = /^(\s*(?:[-*+]|\d+[.)])\s+)/;

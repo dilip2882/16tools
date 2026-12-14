@@ -15,14 +15,14 @@ export const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
 const MAX_MS = 10_000 * HOUR;
 
-export type DurationParts = {
+export interface DurationParts {
   negative: boolean;
   days: number;
   hours: number;
   minutes: number;
   seconds: number;
   millis: number;
-};
+}
 
 /** Splits a duration into whole units, rounding down to the millisecond. */
 export function splitDuration(ms: number): DurationParts {
@@ -38,12 +38,12 @@ export function splitDuration(ms: number): DurationParts {
   return { negative, days, hours, minutes, seconds, millis: rest - seconds * SECOND };
 }
 
-export type ClockFormat = {
+export interface ClockFormat {
   /** Add hundredths of a second: "01:02.34". */
   centis?: boolean;
   /** Always show the hours: "0:01:02". */
   hours?: boolean;
-};
+}
 
 /**
  * "01:02", "1:01:02", "01:02.34". Hours are not wrapped into days. Values are

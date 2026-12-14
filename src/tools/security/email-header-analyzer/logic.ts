@@ -3,7 +3,7 @@ import { ToolError } from '@/lib/errors';
 import type { Readout, ReadoutRow, ReadoutSection, Tone } from '@/lib/readout';
 import { s } from './strings';
 
-export type Header = { name: string; value: string };
+export interface Header { name: string; value: string }
 
 /** How much of a file is read: headers come first, and are never near this long. */
 export const HEAD_BYTES = 1024 * 1024;
@@ -114,12 +114,12 @@ export function formatDelay(ms: number): string {
 // ---------------------------------------------------------------------------
 // Received
 
-export type Hop = {
+export interface Hop {
   from?: string;
   by?: string;
   with?: string;
   time: number | null;
-};
+}
 
 /** Removes (comments), which may nest. */
 function stripComments(text: string): string {
@@ -156,12 +156,12 @@ export function parseReceived(value: string): Hop {
 // ---------------------------------------------------------------------------
 // Authentication results
 
-export type AuthResult = {
+export interface AuthResult {
   source: string;
   method: string;
   result: string;
   detail: string;
-};
+}
 
 /** Parses one Authentication-Results (or ARC-Authentication-Results) value. */
 export function parseAuthResults(value: string, arc = false): AuthResult[] {
@@ -197,7 +197,7 @@ export function parseReceivedSpf(value: string): AuthResult | null {
   return { source: s.receivedSpfSource, method: 'spf', result, detail: '' };
 }
 
-export type DkimSignature = { domain: string; selector: string; algorithm: string };
+export interface DkimSignature { domain: string; selector: string; algorithm: string }
 
 export function parseDkimSignature(value: string): DkimSignature {
   const tags = new Map<string, string>();

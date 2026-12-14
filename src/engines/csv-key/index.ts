@@ -10,12 +10,12 @@ import { findColumn, splitColumnList } from '@/engines/csv-grid';
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
-export type KeyOptions = {
+export interface KeyOptions {
   /** Compare keys with upper and lower case kept apart. */
   caseSensitive: boolean;
   /** Ignore spaces before and after each key cell. */
   trim: boolean;
-};
+}
 
 /**
  * Reads a list of column references (names, or positions such as `#2`, separated by commas) into

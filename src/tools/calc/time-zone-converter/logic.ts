@@ -55,7 +55,7 @@ function isWorking(wall: WallTime, start: number, end: number): boolean {
   return wall.weekday >= 1 && wall.weekday <= 5 && hour >= start && hour < end;
 }
 
-export type PlannerRow = { cells: string[]; working: number };
+export interface PlannerRow { cells: string[]; working: number }
 
 /** One row per hour of `date` in the source zone (23 or 25 on clock-change days). */
 export function meetingPlanner(

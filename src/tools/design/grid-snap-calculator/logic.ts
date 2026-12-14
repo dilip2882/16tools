@@ -8,14 +8,14 @@ export const MAX_LIST = 500;
 const MAX_NEARBY = 12;
 const TOKEN = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?(?:px)?$/i;
 
-export type Snap = {
+export interface Snap {
   value: number;
   down: number;
   up: number;
   nearest: number;
   /** The value lies exactly halfway between two grid lines. */
   tie: boolean;
-};
+}
 
 function requireGrid(grid: number): number {
   if (!Number.isFinite(grid) || grid <= 0) throw new ToolError(s.gridPositive);

@@ -7,7 +7,7 @@ export type { Options };
 
 export const MAX_REDIRECTS = 5000;
 
-export type Redirect = {
+export interface Redirect {
   line: number;
   /** The old path, percent-decoded where that is safe ("/café"). */
   path: string;
@@ -17,9 +17,9 @@ export type Redirect = {
   query: string;
   /** Where it goes: a path or an absolute URL, encoded. */
   to: string;
-};
+}
 
-export type RedirectResult = { output: string; count: number; skipped: number };
+export interface RedirectResult { output: string; count: number; skipped: number }
 
 function safeDecode(text: string): string {
   try {
@@ -212,13 +212,13 @@ function vercelSource(path: string): string {
   return path.replaceAll(/[:*+?()[\]{}\\]/g, '\\$&');
 }
 
-type VercelRedirect = {
+interface VercelRedirect {
   source: string;
   has?: { type: 'query'; key: string; value: string }[];
   destination: string;
   permanent?: boolean;
   statusCode?: number;
-};
+}
 
 function vercelRules(redirects: Redirect[], options: Options): string[] {
   const status = Number(options.status);

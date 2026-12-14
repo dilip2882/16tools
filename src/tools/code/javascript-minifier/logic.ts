@@ -9,7 +9,7 @@ import { s } from './strings';
 
 export type { Options };
 
-export type MinifyResult = { output: string; summary?: string; note?: string };
+export interface MinifyResult { output: string; summary?: string; note?: string }
 
 /** The names the code and its map are given inside the source map. */
 export const SOURCE_NAME = code`script.js`;
@@ -46,7 +46,7 @@ export function terserOptions(options: Options): MinifyOptions {
   return settings;
 }
 
-type TerserParseError = { message?: string; line?: number; col?: number };
+interface TerserParseError { message?: string; line?: number; col?: number }
 
 /** Minifies JavaScript with Terser, reporting the size saved. */
 export async function minifyJavaScript(

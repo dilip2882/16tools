@@ -29,7 +29,7 @@ import { s } from './strings';
 /* A tiny GIF writer for the tests, so every structure below is built here, byte by byte.        */
 /* -------------------------------------------------------------------------------------------- */
 
-type TestFrame = {
+interface TestFrame {
   left: number;
   top: number;
   width: number;
@@ -40,9 +40,9 @@ type TestFrame = {
   delayCs: number;
   disposal?: 0 | 1 | 2 | 3;
   transparent?: number;
-};
+}
 
-type TestGif = {
+interface TestGif {
   width: number;
   height: number;
   /** Four RGB colours, the global table. */
@@ -50,7 +50,7 @@ type TestGif = {
   /** null writes no loop block. */
   loop: number | null;
   frames: TestFrame[];
-};
+}
 
 /** LZW with a clear code before every pair of indices, so the code width never grows. */
 function lzw(indices: number[]): number[] {
@@ -766,7 +766,7 @@ describe('names and the sample', () => {
 /* Review: GIFs written by hand, field by field, with answers worked out from the format.        */
 /* -------------------------------------------------------------------------------------------- */
 
-type HandFrame = {
+interface HandFrame {
   x: number;
   y: number;
   w: number;
@@ -783,9 +783,9 @@ type HandFrame = {
   codeSize?: number;
   /** Raw image data sub-block payload instead of the LZW of `pixels`. */
   raw?: number[];
-};
+}
 
-type HandGif = {
+interface HandGif {
   version?: '87a' | '89a';
   w: number;
   h: number;
@@ -793,7 +793,7 @@ type HandGif = {
   global?: number[][];
   loop?: number | null;
   frames: HandFrame[];
-};
+}
 
 const le16 = (value: number) => [value & 0xff, value >>> 8];
 

@@ -53,13 +53,13 @@ import { s } from './strings';
  */
 
 type Phase = 'off' | 'starting' | 'live';
-type Devices = { microphones: CaptureDevice[]; cameras: CaptureDevice[]; speakers: Speaker[] };
+interface Devices { microphones: CaptureDevice[]; cameras: CaptureDevice[]; speakers: Speaker[] }
 
 const NO_DEVICES: Devices = { microphones: [], cameras: [], speakers: [] };
 
-type DeviceSource = {
+interface DeviceSource {
   enumerateDevices?: () => Promise<{ deviceId: string; kind: string; label: string }[]>;
-};
+}
 
 async function readDevices(): Promise<Devices> {
   const media = (navigator as { mediaDevices?: DeviceSource }).mediaDevices;
@@ -86,7 +86,7 @@ const namesHiddenText = {
   camera: s.namesHiddenCamera,
 } as const;
 
-type ActiveChime = { context: AudioContext; timer: ReturnType<typeof setTimeout> };
+interface ActiveChime { context: AudioContext; timer: ReturnType<typeof setTimeout> }
 
 /** A short two-note chime through the default output. Returns the active handle or an error. */
 function startTestSound(

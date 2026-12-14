@@ -2,8 +2,8 @@ import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
 /** An sRGB color with channels and alpha from 0 to 1. */
-export type Srgba = { r: number; g: number; b: number; alpha: number };
-export type Srgb = { r: number; g: number; b: number };
+export interface Srgba { r: number; g: number; b: number; alpha: number }
+export interface Srgb { r: number; g: number; b: number }
 
 const clamp01 = (value: number) => (value > 0 ? (value < 1 ? value : 1) : 0);
 

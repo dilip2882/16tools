@@ -7,7 +7,7 @@ import { s } from './strings';
 export const MAX_FRAMES = 12;
 
 /** One keyframe. Offset is a whole percentage of the timeline. */
-export type Frame = {
+export interface Frame {
   offset: number;
   x: number;
   y: number;
@@ -16,7 +16,7 @@ export type Frame = {
   opacity: number;
   /** `#rrggbb`. */
   color: string;
-};
+}
 
 export const LIMITS = {
   x: { min: -300, max: 300 },

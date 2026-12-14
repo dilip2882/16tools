@@ -10,7 +10,7 @@ export type Target = (typeof TARGETS)[number];
 /** What a target language cannot express from the request. Tools word them. */
 export type Unsupported = 'insecure' | 'part-type';
 
-export type EmitResult = { code: string; unsupported: Unsupported[] };
+export interface EmitResult { code: string; unsupported: Unsupported[] }
 
 const FORM_TYPE = 'application/x-www-form-urlencoded';
 
@@ -434,7 +434,7 @@ function formQuote(value: string): string {
   return /[;,"\\]/.test(value) ? `"${value.replaceAll(/["\\]/g, (char) => `\\${char}`)}"` : value;
 }
 
-export type CurlStyle = { multiline: boolean };
+export interface CurlStyle { multiline: boolean }
 
 /** A curl command for the request, with every argument quoted for a POSIX shell. */
 export function emitCurl(request: CurlRequest, style: CurlStyle = { multiline: true }): string {

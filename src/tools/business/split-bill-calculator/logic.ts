@@ -7,7 +7,7 @@ import { s } from './strings';
 /** Largest food-and-drink total accepted, in cents: one billion in whole units. */
 export const MAX_SUBTOTAL_CENTS = 100_000_000_000;
 
-export type Share = {
+export interface Share {
   /** The person's name; absent in an even split. */
   name?: string;
   /** How many people pay exactly this share (always 1 in a split by item). */
@@ -18,9 +18,9 @@ export type Share = {
   extras: number;
   /** What they pay, in cents, after any rounding up. */
   pays: number;
-};
+}
 
-export type Split = {
+export interface Split {
   subtotal: number;
   tax: number;
   tip: number;
@@ -29,9 +29,9 @@ export type Split = {
   collected: number;
   people: number;
   shares: Share[];
-};
+}
 
-type Person = { name: string; own: number };
+interface Person { name: string; own: number }
 
 /**
  * Splits `total` into integer parts in proportion to `weights` that add up to `total` exactly.

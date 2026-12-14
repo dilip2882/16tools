@@ -17,7 +17,7 @@ export type FileOfferSource =
   /** The output of a tool, offered to the next one. */
   | 'chain';
 
-export type FileOffer = {
+export interface FileOffer {
   files: readonly File[];
   /** Pasted text, when that is what was offered. */
   text?: string;
@@ -26,7 +26,7 @@ export type FileOffer = {
   from?: { toolId: string; title: string };
   /** Open the launcher even on a page that could take the files itself. */
   find?: boolean;
-};
+}
 
 export const FILE_OFFER_EVENT = 'site:file-offer';
 

@@ -18,7 +18,7 @@ import { generateHttpie } from './httpie';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type Generated = { code: string; notes: string[] };
+export interface Generated { code: string; notes: string[] }
 
 const LIST = ', ';
 const CONTENT_TYPE = code`Content-Type`;

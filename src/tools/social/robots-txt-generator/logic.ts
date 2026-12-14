@@ -3,16 +3,16 @@ import { code } from '@/lib/strings';
 import { s } from './strings';
 
 /** One group as the form holds it: text the person typed. */
-export type GroupDraft = {
+export interface GroupDraft {
   /** User agents, separated by commas or line breaks. */
   agents: string;
   /** Paths, one per line. */
   allow: string;
   disallow: string;
-};
+}
 
-export type Rule = { allow: boolean; path: string };
-export type Group = { agents: string[]; rules: Rule[] };
+export interface Rule { allow: boolean; path: string }
+export interface Group { agents: string[]; rules: Rule[] }
 
 /** Most groups, paths and sitemaps one file is given. Far past what any real site uses. */
 export const MAX_GROUPS = 50;
@@ -153,7 +153,7 @@ export function pathOf(raw: string): string {
   return url.pathname + url.search;
 }
 
-export type Verdict = {
+export interface Verdict {
   allowed: boolean;
   /** The rule that decided, or null when none matched. */
   rule: Rule | null;
@@ -161,7 +161,7 @@ export type Verdict = {
   agent: string | null;
   /** The address was /robots.txt, which is always allowed. */
   robotsFile: boolean;
-};
+}
 
 /**
  * RFC 9309: the groups naming the crawler (case-insensitively) apply, combined;

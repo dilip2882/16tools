@@ -7,9 +7,9 @@ import type { PDFContext, PDFRef } from 'pdf-lib';
 import type { PdfLib } from './graph';
 
 /** The image data one page carries: images first met on this page, with their soft masks. */
-export type PageImageWeight = { images: number; bytes: number };
+export interface PageImageWeight { images: number; bytes: number }
 
-export type ImageWeights = {
+export interface ImageWeights {
   /** One entry per page, in page order. */
   pages: PageImageWeight[];
   /** The sum of `pages[].bytes`: every image and soft mask counted once. */
@@ -19,7 +19,7 @@ export type ImageWeights = {
    * that carries it and on no other, so the pages add up to the file's total.
    */
   shared: number;
-};
+}
 
 /**
  * Measures, page by page, the stored length of the image streams each page

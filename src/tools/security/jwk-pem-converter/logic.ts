@@ -23,7 +23,7 @@ import {
 import type { Options } from './options';
 import { s } from './strings';
 
-export type RsaKey = {
+export interface RsaKey {
   kty: 'RSA';
   n: Uint8Array;
   e: Uint8Array;
@@ -33,9 +33,9 @@ export type RsaKey = {
   dp?: Uint8Array;
   dq?: Uint8Array;
   qi?: Uint8Array;
-};
-export type EcKey = { kty: 'EC'; crv: string; x: Uint8Array; y: Uint8Array; d?: Uint8Array };
-export type OkpKey = { kty: 'OKP'; crv: string; x?: Uint8Array; d?: Uint8Array };
+}
+export interface EcKey { kty: 'EC'; crv: string; x: Uint8Array; y: Uint8Array; d?: Uint8Array }
+export interface OkpKey { kty: 'OKP'; crv: string; x?: Uint8Array; d?: Uint8Array }
 export type Key = RsaKey | EcKey | OkpKey;
 
 const OID_RSA = '1.2.840.113549.1.1.1';
@@ -237,7 +237,7 @@ export function keyToPem(key: Key, style: PemStyle, publicOnly: boolean): string
 // ---------------------------------------------------------------------------
 // PEM in
 
-export type PemBlock = { label: string; der: Uint8Array; encrypted: boolean };
+export interface PemBlock { label: string; der: Uint8Array; encrypted: boolean }
 
 /** Most PEM blocks converted from one input. */
 export const MAX_BLOCKS = 100;
@@ -550,7 +550,7 @@ export function detectDirection(text: string): Direction {
   throw new ToolError(s.unrecognised);
 }
 
-export type Converted = { output: string; direction: Direction; count: number; private: boolean };
+export interface Converted { output: string; direction: Direction; count: number; private: boolean }
 
 export async function convert(text: string, options: Options): Promise<Converted> {
   const direction = detectDirection(text);

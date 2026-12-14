@@ -64,7 +64,7 @@ function daysInMonth(year: number, month: number): number {
   return [4, 6, 9, 11].includes(month) ? 30 : 31;
 }
 
-type DateParts = {
+interface DateParts {
   year: number;
   month?: number;
   day?: number;
@@ -73,7 +73,7 @@ type DateParts = {
   second?: number;
   /** Minutes east of UTC; undefined when the date names no zone. */
   offset?: number;
-};
+}
 
 function isReal(parts: DateParts): boolean {
   const { year, month, day, hour, minute, second, offset } = parts;
@@ -208,12 +208,12 @@ export function fieldProblems(values: InfoValues, original?: InfoValues): Partia
   return problems;
 }
 
-export type LoadedInfo = {
+export interface LoadedInfo {
   values: InfoValues;
   /** Whether the document carries an XMP packet that repeats its metadata. */
   hasXmp: boolean;
   pageCount: number;
-};
+}
 
 /** Reads a PDF's document information fields, with dates written for people. */
 export async function readInfo(data: Uint8Array | ArrayBuffer): Promise<LoadedInfo> {

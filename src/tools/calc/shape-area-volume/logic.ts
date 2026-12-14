@@ -5,7 +5,7 @@ import { SHAPES_3D, type CircleFrom, type Options, type Shape, type Unit } from 
 import { s } from './strings';
 
 /** A figure and its dimension: 0 for an angle or a count, 1 length, 2 area, 3 volume. */
-export type Measure = { key: MeasureKey; value: number; power: 0 | 1 | 2 | 3 };
+export interface Measure { key: MeasureKey; value: number; power: 0 | 1 | 2 | 3 }
 
 export type MeasureKey =
   | 'area'
@@ -58,7 +58,7 @@ const m = (key: MeasureKey, value: number, power: Measure['power']): Measure => 
   power,
 });
 
-export type Circle = { radius: number; diameter: number; circumference: number; area: number };
+export interface Circle { radius: number; diameter: number; circumference: number; area: number }
 
 function knownCircle(o: Options): CircleFrom {
   return o.circleFrom ?? 'radius';

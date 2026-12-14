@@ -45,7 +45,7 @@ export const altChunk = (id: string) => code`<w:altChunk r:id="${id}"/>`;
 export const relationship = (id: string, type: string, target: string, external = false) =>
   code`<Relationship Id="${id}" Type="${type}" Target="${xmlControls(xmlText(target))}"${external ? ' TargetMode="External"' : ''}/>`;
 
-export type DocxSpec = {
+export interface DocxSpec {
   body: string;
   /** Relationship elements of the main part. */
   rels?: string;
@@ -53,7 +53,7 @@ export type DocxSpec = {
   parts?: Record<string, string | Uint8Array>;
   /** Replaces the main part's content type (to make other Office files). */
   mainType?: string;
-};
+}
 
 export function docxParts(spec: DocxSpec): Record<string, Uint8Array> {
   const mainType =
@@ -84,7 +84,7 @@ export function makeDocx(spec: DocxSpec): Uint8Array {
 }
 
 /** The words and targets of the hostile document, supplied by each test. */
-export type HostileText = {
+export interface HostileText {
   title: string;
   before: string;
   web: string;
@@ -92,7 +92,7 @@ export type HostileText = {
   file: string;
   end: string;
   scriptTarget: string;
-};
+}
 
 /** A document with what a hostile file holds: script links, a linked picture, a template. */
 export function hostileDocx(text: HostileText): Uint8Array {
@@ -123,14 +123,14 @@ export function hostileDocx(text: HostileText): Uint8Array {
   });
 }
 
-export type RestyleText = {
+export interface RestyleText {
   /** Shown in the paragraph that uses the hostile style. */
   styled: string;
   /** The text of a link that jumps to the hostile bookmark. */
   jump: string;
   /** A family the page itself uses, which the document's embedded font claims. */
   pageFont: string;
-};
+}
 
 /**
  * A document whose styles, theme, shapes, bookmarks and fonts try to reach
@@ -163,7 +163,7 @@ export function restyleDocx(text: RestyleText): Uint8Array {
 }
 
 /** The words of the document that points outside itself everywhere it can. */
-export type OutsideText = { field: string; cached: string; links: string[]; end: string };
+export interface OutsideText { field: string; cached: string; links: string[]; end: string }
 
 /** Link targets that are script or data however they are written. */
 export const DISGUISED_TARGETS = [

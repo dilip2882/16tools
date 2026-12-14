@@ -84,7 +84,7 @@ export function clipRange(
   return { start: from, end: to };
 }
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 /** `size` scaled so its width is at most `maxWidth` (never enlarged), each side at least 1. */
 export function fitWidth(size: Size, maxWidth: number): Size {
@@ -126,7 +126,7 @@ export function checkFrameMemory(count: number, size: Size, maxPixels: number): 
   }
 }
 
-export type GridOptions = {
+export interface GridOptions {
   count: number;
   columns: number;
   /** Width of each picture. */
@@ -141,9 +141,9 @@ export type GridOptions = {
   labelHeight: number;
   /** Room above the pictures for a header; 0 for none. */
   headerHeight: number;
-};
+}
 
-export type GridCell = { x: number; y: number; width: number; height: number; labelY: number };
+export interface GridCell { x: number; y: number; width: number; height: number; labelY: number }
 
 export type GridLayout = Size & {
   columns: number;

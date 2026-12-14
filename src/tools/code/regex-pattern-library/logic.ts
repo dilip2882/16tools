@@ -5,14 +5,14 @@ import { s } from './strings';
 
 export type PatternId = Options['pattern'];
 
-export type LibraryPattern = {
+export interface LibraryPattern {
   source: string;
   /** Flags other than g, which finding adds. */
   flags: string;
   name: string;
   matches: string;
   limits: string;
-};
+}
 
 // eslint-disable-next-line toolbox/no-hardcoded-strings -- a regular expression, not language
 const LABEL = String.raw`[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?`;

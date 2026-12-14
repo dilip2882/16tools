@@ -2,7 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 /** How the picture fills an output whose proportions differ from its own. */
 export type Fit = 'stretch' | 'contain' | 'cover';
@@ -10,7 +10,7 @@ export type Fit = 'stretch' | 'contain' | 'cover';
 /** What to do with the corners a rotation by an angle that is not a quarter turn leaves empty. */
 export type RotateCrop = 'expand' | 'inscribed';
 
-export type RenderGeometry = {
+export interface RenderGeometry {
   /** Output width in pixels. Leave out to follow the picture (or `height`, keeping proportions). */
   width?: number;
   height?: number;
@@ -23,7 +23,7 @@ export type RenderGeometry = {
   /** Mirror left to right, then top to bottom; both before rotating. */
   flipH?: boolean;
   flipV?: boolean;
-};
+}
 
 /** The output size and the affine transform (canvas `setTransform` order) from source pixels. */
 export type RenderPlan = Size & { matrix: [number, number, number, number, number, number] };

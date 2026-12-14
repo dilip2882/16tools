@@ -150,12 +150,12 @@ export function exactDecimal(r: Rational): { text: string; exact: boolean } {
   return { text: toDecimalString(r, 20), exact: false };
 }
 
-export type Step = {
+export interface Step {
   /** The value rounded results are whole multiples of. */
   unit: Rational;
   /** Decimal places to show, keeping significant trailing zeros; undefined when it never ends. */
   places: number | undefined;
-};
+}
 
 export function readNumber(text: string): Rational {
   if (text.trim() === '') throw new ToolError(s.enterNumber);

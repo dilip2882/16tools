@@ -7,7 +7,7 @@ import { s } from './strings';
 /** What was pasted: the clipboard's HTML when it had any, otherwise its plain text. */
 export type Pasted = { kind: 'html'; html: string } | { kind: 'text'; text: string };
 
-export type Conversion = { markdown: string; notes: string[] };
+export interface Conversion { markdown: string; notes: string[] }
 
 /** Plain text as paragraphs: a blank line separates them, a single line break stays a break. */
 export function plainTextToHtml(text: string): string {

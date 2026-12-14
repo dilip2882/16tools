@@ -27,7 +27,7 @@ export const UNIT_WIDTH: Readonly<Record<BomEncoding, 1 | 2 | 4>> = {
   'utf-32be': 4,
 };
 
-export type Bom = { encoding: BomEncoding; length: number };
+export interface Bom { encoding: BomEncoding; length: number }
 
 // UTF-32LE is tried before UTF-16LE: its mark starts with the UTF-16LE one.
 const ORDER: readonly BomEncoding[] = ['utf-32le', 'utf-32be', 'utf-8', 'utf-16le', 'utf-16be'];

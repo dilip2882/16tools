@@ -12,22 +12,22 @@ import {
 import type { Options } from './options';
 
 /** What the renderer did with the parts of a document that point elsewhere. */
-export type RenderReport = {
+export interface RenderReport {
   pages: number;
   webLinks: number;
   blockedLinks: number;
   remote: number;
   altChunks: number;
   removedStyles: number;
-};
+}
 
 type ImageLoader = (...args: unknown[]) => Promise<string | null>;
 
-type ParsedDocument = {
+interface ParsedDocument {
   parts?: { rels?: Relationship[] }[];
   loadDocumentImage?: ImageLoader;
   loadNumberingImage?: ImageLoader;
-};
+}
 
 /**
  * Stands in for a picture the file does not hold (a linked one, or a broken

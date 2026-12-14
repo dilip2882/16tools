@@ -4,7 +4,7 @@
  * category list that the rest of lib/tool.ts needs for validation.
  */
 
-type ToolRef = { category: string; slug: string };
+interface ToolRef { category: string; slug: string }
 
 export function toolId(tool: ToolRef): string {
   return `${tool.category}/${tool.slug}`;

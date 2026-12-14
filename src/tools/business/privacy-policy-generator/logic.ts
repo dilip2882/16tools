@@ -3,9 +3,9 @@ import type { Options } from './options';
 import { s } from './strings';
 
 export type PolicyBlock = { kind: 'p'; text: string } | { kind: 'list'; items: string[] };
-export type PolicySection = { heading: string; blocks: PolicyBlock[] };
-export type Policy = { title: string; effective: string; sections: PolicySection[] };
-export type PolicyResult = { policy: Policy; warnings: string[] };
+export interface PolicySection { heading: string; blocks: PolicyBlock[] }
+export interface Policy { title: string; effective: string; sections: PolicySection[] }
+export interface PolicyResult { policy: Policy; warnings: string[] }
 
 /** A date as it is written in the policy: 5 December 2026. */
 export function formatDate(date: Date): string {

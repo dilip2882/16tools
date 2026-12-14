@@ -8,14 +8,14 @@ function bounded(value: number, min: number, max: number, fallback: number): num
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 }
 
-export type BlobSettings = {
+export interface BlobSettings {
   seed: number;
   points: number;
   randomness: number;
   tension: number;
   size: number;
   strokeWidth: number;
-};
+}
 
 export function settingsOf(options: Options): BlobSettings {
   return {

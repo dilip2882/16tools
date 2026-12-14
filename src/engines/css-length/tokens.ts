@@ -3,7 +3,7 @@ import { code } from '@/lib/strings';
 import { s } from './strings';
 
 /** A named size as it is written out: `{ name: 'space-4', value: '1rem' }`. */
-export type NamedLength = { name: string; value: string };
+export interface NamedLength { name: string; value: string }
 
 const TOKEN_PREFIX = /^[a-z][a-z0-9-]*$/;
 

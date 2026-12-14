@@ -10,9 +10,9 @@ import { code } from '@/lib/strings';
 import { s } from './strings';
 
 /** A rectangle in points, normalised so width and height are never negative. */
-export type Box = { x: number; y: number; width: number; height: number };
+export interface Box { x: number; y: number; width: number; height: number }
 
-export type PageGeometry = {
+export interface PageGeometry {
   /** One-based. */
   number: number;
   /** Clockwise turn a reader applies: 0, 90, 180 or 270. */
@@ -32,13 +32,13 @@ export type PageGeometry = {
   /** The size a reader shows: the crop box, turned by the rotation, in points. */
   width: number;
   height: number;
-};
+}
 
-export type PdfGeometry = {
+export interface PdfGeometry {
   /** The file declares encryption. Geometry is still read where the file allows. */
   encrypted: boolean;
   pages: PageGeometry[];
-};
+}
 
 const LETTER: Box = { x: 0, y: 0, width: 612, height: 792 };
 

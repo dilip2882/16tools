@@ -105,7 +105,7 @@ export function seriesOf(digits: string): string[] {
 }
 
 /** A value of digits × 10^exponent ohms. */
-export type Resistance = { digits: string; exponent: number };
+export interface Resistance { digits: string; exponent: number }
 
 export function ohms({ digits, exponent }: Resistance): number {
   const n = Number(digits);
@@ -168,14 +168,14 @@ export type BandCount = Inputs['bands'];
 const SIGNIFICANT: Record<BandCount, number> = { '4': 2, '5': 3, '6': 3 };
 
 export type BandRole = 'digit' | 'multiplier' | 'tolerance' | 'tempco';
-export type Band = { color: Color; role: BandRole };
+export interface Band { color: Color; role: BandRole }
 
-export type Reading = {
+export interface Reading {
   resistance: Resistance;
   tolerance: ToleranceColor;
   tempco?: TempcoColor;
   bands: Band[];
-};
+}
 
 /** The multiplier band for a power of ten from -2 to 9 (the caller checks the range). */
 function multiplierColor(exponent: number): MultiplierColor {

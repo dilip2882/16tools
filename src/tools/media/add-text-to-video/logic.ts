@@ -29,13 +29,13 @@ export const MAX_SECONDS = 30 * 60;
 export const LINE_HEIGHT = 1.25;
 
 export type Caption = Options;
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 /** A caption's place in time, in seconds of the video. */
-export type CaptionTimes = { start: number; end: number };
+export interface CaptionTimes { start: number; end: number }
 
 /** Everything needed to draw one caption onto a frame of `frame` size, in its pixels. */
-export type CaptionLayout = {
+export interface CaptionLayout {
   /** Which caption (0-based) of the list. */
   index: number;
   start: number;
@@ -54,7 +54,7 @@ export type CaptionLayout = {
   pad: number;
   /** Width of the outline outside the letters, 0 for none. */
   outline: number;
-};
+}
 
 /** Refuses a video this tool will not re-encode, before anything is read. */
 export function checkLength(duration: number | null): void {

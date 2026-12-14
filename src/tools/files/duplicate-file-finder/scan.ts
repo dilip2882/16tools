@@ -7,25 +7,25 @@ import { s } from './strings';
 /** Rows drawn in the readout table; the CSV report always has every file. */
 export const MAX_TABLE_ROWS = 500;
 
-export type ScanOptions = { skipEmpty: boolean; skipHidden: boolean };
+export interface ScanOptions { skipEmpty: boolean; skipHidden: boolean }
 
 /** A file as the scan sees it: where it came from and how large it is. */
-export type ScanItem = { path: string; size: number };
+export interface ScanItem { path: string; size: number }
 
-export type DuplicateGroup = {
+export interface DuplicateGroup {
   size: number;
   digest: string;
   /** Indexes into the scanned items, sorted by path. */
   members: number[];
-};
+}
 
-export type ScanResult = {
+export interface ScanResult {
   scanned: number;
   skipped: number;
   hashed: number;
   unreadable: string[];
   groups: DuplicateGroup[];
-};
+}
 
 /** True for a file or any folder on its path whose name starts with a dot. */
 export function isHidden(path: string): boolean {

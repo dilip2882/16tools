@@ -1,23 +1,23 @@
 import { openPdf } from '@/lib/vendor/pdfjs';
 import { toRuns, type TextRun } from './layout';
 
-export type PdfTextPage = {
+export interface PdfTextPage {
   /** One-based. */
   number: number;
   runs: TextRun[];
-};
+}
 
-export type PdfText = {
+export interface PdfText {
   /** The document's own title, if it declares one. */
   title: string | null;
   pages: PdfTextPage[];
-};
+}
 
-export type ExtractOptions = {
+export interface ExtractOptions {
   signal?: AbortSignal;
   /** Called before each page is read: (pages done, page count). */
   onPage?: (done: number, total: number) => void;
-};
+}
 
 function titleOf(info: unknown): string | null {
   if (typeof info !== 'object' || info === null) return null;

@@ -8,13 +8,13 @@ export const LIMITS_CHECKED = '2026-12';
 
 type Measure = Counting | 'hashtags';
 
-export type PlatformLimit = {
+export interface PlatformLimit {
   label: string;
   limit: number;
   measure: Measure;
   /** A guideline rather than a hard limit: text over it is shortened, not refused. */
   soft?: boolean;
-};
+}
 
 /** Platform limits, versioned by LIMITS_CHECKED. Revise both together. */
 export const LIMITS: readonly PlatformLimit[] = [
@@ -62,7 +62,7 @@ const GSM_BASIC = new Set(
 );
 const GSM_EXTENDED = new Set('\f^{}\\[~]|€');
 
-export type SmsInfo = {
+export interface SmsInfo {
   encoding: 'gsm' | 'ucs2';
   /** Septets for GSM-7, UTF-16 code units for UCS-2. */
   units: number;
@@ -75,7 +75,7 @@ export type SmsInfo = {
   nonGsm: string[];
   /** GSM extension characters used, which take two septets each. */
   extended: string[];
-};
+}
 
 /** How a text is sent as SMS: its encoding, and how many segments it is split into. */
 export function smsInfo(text: string): SmsInfo {
@@ -147,14 +147,14 @@ export function smsInfo(text: string): SmsInfo {
   };
 }
 
-export type Counts = {
+export interface Counts {
   characters: number;
   x: number;
   words: number;
   lines: number;
   hashtags: number;
   utf16: number;
-};
+}
 
 export function countAll(text: string): Counts {
   return {

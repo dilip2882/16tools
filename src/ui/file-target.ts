@@ -6,7 +6,7 @@ import { useToolRuntime } from './tool-runtime';
 
 const ANY: readonly string[] = [];
 
-export type ToolFileTarget = {
+export interface ToolFileTarget {
   /** MIME types, wildcards and extensions, as a file input takes them. Empty or omitted: any file. */
   accept?: readonly string[];
   /** Whether more than one file is taken at a time. Default true. */
@@ -23,7 +23,7 @@ export type ToolFileTarget = {
    */
   paused?: boolean;
   receive: (files: File[]) => void;
-};
+}
 
 /**
  * Makes this tool the place files go when they are dropped or pasted anywhere

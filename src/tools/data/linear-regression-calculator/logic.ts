@@ -15,8 +15,8 @@ export const RESIDUAL_ROWS = 500;
 /** Points drawn in the plot; more are thinned evenly. */
 export const PLOT_POINTS = 2_000;
 
-export type Point = { x: number; y: number; line: number };
-export type Dataset = { points: Point[]; xLabel: string | null; yLabel: string | null };
+export interface Point { x: number; y: number; line: number }
+export interface Dataset { points: Point[]; xLabel: string | null; yLabel: string | null }
 
 const NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
@@ -88,16 +88,16 @@ export function parseData(text: string): Dataset {
 
 /* ---- Least squares ---- */
 
-export type Centred = {
+export interface Centred {
   xMean: number;
   xScale: number;
   yMean: number;
   yScale: number;
   /** Coefficients of 1, t, t², … where t = (x − xMean) / xScale, for (y − yMean) / yScale. */
   b: number[];
-};
+}
 
-export type Fit = {
+export interface Fit {
   degree: number;
   n: number;
   /** Coefficients of 1, x, x², … in that order. */
@@ -113,7 +113,7 @@ export type Fit = {
   standardError: number | null;
   /** The expanded coefficients reproduce the fitted values closely. */
   stable: boolean;
-};
+}
 
 function centredValue(centred: Centred, t: number): number {
   let u = 0;
@@ -313,8 +313,8 @@ const shown = (value: number | null) => (value === null ? s.notDefined : formatS
 
 export const PLOT = { width: 640, height: 400, left: 64, right: 16, top: 16, bottom: 52 };
 
-export type Tick = { at: number; label: string };
-export type PlotModel = {
+export interface Tick { at: number; label: string }
+export interface PlotModel {
   points: { cx: number; cy: number }[];
   /** SVG path data for the fitted curve. */
   curve: string;
@@ -325,7 +325,7 @@ export type PlotModel = {
   alt: string;
   /** How many points there were, when fewer were drawn. */
   thinned: number | null;
-};
+}
 
 /** Round tick values one, two or five times a power of ten apart, about `count` of them. */
 export function niceTicks(min: number, max: number, count = 5): number[] {
@@ -418,7 +418,7 @@ export function plotModel(dataset: Dataset, fit: Fit): PlotModel {
 
 /* ---- The result ---- */
 
-export type Analysis = { readout: Readout; plot: PlotModel | null; residuals: Readout | null };
+export interface Analysis { readout: Readout; plot: PlotModel | null; residuals: Readout | null }
 
 function analyse(inputs: RegressionInputs): Analysis {
   const dataset = parseData(inputs.data);

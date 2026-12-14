@@ -2,7 +2,7 @@ import { formatDuration, formatNumber } from '@/lib/format';
 import type { Readout } from '@/lib/readout';
 import { s } from './strings';
 
-export type TextMetrics = {
+export interface TextMetrics {
   words: number;
   characters: number;
   charactersNoSpaces: number;
@@ -13,7 +13,7 @@ export type TextMetrics = {
   longestWord: string;
   readingSeconds: number;
   speakingSeconds: number;
-};
+}
 
 export const READING_WPM = 230;
 export const SPEAKING_WPM = 140;
@@ -123,7 +123,7 @@ function measure(text: string, words: string[]): TextMetrics {
 
 const COMMON_WORDS = new Set(s.aAboutAfterAll.split(/\s+/).filter(Boolean));
 
-export type WordFrequency = { word: string; count: number; share: number };
+export interface WordFrequency { word: string; count: number; share: number }
 
 /** The most frequent words, most frequent first, ties in alphabetical order. */
 export function topWords(

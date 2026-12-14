@@ -23,12 +23,12 @@ const loadPrettier = lazyLib(async () => {
   return { prettier, plugins: [babel, estree] };
 });
 
-export type ConvertResult = {
+export interface ConvertResult {
   /** The JavaScript. */
   output: string;
   /** Remarks about what was left as written or could not be done. */
   notes: string[];
-};
+}
 
 const IDENTIFIER_PATH = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/;
 const PACKAGE_NAME = /^(?:@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*(?:\/[\w.-]+)*$/i;

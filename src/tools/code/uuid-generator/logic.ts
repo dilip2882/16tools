@@ -1,10 +1,10 @@
 export type UuidVersion = 'v4' | 'v7';
-export type UuidOptions = {
+export interface UuidOptions {
   version: UuidVersion;
   uppercase: boolean;
   hyphens: boolean;
   braces: boolean;
-};
+}
 
 /** Fills and returns a buffer of cryptographically strong random bytes. */
 export function randomBytes(length: number): Uint8Array<ArrayBuffer> {

@@ -3,11 +3,11 @@ import { exposeWorker } from '@/lib/worker';
 import { bookFiles, readEpub, type TextFile } from './logic';
 import type { Options } from './options';
 
-export type EpubOutcome = {
+export interface EpubOutcome {
   files: TextFile[];
   /** A ToolError loses its detail on the way out of a worker, so it travels as data. */
   failure?: { message: string; detail?: string };
-};
+}
 
 const api = {
   /**

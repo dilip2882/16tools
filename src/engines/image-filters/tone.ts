@@ -4,7 +4,7 @@ export const LOOKS = ['noir', 'warm', 'matte', 'fade', 'vivid'] as const;
 export type LookName = (typeof LOOKS)[number];
 
 /** The adjustments a look is made of, applied in this order. */
-export type Grade = {
+export interface Grade {
   /** Replace colour with Rec. 709 luma first. */
   mono: boolean;
   /** 1 keeps colour; 0 is grey; above 1 strengthens it. */
@@ -20,7 +20,7 @@ export type Grade = {
   /** Output black and white points: lifting black gives the washed "matte" shadows. */
   black: number;
   white: number;
-};
+}
 
 export const GRADES: Readonly<Record<LookName, Grade>> = {
   noir: {

@@ -3,21 +3,21 @@ import { code } from '@/lib/strings';
 import { clampNumber, LUMA, rowTicker, type Pixels, type Progress } from './pixels';
 import { s } from './strings';
 
-export type HalftoneOptions = {
+export interface HalftoneOptions {
   /** Distance between dot centres in px, 2 to 200. */
   cell: number;
   /** Screen angle in degrees, clockwise. */
   angle: number;
-};
+}
 
 /** Dots in image pixels: `dots` holds x, y, radius for each of `count` dots. */
-export type Halftone = {
+export interface Halftone {
   width: number;
   height: number;
   cell: number;
   count: number;
   dots: Float32Array;
-};
+}
 
 /** Most dots a halftone may have: a screen past this is too fine to be worth drawing. */
 export const MAX_DOTS = 4_000_000;

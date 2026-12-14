@@ -10,7 +10,7 @@ export function bytesToHex(bytes: Uint8Array, separator = ' '): string {
   return parts.join(separator);
 }
 
-export type Base64Result = { output: string; note?: string };
+export interface Base64Result { output: string; note?: string }
 
 /**
  * One direction of the tool. Encoding and decoding belong to the Base64

@@ -19,13 +19,13 @@ export function memoryCeiling(coarsePointer: boolean): number {
   return (coarsePointer ? 64 : 160) * MIB;
 }
 
-export type ThumbnailSize = {
+export interface ThumbnailSize {
   /** Canvas pixels. */
   width: number;
   height: number;
   /** The scale to draw the page at: canvas pixels per PDF point. */
   scale: number;
-};
+}
 
 /**
  * The canvas for a page of `page` points shown inside a box of `box` CSS
@@ -63,7 +63,7 @@ export function canvasBytes(width: number, height: number): number {
   return Math.max(0, width) * Math.max(0, height) * BYTES_PER_PIXEL;
 }
 
-export type Ledger<K> = {
+export interface Ledger<K> {
   /** Records that `key` now holds `bytes`, and that it was just used. */
   hold(key: K, bytes: number): void;
   release(key: K): void;
@@ -77,7 +77,7 @@ export type Ledger<K> = {
   overflow(keep: (key: K) => boolean): K[];
   readonly bytes: number;
   readonly count: number;
-};
+}
 
 /** Keeps count of what the thumbnails hold, against a ceiling in bytes. */
 export function createLedger<K>(ceiling: number): Ledger<K> {

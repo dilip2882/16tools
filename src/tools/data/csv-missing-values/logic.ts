@@ -17,10 +17,10 @@ const SECTIONS = 10;
 /** A readout table renders every row it gets, so very wide files are cut short. */
 const COLUMNS_LISTED = 300;
 
-export type ColumnGaps = { name: string; empty: number; firstRows: number[] };
-export type Section = { from: number; to: number; empty: number };
+export interface ColumnGaps { name: string; empty: number; firstRows: number[] }
+export interface Section { from: number; to: number; empty: number }
 
-export type MissingFacts = {
+export interface MissingFacts {
   rows: number;
   cells: number;
   emptyCells: number;
@@ -28,7 +28,7 @@ export type MissingFacts = {
   columns: ColumnGaps[];
   sections: Section[];
   ragged: number;
-};
+}
 
 export function isMissing(
   cell: string,

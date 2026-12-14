@@ -17,17 +17,17 @@ import { frames } from './core';
 import { s } from './strings';
 
 /** What is known about a loaded file once it is decoded. */
-export type SourceFacts = {
+export interface SourceFacts {
   sampleRate: number;
   channels: number;
   frames: number;
   seconds: number;
-};
+}
 
-export type RenderedAudio = { wav: Uint8Array; report: ChainReport };
+export interface RenderedAudio { wav: Uint8Array; report: ChainReport }
 
 /** What a session needs from the browser; replaced by fakes in tests. */
-export type SessionDeps = {
+export interface SessionDeps {
   decode: (file: Blob, signal: AbortSignal | undefined) => Promise<AudioData>;
   /**
    * Runs the chain elsewhere (a worker). With `returnSource` the input comes
@@ -43,15 +43,15 @@ export type SessionDeps = {
       onProgress?: (fraction: number) => void;
     },
   ) => Promise<RenderedAudio & { source?: AudioData }>;
-};
+}
 
-export type RenderOptions = {
+export interface RenderOptions {
   bitDepth: WavBitDepth;
   signal?: AbortSignal;
   onProgress?: (fraction: number) => void;
   /** Called when the file has to be decoded (again) before the work starts. */
   onDecoding?: () => void;
-};
+}
 
 /** Default length of a preview, in seconds of input. */
 export const PREVIEW_SECONDS = 15;

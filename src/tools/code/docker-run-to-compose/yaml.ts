@@ -6,7 +6,7 @@
  */
 
 export type Scalar = string | number | boolean;
-export type Flow = { flow: string[] };
+export interface Flow { flow: string[] }
 export type YamlValue = Scalar | Flow | YamlValue[] | YamlMap;
 export type YamlMap = Map<string, YamlValue>;
 

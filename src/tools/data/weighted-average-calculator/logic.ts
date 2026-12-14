@@ -31,14 +31,14 @@ function splitLine(line: string): string[] {
 }
 const DIGIT = /[0-9]/;
 
-export type Item = {
+export interface Item {
   /** The name written before the numbers, or empty. */
   label: string;
   /** 1-based line number in the input. */
   line: number;
   value: number;
   weight: number;
-};
+}
 
 /** A trailing percent sign is allowed, so "Exam 85 40%" reads as value 85, weight 40. */
 function readAmount(token: string): number | undefined {
@@ -84,14 +84,14 @@ export function parseItems(text: string): Item[] {
   return items;
 }
 
-export type WeightedResult = {
+export interface WeightedResult {
   count: number;
   weightedSum: number;
   totalWeight: number;
   mean: number;
   /** The ordinary mean of the values, every item counted once. */
   plainMean: number;
-};
+}
 
 export function weightedAverage(items: readonly Item[]): WeightedResult {
   if (items.length === 0) throw new ToolError(s.enterPairs, { detail: s.enterPairsDetail });

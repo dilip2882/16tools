@@ -31,9 +31,9 @@ export type FindingKind =
   | 'externalDtd'
   | 'link';
 
-export type Finding = { kind: FindingKind; severity: Severity; where: string; value: string };
+export interface Finding { kind: FindingKind; severity: Severity; where: string; value: string }
 
-export type SvgReport = {
+export interface SvgReport {
   root: {
     name: string;
     width?: string;
@@ -54,7 +54,7 @@ export type SvgReport = {
   textElements: number;
   editorElements: number;
   findings: Finding[];
-};
+}
 
 const SEVERITY: Record<FindingKind, Severity> = {
   script: 'danger',

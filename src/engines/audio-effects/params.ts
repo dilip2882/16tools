@@ -19,7 +19,7 @@ export const FILTER_TYPES: readonly FilterType[] = [
   'peaking',
 ];
 
-export type FilterParams = {
+export interface FilterParams {
   type: FilterType;
   /** Corner (pass filters, shelves) or centre (band-pass, peaking) frequency in Hz. */
   frequency: number;
@@ -27,7 +27,7 @@ export type FilterParams = {
   q?: number;
   /** Gain in dB of the shelves and the peaking filter; ignored by the others. */
   gainDb?: number;
-};
+}
 
 export const MIN_FILTER_HZ = 10;
 /** The highest corner allowed, as a fraction of the sample rate (just under Nyquist). */
@@ -54,14 +54,14 @@ export function checkFilter(params: FilterParams, sampleRate: number): void {
   inRange(params.gainDb ?? 0, -MAX_FILTER_GAIN_DB, MAX_FILTER_GAIN_DB, s.badFilterGain);
 }
 
-export type EchoParams = {
+export interface EchoParams {
   /** Seconds between the sound and its first echo, and between echoes. */
   time: number;
   /** Level of each echo relative to the one before, 0 to 0.95. */
   feedback: number;
   /** 0 is the dry sound only, 1 the echoes only: dry × (1 − mix) + echoes × mix. */
   mix: number;
-};
+}
 
 export const MIN_DELAY_SECONDS = 0.001;
 export const MAX_DELAY_SECONDS = 2;
@@ -98,24 +98,24 @@ export function echoTailFrames(params: EchoParams, sampleRate: number): number {
   return Math.min(naturalEchoTail(params, sampleRate), Math.round(MAX_TAIL_SECONDS * sampleRate));
 }
 
-export type LimitParams = {
+export interface LimitParams {
   /** The highest level a sample may reach, in dBFS (0 is full scale). */
   ceilingDb: number;
   /** Seconds for the gain to recover after a peak. Default 0.15. */
   release?: number;
   /** Seconds the gain starts falling before a peak. Default 0.005. */
   lookahead?: number;
-};
+}
 
 /** What the limiter did, as facts. */
-export type LimitReport = {
+export interface LimitReport {
   /** True when any sample was turned down. */
   acted: boolean;
   /** The deepest gain reduction, in dB (0 when it did not act). */
   maxReductionDb: number;
   /** How long, in seconds, the gain was below 1. */
   reducedSeconds: number;
-};
+}
 
 export const DEFAULT_RELEASE = 0.15;
 export const DEFAULT_LOOKAHEAD = 0.005;
@@ -126,7 +126,7 @@ export function checkLimit(params: LimitParams): void {
   inRange(params.lookahead ?? DEFAULT_LOOKAHEAD, 0.0005, 0.02, s.badLookahead);
 }
 
-export type ReverbParams = {
+export interface ReverbParams {
   /** 0 to 1: a small room to a large hall. Sets the spacing of the reflections. */
   size: number;
   /** Seconds for the reverberation to fall by 60 dB (RT60) at low frequencies. */
@@ -139,7 +139,7 @@ export type ReverbParams = {
   preDelay?: number;
   /** Varies the delay lengths slightly; the same seed always gives the same result. Default 1. */
   seed?: number;
-};
+}
 
 export const MIN_DECAY = 0.1;
 export const MAX_DECAY = 20;
@@ -170,12 +170,12 @@ export function reverbTailFrames(params: ReverbParams, sampleRate: number): numb
 
 export type RotateDirection = 'clockwise' | 'counterclockwise';
 
-export type RotateParams = {
+export interface RotateParams {
   /** Seconds for one full turn around the listener. */
   period: number;
   /** Seen from above: clockwise goes front, right, behind, left. */
   direction: RotateDirection;
-};
+}
 
 export const MIN_PERIOD = 1;
 export const MAX_PERIOD = 120;
@@ -187,19 +187,19 @@ export function checkRotate(params: RotateParams): void {
   }
 }
 
-export type RingModParams = {
+export interface RingModParams {
   /** The carrier's frequency in Hz. Low (30 to 100 Hz) for a robot voice, higher for a bell-like one. */
   frequency: number;
   /** 0 leaves the sound alone, 1 is the plain product with the carrier. */
   mix: number;
-};
+}
 
-export type SaturateParams = {
+export interface SaturateParams {
   /** 1 is nearly clean; higher values round off loud parts more. */
   drive: number;
-};
+}
 
-export type GainParams = { db: number };
+export interface GainParams { db: number }
 
 export const MIN_CARRIER_HZ = 1;
 export const MAX_CARRIER_HZ = 5000;

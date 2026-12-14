@@ -3,12 +3,12 @@ import { formatBytes, formatNumber } from '@/lib/format';
 import { byteLength } from '@/lib/text';
 import { s } from './strings';
 
-export type MinifyResult = {
+export interface MinifyResult {
   output: string;
   bytesBefore: number;
   bytesAfter: number;
   notice: { tone: 'ok' | 'warn'; text: string };
-};
+}
 
 /** Percentage saved, to one decimal, never shown as 0 when something was saved. */
 export function percentSaved(before: number, after: number): string {

@@ -16,7 +16,7 @@ import {
 import { fields, type Options } from './options';
 import { s } from './strings';
 
-type Hooks = { signal: AbortSignal; progress: (fraction: number | null, label?: string) => void };
+interface Hooks { signal: AbortSignal; progress: (fraction: number | null, label?: string) => void }
 
 /** Renders each page small and finds where its content is, as amounts to trim. */
 async function findContent(

@@ -11,9 +11,9 @@ import {
 import { s } from './strings';
 
 /** One explained part of the pattern: the text it was written as, what it means, its parts. */
-export type Token = { source: string; text: string; children: Token[] };
+export interface Token { source: string; text: string; children: Token[] }
 
-export type Explanation = {
+export interface Explanation {
   source: string;
   flags: string;
   tokens: Token[];
@@ -22,7 +22,7 @@ export type Explanation = {
   diagram: Diagram | null;
   /** Why the diagram was left out, when it was. */
   diagramNote: string | null;
-};
+}
 
 /** The diagram is drawn up to this many nodes, so a huge pattern cannot freeze the page. */
 export const DIAGRAM_MAX_NODES = 300;
@@ -53,8 +53,8 @@ export function readInput(pattern: string, flags: string): { source: string; fla
 }
 
 // The parser's tree, typed loosely: the library's own types miss some node kinds.
-type Loc = { start: { offset: number }; end: { offset: number } };
-type RawNode = { type: string; loc?: Loc; [key: string]: unknown };
+interface Loc { start: { offset: number }; end: { offset: number } }
+interface RawNode { type: string; loc?: Loc; [key: string]: unknown }
 type CharNode = RawNode & {
   type: 'Char';
   value: string;
@@ -64,14 +64,14 @@ type CharNode = RawNode & {
   escaped?: boolean;
 };
 
-type Context = {
+interface Context {
   source: string;
   /** Offset in `source` for each offset in the text the parser read. */
   map: number[];
   ignoreCase: boolean;
   multiline: boolean;
   dotAll: boolean;
-};
+}
 
 function hex(code: number): string {
   return code.toString(16).toUpperCase().padStart(4, '0');
@@ -203,7 +203,7 @@ function codeOf(node: CharNode): number | null {
   return typeof node.codePoint === 'number' ? node.codePoint : null;
 }
 
-type Groups = { count: number; names: Map<string, number> };
+interface Groups { count: number; names: Map<string, number> }
 
 function groupsOf(root: RawNode | null): Groups {
   const names = new Map<string, number>();

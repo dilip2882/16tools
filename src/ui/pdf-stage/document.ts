@@ -9,7 +9,7 @@ import { s } from '@/strings/ui/pdf-stage';
 /** How a file is protected: not at all, by a password to open it, or by restrictions only. */
 export type StageProtection = 'none' | 'password' | 'restricted';
 
-export type OpenedPdf = {
+export interface OpenedPdf {
   /** The file as it was given. */
   file: File;
   /** The reader's handle on the document, for drawing pages and reading text. */
@@ -18,7 +18,7 @@ export type OpenedPdf = {
   /** The file's bytes, kept for whoever writes the result. Never changed here. */
   bytes: Uint8Array<ArrayBuffer>;
   protection: StageProtection;
-};
+}
 
 export type PdfFileState =
   | { status: 'opening' }
@@ -27,25 +27,25 @@ export type PdfFileState =
   | ({ status: 'ready' } & OpenedPdf)
   | { status: 'failed'; error: unknown };
 
-export type PdfFile = {
+export interface PdfFile {
   state: PdfFileState;
   /** Tries a password on a file that is waiting for one. */
   unlock(password: string): void;
-};
+}
 
 function needsPassword(error: unknown): boolean {
   const cause = error instanceof Error ? error.cause : undefined;
   return cause instanceof Error && cause.name === 'PasswordException';
 }
 
-type Session = {
+interface Session {
   /** False once the file changed or the component went away. */
   live: boolean;
   /** Bumped on every open/unlock attempt and on teardown so stale attempts discard their reader. */
   attempt: number;
   bytes: Uint8Array<ArrayBuffer> | null;
   pdf: PDFDocumentProxy | null;
-};
+}
 
 /**
  * One attempt at opening `source` for a session: the state to show next, or

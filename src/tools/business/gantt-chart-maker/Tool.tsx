@@ -16,7 +16,7 @@ import {
 import { fields, type Options } from './options';
 import { s } from './strings';
 
-type Built = { plan: Schedule; chart: Chart };
+interface Built { plan: Schedule; chart: Chart }
 
 // The shell asks for the size, the drawing, the exports and the footer separately; work the
 // plan out once for each set of values.

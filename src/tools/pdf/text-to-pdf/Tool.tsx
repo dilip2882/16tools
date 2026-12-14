@@ -46,7 +46,7 @@ const IMAGE_ACCEPT = ['image/*', '.heic', '.heif', '.avif', '.webp'];
 const FONT_ACCEPT = ['.ttf', '.otf', 'font/ttf', 'font/otf'];
 const PREVIEW_WIDTH = 320;
 
-type Built = { bytes: Uint8Array; pages: number; notes: string[]; name: string; inputs: object };
+interface Built { bytes: Uint8Array; pages: number; notes: string[]; name: string; inputs: object }
 type Job =
   | { state: 'idle' }
   | { state: 'running'; progress: number | null; label: string }

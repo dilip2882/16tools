@@ -3,9 +3,9 @@ import { num, polylinePath, smoothPath, svgDataUri, type Point } from '@/engines
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 
-export type WaveLayer = { color: string; d: string };
+export interface WaveLayer { color: string; d: string }
 
-export type WaveSize = { width: number; height: number };
+export interface WaveSize { width: number; height: number }
 
 const SAMPLES_PER_WAVE = 8;
 

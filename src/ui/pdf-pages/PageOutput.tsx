@@ -13,13 +13,13 @@ import type { PageDesk } from './desk';
 import { s } from '@/strings/ui/pdf-pages';
 
 /** What a tool wants written: one PDF per entry, zipped together when there are several. */
-export type OutputPlan = {
+export interface OutputPlan {
   files: readonly { name: string; pages: readonly PageEntry[] }[];
   /** The name of the ZIP that several files are packed into. */
   zipName?: string;
-};
+}
 
-export type PageOutputProps = {
+export interface PageOutputProps {
   desk: PageDesk;
   /** The button: "Make PDF". */
   label: string;
@@ -30,15 +30,15 @@ export type PageOutputProps = {
   plan: () => OutputPlan;
   /** One line beside the button about what will be written. */
   note?: string;
-};
+}
 
-type Result = {
+interface Result {
   name: string;
   blob: Blob;
   summary: string;
   /** The pages the file was made from: when they change, the file is out of date. */
   from: readonly PageEntry[];
-};
+}
 
 type Run =
   | { status: 'idle' }

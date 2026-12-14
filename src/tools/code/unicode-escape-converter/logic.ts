@@ -5,7 +5,7 @@ export type { Options };
 
 export type Style = Options['style'];
 
-export type EscapeResult = { output: string; note?: string; tone?: 'warn' | 'info' };
+export interface EscapeResult { output: string; note?: string; tone?: 'warn' | 'info' }
 
 const REPLACEMENT = '�';
 const MAX_CODE_POINT = 0x10ffff;

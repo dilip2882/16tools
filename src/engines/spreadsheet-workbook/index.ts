@@ -26,16 +26,16 @@ export type WorkbookFormat = 'xlsx' | 'ods' | 'xls';
  */
 export type CellValues = 'shown' | 'raw';
 
-export type ReadOptions = {
+export interface ReadOptions {
   values?: CellValues;
   /**
    * Most cells one sheet may span, counting the empty ones inside its used range. A sheet over
    * this is refused rather than laid out. Default 5,000,000.
    */
   maxCells?: number;
-};
+}
 
-export type SheetTable = {
+export interface SheetTable {
   name: string;
   /** Hidden in the spreadsheet program, either from the menu or "very hidden" by a macro. */
   hidden: boolean;
@@ -52,12 +52,12 @@ export type SheetTable = {
   uncalculated: number;
   /** Merged ranges. Only the first cell of a merge holds the value. */
   merges: number;
-};
+}
 
-export type Workbook = { format: WorkbookFormat; sheets: SheetTable[] };
+export interface Workbook { format: WorkbookFormat; sheets: SheetTable[] }
 
 export type WriteValue = string | number | boolean | null;
-export type WriteSheet = { name: string; rows: readonly (readonly WriteValue[])[] };
+export interface WriteSheet { name: string; rows: readonly (readonly WriteValue[])[] }
 
 export const DEFAULT_MAX_CELLS = 5_000_000;
 export const EXCEL_MAX_ROWS = 1_048_576;
@@ -370,7 +370,7 @@ function pad(value: number, width = 2): string {
   return String(value).padStart(width, '0');
 }
 
-type DateCode = { y: number; m: number; d: number; H: number; M: number; S: number };
+interface DateCode { y: number; m: number; d: number; H: number; M: number; S: number }
 
 /** A date serial to ISO 8601, keeping only the parts the value has. */
 function isoFromSerial(xlsx: Xlsx, serial: number, date1904: boolean): string | null {

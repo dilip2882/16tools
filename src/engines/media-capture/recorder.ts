@@ -40,7 +40,7 @@ export class ElapsedClock {
 export type StopReason = 'user' | 'size-limit' | 'time-limit' | 'track-ended' | 'error';
 export type RecorderState = 'idle' | 'recording' | 'paused' | 'stopped';
 
-export type Recording = {
+export interface Recording {
   blob: Blob;
   /** The type of `blob`, decided from its bytes. */
   mimeType: string;
@@ -53,12 +53,12 @@ export type Recording = {
   reason: StopReason;
   /** Set when `reason` is "error": what to tell the person. */
   error?: ToolError;
-};
+}
 
-type BlobEventLike = { data: Blob };
+interface BlobEventLike { data: Blob }
 
 /** The parts of MediaRecorder used here, so tests can pass a fake. */
-export type MediaRecorderLike = {
+export interface MediaRecorderLike {
   readonly state: 'inactive' | 'recording' | 'paused';
   readonly mimeType: string;
   ondataavailable: ((event: BlobEventLike) => void) | null;
@@ -68,14 +68,14 @@ export type MediaRecorderLike = {
   stop(): void;
   pause?(): void;
   resume?(): void;
-};
+}
 
 export type MediaRecorderFactory = (
   stream: MediaStream,
   options: MediaRecorderOptions,
 ) => MediaRecorderLike;
 
-export type RecorderOptions = {
+export interface RecorderOptions {
   kind: RecordingKind;
   /** From pickRecordingFormat. Null or left out lets the browser choose. */
   format?: RecordingFormat | null;
@@ -108,9 +108,9 @@ export type RecorderOptions = {
     setInterval: (callback: () => void, ms: number) => unknown;
     clearInterval: (handle: unknown) => void;
   };
-};
+}
 
-export type RecorderController = {
+export interface RecorderController {
   readonly state: RecorderState;
   readonly canPause: boolean;
   elapsedMs(): number;
@@ -122,7 +122,7 @@ export type RecorderController = {
   stop(): void;
   /** Resolves once, when the recording has ended for any reason. Never rejects. */
   readonly done: Promise<Recording>;
-};
+}
 
 const TICK_MS = 250;
 const DEFAULT_TIMESLICE_MS = 1000;

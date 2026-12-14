@@ -45,7 +45,7 @@ import { s } from './strings';
  * layout is composed here. pdf.js parses in its own worker; pages are drawn here one at a time.
  */
 
-type Done = { blob: Blob; name: string; facts: DeckFacts; inputs: object };
+interface Done { blob: Blob; name: string; facts: DeckFacts; inputs: object }
 type Job =
   | { state: 'idle' }
   | { state: 'running'; progress: number | null; label: string }

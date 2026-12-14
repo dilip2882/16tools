@@ -15,7 +15,7 @@ import {
 import { s } from './strings';
 
 /** An attribute of compiled XML, with its typed value kept for resolving references. */
-export type XmlAttribute = {
+export interface XmlAttribute {
   /** Namespace prefix ("android"), or "" for none. */
   prefix: string;
   name: string;
@@ -25,14 +25,14 @@ export type XmlAttribute = {
   data: number;
   /** The value as text. */
   value: string;
-};
+}
 
-export type XmlElement = {
+export interface XmlElement {
   name: string;
   depth: number;
   attributes: XmlAttribute[];
   children: XmlElement[];
-};
+}
 
 /** Names of framework attributes, for files whose attribute names were stripped by an obfuscator. */
 const ANDROID_ATTRIBUTES: Record<number, string> = {

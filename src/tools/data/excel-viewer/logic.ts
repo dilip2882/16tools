@@ -16,7 +16,7 @@ export const PREVIEW_COLUMNS = 52;
 /** Longest cell text drawn in full. */
 export const PREVIEW_CELL_CHARS = 300;
 
-export type SheetPreview = {
+export interface SheetPreview {
   name: string;
   hidden: boolean;
   rowCount: number;
@@ -28,9 +28,9 @@ export type SheetPreview = {
   rows: string[][];
   /** Some cell in the preview was cut to PREVIEW_CELL_CHARS. */
   cutCells: boolean;
-};
+}
 
-export type WorkbookPreview = { format: WorkbookFormat; sheets: SheetPreview[] };
+export interface WorkbookPreview { format: WorkbookFormat; sheets: SheetPreview[] }
 
 /** Cuts text to `max` characters without splitting a character, marking the cut. */
 export function cutText(text: string, max: number): string {

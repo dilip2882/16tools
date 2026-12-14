@@ -3,7 +3,7 @@
  * tests use: SHORT and LONG tags, strips or tiles, either byte order.
  */
 
-export type FixturePage = {
+export interface FixturePage {
   width: number;
   height: number;
   bitsPerSample: number[];
@@ -22,9 +22,9 @@ export type FixturePage = {
   inkSet?: number;
   /** Extra tags written as given, for hostile cases: [tag, type, values]. */
   extra?: [number, 3 | 4, number[]][];
-};
+}
 
-type Entry = { tag: number; type: 3 | 4; values: number[] };
+interface Entry { tag: number; type: 3 | 4; values: number[] }
 
 export function buildTiff(pages: FixturePage[], littleEndian = true): Uint8Array<ArrayBuffer> {
   const parts: Uint8Array[] = [];

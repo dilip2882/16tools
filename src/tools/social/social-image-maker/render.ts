@@ -15,7 +15,7 @@ import type { Options } from './options';
 
 type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
-export type Assets = { photo: ImageBitmap | null; logo: ImageBitmap | null };
+export interface Assets { photo: ImageBitmap | null; logo: ImageBitmap | null }
 
 function measurer(context: Context, family: FontFamily): Measure {
   return (text, px, weight) => {

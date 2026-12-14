@@ -14,7 +14,7 @@ export const MAX_HEIGHT = 1000;
 
 const loadYaml = lazyLib(() => import('js-yaml'));
 
-export type ConversionResult = { output: string; summary: string; warnings: string[] };
+export interface ConversionResult { output: string; summary: string; warnings: string[] }
 
 type Container = Record<string, unknown> | unknown[];
 
@@ -26,7 +26,7 @@ function children(value: Container): unknown[] {
   return Array.isArray(value) ? value : Object.values(value);
 }
 
-type Measure = { size: number; height: number; nonFinite: number; unsafe: number };
+interface Measure { size: number; height: number; nonFinite: number; unsafe: number }
 
 /**
  * Counts what the data becomes once every alias is copied in place, without

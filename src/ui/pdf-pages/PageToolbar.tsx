@@ -43,12 +43,12 @@ import { MAX_GRID_PAGES, type PageDesk } from './desk';
 import type { GridSize, PageFeatures } from './PageGrid';
 import { s } from '@/strings/ui/pdf-pages';
 
-type BarProps = {
+interface BarProps {
   desk: PageDesk;
   features: PageFeatures;
   hideRemoved: boolean;
   announce: (message: string) => void;
-};
+}
 
 /** A toolbar button: an icon, with its name beside it where there is room. */
 function Act({

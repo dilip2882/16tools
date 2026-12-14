@@ -7,7 +7,7 @@
 
 export type Id3Version = 2 | 3 | 4;
 
-export type RawFrame = {
+export interface RawFrame {
   id: string;
   /** Status flags (first flag byte); 0 for ID3v2.2. */
   status: number;
@@ -15,9 +15,9 @@ export type RawFrame = {
   format: number;
   /** The frame body as stored, after tag-level unsynchronisation was undone. */
   data: Uint8Array;
-};
+}
 
-export type ParsedTag = {
+export interface ParsedTag {
   version: Id3Version;
   /** Header plus body (plus footer in ID3v2.4), in bytes. */
   totalSize: number;
@@ -26,7 +26,7 @@ export type ParsedTag = {
   unreadable: number;
   /** The frame list stopped at the cap. */
   truncated: boolean;
-};
+}
 
 export const MAX_FRAMES = 5000;
 
@@ -70,7 +70,7 @@ export function resync(bytes: Uint8Array): Uint8Array {
   return out;
 }
 
-export type TagHeader = {
+export interface TagHeader {
   version: number;
   flags: number;
   /** Bytes after the 10-byte header, as declared. */
@@ -79,7 +79,7 @@ export type TagHeader = {
   totalSize: number;
   /** False when a size byte has its top bit set, which ID3 forbids. */
   sizeValid: boolean;
-};
+}
 
 /** The ID3v2 header at `at`, or null if the bytes there are not one. */
 export function readTagHeader(bytes: Uint8Array, at = 0): TagHeader | null {
@@ -279,7 +279,7 @@ export function textFrameValue(data: Uint8Array): string {
   return values.join('/');
 }
 
-export type CommentValue = { language: string; description: string; text: string };
+export interface CommentValue { language: string; description: string; text: string }
 
 /** COMM and USLT: encoding, language, description, text. */
 export function commentValue(data: Uint8Array): CommentValue | null {
@@ -291,7 +291,7 @@ export function commentValue(data: Uint8Array): CommentValue | null {
   return { language, description: description.text, text };
 }
 
-export type PictureValue = { mime: string; type: number; description: string; data: Uint8Array };
+export interface PictureValue { mime: string; type: number; description: string; data: Uint8Array }
 
 /** APIC (ID3v2.3 and 2.4) or PIC (ID3v2.2). */
 export function pictureValue(frame: RawFrame, version: Id3Version): PictureValue | null {
@@ -342,12 +342,12 @@ export function frameContent(frame: RawFrame, version: Id3Version): Uint8Array |
 export type DropReason = 'compressed' | 'discard' | 'old-version' | 'encoding' | 'positional';
 
 /** A frame left out of a chapter (CHAP) or table of contents (CTOC) that is itself kept. */
-export type LostInside = {
+export interface LostInside {
   id: string;
   within: 'CHAP' | 'CTOC';
   element: string;
   reason: DropReason;
-};
+}
 
 export type Converted = { bytes: Uint8Array; inside?: LostInside[] } | { dropped: DropReason };
 
@@ -600,7 +600,7 @@ export function readEndTag(bytes: Uint8Array): EndTag | null {
 
 /* ----------------------------------------------------------------- ID3v1 */
 
-export type Id3v1 = {
+export interface Id3v1 {
   title: string;
   artist: string;
   album: string;
@@ -608,7 +608,7 @@ export type Id3v1 = {
   comment: string;
   track: string;
   genre: number;
-};
+}
 
 function v1Text(bytes: Uint8Array): string {
   const end = bytes.indexOf(0);

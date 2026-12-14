@@ -8,7 +8,7 @@ export type Inputs = FieldValues<typeof fields>;
 type Term = 'a' | 'b' | 'c' | 'd';
 
 /** An exact fraction with a positive denominator, always in lowest terms. */
-export type Rational = { num: bigint; den: bigint };
+export interface Rational { num: bigint; den: bigint }
 
 const MAX_DECIMALS = 10;
 const MAX_WHOLE_DIGITS = 15;

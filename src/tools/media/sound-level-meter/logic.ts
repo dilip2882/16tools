@@ -25,7 +25,7 @@ const toPower = (db: number) => (db <= SILENCE_DB || !Number.isFinite(db) ? 0 : 
 const toDb = (power: number) =>
   power > 0 && Number.isFinite(power) ? Math.max(SILENCE_DB, 10 * Math.log10(power)) : SILENCE_DB;
 
-export type LevelSnapshot = {
+export interface LevelSnapshot {
   /** The time-weighted level now, in dBFS. */
   current: number;
   /** Highest single-sample peak since the peak was last reset, in dBFS. */
@@ -41,7 +41,7 @@ export type LevelSnapshot = {
   clipped: boolean;
   /** One time-weighted level every HISTORY_STEP_MS, oldest first, at most HISTORY_POINTS. */
   history: number[];
-};
+}
 
 /**
  * The running figures of one measuring session, fed with the microphone's
@@ -182,12 +182,12 @@ export function durationText(ms: number): string {
   return formatDuration(Math.max(0, ms) / 1000);
 }
 
-type ProcessingSettings = {
+interface ProcessingSettings {
   autoGainControl?: boolean;
   noiseSuppression?: boolean;
   /** Newer browsers may name a mode ("all", "remote-only") instead of true. */
   echoCancellation?: boolean | string;
-};
+}
 
 /** The sound processing the browser kept on although it was asked to turn it off, in words. */
 export function processingKept(settings: ProcessingSettings): string[] {

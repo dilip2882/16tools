@@ -80,9 +80,9 @@ const MAX_TAGS = 100;
 /** Milliseconds between 1970-01-01 and 2001-01-01, the Matroska date epoch. */
 const MATROSKA_EPOCH_MS = 978_307_200_000;
 
-type State = { elements: number; warnings: Set<MediaWarning> };
+interface State { elements: number; warnings: Set<MediaWarning> }
 
-type Vint = { length: number; value: number; unknown: boolean };
+interface Vint { length: number; value: number; unknown: boolean }
 
 /** An EBML variable-length size. Null when the bytes run out or the first byte is zero. */
 export function readVint(b: Uint8Array, at: number): Vint | null {
@@ -110,7 +110,7 @@ function readId(b: Uint8Array, at: number): { length: number; id: number } | nul
   return { length, id: uintN(b, at, length) };
 }
 
-type Header = { id: number; headerLength: number; size: number; unknown: boolean };
+interface Header { id: number; headerLength: number; size: number; unknown: boolean }
 
 function readHeader(b: Uint8Array, at: number): Header | null {
   const id = readId(b, at);
@@ -125,7 +125,7 @@ function readHeader(b: Uint8Array, at: number): Header | null {
   };
 }
 
-type Element = { id: number; payload: number; end: number };
+interface Element { id: number; payload: number; end: number }
 
 function* elements(b: Uint8Array, from: number, to: number, state: State): Generator<Element> {
   let at = from;
@@ -271,7 +271,7 @@ function kindOf(type: number): TrackKind {
   return 'other';
 }
 
-type RawTrack = { track: MediaTrack; uid: string | null };
+interface RawTrack { track: MediaTrack; uid: string | null }
 
 function readTrackEntry(b: Uint8Array, entry: Element, state: State): RawTrack {
   const track = emptyTrack();
@@ -425,7 +425,7 @@ const GLOBAL_TAGS: Record<string, TagKey> = {
   AUTHOR: 'author',
 };
 
-type Collected = {
+interface Collected {
   timestampScale: number;
   duration: number | null;
   created: string | null;
@@ -433,7 +433,7 @@ type Collected = {
   tracks: RawTrack[];
   sawInfo: boolean;
   sawTracks: boolean;
-};
+}
 
 function addTag(collected: Collected, key: TagKey, value: string) {
   if (!value || collected.tags.length >= MAX_TAGS) return;
@@ -511,7 +511,7 @@ function readTags(b: Uint8Array, tags: Element, collected: Collected, state: Sta
   }
 }
 
-type Located = { id: number; offset: number };
+interface Located { id: number; offset: number }
 
 /** Reads a whole element at `offset` when it is the one expected and not too large. */
 async function fetchElement(

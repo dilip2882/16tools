@@ -16,7 +16,7 @@ export const MATCH_TOLERANCE_MM = 2;
 
 export type PaperFamily = 'iso-a' | 'iso-b' | 'iso-c' | 'envelope' | 'jis-b' | 'us' | 'slide';
 
-export type PaperSize = {
+export interface PaperSize {
   /** Stable id: `a4`, `letter`, `jis-b5`. */
   id: string;
   /** Display name, the same in every language: `A4`, `Letter`, `JIS B5`. */
@@ -26,7 +26,7 @@ export type PaperSize = {
   shortMm: number;
   /** Long side, in millimetres. */
   longMm: number;
-};
+}
 
 const inch = (value: number) => value * MM_PER_INCH;
 
@@ -92,14 +92,14 @@ export function orientationOf(width: number, height: number): Orientation {
   return h > w ? 'portrait' : 'landscape';
 }
 
-export type PaperMatch = {
+export interface PaperMatch {
   /** The closest known size. Null only for a page with no area. */
   size: PaperSize | null;
   /** True when both sides are within MATCH_TOLERANCE_MM of `size`. */
   exact: boolean;
   /** The larger of the two side differences, in millimetres. */
   offByMm: number;
-};
+}
 
 /**
  * The standard sheet a page of `width` × `height` points is, or comes closest

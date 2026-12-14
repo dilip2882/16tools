@@ -171,14 +171,14 @@ export type RowOperation =
 
 export type RowStep = RowOperation & { matrix: Matrix };
 
-export type Reduction = {
+export interface Reduction {
   /** The reduced row echelon form. */
   matrix: Matrix;
   /** For each pivot, its column, in row order. */
   pivots: number[];
   /** Every operation, in order; empty unless `record` was set. */
   steps: RowStep[];
-};
+}
 
 function copy(m: Matrix): Matrix {
   return m.map((row) => row.slice());
@@ -403,7 +403,7 @@ export function characteristicPolynomial(m: Matrix): Rational[] {
  */
 const EXACT_DIGIT_BUDGET = 150;
 
-export type Eigenvalue = {
+export interface Eigenvalue {
   re: number;
   im: number;
   /** How many times it is a root of the characteristic polynomial. */
@@ -417,7 +417,7 @@ export type Eigenvalue = {
    * eigenvalue then appears once per occurrence, each with multiplicity 1.
    */
   ungrouped?: true;
-};
+}
 
 /**
  * Every eigenvalue with its algebraic multiplicity: real ones in ascending

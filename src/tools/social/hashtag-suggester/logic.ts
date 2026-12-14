@@ -3,14 +3,14 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Suggestion = {
+export interface Suggestion {
   /** The words of the tag, as first written in the draft. */
   words: string[];
   count: number;
   score: number;
   /** Position of its first appearance, for stable ordering. */
   first: number;
-};
+}
 
 const STOPWORDS = new Set(s.stopwords.split('|'));
 const MIN_LETTERS = 3;

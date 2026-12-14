@@ -21,7 +21,7 @@ import {
 import { s } from './strings';
 
 /** A signature, a date or any other picture ready to place: PNG bytes and their pixel size. */
-export type Picture = { png: Uint8Array<ArrayBuffer>; width: number; height: number };
+export interface Picture { png: Uint8Array<ArrayBuffer>; width: number; height: number }
 
 function release(canvas: CanvasLike): void {
   canvas.width = 1;

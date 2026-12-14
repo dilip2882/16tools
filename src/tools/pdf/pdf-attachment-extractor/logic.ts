@@ -15,15 +15,15 @@ export const MAX_UNPACKED_BYTES = 1024 * 1024 * 1024;
 const MAX_TREE_DEPTH = 64;
 
 /** An attached file found in a document, not yet unpacked. */
-export type FoundAttachment = {
+export interface FoundAttachment {
   /** The name the file was attached under, as the PDF gives it. */
   name: string;
   /** One-based page of a file attachment note; undefined for the attachments panel. */
   page?: number;
   stream: PDFStream;
-};
+}
 
-export type Attachment = { name: string; page?: number; bytes: Uint8Array };
+export interface Attachment { name: string; page?: number; bytes: Uint8Array }
 
 const decodeName = (value: PDFObject | undefined, lib: Lib): string | undefined =>
   value instanceof lib.PDFString || value instanceof lib.PDFHexString

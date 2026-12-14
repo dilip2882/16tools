@@ -21,7 +21,7 @@ import { pixelWorker } from './workers';
  */
 
 /** One page of each PDF as pixels on a shared white sheet. */
-export type PagePair = {
+export interface PagePair {
   /** One-based. */
   page: number;
   plan: ComparePlan;
@@ -31,7 +31,7 @@ export type PagePair = {
   /** RGBA, `plan.width` × `plan.height`. */
   a: Uint8ClampedArray | null;
   b: Uint8ClampedArray | null;
-};
+}
 
 async function pagePixels(
   pdf: PDFDocumentProxy,

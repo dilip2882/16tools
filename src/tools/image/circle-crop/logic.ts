@@ -3,7 +3,7 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type CirclePlan = {
+export interface CirclePlan {
   /** The square of the source inside which the circle sits, in source pixels. */
   sx: number;
   sy: number;
@@ -12,7 +12,7 @@ export type CirclePlan = {
   diameter: number;
   /** Width of the ring in output pixels; 0 for none. */
   ring: number;
-};
+}
 
 function within(value: number, min: number, max: number): number {
   if (!Number.isFinite(value) || value < min || value > max) throw new ToolError(s.badNumber);

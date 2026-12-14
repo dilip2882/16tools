@@ -4,9 +4,9 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type VolumeRow = { units: number; revenue: number; totalCost: number; profit: number };
+export interface VolumeRow { units: number; revenue: number; totalCost: number; profit: number }
 
-export type BreakEvenResult = {
+export interface BreakEvenResult {
   contribution: number;
   /** Contribution as a fraction of the price. */
   ratio: number;
@@ -19,7 +19,7 @@ export type BreakEvenResult = {
   targetUnits: number;
   targetRevenue: number;
   table: VolumeRow[];
-};
+}
 
 const MAX_AMOUNT = 1e15;
 const SHARES = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];

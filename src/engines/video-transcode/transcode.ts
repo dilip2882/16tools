@@ -42,10 +42,10 @@ import { Watchdog, type Clock } from './watchdog';
 export const MAX_QUEUE = 4;
 
 /** A frame handed over from the page (the <video> fallback). Times in source seconds. */
-export type PageFrame = { bitmap: ImageBitmap; time: number; duration: number };
+export interface PageFrame { bitmap: ImageBitmap; time: number; duration: number }
 
 /** Sound decoded on the page, already cut to the clip, at the plan's sample rate. */
-export type PagePcm = { sampleRate: number; channels: Float32Array[] };
+export interface PagePcm { sampleRate: number; channels: Float32Array[] }
 
 type Encode = Extract<VideoPlan, { mode: 'encode' }>;
 type AudioEncode = Extract<AudioPlan, { mode: 'encode' }>;
@@ -58,13 +58,13 @@ function sleep(ms: number): Promise<void> {
 const DEQUEUE_FALLBACK_MS = 50;
 
 /** A WebCodecs encoder or decoder whose pending queue can be awaited via `'dequeue'`. */
-export type QueueCodec = {
+export interface QueueCodec {
   readonly state?: string;
   readonly encodeQueueSize?: number;
   readonly decodeQueueSize?: number;
   addEventListener?(type: 'dequeue', listener: () => void, options?: { once?: boolean }): void;
   removeEventListener?(type: 'dequeue', listener: () => void): void;
-};
+}
 
 function queueSizeOf(codec: QueueCodec): number {
   if (typeof codec.encodeQueueSize === 'number') return codec.encodeQueueSize;
@@ -239,19 +239,19 @@ export class FramePainter {
  * frame as an output frame shown at `time` (output seconds), `put` encodes such a frame and closes
  * it, waiting while the encoder is busy; `failed` says whether the encoder has stopped.
  */
-export type PassTools = {
+export interface PassTools {
   paint(image: VideoFrame, time: number, duration: number): VideoFrame;
   put(frame: VideoFrame, time: number, duration: number): Promise<void>;
   failed(): unknown;
   signal?: AbortSignal;
-};
+}
 
 type VideoInput =
   | { kind: 'samples'; source: ByteSource; track: TrackSamples; facts: SourceFacts }
   | { kind: 'page'; nextFrame: () => Promise<PageFrame | null>; width: number; height: number };
 
 /** For tests: how long the pipeline may stall, and the clock its watchdog reads. */
-export type PipelineOptions = { stallSeconds?: number; clock?: Clock };
+export interface PipelineOptions { stallSeconds?: number; clock?: Clock }
 
 /** Options for `encodeVideo`: watchdog test hooks plus an optional follow-up pass (boomerang). */
 export type EncodeVideoOptions = PipelineOptions & {
@@ -304,7 +304,7 @@ export async function encodeVideo(
     options.clock,
   );
   const failed = () => watchdog.stalled ?? failure ?? decodeFailure;
-  type Payload = { data: Uint8Array; duration: number; config?: DecoderConfigMeta };
+  interface Payload { data: Uint8Array; duration: number; config?: DecoderConfigMeta }
   const order =
     plan.container === 'mp4'
       ? new DecodeOrder<Payload>((chunk) =>
@@ -673,10 +673,10 @@ type AudioInput =
   | { kind: 'page'; pcm: PagePcm };
 
 /** What `encodeAudio` is given besides the plan: a repeat's layout, and where to report the level. */
-export type AudioExtras = {
+export interface AudioExtras {
   shape?: PassShape | null;
   onReport?: (report: JobReport) => void;
-};
+}
 
 /** Options for `encodeAudio`: watchdog test hooks plus repeat/gain extras. */
 export type EncodeAudioOptions = PipelineOptions & AudioExtras;

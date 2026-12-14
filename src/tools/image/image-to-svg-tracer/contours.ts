@@ -15,7 +15,7 @@
 export const DX = [1, 0, -1, 0] as const;
 export const DY = [0, 1, 0, -1] as const;
 
-export type Segment = {
+export interface Segment {
   /** The grid point it starts at. */
   x: number;
   y: number;
@@ -31,9 +31,9 @@ export type Segment = {
   cross: number;
   startVertex: number;
   endVertex: number;
-};
+}
 
-export type Loop = {
+export interface Loop {
   /** Its segments in order, each as `index * 2 + (1 if walked backwards)`. */
   parts: number[];
   label: number;
@@ -41,9 +41,9 @@ export type Loop = {
   area2: number;
   /** A pixel of the shape this loop bounds. */
   pixel: number;
-};
+}
 
-export type Contours = { segments: Segment[]; loops: Loop[] };
+export interface Contours { segments: Segment[]; loops: Loop[] }
 
 const DEGREE = [0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4] as const;
 /** The direction of the only set bit, for masks with exactly one. */

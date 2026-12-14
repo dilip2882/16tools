@@ -53,7 +53,7 @@ const HINTS: Partial<Record<InfoKey, string>> = {
   modified: s.dateHint,
 };
 
-type Loaded = { file: File; data: Uint8Array; info: LoadedInfo };
+interface Loaded { file: File; data: Uint8Array; info: LoadedInfo }
 
 export default function PdfMetadataEditor() {
   const runtime = useToolRuntime();

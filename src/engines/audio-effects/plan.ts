@@ -51,7 +51,7 @@ export const MAX_SPEED = 4;
 export const MAX_PITCH = 24;
 
 /** Facts about a run of a chain. */
-export type ChainReport = {
+export interface ChainReport {
   sampleRate: number;
   channels: number;
   frames: number;
@@ -61,7 +61,7 @@ export type ChainReport = {
   outputPeak: number;
   /** What the last limit step did, when the chain has one. */
   limiter?: LimitReport;
-};
+}
 
 /** Checks every step against the sample rate, so a chain fails before any work starts. */
 export function checkChain(chain: EffectChain, sampleRate: number): void {
@@ -106,7 +106,7 @@ export function checkChain(chain: EffectChain, sampleRate: number): void {
   }
 }
 
-export type ChainShape = { frames: number; channels: number };
+export interface ChainShape { frames: number; channels: number }
 
 /**
  * The length and channel count a chain will produce from input of this

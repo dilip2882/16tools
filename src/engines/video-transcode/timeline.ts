@@ -121,7 +121,7 @@ export function lastShownBefore(table: SampleTable, first: number, end: number):
 }
 
 /** Samples, inclusive, in decode order. */
-export type SampleRange = { first: number; last: number };
+export interface SampleRange { first: number; last: number }
 
 /**
  * The video samples needed to show `[start, end)`: from the keyframe at or before `start`
@@ -178,15 +178,15 @@ export function audioRange(
  * How a clip of a track begins in the file written: an empty stretch, then the media from
  * `mediaTime` (seconds on the written track's own clock), for `duration` seconds.
  */
-export type EditTiming = { empty: number; mediaTime: number; duration: number };
+export interface EditTiming { empty: number; mediaTime: number; duration: number }
 
 /** Output timing of copied samples, in seconds, in decode order. */
-export type CopyTiming = {
+export interface CopyTiming {
   dts: Float64Array;
   pts: Float64Array;
   duration: Float64Array;
   edit: EditTiming;
-};
+}
 
 /**
  * Timing for copying `range` of a track into a new file whose presentation starts at the source's
@@ -253,7 +253,7 @@ export function frameSlots(from: number, to: number, rate: number): [number, num
 }
 
 /** An edit list entry as stored: duration on the movie clock, media time on the track's (-1: empty). */
-export type EditEntry = { segmentDuration: number; mediaTime: number };
+export interface EditEntry { segmentDuration: number; mediaTime: number }
 
 /**
  * Where a track's presentation starts, from its edit list: the media time shown first and the

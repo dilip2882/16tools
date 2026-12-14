@@ -100,13 +100,13 @@ export function checkEncodeBudget(
   checkBudget(Math.ceil((frames * toRate) / fromRate) * channels);
 }
 
-export type EncodeSettings = {
+export interface EncodeSettings {
   bitrate: number;
   channels: Options['channels'];
   container: Options['container'];
   /** The Ogg stream's serial number. */
   serial: number;
-};
+}
 
 export function settingsFrom(options: Options, serial: number): EncodeSettings {
   return {

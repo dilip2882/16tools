@@ -2,8 +2,8 @@ import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
-export type Point = { x: number; y: number };
+export interface Size { width: number; height: number }
+export interface Point { x: number; y: number }
 
 /** Width in pixels of `text` drawn at `fontSize` pixels. */
 export type Measure = (text: string, fontSize: number) => number;
@@ -107,14 +107,14 @@ export function wrapText(
   return lines;
 }
 
-export type TextBlock = {
+export interface TextBlock {
   lines: string[];
   fontSize: number;
   /** Line height as a multiple of the font size. */
   lineHeight: number;
   width: number;
   height: number;
-};
+}
 
 /** The size of `lines` set at `fontSize`: the widest line by the line count times the leading. */
 export function measureBlock(
@@ -139,11 +139,11 @@ export function layoutText(
   return measureBlock(wrapText(text, maxWidth, fontSize, measure), fontSize, lineHeight, measure);
 }
 
-export type FitOptions = {
+export interface FitOptions {
   minSize: number;
   maxSize: number;
   lineHeight: number;
-};
+}
 
 export type FittedBlock = TextBlock & { fits: boolean };
 

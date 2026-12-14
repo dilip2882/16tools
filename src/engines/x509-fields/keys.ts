@@ -6,7 +6,7 @@ import { oidLabel } from './oids';
 import { s } from './strings';
 
 /** What a public key is: its family, and its size or curve where those apply. */
-export type KeyDescription = {
+export interface KeyDescription {
   kind: 'rsa' | 'rsa-pss' | 'ec' | 'ed25519' | 'ed448' | 'x25519' | 'x448' | 'dsa' | 'other';
   /** The key's algorithm OID. */
   oid: string;
@@ -14,7 +14,7 @@ export type KeyDescription = {
   bits?: number;
   /** The curve's short name (P-256…) or its dotted OID when unknown. */
   curve?: string;
-};
+}
 
 const KIND_BY_OID: Readonly<Record<string, KeyDescription['kind']>> = {
   '1.2.840.113549.1.1.1': 'rsa',

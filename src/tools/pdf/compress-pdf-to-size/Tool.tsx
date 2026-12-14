@@ -66,15 +66,15 @@ const worker = createWorkerClient<SearchWorkerApi>(
 const QUICK_TARGETS = [100, 200, 500, 1024, 2048, 5120, 10240] as const;
 
 type Reply<K extends keyof SearchWorkerApi> = Awaited<ReturnType<SearchWorkerApi[K]>>;
-type Source = { blob: Blob; name: string; warning: string | null };
-type Progress = { fraction: number | null; label: string };
-type Offer = {
+interface Source { blob: Blob; name: string; warning: string | null }
+interface Progress { fraction: number | null; label: string }
+interface Offer {
   bytes: Uint8Array | null;
   weights: ImageWeights;
   recompressed: number;
   downscaled: number;
-};
-type Result = { readout: ReadoutData; output: Blob | null; name: string; fits: boolean };
+}
+interface Result { readout: ReadoutData; output: Blob | null; name: string; fits: boolean }
 
 function unwrap<T extends object>(reply: T): Exclude<T, Refusal> {
   if ('refused' in reply) {

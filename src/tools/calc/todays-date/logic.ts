@@ -20,7 +20,7 @@ import { s } from './strings';
  * is fetched: the date is only as right as the device clock, and the page says so.
  */
 
-export type TodayFacts = {
+export interface TodayFacts {
   date: CalendarDate;
   weekday: string;
   month: string;
@@ -42,9 +42,9 @@ export type TodayFacts = {
   daysLeft: number;
   leapYear: boolean;
   timeZone: string;
-};
+}
 
-export type FactOptions = { locale?: string; timeZone?: string };
+export interface FactOptions { locale?: string; timeZone?: string }
 
 const pad = (n: number, width = 2) => String(n).padStart(width, '0');
 

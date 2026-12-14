@@ -50,7 +50,7 @@ export type ClipSound =
   | { kind: 'silence' };
 
 /** The encoders of one joined output. Call `close` whatever happens. */
-export type ConcatSession = {
+export interface ConcatSession {
   /** Encodes one clip's picture into its place in the output. */
   video(index: number, clip: ConcatClipPlan, input: ClipPicture): Promise<void>;
   /** Encodes one clip's sound, exactly as long as its picture: cut, or padded with silence. */
@@ -58,7 +58,7 @@ export type ConcatSession = {
   /** Flushes both encoders. Returns how far the video's times were moved forward for B-frames. */
   finish(): Promise<number>;
   close(): void;
-};
+}
 
 /** A copy of `plane` exactly `length` samples long: cut, or padded with silence. */
 function fit(plane: Float32Array, length: number): Float32Array {
@@ -121,7 +121,7 @@ export function openConcatSession(
     }
   };
 
-  type Payload = { data: Uint8Array; duration: number; config?: DecoderConfigMeta };
+  interface Payload { data: Uint8Array; duration: number; config?: DecoderConfigMeta }
   const order =
     vplan && plan.container === 'mp4'
       ? new DecodeOrder<Payload>((chunk) =>

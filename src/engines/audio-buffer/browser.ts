@@ -24,11 +24,11 @@ export async function renderInWorker(
 
 export type ProcessStage = 'decoding' | 'processing';
 
-export type ProcessContext = {
+export interface ProcessContext {
   signal?: AbortSignal;
   /** Called as each stage starts, for a progress label. */
   onStage?: (stage: ProcessStage) => void;
-};
+}
 
 /**
  * Decodes a file, applies the steps in a worker and returns the WAV as a Blob

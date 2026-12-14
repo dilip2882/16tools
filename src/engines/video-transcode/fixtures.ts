@@ -6,14 +6,14 @@
 import { writeVideoFile } from './write';
 
 /** What `encodeClipInPage` hands back across the page boundary: plain data, bytes as Base64. */
-export type EncodedClip = {
+export interface EncodedClip {
   codec: string;
   description: string;
   width: number;
   height: number;
   rate: number;
   chunks: { key: boolean; ts: number; data: string }[];
-};
+}
 
 /**
  * Runs inside a page (pass it to Playwright's `page.evaluate` with its options): draws `frames`

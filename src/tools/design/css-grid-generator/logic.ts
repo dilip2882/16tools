@@ -9,23 +9,23 @@ export const MAX_TRACKS = 12;
 /** A grid of area names, row by row; null is an empty cell (a dot in CSS). */
 export type AreaGrid = (string | null)[][];
 
-export type Area = {
+export interface Area {
   name: string;
   /** 1-based grid lines, end exclusive, as grid-area uses them. */
   rowStart: number;
   rowEnd: number;
   columnStart: number;
   columnEnd: number;
-};
+}
 
-export type Grid = {
+export interface Grid {
   columns: string;
   rows: string;
   columnCount: number;
   rowCount: number;
   cells: AreaGrid;
   areas: Area[];
-};
+}
 
 const NUMBER = String.raw`(?:\d+(?:\.\d+)?|\.\d+)`;
 const LENGTH = new RegExp(

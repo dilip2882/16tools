@@ -10,7 +10,7 @@ import { ToolError } from '../errors';
 import { s } from '@/strings/vendor/qpdf';
 
 /** What a reader of an encrypted PDF may do without the owner password. */
-export type QpdfPermissions = {
+export interface QpdfPermissions {
   /** Full quality, low resolution only, or not at all. */
   printing: 'full' | 'low' | 'none';
   /** Copy or extract text and images. */
@@ -23,7 +23,7 @@ export type QpdfPermissions = {
   fillingForms: boolean;
   /** Insert, delete, rotate and reorder pages. */
   assembling: boolean;
-};
+}
 
 export const ALL_PERMISSIONS: Readonly<QpdfPermissions> = Object.freeze({
   printing: 'full',
@@ -34,20 +34,20 @@ export const ALL_PERMISSIONS: Readonly<QpdfPermissions> = Object.freeze({
   assembling: true,
 });
 
-export type QpdfEncryptJob = {
+export interface QpdfEncryptJob {
   readonly kind: 'encrypt';
   readonly userPassword: string;
   readonly ownerPassword: string;
   readonly bits: 256;
   readonly permissions: Readonly<QpdfPermissions>;
-};
-export type QpdfDecryptJob = { readonly kind: 'decrypt'; readonly password?: string };
-export type QpdfCheckJob = { readonly kind: 'check' };
+}
+export interface QpdfDecryptJob { readonly kind: 'decrypt'; readonly password?: string }
+export interface QpdfCheckJob { readonly kind: 'check' }
 export type QpdfWriteJob = QpdfEncryptJob | QpdfDecryptJob;
 export type QpdfJob = QpdfWriteJob | QpdfCheckJob;
 
 /** What `check()` finds out about a PDF. */
-export type QpdfReport = {
+export interface QpdfReport {
   encrypted: boolean;
   /**
    * The file is encrypted with a user password and no password was given, so
@@ -66,7 +66,7 @@ export type QpdfReport = {
   permissions: QpdfPermissions;
   /** qpdf had to repair the file to read it, or warned about something in it. */
   warnings: boolean;
-};
+}
 
 /** PDF 2.0 (and AES-256) passwords are UTF-8, and only the first 127 bytes count. */
 const MAX_PASSWORD_BYTES = 127;
@@ -172,7 +172,7 @@ export function qpdfArgv(job: QpdfJob, password?: string): string[] {
 }
 
 /** What happened in the worker: qpdf's exit code and everything it printed. */
-export type QpdfRun = {
+export interface QpdfRun {
   /** 0 done, 3 done with warnings, 2 failed; null when qpdf did not finish. */
   code: number | null;
   stdout: string[];
@@ -180,7 +180,7 @@ export type QpdfRun = {
   /** Set when something threw: while loading the engine, or inside qpdf. */
   crash?: { stage: 'start' | 'run'; message: string };
   output?: Uint8Array;
-};
+}
 
 /** The fraction of the output written, from one line of `--progress` output. */
 export function progressOf(line: string): number | null {
@@ -242,7 +242,7 @@ export function writeResult(job: QpdfWriteJob, run: QpdfRun, password?: string):
   return run.output;
 }
 
-type Capabilities = {
+interface Capabilities {
   extract?: boolean;
   modifyother?: boolean;
   modifyannotations?: boolean;
@@ -250,7 +250,7 @@ type Capabilities = {
   modifyassembly?: boolean;
   printhigh?: boolean;
   printlow?: boolean;
-};
+}
 
 function permissionsFrom(capabilities: Capabilities): QpdfPermissions {
   return {
@@ -317,7 +317,7 @@ export function checkResult(job: QpdfCheckJob, run: QpdfRun, password?: string):
 }
 
 /** The message the page sends the worker. */
-export type QpdfWorkerRequest = {
+export interface QpdfWorkerRequest {
   argv: string[];
   input: Blob | Uint8Array;
   /** Read the output file back: write jobs only. */
@@ -325,20 +325,20 @@ export type QpdfWorkerRequest = {
   /** Absolute URLs of the engine files under /vendor/qpdf/. */
   scriptUrl: string;
   wasmUrl: string;
-};
+}
 
 /** The messages the worker sends back. */
 export type QpdfWorkerMessage =
   { type: 'progress'; fraction: number } | { type: 'done'; run: QpdfRun };
 
 /** The part of an Emscripten module of qpdf that a job uses. */
-export type QpdfModule = {
+export interface QpdfModule {
   callMain(args: string[]): number;
   FS: {
     writeFile(path: string, data: Uint8Array): void;
     readFile(path: string): Uint8Array;
   };
-};
+}
 export type QpdfFactory = (options: { locateFile: () => string }) => Promise<QpdfModule>;
 
 const messageOf = (error: unknown) =>

@@ -17,7 +17,7 @@ const SEPARATORS: Record<Exclude<Options['separator'], 'custom'>, string> = {
   comma: code`, `,
 };
 
-export type RepeatResult = { output: string; count: number; characters: number };
+export interface RepeatResult { output: string; count: number; characters: number }
 
 export function separatorFor(options: Options): string {
   return options.separator === 'custom'

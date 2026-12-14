@@ -37,7 +37,7 @@ const loadFflate = lazyLib(() => import('fflate'));
 type Fflate = typeof FflateModule;
 
 /** Lossless removals, each off unless asked for. */
-export type StructureOptions = {
+export interface StructureOptions {
   /** The document information dictionary (title, author…) and the XMP metadata stream. */
   removeMetadata?: boolean;
   /** Page thumbnail images (/Thumb), which current readers draw for themselves. */
@@ -50,9 +50,9 @@ export type StructureOptions = {
   removePrivateData?: boolean;
   /** Keep one copy of streams that are byte-for-byte identical. */
   mergeDuplicates?: boolean;
-};
+}
 
-export type ImageOptions = {
+export interface ImageOptions {
   /** Pixels per inch to keep, at the largest size each image is painted. */
   dpi: number;
   /** JPEG quality, 0 to 1. */
@@ -62,12 +62,12 @@ export type ImageOptions = {
   maxDecodePixels?: number;
   /** No image is encoded with more pixels. Default CANVAS_PIXEL_LIMIT. */
   maxEncodePixels?: number;
-};
+}
 
 export type Stage = 'reading' | 'cleaning' | 'images' | 'saving' | 'checking';
-export type ProgressEvent = { stage: Stage; done?: number; total?: number };
+export interface ProgressEvent { stage: Stage; done?: number; total?: number }
 
-export type RecompressOptions = {
+export interface RecompressOptions {
   structure?: StructureOptions;
   /** Re-encode images (lossy). Left out, images are untouched. */
   images?: ImageOptions | null;
@@ -79,7 +79,7 @@ export type RecompressOptions = {
   verify?: boolean;
   signal?: AbortSignal;
   onProgress?: (event: ProgressEvent) => void;
-};
+}
 
 /**
  * `smaller`: the result is smaller and reopens with the same page count.
@@ -88,7 +88,7 @@ export type RecompressOptions = {
  */
 export type Outcome = 'smaller' | 'not-smaller' | 'check-failed';
 
-export type RecompressReport = {
+export interface RecompressReport {
   outcome: Outcome;
   originalBytes: number;
   /** Size of the rewritten file, measured, whether or not it was kept. */
@@ -118,13 +118,13 @@ export type RecompressReport = {
     scripts: number;
     privateData: number;
   };
-};
+}
 
-export type RecompressResult = {
+export interface RecompressResult {
   /** The rewritten file when the outcome is `smaller`, otherwise the original bytes. */
   bytes: Uint8Array;
   report: RecompressReport;
-};
+}
 
 async function open(
   lib: PdfLib,
@@ -321,12 +321,12 @@ async function saveAndCheck(
   return { bytes: rewritten, report };
 }
 
-export type SessionOptions = {
+export interface SessionOptions {
   /** Lossless removals, done once when the session opens. */
   structure?: StructureOptions;
   signal?: AbortSignal;
   onProgress?: (event: ProgressEvent) => void;
-};
+}
 
 /** One rewrite of a session, and the image data each page carries in it. */
 export type SessionResult = RecompressResult & { weights: ImageWeights };
@@ -336,7 +336,7 @@ export type SessionResult = RecompressResult & { weights: ImageWeights };
  * original images: for a caller that tries several settings in turn (a search
  * for a target size). Runs are sequential; one must finish before the next.
  */
-export type RecompressSession = {
+export interface RecompressSession {
   readonly pageCount: number;
   readonly signed: boolean;
   readonly originalBytes: number;
@@ -355,7 +355,7 @@ export type RecompressSession = {
     images: ImageOptions | null,
     options?: Pick<RecompressOptions, 'signal' | 'onProgress' | 'verify'>,
   ): Promise<SessionResult>;
-};
+}
 
 /**
  * Opens a PDF for several rewrites. Encrypted and unreadable files are
@@ -460,14 +460,14 @@ export async function openRecompressSession(
 }
 
 /** One page rendered as a JPEG, and the page size it fills, in points. */
-export type PageImage = { width: number; height: number; jpeg: Uint8Array };
+export interface PageImage { width: number; height: number; jpeg: Uint8Array }
 
-export type FlattenReport = {
+export interface FlattenReport {
   outcome: Outcome;
   originalBytes: number;
   rewrittenBytes: number;
   pageCount: number;
-};
+}
 
 /**
  * Builds a PDF whose pages are the given images, each filling a page of the

@@ -8,15 +8,15 @@ export type View = 'original' | Deficiency;
 export const GAP = 12;
 export const LABEL_HEIGHT = 40;
 
-export type Cell = { view: View; x: number; y: number; labelY: number };
+export interface Cell { view: View; x: number; y: number; labelY: number }
 
-export type Layout = {
+export interface Layout {
   width: number;
   height: number;
   /** Size every view is drawn at: the picture's shape, scaled down to fit. */
   pane: { width: number; height: number };
   cells: Cell[];
-};
+}
 
 export function viewsFor(options: Pick<Options, 'original'>): View[] {
   return options.original ? ['original', ...DEFICIENCIES] : [...DEFICIENCIES];

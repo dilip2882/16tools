@@ -13,11 +13,11 @@
 
 export * from './tally';
 
-export type Arrangement = {
+export interface Arrangement {
   /** Keep only the first of each item (emails compared without regard to case). */
   unique: boolean;
   order: 'sorted' | 'appearance';
-};
+}
 
 const MAX_LOCAL = 64;
 const MAX_DOMAIN = 253;

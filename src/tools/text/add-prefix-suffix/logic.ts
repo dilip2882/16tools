@@ -4,7 +4,7 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type AffixResult = { output: string; changed: number };
+export interface AffixResult { output: string; changed: number }
 
 export function addPrefixSuffix(text: string, options: Options): AffixResult {
   const { lines, eol, trailingNewline } = splitLines(text);

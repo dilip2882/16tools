@@ -74,7 +74,7 @@ export function offsetMap(offsetMs: number): TimeMap {
   return (ms) => ms + offsetMs;
 }
 
-export type SyncPoints = { from1: number; to1: number; from2: number; to2: number };
+export interface SyncPoints { from1: number; to1: number; from2: number; to2: number }
 
 /**
  * The straight line through two sync points: a time now at `from1` moves to `to1`, one at

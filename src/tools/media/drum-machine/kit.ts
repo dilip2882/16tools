@@ -42,7 +42,7 @@ export function noiseSource(seed: number): () => number {
   };
 }
 
-type Coefficients = { b0: number; b1: number; b2: number; a1: number; a2: number };
+interface Coefficients { b0: number; b1: number; b2: number; a1: number; a2: number }
 
 /** Second-order filter coefficients from the analogue prototypes by the bilinear transform. */
 export function biquad(

@@ -2,7 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
 /** What this browser offers a page for capture. Hardware is not known until a stream is asked for. */
-export type CaptureSupport = {
+export interface CaptureSupport {
   /** The page is in a secure context; without one browsers hide every capture API. */
   secure: boolean;
   /** `getUserMedia` exists, so a microphone or camera can be asked for. */
@@ -13,16 +13,16 @@ export type CaptureSupport = {
   recording: boolean;
   /** An AudioContext exists, for the level meter and mixing. */
   webAudio: boolean;
-};
+}
 
 /** The parts of the browser detectCapture reads; tests pass a plain object. */
-export type CaptureEnvironment = {
+export interface CaptureEnvironment {
   isSecureContext?: boolean;
   navigator?: { mediaDevices?: { getUserMedia?: unknown; getDisplayMedia?: unknown } };
   MediaRecorder?: unknown;
   AudioContext?: unknown;
   webkitAudioContext?: unknown;
-};
+}
 
 function browserEnvironment(): CaptureEnvironment {
   return globalThis as unknown as CaptureEnvironment;
@@ -42,7 +42,7 @@ export function detectCapture(env: CaptureEnvironment = browserEnvironment()): C
   };
 }
 
-export type CaptureNeeds = { userMedia?: boolean; screen?: boolean; recording?: boolean };
+export interface CaptureNeeds { userMedia?: boolean; screen?: boolean; recording?: boolean }
 
 /**
  * The first reason this browser cannot do what a tool needs, as the error to

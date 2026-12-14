@@ -39,7 +39,7 @@ export function formatTimecode(totalSeconds: number): string {
 
 const BIT_DEPTH: Record<Options['format'], WavBitDepth> = { wav: '16', wav24: '24', wav32f: '32f' };
 
-export type TrimPlan = {
+export interface TrimPlan {
   ops: AudioOp[];
   output: WavOutput;
   /** What to call the download. */
@@ -47,7 +47,7 @@ export type TrimPlan = {
   start: number;
   /** Null when trimming to the end of the file. */
   end: number | null;
-};
+}
 
 /**
  * Works out the cut. `duration` (seconds), when the browser could measure

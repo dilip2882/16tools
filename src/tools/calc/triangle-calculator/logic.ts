@@ -6,17 +6,17 @@ import type { Options } from './options';
 import { s } from './strings';
 
 /** Sides a, b, c and the angles A, B, C opposite them, in degrees. */
-export type Triangle = {
+export interface Triangle {
   a: number;
   b: number;
   c: number;
   A: number;
   B: number;
   C: number;
-};
+}
 
 export type Method = 'SSS' | 'SAS' | 'SSA' | 'ASA';
-export type Solution = { method: Method; triangles: Triangle[] };
+export interface Solution { method: Method; triangles: Triangle[] }
 
 const RAD = Math.PI / 180;
 const sin = (deg: number) => Math.sin(deg * RAD);
@@ -27,7 +27,7 @@ const MAX_LENGTH = 1e12;
 /** Angles within this many degrees are treated as equal, and of 90° as right. */
 const ANGLE_TOLERANCE = 1e-9;
 
-type Known = { sides: (number | undefined)[]; angles: (number | undefined)[] };
+interface Known { sides: (number | undefined)[]; angles: (number | undefined)[] }
 
 function read(text: string, label: string, isAngle: boolean): number | undefined {
   const trimmed = text.trim();
@@ -186,14 +186,14 @@ export function solveTriangle(options: Options): Solution {
   return { method: 'SSA', triangles };
 }
 
-export type Measures = {
+export interface Measures {
   area: number;
   perimeter: number;
   heights: [number, number, number];
   medians: [number, number, number];
   inradius: number;
   circumradius: number;
-};
+}
 
 export function measures(t: Triangle): Measures {
   const area = 0.5 * t.b * t.c * sin(t.A);
@@ -210,10 +210,10 @@ export function measures(t: Triangle): Measures {
   };
 }
 
-export type Kind = {
+export interface Kind {
   sides: 'equilateral' | 'isosceles' | 'scalene';
   angles: 'acute' | 'right' | 'obtuse';
-};
+}
 
 export function classify(t: Triangle): Kind {
   const same = (x: number, y: number) => Math.abs(x - y) <= ANGLE_TOLERANCE * 1e3;
@@ -300,11 +300,11 @@ export function triangleReadout(options: Options): Readout {
   };
 }
 
-export type Drawing = {
+export interface Drawing {
   points: { A: [number, number]; B: [number, number]; C: [number, number] };
   width: number;
   height: number;
-};
+}
 
 /**
  * Vertex positions scaled into a box `size` wide, y pointing down as in SVG: A at the

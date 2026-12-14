@@ -5,7 +5,7 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 
-type Size = { width: number; height: number };
+interface Size { width: number; height: number }
 
 /**
  * The difference map holds both pictures and the map in memory at four bytes a pixel: 25

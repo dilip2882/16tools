@@ -17,7 +17,7 @@ const RATE = 30;
 const FRAMES = [60, 45] as const;
 const CODECS = ['avc1.42001f', 'avc1.4d001f', 'avc1.64001f', 'vp09.00.10.08'];
 
-type Scene = { from: string; to: string; ink: string; shape: 'disc' | 'square' };
+interface Scene { from: string; to: string; ink: string; shape: 'disc' | 'square' }
 const SCENES: readonly Scene[] = [
   { from: '#0f766e', to: '#134e4a', ink: '#ccfbf1', shape: 'disc' },
   { from: '#c2410c', to: '#7c2d12', ink: '#ffedd5', shape: 'square' },

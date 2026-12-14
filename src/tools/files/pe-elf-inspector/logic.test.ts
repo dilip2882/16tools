@@ -38,7 +38,7 @@ class Image {
   }
 }
 
-type ElfOptions = { flags1?: number; stackFlags?: number; withRelro?: boolean };
+interface ElfOptions { flags1?: number; stackFlags?: number; withRelro?: boolean }
 
 /**
  * A small 64-bit Linux PIE laid out by hand, every offset worked out on paper:

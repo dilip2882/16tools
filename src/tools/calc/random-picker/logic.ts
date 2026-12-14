@@ -6,14 +6,14 @@ import { s } from './strings';
 export const MAX_ENTRIES = 10_000;
 export const MAX_TEXT = 200_000;
 
-export type PickOptions = {
+export interface PickOptions {
   entries: string;
   splitOn: 'lines' | 'commas';
   mode: 'pick' | 'shuffle';
   count: number;
   merge: boolean;
   numbered: boolean;
-};
+}
 
 /** The entries as written, trimmed, blanks dropped; duplicates merged when asked. */
 export function parseEntries(

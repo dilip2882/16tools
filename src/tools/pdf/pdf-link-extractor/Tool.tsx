@@ -35,9 +35,9 @@ import { s } from './strings';
  * the links found are listed, so switching them is instant.
  */
 
-type Source = { blob: Blob; name: string; warning: string | null };
-type Progress = { fraction: number | null; label: string };
-type Found = { extracted: Extracted; logic: typeof LogicModule };
+interface Source { blob: Blob; name: string; warning: string | null }
+interface Progress { fraction: number | null; label: string }
+interface Found { extracted: Extracted; logic: typeof LogicModule }
 
 export default function PdfLinkExtractor() {
   const runtime = useToolRuntime();

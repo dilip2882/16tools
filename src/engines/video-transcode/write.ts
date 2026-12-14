@@ -8,13 +8,13 @@ import {
 import type { TrackEdits } from './mp4-out';
 
 /** A sample to write: times in seconds, `dts` defaulting to `pts`. */
-export type RawSample = {
+export interface RawSample {
   data: Uint8Array;
   key: boolean;
   pts: number;
   dts?: number;
   duration: number;
-};
+}
 
 /**
  * Writes an MP4 or WebM from samples already encoded (tests build fixtures with it; it is the

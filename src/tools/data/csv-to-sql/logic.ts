@@ -5,7 +5,7 @@ import { s } from './strings';
 
 export type { CsvToSqlOptions };
 
-export type CsvToSqlResult = { output: string; summary: string };
+export interface CsvToSqlResult { output: string; summary: string }
 
 export async function csvToSql(csv: string, options: CsvToSqlOptions): Promise<CsvToSqlResult> {
   const grid = await readGrid(csv, { delimiter: options.delimiter, header: options.header });

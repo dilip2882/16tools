@@ -8,14 +8,14 @@
  * No DOM here: the queue only knows keys, and how to start and stop one job.
  */
 
-export type RenderJob = {
+export interface RenderJob {
   /** Stops the work. `done` must still settle. */
   cancel(): void;
   /** Settles when the work has finished, failed or been stopped. Never rejects. */
   done: Promise<unknown>;
-};
+}
 
-export type RenderQueue<K> = {
+export interface RenderQueue<K> {
   /** Asks for these keys, ahead of everything already waiting. Known keys keep their place. */
   request(keys: readonly K[]): void;
   /** Drops a waiting key, or stops the job that is drawing it. */
@@ -27,7 +27,7 @@ export type RenderQueue<K> = {
   /** How many keys are waiting or being drawn. */
   readonly size: number;
   has(key: K): boolean;
-};
+}
 
 export function createRenderQueue<K>(options: {
   /**

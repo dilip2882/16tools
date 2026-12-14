@@ -10,7 +10,7 @@ export const MAX_CONSTANT = 1_000_000_000;
 export const MAX_COINS = 1000;
 export const MAX_NOTATION = 200;
 
-export type DiceTerm = {
+export interface DiceTerm {
   kind: 'dice';
   sign: 1 | -1;
   count: number;
@@ -19,8 +19,8 @@ export type DiceTerm = {
   keep?: { which: 'high' | 'low'; count: number };
   /** The term as written, for messages. */
   source: string;
-};
-export type ConstantTerm = { kind: 'constant'; sign: 1 | -1; value: number };
+}
+export interface ConstantTerm { kind: 'constant'; sign: 1 | -1; value: number }
 export type Term = DiceTerm | ConstantTerm;
 
 const TERM = /^(\d*)d(\d+|%)(?:(kh|kl|k)(\d+))?$|^(\d+)$/;
@@ -71,7 +71,7 @@ export type RolledTerm =
   | { kind: 'dice'; sign: 1 | -1; rolls: number[]; kept: boolean[]; subtotal: number }
   | { kind: 'constant'; sign: 1 | -1; value: number };
 
-export type Roll = { total: number; terms: RolledTerm[] };
+export interface Roll { total: number; terms: RolledTerm[] }
 
 /** Marks which dice count: the highest or lowest `keep`, earliest first among equals. */
 function keptMask(rolls: number[], keep: DiceTerm['keep']): boolean[] {
@@ -131,7 +131,7 @@ export function flipCoins(count: number, random: RandomBelow = secureRandomBelow
   return s.coinSummary(heads, count - heads, sequence);
 }
 
-export type DiceOptions = { mode: 'dice' | 'coins'; notation: string; coins: number };
+export interface DiceOptions { mode: 'dice' | 'coins'; notation: string; coins: number }
 
 export function roll(options: DiceOptions, random: RandomBelow = secureRandomBelow): string {
   return options.mode === 'coins'

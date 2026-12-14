@@ -3,9 +3,9 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Deduplicated = { output: string; tone: 'ok' | 'info'; summary: string };
+export interface Deduplicated { output: string; tone: 'ok' | 'info'; summary: string }
 
-type Group = { first: TableRow; lines: number[] };
+interface Group { first: TableRow; lines: number[] }
 
 export function findDuplicates(input: string, options: Options): Deduplicated {
   const table = parseTable(input, options.delimiter, { looseSpaces: options.trim });

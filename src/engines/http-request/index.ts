@@ -13,29 +13,29 @@ export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTION
 export type Method = (typeof METHODS)[number];
 export type BodyKind = 'none' | 'json' | 'form' | 'text';
 
-export type Header = { name: string; value: string };
+export interface Header { name: string; value: string }
 
 export type RequestBody =
   | { kind: 'json'; raw: string; value: unknown }
   | { kind: 'form'; fields: [name: string, value: string][] }
   | { kind: 'text'; text: string };
 
-export type HttpRequest = {
+export interface HttpRequest {
   method: Method;
   /** The address as a browser would send it: absolute, with unsafe characters escaped. */
   url: string;
   headers: Header[];
   /** `null` when the form has no body, or an empty one. */
   body: RequestBody | null;
-};
+}
 
-export type RequestForm = {
+export interface RequestForm {
   method: Method;
   url: string;
   headers: string;
   bodyKind: BodyKind;
   body: string;
-};
+}
 
 /** JSON nested deeper than this is refused rather than risk the stack. */
 export const MAX_JSON_DEPTH = 200;
@@ -207,7 +207,7 @@ export function jsKey(name: string, alwaysQuote = false): string {
   return !alwaysQuote && IDENTIFIER.test(name) ? name : jsString(name);
 }
 
-type Token = { type: 'punct' | 'string' | 'number' | 'literal'; text: string };
+interface Token { type: 'punct' | 'string' | 'number' | 'literal'; text: string }
 
 const TOKENS = /\s+|"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}[\]:,]/gy;
 

@@ -17,21 +17,21 @@ export type ValueKind = 'integer' | 'decimal' | 'boolean' | 'text' | 'date' | 'd
 export type Random = () => number;
 
 /** Per-row state, so a row's name, email and username describe the same person. */
-export type RowContext = {
+export interface RowContext {
   index: number;
   random: Random;
   words: Words;
   person: () => { first: string; last: string };
   place: () => string[];
-};
+}
 
-export type Column = {
+export interface Column {
   name: string;
   type: string;
   kind: ValueKind;
   optional: boolean;
   make: (row: RowContext) => Value;
-};
+}
 
 export const MAX_COLUMNS = 60;
 const OPTIONAL_NULL_SHARE = 0.2;
@@ -91,11 +91,11 @@ function parseNumber(text: string, line: number): number {
   return value;
 }
 
-type Factory = {
+interface Factory {
   kind: ValueKind;
   /** Builds the value maker from the arguments in parentheses. */
   build: (args: string[], line: number) => (row: RowContext) => Value;
-};
+}
 
 function noArgs(make: (row: RowContext) => Value, kind: ValueKind = 'text'): Factory {
   return {

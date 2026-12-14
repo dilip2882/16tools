@@ -14,7 +14,7 @@ const EXTERNAL = /^\s*(?:https?:)?\/\//i;
 const STYLE_URL = /url\(\s*['"]?\s*(?:https?:)?\/\//i;
 const PROLOG_OR_ROOT = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE(?:[^>[]|\[[\s\S]*?\])*>|<svg\b/g;
 
-export type SvgInfo = {
+export interface SvgInfo {
   /** The SVG text as it should be drawn: the input, with xmlns added if it was missing. */
   source: string;
   bytes: number;
@@ -33,7 +33,7 @@ export type SvgInfo = {
   foreignObjects: number;
   embeddedImages: number;
   addedNamespace: boolean;
-};
+}
 
 function parse(text: string): Document {
   return new DOMParser().parseFromString(text, 'image/svg+xml');

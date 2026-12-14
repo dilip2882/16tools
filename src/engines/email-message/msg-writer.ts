@@ -8,18 +8,18 @@
 import { code } from '@/lib/strings';
 import { writeCompoundFile, type CompoundEntry } from './cfb';
 
-export type MsgPerson = { name?: string; address: string };
+export interface MsgPerson { name?: string; address: string }
 
-export type MsgAttachmentSpec = {
+export interface MsgAttachmentSpec {
   /** Written as the long file name, untouched: tests use hostile names. */
   name?: string;
   type?: string;
   bytes: Uint8Array;
   contentId?: string;
   hidden?: boolean;
-};
+}
 
-export type MsgSpec = {
+export interface MsgSpec {
   subject?: string;
   from?: MsgPerson;
   to?: MsgPerson[];
@@ -33,7 +33,7 @@ export type MsgSpec = {
   headers?: string;
   itemClass?: string;
   attachments?: MsgAttachmentSpec[];
-};
+}
 
 const PT_LONG = 0x0003;
 const PT_BOOLEAN = 0x000b;
@@ -52,7 +52,7 @@ function utf16(text: string): Uint8Array {
 const hex = (value: number, digits: number) =>
   value.toString(16).toUpperCase().padStart(digits, '0');
 
-type Fixed = { id: number; type: number; value: bigint };
+interface Fixed { id: number; type: number; value: bigint }
 
 /** A property stream: a header of `headerBytes`, then 16 bytes per fixed property. */
 function propertyStream(

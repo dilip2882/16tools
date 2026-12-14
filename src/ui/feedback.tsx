@@ -30,7 +30,7 @@ function ToneIcon({ tone }: { tone: Tone }) {
   return <Info aria-hidden="true" className={className} />;
 }
 
-export type NoticeProps = {
+export interface NoticeProps {
   tone?: Tone;
   title?: string;
   /** Buttons or links placed under the text. */
@@ -42,7 +42,7 @@ export type NoticeProps = {
   role?: 'alert' | 'status';
   className?: string;
   children?: ReactNode;
-};
+}
 
 /** An inline message: guidance, a warning, an error. */
 export function Notice({
@@ -119,13 +119,13 @@ export function ErrorNotice({
   );
 }
 
-export type EmptyStateProps = {
+export interface EmptyStateProps {
   icon?: ReactNode;
   title: string;
   children?: ReactNode;
   actions?: ReactNode;
   className?: string;
-};
+}
 
 /** Placeholder for a region that has nothing to show yet. */
 export function EmptyState({ icon, title, children, actions, className }: EmptyStateProps) {

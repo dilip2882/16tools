@@ -19,7 +19,7 @@ import { s } from './strings';
  */
 
 /** A ToolError crossing back to the page loses its detail, so refusals come back as data. */
-export type Refusal = { refused: { message: string; detail?: string } };
+export interface Refusal { refused: { message: string; detail?: string } }
 
 let current: PDFDocument | null = null;
 

@@ -18,7 +18,7 @@ export const secureRandomInt: RandomInt = (maxExclusive) => {
   }
 };
 
-export type HslColor = { h: number; s: number; l: number };
+export interface HslColor { h: number; s: number; l: number }
 export type RandomColor = HslColor & { r: number; g: number; b: number };
 
 const int = (value: number, min: number, max: number) =>

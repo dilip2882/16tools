@@ -8,9 +8,9 @@
  * of those APIs this module uses, so tests can pass plain objects and no DOM is needed.
  */
 
-export type FolderFile = { path: string; size: number };
+export interface FolderFile { path: string; size: number }
 
-export type FolderScan = {
+export interface FolderScan {
   files: FolderFile[];
   /** Every folder path seen, without a trailing slash, including empty ones. */
   folders: string[];
@@ -18,33 +18,33 @@ export type FolderScan = {
   unreadable: number;
   /** The walk stopped because there were more files than `limit`. */
   overLimit: boolean;
-};
+}
 
-export type FileEntryLike = {
+export interface FileEntryLike {
   isFile: true;
   isDirectory: false;
   fullPath: string;
   file: (ok: (file: { size: number }) => void, fail: (error: unknown) => void) => void;
-};
+}
 
-export type DirectoryEntryLike = {
+export interface DirectoryEntryLike {
   isFile: false;
   isDirectory: true;
   fullPath: string;
   createReader: () => {
     readEntries: (ok: (entries: EntryLike[]) => void, fail: (error: unknown) => void) => void;
   };
-};
+}
 
 export type EntryLike = FileEntryLike | DirectoryEntryLike;
 
-export type WalkOptions = {
+export interface WalkOptions {
   /** Most files to collect. The walk stops, with `overLimit`, as soon as there would be more. */
   limit: number;
   signal?: AbortSignal;
   /** Called every few hundred files with the count so far. */
   onProgress?: (files: number) => void;
-};
+}
 
 /** "/photos/2024/" -> "photos/2024". */
 export function cleanPath(path: string): string {

@@ -8,18 +8,18 @@
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
-export type Linearization = {
+export interface Linearization {
   /** File length the dictionary declares (`/L`). */
   declaredLength: number | null;
   /** False when the file was changed after it was linearized: fast web view no longer applies. */
   matchesFile: boolean;
   /** Page count the dictionary declares (`/N`). */
   pageCount: number | null;
-};
+}
 
 export type EncryptionMethod = 'rc4' | 'aes' | 'none' | 'unknown';
 
-export type Permissions = {
+export interface Permissions {
   print: boolean;
   modify: boolean;
   copy: boolean;
@@ -29,9 +29,9 @@ export type Permissions = {
   accessibility: boolean | null;
   assemble: boolean | null;
   printHighQuality: boolean | null;
-};
+}
 
-export type EncryptionFacts = {
+export interface EncryptionFacts {
   /** Security handler, usually `Standard` (passwords); `Adobe.PubSec` uses certificates. */
   filter: string | null;
   version: number | null;
@@ -42,9 +42,9 @@ export type EncryptionFacts = {
   permissions: Permissions | null;
   /** False when the XMP metadata was left readable (`/EncryptMetadata false`). */
   encryptsMetadata: boolean;
-};
+}
 
-export type HeaderFacts = {
+export interface HeaderFacts {
   /** Version in the `%PDF-x.y` header, such as `"1.7"`. */
   version: string;
   /** Bytes of junk before the header; 0 for a clean file. */
@@ -54,7 +54,7 @@ export type HeaderFacts = {
   /** Saved revisions: 1 for a file written once, more for each incremental update. */
   revisions: number;
   encryption: EncryptionFacts | null;
-};
+}
 
 const HEADER_WINDOW = 1024;
 const ascii = (text: string) => Uint8Array.from(text, (c) => c.charCodeAt(0));

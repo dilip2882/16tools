@@ -15,9 +15,9 @@ export const MAX_FRAME_PIXELS = 40_000_000;
 /** Above this estimate the tool warns that the GIF will be large. */
 export const LARGE_BYTES = 8 * 1024 * 1024;
 
-export type VideoFacts = { duration: number; width: number; height: number };
+export interface VideoFacts { duration: number; width: number; height: number }
 
-export type GifPlan = {
+export interface GifPlan {
   start: number;
   end: number;
   /** One per frame, in seconds. */
@@ -28,7 +28,7 @@ export type GifPlan = {
   estimateBytes: number;
   large: boolean;
   encoder: GifOptions;
-};
+}
 
 /**
  * How long each of `count` frames shows at `fps`. GIF stores hundredths of a second, so each delay

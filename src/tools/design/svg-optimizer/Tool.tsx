@@ -14,7 +14,7 @@ const worker = createWorkerClient<OptimizeWorkerApi>(
   () => new Worker(new URL('./optimize.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Preview = { before: Blob; after: Blob; noNamespace: boolean };
+interface Preview { before: Blob; after: Blob; noNamespace: boolean }
 
 const SVG_TYPE = 'image/svg+xml';
 

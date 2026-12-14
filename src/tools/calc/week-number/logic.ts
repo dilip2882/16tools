@@ -44,7 +44,7 @@ export function readDate(input: string): CalendarDate {
   return dateFromDayNumber(weekOneMonday(weekYear) + (week - 1) * 7 + Number(d ?? 1) - 1);
 }
 
-export type YearInWeeks = {
+export interface YearInWeeks {
   /** 365 or 366. */
   days: number;
   /** ISO weeks in the ISO week-year of the same number: 52 or 53. */
@@ -55,7 +55,7 @@ export type YearInWeeks = {
   extraDays: number;
   /** Why a year has 53 ISO weeks; null when it has 52. */
   longBecause: 'starts-thursday' | 'leap-starts-wednesday' | null;
-};
+}
 
 /** A calendar year measured in weeks, both as plain days and as ISO 8601 counts them. */
 export function yearInWeeks(year: number): YearInWeeks {

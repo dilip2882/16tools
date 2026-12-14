@@ -23,7 +23,7 @@ const TWO = rational(2n);
 const FOUR = rational(4n);
 
 /** A value with its exact form when it is rational, and a double for display otherwise. */
-export type Value = { approx: number; exact?: Rational };
+export interface Value { approx: number; exact?: Rational }
 
 export type Solution =
   | { kind: 'two'; roots: [Value, Value] }
@@ -31,13 +31,13 @@ export type Solution =
   | { kind: 'complex'; re: Value; im: Value }
   | { kind: 'linear'; root: Value };
 
-export type Analysis = {
+export interface Analysis {
   solution: Solution;
   a: Rational;
   b: Rational;
   c: Rational;
   discriminant: Rational;
-};
+}
 
 /** A rational as a double, without overflow when its parts are huge. */
 export function toNumber(r: Rational): number {

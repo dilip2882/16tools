@@ -84,7 +84,7 @@ function parameterName(segment: string): string {
   }
 }
 
-export type CleanedLink = { url: string; removed: string[] };
+export interface CleanedLink { url: string; removed: string[] }
 
 /**
  * Removes tracking parameters from one link without re-encoding anything:
@@ -149,12 +149,12 @@ function trimLink(match: string): string {
   return match.slice(0, end);
 }
 
-export type CleanResult = {
+export interface CleanResult {
   output: string;
   links: number;
   changed: number;
   removed: string[];
-};
+}
 
 /** Cleans every http(s) link in the text and leaves the rest of the text as it was. */
 export function cleanText(text: string, scope: CleanerOptions['scope']): CleanResult {

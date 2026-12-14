@@ -40,7 +40,7 @@ export function countInlineHashtags(text: string): number {
   return Array.from(text.matchAll(INLINE_HASHTAG)).length;
 }
 
-export type CaptionResult = {
+export interface CaptionResult {
   output: string;
   filledLines: number;
   /** Hashtags in the closing block after tidying, or null when it was not tidied. */
@@ -48,7 +48,7 @@ export type CaptionResult = {
   duplicatesRemoved: number;
   totalHashtags: number;
   characters: number;
-};
+}
 
 export function formatCaption(input: string, options: Options): CaptionResult {
   let lines = input

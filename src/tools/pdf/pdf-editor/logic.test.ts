@@ -1626,11 +1626,11 @@ describe('checkDrawings', () => {
 
 /* ------------------------------------------------------------------------ */
 
-type PageSpec = {
+interface PageSpec {
   size?: [number, number];
   rotate?: number;
   crop?: [number, number, number, number];
-};
+}
 
 async function document(pages: PageSpec[]): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
@@ -1658,7 +1658,7 @@ function contentOf(page: PDFPage): string {
   return text;
 }
 
-type Seen = { text: string; x: number; y: number; angle: number; height: number; font: string };
+interface Seen { text: string; x: number; y: number; angle: number; height: number; font: string }
 
 /**
  * The text pdf.js reads from each page, with where each piece is shown: the

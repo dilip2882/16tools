@@ -74,7 +74,7 @@ const WORD_BREAK = /\s*[/|]\s*|\s{2,}/;
 /** What can stand in for a letter that is not recognised. */
 export const UNKNOWN = '�';
 
-export type Translation = { output: string; notice?: { tone: Tone; text: string } };
+export interface Translation { output: string; notice?: { tone: Tone; text: string } }
 
 /** Turns text into Morse: a space between letters, " / " between words, lines kept. */
 export function encodeMorse(text: string): { output: string; skipped: string[] } {
@@ -177,7 +177,7 @@ export function playableMorse(input: string, options: Options): string {
   return encodeMorse(input).output;
 }
 
-export type Timing = { symbols: number; units: number };
+export interface Timing { symbols: number; units: number }
 
 /**
  * Counts dots and dashes and the length in dot units, using the standard
@@ -222,7 +222,7 @@ export function unitSeconds(wpm: number): number {
   return 1.2 / wpm;
 }
 
-export type ToneEvent = { start: number; duration: number };
+export interface ToneEvent { start: number; duration: number }
 
 /** When each tone starts and how long it lasts, in seconds from the start. */
 export function morseTimeline(morse: string, wpm: number): { tones: ToneEvent[]; total: number } {

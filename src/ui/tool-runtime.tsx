@@ -9,7 +9,7 @@ import type { ToolLimits } from '@/lib/tool';
  * the server from meta.ts and handed to the tool host, so a tool never names
  * its own id and never repeats in code what its meta already declares.
  */
-export type ToolRuntime = {
+export interface ToolRuntime {
   /** Id of the page's tool: on a preset route, the preset's own id. */
   id: string;
   title: string;
@@ -31,7 +31,7 @@ export type ToolRuntime = {
    * tool page works them out.
    */
   next?: readonly { id: string; title: string; action: string }[];
-};
+}
 
 const RuntimeContext = createContext<ToolRuntime | null>(null);
 

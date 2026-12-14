@@ -4,7 +4,7 @@ import { s } from './strings';
 
 export type TimestampUnit = 'seconds' | 'milliseconds' | 'microseconds' | 'nanoseconds';
 
-export type ParsedInstant = {
+export interface ParsedInstant {
   /** Milliseconds since the Unix epoch. */
   ms: number;
   /**
@@ -12,7 +12,7 @@ export type ParsedInstant = {
    * with no offset, whose zone was implied; `date` is every other date.
    */
   source: TimestampUnit | 'date' | 'date-utc' | 'date-local';
-};
+}
 
 /*
  * ECMAScript reads its ISO format in two ways when no offset is written: a date
@@ -174,13 +174,13 @@ const SOURCE_TEXT: Record<ParsedInstant['source'], string> = {
   'date-local': s.readAsADateLocal,
 };
 
-export type TimestampEnvironment = {
+export interface TimestampEnvironment {
   nowMs: number;
   /** Minutes east of UTC at the given instant. */
   offsetAt: (ms: number) => number;
   /** IANA name of the local zone, when known. */
   zoneName?: string;
-};
+}
 
 export function browserEnvironment(): TimestampEnvironment {
   return {

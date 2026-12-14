@@ -34,12 +34,12 @@ export function isBlack(midi: number): boolean {
   return BLACK[((midi % 12) + 12) % 12] ?? false;
 }
 
-export type PianoKey = {
+export interface PianoKey {
   midi: number;
   black: boolean;
   /** For a white key, its place among the white keys; for a black key, the white key to its left. */
   whiteIndex: number;
-};
+}
 
 /** The keys from `low` for `count` semitones, with where each sits. */
 export function keyboardLayout(low: number, count = SHOWN_SEMITONES): PianoKey[] {
@@ -126,24 +126,24 @@ export function lowestC(octave: number): number {
   return Math.min(HIGHEST_MIDI - (SHOWN_SEMITONES - 1), Math.max(12, midi));
 }
 
-export type Partial = {
+export interface Partial {
   frequency: number;
   /** Peak level of this partial. The levels of a voice add up to VOICE_LEVEL. */
   gain: number;
   /** Time constant of the decay in seconds; null holds the level while the key is down. */
   decay: number | null;
-};
+}
 
-export type Voice = { partials: Partial[]; attack: number; release: number };
+export interface Voice { partials: Partial[]; attack: number; release: number }
 
 /** Headroom: two dozen loud notes together still stay near full scale after the limiter. */
 export const VOICE_LEVEL = 0.2;
 
-type Recipe = {
+interface Recipe {
   attack: number;
   release: number;
   partials: (f: number) => { ratio: number; gain: number; decay: number | null }[];
-};
+}
 
 /** Low notes ring for longer than high ones, as strings and tines do. */
 function ring(frequency: number, base: number): number {
@@ -225,15 +225,15 @@ export function voiceFor(timbre: Timbre, midi: number, sampleRate: number): Voic
   return { partials, attack: recipe.attack, release: recipe.release };
 }
 
-export type KeyboardState = {
+export interface KeyboardState {
   /** Notes whose key is held, by pointer or computer key. */
   down: readonly number[];
   /** Notes sounding, oldest first: held ones and those the pedal keeps. */
   sounding: readonly number[];
   pedal: boolean;
-};
+}
 
-export type Change = { kind: 'start' | 'stop'; midi: number };
+export interface Change { kind: 'start' | 'stop'; midi: number }
 
 export const EMPTY_KEYBOARD: KeyboardState = { down: [], sounding: [], pedal: false };
 

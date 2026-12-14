@@ -21,12 +21,12 @@ export function formatAddresses(addresses: readonly EmailAddress[]): string {
 }
 
 /** A header people look for, by field, with its value written out. */
-export type KeyHeader = {
+export interface KeyHeader {
   /** The header's field name, lowercase. A tool chooses its own label for each. */
   field: 'from' | 'sender' | 'reply-to' | 'to' | 'cc' | 'bcc' | 'date' | 'message-id';
   /** Addresses as `formatAddresses` writes them; the date and id as the message wrote them. */
   value: string;
-};
+}
 
 /**
  * The headers a reader looks for first, in the order mail programs show them,

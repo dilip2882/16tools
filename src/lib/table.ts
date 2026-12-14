@@ -9,10 +9,10 @@
  */
 import { code } from './strings';
 
-export type TableData = {
+export interface TableData {
   columns: readonly string[];
   rows: readonly (readonly string[])[];
-};
+}
 
 /** A number as people write one: a sign, a currency sign, digits, then a unit in letters. */
 const NUMBER_LIKE = /^[+-]?\p{Sc}?\d[\d\s.,]*(?:\s?[\p{L}\p{Sc}%°µ/ ]*)?$/u;

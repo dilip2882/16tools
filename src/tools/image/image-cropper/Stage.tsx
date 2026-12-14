@@ -114,7 +114,7 @@ type Drag =
   | { kind: 'resize'; pointer: number; handle: Handle; grip: Point; start: Rect }
   | { kind: 'draw'; pointer: number; from: Point; fromClient: Point; moved: boolean };
 
-export type StageProps = {
+export interface StageProps {
   bitmap: ImageBitmap;
   name: string;
   orientation: Orientation;
@@ -126,7 +126,7 @@ export type StageProps = {
   /** A change made from the keyboard, in words for a screen reader. */
   onAnnounce: (text: string) => void;
   onError: (error: unknown) => void;
-};
+}
 
 /**
  * The picture with the area to keep marked on it. It holds no selection of its own: it shows the

@@ -6,14 +6,14 @@ import { s } from './strings';
 
 export type Width = 'zero' | 'narrow' | 'medium' | 'wide';
 
-export type BlankCharacter = {
+export interface BlankCharacter {
   codePoint: number;
   name: string;
   note: string;
   /** Has the Unicode White_Space property, so String.prototype.trim and most forms remove it. */
   whitespace: boolean;
   width: Width;
-};
+}
 
 /*
  * The White_Space values come from the Unicode Character Database

@@ -6,16 +6,16 @@
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Rect { x: number; y: number; width: number; height: number }
 
-export type DiffOptions = {
+export interface DiffOptions {
   /** Largest per-channel difference (0 to 255) still counted as the same. Default 0: exact. */
   tolerance?: number;
   /** Called now and then with the fraction done. */
   onProgress?: (fraction: number) => void;
-};
+}
 
-export type DiffStats = {
+export interface DiffStats {
   width: number;
   height: number;
   /** Pixels compared: width × height. */
@@ -28,7 +28,7 @@ export type DiffStats = {
   meanDelta: number;
   /** The smallest rectangle holding every changed pixel, or null when none changed. */
   bounds: Rect | null;
-};
+}
 
 export type DiffResult = DiffStats & {
   /** RGBA, width × height: changed pixels in solid magenta, the rest a faint grey copy of `a`. */

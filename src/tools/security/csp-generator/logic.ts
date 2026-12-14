@@ -4,11 +4,11 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Directive = { name: string; sources: string[] };
-export type Policy = { directives: Directive[]; reportOnly: boolean; several: boolean };
+export interface Directive { name: string; sources: string[] }
+export interface Policy { directives: Directive[]; reportOnly: boolean; several: boolean }
 
 export type Severity = 'high' | 'medium' | 'low' | 'info';
-export type Finding = { severity: Severity; text: string };
+export interface Finding { severity: Severity; text: string }
 
 const KNOWN = new Set([
   'default-src',

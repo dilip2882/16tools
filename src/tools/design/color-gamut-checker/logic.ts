@@ -115,7 +115,7 @@ export function shift(color: Color, gamut: 'rgb' | 'p3', rgb: [number, number, n
   return distance(plain, moved) * 100;
 }
 
-export type Check = {
+export interface Check {
   label: string;
   text: string;
   inside: Record<Gamut, boolean>;
@@ -124,7 +124,7 @@ export type Check = {
   p3: string;
   p3Shift: number;
   translucent: boolean;
-};
+}
 
 export type Entry = { label: string; text: string } & (
   { ok: true; check: Check } | { ok: false; error: string }

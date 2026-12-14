@@ -73,7 +73,7 @@ export function decodeBase32(text: string, variant: Variant): Uint8Array {
   return bytes;
 }
 
-export type Base32Result = { output: string; note?: string };
+export interface Base32Result { output: string; note?: string }
 
 const toHex = (bytes: Uint8Array) =>
   formatNumbers(bytes, { radix: 'hex', separator: ' ', minDigits: 2 });

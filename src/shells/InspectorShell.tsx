@@ -61,20 +61,20 @@ function preloadInspectorOutput(): void {
 
 type NoFields = Record<never, never>;
 
-export type InspectorSubject = {
+export interface InspectorSubject {
   /** Text from the input area. Empty when a file was given instead. */
   text: string;
   /** The chosen file, when the tool accepts files. */
   file: File | null;
-};
+}
 
-export type InspectorContext = {
+export interface InspectorContext {
   signal: AbortSignal;
   /** Fraction from 0 to 1, or null when unknown, with an optional status label. */
   progress: (fraction: number | null, label?: string) => void;
-};
+}
 
-export type InspectorShellProps<F extends Fields = NoFields> = {
+export interface InspectorShellProps<F extends Fields = NoFields> {
   /**
    * Examines the input and returns a structured readout. Runs on every change
    * after a short pause. Throw a `ToolError` for input that cannot be read.
@@ -129,7 +129,7 @@ export type InspectorShellProps<F extends Fields = NoFields> = {
   /** `split` shows input and readout side by side on desktop; `stack` is one column. */
   layout?: 'split' | 'stack';
   delayMs?: number;
-};
+}
 
 const NO_FIELDS: Fields = {};
 

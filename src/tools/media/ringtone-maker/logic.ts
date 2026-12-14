@@ -21,7 +21,7 @@ import type { Options } from './options';
 import { s } from './strings';
 
 /** The part of the track that becomes the ringtone, in seconds from its start. */
-export type Selection = { start: number; end: number };
+export interface Selection { start: number; end: number }
 
 /** The shortest ringtone the handles allow, in seconds. */
 export const MIN_LENGTH = 0.5;

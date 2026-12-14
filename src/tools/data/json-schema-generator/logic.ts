@@ -18,16 +18,16 @@ const TYPE_ORDER: TypeName[] = [
 ];
 
 /** What every value seen at one place in the sample had in common. */
-type Shape = {
+interface Shape {
   types: Set<TypeName>;
   /** undefined until a string is seen; null once strings disagree or match no format. */
   format?: string | null;
   object?: { properties: Map<string, Shape>; seen: Map<string, number>; count: number };
   /** null while only empty arrays have been seen. */
   items?: Shape | null;
-};
+}
 
-type Format = { name: string; test: (value: string) => boolean };
+interface Format { name: string; test: (value: string) => boolean }
 
 function validDate(year: number, month: number, day: number): boolean {
   if (month < 1 || month > 12 || day < 1) return false;
@@ -146,7 +146,7 @@ function record(entries: [string, unknown][]): Record<string, unknown> {
   return out;
 }
 
-type Counts = { properties: number; objects: number };
+interface Counts { properties: number; objects: number }
 
 function emit(shape: Shape, options: Options, counts: Counts): Record<string, unknown> {
   const types = new Set(shape.types);
@@ -174,7 +174,7 @@ function emit(shape: Shape, options: Options, counts: Counts): Record<string, un
   return record(entries);
 }
 
-export type SchemaResult = { output: string; summary: string };
+export interface SchemaResult { output: string; summary: string }
 
 export function generateSchema(input: string, options: Options): SchemaResult {
   let value: unknown;

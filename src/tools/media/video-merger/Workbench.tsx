@@ -54,19 +54,19 @@ import { s } from './strings';
  */
 
 /** The clips the workbench is opened on. */
-export type JoinRequest = { id: number; files: File[] };
+export interface JoinRequest { id: number; files: File[] }
 
-type Item = {
+interface Item {
   id: string;
   file: File;
   status: 'reading' | 'ready' | 'error';
   clip?: ConcatClip;
   error?: unknown;
-};
+}
 
-type Intake = { refused: string[]; refusedCount: number; warnings: string[] };
+interface Intake { refused: string[]; refusedCount: number; warnings: string[] }
 
-type Planned = { key: string; plan?: ConcatPlan; error?: unknown };
+interface Planned { key: string; plan?: ConcatPlan; error?: unknown }
 
 type Job =
   | { status: 'idle' }

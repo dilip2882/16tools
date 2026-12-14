@@ -151,7 +151,7 @@ function withNumber(post: string, index: number, total: number, options: SplitOp
   return options.numbering === 'start' ? code`${tag} ${post}` : code`${post} ${tag}`;
 }
 
-export type SplitResult = { posts: string[]; limit: number; split: boolean; length: number };
+export interface SplitResult { posts: string[]; limit: number; split: boolean; length: number }
 
 export function splitThread(input: string, options: SplitOptions): SplitResult {
   const { limit, counting } = platformRule(options);

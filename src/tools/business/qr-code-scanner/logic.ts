@@ -2,11 +2,11 @@ import type { Readout, ReadoutRow, ReadoutSection, Tone } from '@/lib/readout';
 import { charCount } from '@/lib/text';
 import { s } from './strings';
 
-export type Decoded = {
+export interface Decoded {
   kind: string;
   rows: ReadoutRow[];
   notes: { tone: Tone; text: string }[];
-};
+}
 
 /** Splits on `separator` where it is not backslash-escaped, removing the escapes. */
 export function splitEscaped(text: string, separator: string): string[] {

@@ -109,16 +109,16 @@ export function styleCoverage(style: StyleId): { letters: boolean; digits: boole
   return { letters: map.has('a') && map.has('A'), digits: map.has('5') };
 }
 
-export type PlainOptions = {
+export interface PlainOptions {
   /** Remove strike, underline, slash and overline marks. */
   stripMarks: boolean;
   /** Treat the text as upside down: rotate it back first. */
   unflip: boolean;
   /** Also apply full NFKC normalisation to everything else (ligatures, fractions, symbols). */
   normalizeAll: boolean;
-};
+}
 
-export type PlainResult = { text: string; converted: number };
+export interface PlainResult { text: string; converted: number }
 
 /*
  * Blocks whose characters are styled letters and digits. Only these are

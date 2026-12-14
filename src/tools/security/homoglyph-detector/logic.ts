@@ -8,7 +8,7 @@ import { s } from './strings';
 export type Kind =
   'lookalike' | 'wholeScript' | 'foreign' | 'compat' | 'invisible' | 'bidi' | 'space';
 
-export type Finding = {
+export interface Finding {
   /** 1-based position in code points. */
   position: number;
   char: string;
@@ -18,11 +18,11 @@ export type Finding = {
   /** The ordinary character it imitates, when it imitates one. */
   target?: string;
   kind: Kind;
-};
+}
 
-export type MixedWord = { word: string; scripts: ScriptId[] };
+export interface MixedWord { word: string; scripts: ScriptId[] }
 
-export type DomainInfo = {
+export interface DomainInfo {
   /** The host as written in the input. */
   input: string;
   /** The host with any xn-- labels shown as Unicode. */
@@ -31,9 +31,9 @@ export type DomainInfo = {
   ascii: string | null;
   /** The plain domain it reads as, when lookalikes make it read as something else. */
   imitates: string | null;
-};
+}
 
-export type Analysis = {
+export interface Analysis {
   /** The text examined: the input with any xn-- domain shown as Unicode. */
   text: string;
   length: number;
@@ -43,7 +43,7 @@ export type Analysis = {
   /** The text with lookalikes replaced and hidden characters removed. */
   skeleton: string;
   domain: DomainInfo | null;
-};
+}
 
 const SCRIPT_IDS = [
   'latin',

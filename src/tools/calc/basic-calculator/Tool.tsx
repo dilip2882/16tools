@@ -36,7 +36,7 @@ const SYMBOLS: Record<Operator, string> = {
 
 type Tone = 'memory' | 'function' | 'operator' | 'digit' | 'equals';
 
-type PadKey = { key: Key; label: string; name: string; tone: Tone };
+interface PadKey { key: Key; label: string; name: string; tone: Tone }
 
 const digit = (d: string): PadKey => ({
   key: { type: 'digit', digit: d },
@@ -131,7 +131,7 @@ function keepFocus(event: MouseEvent<HTMLButtonElement>) {
   event.preventDefault();
 }
 
-type Counted = { state: CalcState; presses: number };
+interface Counted { state: CalcState; presses: number }
 
 function step({ state, presses }: Counted, key: Key): Counted {
   return { state: press(state, key), presses: presses + 1 };

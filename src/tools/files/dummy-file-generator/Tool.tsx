@@ -34,7 +34,7 @@ import { buildBlob, canSaveToDisk, saveToDisk } from './write';
 type Result =
   { kind: 'blob'; name: string; blob: Blob } | { kind: 'saved'; name: string; size: number };
 
-type Plan = { size: number; name: string; source: () => ChunkSource; type: string };
+interface Plan { size: number; name: string; source: () => ChunkSource; type: string }
 
 export default function DummyFileGenerator() {
   const { values, set } = useFieldValues(fields);

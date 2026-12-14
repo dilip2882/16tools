@@ -23,12 +23,12 @@ export type ColorParser = (input: string) => Srgba;
 export const MAX_TOKENS = 60;
 const NAME = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 
-export type Token = {
+export interface Token {
   name: string;
   /** The light color as painted on the light background. */
   light: Srgb;
   translucent: boolean;
-};
+}
 
 /**
  * Reads `name: color` lines. A leading `--`, a trailing `;` and `=` in place
@@ -201,7 +201,7 @@ export function matchContrast(
   return { color, capped };
 }
 
-export type Mapped = {
+export interface Mapped {
   name: string;
   light: string;
   dark: string;
@@ -211,14 +211,14 @@ export type Mapped = {
   capped: boolean;
   isBackground: boolean;
   translucent: boolean;
-};
+}
 
-export type DarkPalette = {
+export interface DarkPalette {
   lightBackground: string;
   darkBackground: string;
   backgroundName: string;
   tokens: Mapped[];
-};
+}
 
 export function buildDarkPalette(options: Options, fallbackParser?: ColorParser): DarkPalette {
   const entries = parseTokens(options.palette);

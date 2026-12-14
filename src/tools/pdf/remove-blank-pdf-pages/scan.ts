@@ -7,10 +7,10 @@ import { s } from './strings';
 // measureInk. One canvas, reused page after page and emptied at the end, so a
 // long file costs no more memory than a single page.
 
-export type ScanOptions = {
+export interface ScanOptions {
   signal: AbortSignal;
   onPage: (done: number, total: number) => void;
-};
+}
 
 /**
  * Measures every page of an open document, in order. A page the renderer

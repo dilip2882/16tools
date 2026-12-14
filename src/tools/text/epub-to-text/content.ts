@@ -2,20 +2,20 @@ import { tokens } from './markup';
 
 export type Format = 'text' | 'markdown';
 
-export type Chapter = {
+export interface Chapter {
   /** The first heading in the document, or its <title>, or '' when it has neither. */
   title: string;
   /** The readable text, without a trailing newline. '' when the document holds no text. */
   body: string;
-};
+}
 
-type Style = { em: boolean; strong: boolean; code: boolean };
+interface Style { em: boolean; strong: boolean; code: boolean }
 /** `raw` text (a line break, a cell separator) is written as it is, never escaped. */
-type Run = { text: string; style: Style; raw?: boolean };
+interface Run { text: string; style: Style; raw?: boolean }
 
 type BlockKind = 'p' | 'h' | 'li' | 'pre' | 'hr';
 /** `list` numbers the outermost list an item belongs to, so that two lists in a row stay apart. */
-type Block = { kind: BlockKind; text: string; level: number; quote: number; list?: number };
+interface Block { kind: BlockKind; text: string; level: number; quote: number; list?: number }
 
 /** Elements whose content is not part of the reading text. */
 const SKIPPED = new Set(['script', 'style', 'svg', 'math', 'template', 'noscript', 'object']);

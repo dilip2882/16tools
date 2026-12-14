@@ -85,7 +85,7 @@ const TYPE_OF = { same: null, png: 'image/png', jpeg: 'image/jpeg', webp: 'image
 const PREFERRED: readonly string[] = [];
 const NO_TYPES: readonly EncodeType[] = [];
 
-type Picture = {
+interface Picture {
   /** Counts the pictures opened, so two of the same name and size are still told apart. */
   id: number;
   bitmap: ImageBitmap;
@@ -94,9 +94,9 @@ type Picture = {
   animated: boolean;
   /** What the limits in meta.ts say about a file that is taken but large. */
   warning: string | null;
-};
+}
 
-type View = { orientation: Orientation; rect: Rect };
+interface View { orientation: Orientation; rect: Rect }
 
 const NO_VIEW: View = { orientation: UPRIGHT, rect: { x: 0, y: 0, width: 1, height: 1 } };
 

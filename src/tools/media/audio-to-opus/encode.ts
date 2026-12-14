@@ -56,7 +56,7 @@ function concat(pieces: readonly Uint8Array[]): Uint8Array {
   return out;
 }
 
-type Encoded = { packets: Uint8Array[]; preSkip: number };
+interface Encoded { packets: Uint8Array[]; preSkip: number }
 
 async function runEncoder(
   audio: Pcm,
@@ -133,14 +133,14 @@ async function runEncoder(
   return { packets, preSkip: preSkipOf(description) ?? DEFAULT_PRE_SKIP };
 }
 
-export type EncodeResult = {
+export interface EncodeResult {
   bytes: Uint8Array;
   /** The rate the samples were encoded at, and the one they arrived at. */
   encodedRate: number;
   sourceRate: number;
   channels: number;
   preSkip: number;
-};
+}
 
 const vendor = code`WebCodecs AudioEncoder`;
 

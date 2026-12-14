@@ -19,12 +19,12 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type Shifted = {
+export interface Shifted {
   start: CalendarDate;
   result: CalendarDate;
   /** True when the day of the month did not exist in the target month. */
   clamped: boolean;
-};
+}
 
 /** Moves a date by a whole number of days, weeks, months, years or business days. */
 export function shiftDate(inputs: Inputs): Shifted {

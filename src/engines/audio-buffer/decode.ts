@@ -97,7 +97,7 @@ function decodeWith(context: BaseAudioContext, data: ArrayBuffer): Promise<Audio
   });
 }
 
-export type DecodeOptions = {
+export interface DecodeOptions {
   /**
    * Decode at this rate (the browser resamples). Left out, the file's own
    * rate is used when it can be read, else FALLBACK_RATE.
@@ -106,7 +106,7 @@ export type DecodeOptions = {
   /** Seconds, if known beforehand: lets a file far over the budget be refused before decoding. */
   expectedSeconds?: number;
   signal?: AbortSignal;
-};
+}
 
 /**
  * Decodes an audio file, or the soundtrack of a video, to Float32 channels.

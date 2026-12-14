@@ -10,7 +10,7 @@
  */
 
 /** A message's place in the mailbox file, and the start of its header block. */
-export type MboxMessageRange = {
+export interface MboxMessageRange {
   /** Offset of the first byte of the message, after its separator line. */
   start: number;
   /** Offset just past its last byte (the blank line before the next separator excluded). */
@@ -19,7 +19,7 @@ export type MboxMessageRange = {
   envelope: string;
   /** The message's header block, at most `MAX_HEADER_CAPTURE` bytes of it. */
   header: Uint8Array<ArrayBuffer>;
-};
+}
 
 /** Most bytes of a message's header block kept for its summary. */
 export const MAX_HEADER_CAPTURE = 64 * 1024;

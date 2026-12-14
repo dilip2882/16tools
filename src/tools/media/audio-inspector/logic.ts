@@ -14,7 +14,7 @@ export const WAVE_SIZE = { width: 600, height: 120 } as const;
 // The largest 16-bit sample is 32767/32768 of full scale; count it as full scale.
 const FULL_SCALE = 32_767 / 32_768;
 
-export type Levels = {
+export interface Levels {
   sampleRate: number;
   channels: number;
   seconds: number;
@@ -24,7 +24,7 @@ export type Levels = {
   /** Samples at or beyond full scale, over all channels. */
   fullScale: number;
   peaks: Peaks;
-};
+}
 
 /** Measures decoded audio: levels and a waveform. Runs in the tool's worker. */
 export function measureLevels(audio: { sampleRate: number; channels: Float32Array[] }): Levels {

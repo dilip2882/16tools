@@ -23,11 +23,11 @@ const NAMESPACES: Record<string, string> = {
   'http://purl.org/dc/elements/1.1/': 'dc',
 };
 
-export type OdfPart = {
+export interface OdfPart {
   root: XmlElement;
   /** The element's or attribute's name with the conventional prefix. */
   name: (raw: string) => string;
-};
+}
 
 export function parsePart(text: string, part: string): OdfPart {
   const result = parseXml(text);

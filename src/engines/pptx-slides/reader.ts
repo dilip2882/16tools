@@ -54,7 +54,7 @@ export const MAX_GROUP_DEPTH = 32;
 
 const pt = (emu: number) => emu / EMU_PER_POINT;
 
-export type Presentation = {
+export interface Presentation {
   /** Slide size in points. */
   width: number;
   height: number;
@@ -67,11 +67,11 @@ export type Presentation = {
   isHidden(index: number): boolean;
   /** Reads one slide, by its position from 0. */
   readSlide(index: number, options?: { notes?: boolean }): Slide;
-};
+}
 
-type Placeholder = { type: string; idx: string | undefined; element: El };
+interface Placeholder { type: string; idx: string | undefined; element: El }
 
-type MasterInfo = {
+interface MasterInfo {
   part: string;
   element: El;
   rels: Map<string, Relationship>;
@@ -82,19 +82,19 @@ type MasterInfo = {
   title: LevelStyles;
   body: LevelStyles;
   other: LevelStyles;
-};
+}
 
-type LayoutInfo = {
+interface LayoutInfo {
   part: string;
   element: El;
   rels: Map<string, Relationship>;
   placeholders: Placeholder[];
   master: MasterInfo;
-};
+}
 
-type Source = { part: string; rels: Map<string, Relationship> };
+interface Source { part: string; rels: Map<string, Relationship> }
 
-type ReadState = {
+interface ReadState {
   features: FeatureCounts;
   items: SlideItem[];
   shapes: number;
@@ -102,10 +102,10 @@ type ReadState = {
   colors: ColorContext;
   layout: LayoutInfo | null;
   master: MasterInfo | null;
-};
+}
 
 /** A group's mapping from its child coordinates (EMU) to its parent's. */
-type Frame = {
+interface Frame {
   offX: number;
   offY: number;
   chOffX: number;
@@ -117,7 +117,7 @@ type Frame = {
   flipV: boolean;
   centerX: number;
   centerY: number;
-};
+}
 
 const PLACEHOLDER_HOLDERS = [
   'p:nvSpPr',
@@ -201,7 +201,7 @@ function xfrmOf(shape: El | undefined): El | undefined {
   return child(spPr(shape), 'a:xfrm');
 }
 
-type RawBox = {
+interface RawBox {
   x: number;
   y: number;
   w: number;
@@ -209,7 +209,7 @@ type RawBox = {
   rotation: number;
   flipH: boolean;
   flipV: boolean;
-};
+}
 
 function rawBox(xfrm: El | undefined): RawBox | null {
   const off = child(xfrm, 'a:off');
@@ -306,7 +306,7 @@ const FILL_NAMES = [
   'a:grpFill',
 ];
 
-type Fill = { paint: Paint | null; image: El | null };
+interface Fill { paint: Paint | null; image: El | null }
 
 function fillOf(element: El, colors: ColorContext, features: FeatureCounts): Fill {
   switch (element.name) {
@@ -506,12 +506,12 @@ function geometryOf(
   return 'none';
 }
 
-type SlideParts = {
+interface SlideParts {
   pkg: Package;
   theme: El | undefined;
   defaults: LevelStyles;
   tableStyles: El | undefined;
-};
+}
 
 function textContext(
   state: ReadState,

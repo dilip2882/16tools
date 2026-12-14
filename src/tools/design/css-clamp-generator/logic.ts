@@ -17,13 +17,13 @@ const SAMPLE_WIDTHS = [320, 375, 390, 768, 1024, 1280, 1440, 1920] as const;
 /** Above this ratio of large to small font size, zooming to 200% may fail WCAG 1.4.4. */
 const ZOOM_RATIO = 2.5;
 
-export type ClampResult = {
+export interface ClampResult {
   clamp: FluidClamp;
   /** The CSS declaration, or the bare value when no property was chosen. */
   declaration: string;
   /** Viewport widths with the size at each, in pixels, ascending. */
   widths: { viewport: number; px: number }[];
-};
+}
 
 export function buildClamp(inputs: Inputs): ClampResult {
   const root = requireRoot(inputs.root);

@@ -3,7 +3,7 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Chapter = { seconds: number; title: string };
+export interface Chapter { seconds: number; title: string }
 
 export const MAX_CHAPTERS = 1000;
 
@@ -50,7 +50,7 @@ function cleanTitle(text: string): string {
   return title.slice(0, end).trim();
 }
 
-export type Parsed = { chapters: Chapter[]; skipped: number };
+export interface Parsed { chapters: Chapter[]; skipped: number }
 
 /** Every line with a time in it, in the order written. Lines without one are counted. */
 export function parseChapters(input: string): Parsed {
@@ -101,12 +101,12 @@ const SEPARATORS: Record<Options['separator'], string> = {
   pipe: ' | ',
 };
 
-export type Formatted = {
+export interface Formatted {
   output: string;
   chapters: Chapter[];
   problems: string[];
   skipped: number;
-};
+}
 
 export function formatChapters(input: string, options: Options): Formatted {
   const parsed = parseChapters(input);

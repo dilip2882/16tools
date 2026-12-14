@@ -5,7 +5,7 @@ import { s } from './strings';
 export type TaxMode = 'exclusive' | 'inclusive' | 'none';
 
 /** One line as typed: every number is text, exactly as the person wrote it. */
-export type LineInput = {
+export interface LineInput {
   quantity: string;
   unitPrice: string;
   /** Percentage off this line, 0 to 100. Blank is none. */
@@ -14,19 +14,19 @@ export type LineInput = {
   taxPercent: string;
   /** The line's number as the person sees it, for messages. Default: its position, from 1. */
   lineNumber?: number;
-};
+}
 
-export type TotalsInput = {
+export interface TotalsInput {
   /** ISO 4217 code; decides how many minor units (cents) the money has. */
   currency: string;
   taxMode: TaxMode;
   lines: readonly LineInput[];
   /** Money already received, in major units. Blank is none. */
   amountPaid?: string;
-};
+}
 
 /** Money is in minor units (cents, pence, yen) of the document's currency. */
-export type LineTotals = {
+export interface LineTotals {
   /** Quantity as an exact decimal string. */
   quantity: string;
   /** Unit price as an exact decimal string, in major units (may carry more decimals than the currency). */
@@ -38,17 +38,17 @@ export type LineTotals = {
   discount: bigint;
   /** gross − discount: the line amount, in the same basis as the prices (with tax when inclusive). */
   amount: bigint;
-};
+}
 
-export type TaxGroup = {
+export interface TaxGroup {
   /** The rate as an exact decimal string ("20", "7.25"). */
   rate: string;
   /** The amount the rate applies to, without tax. */
   base: bigint;
   tax: bigint;
-};
+}
 
-export type Totals = {
+export interface Totals {
   currency: string;
   /** Decimal places of the currency's minor unit (2 for USD, 0 for JPY, 3 for KWD). */
   digits: number;
@@ -72,7 +72,7 @@ export type Totals = {
   totalQuantity: string;
   /** True when some line has a discount. */
   anyDiscount: boolean;
-};
+}
 
 export const MAX_LINES = 200;
 /** Amounts are kept below a trillion major units, far inside what any display can show exactly. */
@@ -96,14 +96,14 @@ export function normalCurrency(code: string): string {
   return upper;
 }
 
-type NumberRule = {
+interface NumberRule {
   what: string;
   scale: number;
   /** Digits before the decimal point; with `scale`, at most 15 so every value displays exactly. */
   intDigits: number;
   negative: boolean;
   atMostHundred?: boolean;
-};
+}
 
 function readNumber(text: string, rule: NumberRule, line?: number): Dec {
   const detail = line === undefined ? undefined : s.onLine(line);

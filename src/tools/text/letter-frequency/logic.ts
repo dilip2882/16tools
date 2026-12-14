@@ -3,7 +3,7 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Counts = {
+export interface Counts {
   /** Letter (upper case where the script has case) to count. */
   letters: Map<string, number>;
   /** Two letters in a row inside a word, written together, to count. */
@@ -11,7 +11,7 @@ export type Counts = {
   total: number;
   /** Letters left out because they are not A to Z (A to Z mode only). */
   ignored: number;
-};
+}
 
 const LATIN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const MAX_LETTER_ROWS = 200;

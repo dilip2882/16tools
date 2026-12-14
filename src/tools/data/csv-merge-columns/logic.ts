@@ -5,7 +5,7 @@ import { s } from './strings';
 
 export type { MergeOptions };
 
-export type MergeResult = { output: string; summary: string };
+export interface MergeResult { output: string; summary: string }
 
 /** A name not already among `taken`: `merged`, then `merged_2`… */
 function freeName(name: string, taken: readonly string[]): string {

@@ -8,23 +8,23 @@ import { s } from './strings';
 /** A piece of a template: literal text, or a placeholder bound to a column (or the row number). */
 export type Part = string | { column: number | 'row'; fallback: string | null };
 
-export type Compiled = { parts: Part[]; placeholders: number };
+export interface Compiled { parts: Part[]; placeholders: number }
 
-export type Letter = {
+export interface Letter {
   /** 1-based number of the data row the letter was made from. */
   row: number;
   /** File name for the zip, unique among the letters, ending in .txt. */
   name: string;
   text: string;
-};
+}
 
-export type MergeResult = {
+export interface MergeResult {
   letters: Letter[];
   /** Placeholders in the template, counted once each. */
   placeholders: number;
   /** Placeholders filled with nothing because the cell was empty and there was no fallback. */
   blanks: number;
-};
+}
 
 /** More rows than a person would read through, and well inside what a zip can hold. */
 export const MAX_ROWS = 10_000;

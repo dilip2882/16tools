@@ -17,9 +17,9 @@ import { s } from './strings';
 
 export const MAX_LINES = 300;
 
-export type DurationLine = { line: number; text: string; ms: number; running: number };
+export interface DurationLine { line: number; text: string; ms: number; running: number }
 
-export type DurationSum = { totalMs: number; lines: DurationLine[] };
+export interface DurationSum { totalMs: number; lines: DurationLine[] }
 
 /** Adds up one duration per line; blank lines are skipped. */
 export function sumDurations(inputs: Inputs): DurationSum {

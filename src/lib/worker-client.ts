@@ -7,7 +7,7 @@ import { abortError, ToolError } from './errors';
 import { comlinkNow, loadComlink } from './worker-comlink';
 import { s } from '@/strings/worker';
 
-export type WorkerClient<T> = {
+export interface WorkerClient<T> {
   /**
    * Runs a call that can be cancelled. Aborting the signal terminates the
    * worker (the only way to stop synchronous compute) and rejects with an
@@ -24,16 +24,16 @@ export type WorkerClient<T> = {
   run<R>(call: (api: Remote<T>) => Promise<R>, signal?: AbortSignal): Promise<R>;
   /** Stops the worker and frees its memory. Safe to call repeatedly. */
   terminate(): void;
-};
+}
 
-export type WorkerClientOptions = {
+export interface WorkerClientOptions {
   /**
    * Milliseconds of inactivity after the last call settles before the worker is
    * terminated to free its memory. Defaults to 60 seconds. Pass `0` for a
    * worker that holds session state across calls and manages its own lifetime.
    */
   idleMs?: number;
-};
+}
 
 const DEFAULT_IDLE_MS = 60_000;
 

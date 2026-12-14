@@ -28,7 +28,7 @@ export type LogicalSpec =
   | { type: 'TIME' | 'TIMESTAMP'; utc: boolean; unit: 'MILLIS' | 'MICROS' | 'NANOS' }
   | { type: 'INTEGER'; bitWidth: number; signed: boolean };
 
-type Annotations = {
+interface Annotations {
   name: string;
   repetition: Repetition;
   /** Converted type, by its Parquet name. */
@@ -36,7 +36,7 @@ type Annotations = {
   logical?: LogicalSpec;
   scale?: number;
   precision?: number;
-};
+}
 
 export type LeafSpec = Annotations & { physical: PhysicalType; typeLength?: number };
 export type GroupSpec = Annotations & { children: SchemaSpec[] };
@@ -45,7 +45,7 @@ export type SchemaSpec = LeafSpec | GroupSpec;
 /** A row is an object keyed by top-level column name; nested values follow the schema exactly. */
 export type Row = Record<string, unknown>;
 
-export type WriteOptions = {
+export interface WriteOptions {
   columns: SchemaSpec[];
   rows: Row[];
   /** Rows per row group, in order. Default: all rows in one group. */
@@ -56,7 +56,7 @@ export type WriteOptions = {
   compress?: Partial<Record<Codec, (bytes: Uint8Array) => Uint8Array>>;
   keyValues?: { key: string; value: string }[];
   createdBy?: string;
-};
+}
 
 const TYPE_IDS: Record<PhysicalType, number> = {
   BOOLEAN: 0,
@@ -298,7 +298,7 @@ function schemaElements(specs: SchemaSpec[]): TField[][] {
 
 /* ---- Shredding ---- */
 
-type LeafColumn = {
+interface LeafColumn {
   spec: LeafSpec;
   path: string[];
   maxDef: number;
@@ -306,7 +306,7 @@ type LeafColumn = {
   def: number[];
   rep: number[];
   values: unknown[];
-};
+}
 
 function leafColumns(specs: SchemaSpec[]): LeafColumn[] {
   const leaves: LeafColumn[] = [];

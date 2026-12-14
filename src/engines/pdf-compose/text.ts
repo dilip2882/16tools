@@ -6,14 +6,14 @@ import { absoluteVendorUrl, vendorUrls } from '@/lib/vendor/urls';
 import type { Block } from './model';
 import { s } from './strings';
 
-export type PlainTextOptions = {
+export interface PlainTextOptions {
   /**
    * Keep every line break as it is (code, poems, logs), or join the lines of
    * each paragraph and let them wrap (text from emails and editors that break
    * lines at a fixed width).
    */
   keepLineBreaks: boolean;
-};
+}
 
 /**
  * Lines per block when line breaks are kept. Blocks give the layout points to

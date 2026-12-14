@@ -4,7 +4,7 @@ import type { ExportFormat, ReminderChoice, RepeatChoice, TimezoneChoice } from 
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
-export type IcsDateValue = {
+export interface IcsDateValue {
   raw: string;
   allDay: boolean;
   utc: boolean;
@@ -17,23 +17,23 @@ export type IcsDateValue = {
   second: number;
   /** Epoch ms in UTC (or local-like UTC reference for floating dates) for sorting & duration math. */
   sortMs: number;
-};
+}
 
-export type IcsPerson = {
+export interface IcsPerson {
   name?: string;
   email: string;
   partstat?: string;
   role?: string;
-};
+}
 
-export type IcsAlarm = {
+export interface IcsAlarm {
   action: string;
   trigger: string;
   triggerLabel: string;
   description?: string;
-};
+}
 
-export type IcsEvent = {
+export interface IcsEvent {
   uid: string;
   summary: string;
   description?: string;
@@ -51,9 +51,9 @@ export type IcsEvent = {
   alarms: IcsAlarm[];
   categories: string[];
   rawLines: string[];
-};
+}
 
-export type ParsedCalendar = {
+export interface ParsedCalendar {
   name?: string;
   prodId?: string;
   version?: string;
@@ -69,11 +69,11 @@ export type ParsedCalendar = {
     latestLabel: string;
     spanDays: number;
   };
-};
+}
 
 export type ParseResult = { ok: true; calendar: ParsedCalendar } | { ok: false; error: string };
 
-export type BuilderDraft = {
+export interface BuilderDraft {
   summary: string;
   allDay: boolean;
   startDate: string; // YYYY-MM-DD
@@ -89,14 +89,14 @@ export type BuilderDraft = {
   reminder: ReminderChoice;
   url: string;
   description: string;
-};
+}
 
-type ContentLine = {
+interface ContentLine {
   name: string;
   params: Record<string, string>;
   value: string;
   raw: string;
-};
+}
 
 /** Unfold RFC 5545 folded lines (CRLF or LF followed by single space or horizontal tab). */
 export function unfoldIcsLines(text: string): string[] {

@@ -3,24 +3,24 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type FoundPhone = {
+export interface FoundPhone {
   /** The number as it appears, with runs of spaces closed up. */
   written: string;
   /** Every digit, without an international 00 prefix or a (0) trunk digit. */
   digits: string;
   /** Written with + or 00, so the digits start with a country calling code. */
   international: boolean;
-};
+}
 
 /** The options of the Phone numbers find, under the names its functions have always used. */
-export type PhoneOptions = {
+export interface PhoneOptions {
   format: Options['phoneFormat'];
   countryCode: string;
   dropTrunkZero: boolean;
   unique: boolean;
-};
+}
 
-export type PhoneResult = { output: string; notice: { tone: 'ok' | 'info'; text: string } };
+export interface PhoneResult { output: string; notice: { tone: 'ok' | 'info'; text: string } }
 
 const SPACE = '[ \\t\\u00A0]';
 const SEPARATOR = `(?:${SPACE}?[-./\\u2010-\\u2013]${SPACE}?|${SPACE}{1,2})`;

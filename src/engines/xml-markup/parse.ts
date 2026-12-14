@@ -11,9 +11,9 @@ import { code } from '@/lib/strings';
  * cannot overflow the call stack here.
  */
 
-export type XmlAttribute = { name: string; value: string; quote: '"' | "'" };
+export interface XmlAttribute { name: string; value: string; quote: '"' | "'" }
 
-export type XmlElement = {
+export interface XmlElement {
   kind: 'element';
   name: string;
   attributes: XmlAttribute[];
@@ -25,7 +25,7 @@ export type XmlElement = {
   /** Offsets of what lies between the start tag and the end tag. */
   contentStart: number;
   contentEnd: number;
-};
+}
 
 export type XmlNode =
   | XmlElement
@@ -66,7 +66,7 @@ export type XmlProblemCode =
   | 'misplacedDoctype'
   | 'tooDeep';
 
-export type XmlProblem = {
+export interface XmlProblem {
   code: XmlProblemCode;
   /** 1-based line and column (columns count characters, not UTF-16 units). */
   line: number;
@@ -77,9 +77,9 @@ export type XmlProblem = {
   /** For a mismatched end tag: the element that was open, and its line. */
   expected?: string;
   openedLine?: number;
-};
+}
 
-export type XmlStats = {
+export interface XmlStats {
   root: string;
   elements: number;
   attributes: number;
@@ -94,9 +94,9 @@ export type XmlStats = {
   encoding: string | null;
   /** True when a DOCTYPE may define entities this checker cannot see. */
   entitiesUnchecked: boolean;
-};
+}
 
-export type XmlDocument = { nodes: XmlNode[]; root: XmlElement };
+export interface XmlDocument { nodes: XmlNode[]; root: XmlElement }
 
 export type XmlParseResult =
   { ok: true; document: XmlDocument; stats: XmlStats } | { ok: false; problem: XmlProblem };

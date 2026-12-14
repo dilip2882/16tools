@@ -75,7 +75,7 @@ export function networkOf(value: number, prefix: number): number {
   return value - (value % size);
 }
 
-export type Ipv4Cidr = { address: number; prefix: number };
+export interface Ipv4Cidr { address: number; prefix: number }
 
 /**
  * Reads "a.b.c.d/24", "a.b.c.d/255.255.255.0" or "a.b.c.d 255.255.255.0".
@@ -102,7 +102,7 @@ export function parseIpv4Cidr(text: string, fallbackPrefix?: number): Ipv4Cidr {
   return { address, prefix: Number(suffix) };
 }
 
-export type Ipv4Block = {
+export interface Ipv4Block {
   network: number;
   broadcast: number;
   prefix: number;
@@ -113,7 +113,7 @@ export type Ipv4Block = {
   lastHost: number;
   /** Addresses that can be given to hosts: /31 links use both (RFC 3021), /32 is one host. */
   usable: number;
-};
+}
 
 export function ipv4Block(address: number, prefix: number): Ipv4Block {
   const size = blockSize(prefix);
@@ -149,12 +149,12 @@ export function rangeToCidrs(start: number, end: number): Ipv4Cidr[] {
   return blocks;
 }
 
-export type Ipv4Split = {
+export interface Ipv4Split {
   /** How many subnets of `newPrefix` fit in the network. */
   available: number;
   /** The first `limit` of them, as network addresses. */
   networks: number[];
-};
+}
 
 /** The subnets of `newPrefix` inside network/prefix, of which the first `limit` are listed. */
 export function splitIpv4(
@@ -206,7 +206,7 @@ const SPECIAL: readonly [string, number, Ipv4Kind][] = [
   ['240.0.0.0', 4, 'reserved'],
 ];
 
-export type Ipv4Classification = { kind: Ipv4Kind; block: string | null };
+export interface Ipv4Classification { kind: Ipv4Kind; block: string | null }
 
 export function classifyIpv4(value: number): Ipv4Classification {
   for (const [start, prefix, kind] of SPECIAL) {

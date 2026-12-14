@@ -51,7 +51,7 @@ function sampleFile(): File {
   return new File([bytes as Uint8Array<ArrayBuffer>], s.sampleName, { type: 'audio/wav' });
 }
 
-type Measured = { name: string; result: Loudness };
+interface Measured { name: string; result: Loudness }
 
 /*
  * A custom layout: the figures come with a loudness curve and a target the

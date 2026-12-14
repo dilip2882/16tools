@@ -8,7 +8,7 @@ import { s } from './strings';
 /** Events written into one day's box before the rest are counted as "+n more". */
 const EVENTS_PER_DAY = 3;
 
-type ViewProps = { sheet: CalendarSheet; options: Options };
+interface ViewProps { sheet: CalendarSheet; options: Options }
 
 function WeekHeader({ label }: { label: string }) {
   return (

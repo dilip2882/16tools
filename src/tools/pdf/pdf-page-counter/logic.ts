@@ -6,11 +6,11 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import { s } from './strings';
 
 /** What one PDF holds: its page count and its pages grouped by size. */
-export type FileCount = {
+export interface FileCount {
   pages: number;
   encrypted: boolean;
   sizes: { size: string; orientation: Orientation; count: number }[];
-};
+}
 
 export type CountResult =
   | { name: string; ok: true; count: FileCount }

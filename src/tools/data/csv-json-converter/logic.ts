@@ -11,7 +11,7 @@ import { s } from './strings';
 export type { CsvJsonOptions, Delimiter };
 export { looksLikeFormula, uniqueHeaders };
 
-export type ConversionResult = { output: string; summary: string };
+export interface ConversionResult { output: string; summary: string }
 
 /*
  * Parsing and writing belong to the CSV engine. This module chooses the

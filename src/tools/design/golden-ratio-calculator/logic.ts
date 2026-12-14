@@ -16,7 +16,7 @@ import { s } from './strings';
 /** The golden ratio, (1 + √5) / 2. */
 export const PHI = (1 + Math.sqrt(5)) / 2;
 
-export type GoldenSplit = { larger: number; smaller: number; timesPhi: number };
+export interface GoldenSplit { larger: number; smaller: number; timesPhi: number }
 
 /** Splits a length so that the whole is to the larger part as the larger is to the smaller. */
 export function goldenSplit(length: number): GoldenSplit {

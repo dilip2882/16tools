@@ -16,13 +16,13 @@
 
 export type FieldValue = string | number | boolean;
 
-type FieldBase = {
+interface FieldBase {
   label: string;
   /** One short sentence shown under the control. */
   help?: string;
   /** Show the field only when this returns true for the current values. */
   when?: (values: Record<string, FieldValue>) => boolean;
-};
+}
 
 export type ToggleField = FieldBase & { kind: 'toggle'; default: boolean };
 

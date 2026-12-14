@@ -17,11 +17,11 @@ import { s } from './strings';
  * directory (an RFC 4514 name), registeredId (an OID), otherName (its type OID
  * and, when it is a string, its value), other (x400Address, ediPartyName).
  */
-export type SanEntry = {
+export interface SanEntry {
   kind: 'dns' | 'ip' | 'email' | 'uri' | 'directory' | 'registeredId' | 'otherName' | 'other';
   value: string;
   unicode?: string;
-};
+}
 
 /** The most alternative names `parseSanList` accepts. */
 export const MAX_SANS = 100;
@@ -206,10 +206,10 @@ function ipText(bytes: Uint8Array): string {
   return toHex(bytes, ':');
 }
 
-type Asn1Like = {
+interface Asn1Like {
   valueBlock?: { value?: unknown; valueHexView?: Uint8Array; toString?: () => string };
   toBER?: () => ArrayBuffer;
-};
+}
 
 function asn1Hex(value: Asn1Like | undefined): string {
   return value?.toBER ? toHex(new Uint8Array(value.toBER()), '') : '';

@@ -64,7 +64,7 @@ function fold(word: string): string {
   return word.toLowerCase();
 }
 
-export type WordFrequency = { word: string; count: number; share: number };
+export interface WordFrequency { word: string; count: number; share: number }
 
 /**
  * The most frequent words, most frequent first and ties in alphabetical order,
@@ -99,7 +99,7 @@ export function uniqueWordCount(tokens: readonly WordToken[]): number {
   return seen.size;
 }
 
-export type DoubledWord = {
+export interface DoubledWord {
   /** The word as first written. */
   word: string;
   /** Times it appears in a row: 2 for "the the". */
@@ -107,7 +107,7 @@ export type DoubledWord = {
   /** From the start of the first copy to the end of the last. */
   start: number;
   end: number;
-};
+}
 
 /**
  * Words written twice or more in a row with only whitespace between them,
@@ -139,7 +139,7 @@ export function doubledWords(text: string, tokens: readonly WordToken[]): Double
   return found;
 }
 
-export type PhraseOptions = {
+export interface PhraseOptions {
   /** Shortest phrase, in words. At least 2. */
   minWords: number;
   /** Longest phrase, in words. */
@@ -148,17 +148,17 @@ export type PhraseOptions = {
   minCount: number;
   /** Keep phrases made only of common words ("of the", "it is"). */
   includeCommon: boolean;
-};
+}
 
-export type RepeatedPhrase = { phrase: string; words: number; count: number };
+export interface RepeatedPhrase { phrase: string; words: number; count: number }
 
-type FreqLevel = {
+interface FreqLevel {
   counts: Int32Array;
   firstPos: Int32Array;
   prefixIds: Int32Array;
   suffixIds: Int32Array;
   covered: Uint8Array;
-};
+}
 
 /**
  * Phrases of `minWords` to `maxWords` words that appear at least `minCount`

@@ -2,7 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 
-export type Rgb = { r: number; g: number; b: number };
+export interface Rgb { r: number; g: number; b: number }
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
@@ -87,7 +87,7 @@ export function readableOn(background: string, dark = '#111111', light = '#fffff
   return contrastRatio(background, dark) >= contrastRatio(background, light) ? dark : light;
 }
 
-export type ShadowLayer = {
+export interface ShadowLayer {
   x: number;
   y: number;
   blur: number;
@@ -95,7 +95,7 @@ export type ShadowLayer = {
   spread?: number;
   color: string;
   inset?: boolean;
-};
+}
 
 /** One layer of a box-shadow or text-shadow value. */
 export function shadowLayer(layer: ShadowLayer, kind: 'box' | 'text' = 'box'): string {

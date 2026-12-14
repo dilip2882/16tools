@@ -36,7 +36,7 @@ import {
 } from './logic';
 import { s } from './strings';
 
-type Open = { file: Blob; info: OpenedMp3 };
+interface Open { file: Blob; info: OpenedMp3 }
 
 const COVER_TYPES = ['image/jpeg', 'image/png', '.jpg', '.jpeg', '.png'];
 

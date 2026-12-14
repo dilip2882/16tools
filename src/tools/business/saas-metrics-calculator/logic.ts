@@ -7,7 +7,7 @@ import { s } from './strings';
 const MAX_AMOUNT = 1e13;
 const MAX_COUNT = 1e10;
 
-export type SaasMetrics = {
+export interface SaasMetrics {
   endMrr: number;
   arr: number;
   netNewMrr: number;
@@ -32,7 +32,7 @@ export type SaasMetrics = {
   ltvToCac: number | null;
   /** Months of a customer's gross profit needed to earn back its acquisition cost. */
   cacPaybackMonths: number | null;
-};
+}
 
 const ratio = (top: number, bottom: number): number | null => (bottom > 0 ? top / bottom : null);
 

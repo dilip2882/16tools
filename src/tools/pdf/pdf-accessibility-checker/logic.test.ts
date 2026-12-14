@@ -23,15 +23,15 @@ import {
 } from './logic';
 import { inspectAccessibility } from '@/engines/pdf-inspect';
 
-type Element = {
+interface Element {
   type: string;
   alt?: string;
   mcid?: number;
   page?: number;
   kids?: Element[];
-};
+}
 
-type Spec = {
+interface Spec {
   pages?: number;
   content?: string[];
   marked?: boolean;
@@ -47,7 +47,7 @@ type Spec = {
   linkOnPage?: number;
   roleMap?: Record<string, string>;
   encrypt?: number;
-};
+}
 
 const latin1 = (text: string) => Uint8Array.from(text, (c) => c.charCodeAt(0) & 255);
 

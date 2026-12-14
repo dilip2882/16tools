@@ -14,7 +14,7 @@ const LAYOUT = ['123A', '456B', '789C', '*0#D'] as const;
 
 export const MAX_KEYS = 200;
 
-export type DtmfKey = { key: string; low: number; high: number };
+export interface DtmfKey { key: string; low: number; high: number }
 export type DialItem = ({ kind: 'key' } & DtmfKey) | { kind: 'pause' };
 
 const KEYS = new Map<string, DtmfKey>();
@@ -78,7 +78,7 @@ export function parseDialString(text: string, letters: Options['letters']): Dial
   return items;
 }
 
-export type DialPlan = { spec: SynthSpec; items: DialItem[]; keys: number; seconds: number };
+export interface DialPlan { spec: SynthSpec; items: DialItem[]; keys: number; seconds: number }
 
 /**
  * The sound of the sequence: each key's two tones together for the tone

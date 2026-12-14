@@ -9,12 +9,12 @@
 
 export type PartKind = 'n' | 'a' | 'c';
 export type PartRole = 'bank' | 'branch' | 'account' | 'check' | 'type' | 'other';
-export type BbanPart = { role: PartRole; length: number; kind: PartKind };
+export interface BbanPart { role: PartRole; length: number; kind: PartKind }
 
-export type IbanCountry = {
+export interface IbanCountry {
   length: number;
   parts?: readonly BbanPart[];
-};
+}
 
 const p = (role: PartRole, length: number, kind: PartKind): BbanPart => ({ role, length, kind });
 

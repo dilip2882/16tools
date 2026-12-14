@@ -9,7 +9,7 @@ import { s } from './strings';
  * browser's buffer, so previewing a long track costs no more than its clip.
  */
 
-export type PreviewRequest = {
+export interface PreviewRequest {
   /** The part to play, in seconds of the track. */
   start: number;
   end: number;
@@ -23,14 +23,14 @@ export type PreviewRequest = {
   onEnd: () => void;
   /** Called with true when the device gives the browser no sound output, false when it does again. */
   onSilence: (silent: boolean) => void;
-};
+}
 
-export type Preview = {
+export interface Preview {
   /** Where the preview is, in seconds of the track. */
   position: () => number;
   /** Stops at once. Safe to call more than once. */
   stop: () => void;
-};
+}
 
 type ContextClass = new () => AudioContext;
 

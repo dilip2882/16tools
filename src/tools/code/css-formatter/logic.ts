@@ -6,7 +6,7 @@ import { byteLength } from '@/lib/text';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type CssResult = { output: string; summary?: string };
+export interface CssResult { output: string; summary?: string }
 
 const loadCsso = lazyLib(() => import('csso'));
 

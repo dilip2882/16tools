@@ -15,7 +15,7 @@ export const MAX_EVENTS = 500;
 export const MAX_EVENT_LENGTH = 80;
 
 /** One line of the events list. Without a year it comes back every year. */
-export type CalendarEvent = { year?: number; month: number; day: number; text: string };
+export interface CalendarEvent { year?: number; month: number; day: number; text: string }
 
 const WEEK_START: Record<Options['weekStart'], number> = { monday: 1, sunday: 7, saturday: 6 };
 
@@ -57,16 +57,16 @@ export function parseEvents(text: string): CalendarEvent[] {
   return events;
 }
 
-export type DayCell = { day: number; events: string[] };
+export interface DayCell { day: number; events: string[] }
 
-export type MonthSheet = {
+export interface MonthSheet {
   month: number;
   title: string;
   /** The ISO week of each row and its seven cells; null outside the month. */
   weeks: { isoWeek: number; cells: (DayCell | null)[] }[];
-};
+}
 
-export type CalendarSheet = {
+export interface CalendarSheet {
   title: string;
   weekdays: string[];
   weekdaysShort: string[];
@@ -75,7 +75,7 @@ export type CalendarSheet = {
   listed: { month: number; day: number; text: string }[];
   /** How many events in the list fall outside the months shown. */
   outside: number;
-};
+}
 
 export function buildCalendar(
   options: Options,

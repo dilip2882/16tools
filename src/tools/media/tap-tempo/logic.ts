@@ -14,7 +14,7 @@ import { s } from './strings';
  * The taps of the current run: the most recent times, in milliseconds on a
  * monotonic clock (`performance.now()`), and how many taps the run has had.
  */
-export type TapSeries = { readonly times: readonly number[]; readonly count: number };
+export interface TapSeries { readonly times: readonly number[]; readonly count: number }
 
 export const NO_TAPS: TapSeries = { times: [], count: 0 };
 
@@ -62,7 +62,7 @@ export function hasLapsed(series: TapSeries, now: number, pauseMs: number): bool
   return last !== undefined && now - last > pauseMs;
 }
 
-export type Tempo = {
+export interface Tempo {
   /** Beats a minute from the mean interval, unrounded. */
   bpm: number;
   /** Mean time between the taps used, in milliseconds. */
@@ -75,7 +75,7 @@ export type Tempo = {
   deviationMs: number;
   /** The deviation as a share of the mean interval (0.02 is 2 %). */
   spread: number;
-};
+}
 
 /**
  * The tempo of the last `averaged` taps: 60,000 divided by the mean interval

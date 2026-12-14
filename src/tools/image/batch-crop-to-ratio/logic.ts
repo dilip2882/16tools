@@ -5,7 +5,7 @@ import { clamp } from '@/lib/format';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Rect { x: number; y: number; width: number; height: number }
 
 /** Width divided by height for the chosen ratio. */
 export function ratioOf(options: Pick<Options, 'ratio' | 'ratioWidth' | 'ratioHeight'>): number {

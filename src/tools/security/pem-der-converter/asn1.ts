@@ -7,7 +7,7 @@
 
 export const MAX_DEPTH = 32;
 
-export type Node = {
+export interface Node {
   /** The first identifier byte: class, constructed bit and short tag number together. */
   tag: number;
   constructed: boolean;
@@ -16,7 +16,7 @@ export type Node = {
   /** Offset just past the content. */
   end: number;
   children: Node[];
-};
+}
 
 export class DerError extends Error {
   constructor(readonly reason: 'malformed' | 'deep') {

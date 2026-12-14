@@ -15,7 +15,7 @@ export const MAX_PREVIEW_LINES = 2_000;
 export type LineStyle = Options['style'];
 
 /** One file to hash: where it sits (its name, or its path in a chosen folder) and how big it is. */
-export type BatchFile = { path: string; size: number };
+export interface BatchFile { path: string; size: number }
 
 /**
  * Hashes the batch file at `index`. Resolves `null` when the file cannot be
@@ -65,14 +65,14 @@ export function listFileName(algorithm: AlgorithmId): string {
   return ALGORITHMS[algorithm].listName;
 }
 
-export type CreatedList = {
+export interface CreatedList {
   text: string;
   algorithm: AlgorithmId;
   files: number;
   bytes: number;
   /** Names written more than once: a checker cannot tell those files apart. */
   repeatedNames: string[];
-};
+}
 
 /** Hashes every file of the batch, in order, and writes the list. */
 export async function createList(
@@ -116,7 +116,7 @@ export async function createList(
 // ---------------------------------------------------------------------------
 // Reading a list
 
-export type ListEntry = {
+export interface ListEntry {
   /** Line number in the list, from 1. */
   line: number;
   /** The name as the list gives it, escapes undone. */
@@ -124,9 +124,9 @@ export type ListEntry = {
   /** Lower-case hex digest. */
   hex: string;
   algorithm: AlgorithmId;
-};
+}
 
-export type ParsedList = {
+export interface ParsedList {
   entries: ListEntry[];
   /** Numbers of the lines that are not checksum lines (blank and comment lines aside). */
   malformed: number[];
@@ -136,7 +136,7 @@ export type ParsedList = {
   conflicting: string[];
   /** The list is wrapped in a PGP clear signature, which is not checked. */
   signed: boolean;
-};
+}
 
 const HEX = /^[0-9a-fA-F]+$/;
 const HEX_CHAR = /[0-9a-fA-F]/;
@@ -160,7 +160,7 @@ function unescapeName(name: string): string | null {
   return out;
 }
 
-type Line = { name: string; hex: string; algorithm: AlgorithmId };
+interface Line { name: string; hex: string; algorithm: AlgorithmId }
 
 /** Reads one line in either format, or returns null when it is not a checksum line. */
 export function parseLine(raw: string): Line | null {
@@ -304,12 +304,12 @@ function only(list: readonly number[] | undefined): number | undefined {
   return list?.length === 1 ? list[0] : undefined;
 }
 
-export type Matching = {
+export interface Matching {
   /** For each entry, the batch file it names, or null when none is in the batch. */
   fileOf: (number | null)[];
   /** Batch files that no entry names. */
   unlisted: number[];
-};
+}
 
 /**
  * Pairs list lines with batch files. A file is found by its full path first;
@@ -361,7 +361,7 @@ export function matchFiles(entries: readonly ListEntry[], paths: readonly string
 
 export type Status = 'match' | 'changed' | 'unreadable' | 'missing' | 'unlisted';
 
-export type CheckResult = {
+export interface CheckResult {
   status: Status;
   /** The name in the list, or for an unlisted file its own path. */
   name: string;
@@ -371,9 +371,9 @@ export type CheckResult = {
   algorithm?: AlgorithmId;
   expected?: string;
   actual?: string;
-};
+}
 
-export type Verification = { results: CheckResult[]; counts: Record<Status, number> };
+export interface Verification { results: CheckResult[]; counts: Record<Status, number> }
 
 /**
  * Hashes each batch file that the list names, with the algorithm of each line

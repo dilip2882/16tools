@@ -12,7 +12,7 @@ export const MIN_SECONDS = 6;
 /** Multiples of the beat the comb listens to when scoring a tempo. */
 const COMB_MULTIPLES = 4;
 
-export type Envelope = { values: Float64Array; frameRate: number };
+export interface Envelope { values: Float64Array; frameRate: number }
 
 function at(acf: Float64Array, lag: number): number {
   const low = Math.floor(lag);
@@ -64,15 +64,15 @@ export function refinePeriod(acf: Float64Array, roughPeriod: number): number {
   return denominator > 0 ? numerator / denominator : roughPeriod;
 }
 
-export type TempoCandidate = { bpm: number; strength: number };
+export interface TempoCandidate { bpm: number; strength: number }
 
-export type TempoEstimate = {
+export interface TempoEstimate {
   bpm: number;
   /** 0 to 1: how far the winning tempo stands above the rest of the range. */
   clarity: number;
   /** Other tempos in the range that also fit, strongest first, with strength relative to the winner. */
   others: TempoCandidate[];
-};
+}
 
 /**
  * The tempo in [min, max) that best fits the autocorrelation. The range

@@ -11,7 +11,7 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Converted = { output: string; elements: number; dropped: number };
+export interface Converted { output: string; elements: number; dropped: number }
 
 /** Attribute names React spells differently from SVG, beyond the hyphen-to-camelCase rule. */
 const RENAMED: Readonly<Record<string, string>> = {
@@ -141,7 +141,7 @@ function paint(value: string, options: Options): string {
   return options.colorProp && !KEEP_PAINT.test(value.trim()) ? 'currentColor' : value;
 }
 
-type Context = { options: Options; elements: number; dropped: number };
+interface Context { options: Options; elements: number; dropped: number }
 
 function attributesOf(element: XmlElement, context: Context, isRoot: boolean): string[] {
   const { options } = context;

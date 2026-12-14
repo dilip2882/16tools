@@ -36,12 +36,12 @@ export function periodRate(yearlyPercent: number, unit: PeriodUnit): number {
   return (1 + yearlyPercent / 100) ** (1 / PERIODS_PER_YEAR[unit]) - 1;
 }
 
-export type PaybackPoint = {
+export interface PaybackPoint {
   /** Periods until the running total first reaches zero, interpolated within the period; null if never. */
   periods: number | null;
   /** The first period after the payback point whose running total is below zero again, if any. */
   fallsBackAt: number | null;
-};
+}
 
 /**
  * Cash flows arrive evenly through each period, so the payback point inside a period is where the
@@ -78,15 +78,15 @@ function firstDrop(
   return null;
 }
 
-export type PaybackRow = {
+export interface PaybackRow {
   period: number;
   flow: number;
   cumulative: number;
   present: number;
   cumulativePresent: number;
-};
+}
 
-export type PaybackResult = {
+export interface PaybackResult {
   flows: number[];
   rate: number;
   simple: PaybackPoint;
@@ -94,7 +94,7 @@ export type PaybackResult = {
   netCash: number;
   npv: number;
   rows: PaybackRow[];
-};
+}
 
 function cashFlowsOf(inputs: Inputs): number[] {
   if (inputs.pattern === 'varied') return parseCashFlows(inputs.flows);

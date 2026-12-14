@@ -22,13 +22,13 @@ export const ALPHA_THRESHOLD = 128;
 /** At most this many pixels feed the quantiser; more adds time and barely changes the palette. */
 const SAMPLE_PIXELS = 1_000_000;
 
-export type StillGifOptions = {
+export interface StillGifOptions {
   /** 2 to 256, the see-through entry included when the picture needs one. */
   colors: number;
   dither: Dither;
-};
+}
 
-export type StillGifReport = {
+export interface StillGifReport {
   /** Pixels that were neither fully clear nor fully solid (alpha 1 to 254). */
   partialPixels: number;
   /** Pixels that are see-through in the GIF (alpha under the threshold). */
@@ -39,9 +39,9 @@ export type StillGifReport = {
   paletteColors: number;
   /** True when colours had to be merged to fit the palette. */
   reduced: boolean;
-};
+}
 
-export type StillGif = { bytes: Uint8Array; report: StillGifReport };
+export interface StillGif { bytes: Uint8Array; report: StillGifReport }
 
 /** Throws before any pixel is read when a picture is past what GIF output takes here. */
 export function checkGifSize(width: number, height: number): void {
@@ -52,7 +52,7 @@ export function checkGifSize(width: number, height: number): void {
   }
 }
 
-type Census = { partialPixels: number; clearPixels: number; colors: number };
+interface Census { partialPixels: number; clearPixels: number; colors: number }
 
 /** Counts partial and clear pixels and the distinct colours of the solid ones (exactly). */
 export function census(rgba: Uint8Array | Uint8ClampedArray): Census {

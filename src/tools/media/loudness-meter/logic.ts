@@ -20,7 +20,7 @@ export {
   type Loudness,
 } from './loudness';
 
-export type Target = {
+export interface Target {
   label: string;
   /** LUFS. */
   loudness: number;
@@ -28,7 +28,7 @@ export type Target = {
   tolerance: number;
   /** dBTP. */
   ceiling: number;
-};
+}
 
 /** Widely used delivery targets. Labels name the kind of delivery, never a service. */
 export function standardTargets(): Target[] {
@@ -66,7 +66,7 @@ function signed(value: number): string {
   return value > 0 && Math.round(value * 10) !== 0 ? `+${text}` : text;
 }
 
-export type Judgement = {
+export interface Judgement {
   /** dB to add to land exactly on the target; null without an integrated figure. */
   gainDb: number | null;
   /** dBTP after that gain. */
@@ -76,7 +76,7 @@ export type Judgement = {
   peakOverDb: number;
   /** Turning it up to the target would push the true peak over the ceiling. */
   needsLimiting: boolean;
-};
+}
 
 export function judge(
   result: Pick<Loudness, 'integrated' | 'truePeak'>,

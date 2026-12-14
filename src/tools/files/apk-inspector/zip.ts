@@ -10,15 +10,15 @@ import { s } from './strings';
  */
 export type ReadRange = (offset: number, length: number) => Promise<Uint8Array>;
 
-export type ZipEntry = {
+export interface ZipEntry {
   name: string;
   method: number;
   compressedSize: number;
   size: number;
   localOffset: number;
-};
+}
 
-export type ZipDirectory = { entries: ZipEntry[]; directoryOffset: number };
+export interface ZipDirectory { entries: ZipEntry[]; directoryOffset: number }
 
 const EOCD = 0x06054b50;
 const ZIP64_LOCATOR = 0x07064b50;

@@ -5,7 +5,7 @@ import { s } from './strings';
 
 export type SplitMode = 'ranges' | 'each' | 'chunks';
 
-export type SplitOptions = {
+export interface SplitOptions {
   mode: SplitMode;
   /** For `ranges`: e.g. "1-3, 7, 10-". */
   ranges: string;
@@ -13,10 +13,10 @@ export type SplitOptions = {
   combine: boolean;
   /** For `chunks`: pages per output file. */
   chunkSize: number;
-};
+}
 
 /** One output document: its 0-based page indexes and a label for its file name. */
-export type PageGroup = { pages: number[]; label: string };
+export interface PageGroup { pages: number[]; label: string }
 
 function rangeLabel(first: number, last: number): string {
   return first === last ? `page-${first}` : `pages-${first}-${last}`;
@@ -94,7 +94,7 @@ export function planSplit(options: SplitOptions, pageCount: number): PageGroup[]
   }
 }
 
-export type SplitOutput = { name: string; data: Uint8Array<ArrayBuffer>; pages: number };
+export interface SplitOutput { name: string; data: Uint8Array<ArrayBuffer>; pages: number }
 
 /**
  * Says why an encrypted PDF was turned away. pdf-lib refuses them all alike,

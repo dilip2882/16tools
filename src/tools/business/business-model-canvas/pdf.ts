@@ -5,7 +5,7 @@ import type { TemplateId } from './options';
 import { s } from './strings';
 
 type FontFiles = Parameters<typeof fontkitMetrics>[0];
-type FontkitModule = { create(bytes: Uint8Array): unknown };
+interface FontkitModule { create(bytes: Uint8Array): unknown }
 
 const MAX_LISTED = 12;
 

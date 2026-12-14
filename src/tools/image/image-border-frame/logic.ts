@@ -1,10 +1,10 @@
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 
-export type Size = { width: number; height: number };
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Size { width: number; height: number }
+export interface Rect { x: number; y: number; width: number; height: number }
 
-export type FramePlan = {
+export interface FramePlan {
   width: number;
   height: number;
   /** The frame: the photo plus the border band. Filled with the border color, casts the shadow. */
@@ -19,7 +19,7 @@ export type FramePlan = {
   photo: Rect;
   photoRadius: number;
   shadow: { blur: number; offsetY: number; color: string } | null;
-};
+}
 
 const share = (value: number, unit: number) =>
   (Number.isFinite(value) ? Math.max(0, value) : 0) * unit;
@@ -64,13 +64,13 @@ export function planFrame(source: Size, options: Options): FramePlan {
 }
 
 /** The parts of a canvas path used to trace a rounded rectangle. */
-export type PathLike = {
+export interface PathLike {
   beginPath(): void;
   moveTo(x: number, y: number): void;
   lineTo(x: number, y: number): void;
   arcTo(x1: number, y1: number, x2: number, y2: number, radius: number): void;
   closePath(): void;
-};
+}
 
 /**
  * Traces a rectangle with round corners. Written with `arcTo` rather than `roundRect`, which older

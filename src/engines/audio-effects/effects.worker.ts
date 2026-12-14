@@ -2,7 +2,7 @@ import { encodeWav, type AudioData, type WavOutput } from '@/engines/audio-buffe
 import { exposeWorker, transfer } from '@/lib/worker';
 import { runChain, type ChainReport, type EffectStep } from './chain';
 
-export type WorkerRender = { wav: Uint8Array; report: ChainReport; source?: AudioData };
+export interface WorkerRender { wav: Uint8Array; report: ChainReport; source?: AudioData }
 
 const api = {
   /**

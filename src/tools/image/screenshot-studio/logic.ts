@@ -15,9 +15,9 @@ import { clamp } from '@/lib/format';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
-export type Point = { x: number; y: number };
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Size { width: number; height: number }
+export interface Point { x: number; y: number }
+export interface Rect { x: number; y: number; width: number; height: number }
 
 /* ------------------------------------------------------------------------ */
 /* The screenshot                                                             */
@@ -80,7 +80,7 @@ export function inkOn(hex: string): string {
 /* ------------------------------------------------------------------------ */
 
 /** A soft spot of color laid over a gradient, placed in fractions of the canvas. */
-export type Glow = { x: number; y: number; radius: number; color: string; alpha: number };
+export interface Glow { x: number; y: number; radius: number; color: string; alpha: number }
 
 export type Backdrop =
   | { kind: 'none' }
@@ -153,14 +153,14 @@ export const PRESETS = {
 
 export type PresetId = keyof typeof PRESETS;
 
-export type BackdropChoice = {
+export interface BackdropChoice {
   background: 'preset' | 'solid' | 'custom' | 'none';
   preset: string;
   solid: string;
   from: string;
   to: string;
   angle: number;
-};
+}
 
 /** The backdrop the options describe. A value that is not a color falls back to white. */
 export function backdropOf(choice: BackdropChoice): Backdrop {
@@ -228,7 +228,7 @@ export const ASPECTS = {
 export type AspectId = keyof typeof ASPECTS;
 export type BarStyle = 'none' | 'light' | 'dark';
 
-export type FrameOptions = {
+export interface FrameOptions {
   aspect: string;
   /** 0 to 30: the room around the frame, in percent of the screenshot's shorter side. */
   padding: number;
@@ -239,11 +239,11 @@ export type FrameOptions = {
   /** A translucent mat between the backdrop and the screenshot. */
   inset: boolean;
   bar: string;
-};
+}
 
-export type ShadowLayer = { blur: number; offsetY: number; alpha: number };
+export interface ShadowLayer { blur: number; offsetY: number; alpha: number }
 
-export type Layout = {
+export interface Layout {
   /** The whole picture, in layout units, always whole numbers. */
   canvas: Size;
   unit: number;
@@ -258,7 +258,7 @@ export type Layout = {
   screen: Rect;
   /** Soft and wide first, then tight and close. Empty with the shadow at 0. */
   shadow: readonly ShadowLayer[];
-};
+}
 
 const number = (value: number, min: number, max: number) =>
   clamp(Number.isFinite(value) ? value : min, min, max);
@@ -444,7 +444,7 @@ export type Handle = 'nw' | 'ne' | 'se' | 'sw' | 'from' | 'to';
 export const MARK_KINDS: readonly MarkKind[] = ['redact', 'box', 'arrow', 'badge'];
 
 /** The sizes marks are drawn at, in pixels of the screenshot. */
-export type Metrics = {
+export interface Metrics {
   /** The outline of a highlight box. */
   stroke: number;
   boxRadius: number;
@@ -454,7 +454,7 @@ export type Metrics = {
   badge: number;
   /** The side of one square of a pixelated area. */
   block: number;
-};
+}
 
 export function metricsOf(source: Size): Metrics {
   const unit = unitOf(source);
@@ -472,7 +472,7 @@ export function metricsOf(source: Size): Metrics {
 /* History                                                                    */
 /* ------------------------------------------------------------------------ */
 
-export type History = { past: readonly Marks[]; present: Marks };
+export interface History { past: readonly Marks[]; present: Marks }
 
 export const NO_MARKS: History = { past: [], present: [] };
 /** How many steps back are kept. */

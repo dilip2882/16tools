@@ -8,7 +8,7 @@ import type { PDFDocumentProxy } from '@/lib/vendor/pdfjs';
 import { checkPageSize, picturePixels, type Size } from './logic';
 import { s } from './strings';
 
-export type PagePicture = { blob: Blob; size: Size; reduced: boolean };
+export interface PagePicture { blob: Blob; size: Size; reduced: boolean }
 
 /** True when the canvas really holds the pixel at (x, y): a canvas past the browser's limit holds none. */
 function holds(context: CanvasRenderingContext2D, x: number, y: number): boolean {

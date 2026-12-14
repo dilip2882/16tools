@@ -17,7 +17,7 @@ export const MAX_SIDE = 1_000_000;
 /** One arcminute, the smallest detail typical (20/20) eyesight resolves. */
 const ARCMINUTE = Math.PI / (180 * 60);
 
-export type Resolution = {
+export interface Resolution {
   ppi: number;
   totalPixels: number;
   megapixels: number;
@@ -28,7 +28,7 @@ export type Resolution = {
   diagonalPixels: number;
   /** Viewing distance, in inches, beyond which single pixels cannot be told apart. */
   blendInches: number;
-};
+}
 
 export function resolve(inputs: Inputs): Resolution {
   const { width, height } = inputs;

@@ -10,11 +10,11 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 
-export type OrganizerPlan = {
+export interface OrganizerPlan {
   files: { name: string; pages: PageEntry[] }[];
   /** Set when there are several parts: they are packed into one ZIP of this name. */
   zipName?: string;
-};
+}
 
 /** How many PDFs the list will be saved as: one, or one per part when it is split. */
 export function partCount(list: PageList): number {

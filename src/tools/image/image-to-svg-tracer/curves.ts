@@ -31,7 +31,7 @@ const BLUNT_TIP = 2;
 /** A fitted curve may stray this much more than a straight edge: the jitter it averages out. */
 const FIT_SLACK = 0.3;
 
-export type Curve = {
+export interface Curve {
   /** Points on the path, x then y, in tenths of a pixel. A closed curve ends where it starts. */
   on: number[];
   /**
@@ -39,9 +39,9 @@ export type Curve = {
    * four times for a straight line.
    */
   control: number[];
-};
+}
 
-export type FitOptions = {
+export interface FitOptions {
   /** Farthest a simplified line may stray from the traced edge, in pixels. */
   tolerance: number;
   /** 0 for straight edges only; up to 1 to curve through all but the sharpest corners. */
@@ -51,7 +51,7 @@ export type FitOptions = {
   /** The picture's size, whose four corners always stay sharp. */
   width: number;
   height: number;
-};
+}
 
 /** The turn a vertex needs to stay a corner, in radians: from 10° to 120° as smoothing rises. */
 export function cornerAngle(smoothing: number): number {
@@ -231,7 +231,7 @@ function pointAlong(
 const tenths = (value: number) => Math.round(value * 10);
 
 /** A sharp corner: where it is drawn, and the stretch of the chain it stands for. */
-type Corner = { x: number; y: number; from: number; to: number };
+interface Corner { x: number; y: number; from: number; to: number }
 
 /** Where the line through `a` towards `b` meets the line through `d` towards `c`, if they do. */
 function meet(

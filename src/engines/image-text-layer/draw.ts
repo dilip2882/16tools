@@ -14,11 +14,11 @@ const FONT_STACK: Record<FontFamily, string> = {
   handwriting: code`"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive`,
 };
 
-export type FontStyle = {
+export interface FontStyle {
   family: FontFamily;
   bold?: boolean;
   italic?: boolean;
-};
+}
 
 export type TextStyle = FontStyle & {
   color: string;
@@ -50,13 +50,13 @@ export function canvasMeasure(style: FontStyle): Measure {
   };
 }
 
-export type LinesBox = {
+export interface LinesBox {
   /** Top-left corner of the block. */
   x: number;
   y: number;
   /** Width the lines are aligned within. */
   width: number;
-};
+}
 
 function paintLines(
   context: Context2D,

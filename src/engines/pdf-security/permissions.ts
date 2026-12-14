@@ -20,12 +20,12 @@ export const CHANGING_LEVELS: readonly ChangingLevel[] = [
 ];
 
 /** The permissions a person chooses for a new file. */
-export type PdfPermissions = {
+export interface PdfPermissions {
   printing: PrintingLevel;
   changing: ChangingLevel;
   /** Copy or extract text and images. */
   copying: boolean;
-};
+}
 
 export const ALLOW_EVERYTHING: Readonly<PdfPermissions> = Object.freeze({
   printing: 'full',

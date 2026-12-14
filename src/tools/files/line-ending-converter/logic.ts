@@ -18,7 +18,7 @@ const LF = 0x0a;
 // Zero bytes in this much of an unmarked file mean it is not single-byte text.
 const BINARY_SNIFF = 64 * 1024;
 
-type Layout = { start: number; width: 1 | 2 | 4; littleEndian: boolean };
+interface Layout { start: number; width: 1 | 2 | 4; littleEndian: boolean }
 
 function layoutOf(bytes: Uint8Array, name: string): Layout {
   const bom = detectBom(bytes);

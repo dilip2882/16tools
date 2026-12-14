@@ -45,7 +45,7 @@ const worker = createWorkerClient<ConvertWorkerApi>(
 
 const PREVIEW_WIDTH = 480;
 
-type Done = { conversion: Conversion; name: string; inputs: object };
+interface Done { conversion: Conversion; name: string; inputs: object }
 type Job =
   | { state: 'idle' }
   | { state: 'running'; progress: number | null; label: string }

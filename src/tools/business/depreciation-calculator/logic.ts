@@ -6,7 +6,7 @@ import { s } from './strings';
 
 export type Method = 'straight' | 'declining' | 'syd';
 
-export type DepreciationInput = {
+export interface DepreciationInput {
   cost: number;
   salvage: number;
   /** Useful life in whole years. */
@@ -18,22 +18,22 @@ export type DepreciationInput = {
   switchToStraight: boolean;
   /** Months the asset is in use in the first financial year, 1 to 12. */
   firstYearMonths: number;
-};
+}
 
-export type DepreciationYear = {
+export interface DepreciationYear {
   year: number;
   depreciation: number;
   accumulated: number;
   bookValue: number;
-};
+}
 
-export type DepreciationResult = {
+export interface DepreciationResult {
   years: DepreciationYear[];
   total: number;
   finalBookValue: number;
   /** What declining balance without the switch leaves above salvage. Zero otherwise. */
   shortfall: number;
-};
+}
 
 const MAX_COST = 1e12;
 

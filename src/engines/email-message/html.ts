@@ -19,7 +19,7 @@ import { code } from '@/lib/strings';
 import type { EmailFile } from './types';
 
 /** A link in the message: where it really goes, and what it says. */
-export type EmailLink = {
+export interface EmailLink {
   href: string;
   /** The link's visible text, trimmed and shortened to 200 characters. */
   text: string;
@@ -27,9 +27,9 @@ export type EmailLink = {
   host: string | null;
   /** The visible text is itself an address on another site than the one the link opens. */
   mismatch: boolean;
-};
+}
 
-export type SecuredHtml = {
+export interface SecuredHtml {
   /** HTML with no reference outside the message. Still display it only through <SafeHtml>. */
   html: string;
   /** Images that would have been fetched (remote, relative or `srcset` sources, `background` attributes). */
@@ -48,7 +48,7 @@ export type SecuredHtml = {
   linkCount: number;
   /** How many of all the links have text naming another address than the one they open. */
   mismatchedLinks: number;
-};
+}
 
 export const MAX_LINKS = 1000;
 

@@ -14,7 +14,7 @@ import { s } from './strings';
 
 export type Country = 'us' | 'gb' | 'de' | 'fr';
 
-export type Holiday = { date: CalendarDate; name: string };
+export interface Holiday { date: CalendarDate; name: string }
 
 /** Easter Sunday in the Gregorian calendar (the anonymous Gregorian computus). */
 export function easterSunday(year: number): CalendarDate {

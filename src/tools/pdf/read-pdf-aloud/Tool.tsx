@@ -180,7 +180,7 @@ function problemText(problem: QueueProblem): string {
   }
 }
 
-type Doc = { name: string; book: SentenceBook; language: string | null };
+interface Doc { name: string; book: SentenceBook; language: string | null }
 
 /** What a screen reader hears when reading starts, pauses, stops or ends; not every sentence. */
 const LIVE: Record<QueueState['status'], string> = {

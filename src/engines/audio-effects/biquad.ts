@@ -29,7 +29,7 @@ export {
 };
 
 /** Second-order section, normalised so that a0 is 1. */
-export type Biquad = { b0: number; b1: number; b2: number; a1: number; a2: number };
+export interface Biquad { b0: number; b1: number; b2: number; a1: number; a2: number }
 
 /**
  * Coefficients from the audio-EQ formulas (bilinear transform of the analogue

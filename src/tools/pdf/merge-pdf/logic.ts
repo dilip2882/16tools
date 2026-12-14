@@ -3,7 +3,7 @@ import { openPdf } from '@/lib/vendor/pdfjs';
 import { pageCopier } from './copy-pages';
 import { s } from './strings';
 
-export type PdfInput = { name: string; data: Uint8Array | ArrayBuffer };
+export interface PdfInput { name: string; data: Uint8Array | ArrayBuffer }
 
 function isEncryptionError(cause: unknown): boolean {
   return /encrypt/i.test(cause instanceof Error ? cause.message : String(cause));

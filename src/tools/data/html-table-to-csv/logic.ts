@@ -10,7 +10,7 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type ExtractResult = { output: string; summary: string; notes: string[] };
+export interface ExtractResult { output: string; summary: string; notes: string[] }
 
 function toWrite(table: HtmlTable, options: Options): TableToWrite {
   const header =

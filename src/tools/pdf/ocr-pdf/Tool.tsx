@@ -62,9 +62,9 @@ const worker = createWorkerClient<OcrPdfWorkerApi>(
   { idleMs: 0 },
 );
 
-type Source = { blob: Blob; name: string; warning: string | null };
-type Progress = { fraction: number | null; label: string };
-type Result = { readout: ReadoutData; output: Blob; name: string };
+interface Source { blob: Blob; name: string; warning: string | null }
+interface Progress { fraction: number | null; label: string }
+interface Result { readout: ReadoutData; output: Blob; name: string }
 type Report = (progress: Progress) => void;
 type Reply<K extends keyof OcrPdfWorkerApi> = Awaited<ReturnType<OcrPdfWorkerApi[K]>>;
 

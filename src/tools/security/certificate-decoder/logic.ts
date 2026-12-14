@@ -25,22 +25,22 @@ export const MAX_CERTIFICATES = 50;
 
 const DAY = 86_400_000;
 
-export type Validity = {
+export interface Validity {
   notBefore: Date;
   notAfter: Date;
   status: 'current' | 'expired' | 'notYetValid';
   /** Whole days left, since expiry, or until the start, by status. */
   days: number;
-};
+}
 
 export type SelfSigned = 'yes' | 'no' | 'badSignature' | 'unchecked';
 
-export type ExtensionInfo = { oid: string; critical: boolean };
+export interface ExtensionInfo { oid: string; critical: boolean }
 
 /** A decoded value of a known extension, or null when the bytes could not be read. */
 type Decoded<T> = { critical: boolean; value: T | null } | null;
 
-export type CertificateReport = {
+export interface CertificateReport {
   index: number;
   version: number;
   serial: { hex: string; negative: boolean };
@@ -60,14 +60,14 @@ export type CertificateReport = {
   fingerprints: { sha1: string; sha256: string };
   /** Bytes after the certificate in its block (an OpenSSL trusted certificate's trust settings). */
   extraBytes: number;
-};
+}
 
-export type BlockNote = { index: number; tone: Tone; text: string };
+export interface BlockNote { index: number; tone: Tone; text: string }
 
-export type DecodeResult = {
+export interface DecodeResult {
   certificates: CertificateReport[];
   notes: BlockNote[];
-};
+}
 
 const PRIVATE_KEY_LABELS = new Set([
   'PRIVATE KEY',
@@ -147,10 +147,10 @@ function timeProblem(tagNumber: number, text: string, date: Date): string | null
  * returns the reason they cannot be shown, or null when they can.
  */
 function validityProblem({ asn1js }: Pki, certificate: Certificate): string | null {
-  type Node = {
+  interface Node {
     idBlock: { tagClass: number; tagNumber: number };
     valueBlock: { value?: Node[]; valueHexView?: Uint8Array };
-  };
+  }
   const tbs = asn1js.fromBER(certificate.tbsView).result as unknown as Node;
   const isTime = (node: Node) =>
     node.idBlock.tagClass === 1 && (node.idBlock.tagNumber === 23 || node.idBlock.tagNumber === 24);

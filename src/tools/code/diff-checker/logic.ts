@@ -3,10 +3,10 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type SkipRow = { kind: 'skip'; count: number };
+export interface SkipRow { kind: 'skip'; count: number }
 export type ViewRow = DiffRow | SkipRow;
 
-export type Comparison = {
+export interface Comparison {
   rows: ViewRow[];
   added: number;
   removed: number;
@@ -14,7 +14,7 @@ export type Comparison = {
   identical: boolean;
   /** Rows before the display cap was applied. */
   total: number;
-};
+}
 
 /** Unchanged lines kept around each change when the rest are folded away. */
 export const CONTEXT = 3;

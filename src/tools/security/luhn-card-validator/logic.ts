@@ -34,12 +34,12 @@ export function luhnCheckDigit(payload: string): string {
   return String((10 - (luhnSum(payload, true) % 10)) % 10);
 }
 
-type Network = {
+interface Network {
   name: string;
   /** Inclusive prefix ranges; both ends have the same number of digits. */
   ranges: [string, string][];
   lengths: number[];
-};
+}
 
 const span = (min: number, max: number) => Array.from({ length: max - min + 1 }, (_, i) => min + i);
 
@@ -119,7 +119,7 @@ const NETWORKS: Network[] = [
   { name: s.dankort, ranges: [['5019', '5019']], lengths: [16] },
 ];
 
-export type NetworkMatch = { name: string; lengths: number[]; lengthOk: boolean };
+export interface NetworkMatch { name: string; lengths: number[]; lengthOk: boolean }
 
 /** The network whose most specific prefix range contains the number, if any. */
 export function detectNetwork(digits: string): NetworkMatch | null {
@@ -162,14 +162,14 @@ export function groupDigits(digits: string): string {
   return digits.replaceAll(/(\d{4})(?=\d)/g, '$1 ');
 }
 
-export type CardCheck = {
+export interface CardCheck {
   digits: string;
   valid: boolean;
   checkDigit: string;
   expectedCheckDigit: string;
   network: NetworkMatch | null;
   cardLength: boolean;
-};
+}
 
 export function checkCard(digits: string): CardCheck {
   const payload = digits.slice(0, -1);

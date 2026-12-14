@@ -44,7 +44,7 @@ const MAX_TAG_BODY = 0x0fffffff;
 /** How many further ID3v2 tags after the first are stepped over. */
 const MAX_EXTRA_TAGS = 16;
 
-export type TagFields = {
+export interface TagFields {
   title: string;
   artist: string;
   album: string;
@@ -55,7 +55,7 @@ export type TagFields = {
   genre: string;
   composer: string;
   comment: string;
-};
+}
 
 export const FIELD_NAMES = [
   'title',
@@ -70,16 +70,16 @@ export const FIELD_NAMES = [
   'comment',
 ] as const satisfies readonly (keyof TagFields)[];
 
-export type Cover = {
+export interface Cover {
   data: Uint8Array;
   mime: string;
   /** APIC picture type: 3 is the front cover. */
   type: number;
   description: string;
-};
+}
 
 /** A frame that is carried over, or not, described for the person. */
-export type FrameNote = { id: string; detail?: string; reason?: LostReason };
+export interface FrameNote { id: string; detail?: string; reason?: LostReason }
 
 export type LostReason =
   | { kind: DropReason }
@@ -90,7 +90,7 @@ export type LostReason =
   | { kind: 'offset-unchecked' }
   | { kind: 'offset-past-end' };
 
-export type OpenedMp3 = {
+export interface OpenedMp3 {
   name: string;
   size: number;
   fields: TagFields;
@@ -124,7 +124,7 @@ export type OpenedMp3 = {
   audioEnd: number;
   commentLanguage: string;
   commentDescription: string;
-};
+}
 
 export const EMPTY_FIELDS: TagFields = {
   title: '',

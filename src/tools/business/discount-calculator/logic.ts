@@ -4,18 +4,18 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type Discount = { kind: 'percent' | 'amount'; value: number; text: string };
+export interface Discount { kind: 'percent' | 'amount'; value: number; text: string }
 
 export type DiscountStep = Discount & { off: number; after: number };
 
-export type DiscountResult = {
+export interface DiscountResult {
   price: number;
   final: number;
   saved: number;
   /** Saving as a fraction of the original price. */
   share: number;
   steps: DiscountStep[];
-};
+}
 
 const MAX_AMOUNT = 1e13;
 const MAX_DISCOUNTS = 20;

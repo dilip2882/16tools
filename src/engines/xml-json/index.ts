@@ -24,7 +24,7 @@ import { s } from './strings';
 
 export type AttributeStyle = 'prefix' | 'group' | 'drop';
 
-export type XmlToJsonOptions = {
+export interface XmlToJsonOptions {
   attributes: AttributeStyle;
   /** Put before attribute names in `prefix` style. May be empty. */
   prefix: string;
@@ -38,14 +38,14 @@ export type XmlToJsonOptions = {
   detectTypes: boolean;
   /** Remove leading and trailing whitespace from text. */
   trim: boolean;
-};
+}
 
-export type XmlToJsonResult = {
+export interface XmlToJsonResult {
   value: Record<string, unknown>;
   elements: number;
   /** References to entities a DOCTYPE defines. They are kept as written. */
   customEntities: number;
-};
+}
 
 export const GROUP_KEY = '@attributes';
 
@@ -162,7 +162,7 @@ export function xmlToJson(xml: string, options: XmlToJsonOptions): XmlToJsonResu
   return { value, elements: counter.elements, customEntities: counter.custom };
 }
 
-export type JsonToXmlOptions = {
+export interface JsonToXmlOptions {
   /** The root element's name when one is needed. */
   root: string;
   /** When the JSON is an object with a single key that holds an object or a value, use that key as the root. */
@@ -175,16 +175,16 @@ export type JsonToXmlOptions = {
   itemName: string;
   indent: '' | '  ' | '    ' | '\t';
   declaration: boolean;
-};
+}
 
-export type JsonToXmlResult = {
+export interface JsonToXmlResult {
   xml: string;
   elements: number;
   /** Keys that were not valid XML names and were changed. */
   renamed: number;
   /** Characters XML cannot hold that were replaced with U+FFFD. */
   replacedCharacters: number;
-};
+}
 
 // Simplified to the ASCII and common Unicode letters most JSON keys use; anything outside is
 // replaced with an underscore so the result is always well formed.
@@ -216,13 +216,13 @@ export function toXmlName(name: string): string {
 const NOT_XML_CHAR =
   /([\uD800-\uDBFF][\uDC00-\uDFFF])|[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF\uD800-\uDFFF]/g;
 
-type WriteState = {
+interface WriteState {
   options: JsonToXmlOptions;
   lines: string[];
   elements: number;
   renamed: number;
   replaced: number;
-};
+}
 
 function clean(text: string, state: WriteState): string {
   return text.replaceAll(NOT_XML_CHAR, (_match, pair?: string) => {

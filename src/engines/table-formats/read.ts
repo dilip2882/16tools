@@ -8,7 +8,7 @@ import { s } from './strings';
 /** Column alignment as a Markdown separator row writes it; null when none is given. */
 export type Alignment = 'left' | 'center' | 'right' | null;
 
-export type ReadTable = {
+export interface ReadTable {
   /** Every row has the same number of cells. */
   rows: string[][];
   /**
@@ -18,7 +18,7 @@ export type ReadTable = {
   header: boolean | null;
   /** Column alignments, when the format records them. */
   alignments?: Alignment[];
-};
+}
 
 /** Pads every row with empty cells to the width of the widest. */
 export function padRows(rows: string[][]): string[][] {

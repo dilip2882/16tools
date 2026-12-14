@@ -53,11 +53,11 @@ export function patternBytes(text: string): Uint8Array {
   return bytes;
 }
 
-export type ChunkSource = {
+export interface ChunkSource {
   size: number;
   /** The bytes from `offset`, at most CHUNK_BYTES of them. */
   chunk(offset: number): Uint8Array<ArrayBuffer>;
-};
+}
 
 /**
  * The content of the file, a chunk at a time, so no more than one chunk is

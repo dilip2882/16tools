@@ -43,14 +43,14 @@ function sameTypes(a: readonly EncodeType[] | null, b: readonly EncodeType[]): b
   return a !== null && a.length === b.length && a.every((type, index) => type === b[index]);
 }
 
-export type WritableFormat<F extends Fields> = {
+export interface WritableFormat<F extends Fields> {
   /** The fields with the format choice narrowed to what this browser writes. Null until known. */
   fields: F | null;
   /** Formats the choice would offer that this browser cannot write, in the field's order. */
   unwritable: EncodeType[];
   /** A format a preset starts from that cannot be written here, and the label of the one used. */
   replaced: { asked: EncodeType; used: string } | null;
-};
+}
 
 /**
  * Narrows the choice `fields[key]` to the formats this browser writes. `typeOf` maps each option

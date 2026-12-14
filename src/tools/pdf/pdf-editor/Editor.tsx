@@ -178,8 +178,8 @@ const TOOLS = [
   { value: 'whiteout', label: s.toolWhiteoutLong, caption: s.toolWhiteout, Icon: Eraser },
 ] as const;
 
-type Progress = { fraction: number | null; label: string };
-type Saved = {
+interface Progress { fraction: number | null; label: string }
+interface Saved {
   name: string;
   blob: Blob;
   edits: number;
@@ -188,7 +188,7 @@ type Saved = {
   reduced: { count: number; dpi: number } | null;
   imageRuns: number;
   hadDigitalSignature: boolean;
-};
+}
 
 const markIdOf = (target: EventTarget | null): string | null =>
   target instanceof Element

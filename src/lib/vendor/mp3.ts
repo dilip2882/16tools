@@ -53,12 +53,12 @@ export type EncodeMp3Options = {
     }
 );
 
-export type Mp3Settings = {
+export interface Mp3Settings {
   /** The sample rate the MP3 will have. */
   sampleRate: number;
   /** The bitrate it will have, for a constant bitrate. */
   bitrateKbps?: number;
-};
+}
 
 /** What an MP3 made with these options will be: its sample rate and bitrate. */
 export function mp3Settings(options: { sampleRate: number; bitrateKbps?: number }): Mp3Settings {

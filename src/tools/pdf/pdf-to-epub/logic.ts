@@ -12,10 +12,10 @@ import { s } from './strings';
 export const MAX_PAGES = 5000;
 
 /** One page's lines, top first, as `layoutLines` from the pdf-text engine gives them. */
-export type PageLines = { number: number; lines: TextLine[] };
+export interface PageLines { number: number; lines: TextLine[] }
 
 /** A bookmark, resolved to a page (one-based) and, where the PDF says, a height on it. */
-export type OutlineEntry = { title: string; page: number; top: number | null; depth: number };
+export interface OutlineEntry { title: string; page: number; top: number | null; depth: number }
 
 // ---------------------------------------------------------------- text
 
@@ -103,7 +103,7 @@ export function lineBodySize(pages: readonly PageLines[]): number {
 /** How many lines from each edge of a page can be furniture. */
 const EDGE_DEPTH = 2;
 
-export type Furniture = { pages: PageLines[]; dropped: number };
+export interface Furniture { pages: PageLines[]; dropped: number }
 
 /**
  * Drops page numbers and running headers and footers. The rule, as the option
@@ -175,7 +175,7 @@ export function dropFurniture(pages: readonly PageLines[]): Furniture {
 // ---------------------------------------------------------------- words split across lines
 
 /** Words the document spells whole, and compounds it spells with a hyphen, both lower case. */
-export type Vocabulary = { plain: Set<string>; compound: Set<string> };
+export interface Vocabulary { plain: Set<string>; compound: Set<string> }
 
 const EDGE_PUNCTUATION = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
 const PLAIN_WORD = /^[\p{L}\p{M}]+$/u;
@@ -271,9 +271,9 @@ export function joinLines(lines: readonly string[], vocabulary: Vocabulary): str
 // ---------------------------------------------------------------- paragraphs
 
 /** A paragraph or a heading (`heading` 1 to 3; 0 for body text). */
-export type Para = { heading: number; text: string; page: number; y: number; size: number };
+export interface Para { heading: number; text: string; page: number; y: number; size: number }
 
-type Draft = { heading: number; lines: string[]; page: number; y: number; size: number };
+interface Draft { heading: number; lines: string[]; page: number; y: number; size: number }
 
 const SENTENCE_END = /[.!?:;…"”’»)\]]$/u;
 
@@ -333,7 +333,7 @@ export function paragraphs(pages: readonly PageLines[], vocabulary: Vocabulary):
 export type ChapterSource = 'bookmarks' | 'headings' | 'pages';
 
 /** `titled`: the first paragraph is the chapter's title and is shown as its heading. */
-export type Chapter = { title: string; paras: Para[]; titled: boolean };
+export interface Chapter { title: string; paras: Para[]; titled: boolean }
 
 const MAX_TITLE = 300;
 
@@ -492,7 +492,7 @@ export function requireText(pages: readonly PageLines[]): void {
   }
 }
 
-export type Structure = {
+export interface Structure {
   chapters: Chapter[];
   source: ChapterSource;
   /** Sources tried, in order, that the document did not have. */
@@ -501,7 +501,7 @@ export type Structure = {
   dropped: number;
   /** Pages with no text at all, one-based. */
   emptyPages: number[];
-};
+}
 
 /**
  * The whole book: furniture dropped (if asked), paragraphs rebuilt, chapters

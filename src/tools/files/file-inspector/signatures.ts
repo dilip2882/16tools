@@ -22,7 +22,7 @@ export type Kind =
 /** Formats that share a container, so a different extension of the same family is plausible. */
 export type Family = 'zip' | 'ole' | 'isobmff' | 'riff' | 'matroska' | 'ogg' | 'text';
 
-export type Detected = {
+export interface Detected {
   /** Stable id of the format, used to choose metadata readers. */
   id: string;
   /** The format's own name. */
@@ -32,7 +32,7 @@ export type Detected = {
   /** Extensions this format is saved with, the usual one first. */
   exts: readonly string[];
   family?: Family;
-};
+}
 
 export const FAMILY_EXTS: Record<Family, readonly string[]> = {
   zip: [
@@ -156,7 +156,7 @@ export const FAMILY_EXTS: Record<Family, readonly string[]> = {
   ],
 };
 
-type Rule = { test: (b: Uint8Array) => boolean; type: Detected };
+interface Rule { test: (b: Uint8Array) => boolean; type: Detected }
 
 function at(bytes: Uint8Array, offset: number, pattern: string | readonly number[]): boolean {
   const length = pattern.length;

@@ -60,28 +60,28 @@ export type PlacedItem =
     }
   | { kind: 'link'; x: number; y: number; width: number; height: number; url: string };
 
-export type LaidOutPage = {
+export interface LaidOutPage {
   /** Drawn first: code and header backgrounds, quote bars. */
   back: PlacedItem[];
   items: PlacedItem[];
-};
+}
 
-export type OutlineEntry = { title: string; level: number; page: number; y: number };
+export interface OutlineEntry { title: string; level: number; page: number; y: number }
 
-export type Layout = {
+export interface Layout {
   pages: LaidOutPage[];
   outline: OutlineEntry[];
   images: ImageBlock[];
   /** Characters no available font can draw, in the order first met. */
   missing: string[];
-};
+}
 
-export type LayoutOptions = {
+export interface LayoutOptions {
   signal?: AbortSignal;
   onProgress?: (fraction: number) => void;
   /** Most pages a document may have. */
   maxPages?: number;
-};
+}
 
 export const MAX_PAGES = 2000;
 
@@ -92,13 +92,13 @@ const CELL_PADDING = 0.35;
 const QUOTE_INDENT = 1.1;
 const PX_TO_PT = 0.75;
 
-type Decoration = { kind: 'code' | 'quote'; x: number; width: number; start: number };
+interface Decoration { kind: 'code' | 'quote'; x: number; width: number; start: number }
 /**
  * Where a list item's first line landed: its page and baseline, and `item`,
  * the place in that page's items where the line begins, so the item's number
  * can be put before its text and read in that order.
  */
-type Probe = { page: number; baseline: number; size: number; filled: boolean; item: number };
+interface Probe { page: number; baseline: number; size: number; filled: boolean; item: number }
 
 class Flow {
   readonly pages: LaidOutPage[] = [];
@@ -328,7 +328,7 @@ function paragraphGap(flow: Flow, depth: number): number {
   return flow.base * (flow.setup.paragraphSpacing ?? 0.75);
 }
 
-type Context = { x: number; width: number; depth: number; listDepth: number };
+interface Context { x: number; width: number; depth: number; listDepth: number }
 
 function layoutHeading(flow: Flow, block: Extract<Block, { type: 'heading' }>, ctx: Context) {
   const size = flow.base * (HEADING_SCALE[block.level - 1] ?? 1);

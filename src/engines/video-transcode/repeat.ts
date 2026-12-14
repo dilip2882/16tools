@@ -232,7 +232,7 @@ export function boomerangSpan(
 }
 
 /** How a repeat or a boomerang is laid out in the output, worked out from the file's frames. */
-export type PassShape = {
+export interface PassShape {
   count: number;
   /** One pass forwards, in output seconds. */
   pass: number;
@@ -243,7 +243,7 @@ export type PassShape = {
   backward: { from: number; to: number } | null;
   /** A copied repeat: the closed range of video samples written each pass. */
   range: SampleRange | null;
-};
+}
 
 /**
  * The layout of a plan with `repeat`, from the video track's table (needed for a copy and for a

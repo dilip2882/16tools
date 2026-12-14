@@ -10,12 +10,12 @@
  */
 import { luhnValid, mod11_10Valid, mod97, weightedSum } from '@/engines/check-digits';
 
-export type VatRule = {
+export interface VatRule {
   /** Example of the shape, for messages: "U12345678". */
   shape: string;
   pattern: RegExp;
   check: (body: string) => boolean | null;
-};
+}
 
 function digit(text: string, index: number): number {
   return text.charCodeAt(index) - 48;

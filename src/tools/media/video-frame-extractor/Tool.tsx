@@ -35,7 +35,7 @@ import { s } from './strings';
  * this page); each is encoded as soon as it is drawn, so only the saved files are held.
  */
 
-type Saved = { name: string; blob: Blob; time: number };
+interface Saved { name: string; blob: Blob; time: number }
 
 type Job =
   | { status: 'idle' }

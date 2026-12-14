@@ -58,7 +58,7 @@ export function percentToLetter(percent: number): string {
   return band?.[1] ?? 'F';
 }
 
-export type Course = {
+export interface Course {
   line: number;
   name: string;
   /** The grade as written, tidied: B+, 87, P. */
@@ -68,7 +68,7 @@ export type Course = {
   points?: number;
   /** Honors, AP or IB weighting added to `points` in the weighted average. */
   bonus: number;
-};
+}
 
 const NUMBER = /^\d+(?:\.\d+)?$/;
 
@@ -128,7 +128,7 @@ export function parseCourses(text: string, scale: Scale): Course[] {
   return courses;
 }
 
-export type Gpa = {
+export interface Gpa {
   courses: Course[];
   credits: number;
   qualityPoints: number;
@@ -136,7 +136,7 @@ export type Gpa = {
   weightedGpa: number;
   /** Undefined without prior credits. */
   cumulative?: { gpa: number; credits: number };
-};
+}
 
 export function gpa(inputs: Inputs): Gpa {
   const courses = parseCourses(inputs.courses, inputs.scale);

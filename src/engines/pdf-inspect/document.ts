@@ -13,7 +13,7 @@ type Lib = typeof PdfLib;
 type PDFObject = PdfLib.PDFObject;
 type PDFDict = PdfLib.PDFDict;
 
-export type ColorSpaceFact = {
+export interface ColorSpaceFact {
   /** `DeviceRGB`, `DeviceCMYK`, `DeviceGray`, `ICCBased`, `Indexed`, `Separation`, `DeviceN`, `Lab`, `CalRGB`, `CalGray`, `Pattern`, or the unknown name found. */
   family: string;
   /** Color components per sample; null when it cannot be known (Pattern, unknown). */
@@ -26,14 +26,14 @@ export type ColorSpaceFact = {
   colors: number | null;
   /** Separation and DeviceN: the colorant (ink) names. */
   colorants: string[];
-};
+}
 
 export type FontEncoding =
   | { kind: 'named'; name: string }
   | { kind: 'differences'; base: string | null }
   | { kind: 'cmap'; name: string | null };
 
-export type FontFact = {
+export interface FontFact {
   /** The name the page's resources give it, such as `F1`. */
   resourceName: string;
   baseFont: string | null;
@@ -52,9 +52,9 @@ export type FontFact = {
   toUnicode: boolean;
   /** 1-based pages whose resources reach this font. */
   pages: number[];
-};
+}
 
-export type ImageFact = {
+export interface ImageFact {
   width: number | null;
   height: number | null;
   bitsPerComponent: number | null;
@@ -68,42 +68,42 @@ export type ImageFact = {
   /** Bytes as stored in the file (still compressed). */
   storedBytes: number | null;
   pages: number[];
-};
+}
 
 export type ColorSpaceSource = 'resource' | 'shading' | 'group';
 
-export type ColorSpaceUse = {
+export interface ColorSpaceUse {
   colorSpace: ColorSpaceFact;
   /** A named color space in the resources, a shading's space, or a transparency group's blending space. */
   source: ColorSpaceSource;
   pages: number[];
-};
+}
 
-export type AnnotationFact = {
+export interface AnnotationFact {
   subtype: string;
   page: number;
   /** The annotation flags (`/F`). */
   flags: number;
   hidden: boolean;
   printable: boolean;
-};
+}
 
-export type EmbeddedFileFact = {
+export interface EmbeddedFileFact {
   name: string | null;
   /** Uncompressed size the file declares, when it does. */
   size: number | null;
   /** 0 for a document-level attachment, else the 1-based page of its annotation. */
   page: number;
-};
+}
 
-export type OutputIntentFact = {
+export interface OutputIntentFact {
   /** `GTS_PDFX`, `GTS_PDFA1`, `ISO_PDFE1`… */
   subtype: string | null;
   condition: string | null;
   profile: string | null;
-};
+}
 
-export type DocumentFacts = {
+export interface DocumentFacts {
   /** `/Version` in the catalog, which overrides the header when it is later. */
   catalogVersion: string | null;
   pageCount: number;
@@ -143,16 +143,16 @@ export type DocumentFacts = {
     creator: boolean;
     producer: boolean;
   };
-};
+}
 
-export type ResourceFacts = {
+export interface ResourceFacts {
   fonts: FontFact[];
   images: ImageFact[];
   colorSpaces: ColorSpaceUse[];
   annotations: AnnotationFact[];
   /** True when the file was so large that the walk stopped early; the lists are then partial. */
   truncated: boolean;
-};
+}
 
 const STANDARD_14 = new Set([
   'Times-Roman',

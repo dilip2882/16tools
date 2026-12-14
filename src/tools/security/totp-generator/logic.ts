@@ -4,7 +4,7 @@ import type { Options } from './options';
 import { s } from './strings';
 
 export type Algorithm = 'SHA1' | 'SHA256' | 'SHA512';
-export type TotpConfig = {
+export interface TotpConfig {
   secret: Uint8Array<ArrayBuffer>;
   /** The secret in canonical Base32: upper case, no spaces, no padding. */
   secretText: string;
@@ -14,7 +14,7 @@ export type TotpConfig = {
   issuer: string;
   account: string;
   fromLink: boolean;
-};
+}
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const MIN_SECRET_BYTES = 10;
@@ -69,14 +69,14 @@ export function randomSecret(
   return base32Encode(bytes);
 }
 
-export type ParsedLink = {
+export interface ParsedLink {
   secret: string;
   issuer: string;
   account: string;
   algorithm: Algorithm;
   digits: number;
   period: number;
-};
+}
 
 function decodeComponent(text: string): string {
   try {
@@ -186,7 +186,7 @@ export async function hotp(
   return String(binary % 10 ** digits).padStart(digits, '0');
 }
 
-export type TotpState = { code: string; next: string; secondsLeft: number; counter: number };
+export interface TotpState { code: string; next: string; secondsLeft: number; counter: number }
 
 /** RFC 6238 TOTP at a moment in time, with the following code and the seconds until it. */
 export async function totpAt(config: TotpConfig, nowMs: number): Promise<TotpState> {

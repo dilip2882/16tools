@@ -80,16 +80,16 @@ import { Waveform } from './Waveform';
 /** Peaks kept for a track: enough for the widest stage, reduced to the bars each width shows. */
 const PEAK_BUCKETS = 1600;
 
-export type Track = {
+export interface Track {
   /** Counts the tracks opened, so two of the same name are still told apart. */
   id: number;
   audio: AudioData;
   name: string;
   /** What the limits in meta.ts say about a file that is taken but large. */
   warning: string | null;
-};
+}
 
-export type EditorProps = {
+export interface EditorProps {
   track: Track;
   /** The options, kept by the page so that they outlast a change of track. */
   options: FieldState<typeof fields>;
@@ -101,10 +101,10 @@ export type EditorProps = {
   loadError: unknown;
   onOpen: (file: File | undefined) => void;
   onRemove: () => void;
-};
+}
 
-type Result = { name: string; blob: Blob; seconds: number; kind: string };
-type Progress = { fraction: number | null; label: string };
+interface Result { name: string; blob: Blob; seconds: number; kind: string }
+interface Progress { fraction: number | null; label: string }
 
 const nextTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 

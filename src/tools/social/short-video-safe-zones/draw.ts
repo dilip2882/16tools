@@ -4,7 +4,7 @@ import type { Options } from './options';
 import { s } from './strings';
 
 /** Something that can be drawn, with its natural size: a decoded picture or a paused video. */
-export type FrameSource = { image: CanvasImageSource; width: number; height: number };
+export interface FrameSource { image: CanvasImageSource; width: number; height: number }
 
 type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 

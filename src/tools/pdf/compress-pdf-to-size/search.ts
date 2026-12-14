@@ -26,17 +26,17 @@ import { s } from './strings';
  */
 
 /** A file one attempt made, with what the report needs from it. */
-export type Made = {
+export interface Made {
   bytes: Uint8Array;
   weights: ImageWeights;
   recompressed: number;
   downscaled: number;
-};
+}
 
 /** Where the work is: `attempt` 0 is opening the file. */
-export type SearchProgress = { attempt: number; step: Step | null; event: ProgressEvent };
+export interface SearchProgress { attempt: number; step: Step | null; event: ProgressEvent }
 
-export type KeepingText = {
+export interface KeepingText {
   pageCount: number;
   signed: boolean;
   imageCount: number;
@@ -45,7 +45,7 @@ export type KeepingText = {
   search: Search<Made>;
   /** Measured on the smallest rewrite that keeps text: image data and everything else. */
   floor: { otherBytes: number; imageBytes: number } | null;
-};
+}
 
 export async function searchFile(
   data: Uint8Array,

@@ -29,7 +29,7 @@ export { readBook } from './read';
 // ---------------------------------------------------------------------------
 // What the file holds
 
-export type SheetSummary = {
+export interface SheetSummary {
   name: string;
   hidden: boolean;
   /** Rows and columns from the first cell with text to the last. */
@@ -40,17 +40,17 @@ export type SheetSummary = {
   merges: number;
   formulasWithoutValue: number;
   tooManyRows: boolean;
-};
+}
 
-export type BookSummary = {
+export interface BookSummary {
   kind: SourceKind;
   sheets: SheetSummary[];
   extras: Extras;
   encoding?: Encoding;
   delimiter?: string;
-};
+}
 
-type Span = { top: number; bottom: number; left: number; right: number };
+interface Span { top: number; bottom: number; left: number; right: number }
 
 /** Where the text of a sheet is, counting only the rows and columns `keep` allows. */
 function spanOf(
@@ -156,7 +156,7 @@ export function parseSheetList(text: string, names: readonly string[]): number[]
   return chosen;
 }
 
-export type Selection = {
+export interface Selection {
   tables: Table[];
   /** Empty sheets that were passed over. */
   skippedEmpty: string[];
@@ -165,7 +165,7 @@ export type Selection = {
   hiddenColumnsLeftOut: number;
   merges: number;
   formulasWithoutValue: { name: string; count: number }[];
-};
+}
 
 function tableOf(
   sheet: RawSheet,
@@ -307,7 +307,7 @@ export function selectTables(book: Book, options: Options, fileName: string): Se
 // ---------------------------------------------------------------------------
 // Converting
 
-export type Converted = {
+export interface Converted {
   bytes: Uint8Array;
   pages: number;
   report: LayoutReport;
@@ -315,13 +315,13 @@ export type Converted = {
   paper: string;
   /** What the file holds that is not drawn, for the report on the PDF. */
   extras: Extras;
-};
+}
 
-export type ConvertContext = {
+export interface ConvertContext {
   loadFont: FontLoader;
   onProgress?: (fraction: number) => void;
   signal?: AbortSignal;
-};
+}
 
 export async function convertBook(
   book: Book,

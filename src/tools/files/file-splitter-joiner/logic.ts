@@ -11,7 +11,7 @@ import { s } from './strings';
  */
 
 export type NamedBlob = Blob & { name: string };
-export type Hooks = { signal?: AbortSignal; progress?: (fraction: number, name: string) => void };
+export interface Hooks { signal?: AbortSignal; progress?: (fraction: number, name: string) => void }
 
 const UNIT_BYTES = { kb: 1024, mb: 1024 ** 2, gb: 1024 ** 3 } as const;
 const HASH_SLICE = 4 * 1024 * 1024;
@@ -105,7 +105,7 @@ export async function splitFile(
   return parts;
 }
 
-type Numbered = { file: NamedBlob; stem: string; number: number; digits: string };
+interface Numbered { file: NamedBlob; stem: string; number: number; digits: string }
 
 /**
  * Puts the parts in order. Parts named `stem.001`, `stem.002`… (or `.part1`, `.part2`…) are

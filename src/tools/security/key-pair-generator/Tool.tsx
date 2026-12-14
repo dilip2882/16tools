@@ -27,7 +27,7 @@ import {
 import { fields, type Options } from './options';
 import { s } from './strings';
 
-type KeyRequest = { algorithm: Algorithm; round: number };
+interface KeyRequest { algorithm: Algorithm; round: number }
 type TextRequest = { material: KeyMaterial; format: Options['format']; comment: string } | null;
 
 export default function KeyPairGenerator() {

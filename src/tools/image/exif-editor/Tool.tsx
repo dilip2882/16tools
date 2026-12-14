@@ -42,8 +42,8 @@ import { fields } from './options';
 import { s } from './strings';
 
 type Key = TextField | 'location';
-type Photo = { name: string; file: Blob; bytes: Uint8Array; info: JpegInfo };
-type Saved = { blob: Blob; name: string; message: string; notes: string[] };
+interface Photo { name: string; file: Blob; bytes: Uint8Array; info: JpegInfo }
+interface Saved { blob: Blob; name: string; message: string; notes: string[] }
 
 /** A small landscape drawn here and saved by the browser as a JPEG, then given EXIF fields. */
 async function makeSample(): Promise<Uint8Array> {

@@ -4,14 +4,14 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type Cagr = {
+export interface Cagr {
   years: number;
   /** As a fraction: 0.1 is 10% a year. */
   rate: number;
   /** Total change as a fraction. */
   change: number;
   multiple: number;
-};
+}
 
 export function cagr(input: Inputs): Cagr {
   const { startValue, endValue, period } = input;

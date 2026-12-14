@@ -26,7 +26,7 @@ const worker = createWorkerClient<FormWorkerApi>(
   () => new Worker(new URL('./form.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Loaded = { name: string; form: PdfForm };
+interface Loaded { name: string; form: PdfForm }
 
 export default function PdfFormFieldsInspector() {
   const runtime = useToolRuntime();

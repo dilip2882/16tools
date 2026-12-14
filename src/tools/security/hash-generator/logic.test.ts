@@ -228,12 +228,12 @@ describe('comparison', () => {
 });
 
 describe('run cache', () => {
-  type StartedRun = {
+  interface StartedRun {
     input: string;
     context: RunContext;
     finish: (value: string) => void;
     fail: (error: Error) => void;
-  };
+  }
 
   /**
    * A cache whose runs are settled by hand. Like a worker call, a run rejects

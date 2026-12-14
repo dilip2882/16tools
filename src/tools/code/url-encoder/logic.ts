@@ -2,9 +2,9 @@ import { ToolError } from '@/lib/errors';
 import type { UrlCodecOptions } from './options';
 import { s } from './strings';
 
-export type Malformed = { index: number; sequence: string };
-export type Decoded = { text: string; malformed: Malformed[] };
-export type Converted = { output: string; note?: string };
+export interface Malformed { index: number; sequence: string }
+export interface Decoded { text: string; malformed: Malformed[] }
+export interface Converted { output: string; note?: string }
 
 /** Characters encodeURIComponent escapes and encodeURI leaves alone. */
 const RESERVED = ';,/?:@&=+$#';

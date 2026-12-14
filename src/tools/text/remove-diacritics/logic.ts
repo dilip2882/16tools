@@ -54,7 +54,7 @@ const PLAIN: Readonly<Record<string, string>> = {
  */
 const CLUSTER = /[\0-\x7F]?\p{M}+|[^\0-\x7F]\p{M}*/gu;
 
-export type Stripped = { output: string; marks: number; letters: number };
+export interface Stripped { output: string; marks: number; letters: number }
 
 export function removeDiacritics(input: string, options: Options): Stripped {
   let marks = 0;

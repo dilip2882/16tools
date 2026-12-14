@@ -12,10 +12,10 @@ import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
 /** Width and height in points (1/72 inch). */
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 /** A rectangle on a sheet, from its bottom-left corner, in points. */
-export type Cell = { x: number; y: number; width: number; height: number };
+export interface Cell { x: number; y: number; width: number; height: number }
 
 /** Paper sizes in points, portrait. */
 export const PAPER_SIZES = {
@@ -124,7 +124,7 @@ export function placeTurned(
   }
 }
 
-type Visible = { left: number; bottom: number; right: number; top: number; rotation: number };
+interface Visible { left: number; bottom: number; right: number; top: number; rotation: number }
 
 /** The part of a page a reader shows: its crop box, kept inside its media box. */
 function visibleArea(page: PDFPage): Visible {
@@ -152,7 +152,7 @@ export function displayedSizes(document: PDFDocument): Size[] {
 }
 
 /** One cell of a sheet and the zero-based source page for it, or null to leave it blank. */
-export type Slot = { page: number | null; cell: Cell };
+export interface Slot { page: number | null; cell: Cell }
 export type Sheet = Size & { slots: Slot[] };
 
 /**

@@ -3,13 +3,13 @@ import type { PDFDocumentProxy } from '@/lib/vendor/pdfjs';
 import { s } from '@/strings/ui/pdf-stage';
 
 /** A page's size as it is shown: its crop box, turned by its rotation, in points. */
-export type ShownSize = { width: number; height: number };
+export interface ShownSize { width: number; height: number }
 
-export type DrawnPage = {
+export interface DrawnPage {
   /** The page drawn on white paper. Empty it with `releaseCanvas` when done. */
   canvas: HTMLCanvasElement;
   shown: ShownSize;
-};
+}
 
 /** Gives a canvas's pixels back at once; large pages add up quickly. */
 export function releaseCanvas(canvas: HTMLCanvasElement | null | undefined): void {

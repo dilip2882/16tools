@@ -41,7 +41,7 @@ function inkOn(hex: string): string {
   return light > 150 ? '#111111' : '#ffffff';
 }
 
-type Swatch = { value: string; name: string; color: string };
+interface Swatch { value: string; name: string; color: string }
 
 /** A row of colours to pick one from, and optionally any other colour. */
 function Swatches({
@@ -136,7 +136,7 @@ function sizeOptions(sizes: readonly number[], current: number) {
   return all.map((size) => ({ value: String(size), label: s.points(size) }));
 }
 
-export type OptionsBarProps = {
+export interface OptionsBarProps {
   /** The kind of edit the controls are for: the selected one's, or the tool's. Null for neither. */
   kind: Kind | null;
   /** The values to show: the selected edit's own, over the tool's. */
@@ -148,7 +148,7 @@ export type OptionsBarProps = {
   onAdd: () => void;
   onEditText: () => void;
   onRemove: () => void;
-};
+}
 
 export function OptionsBar({
   kind,

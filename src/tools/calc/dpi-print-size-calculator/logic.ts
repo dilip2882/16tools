@@ -14,7 +14,7 @@ export const MAX_PRINT_INCHES = 10_000;
 /** Proportions further apart than this are worth a warning about cropping. */
 const PROPORTION_TOLERANCE = 0.01;
 
-type Size = { width: number; height: number };
+interface Size { width: number; height: number }
 
 /** Paper sizes people print photos and documents on. ISO sizes are exact in millimetres. */
 const INCH_SIZES: readonly [number, number][] = [
@@ -91,7 +91,7 @@ export function pixelsNeeded(print: Size, dpi: number): Size {
   return { width: pixelsForPrint(print.width, dpi), height: pixelsForPrint(print.height, dpi) };
 }
 
-export type PrintResolution = {
+export interface PrintResolution {
   across: number;
   down: number;
   /** The lower of the two: what limits sharpness. */
@@ -100,7 +100,7 @@ export type PrintResolution = {
   mismatched: boolean;
   /** The resolution with the print turned through 90°, when that is better. */
   rotated: number | null;
-};
+}
 
 export function printResolution(pixels: Size, print: Size): PrintResolution {
   const across = effectiveDpi(pixels.width, print.width);
@@ -129,7 +129,7 @@ export function fitDpi(pixels: Size, paper: Size): number {
   return Math.min(long / paperLong, short / paperShort);
 }
 
-export type PaperRow = { label: string; dpi: number };
+export interface PaperRow { label: string; dpi: number }
 
 export function commonSizes(pixels: Size): PaperRow[] {
   const inch = INCH_SIZES.map(([width, height]) => ({

@@ -48,7 +48,7 @@ export const MAX_OUTPUT_PAGES = 5_000;
 
 export type NotesPlacement = 'none' | 'after' | 'end';
 
-export type PdfOptions = {
+export interface PdfOptions {
   /** Slides to draw, by position from 0, in the order wanted. */
   slides: readonly number[];
   notes: NotesPlacement;
@@ -66,11 +66,11 @@ export type PdfOptions = {
   signal?: AbortSignal;
   /** 0 to 1 over the slides. */
   onProgress?: (fraction: number) => void;
-};
+}
 
-export type SlideReport = { slide: number; features: FeatureCounts };
+export interface SlideReport { slide: number; features: FeatureCounts }
 
-export type PdfResult = {
+export interface PdfResult {
   bytes: Uint8Array;
   pages: number;
   /** What each converted slide holds that was not drawn, or not drawn as it is. */
@@ -79,7 +79,7 @@ export type PdfResult = {
   deck: FeatureCounts;
   /** Characters no font could draw (the first 40), left out of the PDF. */
   missing: string[];
-};
+}
 
 type Matrix = [number, number, number, number, number, number];
 
@@ -120,11 +120,11 @@ export function placementMatrix(
   return then(m, [1, 0, 0, -1, 0, pageHeight]);
 }
 
-type Fonts = {
+interface Fonts {
   metrics: FontMetrics;
   font(face: Face): Promise<PDFFont>;
   ensure(faces: Iterable<Face>): Promise<void>;
-};
+}
 
 const SANS: readonly Face[] = ['sans', 'sans-bold', 'sans-italic', 'sans-bold-italic'];
 
@@ -230,7 +230,7 @@ async function makeFonts(
 
 type Ops = typeof PdfLib;
 
-type Drawing = {
+interface Drawing {
   lib: Ops;
   pdf: PDFDocument;
   page: PDFPage;
@@ -241,7 +241,7 @@ type Drawing = {
   features: FeatureCounts;
   missing: Set<string>;
   convertImage: PdfOptions['convertImage'];
-};
+}
 
 /** A graphics state with this opacity on the current page, made once per page. */
 function opacity(drawing: Drawing, fillAlpha: number, strokeAlpha: number): PDFOperator | null {

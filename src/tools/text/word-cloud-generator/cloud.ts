@@ -20,7 +20,7 @@ export type LayoutOptions = Pick<
   'shape' | 'rotation' | 'scale' | 'largest' | 'palette' | 'font' | 'bold' | 'size'
 >;
 
-export type Cloud = {
+export interface Cloud {
   width: number;
   height: number;
   /**
@@ -34,7 +34,7 @@ export type Cloud = {
   placed: Placed[];
   /** Words that did not fit, in the order they were tried (most frequent first). */
   missed: WordCount[];
-};
+}
 
 const loadCloud = lazyLib(() => import('d3-cloud'));
 

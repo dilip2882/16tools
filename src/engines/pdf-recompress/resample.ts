@@ -4,12 +4,12 @@
  */
 
 /** Interleaved 8-bit samples, `channels` per pixel, rows top to bottom. */
-export type Raster = {
+export interface Raster {
   width: number;
   height: number;
   channels: 1 | 3 | 4;
   data: Uint8Array | Uint8ClampedArray;
-};
+}
 
 /** 256-entry sRGB byte -> linear light [0, 1] lookup table. */
 const SRGB_TO_LINEAR = new Float32Array(256);
@@ -33,11 +33,11 @@ function linearToSrgbByte(lin: number): number {
   return LINEAR_TO_SRGB[idx]!;
 }
 
-type FlatSpans = {
+interface FlatSpans {
   starts: Int32Array;
   offsets: Int32Array;
   weights: Float32Array;
-};
+}
 
 /**
  * For each target index, the contiguous range of source indices it covers and
@@ -75,14 +75,14 @@ function coverage(source: number, target: number): FlatSpans {
   return { starts, offsets, weights };
 }
 
-export type DownscaleOptions = {
+export interface DownscaleOptions {
   /**
    * Filter colour/gray samples in linear light using sRGB LUTs (alpha in 4-channel
    * rasters remains linear). Sharper and gamma-accurate for photographs; leave false
    * for linear data such as soft masks.
    */
   linearLight?: boolean;
-};
+}
 
 /**
  * Shrinks a raster to `width` x `height` by averaging the area of the source

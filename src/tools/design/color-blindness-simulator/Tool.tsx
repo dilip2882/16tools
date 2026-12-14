@@ -68,13 +68,13 @@ type PaletteOutcome =
   | { status: 'error'; error: unknown }
   | { status: 'needs-css' };
 
-type PaletteCache = {
+interface PaletteCache {
   palette: string;
   kind: Options['kind'];
   severity: number;
   hasCss: boolean;
   outcome: PaletteOutcome;
-};
+}
 
 let lastPalette: PaletteCache | null = null;
 

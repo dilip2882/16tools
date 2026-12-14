@@ -196,9 +196,9 @@ const OTHER_AUTH = new Set(['digest', 'ntlm', 'ntlm-wb', 'negotiate', 'anyauth',
 const TOKEN = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
 const SCHEME = /^([a-zA-Z][a-zA-Z0-9+.-]*):\/\//;
 
-type DataPart = { text: string; join: '&' | '' };
+interface DataPart { text: string; join: '&' | '' }
 
-type State = {
+interface State {
   method: string | null;
   urls: string[];
   headers: Header[];
@@ -220,7 +220,7 @@ type State = {
   compressed: boolean;
   timeoutSeconds: number | null;
   notes: CurlNote[];
-};
+}
 
 function addHeader(state: State, raw: string): void {
   if (raw.startsWith('@')) {

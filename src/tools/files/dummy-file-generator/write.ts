@@ -43,12 +43,12 @@ export async function buildBlob(
   return new Blob(parts, { type });
 }
 
-type Writable = {
+interface Writable {
   write(data: Uint8Array<ArrayBuffer>): Promise<void>;
   close(): Promise<void>;
   abort(): Promise<void>;
-};
-type SaveHandle = { createWritable(): Promise<Writable> };
+}
+interface SaveHandle { createWritable(): Promise<Writable> }
 type SavePicker = (options: { suggestedName: string }) => Promise<SaveHandle>;
 
 function picker(): SavePicker | null {

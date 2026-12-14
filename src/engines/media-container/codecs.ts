@@ -6,7 +6,7 @@
 import { hex, u8, u32 } from './bytes';
 import type { CodecFamily } from './types';
 
-export type CodecDetails = { string: string | null; profile: number | null; level: number | null };
+export interface CodecDetails { string: string | null; profile: number | null; level: number | null }
 
 const NONE: CodecDetails = { string: null, profile: null, level: null };
 
@@ -102,11 +102,11 @@ const AAC_RATES = [
   96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350,
 ];
 
-export type AudioSpecificConfig = {
+export interface AudioSpecificConfig {
   objectType: number;
   sampleRate: number | null;
   channels: number | null;
-};
+}
 
 /** The first fields of an MPEG-4 `AudioSpecificConfig`: object type, rate and channel layout. */
 export function readAudioSpecificConfig(b: Uint8Array): AudioSpecificConfig | null {
@@ -172,11 +172,11 @@ export function readAudioSpecificConfig(b: Uint8Array): AudioSpecificConfig | nu
   return { objectType, sampleRate: sampleRate || null, channels };
 }
 
-export type EsdsInfo = {
+export interface EsdsInfo {
   objectTypeIndication: number;
   averageBitRate: number | null;
   audio: AudioSpecificConfig | null;
-};
+}
 
 /** The `esds` full box: the ES descriptor, its decoder configuration and decoder-specific info. */
 export function readEsds(b: Uint8Array): EsdsInfo | null {

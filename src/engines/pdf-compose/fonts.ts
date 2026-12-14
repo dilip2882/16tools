@@ -29,7 +29,7 @@ export const SANS_FILES: Readonly<Record<SansFace, string>> = {
   'sans-bold-italic': code`LiberationSans-BoldItalic.ttf`,
 };
 
-export type TextStyle = { bold?: boolean; italic?: boolean; mono?: boolean };
+export interface TextStyle { bold?: boolean; italic?: boolean; mono?: boolean }
 
 export function sansFace(style: TextStyle): SansFace {
   if (style.bold && style.italic) return 'sans-bold-italic';

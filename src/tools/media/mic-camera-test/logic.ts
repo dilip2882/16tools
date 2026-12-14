@@ -38,9 +38,9 @@ export function cameraRequest(
   };
 }
 
-export type Speaker = { id: string; label: string; named: boolean };
+export interface Speaker { id: string; label: string; named: boolean }
 
-type DeviceInfoLike = { deviceId: string; kind: string; label: string };
+interface DeviceInfoLike { deviceId: string; kind: string; label: string }
 
 /**
  * The audio outputs a browser lists. Some list none to pages at all (they
@@ -71,7 +71,7 @@ export function meterReading(db: number): { fraction: number; text: string } {
 }
 
 /** What a track's getSettings() may hold; every field is optional, as browsers differ. */
-export type TrackSettings = {
+export interface TrackSettings {
   sampleRate?: number;
   channelCount?: number;
   /** Newer browsers may name a mode ("all", "remote-only") instead of true. */
@@ -83,12 +83,12 @@ export type TrackSettings = {
   height?: number;
   frameRate?: number;
   facingMode?: string;
-};
+}
 
-type Range = { max?: number };
+interface Range { max?: number }
 
 /** What a track's getCapabilities() may hold, where the browser has it. */
-export type TrackCapabilities = { width?: Range; height?: Range; frameRate?: Range };
+export interface TrackCapabilities { width?: Range; height?: Range; frameRate?: Range }
 
 const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0;

@@ -12,11 +12,11 @@ export const MIN_RATE = 3000;
 export const MAX_RATE = 384_000;
 
 /** How a long effect reports and stops: checked between blocks of `BLOCK` frames. */
-export type RunContext = {
+export interface RunContext {
   signal?: AbortSignal;
   /** Called with the fraction done, 0 to 1, at most once per block. */
   onProgress?: (fraction: number) => void;
-};
+}
 
 /**
  * A function to call between blocks: it throws an AbortError once the signal

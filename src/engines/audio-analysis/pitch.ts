@@ -1,9 +1,9 @@
 import { MAX_WINDOW, fft, fftTwiddles } from './spectrum';
 
 /** A detected fundamental: its frequency in hertz and how periodic the sound was, from 0 to 1. */
-export type Pitch = { frequency: number; confidence: number };
+export interface Pitch { frequency: number; confidence: number }
 
-export type PitchOptions = {
+export interface PitchOptions {
   /** Lowest fundamental looked for, in hertz. Default 30 (below a bass's low E). */
   minHz?: number;
   /** Highest fundamental looked for, in hertz. Default 2000. */
@@ -19,7 +19,7 @@ export type PitchOptions = {
   silenceDb?: number;
   /** When no dip is under `threshold`, the deepest one is still taken if its confidence reaches this. Default 0.6. */
   minConfidence?: number;
-};
+}
 
 export const PITCH_DEFAULTS = {
   minHz: 30,
@@ -56,7 +56,7 @@ const EDGE_TOLERANCE = 2 ** (0.25 / 12);
  */
 const NEAR_DEEPEST = 1.2;
 
-type Scratch = {
+interface Scratch {
   re: Float64Array;
   im: Float64Array;
   prodRe: Float64Array;
@@ -66,7 +66,7 @@ type Scratch = {
   squares: Float64Array;
   difference: Float64Array;
   normalised: Float64Array;
-};
+}
 
 // A tuner calls this many times a second; reusing all work buffers keeps the
 // garbage collector out of the way.

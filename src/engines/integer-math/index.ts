@@ -64,7 +64,7 @@ export function lcm(a: bigint, b: bigint): bigint {
   return abs((a / gcd(a, b)) * b);
 }
 
-export type EuclidStep = { dividend: bigint; divisor: bigint; quotient: bigint; remainder: bigint };
+export interface EuclidStep { dividend: bigint; divisor: bigint; quotient: bigint; remainder: bigint }
 
 /** The division steps of Euclid's algorithm on |a| and |b|, ending with remainder 0. */
 export function euclidSteps(a: bigint, b: bigint): EuclidStep[] {
@@ -140,7 +140,7 @@ const WITNESSES = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n];
 /** Extra witnesses above the bound: each lets a composite through with odds below 1 in 4. */
 const EXTRA_WITNESSES = [43n, 47n, 53n, 59n, 61n, 67n, 71n, 73n, 79n, 83n, 89n, 97n];
 
-export type PrimalityResult = {
+export interface PrimalityResult {
   prime: boolean;
   /**
    * False only for a "prime" verdict above 3.3 × 10^24, where Miller-Rabin
@@ -148,7 +148,7 @@ export type PrimalityResult = {
    * A "composite" verdict is always certain.
    */
   certain: boolean;
-};
+}
 
 function millerRabin(n: bigint, witness: bigint, d: bigint, r: number): boolean {
   let x = modPow(witness, d, n);
@@ -224,14 +224,14 @@ function rho(n: bigint, c: bigint, budget: { steps: number }): bigint | null {
   return g === 1n || g === n ? null : g;
 }
 
-export type Factorization = {
+export interface Factorization {
   /** Prime factors in ascending order with their exponents. */
   factors: { prime: bigint; exponent: number }[];
   /** Composite parts that could not be split within the step budget, ascending. */
   unfactored: bigint[];
   /** False when a factor above 3.3 × 10^24 is only a probable prime. */
   certain: boolean;
-};
+}
 
 /** Default work allowance for rho, in modular multiplications: well under a second. */
 export const DEFAULT_FACTOR_BUDGET = 60_000;

@@ -13,12 +13,12 @@ export const MAX_SAMPLE = 4;
 /** From empty to fully inked. */
 export const RAMPS = { ascii: ' .:-=+*#%@', blocks: ' ░▒▓█' } as const;
 
-export type Grid = {
+export interface Grid {
   columns: number;
   rows: number;
   /** Pixels per cell side to render the picture at before averaging: `columns * sample` wide. */
   sample: number;
-};
+}
 
 /**
  * Lines and characters per line for a picture: the requested width (clamped, and never more
@@ -175,7 +175,7 @@ ${lines.join('\n')}
 `;
 }
 
-export type Art = { text: string; columns: number; rows: number };
+export interface Art { text: string; columns: number; rows: number }
 
 /** Pixels already rendered at the grid's size (or a multiple of it) to text art. */
 export function makeArt(

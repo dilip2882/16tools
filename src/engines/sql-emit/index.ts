@@ -18,7 +18,7 @@ export type SqlCell = string | null;
 export type ColumnKind =
   'integer' | 'bigint' | 'decimal' | 'boolean' | 'date' | 'timestamp' | 'text';
 
-export type ColumnProfile = {
+export interface ColumnProfile {
   kind: ColumnKind;
   /** Total digits of a decimal; fractional-second digits are in `scale` for a timestamp. */
   precision: number;
@@ -30,7 +30,7 @@ export type ColumnProfile = {
   maxUnits: number;
   /** Longest value in UTF-8 bytes. */
   maxBytes: number;
-};
+}
 
 /** SQL Server refuses a VALUES list of more than 1000 rows. */
 export const SQLSERVER_MAX_ROWS_PER_INSERT = 1000;
@@ -267,7 +267,7 @@ export function literal(value: SqlCell, kind: ColumnKind, dialect: SqlDialect): 
   }
 }
 
-export type SqlTableInput = {
+export interface SqlTableInput {
   table: string;
   columns: readonly string[];
   /** Each row holds one cell per column; a short row is padded with NULL. */
@@ -280,11 +280,11 @@ export type SqlTableInput = {
   listColumns?: boolean;
   /** Wrap the statements in a transaction so a failure leaves nothing half inserted. */
   transaction?: boolean;
-};
+}
 
-export type SqlColumn = { name: string; kind: ColumnKind; type: string };
+export interface SqlColumn { name: string; kind: ColumnKind; type: string }
 
-export type SqlTableResult = {
+export interface SqlTableResult {
   sql: string;
   columns: SqlColumn[];
   rows: number;
@@ -292,7 +292,7 @@ export type SqlTableResult = {
   inserts: number;
   /** The batch size used, after SQL Server's ceiling was applied. */
   batchSize: number;
-};
+}
 
 const TRANSACTION: Record<SqlDialect, { begin: string; commit: string }> = {
   postgres: { begin: code`BEGIN;`, commit: code`COMMIT;` },

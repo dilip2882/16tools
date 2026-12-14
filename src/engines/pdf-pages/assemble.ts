@@ -2,7 +2,7 @@ import type { PDFDocument, PDFPage } from 'pdf-lib';
 import { pageCopier, type PageCopier } from './copy-pages';
 
 /** One page of one open document, zero-based. */
-export type PageRef = { document: PDFDocument; index: number };
+export interface PageRef { document: PDFDocument; index: number }
 
 // pageCopier reads its source once and adjusts it in passing, so each source
 // gets one copier, shared by every call that copies from it.

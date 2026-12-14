@@ -14,10 +14,10 @@ const loadYaml = lazyLib(() => import('js-yaml'));
 
 type Scalar = string | number | boolean | null;
 type Value = Scalar | Value[] | Settings;
-export type Settings = { [key: string]: Value };
+export interface Settings { [key: string]: Value }
 type Format = 'env' | 'ini' | 'json' | 'yaml';
 
-export type ConfigResult = { output: string; summary: string; warnings: string[] };
+export interface ConfigResult { output: string; summary: string; warnings: string[] }
 
 /** An object with no prototype, so a key named __proto__ is an ordinary key. */
 function settings(): Settings {
@@ -51,12 +51,12 @@ export function typeValue(text: string): Scalar {
   return text;
 }
 
-type Parsed = {
+interface Parsed {
   data: Settings;
   count: number;
   warnings: string[];
   comments: boolean;
-};
+}
 
 /** Records the line a key was seen on. Appends in place: copying the list each time is quadratic. */
 function noteLine(lines: Map<string, number[]>, key: string, at: number): void {

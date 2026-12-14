@@ -34,8 +34,8 @@ async function sliceBytes(file: Blob, start: number, end: number): Promise<Uint8
   return new Uint8Array(await file.slice(start, end).arrayBuffer());
 }
 
-type Search = { fraction: number; controller: AbortController };
-type Found = { text: string; tone: 'ok' | 'neutral' };
+interface Search { fraction: number; controller: AbortController }
+interface Found { text: string; tone: 'ok' | 'neutral' }
 
 export default function HexViewer() {
   const { values, set } = useFieldValues(fields);

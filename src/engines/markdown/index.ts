@@ -11,12 +11,12 @@ import { lazyLib } from '@/lib/lazy';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 
-export type MarkdownOptions = {
+export interface MarkdownOptions {
   /** GitHub Flavored Markdown: tables, task lists, strikethrough, bare links. */
   gfm: boolean;
   /** A single line break becomes <br>, as in comments on GitHub. */
   breaks: boolean;
-};
+}
 
 const loadMarked = lazyLib(() => import('marked'));
 
@@ -71,11 +71,11 @@ const loadPurifier = lazyLib(async () => {
   return purifier;
 });
 
-export type CleanHtml = {
+export interface CleanHtml {
   html: string;
   /** How many elements or attributes were taken out. */
   removed: number;
-};
+}
 
 /**
  * HTML with scripts, event handlers, styles, forms and embedded documents

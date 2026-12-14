@@ -7,12 +7,12 @@ export type PageImage =
   | { kind: 'jpeg'; bytes: Uint8Array }
   | { kind: 'gray'; width: number; height: number; pixels: Uint8Array };
 
-export type RasterPdfWriter = {
+export interface RasterPdfWriter {
   /** Adds a page `width` × `height` points, filled edge to edge by `image`. */
   addPage(width: number, height: number, image: PageImage): Promise<void>;
   readonly pageCount: number;
   save(): Promise<Uint8Array<ArrayBuffer>>;
-};
+}
 
 /**
  * A new PDF built one page image at a time, so a long document never holds

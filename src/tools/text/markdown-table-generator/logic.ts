@@ -4,13 +4,13 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type TableResult = {
+export interface TableResult {
   output: string;
   rows: number;
   columns: number;
   /** Rows that were shorter than the widest one and were given empty cells. */
   padded: number;
-};
+}
 
 let segmenter: Intl.Segmenter | null | undefined;
 

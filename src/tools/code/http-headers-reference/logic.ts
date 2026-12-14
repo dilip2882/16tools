@@ -141,14 +141,14 @@ const HEADERS: readonly [string, Direction, string, string | null][] = [
   [code`X-Frame-Options`, 'response', code`DENY`, code`RFC 7034`],
 ];
 
-export type HeaderEntry = {
+export interface HeaderEntry {
   name: string;
   direction: Direction;
   purpose: string;
   example: string;
   /** The specification, or null for a widespread convention with none. */
   spec: string | null;
-};
+}
 
 function purposeOf(name: string): string {
   const value = s[code`p${name.replaceAll('-', '')}` as keyof typeof s];

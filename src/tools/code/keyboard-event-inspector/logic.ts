@@ -3,7 +3,7 @@ import { code } from '@/lib/strings';
 import { s } from './strings';
 
 /** The parts of a KeyboardEvent this tool shows, copied out so the event itself is not kept. */
-export type KeySnapshot = {
+export interface KeySnapshot {
   type: 'keydown' | 'keyup';
   key: string;
   code: string;
@@ -18,7 +18,7 @@ export type KeySnapshot = {
   metaKey: boolean;
   /** `getModifierState('CapsLock')`, or null where the browser cannot tell. */
   capsLock: boolean | null;
-};
+}
 
 type EventLike = Omit<KeySnapshot, 'capsLock' | 'type' | 'which'> & {
   type: string;
@@ -183,7 +183,7 @@ export function logRow(k: KeySnapshot): string[] {
 
 // ------------------------------------------------------------- keyboard
 
-export type KeyCap = { code: string; label: string; width: number };
+export interface KeyCap { code: string; label: string; width: number }
 
 const SYMBOLS: Record<string, string> = {
   Backquote: '`',

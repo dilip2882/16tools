@@ -143,7 +143,7 @@ function plain(name: PdfLib.PDFName): string {
   return plainName(name.asString().slice(1));
 }
 
-type State = {
+interface State {
   lib: Lib;
   context: PDFContext;
   stripMetadata: boolean;
@@ -153,7 +153,7 @@ type State = {
   failed: Set<PDFObject>;
   /** The names a stream's own instructions use, read once. */
   names: Map<PDFStream, Set<string>>;
-};
+}
 
 function namesOf(state: State, stream: PDFStream): Set<string> {
   let names = state.names.get(stream);
@@ -404,14 +404,14 @@ function pruneAnnotations(state: State, page: PDFPageLeaf, used: Set<string>): v
   }
 }
 
-export type Pruner = {
+export interface Pruner {
   /**
    * Gives the page a resources dictionary of its own holding only what it
    * draws. Throws `Unverifiable`, leaving the page's own entry as it was, when
    * its instructions cannot be read in full.
    */
   prune(page: PDFPageLeaf): void;
-};
+}
 
 /** A pruner for one document. Forms shared between pages are cut down once. */
 export function createPruner(

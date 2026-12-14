@@ -45,7 +45,7 @@ import { createThumbnails } from './thumbnails';
 import { s } from '@/strings/ui/pdf-pages';
 
 /** What the grid lets a person do. Everything is off unless asked for. */
-export type PageFeatures = {
+export interface PageFeatures {
   /**
    * What a tap, a click or Space does. `select` (the default) selects pages
    * for the actions in the toolbar. `mark` marks a page for deletion at once,
@@ -64,11 +64,11 @@ export type PageFeatures = {
   split?: boolean;
   /** Take more than one file, and say which file each page is from. */
   manyFiles?: boolean;
-};
+}
 
 export type GridSize = 'sm' | 'md' | 'lg';
 
-export type PageGridProps = {
+export interface PageGridProps {
   desk: PageDesk;
   features: PageFeatures;
   /** Thumbnail size on screens wide enough to choose. Phones always show two columns. */
@@ -77,7 +77,7 @@ export type PageGridProps = {
   hideRemoved?: boolean;
   /** Says what just happened to people who cannot see it: wire it to a live region. */
   announce: (message: string) => void;
-};
+}
 
 const CELL_WIDTH: Record<GridSize, string> = {
   sm: 'sm:[--cell:112px]',
@@ -92,7 +92,7 @@ const DRAG_START_PX = 6;
 /** How far a finger may wander during a long press and still lift the page. */
 const TOUCH_SLOP_PX = 10;
 
-type Press = {
+interface Press {
   id: string;
   pointerId: number;
   touch: boolean;
@@ -101,9 +101,9 @@ type Press = {
   timer: number | undefined;
   /** Set once the page has lifted. */
   drag: Drag | null;
-};
+}
 
-type Drag = {
+interface Drag {
   ids: string[];
   ghost: HTMLElement;
   grabX: number;
@@ -113,7 +113,7 @@ type Drag = {
   index: number;
   frame: number;
   shifted: HTMLElement[];
-};
+}
 
 function reducedMotion(): boolean {
   return (

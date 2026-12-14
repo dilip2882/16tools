@@ -9,7 +9,7 @@ import type { Readout, ReadoutSection } from './readout';
 import { toTsv } from './table';
 import { s } from '@/strings/summary';
 
-export type InputLine = { label: string; value: string };
+export interface InputLine { label: string; value: string }
 
 function shown(field: Field, value: FieldValue | undefined): string {
   switch (field.kind) {

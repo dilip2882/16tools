@@ -42,7 +42,7 @@ const worker = createWorkerClient<DiffWorkerApi>(
   () => new Worker(new URL('./diff.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Picked = { file: File; width: number; height: number };
+interface Picked { file: File; width: number; height: number }
 
 type DiffState =
   | { status: 'idle' }
@@ -50,7 +50,7 @@ type DiffState =
   | { status: 'done'; result: DiffResult; readout: ReadoutData }
   | { status: 'error'; error: unknown };
 
-type PixelCache = { first: File; second: File; a: Uint8ClampedArray; b: Uint8ClampedArray };
+interface PixelCache { first: File; second: File; a: Uint8ClampedArray; b: Uint8ClampedArray }
 
 /** RGBA of `file` drawn at `width` × `height`. */
 async function pixelsOf(file: File, width: number, height: number, signal: AbortSignal) {

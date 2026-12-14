@@ -37,7 +37,7 @@ export function preloadQueue(): void {
 
 const LazyFileConverterQueue = lazy(loadQueue);
 
-export type FileJobContext = {
+export interface FileJobContext {
   /** Fires when the person cancels. Pass it on, or check it between steps. */
   signal: AbortSignal;
   /**
@@ -45,25 +45,25 @@ export type FileJobContext = {
    * replaces the status text, e.g. "Loading PDF engine" or "Page 3 of 20".
    */
   progress: (fraction: number | null, label?: string) => void;
-};
+}
 
 type NoFields = Record<never, never>;
 type MaybeMany = OutputFile | OutputFile[];
 
 /** A finished run, as a tool's `headline` sees it. */
-export type FileRun<F extends Fields = NoFields> = {
+export interface FileRun<F extends Fields = NoFields> {
   /** The files that were worked on, in order. In `each` mode, only those that finished. */
   inputs: readonly File[];
   /** Everything that was made from them. */
   outputs: readonly OutputFile[];
   /** The options as they stand. */
   options: FieldValues<F>;
-};
+}
 
 /** What a tool says about a finished run: the headline, and the rest of the sentence set apart. */
 export type FileHeadline = string | { headline: string; detail?: string };
 
-type CommonProps<F extends Fields> = {
+interface CommonProps<F extends Fields> {
   /**
    * MIME types, wildcards and extensions the tool accepts. Leave it out when
    * meta.ts declares `accepts`: the shell uses that list, so the two cannot
@@ -97,7 +97,7 @@ type CommonProps<F extends Fields> = {
    * the shell.
    */
   headline?: (run: FileRun<F>) => FileHeadline | null | undefined;
-};
+}
 
 export type FileConverterEachProps<F extends Fields> = CommonProps<F> & {
   /** Each file is converted on its own. This is the default. */
@@ -123,16 +123,16 @@ export type FileConverterShellProps<F extends Fields = NoFields> =
   FileConverterEachProps<F> | FileConverterCombineProps<F>;
 
 /** What the shell said about the last batch of files it was given. */
-type Intake = { refused: string[]; refusedCount: number; warnings: string[] };
+interface Intake { refused: string[]; refusedCount: number; warnings: string[] }
 
 type DescribeFn = (file: File, options: { signal: AbortSignal }) => Promise<string | undefined>;
 
-type DescribeTask = {
+interface DescribeTask {
   id: string;
   file: File;
   controller: AbortController;
   describe: DescribeFn;
-};
+}
 
 const NO_FIELDS: Fields = {};
 const IDLE_COMBINED: CombinedState = { status: 'idle', progress: null, outputs: [] };

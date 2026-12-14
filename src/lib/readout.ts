@@ -7,14 +7,14 @@
 
 export type Tone = 'neutral' | 'ok' | 'warn' | 'danger' | 'info';
 
-export type ReadoutStat = {
+export interface ReadoutStat {
   label: string;
   value: string;
   /** Small line under the value. */
   hint?: string;
-};
+}
 
-export type ReadoutRow = {
+export interface ReadoutRow {
   label: string;
   value: string;
   /** Monospace value: ids, hashes, numbers that should align. */
@@ -23,13 +23,13 @@ export type ReadoutRow = {
   copy?: boolean;
   tone?: Tone;
   hint?: string;
-};
+}
 
-export type ReadoutSegment = {
+export interface ReadoutSegment {
   text: string;
   /** `hit` highlights a match; `add` and `remove` are for comparisons. */
   tone?: 'hit' | 'add' | 'remove';
-};
+}
 
 export type ReadoutSection =
   /** A grid of headline figures. The first stat is the most prominent. */
@@ -45,8 +45,8 @@ export type ReadoutSection =
   /** A sentence of guidance or a caveat. */
   | { kind: 'note'; tone: Tone; text: string };
 
-export type Readout = {
+export interface Readout {
   /** One-line verdict shown at the top and announced to screen readers. */
   summary?: { tone: Tone; text: string };
   sections: ReadoutSection[];
-};
+}

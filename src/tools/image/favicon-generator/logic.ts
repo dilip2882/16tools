@@ -4,15 +4,15 @@ import { charCount } from '@/lib/text';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Rect { x: number; y: number; width: number; height: number }
 export type Shape = Options['shape'];
 
-export type IconLayout = {
+export interface IconLayout {
   /** The background, or null for a transparent icon. */
   tile: { shape: Exclude<Shape, 'none'>; radius: number; color: string } | null;
   /** The square the logo or text is fitted into. */
   content: Rect;
-};
+}
 
 /** The sizes inside favicon.ico: what browsers pick from for tabs, bookmarks and the taskbar. */
 export const ICO_SIZES = [16, 32, 48] as const;

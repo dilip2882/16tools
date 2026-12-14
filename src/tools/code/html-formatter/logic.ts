@@ -5,7 +5,7 @@ import { minifyHtml } from './minify';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type HtmlResult = { output: string; summary?: string; warnings: string[] };
+export interface HtmlResult { output: string; summary?: string; warnings: string[] }
 
 /** "1.2 KB down to 800 B: 34.9% smaller." */
 export function savingsSummary(before: number, after: number): string {

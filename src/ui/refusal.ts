@@ -6,21 +6,21 @@
 import type { RouteTool } from '@/lib/file-routes';
 import { s } from '@/strings/ui/dropzone';
 
-export type RefusalRoute = { href: string; text: string };
+export interface RefusalRoute { href: string; text: string }
 
-export type Refusal = {
+export interface Refusal {
   title: string;
   /** One line per refused file, at most three, then how many more. */
   lines: string[];
   /** Up to two tools that can take the files instead. Empty when none is known (yet). */
   routes: RefusalRoute[];
-};
+}
 
 /** At most this many refused files are named; the rest are counted. */
 const NAMED = 3;
 
-type Here = { title: string; href: string; accept: readonly string[] };
-type RefusedFile = { name: string; type: string };
+interface Here { title: string; href: string; accept: readonly string[] }
+interface RefusedFile { name: string; type: string }
 
 /** The notice for refused files: who cannot take what, by kind. */
 export async function describeRefusal(files: readonly RefusedFile[], here: Here): Promise<Refusal> {

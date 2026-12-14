@@ -11,14 +11,14 @@ import { code } from '@/lib/strings';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type Environment = {
+export interface Environment {
   nowMs: number;
   /** Minutes east of UTC on the device at the given instant. */
   offsetAt: (ms: number) => number;
   /** IANA name of the device's zone, when known. */
   zoneName?: string;
   clock: LocalClock;
-};
+}
 
 export function browserEnvironment(): Environment {
   return {
@@ -80,7 +80,7 @@ function wall(ms: number, minutesEast: number) {
 const DAY_NAMES = code`Sun Mon Tue Wed Thu Fri Sat`.split(' ');
 const MONTH_NAMES = code`Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec`.split(' ');
 
-export type Formats = {
+export interface Formats {
   iso: string;
   isoUtc: string;
   isoBasic: string;
@@ -92,7 +92,7 @@ export type Formats = {
   weekDate: string;
   ordinal: string;
   spreadsheet: string;
-};
+}
 
 /** Every machine format of one instant, in UTC (offset 0) or at the given offset. */
 export function machineFormats(ms: number, minutesEast: number): Formats {

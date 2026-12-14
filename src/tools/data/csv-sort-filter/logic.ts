@@ -6,7 +6,7 @@ import { s } from './strings';
 
 export type { SortFilterOptions };
 
-export type SortFilterResult = { output: string; summary: string; kept: number; total: number };
+export interface SortFilterResult { output: string; summary: string; kept: number; total: number }
 
 export type Operator =
   | 'eq'
@@ -22,8 +22,8 @@ export type Operator =
   | 'empty'
   | 'notEmpty';
 
-export type Condition = { column: number; operator: Operator; value: string };
-export type SortKey = { column: number; descending: boolean };
+export interface Condition { column: number; operator: Operator; value: string }
+export interface SortKey { column: number; descending: boolean }
 
 // Longest first, so ">=" is not read as ">" followed by "=5".
 const OPERATORS: [string, Operator][] = [

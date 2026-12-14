@@ -49,7 +49,7 @@ import { s } from './strings';
  * size before saving. No shell offers a preview with a playhead.
  */
 
-type Loaded = { facts: SourceFacts; caps: Capabilities };
+interface Loaded { facts: SourceFacts; caps: Capabilities }
 
 type Job =
   | { status: 'idle' }

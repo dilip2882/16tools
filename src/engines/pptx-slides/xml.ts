@@ -8,13 +8,13 @@
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
-export type El = {
+export interface El {
   readonly name: string;
   readonly attrs: Readonly<Record<string, string>>;
   readonly children: El[];
   /** The element's own text, its text children joined. */
   text: string;
-};
+}
 
 /** Nesting deeper than this is no presentation PowerPoint writes. */
 export const MAX_XML_DEPTH = 256;
@@ -53,7 +53,7 @@ export function decodeEntities(text: string): string {
 
 type OrderedNode = Record<string, unknown>;
 
-type Parser = { parse(xml: string): unknown };
+interface Parser { parse(xml: string): unknown }
 
 let parserPromise: Promise<Parser> | null = null;
 

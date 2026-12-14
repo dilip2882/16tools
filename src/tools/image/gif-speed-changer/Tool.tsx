@@ -36,7 +36,7 @@ const worker = createWorkerClient<SpeedWorkerApi>(
   () => new Worker(new URL('./speed.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Loaded = { bytes: Uint8Array; gif: GifFile };
+interface Loaded { bytes: Uint8Array; gif: GifFile }
 
 type Job =
   | { status: 'idle' }

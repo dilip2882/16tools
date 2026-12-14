@@ -8,8 +8,8 @@
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
-export type CalendarDate = { year: number; month: number; day: number };
-export type ClockTime = { hour: number; minute: number };
+export interface CalendarDate { year: number; month: number; day: number }
+export interface ClockTime { hour: number; minute: number }
 export type WallTime = CalendarDate &
   ClockTime & {
     second: number;
@@ -121,7 +121,7 @@ export function offsetMs(zone: string, instant: number): number {
   return utcMs(wall.year, wall.month, wall.day, wall.hour, wall.minute, wall.second) - whole;
 }
 
-export type Resolved = {
+export interface Resolved {
   instant: number;
   /**
    * `exact`: the wall time happens once. `gap`: the clocks skipped it (spring
@@ -131,7 +131,7 @@ export type Resolved = {
    */
   kind: 'exact' | 'gap' | 'ambiguous';
   later?: number;
-};
+}
 
 /** The instant at which a wall clock in `zone` shows the given date and time. */
 export function wallToInstant(zone: string, date: CalendarDate, time: ClockTime): Resolved {
@@ -241,7 +241,7 @@ export function daysBetween(a: CalendarDate, b: CalendarDate): number {
  */
 
 /** A moment at which a zone's offset from UTC changes. */
-export type ClockChange = {
+export interface ClockChange {
   /** The first instant (whole second) on the new offset. */
   instant: number;
   offsetBefore: number;
@@ -250,7 +250,7 @@ export type ClockChange = {
   before: WallTime;
   /** What they read just after, on the new offset. */
   after: WallTime;
-};
+}
 
 /** How far `nextClockChange` and `previousClockChange` look by default: a year and a day. */
 export const CHANGE_HORIZON_MS = 366 * DAY_MS;
@@ -363,7 +363,7 @@ export function previousClockChange(
   return undefined;
 }
 
-export type DaylightSaving = {
+export interface DaylightSaving {
   /**
    * The zone moves its clocks forward for part of the year: within a year
    * either side of the instant, one change went or goes forward and the other
@@ -381,7 +381,7 @@ export type DaylightSaving = {
   previous?: ClockChange;
   /** The next change after the instant, within a year. */
   next?: ClockChange;
-};
+}
 
 /** Whether `zone` keeps daylight saving time around `instant`, and whether it is in force. */
 export function daylightSaving(zone: string, instant: number): DaylightSaving {
@@ -403,7 +403,7 @@ export function daylightSaving(zone: string, instant: number): DaylightSaving {
   };
 }
 
-export type ZoneNames = {
+export interface ZoneNames {
   /**
    * The short name in force, such as "CST" or "CEST". Left out when the
    * browser offers only an offset in its place ("GMT-6", "GMT+5:30"), which
@@ -412,7 +412,7 @@ export type ZoneNames = {
   short?: string;
   /** The long name in force, such as "Central Standard Time"; left out when it is only an offset. */
   long?: string;
-};
+}
 
 const nameFormatters = new Map<string, Intl.DateTimeFormat | null>();
 

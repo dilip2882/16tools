@@ -1,7 +1,7 @@
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 
-export type QuoteResult = { output: string; changed: number };
+export interface QuoteResult { output: string; changed: number }
 
 const SINGLE = code`'`;
 const DOUBLE = code`"`;

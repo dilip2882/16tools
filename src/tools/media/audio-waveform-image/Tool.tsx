@@ -31,7 +31,7 @@ const worker = createWorkerClient<WaveformWorkerApi>(
   () => new Worker(new URL('./waveform.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Loaded = { name: string; peaks: FilePeaks };
+interface Loaded { name: string; peaks: FilePeaks }
 
 /*
  * A custom layout: the visual shell's source is an image, and this tool's is

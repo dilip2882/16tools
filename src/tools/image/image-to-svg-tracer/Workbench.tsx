@@ -50,7 +50,7 @@ const VIEWS: readonly { value: StageView; label: string }[] = [
 /** Every setting but the mode, which is drawn by hand so that its three names never truncate. */
 const { mode: _mode, ...controls } = fields;
 
-type Picture = {
+interface Picture {
   /** The request it was opened for, so two of the same name and size are still told apart. */
   id: number;
   name: string;
@@ -66,11 +66,11 @@ type Picture = {
   preview: Blob;
   /** What the limits in meta.ts say about a file that is taken but large. */
   warning: string | null;
-};
+}
 
 type Loaded = Omit<Picture, 'id'>;
 
-type Job = { picture: Picture; values: Options; signal: AbortSignal };
+interface Job { picture: Picture; values: Options; signal: AbortSignal }
 
 /**
  * Reads the pixels to trace from `shown` drawn at the traced size, and keeps `shown` itself as a
@@ -137,15 +137,15 @@ async function makeSample(): Promise<Loaded> {
 }
 
 /** What the page asks the workbench to open: a file, or the sample when there is none. */
-export type TraceRequest = { id: number; file: File | null };
+export interface TraceRequest { id: number; file: File | null }
 
-export type WorkbenchProps = {
+export interface WorkbenchProps {
   request: TraceRequest;
   /** Where files come in. It belongs to the page, which is there before this code is. */
   dropzone: ReactNode;
   /** Asks the page for the sample again. */
   onSample: () => void;
-};
+}
 
 /** Everything that happens once there is a picture: the trace, its preview, settings and result. */
 export function Workbench({ request, dropzone, onSample }: WorkbenchProps) {

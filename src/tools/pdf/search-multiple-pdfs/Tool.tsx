@@ -53,14 +53,14 @@ const worker = createWorkerClient<SearchWorkerApi>(
   () => new Worker(new URL('./search.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Entry = {
+interface Entry {
   key: number;
   file: File;
   doc: IndexedPdf | null;
   error: unknown;
-};
+}
 
-type Query = { docs: IndexedPdf[]; options: Options };
+interface Query { docs: IndexedPdf[]; options: Options }
 
 async function runSearch({ docs, options }: Query, signal: AbortSignal) {
   if (docs.length === 0) return null;

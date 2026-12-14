@@ -6,7 +6,7 @@ import { openPdf } from '@/lib/vendor/pdfjs';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Annotation = {
+export interface Annotation {
   /** pdf.js's id for the annotation ("12R"), used to attach replies. */
   id: string | null;
   page: number;
@@ -23,7 +23,7 @@ export type Annotation = {
   /** Top edge and left edge in page space, for reading order. */
   top: number;
   left: number;
-};
+}
 
 /** Marks that cover text: pdf.js reports the text beneath them. */
 const TEXT_MARKUP = new Set(['Highlight', 'Underline', 'StrikeOut', 'Squiggly']);
@@ -318,7 +318,7 @@ export function toCsv(list: readonly Annotation[]): string {
   return `﻿${rows.map((row) => row.map(csvCell).join(',')).join('\r\n')}\r\n`;
 }
 
-export type Export = { name: string; text: string; mime: string; count: number };
+export interface Export { name: string; text: string; mime: string; count: number }
 
 export function exportAnnotations(
   fileName: string,

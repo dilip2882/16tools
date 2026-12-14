@@ -37,7 +37,7 @@ import { TextPane } from './TextPane';
 import { VisualPane } from './VisualPane';
 import { textWorker } from './workers';
 
-type Texts = { a: string[]; b: string[] };
+interface Texts { a: string[]; b: string[] }
 
 type Status =
   | { phase: 'reading'; done: number; total: number }

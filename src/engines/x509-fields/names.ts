@@ -13,13 +13,13 @@ import { s } from './strings';
  * `sameRdn` marks a field read from a multi-valued RDN that shares that RDN
  * with the field before it (`formatName` joins the two with `+`).
  */
-export type NameAttribute = { type: string; value: string; encoded?: boolean; sameRdn?: boolean };
+export interface NameAttribute { type: string; value: string; encoded?: boolean; sameRdn?: boolean }
 
 /** The most fields a name built here may have. */
 export const MAX_NAME_FIELDS = 32;
 
 type Encoding = 'directory' | 'printable' | 'ia5' | 'country';
-type Rule = { max: number; encoding: Encoding };
+interface Rule { max: number; encoding: Encoding }
 
 // Upper bounds from RFC 5280 Appendix A where it sets one; DC is one DNS label.
 const RULES: Readonly<Record<string, Rule>> = {

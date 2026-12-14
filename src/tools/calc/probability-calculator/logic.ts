@@ -29,7 +29,7 @@ function probability(value: number, name: string): Rational {
 const min = (a: Rational, b: Rational) => (compare(a, b) <= 0 ? a : b);
 const max = (a: Rational, b: Rational) => (compare(a, b) >= 0 ? a : b);
 
-export type Events = {
+export interface Events {
   and: Rational;
   or: Rational;
   notA: Rational;
@@ -40,7 +40,7 @@ export type Events = {
   aGivenB?: Rational;
   /** Undefined when P(A) is 0. */
   bGivenA?: Rational;
-};
+}
 
 /**
  * Combines two events exactly, from the decimals as typed, so 0.1 and 0.2
@@ -173,7 +173,7 @@ function logSum(logs: Float64Array, from: number, to: number): number {
   return top + Math.log(sum);
 }
 
-export type Binomial = {
+export interface Binomial {
   /** Natural logarithms of the probabilities; -Infinity for exactly 0. */
   exactly: number;
   atMost: number;
@@ -182,7 +182,7 @@ export type Binomial = {
   more: number;
   mean: number;
   variance: number;
-};
+}
 
 /**
  * The binomial distribution B(n, p) around k. Every term's logarithm is built

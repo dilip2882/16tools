@@ -29,16 +29,16 @@ export const COLOURED_PAPER = 64;
 export const MAX_SCAN_PAGES = 5000;
 
 export type Background = 'paper' | 'dark' | 'coloured';
-export type Rgb = { r: number; g: number; b: number };
+export interface Rgb { r: number; g: number; b: number }
 
-export type InkMeasure = {
+export interface InkMeasure {
   /** Share of the page's pixels that are marks, 0 to 1. */
   ink: number;
   /** What the page's background is: paper, or a dark or coloured fill. */
   background: Background;
   /** The paper colour: the median of each channel. */
   paper: Rgb;
-};
+}
 
 /** A page measured, or a page the renderer could not draw (never counted as blank). */
 export type PageScan =

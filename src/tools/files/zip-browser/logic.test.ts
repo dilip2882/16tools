@@ -40,7 +40,7 @@ async function expectToolError(promise: Promise<unknown>, message: string) {
   expect((error as ToolError).message).toBe(message);
 }
 
-type HandEntry = {
+interface HandEntry {
   name: Uint8Array;
   data: Uint8Array;
   flags?: number;
@@ -49,7 +49,7 @@ type HandEntry = {
   crc?: number;
   declaredSize?: number;
   external?: number;
-};
+}
 
 /** A minimal ZIP writer independent of the code under test, for cases fflate will not produce. */
 function handZip(

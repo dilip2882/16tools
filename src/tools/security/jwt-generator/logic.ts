@@ -9,9 +9,9 @@ export type Alg = Options['alg'];
 export type KeyInfo =
   { kind: 'secret'; secret: string } | { kind: 'pair'; publicPem: string; privatePem: string };
 
-export type KeyMaterial = { key: CryptoKey | Uint8Array<ArrayBuffer>; info: KeyInfo };
+export interface KeyMaterial { key: CryptoKey | Uint8Array<ArrayBuffer>; info: KeyInfo }
 
-export type Signed = {
+export interface Signed {
   token: string;
   header: Record<string, unknown>;
   payload: Record<string, unknown>;
@@ -19,7 +19,7 @@ export type Signed = {
   generated: KeyInfo | null;
   /** A remark about the key the person supplied, such as a short secret. */
   warning: string | null;
-};
+}
 
 const loadJose = () => import('jose');
 

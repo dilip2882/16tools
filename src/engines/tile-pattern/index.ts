@@ -14,7 +14,7 @@ import { s } from './strings';
 export type PatternKind = 'dots' | 'stripes' | 'checks' | 'grid' | 'zigzag' | 'waves';
 export type StripeDirection = 'horizontal' | 'vertical' | 'diagonal-up' | 'diagonal-down';
 
-export type PatternSpec = {
+export interface PatternSpec {
   kind: PatternKind;
   /** Edge of one square tile, in pixels. */
   size: number;
@@ -24,13 +24,13 @@ export type PatternSpec = {
   direction: StripeDirection;
   /** Dots only: a second dot at the tile corners, giving a half-drop layout. */
   stagger: boolean;
-};
+}
 
-export type Colors = {
+export interface Colors {
   foreground: string;
   /** `null` leaves the background transparent. */
   background: string | null;
-};
+}
 
 export type TileShape =
   | { type: 'rect'; x: number; y: number; width: number; height: number }
@@ -39,14 +39,14 @@ export type TileShape =
   /** A stroked open path. It runs past the tile on both sides; clip to the tile. */
   | { type: 'wave'; d: string; width: number };
 
-export type CssPattern = {
+export interface CssPattern {
   /** Comma-separated `background-image` layers. */
   image: string;
   /** Comma-separated `background-position`, one per layer. */
   position: string;
   /** `background-size`, shared by every layer. */
   size: string;
-};
+}
 
 export const MIN_TILE = 4;
 export const MAX_TILE = 1000;

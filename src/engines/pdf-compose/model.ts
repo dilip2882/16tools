@@ -4,7 +4,7 @@
  */
 
 /** A piece of text with one style. */
-export type Inline = {
+export interface Inline {
   text: string;
   bold?: boolean;
   italic?: boolean;
@@ -13,13 +13,13 @@ export type Inline = {
   strike?: boolean;
   /** http, https or mailto only; anything else is drawn as plain text. */
   link?: string;
-};
+}
 
-export type ListItem = {
+export interface ListItem {
   blocks: Block[];
   /** A task-list item: drawn with a box, ticked when true. */
   checked?: boolean;
-};
+}
 
 export type Alignment = 'left' | 'center' | 'right';
 
@@ -63,9 +63,9 @@ export type Block =
 
 export type ImageBlock = Extract<Block, { type: 'image' }>;
 
-export type Margins = { top: number; right: number; bottom: number; left: number };
+export interface Margins { top: number; right: number; bottom: number; left: number }
 
-export type PageSetup = {
+export interface PageSetup {
   /** Page width and height in points (1/72 inch), already the right way up. */
   width: number;
   height: number;
@@ -87,7 +87,7 @@ export type PageSetup = {
   /** Document metadata. */
   title?: string;
   author?: string;
-};
+}
 
 /** Page numbers in header and footer text. */
 export const PAGE_TOKEN = '{page}';

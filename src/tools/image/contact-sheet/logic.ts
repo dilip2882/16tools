@@ -10,7 +10,7 @@ export const GAP = 24;
 export const CAPTION_HEIGHT = 40;
 export const CAPTION_FONT_PX = 20;
 
-type PageSpec = { px: Size; pt: Size };
+interface PageSpec { px: Size; pt: Size }
 
 /** Sheet sizes in inches (A4 is 210 × 297 mm). */
 const INCHES: Record<'a4' | 'letter', Size> = {

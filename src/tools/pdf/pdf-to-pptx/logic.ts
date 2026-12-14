@@ -19,11 +19,11 @@ export const RESOLUTIONS = ['96', '150', '220', '300'] as const;
 export type Resolution = (typeof RESOLUTIONS)[number];
 export type PictureFormat = 'jpeg' | 'png';
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 /** A slide's size in EMU. */
-export type SlideSize = { cx: number; cy: number };
+export interface SlideSize { cx: number; cy: number }
 /** A picture's box on its slide, in EMU. */
-export type Placement = { x: number; y: number; cx: number; cy: number };
+export interface Placement { x: number; y: number; cx: number; cy: number }
 
 export const PICTURE_TYPES: Record<
   PictureFormat,
@@ -98,7 +98,7 @@ export function placePicture(page: Size, slide: SlideSize): Placement & { fitted
   return { x, y, cx, cy, fitted: slide.cx - cx > tolerance || slide.cy - cy > tolerance };
 }
 
-export type PixelLimits = { maxPixels: number; maxSide: number };
+export interface PixelLimits { maxPixels: number; maxSide: number }
 
 /**
  * The picture's pixel size for a page (points) at a resolution, kept within what the browser can
@@ -165,7 +165,7 @@ export function pageList(numbers: readonly number[]): string {
   return parts.join(', ');
 }
 
-export type DeckFacts = {
+export interface DeckFacts {
   slides: number;
   slide: SlideSize & { clamped: boolean };
   bytes: number;
@@ -175,7 +175,7 @@ export type DeckFacts = {
   reduced: number[];
   /** How many pages were fitted onto a slide of another shape. */
   fitted: number;
-};
+}
 
 /** What the person is told after the presentation is made. */
 export function deckReport(facts: DeckFacts): Readout {

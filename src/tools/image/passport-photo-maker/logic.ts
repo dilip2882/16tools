@@ -12,14 +12,14 @@ export const MM_PER_INCH = 25.4;
  * edge; the top of the head then belongs between `chin + headMin` and `chin + headMax`. `eyes`, where
  * a rule states one, is the band the eyes must fall in, also measured from the bottom.
  */
-export type Spec = {
+export interface Spec {
   width: number;
   height: number;
   headMin: number;
   headMax: number;
   chin: number;
   eyes?: [number, number];
-};
+}
 
 const inch = (n: number) => n * MM_PER_INCH;
 
@@ -45,7 +45,7 @@ export const SPECS: Record<Exclude<Options['spec'], 'custom'>, Spec> = {
   jp: { width: 35, height: 45, headMin: 32, headMax: 36, chin: 6 },
 };
 
-export type Paper = { width: number; height: number };
+export interface Paper { width: number; height: number }
 
 /** Paper sizes in millimetres, portrait. */
 export const PAPERS: Record<Options['paper'], Paper> = {
@@ -84,7 +84,7 @@ export function photoPixels(spec: Spec): { width: number; height: number } {
   return { width: mmToPx(spec.width), height: mmToPx(spec.height) };
 }
 
-export type Placement = { x: number; y: number; scale: number; angle: number };
+export interface Placement { x: number; y: number; scale: number; angle: number }
 
 /**
  * Where the source image goes in a frame: its centre (x, y), its scale and its rotation in radians.
@@ -107,14 +107,14 @@ export function placeImage(
   };
 }
 
-export type Guides = {
+export interface Guides {
   /** All in pixels from the top of the photo. */
   chin: number;
   crownTop: number;
   crownBottom: number;
   centre: number;
   eyes: [number, number] | null;
-};
+}
 
 /** The guide lines for a rule, in pixels of a photo drawn at 300 DPI. */
 export function guidesFor(spec: Spec): Guides {
@@ -128,7 +128,7 @@ export function guidesFor(spec: Spec): Guides {
   };
 }
 
-export type Sheet = {
+export interface Sheet {
   /** Paper size in millimetres, turned whichever way fits more photos. */
   width: number;
   height: number;
@@ -136,7 +136,7 @@ export type Sheet = {
   rows: number;
   /** Top-left corner of each photo, in millimetres from the paper's top-left corner. */
   cells: { x: number; y: number }[];
-};
+}
 
 function grid(paper: Paper, photo: { width: number; height: number }) {
   const fit = (room: number, size: number) =>

@@ -15,7 +15,7 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 /** The picture as players show it: crop rectangles are in these pixels. */
 export function shownOf(facts: SourceFacts): Size {

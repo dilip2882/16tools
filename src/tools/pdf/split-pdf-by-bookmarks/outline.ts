@@ -4,7 +4,7 @@ import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
 /** One entry of a PDF's outline, in outline order. `page` is zero-based, or null when it points nowhere in this file. */
-export type Bookmark = { title: string; depth: number; page: number | null };
+export interface Bookmark { title: string; depth: number; page: number | null }
 
 /** More bookmarks than this is refused rather than half read. */
 export const MAX_BOOKMARKS = 20_000;

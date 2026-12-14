@@ -251,7 +251,7 @@ const LETTER = /\p{L}/u;
 const UPPER = /\p{Lu}/u;
 const APOSTROPHE = /['\u2019\u02BC]/u;
 
-export type Transliterated = {
+export interface Transliterated {
   output: string;
   /** Cyrillic and Greek letters that were written in Latin. */
   letters: number;
@@ -259,7 +259,7 @@ export type Transliterated = {
   fallback: number;
   /** Cyrillic and Greek letters no table here covers (Kazakh қ, Greek ϝ), left as written. */
   untouched: number;
-};
+}
 
 /** Cyrillic or Greek letters followed by separate accent marks, as some keyboards type them. */
 const DECOMPOSED = /[\u0370-\u03FF\u0400-\u04FF\u1F00-\u1FFF]\p{M}+/gu;

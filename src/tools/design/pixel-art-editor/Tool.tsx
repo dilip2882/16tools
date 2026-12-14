@@ -74,8 +74,8 @@ import { PixelCanvas } from './PixelCanvas';
 import { s } from './strings';
 
 type Tool = DrawTool | 'picker';
-type History = { past: Drawing[]; present: Drawing; future: Drawing[] };
-type Stroke = { base: Int32Array; pixels: Int32Array; start: Cell; last: Cell; tool: DrawTool };
+interface History { past: Drawing[]; present: Drawing; future: Drawing[] }
+interface Stroke { base: Int32Array; pixels: Int32Array; start: Cell; last: Cell; tool: DrawTool }
 
 const sizeFields = { width: fields.width, height: fields.height };
 const drawFields = { mirror: fields.mirror, grid: fields.grid };

@@ -7,13 +7,13 @@ function bounded(value: number, min: number, max: number, fallback: number): num
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 }
 
-export type Border = {
+export interface Border {
   width: number;
   dash: number;
   gap: number;
   radius: number;
   duration: number;
-};
+}
 
 export function borderOf(options: Options): Border {
   return {

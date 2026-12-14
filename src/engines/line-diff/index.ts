@@ -13,7 +13,7 @@ import { ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import { s } from './strings';
 
-export type LineDiffOptions = {
+export interface LineDiffOptions {
   /** Treat upper and lower case as the same. */
   ignoreCase: boolean;
   /** Treat runs of whitespace as one space, and ignore it at the start and end of lines. */
@@ -31,9 +31,9 @@ export type LineDiffOptions = {
    * on. Larger hunks fall back to positional pairing. Default 64.
    */
   maxPairLines?: number;
-};
+}
 
-export type Segment = { text: string; changed: boolean };
+export interface Segment { text: string; changed: boolean }
 
 /** Line numbers are 1-based. */
 export type DiffRow =
@@ -42,7 +42,7 @@ export type DiffRow =
   | { kind: 'remove'; left: number; text: string }
   | { kind: 'add'; right: number; text: string };
 
-export type LineDiff = {
+export interface LineDiff {
   rows: DiffRow[];
   /** Lines only in the changed text. */
   added: number;
@@ -50,7 +50,7 @@ export type LineDiff = {
   removed: number;
   /** Lines present in both, edited. */
   changed: number;
-};
+}
 
 /** Longest trimmed change region, in graphemes, that is compared character by character. */
 export const MAX_CHAR_DIFF = 2000;
@@ -366,10 +366,10 @@ function affixHighlightedSegments(
 
 type DiffArrays = Awaited<ReturnType<typeof loadDiff>>['diffArrays'];
 
-type CharDiffBudget = {
+interface CharDiffBudget {
   limitMs: number;
   usedMs: number;
-};
+}
 
 /** Marks the characters that differ between two lines. */
 function pairSegments(
@@ -481,10 +481,10 @@ function pairSegments(
   }
 }
 
-type SimilarityKey = {
+interface SimilarityKey {
   text: string;
   bigrams: Uint32Array;
-};
+}
 
 function makeSimilarityKey(line: string): SimilarityKey {
   // Fold case and collapse whitespace for pairing resemblance so re-cased or re-spaced edits

@@ -13,7 +13,7 @@ import { s } from './strings';
  * a named declaration, named after the key it sits under.
  */
 
-type Field = { shape: Shape; count: number };
+interface Field { shape: Shape; count: number }
 
 type Shape =
   | { k: 'string' | 'number' | 'boolean' | 'null' | 'never' }
@@ -169,9 +169,9 @@ function propertyName(key: string): string {
   return IDENTIFIER.test(key) ? key : JSON.stringify(key);
 }
 
-type Declaration = { name: string; shape: Extract<Shape, { k: 'object' }> };
+interface Declaration { name: string; shape: Extract<Shape, { k: 'object' }> }
 
-export type TypesResult = { output: string; count: number };
+export interface TypesResult { output: string; count: number }
 
 export function jsonToTypeScript(input: string, options: Options): TypesResult {
   if (input.trim() === '') return { output: '', count: 0 };

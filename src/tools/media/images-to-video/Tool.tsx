@@ -47,7 +47,7 @@ import { s } from './strings';
  * shown with what changed and why, none of which the file converter shell has room for.
  */
 
-type Entry = { id: number; file: File; url: string };
+interface Entry { id: number; file: File; url: string }
 
 type Job =
   | { status: 'idle' }

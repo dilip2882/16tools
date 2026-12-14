@@ -31,7 +31,7 @@ export type FileFamily =
   | 'key'
   | 'binary';
 
-export type FileKind = {
+export interface FileKind {
   /** MIME-like canonical id: 'image/heic', 'application/pdf'. */
   id: string;
   family: FileFamily;
@@ -43,7 +43,7 @@ export type FileKind = {
   aliases?: readonly string[];
   /** Decodes as text. Drives the `textual` token. */
   textual?: boolean;
-};
+}
 
 /**
  * What an `accepts` or `produces` list may contain:

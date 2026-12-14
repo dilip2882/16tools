@@ -39,7 +39,7 @@ const worker = createWorkerClient<SpectrogramWorkerApi>(
   () => new Worker(new URL('./spectrogram.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Loaded = { name: string; analysis: Analysis };
+interface Loaded { name: string; analysis: Analysis }
 
 /*
  * A custom layout: the result is a picture plus a readout, from a sound. The

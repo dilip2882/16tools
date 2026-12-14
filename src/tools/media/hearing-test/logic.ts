@@ -84,14 +84,14 @@ export function nextIndex(
   return Math.min(index + 1, offered.length - 1);
 }
 
-export type HearingSummary = {
+export interface HearingSummary {
   lowest: number | null;
   highest: number | null;
   answered: number;
   heard: number;
   /** Tones answered "not heard" between the lowest and the highest heard. */
   gaps: number[];
-};
+}
 
 export function summarise(
   offered: readonly number[],

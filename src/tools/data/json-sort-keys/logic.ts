@@ -52,7 +52,7 @@ export const COMPARERS: Record<SortOrder, (a: string, b: string) => number> = {
   strict: compareCodeUnits,
 };
 
-export type SortResult = { value: JsonValue; objects: number; keys: number };
+export interface SortResult { value: JsonValue; objects: number; keys: number }
 
 /** Sorts the keys of every object at every depth. Arrays keep their order. */
 export function sortKeys(value: JsonValue, order: SortOrder, descending: boolean): SortResult {
@@ -71,7 +71,7 @@ export function sortKeys(value: JsonValue, order: SortOrder, descending: boolean
   return { value: visit(value), objects, keys };
 }
 
-export type SortNotice = { tone: 'ok' | 'warn'; text: string };
+export interface SortNotice { tone: 'ok' | 'warn'; text: string }
 
 export function sortJsonText(
   input: string,

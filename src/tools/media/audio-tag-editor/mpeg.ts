@@ -9,7 +9,7 @@ import { code } from '@/lib/strings';
 export type MpegVersion = '1' | '2' | '2.5';
 export type ChannelMode = 'stereo' | 'joint' | 'dual' | 'mono';
 
-export type MpegFrame = {
+export interface MpegFrame {
   version: MpegVersion;
   /** 1, 2 or 3. */
   layer: number;
@@ -18,7 +18,7 @@ export type MpegFrame = {
   channelMode: ChannelMode;
   /** Bytes, header included. */
   length: number;
-};
+}
 
 const BITRATES_V1_L3 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
 const BITRATES_V2_L3 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];

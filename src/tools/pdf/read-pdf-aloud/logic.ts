@@ -146,7 +146,7 @@ export function splitSentences(paragraph: string, max = MAX_UTTERANCE): string[]
 }
 
 /** One sentence of the document, numbered across the whole document from 0. */
-export type Sentence = { index: number; page: number; text: string };
+export interface Sentence { index: number; page: number; text: string }
 
 /** A page as paragraphs of sentences, numbered on from `firstIndex`. Empty paragraphs are left out. */
 export function pageSentences(
@@ -229,13 +229,13 @@ export class SentenceBook {
 // ---------------------------------------------------------------- voices
 
 /** What the tool needs from a `SpeechSynthesisVoice`. */
-export type VoiceInfo = {
+export interface VoiceInfo {
   id: string;
   name: string;
   lang: string;
   local: boolean;
   isDefault: boolean;
-};
+}
 
 /** A stable key for a voice: some engines repeat a voiceURI across languages. */
 export function voiceId(voice: { voiceURI: string; name: string; lang: string }): string {
@@ -301,28 +301,28 @@ export function pickVoice(
 
 // ---------------------------------------------------------------- the reading queue
 
-export type UtteranceEvents = {
+export interface UtteranceEvents {
   onStart: () => void;
   onEnd: () => void;
   onError: (code: string) => void;
   onPause: () => void;
   onResume: () => void;
-};
+}
 
-export type SpeechSettings = { voice: string; rate: number };
+export interface SpeechSettings { voice: string; rate: number }
 
 /** The speech engine as the queue uses it. In the browser, `speechSynthesis`. */
-export type Speaker = {
+export interface Speaker {
   speak: (text: string, settings: SpeechSettings, events: UtteranceEvents) => void;
   cancel: () => void;
   pause: () => void;
   resume: () => void;
-};
+}
 
-export type Timers = {
+export interface Timers {
   set: (run: () => void, ms: number) => unknown;
   clear: (handle: unknown) => void;
-};
+}
 
 export type QueueStatus = 'stopped' | 'playing' | 'paused' | 'waiting' | 'finished';
 
@@ -335,15 +335,15 @@ export type QueueStatus = 'stopped' | 'playing' | 'paused' | 'waiting' | 'finish
 export type QueueProblem =
   { kind: 'silent' | 'interrupted' | 'hidden' | 'skipped' } | { kind: 'failed'; code: string };
 
-export type QueueState = { status: QueueStatus; index: number; problem: QueueProblem | null };
+export interface QueueState { status: QueueStatus; index: number; problem: QueueProblem | null }
 
-export type QueueSource = {
+export interface QueueSource {
   /** Sentences known so far. */
   count: () => number;
   text: (index: number) => string;
   /** No more sentences will come. */
   complete: () => boolean;
-};
+}
 
 /** How long to wait for the engine to confirm a pause or a resume before working around it. */
 export const CHECK_MS = 1200;

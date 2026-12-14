@@ -8,11 +8,11 @@ import { s } from './strings';
 export const KG_PER_LB = 0.45359237;
 export const M_PER_IN = 0.0254;
 
-export type Category = {
+export interface Category {
   label: string;
   /** Lowest BMI in the category, as published (one decimal). */
   from: number;
-};
+}
 
 /** WHO adult categories. A BMI is placed by its value rounded to one decimal. */
 export const CATEGORIES: readonly Category[] = [

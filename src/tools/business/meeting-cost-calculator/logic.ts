@@ -17,13 +17,13 @@ export const MEETINGS_A_YEAR: Record<Repeats, number> = {
 
 const MAX_PAY = 1e9;
 
-export type MeetingRates = {
+export interface MeetingRates {
   /** What one attendee costs per hour, overhead included. */
   personHourly: number;
   /** What the whole room costs per hour. */
   hourly: number;
   perSecond: number;
-};
+}
 
 /** The cost of the people in the room per unit of time. */
 export function meetingRates(values: Inputs): MeetingRates {

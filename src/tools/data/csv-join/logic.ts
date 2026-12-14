@@ -23,7 +23,7 @@ export const MAX_CELLS = 10_000_000;
 export const MAX_OUTPUT_MB = 32;
 const MAX_OUTPUT_CHARS = MAX_OUTPUT_MB * 1024 * 1024;
 
-export type JoinStats = {
+export interface JoinStats {
   outputRows: number;
   leftRows: number;
   rightRows: number;
@@ -33,9 +33,9 @@ export type JoinStats = {
   unmatchedRight: number;
   /** Keys that occur on more than one row of the right table. */
   duplicateRightKeys: number;
-};
+}
 
-export type JoinResult = { output: string; stats: JoinStats; delimiter: string };
+export interface JoinResult { output: string; stats: JoinStats; delimiter: string }
 
 export type JoinOutcome =
   ({ ok: true } & JoinResult) | { ok: false; message: string; detail?: string };

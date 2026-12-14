@@ -40,12 +40,12 @@ async function pdfText(bytes: Uint8Array): Promise<string[]> {
   return pages;
 }
 
-type Sheet = {
+interface Sheet {
   name: string;
   rows: unknown[][];
   hidden?: boolean;
   setup?: (sheet: XLSX.WorkSheet) => void;
-};
+}
 
 function workbook(sheets: Sheet[], bookType: 'xlsx' | 'ods' | 'xls' = 'xlsx'): Uint8Array {
   const book = XLSX.utils.book_new();

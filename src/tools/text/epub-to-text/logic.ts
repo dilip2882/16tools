@@ -5,17 +5,17 @@ import { tokens } from './markup';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type EpubChapter = { title: string; body: string };
+export interface EpubChapter { title: string; body: string }
 
-export type EpubBook = {
+export interface EpubBook {
   title: string;
   authors: string[];
   chapters: EpubChapter[];
   /** Documents in the reading order that held no text (a cover image, a blank page) or were missing. */
   skipped: number;
-};
+}
 
-export type TextFile = { name: string; text: string };
+export interface TextFile { name: string; text: string }
 
 /** One chapter's markup is rarely more than a few megabytes; the header that claims more is lying. */
 export const MAX_ENTRY_BYTES = 64 * 1024 * 1024;
@@ -94,14 +94,14 @@ export function resolvePath(base: string, href: string): string {
   return parts.join('/');
 }
 
-type ManifestItem = { href: string; type: string };
+interface ManifestItem { href: string; type: string }
 
-type PackageInfo = {
+interface PackageInfo {
   title: string;
   authors: string[];
   manifest: Map<string, ManifestItem>;
   spine: string[];
-};
+}
 
 /** Reads the package document: its title and authors, its files, and their reading order. */
 export function readPackage(source: string): PackageInfo {

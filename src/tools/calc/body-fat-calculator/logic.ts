@@ -11,7 +11,7 @@ export const KG_PER_LB = 0.45359237;
 export type Sex = Inputs['sex'];
 
 /** Measurements in inches (circumferences, height) and kilograms. */
-export type Measurements = {
+export interface Measurements {
   sex: Sex;
   height: number;
   neck: number;
@@ -19,7 +19,7 @@ export type Measurements = {
   hip: number;
   /** 0 when not given. */
   kg: number;
-};
+}
 
 /**
  * The US Navy circumference equations (Hodgdon and Beckett, 1984), in inches.
@@ -72,7 +72,7 @@ export function measurements(inputs: Inputs): Measurements {
   };
 }
 
-type Band = { label: string; from: number };
+interface Band { label: string; from: number }
 
 /** American Council on Exercise categories, by sex. Each starts at `from` percent. */
 export const BANDS: Record<Sex, readonly Band[]> = {

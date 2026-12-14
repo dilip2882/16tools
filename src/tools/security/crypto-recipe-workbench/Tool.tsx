@@ -101,7 +101,7 @@ const PICKER = pickerOptions();
 const DEBOUNCE_MS = 250;
 const SLOW_AFTER_MS = 400;
 
-type FileInput = { name: string; bytes: Uint8Array };
+interface FileInput { name: string; bytes: Uint8Array }
 type Outcome =
   | { kind: 'run'; run: RecipeRun; keys: number[] }
   | { kind: 'error'; error: unknown }
@@ -660,7 +660,7 @@ function ResultView({
   );
 }
 
-type StepCardProps = {
+interface StepCardProps {
   step: EditorStep;
   index: number;
   count: number;
@@ -673,7 +673,7 @@ type StepCardProps = {
   onRemove: () => void;
   onEnabled: (enabled: boolean) => void;
   onParam: (name: string, value: ParamValue) => void;
-};
+}
 
 function StepCard({
   step,

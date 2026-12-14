@@ -11,9 +11,9 @@ const CM_PER_INCH = 2.54;
 export type DensityUnit = 'none' | 'inch' | 'cm' | 'metre';
 
 /** A pair of densities as a file stores them, with the unit they are counted in. */
-export type Density = { x: number; y: number; unit: DensityUnit };
+export interface Density { x: number; y: number; unit: DensityUnit }
 
-export type DensityInfo = {
+export interface DensityInfo {
   format: 'jpeg' | 'png';
   /** JPEG: the JFIF (APP0) header's density. */
   jfif: Density | null;
@@ -21,13 +21,13 @@ export type DensityInfo = {
   exif: Density | null;
   /** PNG: the pHYs chunk. */
   png: Density | null;
-};
+}
 
-export type SetResult = {
+export interface SetResult {
   bytes: Uint8Array;
   /** Which records were written: an existing one changed, or a new one added. */
   changed: ('jfif' | 'jfif-added' | 'exif' | 'phys' | 'phys-added')[];
-};
+}
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
@@ -89,7 +89,7 @@ export function crc32(bytes: Uint8Array, start = 0, end = bytes.length): number 
 
 /* ------------------------------------------------------------------- JPEG */
 
-type Segment = { marker: number; start: number; data: number; end: number };
+interface Segment { marker: number; start: number; data: number; end: number }
 
 /** The header segments of a JPEG, up to the start of the compressed picture. */
 function jpegSegments(bytes: Uint8Array): Segment[] {
@@ -133,13 +133,13 @@ function readJfif(bytes: Uint8Array, seg: Segment): Density {
   };
 }
 
-type ExifResolution = {
+interface ExifResolution {
   /** Absolute offsets of the two rationals (8 bytes each) and of the unit's value, if present. */
   x: number | null;
   y: number | null;
   unit: number | null;
   little: boolean;
-};
+}
 
 const TAG_X_RESOLUTION = 0x011a;
 const TAG_Y_RESOLUTION = 0x011b;
@@ -247,7 +247,7 @@ function jfifSegment(dpi: number): Uint8Array {
 
 /* -------------------------------------------------------------------- PNG */
 
-type Chunk = { type: string; start: number; data: number; length: number; end: number };
+interface Chunk { type: string; start: number; data: number; length: number; end: number }
 
 /** `headersOnly` stops at the first image data, which may run past the bytes read so far. */
 function pngChunks(bytes: Uint8Array, headersOnly = false): Chunk[] {

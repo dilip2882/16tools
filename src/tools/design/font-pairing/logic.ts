@@ -46,13 +46,13 @@ const isGeneric = (name: string) => GENERIC.has(name.toLowerCase());
 const FAMILY_NAME = /^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u;
 const MAX_FAMILIES = 12;
 
-export type ParsedStack = {
+export interface ParsedStack {
   /** The stack as CSS, with every non-generic name quoted. */
   css: string;
   /** Every family in order, without quotes. */
   families: string[];
   kind: FontClass;
-};
+}
 
 /**
  * Reads a font-family list someone typed. Names may be quoted or not; anything
@@ -95,13 +95,13 @@ export function resolveStack(key: StackKey | 'custom', custom: string): ParsedSt
   return { css: stack.css, families: familiesOf(stack.css), kind: stack.kind };
 }
 
-export type Pairing = {
+export interface Pairing {
   heading: ParsedStack;
   body: ParsedStack;
   /** A sentence on how the two work together. */
   advice: string;
   css: string;
-};
+}
 
 function advise(heading: ParsedStack, body: ParsedStack): string {
   if (heading.css === body.css) return s.adviceSame;

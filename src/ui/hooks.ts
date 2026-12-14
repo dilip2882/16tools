@@ -69,12 +69,12 @@ export function useDebouncedValue<T>(value: T, delayMs: number): T {
   return delayMs <= 0 ? value : debounced;
 }
 
-export type LiveResult<T> = {
+export interface LiveResult<T> {
   /** The most recent finished computation, if any. */
   outcome: { ok: true; value: T } | { ok: false; error: unknown } | undefined;
   /** True while a newer input is waiting for or running its computation. */
   pending: boolean;
-};
+}
 
 /**
  * Recomputes a result whenever `input` changes, after a short pause, ignoring
@@ -112,7 +112,7 @@ export function useLiveResult<I, T>(
   return { outcome: settled?.outcome, pending: settled?.input !== input };
 }
 
-export type FieldState<F extends Fields> = {
+export interface FieldState<F extends Fields> {
   values: FieldValues<F>;
   /** Sets one field. */
   set: <K extends keyof F>(key: K, value: FieldValues<F>[K]) => void;
@@ -122,9 +122,9 @@ export type FieldState<F extends Fields> = {
   reset: () => void;
   /** True when every field is at its starting value. */
   pristine: boolean;
-};
+}
 
-export type FieldValuesOptions<F extends Fields> = {
+export interface FieldValuesOptions<F extends Fields> {
   persist?: 'hash' | 'none';
   /**
    * Values to start from instead of the fields' defaults. Read once, when the
@@ -132,7 +132,7 @@ export type FieldValuesOptions<F extends Fields> = {
    * top, and with `persist: 'hash'` whatever the address holds on top of that.
    */
   initialValues?: Partial<FieldValues<F>>;
-};
+}
 
 /**
  * State for a set of option fields. `fields` must be a module-level constant.

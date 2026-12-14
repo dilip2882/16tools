@@ -58,7 +58,7 @@ const jobWorker = createWorkerClient<GifWorkerApi>(
   () => new Worker(new URL('./gif.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Source = { name: string; bytes: Uint8Array; size: number };
+interface Source { name: string; bytes: Uint8Array; size: number }
 
 type Opened =
   | { status: 'opening' }
@@ -79,7 +79,7 @@ type Job =
     }
   | { status: 'error'; error: unknown };
 
-type FrameImage = { index: number; background: string; rgba: Uint8ClampedArray };
+interface FrameImage { index: number; background: string; rgba: Uint8ClampedArray }
 
 function attempt<T>(
   compute: () => T,

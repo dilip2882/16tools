@@ -7,8 +7,8 @@ import { readPageLayout } from '@/engines/pdf-text';
 import type { PDFDocumentProxy } from '@/lib/vendor/pdfjs';
 import { analysePage, checkHasText, choosePages, type PageResult, type Table } from './logic';
 
-export type TableState = { id: number; table: Table; manual: boolean };
-export type Found = { pages: PageResult[]; tables: Record<number, TableState[]> };
+export interface TableState { id: number; table: Table; manual: boolean }
+export interface Found { pages: PageResult[]; tables: Record<number, TableState[]> }
 
 let nextId = 0;
 

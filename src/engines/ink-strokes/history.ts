@@ -7,11 +7,11 @@ export type InkDrawing = readonly InkStroke[];
  * A drawing with its undo and redo states. Every step returns a new history
  * and shares the strokes it did not change, so keeping old states costs little.
  */
-export type InkHistory = {
+export interface InkHistory {
   readonly past: readonly InkDrawing[];
   readonly present: InkDrawing;
   readonly future: readonly InkDrawing[];
-};
+}
 
 /** Undo steps kept; older ones are forgotten. */
 const UNDO_LIMIT = 500;

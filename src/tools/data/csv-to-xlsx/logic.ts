@@ -6,8 +6,8 @@ import type { Options } from './options';
 
 export const COMBINED_NAME = code`combined.xlsx`;
 
-export type CsvInput = { name: string; bytes: Uint8Array };
-export type WorkbookFile = { name: string; bytes: Uint8Array };
+export interface CsvInput { name: string; bytes: Uint8Array }
+export interface WorkbookFile { name: string; bytes: Uint8Array }
 
 /**
  * Reads the bytes of a CSV file as text: UTF-16 when it starts with a UTF-16 byte order mark,

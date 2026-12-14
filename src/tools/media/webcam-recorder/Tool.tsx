@@ -54,8 +54,8 @@ import { s } from './strings';
  */
 
 type Phase = 'off' | 'starting' | 'ready' | 'recording' | 'paused';
-type Take = { result: Recording; name: string };
-type Choice = { camera: string; microphone: string };
+interface Take { result: Recording; name: string }
+interface Choice { camera: string; microphone: string }
 
 const NO_DEVICES: DeviceList = { microphones: [], cameras: [] };
 

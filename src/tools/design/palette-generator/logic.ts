@@ -40,10 +40,10 @@ export const SCALE: readonly (readonly [number, number])[] = [
 /** Below this OKLCH chroma a color reads as grey and has no hue worth turning. */
 const GREY_CHROMA = 0.01;
 
-export type Swatch = { hex: string; text: '#000000' | '#ffffff' };
+export interface Swatch { hex: string; text: '#000000' | '#ffffff' }
 export type ScaleSwatch = Swatch & { step: number; exact: boolean };
 export type PaletteColor = Swatch & { name: string; scale: ScaleSwatch[] };
-export type Palette = { colors: PaletteColor[]; grey: boolean };
+export interface Palette { colors: PaletteColor[]; grey: boolean }
 
 function swatch(color: Srgb): Swatch {
   return { hex: toHex(color), text: readableOn(color) };

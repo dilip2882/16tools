@@ -40,7 +40,7 @@ const AUTO_PER: Record<Dimension, Exclude<PerUnit, 'auto'>> = {
   count: 'item',
 };
 
-export type Pack = { name: string; price: number; size: number; unit: SizeUnit };
+export interface Pack { name: string; price: number; size: number; unit: SizeUnit }
 
 export type PricedPack = Pack & {
   /** Price per display unit. */
@@ -49,12 +49,12 @@ export type PricedPack = Pack & {
   overBest: number;
 };
 
-export type Comparison = {
+export interface Comparison {
   per: Exclude<PerUnit, 'auto'>;
   packs: PricedPack[];
   /** Names of the packs with the lowest unit price. */
   best: string[];
-};
+}
 
 /** Two unit prices this close are the same price: they differ only by rounding. */
 const TIE = 1e-9;

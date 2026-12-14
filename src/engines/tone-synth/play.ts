@@ -9,10 +9,10 @@ const PIECE_SECONDS = 0.25;
 const AHEAD_SECONDS = 2.5;
 const PUMP_MS = 100;
 
-export type Playback = {
+export interface Playback {
   /** Stops at once. Safe to call more than once. */
   stop: () => void;
-};
+}
 
 type AudioContextConstructor = new () => AudioContext;
 

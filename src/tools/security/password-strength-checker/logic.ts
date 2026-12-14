@@ -7,14 +7,14 @@ import { s } from './strings';
 /** The checker analyses at most this many characters; it ignores the rest. */
 export const MAX_ANALYSED = 256;
 
-export type CrackSeconds = {
+export interface CrackSeconds {
   onlineThrottled: number;
   onlineFast: number;
   offlineSlow: number;
   offlineFast: number;
-};
+}
 
-export type PatternMatch = {
+export interface PatternMatch {
   pattern: string;
   token: string;
   dictionaryName?: string;
@@ -23,10 +23,10 @@ export type PatternMatch = {
   reversed?: boolean;
   l33t?: boolean;
   regexName?: string;
-};
+}
 
 /** What the readout needs from a strength check, independent of the library's types. */
-export type Strength = {
+export interface Strength {
   score: number;
   guessesLog10: number;
   crack: CrackSeconds;
@@ -36,7 +36,7 @@ export type Strength = {
   length: number;
   /** True when the password ran past what the checker analyses. */
   truncated: boolean;
-};
+}
 
 /*
  * The dictionaries are about a megabyte, so they load only when the first

@@ -11,7 +11,7 @@ import { abs, gcd } from '@/engines/integer-math';
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
-export type Rational = { readonly num: bigint; readonly den: bigint };
+export interface Rational { readonly num: bigint; readonly den: bigint }
 
 /** num/den reduced to lowest terms with a positive denominator. */
 export function rational(num: bigint, den = 1n): Rational {
@@ -53,7 +53,7 @@ export function formatFraction(r: Rational): string {
   return r.den === 1n ? r.num.toString() : `${r.num}/${r.den}`;
 }
 
-export type Mixed = { negative: boolean; whole: bigint; num: bigint; den: bigint };
+export interface Mixed { negative: boolean; whole: bigint; num: bigint; den: bigint }
 
 /** -7/4 is -(1 + 3/4): the sign applies to the whole mixed number. */
 export function toMixed(r: Rational): Mixed {
@@ -61,7 +61,7 @@ export function toMixed(r: Rational): Mixed {
   return { negative: r.num < 0n, whole: n / r.den, num: n % r.den, den: r.den };
 }
 
-export type DecimalExpansion = {
+export interface DecimalExpansion {
   negative: boolean;
   whole: bigint;
   /** Digits after the point before any repeating block. */
@@ -70,7 +70,7 @@ export type DecimalExpansion = {
   repeating: string;
   /** True when the expansion was cut short before it ended or repeated. */
   truncated: boolean;
-};
+}
 
 /**
  * Long division of |num| by den, at most `maxDigits` digits after the point.

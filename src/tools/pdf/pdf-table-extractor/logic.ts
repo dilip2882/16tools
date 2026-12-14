@@ -37,7 +37,7 @@ export const PREVIEW_ROWS = 200;
 
 export type PageStatus = 'tables' | 'none' | 'scanned' | 'blank';
 
-export type PageResult = {
+export interface PageResult {
   number: number;
   width: number;
   height: number;
@@ -52,7 +52,7 @@ export type PageResult = {
   dropped: number;
   /** The page drew more lines than were examined. */
   truncated: boolean;
-};
+}
 
 /** Reads one page's tables. A page with no text but images on it is reported as a probable scan. */
 export function analysePage(layout: PageLayout): PageResult {
@@ -102,8 +102,8 @@ export function checkHasText(pages: readonly PageResult[]): void {
   throw new ToolError(s.noText, { detail: s.noTextHelp });
 }
 
-type Item = { line: number; x: number; text: string };
-type Word = { text: string; x0: number; x1: number };
+interface Item { line: number; x: number; text: string }
+interface Word { text: string; x0: number; x1: number }
 
 /** The words of a fragment, each placed in proportion to where it falls in its string. */
 function wordsOf(fragment: Fragment): Word[] {
@@ -122,12 +122,12 @@ function wordsOf(fragment: Fragment): Word[] {
   return result;
 }
 
-export type Cells = {
+export interface Cells {
   /** Rows of cells; the lines of a wrapped cell are separated by "\n". */
   cells: string[][];
   /** For each row, the middle of each text line in it, top first. */
   rowLines: number[][];
-};
+}
 
 /**
  * The text of each cell of a grid. A line belongs to the row its middle is
@@ -257,7 +257,7 @@ export function sheetNames(names: readonly string[]): string[] {
   });
 }
 
-export type Sheet = { name: string; rows: string[][] };
+export interface Sheet { name: string; rows: string[][] }
 
 /**
  * An .xlsx workbook with one sheet per table. Every cell is written as text,

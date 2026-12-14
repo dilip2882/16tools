@@ -14,12 +14,12 @@ import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
 /** ±coefficient × 10^exponent. Trailing zeros of the coefficient are significant. */
-export type Decimal = { negative: boolean; coefficient: bigint; exponent: number };
+export interface Decimal { negative: boolean; coefficient: bigint; exponent: number }
 
 /** How a written character counts towards the significant figures. */
 export type DigitRole = 'sign' | 'leading' | 'significant' | 'uncertain' | 'point' | 'notation';
 
-export type ParsedNumber = {
+export interface ParsedNumber {
   /** The value with the precision it was written with. */
   value: Decimal;
   /** The number as read, split into runs of characters with their roles. */
@@ -32,7 +32,7 @@ export type ParsedNumber = {
   isZero: boolean;
   /** Whether it was written as a power of ten (E or × 10ⁿ). */
   scientific: boolean;
-};
+}
 
 export const MAX_LENGTH = 200;
 export const MAX_EXPONENT = 10_000;

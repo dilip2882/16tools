@@ -32,7 +32,7 @@ import {
 /** Where the width of the line comes from. */
 export type WidthSource = 'auto' | 'pressure' | 'speed' | 'constant';
 
-export type StrokeStyle = {
+export interface StrokeStyle {
   /** The widest the line gets, in drawing units. */
   readonly size: number;
   /** The thinnest the line gets, as a share of `size`, 0.05 to 1. Default 0.4. */
@@ -50,7 +50,7 @@ export type StrokeStyle = {
   readonly smoothing?: number;
   /** Distance between samples of the smoothed centre line. Default 0.5 × size. */
   readonly spacing?: number;
-};
+}
 
 /**
  * The ink of one stroke: one or more closed outlines, all wound the same way,
@@ -58,10 +58,10 @@ export type StrokeStyle = {
  * stroke that turns more tightly than its own width is cut into pieces there,
  * joined by their round ends, so a sharp corner never leaves a hole.
  */
-export type StrokeShape = {
+export interface StrokeShape {
   readonly outlines: readonly (readonly Vec[])[];
   readonly bounds: InkBox | null;
-};
+}
 
 /** How far apart pressures must be before they count as really reported. */
 const PRESSURE_SPREAD = 0.02;
@@ -89,7 +89,7 @@ function setting(value: number | undefined, fallback: number, name: string): num
   return value;
 }
 
-type Resolved = {
+interface Resolved {
   size: number;
   thinnest: number;
   widthFrom: WidthSource;
@@ -97,7 +97,7 @@ type Resolved = {
   tolerance: number;
   smoothing: number;
   spacing: number;
-};
+}
 
 function resolveStyle(style: StrokeStyle): Resolved {
   const { size } = style;

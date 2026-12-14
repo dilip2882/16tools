@@ -4,7 +4,7 @@ import { s } from './strings';
 /** Whether each regular deposit is made at the start or the end of its period. */
 export type Timing = 'start' | 'end';
 
-export type GrowthPlan = {
+export interface GrowthPlan {
   /** The amount invested at the outset. */
   principal: number;
   /** Nominal annual interest rate, in percent. */
@@ -16,9 +16,9 @@ export type GrowthPlan = {
   /** How many deposits a year (12 for monthly, 1 for yearly). This also sets the period. */
   contributionsPerYear: number;
   timing: Timing;
-};
+}
 
-export type GrowthYear = {
+export interface GrowthYear {
   /** 1-based year number. The last row may cover a part year. */
   year: number;
   /** How many periods have passed by the end of this row. */
@@ -30,9 +30,9 @@ export type GrowthYear = {
   /** Interest earned since the start. */
   totalInterest: number;
   balance: number;
-};
+}
 
-export type GrowthResult = {
+export interface GrowthResult {
   periods: number;
   /** The rate per deposit period that is equivalent to the stated compounding. */
   ratePerPeriod: number;
@@ -42,7 +42,7 @@ export type GrowthResult = {
   deposited: number;
   interest: number;
   years: GrowthYear[];
-};
+}
 
 function check(plan: GrowthPlan): void {
   const values = [

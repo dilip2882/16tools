@@ -12,9 +12,9 @@ export const SIZES = {
   social: { width: 1200, height: 630 },
 } as const;
 
-export type Point = { color: string; x: number; y: number };
+export interface Point { color: string; x: number; y: number }
 /** An 8-bit color and the opacity at a position from the center (0) to the edge (1). */
-export type Stop = { at: number; alpha: number };
+export interface Stop { at: number; alpha: number }
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));

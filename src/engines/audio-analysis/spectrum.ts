@@ -25,11 +25,11 @@ export function windowCoefficients(kind: WindowKind, size: number): Float64Array
   return out;
 }
 
-type FftPlan = {
+interface FftPlan {
   cos: Float64Array;
   sin: Float64Array;
   rev: Uint32Array;
-};
+}
 
 const planCache = new Map<number, FftPlan>();
 
@@ -108,12 +108,12 @@ export function fft(re: Float64Array, im: Float64Array): void {
   }
 }
 
-type FrameAnalyser = {
+interface FrameAnalyser {
   /** Writes the power of each bin (0 to size/2) of the frame starting at `start` into `out`. */
   power: (start: number, out: Float64Array) => void;
   /** Turns a power into dB, where a full-scale sine centred on a bin reads 0 dB. */
   toDb: (power: number) => number;
-};
+}
 
 function frameAnalyser(samples: Float32Array, size: number, kind: WindowKind): FrameAnalyser {
   const window = windowCoefficients(kind, size);
@@ -183,7 +183,7 @@ function frameAnalyser(samples: Float32Array, size: number, kind: WindowKind): F
   };
 }
 
-export type Spectrogram = {
+export interface Spectrogram {
   columns: number;
   /** Bins per column: windowSize / 2 + 1, from 0 Hz to half the sample rate. */
   bins: number;
@@ -193,7 +193,7 @@ export type Spectrogram = {
   binHz: number;
   /** Seconds of audio each column stands for. */
   secondsPerColumn: number;
-};
+}
 
 /**
  * A short-time Fourier transform, sampled at `columns` evenly spaced moments
@@ -300,7 +300,7 @@ export function dominantFrequency(
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const;
 
-export type Note = {
+export interface Note {
   /** Letter with a sharp where needed: "A", "C#". */
   name: (typeof NOTE_NAMES)[number];
   /** Scientific pitch notation: middle C is C4. */
@@ -309,7 +309,7 @@ export type Note = {
   cents: number;
   /** MIDI note number: A4 is 69. */
   midi: number;
-};
+}
 
 /** The nearest equal-tempered note to a frequency, with A4 at `a4` Hz. Null for 0 or less. */
 export function noteOf(frequency: number, a4 = 440): Note | null {

@@ -49,7 +49,7 @@ const START_OPTIONS = [
   ...Object.keys(STARTS).map((value) => ({ value, label: START_LABELS[value] ?? value })),
 ];
 
-type Range = { low: number; high: number };
+interface Range { low: number; high: number }
 
 function rangeFor(curve: Curve): Range {
   return {

@@ -50,7 +50,7 @@ import { s } from './strings';
  * guard can hold a boost back), which the file converter shell cannot do.
  */
 
-type Loaded = { facts: SourceFacts; caps: Capabilities };
+interface Loaded { facts: SourceFacts; caps: Capabilities }
 
 type Job =
   | { status: 'idle' }

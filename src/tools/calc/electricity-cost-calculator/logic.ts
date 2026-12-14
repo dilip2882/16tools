@@ -7,13 +7,13 @@ import { s } from './strings';
 /** The average Gregorian year, so leap days are counted once every four years. */
 export const DAYS_PER_YEAR = 365.25;
 
-export type Usage = {
+export interface Usage {
   /** kWh on a day the device is used. */
   kwhPerUseDay: number;
   kwhPerWeek: number;
   kwhPerYear: number;
   kwhPerMonth: number;
-};
+}
 
 export function usage(options: Options): Usage {
   const { power, hours, days, devices } = options;

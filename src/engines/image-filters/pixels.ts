@@ -2,7 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
 /** RGBA pixels, four bytes per pixel, rows top to bottom: the shape of `ImageData`. */
-export type Pixels = { data: Uint8ClampedArray; width: number; height: number };
+export interface Pixels { data: Uint8ClampedArray; width: number; height: number }
 
 export type Rgb = readonly [number, number, number];
 

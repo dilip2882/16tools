@@ -3,7 +3,7 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Formatted = { output: string; tone: 'ok' | 'warn'; summary: string };
+export interface Formatted { output: string; tone: 'ok' | 'warn'; summary: string }
 
 export function formatCsv(input: string, options: Options): Formatted {
   // Trimming also means reading `a, "b, c"` as two fields, which is what such a file meant.

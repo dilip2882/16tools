@@ -25,7 +25,7 @@ import {
 
 type NoFields = Record<never, never>;
 
-export type GeneratorShellProps<F extends Fields = NoFields> = {
+export interface GeneratorShellProps<F extends Fields = NoFields> {
   /**
    * Produces one value. Called once per item with its index. Use
    * `crypto.getRandomValues` for anything that must be unpredictable.
@@ -56,7 +56,7 @@ export type GeneratorShellProps<F extends Fields = NoFields> = {
   headline?: (values: readonly string[], options: FieldValues<F>) => string;
   /** Keep the options in the URL hash so a setup can be bookmarked. Default 'none'. */
   persist?: 'hash' | 'none';
-};
+}
 
 const NO_FIELDS: Fields = {};
 const LIST_LIMIT = 24;

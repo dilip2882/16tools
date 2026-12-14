@@ -2,7 +2,7 @@ import { checkDpi, type RasterEncoding } from '@/engines/pdf-page-raster';
 import { pdfFileName } from '@/engines/pdf-pages';
 import type { Options } from './options';
 
-export type RasterPlan = { dpi: number; encoding: RasterEncoding };
+export interface RasterPlan { dpi: number; encoding: RasterEncoding }
 
 /** The options as the engine takes them: a resolution and a JPEG quality. */
 export function planFor(options: Options): RasterPlan {

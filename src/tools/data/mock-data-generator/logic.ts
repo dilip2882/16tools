@@ -149,7 +149,7 @@ export function toTypeScript(table: string, columns: Column[], rows: Value[][]):
   return `${code`export type ${typeName} = {`}\n${fieldsText}\n};\n\n${code`export const ${constName}: ${typeName}[] = [`}\n${rowText}\n];\n`;
 }
 
-export type MockResult = { output: string; summary: string };
+export interface MockResult { output: string; summary: string }
 
 export async function generateMock(schemaText: string, options: Options): Promise<MockResult> {
   const fromTemplate = schemaText.trim() === '';

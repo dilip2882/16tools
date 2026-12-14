@@ -48,7 +48,7 @@ export type {
   QpdfWriteJob,
 } from './qpdf-jobs';
 
-export type RunQpdfOptions<J extends QpdfJob> = {
+export interface RunQpdfOptions<J extends QpdfJob> {
   /** The job: `encrypt(…)`, `decrypt(…)` or `check()`. */
   args: J;
   /** The PDF. It is copied to the worker; yours is left as it was. */
@@ -58,7 +58,7 @@ export type RunQpdfOptions<J extends QpdfJob> = {
   signal?: AbortSignal;
   /** 0 to 1, as the output is written. */
   onProgress?: (fraction: number) => void;
-};
+}
 
 /** Jobs wait for the one before them: each may need as much memory as the browser allows. */
 let queue: Promise<unknown> = Promise.resolve();

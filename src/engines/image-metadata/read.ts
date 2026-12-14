@@ -14,9 +14,9 @@ import { readOrientation } from './tiff';
 
 export type TagGroup = 'ifd0' | 'exif' | 'gps' | 'ifd1' | 'xmp' | 'iptc' | 'png' | 'jpeg';
 /** One field as stored in the file. `value` is null when it cannot be shown as text. */
-export type Tag = { group: TagGroup; name: string; value: string | null };
+export interface Tag { group: TagGroup; name: string; value: string | null }
 
-export type PhotoMetadata = {
+export interface PhotoMetadata {
   container: ImageContainer;
   gps: { latitude: number; longitude: number; altitude: number | null } | null;
   device: {
@@ -33,7 +33,7 @@ export type PhotoMetadata = {
   /** Kinds of metadata block found in the file's structure (JPEG, PNG and WebP only). */
   blocks: BlockKind[];
   tags: Tag[];
-};
+}
 
 const MAX_VALUE_CHARS = 400;
 const GROUPS: TagGroup[] = ['ifd0', 'exif', 'gps', 'ifd1', 'xmp', 'iptc'];

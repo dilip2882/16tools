@@ -28,7 +28,7 @@ export function safeDecode(text: string): string {
   }
 }
 
-export type ParsedUrl = { url: URL; assumedScheme: boolean; writtenHost: string | null };
+export interface ParsedUrl { url: URL; assumedScheme: boolean; writtenHost: string | null }
 
 /** Parses one URL. Text with no scheme that reads as a host and path is taken as https. */
 export function parseUrl(text: string): ParsedUrl {

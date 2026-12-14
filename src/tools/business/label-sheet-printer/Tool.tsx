@@ -52,7 +52,7 @@ const measure: Measure = (text, size) => {
   return measuring.measureText(text).width;
 };
 
-type Inputs = { text: string; values: Options };
+interface Inputs { text: string; values: Options }
 type Built = LabelPdf & { inputs: Inputs };
 type Job =
   | { state: 'idle' }

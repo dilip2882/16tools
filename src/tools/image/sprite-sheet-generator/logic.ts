@@ -4,14 +4,14 @@ import { code } from '@/lib/strings';
 import { MAX_PADDING, type Options } from './options';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
-export type Frame = { x: number; y: number; width: number; height: number };
+export interface Size { width: number; height: number }
+export interface Frame { x: number; y: number; width: number; height: number }
 export type Sheet = Size & { frames: Frame[] };
 
 /** iOS Safari draws nothing on a canvas over 4096 × 4096; keep every sheet within it. */
 export const MAX_SHEET_SIDE = 4096;
 
-type Rect = { x: number; y: number; w: number; h: number };
+interface Rect { x: number; y: number; w: number; h: number }
 
 function checkPadding(padding: number): number {
   if (!Number.isInteger(padding) || padding < 0 || padding > MAX_PADDING) {

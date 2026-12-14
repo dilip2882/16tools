@@ -5,15 +5,15 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import { ASSET_KEYS, fields, LIABILITY_KEYS, type Inputs } from './options';
 import { s } from './strings';
 
-export type Item = {
+export interface Item {
   key: keyof Inputs;
   label: string;
   amount: number;
   /** Fraction of its own group's total; 0 when the group is empty. */
   share: number;
-};
+}
 
-export type NetWorthResult = {
+export interface NetWorthResult {
   assets: Item[];
   liabilities: Item[];
   totalAssets: number;
@@ -24,7 +24,7 @@ export type NetWorthResult = {
   liquid: number;
   propertyEquity: number;
   nonMortgageDebt: number;
-};
+}
 
 /** Beyond this, sums of several amounts stop being exact to the cent. */
 const MAX_AMOUNT = 1e13;
@@ -120,7 +120,7 @@ export function netWorthReadout(inputs: Inputs): Readout {
   };
 }
 
-export type Bar = { key: string; label: string; width: number };
+export interface Bar { key: string; label: string; width: number }
 
 /**
  * Bar lengths for the breakdown chart, as fractions of the larger of the two totals, so that

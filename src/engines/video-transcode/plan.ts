@@ -500,7 +500,7 @@ export function planToSize(
 }
 
 /** One output format a converter can offer, and whether this browser can make it. */
-export type OutputChoice = {
+export interface OutputChoice {
   codec: VideoEncodeCodec;
   container: OutputContainer;
   available: boolean;
@@ -510,7 +510,7 @@ export type OutputChoice = {
   audio: AudioPlan['mode'] | null;
   /** The sound would be lost because this browser cannot encode it for this container. */
   soundLost: boolean;
-};
+}
 
 /**
  * Which of H.264 (MP4), VP9 and VP8 (WebM) this browser can re-encode this file to, judged from

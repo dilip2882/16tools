@@ -1,7 +1,7 @@
 import { code } from '@/lib/strings';
 import { s } from './strings';
 
-export type Key = {
+export interface Key {
   /** What the key shows. */
   label: string;
   /** Its accessible name. */
@@ -10,7 +10,7 @@ export type Key = {
   action: { insert: string; afterAnswer?: boolean } | { command: 'clear' | 'back' | 'equals' };
   primary?: boolean;
   wide?: boolean;
-};
+}
 
 const insert = (text: string, afterAnswer = false) => ({ insert: text, afterAnswer });
 const digit = (d: string): Key => ({ label: d, name: s.keyDigitName(d), action: insert(d) });

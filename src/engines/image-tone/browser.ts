@@ -7,12 +7,12 @@ import { applyLutsInWorker, toneWorker } from './worker-client';
 
 export { applyLutsInWorker };
 
-export type FileHistogram = {
+export interface FileHistogram {
   histogram: Histogram;
   width: number;
   height: number;
   animated: boolean;
-};
+}
 
 /** Decodes the first frame of a picture, upright, and counts its tones in the worker. */
 export async function fileHistogram(file: Blob, signal?: AbortSignal): Promise<FileHistogram> {
@@ -26,7 +26,7 @@ export async function fileHistogram(file: Blob, signal?: AbortSignal): Promise<F
   return { histogram: result, width, height, animated };
 }
 
-export type ToneFile = { blob: Blob; type: EncodeType; extension: string; gains: Gains };
+export interface ToneFile { blob: Blob; type: EncodeType; extension: string; gains: Gains }
 
 /**
  * Decode, correct the colour balance in the worker, encode. `keepFormat` saves in the input's

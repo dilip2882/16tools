@@ -5,7 +5,7 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type ConvertResult = { output: string; notice?: { tone: 'warn'; text: string } };
+export interface ConvertResult { output: string; notice?: { tone: 'warn'; text: string } }
 
 const loadTurndown = lazyLib(() => import('turndown'));
 

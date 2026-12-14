@@ -4,7 +4,7 @@ import { code } from '@/lib/strings';
 import { s } from './strings';
 
 /** Everything the page reads from the browser, gathered in `collect.ts`. Plain data, so it can be tested. */
-export type Snapshot = {
+export interface Snapshot {
   screen: { width: number; height: number; availWidth: number; availHeight: number };
   colorDepth: number;
   viewport: { width: number; height: number };
@@ -33,14 +33,14 @@ export type Snapshot = {
   userAgent: string;
   features: Partial<Record<FeatureId, boolean>>;
   codecs: Partial<Record<CodecId, { play: '' | 'maybe' | 'probably'; record: boolean | null }>>;
-};
+}
 
-export type ParsedAgent = {
+export interface ParsedAgent {
   browser: string | null;
   engine: string | null;
   os: string | null;
   platform: string | null;
-};
+}
 
 export const FEATURES = {
   serviceWorker: s.fServiceWorker,

@@ -33,7 +33,7 @@ export function parseNumbers(text: string): number[] {
   return values;
 }
 
-export type Averages = {
+export interface Averages {
   count: number;
   sum: number;
   mean: number;
@@ -46,7 +46,7 @@ export type Averages = {
   min: number;
   max: number;
   range: number;
-};
+}
 
 export function averages(values: readonly number[]): Averages {
   const count = values.length;

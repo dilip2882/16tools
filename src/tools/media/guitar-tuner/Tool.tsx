@@ -61,7 +61,7 @@ const ANALYSE_EVERY_MS = 30;
 const ANNOUNCE_EVERY_MS = 1500;
 
 type Phase = 'off' | 'starting' | 'live';
-type Shown = { reading: Reading; holding: boolean };
+interface Shown { reading: Reading; holding: boolean }
 
 export default function GuitarTuner() {
   const { values, set } = useFieldValues(fields);

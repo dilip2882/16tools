@@ -11,7 +11,7 @@ import { bodySize, headingLevels, type TextBlock, type TextRun } from '@/engines
 export type StyledRun = TextRun & { bold: boolean; italic: boolean };
 
 /** An image drawn on a page, in PDF user space (y grows upwards). */
-export type PlacedImage = {
+export interface PlacedImage {
   /** Index into the list of encoded images the reader kept. */
   index: number;
   x0: number;
@@ -19,22 +19,22 @@ export type PlacedImage = {
   /** Bottom and top edges. */
   y0: number;
   y1: number;
-};
+}
 
-export type PageContent = {
+export interface PageContent {
   /** One-based. */
   number: number;
   /** The page box: [left, bottom, right, top]. */
   view: readonly [number, number, number, number];
   runs: readonly StyledRun[];
   images: readonly PlacedImage[];
-};
+}
 
-export type Span = { text: string; bold: boolean; italic: boolean };
+export interface Span { text: string; bold: boolean; italic: boolean }
 
 export type ListKind = 'bullet' | 'number';
 
-export type ParagraphBlock = {
+export interface ParagraphBlock {
   kind: 'paragraph';
   spans: Span[];
   /** Font size most of the paragraph is set in, in points. 0 for an empty paragraph. */
@@ -44,9 +44,9 @@ export type ParagraphBlock = {
   list: ListKind | null;
   rtl: boolean;
   pageBreak: boolean;
-};
+}
 
-export type ImageBlock = {
+export interface ImageBlock {
   kind: 'image';
   image: number;
   page: number;
@@ -54,11 +54,11 @@ export type ImageBlock = {
   width: number;
   height: number;
   pageBreak: boolean;
-};
+}
 
 export type Block = ParagraphBlock | ImageBlock;
 
-export type DocumentModel = {
+export interface DocumentModel {
   blocks: Block[];
   /** Size of the first page, in points. */
   pageWidth: number;
@@ -71,9 +71,9 @@ export type DocumentModel = {
   pagesWithoutText: number[];
   /** Pages read as two columns. */
   twoColumnPages: number[];
-};
+}
 
-export type StructureOptions = { headings: boolean; pageBreaks: boolean; images: boolean };
+export interface StructureOptions { headings: boolean; pageBreaks: boolean; images: boolean }
 
 // ---------------------------------------------------------------------------
 // Fonts
@@ -180,10 +180,10 @@ export function usableRuns(runs: readonly StyledRun[]): StyledRun[] {
 // ---------------------------------------------------------------------------
 // Lines
 
-type Segment = { runs: StyledRun[]; x0: number; x1: number; chars: number };
-type Group = { y: number; size: number; runs: StyledRun[] };
+interface Segment { runs: StyledRun[]; x0: number; x1: number; chars: number }
+interface Group { y: number; size: number; runs: StyledRun[] }
 
-export type Line = {
+export interface Line {
   spans: Span[];
   text: string;
   x0: number;
@@ -194,7 +194,7 @@ export type Line = {
   /** 0 or 1 in a two-column page; -1 when the line spans both columns. */
   column: number;
   allBold: boolean;
-};
+}
 
 /** Horizontal runs grouped by baseline, top of the page first. */
 function baselineGroups(runs: readonly StyledRun[]): Group[] {
@@ -332,7 +332,7 @@ function dominantSize(runs: readonly { text: string; size: number }[]): number {
  * engine copy all of it, so a paragraph of many lines would be copied once per
  * line; the end is kept beside it instead.
  */
-type Draft = { parts: string[]; tail: string; bold: boolean; italic: boolean };
+interface Draft { parts: string[]; tail: string; bold: boolean; italic: boolean }
 
 /** Appends text to a list of spans, merging equal styles and collapsing spaces. */
 function appendSpan(spans: Draft[], text: string, bold: boolean, italic: boolean): void {
@@ -570,12 +570,12 @@ export function lineJoin(whole: string, after: string): { drop: number; space: b
   return { drop: 0, space: true };
 }
 
-type Paragraph = {
+interface Paragraph {
   lines: Line[];
   spans: Draft[];
   list: ListKind | null;
   column: number;
-};
+}
 
 function spansText(spans: readonly Span[]): string {
   return spans.map((span) => span.text).join('');
@@ -601,7 +601,7 @@ function similarSize(a: number, b: number): boolean {
   return Math.abs(a - b) <= Math.max(a, b) * 0.1;
 }
 
-type ColumnBox = { left: number; right: number };
+interface ColumnBox { left: number; right: number }
 
 function columnBoxes(lines: readonly Line[]): Map<number, ColumnBox> {
   const boxes = new Map<number, ColumnBox>();

@@ -129,7 +129,7 @@ function describeType(value: JsonValue): string {
   return s.typeNull;
 }
 
-export type SqlResult = { output: string; rows: number; columns: number; statements: number };
+export interface SqlResult { output: string; rows: number; columns: number; statements: number }
 
 export function jsonToSql(value: JsonValue, options: Options): SqlResult {
   const parts = options.table.trim().split('.');

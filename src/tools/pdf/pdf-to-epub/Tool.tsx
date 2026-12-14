@@ -35,9 +35,9 @@ const worker = createWorkerClient<EpubWorkerApi>(
 /** Chapters listed under the result; the rest are counted. */
 const LISTED_CHAPTERS = 40;
 
-type Loaded = { name: string; book: PdfBook };
-type Details = { title: string; author: string; language: string };
-type Made = {
+interface Loaded { name: string; book: PdfBook }
+interface Details { title: string; author: string; language: string }
+interface Made {
   name: string;
   blob: Blob;
   chapters: string[];
@@ -45,8 +45,8 @@ type Made = {
   missing: ('bookmarks' | 'headings')[];
   dropped: number;
   emptyPages: number[];
-};
-type Busy = { label: string; value: number | null };
+}
+interface Busy { label: string; value: number | null }
 
 function randomUuid(): string {
   const webCrypto = globalThis.crypto;

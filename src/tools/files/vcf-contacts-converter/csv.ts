@@ -240,7 +240,7 @@ function typeWords(cell: string): string[] {
     .filter((t) => /^[a-z0-9-]+$/.test(t) && !['internet', 'smtp', 'pref', 'voice'].includes(t));
 }
 
-export type CsvContacts = { contacts: Contact[]; unusedColumns: string[] };
+export interface CsvContacts { contacts: Contact[]; unusedColumns: string[] }
 
 /** Reads contacts from CSV with a heading row. The delimiter is detected. */
 export function csvToContacts(text: string): CsvContacts {

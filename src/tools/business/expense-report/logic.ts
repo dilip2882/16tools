@@ -35,16 +35,16 @@ export function categoryLabel(category: Category): string {
 }
 
 /** A receipt ready for the PDF: a JPEG (photos are re-encoded) or a PDF's own bytes. */
-export type Receipt = { name: string; kind: 'jpeg' | 'pdf'; bytes: Uint8Array; size: number };
+export interface Receipt { name: string; kind: 'jpeg' | 'pdf'; bytes: Uint8Array; size: number }
 
-export type ExpenseRow = {
+export interface ExpenseRow {
   id: string;
   date: string;
   category: Category;
   description: string;
   amount: string;
   receipt: Receipt | null;
-};
+}
 
 /** More than any real claim; keeps the editor and the PDF quick. */
 export const MAX_ROWS = 300;
@@ -58,7 +58,7 @@ export function isBlank(row: ExpenseRow): boolean {
   );
 }
 
-export type ReportItem = {
+export interface ReportItem {
   date: string;
   category: Category;
   description: string;
@@ -66,9 +66,9 @@ export type ReportItem = {
   receipt: Receipt | null;
   /** "A1", "A2"… for items with a receipt, matching the attachment captions. */
   reference: string | null;
-};
+}
 
-export type Report = {
+export interface Report {
   items: ReportItem[];
   byCategory: { category: Category; count: number; total: bigint }[];
   total: bigint;
@@ -76,7 +76,7 @@ export type Report = {
   first: string;
   last: string;
   digits: number;
-};
+}
 
 /**
  * Checks and totals the expenses. Blank rows are ignored; any other row needs a

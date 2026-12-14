@@ -48,7 +48,7 @@ import { s } from './strings';
  * converter shell has no way to say.
  */
 
-type Loaded = { facts: SourceFacts; caps: Capabilities };
+interface Loaded { facts: SourceFacts; caps: Capabilities }
 
 type Job =
   | { status: 'idle' }

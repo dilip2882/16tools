@@ -4,9 +4,9 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type RevenueMonth = { month: number; units: number; revenue: number; cumulative: number };
+export interface RevenueMonth { month: number; units: number; revenue: number; cumulative: number }
 
-export type RevenueResult = { months: RevenueMonth[]; total: number; first: number; last: number };
+export interface RevenueResult { months: RevenueMonth[]; total: number; first: number; last: number }
 
 const MAX_AMOUNT = 1e15;
 

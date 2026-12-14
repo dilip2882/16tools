@@ -23,7 +23,7 @@ function store(id: string, lut: Lut): CachedLut {
 
 export type CachedLut = LutMeta & { id: string };
 
-export type ApplyResult = { hit: boolean; pixels: Pixels };
+export interface ApplyResult { hit: boolean; pixels: Pixels }
 
 const api = {
   inspect(text: string): LutMeta {

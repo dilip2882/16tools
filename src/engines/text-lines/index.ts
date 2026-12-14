@@ -5,13 +5,13 @@
 
 export type LineEnding = '\n' | '\r\n' | '\r';
 
-export type SplitText = {
+export interface SplitText {
   lines: string[];
   /** The ending of the first line break found; `\n` when there is none. */
   eol: LineEnding;
   /** The text ended with a line break, which is not counted as an extra empty line. */
   trailingNewline: boolean;
-};
+}
 
 const BREAK = /\r\n|\r|\n/;
 

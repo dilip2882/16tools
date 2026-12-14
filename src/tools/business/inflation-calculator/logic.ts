@@ -4,9 +4,9 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type InflationRow = { year: number; cost: number; realValue: number };
+export interface InflationRow { year: number; cost: number; realValue: number }
 
-export type InflationResult = {
+export interface InflationResult {
   /** Price level after the period, relative to 1 today. */
   factor: number;
   futureCost: number;
@@ -16,7 +16,7 @@ export type InflationResult = {
   /** Cumulative price change, as a fraction. */
   cumulative: number;
   rows: InflationRow[];
-};
+}
 
 const MAX_AMOUNT = 1e15;
 

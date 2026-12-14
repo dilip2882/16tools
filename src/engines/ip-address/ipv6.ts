@@ -5,11 +5,11 @@ import { s } from './strings';
 export const IPV6_BITS = 128n;
 export const IPV6_MAX = (1n << IPV6_BITS) - 1n;
 
-export type ParsedIpv6 = {
+export interface ParsedIpv6 {
   value: bigint;
   /** The zone index after "%", as in fe80::1%eth0, or null. */
   zone: string | null;
-};
+}
 
 const HEX_GROUP = /^[0-9a-fA-F]{1,4}$/;
 const ZONE = /^[0-9A-Za-z._~-]{1,64}$/;

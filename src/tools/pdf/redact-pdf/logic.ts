@@ -12,12 +12,12 @@ import { s } from './strings';
 /* ------------------------------------------------------------------------ */
 
 /** One redaction: a rectangle on one page. */
-export type RedactBox = {
+export interface RedactBox {
   id: string;
   /** One-based. */
   page: number;
   mark: Mark;
-};
+}
 
 /** Most boxes on one document. */
 export const MOST_BOXES = 2000;
@@ -25,7 +25,7 @@ export const MOST_BOXES = 2000;
 /** Where a box added from the keyboard starts: a band across the middle of the page. */
 export const STARTING_MARK: Mark = { x: 0.3, y: 0.46, width: 0.4, height: 0.05 };
 
-export type Summary = { boxes: number; pages: number };
+export interface Summary { boxes: number; pages: number }
 
 export function summarize(boxes: readonly Pick<RedactBox, 'page'>[]): Summary {
   return { boxes: boxes.length, pages: new Set(boxes.map((box) => box.page)).size };
@@ -71,11 +71,11 @@ export const MOST_MATCHES = 500;
 const escapeRegExp = (text: string) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** What a search looks for: a pattern, and for some a second look at what surrounds a match. */
-export type Search = {
+export interface Search {
   pattern: RegExp;
   /** Whether the match of `text` from `from` up to `to` counts. Default: every match does. */
   accept?: (text: string, from: number, to: number) => boolean;
-};
+}
 
 const DIGIT_OR_HYPHEN = /[\p{N}-]/u;
 
@@ -119,7 +119,7 @@ export function searchFor(
 }
 
 /** Runs on one baseline, joined into the text a person reads, with where each run sits in it. */
-type Line = { text: string; spans: { start: number; end: number; run: PlacedRun }[] };
+interface Line { text: string; spans: { start: number; end: number; run: PlacedRun }[] }
 
 /**
  * Rebuilds lines from a page's runs: horizontal runs whose baselines are
@@ -293,7 +293,7 @@ export function checkBoxes(boxes: readonly Pick<RedactBox, 'page'>[], pageCount:
   }
 }
 
-export type PixelRect = { x: number; y: number; width: number; height: number };
+export interface PixelRect { x: number; y: number; width: number; height: number }
 
 /**
  * The whole pixels each mark covers on a page drawn `pixels` large. Every edge
@@ -343,14 +343,14 @@ export function redactedName(original: string): string {
 /* ------------------------------------------------------------------------ */
 
 /** One flattened page: a JPEG that fills a page of the size the original was shown at. */
-export type PageImage = {
+export interface PageImage {
   /** One-based. */
   page: number;
   /** Points, as shown: the crop box turned by the page's rotation. */
   width: number;
   height: number;
   jpeg: Uint8Array;
-};
+}
 
 /**
  * Which of the pages that are to be kept cannot be: a page whose drawing
@@ -382,14 +382,14 @@ export async function unverifiablePages(
 /** What a kept page may carry that describes it or the program that made it. */
 const PAGE_PRIVATE = [code`Metadata`, code`PieceInfo`, code`LastModified`, code`Thumb`];
 
-export type RedactResult = {
+export interface RedactResult {
   bytes: Uint8Array<ArrayBuffer>;
   pageCount: number;
   /** Pages saved as pictures. */
   flattened: number;
   /** Pages copied as they were. */
   kept: number;
-};
+}
 
 /**
  * Builds the redacted PDF: a new document holding, in the original order, a

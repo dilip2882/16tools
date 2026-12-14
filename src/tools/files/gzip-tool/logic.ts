@@ -13,7 +13,7 @@ import { s } from './strings';
  */
 
 export type Format = 'gzip' | 'zlib' | 'deflate';
-export type Hooks = { signal?: AbortSignal; progress?: (fraction: number) => void };
+export interface Hooks { signal?: AbortSignal; progress?: (fraction: number) => void }
 
 const SLICE = 1024 * 1024;
 /** Small slices when inflating so a deflate bomb hits maxOutput before allocating gigabytes in one push. */
@@ -51,7 +51,7 @@ export function isZlib(bytes: Uint8Array): boolean {
   return (cmf & 0x0f) === 8 && cmf >> 4 <= 7 && (cmf * 256 + flg) % 31 === 0 && (flg & 0x20) === 0;
 }
 
-export type Plan = { direction: 'compress' | 'decompress'; format: Format };
+export interface Plan { direction: 'compress' | 'decompress'; format: Format }
 
 /**
  * What to do with a file. "Automatic" decompresses gzip data, and zlib or deflate data under
@@ -77,11 +77,11 @@ function headerName(name: string): string | undefined {
   return name && /^[ -~ -ÿ]+$/.test(name) ? name : undefined;
 }
 
-export type CompressInput = {
+export interface CompressInput {
   bytes: Uint8Array;
   name: string;
   lastModified: number;
-};
+}
 
 /** Compresses the bytes. The gzip header names the file and its date only when asked to. */
 export async function compress(
@@ -114,12 +114,12 @@ export async function compress(
   return chunks;
 }
 
-export type Decompressed = {
+export interface Decompressed {
   chunks: Uint8Array[];
   size: number;
   members: number;
   storedName: string | null;
-};
+}
 
 function readUint32LE(bytes: Uint8Array, at: number): number {
   return (

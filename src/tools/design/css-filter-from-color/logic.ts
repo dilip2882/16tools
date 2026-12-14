@@ -5,14 +5,14 @@ import type { Found } from './readout';
 export type Rgb = [number, number, number];
 
 /** One filter chain. Amounts are fractions (1 is 100%); the hue turn is in degrees. */
-export type FilterChain = {
+export interface FilterChain {
   invert: number;
   sepia: number;
   saturate: number;
   hueRotate: number;
   brightness: number;
   contrast: number;
-};
+}
 
 const unit = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -233,12 +233,12 @@ function simplexSearch(
   return { u: points[bestIndex] as number[], value: values[bestIndex] ?? Infinity };
 }
 
-export type Solution = {
+export interface Solution {
   chain: FilterChain;
   /** What the rounded chain turns black into. */
   result: Rgb;
   deltaE: number;
-};
+}
 
 /**
  * Searches for a chain that turns black into the target. The search is

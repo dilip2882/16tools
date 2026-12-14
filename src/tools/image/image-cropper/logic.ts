@@ -11,8 +11,8 @@ import { s } from './strings';
  * draws, what the number fields say and what is saved are the same four numbers.
  */
 
-export type Point = { x: number; y: number };
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Point { x: number; y: number }
+export interface Rect { x: number; y: number; width: number; height: number }
 
 /** Where the selection is taken hold of: a corner or the middle of a side. */
 export type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
@@ -23,7 +23,7 @@ export const HANDLES: readonly Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw'
  * clockwise by quarter turns. The order is the image-canvas engine's (`planRender`), so the same
  * three values draw the preview and the saved file.
  */
-export type Orientation = { quarters: 0 | 1 | 2 | 3; flipH: boolean; flipV: boolean };
+export interface Orientation { quarters: 0 | 1 | 2 | 3; flipH: boolean; flipV: boolean }
 export const UPRIGHT: Orientation = { quarters: 0, flipH: false, flipV: false };
 
 type Aspect = Pick<Options, 'aspect' | 'swapped'>;
@@ -447,7 +447,7 @@ export function previewSize(image: Size, maxSide: number): Size {
 }
 
 /** A box on screen, as `getBoundingClientRect` gives it. */
-export type ScreenBox = { left: number; top: number; width: number; height: number };
+export interface ScreenBox { left: number; top: number; width: number; height: number }
 
 /**
  * A point on screen as a point of the picture, in picture pixels and not rounded: the stage may
@@ -483,7 +483,7 @@ export function rectPercent(rect: Rect, bounds: Size): ScreenBox {
 /* What is saved                                                               */
 /* -------------------------------------------------------------------------- */
 
-export type ExportPlan = {
+export interface ExportPlan {
   /** The part of the stored picture to cut out. */
   piece: Rect;
   /** How to draw that part: the engine's `rotate`, `flipH` and `flipV`. */
@@ -495,7 +495,7 @@ export type ExportPlan = {
   height: number;
   /** True when this device cannot draw the selection at full size and it is saved smaller. */
   reduced: boolean;
-};
+}
 
 /**
  * What to cut and how to draw it. The saved picture has the selection's own size, pixel for

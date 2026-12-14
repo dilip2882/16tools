@@ -59,13 +59,13 @@ import { s } from './strings';
 
 const PAGE_ROWS = 400;
 
-type Archive = {
+interface Archive {
   file: Blob;
   name: string;
   listing: ZipListing;
   rows: TreeRow[];
   warning: string | null;
-};
+}
 
 type Selection =
   | { entry: ZipEntry; status: 'loading' }

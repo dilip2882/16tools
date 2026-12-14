@@ -15,7 +15,7 @@ import { s } from './strings';
 import type { DrawFrame } from './types';
 import { setWebmDuration } from './webm-duration';
 
-export type RecordJob = {
+export interface RecordJob {
   mimeType: string;
   width: number;
   height: number;
@@ -27,9 +27,9 @@ export type RecordJob = {
   maxBytes: number;
   signal?: AbortSignal;
   onProgress?: (fraction: number) => void;
-};
+}
 
-export type Recorded = { blob: Blob; container: Container; durationWritten: boolean };
+export interface Recorded { blob: Blob; container: Container; durationWritten: boolean }
 
 function audioContextClass(): typeof AudioContext | null {
   if (typeof AudioContext === 'function') return AudioContext;

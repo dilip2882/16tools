@@ -3,7 +3,7 @@ import type { Readout, Tone } from '@/lib/readout';
 import { s } from './strings';
 
 /** What a page can read about the browser. Collected in collect.ts; null where unavailable. */
-export type Signals = {
+export interface Signals {
   userAgent: string;
   platform: string;
   languages: string[];
@@ -23,11 +23,11 @@ export type Signals = {
   canvas: { hash: string; noisy: boolean } | null;
   webgl: { vendor: string; renderer: string; unmasked: boolean } | null;
   fonts: string[];
-};
+}
 
 export type Level = 'common' | 'varies' | 'distinctive' | 'high' | 'protected' | 'hidden';
 
-export type Attribute = { label: string; value: string; level: Level; why: string };
+export interface Attribute { label: string; value: string; level: Level; why: string }
 
 /** Font families checked by measuring text; system fonts of the major platforms. */
 export const FONTS = [

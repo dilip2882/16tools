@@ -4,7 +4,7 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type MarginResult = {
+export interface MarginResult {
   cost: number;
   price: number;
   profit: number;
@@ -12,7 +12,7 @@ export type MarginResult = {
   margin: number;
   /** Profit as a fraction of the cost; null when the cost is zero. */
   markup: number | null;
-};
+}
 
 const MAX_AMOUNT = 1e15;
 const COMMON_MARGINS = [10, 20, 25, 30, 40, 50, 60];

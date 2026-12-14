@@ -6,21 +6,21 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type RenderedDiff = {
+export interface RenderedDiff {
   summary: { tone: 'ok' | 'info'; text: string };
   /** marked's HTML with the changes marked. Not sanitised: display it with <SafeHtml>. */
   html: string;
   added: number;
   removed: number;
-};
+}
 
 export type MarkdownDiff =
   { kind: 'source'; readout: Readout } | { kind: 'rendered'; result: RenderedDiff };
 
-export type DiffLimits = {
+export interface DiffLimits {
   timeoutMs: number;
   maxEdits: number;
-};
+}
 
 export const DIFF_LIMITS: DiffLimits = { timeoutMs: 5000, maxEdits: Infinity };
 
@@ -45,7 +45,7 @@ function sharedTokens(ids: number[], other: Set<number>): { at: number[]; ids: n
   return shared;
 }
 
-type DiffChange = { count: number; added: boolean; removed: boolean };
+interface DiffChange { count: number; added: boolean; removed: boolean }
 
 function matchedTokens(
   length: number,
@@ -64,10 +64,10 @@ function matchedTokens(
   return matched;
 }
 
-type KeyedRun = {
+interface KeyedRun {
   kind: 'same' | 'removed' | 'added';
   items: string[];
-};
+}
 
 /**
  * Compares two lists of lines or blocks by pre-normalised key, interning keys

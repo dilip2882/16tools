@@ -29,7 +29,7 @@ const DELIMITER_NAMES: Record<string, DelimiterName> = {
   '|': 'pipe',
 };
 
-export type CsvReadOptions = {
+export interface CsvReadOptions {
   /** `auto` picks whichever delimiter splits the first rows most consistently. */
   delimiter: Delimiter;
   /** Treat the first row as column names and return objects. */
@@ -39,9 +39,9 @@ export type CsvReadOptions = {
    * whole numbers too long to hold exactly, stay as text.
    */
   detectTypes: boolean;
-};
+}
 
-export type CsvToJsonResult = {
+export interface CsvToJsonResult {
   /** Pretty-printed JSON: an array of objects, or of arrays without a header. */
   output: string;
   rows: number;
@@ -51,9 +51,9 @@ export type CsvToJsonResult = {
   delimiter: DelimiterName | 'custom';
   /** Rows whose field count differed from the header's. */
   ragged: number;
-};
+}
 
-export type CsvWriteOptions = {
+export interface CsvWriteOptions {
   /** `auto` writes commas. */
   delimiter: Delimiter;
   /** Write the column names as the first row. */
@@ -63,16 +63,16 @@ export type CsvWriteOptions = {
    * +, -, @, tab or carriage return) with an apostrophe, header names included.
    */
   escapeFormulas: boolean;
-};
+}
 
-export type JsonToCsvResult = {
+export interface JsonToCsvResult {
   output: string;
   rows: number;
   /** Null for an array of arrays, which has no named columns. */
   columns: number | null;
   /** Cells that `escapeFormulas` prefixed with an apostrophe. */
   escaped: number;
-};
+}
 
 /** Renames blank and repeated header names so no column is silently dropped. */
 export function uniqueHeaders(headers: string[]): string[] {

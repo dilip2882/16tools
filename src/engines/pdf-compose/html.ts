@@ -10,15 +10,15 @@ import { dataUrlBytes, imageBlock } from './images';
 import type { Alignment, Block, ImageBlock, Inline, ListItem, TableCell } from './model';
 import { s } from './strings';
 
-export type HtmlOptions = {
+export interface HtmlOptions {
   signal?: AbortSignal;
   /** Bytes for an image the document names but does not contain (a file dropped beside it). */
   resolveImage?: (src: string) => Uint8Array | undefined;
   /** Turns image bytes into a block. Default: `imageBlock`, which needs a browser for formats other than JPEG and PNG. */
   makeImage?: (data: Uint8Array, alt: string, width?: number) => Promise<ImageBlock>;
-};
+}
 
-export type HtmlResult = {
+export interface HtmlResult {
   blocks: Block[];
   /** Images that point at a web address: left out, because nothing is fetched. */
   remoteImages: number;
@@ -26,9 +26,9 @@ export type HtmlResult = {
   missingImages: number;
   /** Images whose data could not be read or converted. */
   unreadableImages: number;
-};
+}
 
-type Style = { bold?: boolean; italic?: boolean; code?: boolean; strike?: boolean; link?: string };
+interface Style { bold?: boolean; italic?: boolean; code?: boolean; strike?: boolean; link?: string }
 
 const BLOCK_CONTAINERS = new Set([
   'body',

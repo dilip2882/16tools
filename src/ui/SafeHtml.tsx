@@ -6,12 +6,12 @@ import { sanitizeHtml, type SanitizeProfile } from '@/lib/sanitize';
 import { s } from '@/strings/ui/safe-html';
 import { ErrorNotice } from './feedback';
 
-export type SafeHtmlProps = {
+export interface SafeHtmlProps {
   /** Untrusted HTML. It is sanitised with DOMPurify before it is rendered. */
   html: string;
   profile?: SanitizeProfile;
   className?: string;
-};
+}
 
 type Sanitised = { ok: true; html: string } | { ok: false; error: ToolError };
 

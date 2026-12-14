@@ -59,7 +59,7 @@ import { s } from './strings';
  * rectangle is not dragged with a pointer.
  */
 
-type Loaded = { facts: SourceFacts; caps: Capabilities };
+interface Loaded { facts: SourceFacts; caps: Capabilities }
 
 type Job =
   | { status: 'idle' }

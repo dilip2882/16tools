@@ -3,7 +3,7 @@ import { ToolError } from '@/lib/errors';
 import type { Language, Options } from './options';
 import { s } from './strings';
 
-export type Result = { output: string; notice?: { tone: 'info'; text: string } };
+export interface Result { output: string; notice?: { tone: 'info'; text: string } }
 
 /** A backslash escape: a letter (or none, for octal) and its digits. */
 function esc(letter: string, digits: string): string {
@@ -252,7 +252,7 @@ function fromCodePoint(cp: number): string {
   return String.fromCodePoint(cp);
 }
 
-type Unquoted = { body: string; offset: number };
+interface Unquoted { body: string; offset: number }
 
 /** Removes one pair of matching outer quotes when the text has them. */
 function stripQuotes(text: string, quotes: string): Unquoted {

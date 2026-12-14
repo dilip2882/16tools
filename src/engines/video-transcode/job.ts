@@ -23,7 +23,7 @@ import { AUDIO_PREROLL } from './timeline';
 import type { PageFrame, PagePcm } from './transcode';
 import type { JobReport, Plan, SourceFacts } from './types';
 
-export type JobIO = {
+export interface JobIO {
   onProgress?: (fraction: number) => void;
   /** The <video> fallback: the next frame from the page, or null after the last. */
   nextFrame?: () => Promise<PageFrame | null>;
@@ -32,7 +32,7 @@ export type JobIO = {
   signal?: AbortSignal;
   /** What the job measured (the sound's level), once it is known. */
   onReport?: (report: JobReport) => void;
-};
+}
 
 /** Runs a plan and returns the parts of the finished file (join them in a Blob). */
 export async function runPlan(

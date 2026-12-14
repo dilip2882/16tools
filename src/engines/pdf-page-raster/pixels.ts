@@ -2,7 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
 /** A color as 0 to 255 channels. */
-export type Rgb = { r: number; g: number; b: number };
+export interface Rgb { r: number; g: number; b: number }
 
 /** Pixels as a canvas hands them over: RGBA, 8 bits a channel, row by row. */
 export type Rgba = Uint8ClampedArray | Uint8Array;

@@ -25,7 +25,7 @@ export type Shape =
   | { kind: 'text'; x: number; y: number; text: string; role: 'box' | 'label' }
   | { kind: 'path'; d: string };
 
-export type Diagram = { width: number; height: number; shapes: Shape[] };
+export interface Diagram { width: number; height: number; shapes: Shape[] }
 
 const BOX_H = 26;
 const HALF = BOX_H / 2;
@@ -42,12 +42,12 @@ const MONO_W = 7.3;
 /** Width of one character of a label at its size (11 px, sans serif): generous on purpose. */
 const LABEL_W = 6.4;
 
-type Measured = {
+interface Measured {
   w: number;
   up: number;
   down: number;
   draw: (x: number, y: number, out: Shape[]) => void;
-};
+}
 
 /** Display columns of a string: wide East Asian characters and emoji take two. */
 export function columns(text: string): number {

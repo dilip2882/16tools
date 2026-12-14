@@ -31,7 +31,7 @@ import { s } from './strings';
  * box shows the clipboard's plain text so the person can see what arrived.
  */
 
-type Source = { pasted: Pasted; shown: string; edited: boolean };
+interface Source { pasted: Pasted; shown: string; edited: boolean }
 
 const EMPTY: Source = { pasted: { kind: 'text', text: '' }, shown: '', edited: false };
 

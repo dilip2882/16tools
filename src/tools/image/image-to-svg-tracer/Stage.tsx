@@ -8,7 +8,7 @@ import { s } from './strings';
 
 export type StageView = 'svg' | 'split' | 'side' | 'outline';
 
-export type StageProps = {
+export interface StageProps {
   view: StageView;
   /** Whether transparent parts show the checkerboard, or the plain surface. */
   checker: boolean;
@@ -26,7 +26,7 @@ export type StageProps = {
   /** Where the divider of the split view stands: the share, 0 to 100, that shows the original. */
   split: number;
   onSplit: (value: number) => void;
-};
+}
 
 const chip =
   'pointer-events-none absolute top-2 rounded-md bg-surface/90 px-2 py-0.5 text-2xs font-medium text-ink shadow-lift';

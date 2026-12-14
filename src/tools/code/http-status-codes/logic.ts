@@ -69,14 +69,14 @@ const CODES: readonly [number, string][] = [
   [511, 'RFC 6585 §6'],
 ];
 
-export type StatusCode = {
+export interface StatusCode {
   code: number;
   name: string;
   meaning: string;
   use: string;
   causes: string;
   spec: string;
-};
+}
 
 function word(prefix: 'n' | 'm' | 'u' | 'c', status: number): string {
   const value = s[code`${prefix}${status}` as keyof typeof s];

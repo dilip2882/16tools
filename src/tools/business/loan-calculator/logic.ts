@@ -3,7 +3,7 @@ import { formatFixed, formatNumber } from '@/lib/format';
 import type { Readout } from '@/lib/readout';
 import { s } from './strings';
 
-export type LoanInput = {
+export interface LoanInput {
   /** Amount borrowed. */
   amount: number;
   /** Nominal annual interest rate, in percent. */
@@ -12,19 +12,19 @@ export type LoanInput = {
   years: number;
   /** Extra paid toward the balance every month. */
   extraMonthly: number;
-};
+}
 
-export type LoanMonth = {
+export interface LoanMonth {
   month: number;
   payment: number;
   interest: number;
   principal: number;
   balance: number;
-};
+}
 
-export type LoanYear = { year: number; interest: number; principal: number; balance: number };
+export interface LoanYear { year: number; interest: number; principal: number; balance: number }
 
-export type LoanResult = {
+export interface LoanResult {
   /** Scheduled payment before any extra. */
   monthlyPayment: number;
   months: number;
@@ -34,7 +34,7 @@ export type LoanResult = {
   /** Compared with paying no extra. Zero when there is no extra payment. */
   interestSaved: number;
   monthsSaved: number;
-};
+}
 
 const cents = (value: number) => Math.round(value * 100) / 100;
 

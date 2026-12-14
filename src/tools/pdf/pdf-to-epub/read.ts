@@ -15,14 +15,14 @@ import { openPdf, type PDFDocumentProxy } from '@/lib/vendor/pdfjs';
 import { MAX_PAGES, destinationTarget, type OutlineEntry, type PageLines } from './logic';
 import { s } from './strings';
 
-export type PdfBook = {
+export interface PdfBook {
   pageCount: number;
   title: string | null;
   author: string | null;
   language: string | null;
   pages: PageLines[];
   outline: OutlineEntry[];
-};
+}
 
 const MAX_BOOKMARKS = 5000;
 const MAX_DEPTH = 3;
@@ -33,7 +33,7 @@ function infoText(info: unknown, key: string): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
 }
 
-type OutlineNode = { title?: unknown; dest?: unknown; items?: unknown };
+interface OutlineNode { title?: unknown; dest?: unknown; items?: unknown }
 
 async function readOutline(pdf: PDFDocumentProxy, signal?: AbortSignal): Promise<OutlineEntry[]> {
   let tree: unknown;

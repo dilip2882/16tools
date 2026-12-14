@@ -13,7 +13,7 @@ import { ToolError } from '@/lib/errors';
 import type { Dialect } from './options';
 import { s } from './strings';
 
-type Rules = {
+interface Rules {
   backslashEscapes: boolean;
   hashComments: boolean;
   slashComments: boolean;
@@ -27,7 +27,7 @@ type Rules = {
   goLines: boolean;
   delimiterLines: boolean;
   backslashCommands: boolean;
-};
+}
 
 const NONE: Rules = {
   backslashEscapes: false,

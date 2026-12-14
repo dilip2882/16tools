@@ -21,7 +21,7 @@ export type Change =
   | { kind: 'added' | 'removed'; key: string; cells: string[] }
   | { kind: 'changed'; key: string; column: string; before: string; after: string };
 
-export type TableDiff = {
+export interface TableDiff {
   changes: Change[];
   added: number;
   removed: number;
@@ -32,7 +32,7 @@ export type TableDiff = {
   removedColumns: string[];
   addedColumns: string[];
   duplicateKeys: number;
-};
+}
 
 export type DiffOutcome =
   | { ok: true; readout: Readout; report: string | null }

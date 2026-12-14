@@ -22,14 +22,14 @@ import { s } from './strings';
 /** More entries than any monthly timesheet; keeps the preview table and the PDF reasonable. */
 export const MAX_ENTRIES = 5000;
 
-export type Entry = {
+export interface Entry {
   line: number;
   date: string;
   task: string;
   minutes: number;
   /** The entry's own hourly rate in the smallest unit, or null for the default. */
   rate: bigint | null;
-};
+}
 
 /**
  * Reads a duration as whole minutes: 2.5, 2,5 (one comma, no thousands), 2:30,
@@ -119,9 +119,9 @@ export function roundUp(minutes: number, increment: number): number {
   return Math.ceil(minutes / increment) * increment;
 }
 
-export type InvoiceLine = { description: string; minutes: number; rate: bigint; amount: bigint };
+export interface InvoiceLine { description: string; minutes: number; rate: bigint; amount: bigint }
 
-type Group = { key: string; dates: string[]; tasks: string[]; minutes: number; rate: bigint };
+interface Group { key: string; dates: string[]; tasks: string[]; minutes: number; rate: bigint }
 
 /** Turns entries into invoice lines: per entry, per day (by date) or per task, keeping rates apart. */
 export function groupEntries(
@@ -170,7 +170,7 @@ export function groupEntries(
   });
 }
 
-export type Invoice = {
+export interface Invoice {
   lines: InvoiceLine[];
   entryCount: number;
   minutes: number;
@@ -181,7 +181,7 @@ export type Invoice = {
   issued: string;
   due: string;
   digits: number;
-};
+}
 
 function prefixed(error: unknown, wrap: (message: string) => string): unknown {
   return error instanceof ToolError

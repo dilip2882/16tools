@@ -3,7 +3,7 @@ import { exposeWorker, transfer } from '@/lib/worker';
 import { cleanDocument, describeMetadata, findMetadata } from './logic';
 import type { Options } from './options';
 
-export type Failure = { message: string; detail?: string };
+export interface Failure { message: string; detail?: string }
 
 /**
  * An error loses its detail line on the way out of a worker, so an expected

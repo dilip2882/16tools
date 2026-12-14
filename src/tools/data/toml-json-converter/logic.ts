@@ -4,14 +4,14 @@ import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Conversion = { output: string; summary: string; warnings: string[] };
+export interface Conversion { output: string; summary: string; warnings: string[] }
 
 const loadToml = lazyLib(() => import('smol-toml'));
 
 /** Deepest nesting either direction writes. */
 export const MAX_DEPTH = 1000;
 
-type Counts = { keys: number; nonFinite: number; dates: number };
+interface Counts { keys: number; nonFinite: number; dates: number }
 
 /**
  * JSON text for a parsed TOML value. Written by hand because JSON.stringify cannot write the

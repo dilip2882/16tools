@@ -140,11 +140,11 @@ export async function prepareConcat(
   return planConcat(clips, request, caps);
 }
 
-type ConcatRunOptions = {
+interface ConcatRunOptions {
   signal?: AbortSignal;
   /** How far along the whole job is, and which clip (from zero) is being worked on. */
   onProgress?: (fraction: number, clip: number) => void;
-};
+}
 
 async function attemptConcat(
   files: readonly Blob[],
@@ -153,7 +153,7 @@ async function attemptConcat(
   options: ConcatRunOptions,
 ): Promise<Blob> {
   const { signal } = options;
-  type Reading = { next: () => Promise<PageFrame | null>; close: () => void };
+  interface Reading { next: () => Promise<PageFrame | null>; close: () => void }
   let reading: { clip: number; frames: Reading } | null = null;
   let closed = false;
   const closeReading = () => {

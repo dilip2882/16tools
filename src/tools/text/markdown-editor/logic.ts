@@ -7,7 +7,7 @@ import {
 import { code } from '@/lib/strings';
 
 /** Text with a selection, as a textarea holds it: [start, end) in UTF-16 units. */
-export type Edit = { text: string; start: number; end: number };
+export interface Edit { text: string; start: number; end: number }
 
 export type FormatAction =
   | 'bold'

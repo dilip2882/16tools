@@ -93,14 +93,14 @@ const STANDARD_TYPES = new Set([
 
 const NUMBERED_HEADING = /^H([1-9]\d{0,2})$/;
 
-export type HeadingFact = {
+export interface HeadingFact {
   /** 1 for H1 and so on; null for the unnumbered `H`. */
   level: number | null;
   /** 1-based page the heading's element names, when it names one. */
   page: number | null;
-};
+}
 
-export type StructureFacts = {
+export interface StructureFacts {
   /** Structure elements reached, each counted once. */
   elements: number;
   /** Marked-content references (MCIDs) the tree holds. */
@@ -145,9 +145,9 @@ export type StructureFacts = {
   repeatedElements: boolean;
   /** The walk stopped at `ACCESSIBILITY_LIMITS.structureItems`; counts are then lower bounds. */
   truncated: boolean;
-};
+}
 
-export type ContentFacts = {
+export interface ContentFacts {
   /** Pages whose content streams were read to the end. */
   pagesScanned: number;
   /** Pages whose content could not be decoded (unsupported filter, too large). */
@@ -170,9 +170,9 @@ export type ContentFacts = {
   unbalancedPages: number[];
   /** Pages with at least one MCID in their content. */
   pagesWithTaggedContent: number[];
-};
+}
 
-export type TabOrderFacts = {
+export interface TabOrderFacts {
   /** Pages whose `/Tabs` is `/S`: annotations are visited in structure order. */
   structure: number[];
   /** Pages whose `/Tabs` is `/R`, `/C`, `/A`, `/W` or something else. */
@@ -181,9 +181,9 @@ export type TabOrderFacts = {
   missing: number[];
   /** Pages with at least one annotation (links, form fields, comments). */
   withAnnotations: number[];
-};
+}
 
-export type AccessibilityFacts = {
+export interface AccessibilityFacts {
   /** Null when the catalog has no `/StructTreeRoot`. */
   structure: StructureFacts | null;
   /** `/ViewerPreferences /DisplayDocTitle`; null when the entry is absent. */
@@ -198,14 +198,14 @@ export type AccessibilityFacts = {
   /** Null when the file is encrypted: its content streams cannot be read without the password. */
   content: ContentFacts | null;
   unresolved: UnresolvedFacts;
-};
+}
 
 /**
  * References that resolved to nothing: the object is missing, or pdf-lib could
  * not read it. In an encrypted file this is usually an object inside an
  * encrypted object stream, which exists but cannot be read without the password.
  */
-export type UnresolvedFacts = {
+export interface UnresolvedFacts {
   /** Catalog entries (`MarkInfo`, `StructTreeRoot`, `Lang`, `ViewerPreferences`, `Metadata`, `Outlines`) and the trailer's `Info` that are references to nothing. Sorted. */
   entries: string[];
   /** Misses while reading the catalog, information dictionary, outline and forms. */
@@ -216,7 +216,7 @@ export type UnresolvedFacts = {
   structure: number;
   /** Misses while reading each page's `/Tabs` and `/Annots`. */
   pages: number;
-};
+}
 
 const CATALOG_ENTRIES = [
   'Lang',
@@ -231,7 +231,7 @@ function sortedPages(set: Set<number>): number[] {
   return [...set].toSorted((a, b) => a - b);
 }
 
-type Frame = {
+interface Frame {
   items: PDFObject[];
   index: number;
   depth: number;
@@ -240,7 +240,7 @@ type Frame = {
   table: number;
   /** Whether an ancestor carries `/Alt` or `/ActualText`, which describes its children too. */
   described: Described;
-};
+}
 
 type Described = 'yes' | 'unreadable' | 'no';
 
@@ -445,13 +445,13 @@ export function readTabOrder(r: PdfReader, pages: PDFDict[]): TabOrderFacts {
   return facts;
 }
 
-type Counts = {
+interface Counts {
   text: Record<Coverage, number>;
   images: Record<Coverage, number>;
   tagged: number;
   artifacts: number;
   unbalanced: boolean;
-};
+}
 
 const emptyCounts = (): Counts => ({
   text: { tagged: 0, artifact: 0, none: 0 },

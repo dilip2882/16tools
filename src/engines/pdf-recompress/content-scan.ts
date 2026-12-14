@@ -38,15 +38,15 @@ export type ScanTarget<R, K> =
   | { kind: 'form'; key: K; content: Uint8Array | null; matrix: Matrix; resources: R | null }
   | null;
 
-export type ScanHost<R, K> = {
+export interface ScanHost<R, K> {
   /** What `/name Do` paints, looked up in `resources`. */
   xobject(name: string, resources: R): ScanTarget<R, K>;
   /** Called for every painting of an image. */
   image(key: K, width: number, height: number): void;
-};
+}
 
 /** Shared across a whole document, so a hostile file cannot make the scan slow. */
-export type ScanBudget = { tokens: number };
+export interface ScanBudget { tokens: number }
 
 const MAX_FORM_DEPTH = 24;
 

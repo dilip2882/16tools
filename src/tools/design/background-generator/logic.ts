@@ -18,7 +18,7 @@ const PRESETS: Record<Exclude<Options['size'], 'custom'>, readonly [number, numb
   banner: [1500, 500],
 };
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 /** The size asked for, before any check. */
 export function requestedSize(options: Options): Size {
@@ -84,7 +84,7 @@ export function gradientLine(
   };
 }
 
-export type MeshPoint = { x: number; y: number; radius: number; color: string };
+export interface MeshPoint { x: number; y: number; radius: number; color: string }
 
 /**
  * Soft color spots for the mesh style, as fractions of the canvas. Each color

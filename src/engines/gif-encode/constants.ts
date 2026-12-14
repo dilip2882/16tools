@@ -8,9 +8,9 @@ export type PaletteMode = 'per-frame' | 'shared';
 export type Palette = number[][];
 
 /** One frame: opaque RGBA pixels, `width × height × 4` bytes, and how long it shows. */
-export type GifFrame = { rgba: Uint8Array | Uint8ClampedArray; delayMs: number };
+export interface GifFrame { rgba: Uint8Array | Uint8ClampedArray; delayMs: number }
 
-export type GifOptions = {
+export interface GifOptions {
   width: number;
   height: number;
   /** 2 to 256. */
@@ -19,13 +19,13 @@ export type GifOptions = {
   palette: PaletteMode;
   /** How many times the animation plays: 0 for forever, 1 for once. */
   plays: number;
-};
+}
 
-export type GifHooks = {
+export interface GifHooks {
   signal?: AbortSignal;
   /** Called after each frame with the share done, 0 to 1. */
   onProgress?: (fraction: number) => void;
-};
+}
 
 export const MAX_GIF_SIDE = 4096;
 export const MAX_GIF_FRAMES = 1000;

@@ -17,12 +17,12 @@ import type { Options } from './options';
 import { s } from './strings';
 
 /** Where randomness comes from; injectable so tests are deterministic. */
-export type RandomSource = {
+export interface RandomSource {
   /** A uniform integer in [0, maxExclusive), maxExclusive at most 2^32. */
   int: RandomInt;
   /** `count` uniformly random bytes. */
   bytes: (count: number) => Uint8Array;
-};
+}
 
 export const secureSource: RandomSource = { int: secureRandomInt, bytes: randomBytes };
 
@@ -85,7 +85,7 @@ export function randomIpv4InBlock(
 
 // ---------------------------------------------------------------- IPv6
 
-export type Ipv6Cidr = { address: bigint; prefix: number };
+export interface Ipv6Cidr { address: bigint; prefix: number }
 
 const IPV6_ALL = (1n << 128n) - 1n;
 

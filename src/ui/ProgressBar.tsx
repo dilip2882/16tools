@@ -3,13 +3,13 @@
 import { useState } from 'react';
 import { cx } from '@/lib/cx';
 
-export type ProgressBarProps = {
+export interface ProgressBarProps {
   /** 0 to 1. Omit (or pass null) for an indeterminate bar. */
   value?: number | null;
   /** Accessible name, e.g. the file being processed. */
   label: string;
   className?: string;
-};
+}
 
 /**
  * A progress bar that moves smoothly between the values it is given and never

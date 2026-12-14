@@ -36,9 +36,9 @@ export function parseHolidayList(text: string): Holiday[] {
   return out;
 }
 
-export type HolidayEntry = { day: number; name: string; onWeekend: boolean };
+export interface HolidayEntry { day: number; name: string; onWeekend: boolean }
 
-export type WorkingDays = {
+export interface WorkingDays {
   from: CalendarDate;
   to: CalendarDate;
   backwards: boolean;
@@ -47,7 +47,7 @@ export type WorkingDays = {
   weekendDays: number;
   holidaysOff: number;
   holidays: HolidayEntry[];
-};
+}
 
 export function workingDays(inputs: Inputs): WorkingDays {
   const start = parseDate(inputs.start);

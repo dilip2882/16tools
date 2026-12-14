@@ -21,7 +21,7 @@ function noise(seed: number) {
   };
 }
 
-type Hit = { at: number; kind: 'kick' | 'snare' | 'hat' };
+interface Hit { at: number; kind: 'kick' | 'snare' | 'hat' }
 
 /** Synthesised drums at the given times: a falling sine kick, a noisy snare, a short hat. */
 export function drums(hits: Hit[], seconds: number, rate = ANALYSIS_RATE): Float32Array {

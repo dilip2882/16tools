@@ -18,7 +18,7 @@ type Input = Blob | Uint8Array;
  * The two things this engine asks of qpdf. The default runs the site's
  * self-hosted engine in a worker; tests pass one that runs it in Node.
  */
-export type SecurityEngine = {
+export interface SecurityEngine {
   check(input: Input, password: string | undefined, signal?: AbortSignal): Promise<QpdfReport>;
   write(
     job: QpdfWriteJob,
@@ -27,7 +27,7 @@ export type SecurityEngine = {
     signal?: AbortSignal,
     onProgress?: (fraction: number) => void,
   ): Promise<Uint8Array>;
-};
+}
 
 export const qpdfEngine: SecurityEngine = {
   check: (input, password, signal) => runQpdf({ args: check(), input, password, signal }),
@@ -35,12 +35,12 @@ export const qpdfEngine: SecurityEngine = {
     runQpdf({ args: job, input, password, signal, onProgress }),
 };
 
-export type RunOptions = {
+export interface RunOptions {
   signal?: AbortSignal;
   /** 0 to 1, as the new file is written. */
   onProgress?: (fraction: number) => void;
   engine?: SecurityEngine;
-};
+}
 
 /**
  * Reads a PDF's protection. Without a password it says whether the file needs

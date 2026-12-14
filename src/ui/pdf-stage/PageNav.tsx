@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { IconButton } from '../Button';
 import { s } from '@/strings/ui/pdf-stage';
 
-export type PageNavProps = {
+export interface PageNavProps {
   /** One-based. */
   page: number;
   pageCount: number;
@@ -12,7 +12,7 @@ export type PageNavProps = {
   /** How many boxes the page on show holds, said beside its number when there are any. */
   marksHere?: number;
   disabled?: boolean;
-};
+}
 
 /**
  * Previous, "Page 2 of 5", Next. The page indicator is a live region, so a

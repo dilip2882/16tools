@@ -13,14 +13,14 @@ export const LOOK_SIZE = 33;
 export type Triple = [number, number, number];
 
 /** The input range a table covers, per channel. Inputs outside it are clamped to its edge. */
-export type Domain = { min: Triple; max: Triple };
+export interface Domain { min: Triple; max: Triple }
 
 /**
  * A parsed .cube file. Tables hold red, green and blue output triples; the 3D table is ordered
  * with red changing fastest, then green, then blue, as the format requires. When both tables are
  * present the 1D one is a shaper applied first, as in files with both.
  */
-export type Lut = {
+export interface Lut {
   title: string;
   size1d: number;
   table1d: Float32Array | null;
@@ -28,7 +28,7 @@ export type Lut = {
   size3d: number;
   table3d: Float32Array | null;
   domain3d: Domain;
-};
+}
 
 export type LookName = Options['look'];
 

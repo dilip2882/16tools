@@ -11,7 +11,7 @@ export const MAX_SIDE = 8192;
 export const MONO_STACK = code`ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace`;
 export const SANS_STACK = code`system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`;
 
-export type Token = { text: string; scope: string | null };
+export interface Token { text: string; scope: string | null }
 export type Line = Token[];
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
@@ -105,15 +105,15 @@ export function checkSource(source: string, tabWidth: number): string[] {
   return expanded;
 }
 
-export type LayoutOptions = {
+export interface LayoutOptions {
   fontSize: number;
   padding: number;
   window: boolean;
   title: string;
   lineNumbers: boolean;
-};
+}
 
-export type Layout = {
+export interface Layout {
   width: number;
   height: number;
   frame: { x: number; y: number; width: number; height: number; radius: number };
@@ -123,7 +123,7 @@ export type Layout = {
   textX: number;
   textY: number;
   lineCount: number;
-};
+}
 
 /**
  * Where everything goes, in CSS pixels before the export scale. `measure`
@@ -223,7 +223,7 @@ function escapeXml(text: string): string {
   );
 }
 
-export type Look = {
+export interface Look {
   theme: ThemeId;
   background: BackgroundId;
   backgroundColor: string;
@@ -231,7 +231,7 @@ export type Look = {
   window: boolean;
   title: string;
   lineNumbers: boolean;
-};
+}
 
 /** The image as SVG text, laid out exactly like the canvas version. */
 export function buildSvg(lines: Line[], layout: Layout, look: Look): string {

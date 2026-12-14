@@ -90,7 +90,7 @@ function readError(error: unknown): unknown {
 
 /* ---- The schema ---- */
 
-export type TopColumn = {
+export interface TopColumn {
   name: string;
   node: SchemaTree;
   /** Codecs used by this column's chunks that the reader cannot decode. */
@@ -98,16 +98,16 @@ export type TopColumn = {
   /** Some chunk lives in another file. */
   external: boolean;
   readable: boolean;
-};
+}
 
-export type ParquetFile = {
+export interface ParquetFile {
   metadata: FileMetaData;
   /** The metadata handed to the reader, with value annotations removed so values arrive raw. */
   readMetadata: FileMetaData;
   tree: SchemaTree;
   rows: number;
   columns: TopColumn[];
-};
+}
 
 /** Annotations the reader would turn into JavaScript numbers or dates, losing precision. */
 const RAW_CONVERTED = new Set([
@@ -679,14 +679,14 @@ async function readRows(
   return rows;
 }
 
-export type PreviewColumn = { name: string; type: string };
-export type PreviewPage = {
+export interface PreviewColumn { name: string; type: string }
+export interface PreviewPage {
   start: number;
   end: number;
   columns: PreviewColumn[];
   /** Cell text, cut to PREVIEW_CELL_CHARS; null is a null value. */
   cells: (string | null)[][];
-};
+}
 
 export async function readPage(
   file: ParquetFile,
@@ -711,10 +711,10 @@ export async function readPage(
   };
 }
 
-export type ExportOptions = {
+export interface ExportOptions {
   signal?: AbortSignal;
   onProgress?: (fraction: number) => void | Promise<void>;
-};
+}
 
 /** The whole file as CSV: a header row of column names, then every row, nulls as empty cells. */
 export async function exportCsv(
@@ -763,26 +763,26 @@ export async function exportCsv(
 
 /* ---- The summary ---- */
 
-export type ParquetSummary = {
+export interface ParquetSummary {
   rows: number;
   columns: PreviewColumn[];
   readableColumns: number;
   /** Why no rows can be shown, or null when they can. */
   unreadable: string | null;
   readout: Readout;
-};
+}
 
 function capped<T>(items: T[]): { shown: T[]; rest: number } {
   return { shown: items.slice(0, TABLE_ROWS), rest: Math.max(0, items.length - TABLE_ROWS) };
 }
 
-type LeafTotals = {
+interface LeafTotals {
   codecs: Set<string>;
   compressed: number;
   uncompressed: number;
   nulls: number | null;
   encodings: Set<string>;
-};
+}
 
 export function summarize(file: ParquetFile, fileBytes: number): ParquetSummary {
   const { metadata } = file;

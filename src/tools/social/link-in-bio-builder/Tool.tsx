@@ -21,7 +21,7 @@ import {
 import { fields, type Options } from './options';
 import { s } from './strings';
 
-type Avatar = { dataUrl: string; name: string; width: number; height: number };
+interface Avatar { dataUrl: string; name: string; width: number; height: number }
 
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {

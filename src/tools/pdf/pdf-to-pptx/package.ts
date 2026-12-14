@@ -8,7 +8,7 @@
 import { code } from '@/lib/strings';
 import { PICTURE_TYPES, type Placement, type PictureFormat, type SlideSize } from './logic';
 
-export type DeckSlide = {
+export interface DeckSlide {
   picture: Uint8Array;
   format: PictureFormat;
   placement: Placement;
@@ -16,15 +16,15 @@ export type DeckSlide = {
   alt: string;
   /** The picture's name in the selection pane. */
   name: string;
-};
+}
 
-export type DeckSpec = {
+export interface DeckSpec {
   slide: SlideSize;
   slides: readonly DeckSlide[];
   /** The document title in the file's properties. */
   title: string;
   created: Date;
-};
+}
 
 const DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const NS_A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
@@ -273,12 +273,12 @@ export function deckParts(spec: DeckSpec): Map<string, string | Uint8Array> {
 
 const PPTX_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
 
-export type DeckWriter = {
+export interface DeckWriter {
   /** Adds the next slide. Its picture goes into the file now; the caller need not keep it. */
   add(slide: DeckSlide): void;
   /** Writes the presentation at the slide size and returns the finished file. */
   finish(size: SlideSize): Blob;
-};
+}
 
 /**
  * Starts a presentation of `count` slides, written entry by entry so that a long deck's pictures

@@ -31,7 +31,7 @@ import { s } from './strings';
 const FALLBACK_ACCEPT: readonly string[] = ['audio/*', 'video/*'];
 
 type Studio = typeof studioModule;
-type Opened = { Editor: ComponentType<EditorProps>; track: Track };
+interface Opened { Editor: ComponentType<EditorProps>; track: Track }
 
 export default function RingtoneMaker() {
   // Held here, not in the trimmer, so the fades and the format outlast a change of track.

@@ -54,7 +54,7 @@ export type CodecFamily =
   | 'vobsub'
   | 'pgs';
 
-export type CodecInfo = {
+export interface CodecInfo {
   /** As the file writes it: a sample entry fourcc (`avc1`) or a Matroska codec id (`V_VP9`). */
   id: string;
   family: CodecFamily | null;
@@ -66,9 +66,9 @@ export type CodecInfo = {
   level: number | null;
   /** The track is encrypted (`encv`/`enca`, or Matroska content encryption). */
   encrypted: boolean;
-};
+}
 
-export type MediaTrack = {
+export interface MediaTrack {
   /** The container's own track number or id, if it has one. */
   id: number | null;
   kind: TrackKind;
@@ -100,7 +100,7 @@ export type MediaTrack = {
   /** Bytes of media data in the index, and the average bit rate (bits per second) they give. */
   totalBytes: number | null;
   bitRate: number | null;
-};
+}
 
 export type TagKey =
   | 'title'
@@ -119,15 +119,15 @@ export type TagKey =
   | 'muxingApp'
   | 'writingApp';
 
-export type MediaTag = { key: TagKey; value: string };
+export interface MediaTag { key: TagKey; value: string }
 
-export type GeoLocation = {
+export interface GeoLocation {
   latitude: number;
   longitude: number;
   altitude: number | null;
   /** The text as stored in the file (ISO 6709). */
   raw: string;
-};
+}
 
 export type MediaWarning =
   /** Fragmented MP4: the index covers only the start; duration and frame count may be partial. */
@@ -143,7 +143,7 @@ export type MediaWarning =
   /** A safety cap on boxes, elements or entries was reached; what is shown is incomplete. */
   | 'limit-reached';
 
-export type MediaInfo = {
+export interface MediaInfo {
   container: ContainerKind;
   family: ContainerFamily;
   /** ISO BMFF `ftyp`: major brand, minor version and compatible brands. */
@@ -162,4 +162,4 @@ export type MediaInfo = {
   tags: MediaTag[];
   location: GeoLocation | null;
   warnings: MediaWarning[];
-};
+}

@@ -3,11 +3,11 @@ import { exposeWorker, transfer } from '@/lib/worker';
 import { csvToWorkbooks, type WorkbookFile } from './logic';
 import type { Options } from './options';
 
-export type BuildOutcome = {
+export interface BuildOutcome {
   files: WorkbookFile[];
   /** A ToolError loses its detail crossing out of a worker, so it travels as data. */
   failure?: { message: string; detail?: string };
-};
+}
 
 const api = {
   /** Reads the files and writes the workbook here, so the page stays responsive. */

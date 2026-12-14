@@ -55,4 +55,4 @@ export function notePageMove(): void {
   document.documentElement.dataset.pageMove = window.scrollY > 1 ? 'cut' : 'fade';
 }
 
-export type Box = { left: number; top: number; width: number; height: number };
+export interface Box { left: number; top: number; width: number; height: number }

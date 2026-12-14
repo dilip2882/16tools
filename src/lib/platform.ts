@@ -6,7 +6,7 @@
  */
 import { code } from './strings';
 
-type Reported = { userAgent?: string; platform?: string; maxTouchPoints?: number };
+interface Reported { userAgent?: string; platform?: string; maxTouchPoints?: number }
 
 function reported(): Reported | null {
   return typeof navigator === 'undefined' ? null : navigator;

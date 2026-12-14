@@ -82,7 +82,7 @@ export function lineCount(text: string): number {
   return count;
 }
 
-export type TextStats = { chars: number; bytes: number; lines: number };
+export interface TextStats { chars: number; bytes: number; lines: number }
 
 export function textStats(text: string): TextStats {
   return { chars: charCount(text), bytes: byteLength(text), lines: lineCount(text) };

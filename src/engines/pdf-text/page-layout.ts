@@ -2,7 +2,7 @@ import { loadPdfJs, type PDFPageProxy } from '@/lib/vendor/pdfjs';
 import { findRules, placeRuns, type Matrix, type PlacedRun, type Rule } from './geometry';
 
 /** One page's text and rules in display space (see geometry.ts). */
-export type PageLayout = {
+export interface PageLayout {
   /** One-based. */
   number: number;
   /** As shown, in points, rotation applied. */
@@ -16,7 +16,7 @@ export type PageLayout = {
   images: number;
   /** The page drew too many paths to read them all; `rules` holds those read. */
   truncated: boolean;
-};
+}
 
 /**
  * Reads where a page's text and straight lines are, as the page is shown. The

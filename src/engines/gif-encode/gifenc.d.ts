@@ -1,7 +1,7 @@
 // gifenc ships no types. Only what this engine calls is declared.
 declare module 'gifenc' {
   export type GifPalette = number[][];
-  export type GifFrameOptions = {
+  export interface GifFrameOptions {
     palette?: GifPalette | null;
     delay?: number;
     repeat?: number;
@@ -9,8 +9,8 @@ declare module 'gifenc' {
     transparentIndex?: number;
     colorDepth?: number;
     dispose?: number;
-  };
-  export type GifEncoderInstance = {
+  }
+  export interface GifEncoderInstance {
     writeFrame: (
       index: Uint8Array,
       width: number,
@@ -21,7 +21,7 @@ declare module 'gifenc' {
     bytes: () => Uint8Array;
     /** The bytes written so far, as a view onto the encoder's buffer (writable). */
     bytesView: () => Uint8Array;
-  };
+  }
   export function GIFEncoder(options?: {
     initialCapacity?: number;
     auto?: boolean;

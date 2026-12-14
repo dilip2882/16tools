@@ -46,7 +46,7 @@ export function orientPaper(paper: Size, shown: Size, orientation: Options['orie
   return landscape ? { width: long, height: short } : { width: short, height: long };
 }
 
-export type PagePlan = { box: Box; clip: Box; transform: Transform };
+export interface PagePlan { box: Box; clip: Box; transform: Transform }
 
 /**
  * Where one page's visible area goes on the new paper. Worked out as the page

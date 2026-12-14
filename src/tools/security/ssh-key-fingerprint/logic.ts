@@ -8,12 +8,12 @@ import { s } from './strings';
 /** Most keys listed at once; an authorized_keys file rarely has more than a few dozen. */
 export const MAX_KEYS = 1000;
 
-type Algorithm = {
+interface Algorithm {
   /** What ssh-keygen calls the key type. */
   label: string;
   /** Reads the key's fields and returns its size in bits. */
   read: (reader: Reader) => number;
-};
+}
 
 const CURVE_BITS: Record<string, number> = { nistp256: 256, nistp384: 384, nistp521: 521 };
 
@@ -211,7 +211,7 @@ export function randomart(digest: Uint8Array, title: string, hashName = 'SHA256'
   return rows.join('\n');
 }
 
-export type Certificate = {
+export interface Certificate {
   kind: 'user' | 'host' | 'unknown';
   serial: string;
   keyId: string;
@@ -223,9 +223,9 @@ export type Certificate = {
   caLabel: string;
   caBits: number;
   caFingerprint: string;
-};
+}
 
-export type SshKey = {
+export interface SshKey {
   line: number;
   type: string;
   label: string;
@@ -235,7 +235,7 @@ export type SshKey = {
   md5: string;
   randomart: string;
   certificate?: Certificate;
-};
+}
 
 function namesIn(packed: Uint8Array, paired: boolean): string[] {
   const reader = new Reader(packed);
@@ -402,7 +402,7 @@ function readRfc4716(body: string, line: number): SshKey {
   return decodeKey(line, null, data.join(''), comment);
 }
 
-export type ParseResult = { keys: SshKey[]; problems: string[]; total: number };
+export interface ParseResult { keys: SshKey[]; problems: string[]; total: number }
 
 /**
  * Finds every public key in pasted text or a file: single .pub lines,

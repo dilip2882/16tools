@@ -19,14 +19,14 @@ import { s } from './strings';
 
 export type ChangeKind = 'added' | 'removed' | 'changed';
 
-export type Change = {
+export interface Change {
   kind: ChangeKind;
   path: PathSegment[];
   before?: JsonValue;
   after?: JsonValue;
-};
+}
 
-export type DiffResult = { changes: Change[]; fellBack: boolean };
+export interface DiffResult { changes: Change[]; fellBack: boolean }
 
 /** Edit-distance cap per array and total Myers work budget for one comparison. */
 const MAX_EDIT_DISTANCE = 2048;

@@ -1,11 +1,11 @@
 /** One mailbox. `group` names the RFC 5322 group it was listed in, if any. */
-export type EmailAddress = { name: string; address: string; group?: string };
+export interface EmailAddress { name: string; address: string; group?: string }
 
 /** A header as the message carries it, unfolded, with encoded words decoded. */
-export type EmailHeader = { name: string; value: string };
+export interface EmailHeader { name: string; value: string }
 
 /** A file carried by a message: an attachment or an image shown inside the HTML body. */
-export type EmailFile = {
+export interface EmailFile {
   /**
    * A name that is safe to save under: one segment, no control characters, not
    * empty or reserved, and distinct (without regard to case) from every other
@@ -23,13 +23,13 @@ export type EmailFile = {
   contentId: string | null;
   /** True for a whole message carried as a file (an `.eml` or `.msg` inside the message). */
   message: boolean;
-};
+}
 
 /** Which reader produced a message. */
 export type EmailFormat = 'eml' | 'msg';
 
 /** One message, normalised from either format. Every field is a fact; none is a sentence. */
-export type EmailMessage = {
+export interface EmailMessage {
   format: EmailFormat;
   subject: string | null;
   from: EmailAddress[];
@@ -65,4 +65,4 @@ export type EmailMessage = {
   richTextOnly: boolean;
   /** The Outlook item class of a `.msg` (`IPM.Note`, `IPM.Appointment`…), or null. */
   itemClass: string | null;
-};
+}

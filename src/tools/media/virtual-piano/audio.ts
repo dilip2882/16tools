@@ -19,16 +19,16 @@ export function canPlay(): boolean {
   return audioContextClass() !== undefined;
 }
 
-type Sounding = { oscillators: OscillatorNode[]; gate: GainNode; release: number };
+interface Sounding { oscillators: OscillatorNode[]; gate: GainNode; release: number }
 
-export type PianoAudio = {
+export interface PianoAudio {
   start(midi: number, timbre: Timbre): void;
   stop(midi: number): void;
   setVolume(fraction: number): void;
   /** Browsers start a page's audio paused until a gesture; call this from one. */
   wake(): void;
   close(): void;
-};
+}
 
 /** Null when the browser has no Web Audio. Create it inside a pointer or key handler. */
 export function createPianoAudio(volume: number): PianoAudio | null {

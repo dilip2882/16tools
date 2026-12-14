@@ -49,7 +49,7 @@ export function imageFolder(fileName: string): string {
   return code`${base}-images`;
 }
 
-type Image = { name: string; blob: Blob };
+interface Image { name: string; blob: Blob }
 
 function withoutEmptyImages(html: string): string {
   const doc = new DOMParser().parseFromString(html, 'text/html');

@@ -5,12 +5,12 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type PageCount = {
+export interface PageCount {
   number: number;
   words: number;
   characters: number;
   charactersNoSpaces: number;
-};
+}
 
 /** Most pages listed one by one; the totals always cover every page. */
 export const MAX_TABLE_ROWS = 500;

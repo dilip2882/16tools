@@ -15,7 +15,7 @@ import { s } from './strings';
 export type Half = 'left' | 'right';
 
 /** One page of the result: which source page, and which half of it (or all of it). */
-export type PlannedPage = { index: number; half: Half | null };
+export interface PlannedPage { index: number; half: Half | null }
 
 /** True when the page, as a reader shows it, is wider than it is tall. */
 export function isWide(geometry: PageGeometry): boolean {

@@ -17,13 +17,13 @@ import { s } from './strings';
 /** Most pages the tool reads. Stated in the FAQ. */
 export const MAX_PAGES = 5000;
 
-export type ReaderEvents = {
+export interface ReaderEvents {
   signal?: AbortSignal;
   /** The document is open: its page count and declared language. */
   onOpen: (pageCount: number, language: string | null) => void;
   /** One page's paragraphs, in order; empty for a page without text. */
   onPage: (page: number, paragraphs: string[]) => void;
-};
+}
 
 /** Reads every page in order. The buffer is handed to pdf.js. */
 export async function readPdfPages(data: Uint8Array, events: ReaderEvents): Promise<void> {

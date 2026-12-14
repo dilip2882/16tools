@@ -1,5 +1,5 @@
 /** One piece of the text, spoken as one utterance: its place in the text and its words. */
-export type Segment = { start: number; end: number; text: string };
+export interface Segment { start: number; end: number; text: string }
 
 /**
  * The longest piece spoken at once. Some engines stop or stall partway through
@@ -95,13 +95,13 @@ function pushTrimmed(segments: Segment[], piece: string, at: number) {
 }
 
 /** What the tool needs to know of a system voice. */
-export type VoiceInfo = {
+export interface VoiceInfo {
   voiceURI: string;
   name: string;
   lang: string;
   localService: boolean;
   default: boolean;
-};
+}
 
 const primary = (lang: string) => lang.toLowerCase().split(/[-_]/)[0] ?? '';
 

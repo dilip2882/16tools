@@ -18,9 +18,9 @@ import type { Find, Options } from './options';
 import { extractPhoneNumbers } from './phones';
 import { s } from './strings';
 
-export type Extraction = { output: string; notice: { tone: Tone; text: string } };
+export interface Extraction { output: string; notice: { tone: Tone; text: string } }
 
-export type TallyOptions = { order: TallyOrder; counts: boolean; mergeCase: boolean };
+export interface TallyOptions { order: TallyOrder; counts: boolean; mergeCase: boolean }
 
 const MB = 1024 * 1024;
 

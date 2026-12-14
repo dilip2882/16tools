@@ -5,11 +5,11 @@ import type { Options } from './options';
 import { s } from './strings';
 
 type FontFiles = Parameters<typeof fontkitMetrics>[0];
-type FontkitModule = { create(bytes: Uint8Array): unknown };
+interface FontkitModule { create(bytes: Uint8Array): unknown }
 
 const MAX_LISTED = 12;
 
-export type LabelPdf = { bytes: Uint8Array; sheets: number; labels: number; overflowed: number };
+export interface LabelPdf { bytes: Uint8Array; sheets: number; labels: number; overflowed: number }
 
 /**
  * The labels as a PDF, one page per sheet, with the text in Liberation Sans. pdf-lib blocks while

@@ -60,7 +60,7 @@ export function eventReadout(options: Options, viewerZone: string): Readout {
   };
 }
 
-export type CountdownView = { past: boolean; parts: DurationParts; calendarDays: number };
+export interface CountdownView { past: boolean; parts: DurationParts; calendarDays: number }
 
 /** What the live display shows at `now`. Whole seconds, so it never jumps backwards. */
 export function countdownView(target: Target, now: number, viewerZone: string): CountdownView {

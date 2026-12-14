@@ -8,9 +8,9 @@
 /** sRGB, each channel 0 to 1. */
 export type Rgb = readonly [number, number, number];
 
-export type Paint = { readonly rgb: Rgb; readonly alpha: number };
+export interface Paint { readonly rgb: Rgb; readonly alpha: number }
 
-export type Box = { x: number; y: number; width: number; height: number };
+export interface Box { x: number; y: number; width: number; height: number }
 
 /** A box, turned clockwise by `rotation` degrees about its centre, then mirrored. */
 export type Placement = Box & { rotation: number; flipH: boolean; flipV: boolean };
@@ -21,31 +21,31 @@ export type PathCommand =
   | { op: 'Z' };
 
 /** A shape's outline in its own box, in points from its top-left corner. */
-export type ShapePath = { commands: PathCommand[]; fill: boolean; stroke: boolean };
+export interface ShapePath { commands: PathCommand[]; fill: boolean; stroke: boolean }
 
 export type ArrowEnd = 'none' | 'triangle' | 'oval' | 'diamond';
 
-export type Stroke = {
+export interface Stroke {
   paint: Paint;
   width: number;
   head: ArrowEnd;
   tail: ArrowEnd;
-};
+}
 
 export type ImageFormat =
   'png' | 'jpeg' | 'gif' | 'bmp' | 'tiff' | 'webp' | 'emf' | 'wmf' | 'svg' | 'unknown';
 
 /** A picture from the package. Same `key`, same bytes: renderers embed it once. */
-export type ImageRef = {
+export interface ImageRef {
   key: string;
   bytes: Uint8Array;
   format: ImageFormat;
-};
+}
 
 /** Fractions of the picture cut from each side (negative values pad). */
-export type Crop = { left: number; top: number; right: number; bottom: number };
+export interface Crop { left: number; top: number; right: number; bottom: number }
 
-export type TextRun = {
+export interface TextRun {
   text: string;
   /** Points, before any autofit scale. */
   size: number;
@@ -58,16 +58,16 @@ export type TextRun = {
   paint: Paint;
   /** Superscript (positive) or subscript (negative), as a fraction of the size. */
   baseline: number;
-};
+}
 
-export type Bullet = { text: string; paint: Paint; size: number; bold: boolean };
+export interface Bullet { text: string; paint: Paint; size: number; bold: boolean }
 
 /** Spacing in points, or as a fraction of the line (1 = single). */
 export type Spacing = { points: number } | { lines: number };
 
 export type Alignment = 'left' | 'center' | 'right' | 'justify';
 
-export type TextParagraph = {
+export interface TextParagraph {
   runs: TextRun[];
   align: Alignment;
   /** Left margin of every line, points. */
@@ -80,9 +80,9 @@ export type TextParagraph = {
   spaceAfter: Spacing;
   /** Font size of an empty paragraph, which still takes a line. */
   endSize: number;
-};
+}
 
-export type TextFrame = {
+export interface TextFrame {
   paragraphs: TextParagraph[];
   insets: { left: number; top: number; right: number; bottom: number };
   anchor: 'top' | 'middle' | 'bottom';
@@ -94,9 +94,9 @@ export type TextFrame = {
   spacingReduction: number;
   /** Text turned with its box: 0, or 90 / 270 for vertical text. */
   rotation: 0 | 90 | 270;
-};
+}
 
-export type ShapeItem = {
+export interface ShapeItem {
   kind: 'shape';
   placement: Placement;
   /** Null when the geometry is not one this model can draw: then only the text is drawn. */
@@ -106,9 +106,9 @@ export type ShapeItem = {
   imageFill: ImageRef | null;
   stroke: Stroke | null;
   text: TextFrame | null;
-};
+}
 
-export type PictureItem = {
+export interface PictureItem {
   kind: 'picture';
   placement: Placement;
   image: ImageRef;
@@ -116,9 +116,9 @@ export type PictureItem = {
   /** The picture's outline when it is not a rectangle (a picture cropped to a circle). */
   clip: ShapePath[] | null;
   stroke: Stroke | null;
-};
+}
 
-export type TableCell = {
+export interface TableCell {
   /** First grid column, and how many columns and rows the cell covers. */
   column: number;
   columnSpan: number;
@@ -126,16 +126,16 @@ export type TableCell = {
   text: TextFrame;
   fill: Paint | null;
   borders: { left: Stroke | null; top: Stroke | null; right: Stroke | null; bottom: Stroke | null };
-};
+}
 
-export type TableRow = { height: number; cells: TableCell[] };
+export interface TableRow { height: number; cells: TableCell[] }
 
-export type TableItem = {
+export interface TableItem {
   kind: 'table';
   placement: Placement;
   columns: number[];
   rows: TableRow[];
-};
+}
 
 export type SlideItem = ShapeItem | PictureItem | TableItem;
 
@@ -172,7 +172,7 @@ export type FeatureCounts = Partial<Record<Feature, number>>;
 
 export type Background = { paint: Paint } | { image: ImageRef } | null;
 
-export type Slide = {
+export interface Slide {
   /** Position in the presentation, from 0. */
   index: number;
   hidden: boolean;
@@ -182,4 +182,4 @@ export type Slide = {
   /** Speaker notes, one string per paragraph. */
   notes: string[];
   features: FeatureCounts;
-};
+}

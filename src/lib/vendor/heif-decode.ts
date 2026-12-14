@@ -11,20 +11,20 @@
 /** The most pixels one job decodes, all of a file's images together: 8192 x 8192. */
 export const HEIF_MAX_PIXELS = 8192 * 8192;
 
-type Enum = { value: number };
-type HeifError = { code: Enum; subcode: Enum; message: string };
-type Opaque = { readonly __opaque: unique symbol };
-type Channel = {
+interface Enum { value: number }
+interface HeifError { code: Enum; subcode: Enum; message: string }
+interface Opaque { readonly __opaque: unique symbol }
+interface Channel {
   id: Enum;
   stride: number;
   width: number;
   height: number;
   data: Uint8Array;
-};
-type DecodedImage = { image: Opaque; channels: Channel[] };
+}
+interface DecodedImage { image: Opaque; channels: Channel[] }
 
 /** The part of libheif's Emscripten interface this file uses. */
-export type LibHeif = {
+export interface LibHeif {
   heif_get_version(): string;
   heif_context_alloc(): Opaque;
   heif_context_free(context: Opaque): void;
@@ -41,12 +41,12 @@ export type LibHeif = {
   heif_colorspace: { heif_colorspace_RGB: Enum };
   heif_chroma: { heif_chroma_interleaved_RGBA: Enum };
   heif_channel: { heif_channel_interleaved: Enum };
-};
+}
 
 /** The libheif version this code was written for: the one served. */
 export const LIBHEIF_VERSION = '1.23.5';
 
-export type HeifImage = {
+export interface HeifImage {
   width: number;
   height: number;
   /** RGBA, 4 bytes a pixel, rows top to bottom: what `new ImageData(data, width)` takes. */
@@ -55,7 +55,7 @@ export type HeifImage = {
   primary: boolean;
   /** Whether the image has an alpha channel; without one every alpha byte is 255. */
   alpha: boolean;
-};
+}
 
 export type HeifFailure =
   'not-heif' | 'damaged' | 'unsupported' | 'empty' | 'too-large' | 'memory' | 'start';
@@ -141,12 +141,12 @@ export function isHeifImageFile(bytes: Uint8Array): boolean {
   return false;
 }
 
-export type DecodeOptions = {
+export interface DecodeOptions {
   /** Decode the primary image only. */
   primaryOnly?: boolean;
   /** At most this many pixels in all; HEIF_MAX_PIXELS unless lower. */
   maxPixels?: number;
-};
+}
 
 /**
  * Effective pixel ceiling for one decode: clamps positive finite values to

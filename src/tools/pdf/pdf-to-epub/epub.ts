@@ -17,14 +17,14 @@ import {
 import type { Options } from './options';
 import { s } from './strings';
 
-export type BookMeta = {
+export interface BookMeta {
   title: string;
   author: string;
   language: string;
   /** A URN that stays with this book, usually `urn:uuid:…`. */
   identifier: string;
   modified: Date;
-};
+}
 
 /** A chapter's text is split into further files past this many characters: some readers slow down or fail on very large files. */
 export const MAX_FILE_CHARACTERS = 200_000;
@@ -61,7 +61,7 @@ export function modifiedStamp(date: Date): string {
   return date.toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 
-type Part = { id: string; href: string; chapter: number; body: string };
+interface Part { id: string; href: string; chapter: number; body: string }
 
 function headingFor(level: number): number {
   return Math.min(6, level + 1);
@@ -263,14 +263,14 @@ export async function zipEpub(
   return zipSync(entries);
 }
 
-export type EpubResult = {
+export interface EpubResult {
   bytes: Uint8Array;
   chapters: string[];
   source: ChapterSource;
   missing: ('bookmarks' | 'headings')[];
   dropped: number;
   emptyPages: number[];
-};
+}
 
 /** The whole job: structure from the pages, then the package. */
 export async function makeEpub(

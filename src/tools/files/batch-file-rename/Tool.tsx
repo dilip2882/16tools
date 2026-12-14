@@ -52,17 +52,17 @@ const TIME_LIMIT_MS = 2000;
 const SHOWN_ROWS = 500;
 
 /** The parts of the File System Access API this tool uses. Only Chromium-based browsers have them. */
-type FileHandle = {
+interface FileHandle {
   kind: 'file';
   name: string;
   getFile: () => Promise<File>;
   move?: (name: string) => Promise<void>;
-};
-type DirectoryHandle = {
+}
+interface DirectoryHandle {
   kind: 'directory';
   name: string;
   values: () => AsyncIterable<FileHandle | { kind: 'directory'; name: string }>;
-};
+}
 type DirectoryPicker = (options: { mode: 'readwrite' }) => Promise<DirectoryHandle>;
 
 function directoryPicker(): DirectoryPicker | null {

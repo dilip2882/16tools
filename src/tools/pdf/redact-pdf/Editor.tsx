@@ -86,8 +86,8 @@ const LABEL_FACE = code`"Helvetica Neue", "Segoe UI", Arial, sans-serif`;
 const PENDING_EDGE = '#b3261e';
 const PENDING_FILL = 'rgba(179, 38, 30, 0.2)';
 
-type Progress = { fraction: number | null; label: string };
-type Saved = {
+interface Progress { fraction: number | null; label: string }
+interface Saved {
   name: string;
   blob: Blob;
   boxes: number;
@@ -98,8 +98,8 @@ type Saved = {
   reduced: { count: number; dpi: number } | null;
   fill: Options['fill'];
   label: string;
-};
-type SearchNote = { tone: 'ok' | 'info' | 'warn'; text: string };
+}
+interface SearchNote { tone: 'ok' | 'info' | 'warn'; text: string }
 
 const KINDS: readonly { value: SearchKind; label: string }[] = [
   { value: 'text', label: s.kindText },

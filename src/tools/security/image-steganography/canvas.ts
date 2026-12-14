@@ -3,7 +3,7 @@ import { ToolError } from '@/lib/errors';
 import { canvasToBlob, context2d, createCanvas, releaseCanvas } from '@/lib/files';
 import { s } from './strings';
 
-export type LoadedImage = { width: number; height: number; pixels: Uint8ClampedArray };
+export interface LoadedImage { width: number; height: number; pixels: Uint8ClampedArray }
 
 /*
  * Some browsers add noise to pixels read back from a canvas, to frustrate

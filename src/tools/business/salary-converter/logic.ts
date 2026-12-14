@@ -4,7 +4,7 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type Pay = { hour: number; day: number; week: number; month: number; year: number };
+export interface Pay { hour: number; day: number; week: number; month: number; year: number }
 
 const MAX_AMOUNT = 1e15;
 

@@ -271,7 +271,7 @@ describe('voices', () => {
 
 // ---------------------------------------------------------------- the queue
 
-type Spoken = { text: string; settings: SpeechSettings; events: UtteranceEvents };
+interface Spoken { text: string; settings: SpeechSettings; events: UtteranceEvents }
 
 function harness(sentences: string[], complete = true) {
   const spoken: Spoken[] = [];

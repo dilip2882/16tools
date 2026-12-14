@@ -50,12 +50,12 @@ import { s } from './strings';
  * converted; the file converter shell cannot change what it offers per file and browser.
  */
 
-type Loaded = {
+interface Loaded {
   facts: SourceFacts;
   caps: Capabilities;
   choices: OutputChoice[];
   copyable: boolean;
-};
+}
 
 type Job =
   | { status: 'idle' }

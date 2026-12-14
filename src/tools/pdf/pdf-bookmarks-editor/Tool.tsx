@@ -57,8 +57,8 @@ const worker = createWorkerClient<OutlineWorkerApi>(
   () => new Worker(new URL('./outline.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Loaded = { file: File; outline: Outline };
-type Saved = { name: string; blob: Blob };
+interface Loaded { file: File; outline: Outline }
+interface Saved { name: string; blob: Blob }
 
 export default function PdfBookmarksEditor() {
   const runtime = useToolRuntime();

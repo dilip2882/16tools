@@ -5,7 +5,7 @@ import type { Options } from './options';
 import { s } from './strings';
 
 /** A parsed amount: an exact decimal string for the formatter, and its value as a number. */
-export type Amount = { decimal: string; value: number };
+export interface Amount { decimal: string; value: number }
 
 /** At most this many significant digits, so the decimal and its double agree exactly. */
 export const MAX_DIGITS = 15;
@@ -110,13 +110,13 @@ function localeTag(raw: string): string {
   }
 }
 
-export type Formatter = {
+export interface Formatter {
   format: (amount: Amount) => string;
   /** The locale the browser really used, which differs when it lacks the one asked for. */
   locale: string;
   asked: string;
   fractionDigits: number;
-};
+}
 
 export function makeFormatter(options: Options): Formatter {
   const asked = localeTag(options.locale);

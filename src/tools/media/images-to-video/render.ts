@@ -16,11 +16,11 @@ import {
 import type { Options } from './options';
 import { s } from './strings';
 
-export type SlideshowContext = {
+export interface SlideshowContext {
   signal: AbortSignal;
   onStage: (stage: 'music' | 'encode' | 'record', seconds: number) => void;
   onProgress: (fraction: number) => void;
-};
+}
 
 /** One picture drawn at the frame's size, background and fit applied. */
 async function drawCard(

@@ -10,7 +10,7 @@ const MAX_ROWSPAN = 65534;
 
 export type SpanFill = 'repeat' | 'blank';
 
-export type HtmlTable = {
+export interface HtmlTable {
   /** The caption's text, or '' when there is none. */
   caption: string;
   /** Every row padded to the same width, with merged cells expanded. */
@@ -21,14 +21,14 @@ export type HtmlTable = {
   nested: boolean;
   /** How many cells spanned more than one row or column. */
   merged: number;
-};
+}
 
-export type HtmlTableOptions = {
+export interface HtmlTableOptions {
   /** What fills the slots a merged cell covers: its text again, or nothing. Default `repeat`. */
   spans?: SpanFill;
   /** Turns HTML into a document. Defaults to the browser's DOMParser. */
   parse?: (html: string) => Document;
-};
+}
 
 const BLOCKS = new Set([
   'ADDRESS',

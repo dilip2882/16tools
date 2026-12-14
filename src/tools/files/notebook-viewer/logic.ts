@@ -24,13 +24,13 @@ export type Cell =
   | { kind: 'code'; source: string; count: number | null; outputs: Output[] }
   | { kind: 'raw'; source: string };
 
-export type Notebook = {
+export interface Notebook {
   format: string;
   language: string | null;
   kernel: string | null;
   extension: string;
   cells: Cell[];
-};
+}
 
 /** One output's text is cut here; a print loop can store megabytes. */
 export const MAX_OUTPUT_CHARS = 100_000;
@@ -266,7 +266,7 @@ export function parseNotebook(text: string): Notebook {
   };
 }
 
-export type NotebookCounts = { code: number; markdown: number; raw: number; outputs: number };
+export interface NotebookCounts { code: number; markdown: number; raw: number; outputs: number }
 
 export function countCells(notebook: Notebook): NotebookCounts {
   const counts = { code: 0, markdown: 0, raw: 0, outputs: 0 };

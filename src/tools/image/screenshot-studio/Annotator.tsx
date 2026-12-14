@@ -74,7 +74,7 @@ type Drag = { pointer: number; base: Marks; recorded: boolean } & (
   | { kind: 'draw'; tool: 'redact' | 'box' | 'arrow'; id: number; from: Point; fromClient: Point }
 );
 
-export type AnnotatorProps = {
+export interface AnnotatorProps {
   /** The screenshot's size in its own pixels: what marks are measured in. */
   bounds: Size;
   layout: Layout;
@@ -93,7 +93,7 @@ export type AnnotatorProps = {
   onRemove: (id: number) => void;
   /** A change made from the keyboard, in words for a screen reader. */
   onAnnounce: (text: string) => void;
-};
+}
 
 /**
  * The layer over the picture that takes the pointer and the keyboard. It holds no marks of its

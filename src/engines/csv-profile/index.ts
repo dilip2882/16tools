@@ -28,7 +28,7 @@ const DELIMITER_NAMES: Record<string, DelimiterName> = {
   '|': 'pipe',
 };
 
-export type Table = {
+export interface Table {
   /** Column names made unique, or null when the first row is data. */
   headers: string[] | null;
   /** Data rows, header excluded, cells exactly as written. */
@@ -37,7 +37,7 @@ export type Table = {
   delimiter: DelimiterName | 'custom';
   /** Data rows whose cell count differs from the column count. */
   ragged: number;
-};
+}
 
 export async function parseTable(
   text: string,
@@ -79,7 +79,7 @@ export async function parseTable(
 
 export type ColumnType = 'number' | 'boolean' | 'date' | 'text' | 'empty';
 
-export type ProfileOptions = {
+export interface ProfileOptions {
   /** Equal-width bins in a number column's histogram, 1 to 100. */
   bins: number;
   /** Also count NA, N/A, null, NaN and None (any case) as missing, besides blank cells. */
@@ -88,11 +88,11 @@ export type ProfileOptions = {
   topValues: number;
   /** How many outliers to list per column (all of them are counted). */
   maxOutliers: number;
-};
+}
 
-export type HistogramBin = { from: number; to: number; count: number };
+export interface HistogramBin { from: number; to: number; count: number }
 
-export type NumericProfile = {
+export interface NumericProfile {
   min: number;
   max: number;
   mean: number;
@@ -108,9 +108,9 @@ export type NumericProfile = {
   /** The first outliers in file order; `row` is the 1-based data row. */
   outliers: { row: number; value: number; text: string }[];
   histogram: HistogramBin[];
-};
+}
 
-export type ColumnProfile = {
+export interface ColumnProfile {
   index: number;
   /** The header name, or null when the table has none. */
   name: string | null;
@@ -126,7 +126,7 @@ export type ColumnProfile = {
   /** Shortest and longest value in characters, for text columns. */
   length: { min: number; max: number } | null;
   top: { value: string; count: number }[];
-};
+}
 
 // Plain decimal and scientific notation, with an optional sign. "1,234" is not a number here.
 const NUMBER = /^[-+]?(\d+(?:\.\d*)?|\.\d+)([eE][-+]?\d+)?$/;
@@ -298,7 +298,7 @@ function length(text: string): number {
   return /^[\x20-\x7E]*$/.test(text) ? text.length : charCount(text);
 }
 
-type HeapItem = { value: string; count: number; order: number };
+interface HeapItem { value: string; count: number; order: number }
 
 /** True when `a` ranks worse than `b` (lower count, or tied count appearing later). */
 function isWorse(a: HeapItem, b: HeapItem): boolean {

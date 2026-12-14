@@ -5,7 +5,7 @@ import { s } from './strings';
 
 export type PlatformId = Exclude<Options['platform'], 'all'>;
 export type UseId = Exclude<Options['use'], 'all'>;
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Rect { x: number; y: number; width: number; height: number }
 
 export type SizeId =
   | 'ig-square'
@@ -60,7 +60,7 @@ type TipKey =
   | 'tipTikTok'
   | 'tipPin';
 
-export type SizeEntry = {
+export interface SizeEntry {
   id: SizeId;
   platform: PlatformId;
   use: UseId;
@@ -72,7 +72,7 @@ export type SizeEntry = {
   safe?: Rect;
   /** Shown cropped to a circle. */
   circle?: boolean;
-};
+}
 
 const STORY_SAFE: Rect = { x: 0, y: 250, width: 1080, height: 1420 };
 const REEL_GRID: Rect = { x: 0, y: 240, width: 1080, height: 1440 };
@@ -401,7 +401,7 @@ export function calculate(values: Options): Readout {
   };
 }
 
-export type TemplateLayout = {
+export interface TemplateLayout {
   width: number;
   height: number;
   /** Text size for the caption, in pixels. */
@@ -410,7 +410,7 @@ export type TemplateLayout = {
   circle: { cx: number; cy: number; r: number } | null;
   /** Gap between grid lines. */
   grid: number;
-};
+}
 
 export function templateLayout(entry: SizeEntry): TemplateLayout {
   const short = Math.min(entry.width, entry.height);

@@ -14,7 +14,7 @@ export const MAX_ROWS = 1000;
 const MAX_WORDS_NAMED = 5;
 
 /** The Unicode tables the analysis reads, injected so tests need not load them. */
-export type UnicodeData = {
+export interface UnicodeData {
   version: string;
   properties: (codePoint: number) => {
     generalCategory: string;
@@ -24,7 +24,7 @@ export type UnicodeData = {
   };
   name: (codePoint: number) => string | undefined;
   aliases: (codePoint: number) => ReadonlyArray<{ alias: string; type: string }>;
-};
+}
 
 const loadProperties = lazyLib(() => import('unicode-character-properties'));
 const loadNames = lazyLib(() => import('unicode-character-name'));
@@ -53,7 +53,7 @@ type Flag =
   | 'noncharacter'
   | 'mixedScript';
 
-export type CharInfo = {
+export interface CharInfo {
   codePoint: number;
   /** The code point as a one-character string (a lone surrogate stays one). */
   char: string;
@@ -65,9 +65,9 @@ export type CharInfo = {
   grapheme: number;
   lookalike: string | undefined;
   flags: Set<Flag>;
-};
+}
 
-export type Analysis = {
+export interface Analysis {
   chars: CharInfo[];
   /** Each grapheme cluster as indexes into `chars`. */
   graphemes: number[][];
@@ -76,7 +76,7 @@ export type Analysis = {
   segmented: boolean;
   utf16Units: number;
   utf8Bytes: number;
-};
+}
 
 // Code points that render as nothing although they are not Cf: variation
 // selectors, the combining grapheme joiner, Hangul fillers, Khmer inherent
@@ -395,7 +395,7 @@ const NAMED_ENTITIES = new Map<number, string>([
   [0xa0, code`&nbsp;`],
 ]);
 
-export type Escapes = { html: string; javascript: string; css: string; python: string };
+export interface Escapes { html: string; javascript: string; css: string; python: string }
 
 /** How to write one code point in HTML, JavaScript, CSS and Python source. */
 export function escapesFor(cp: number): Escapes {

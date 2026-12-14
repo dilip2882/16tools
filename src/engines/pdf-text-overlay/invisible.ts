@@ -12,7 +12,7 @@
 import type { PDFDocument, PDFFont, PDFName, PDFPage } from 'pdf-lib';
 import { cleanStampText, isStandardText, nonStandardCharacters } from './text';
 
-export type InvisibleWord = {
+export interface InvisibleWord {
   text: string;
   /** Left end of the baseline, in the page's own coordinates (points, y up). */
   x: number;
@@ -23,16 +23,16 @@ export type InvisibleWord = {
   width: number;
   /** From the lowest descender to the highest ascender, in points. */
   height: number;
-};
+}
 
-export type InvisibleReport = {
+export interface InvisibleReport {
   /** Words written. */
   written: number;
   /** Words with characters the standard font cannot hold, which were left out. */
   leftOut: number;
   /** Those characters, each once, in order of appearance. */
   characters: string[];
-};
+}
 
 /** Horizontal scaling is kept within these percentages, whatever the boxes say. */
 export const MIN_STRETCH = 1;

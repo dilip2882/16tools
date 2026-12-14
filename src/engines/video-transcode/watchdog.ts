@@ -20,10 +20,10 @@ const CHECK_MS = 250;
  */
 const SUSPENDED_MS = 5_000;
 
-export type Clock = {
+export interface Clock {
   now(): number;
   every(ms: number, tick: () => void): () => void;
-};
+}
 
 const realClock: Clock = {
   now: () => performance.now(),

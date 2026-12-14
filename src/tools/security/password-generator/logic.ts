@@ -1,14 +1,14 @@
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
-export type PasswordOptions = {
+export interface PasswordOptions {
   length: number;
   lowercase: boolean;
   uppercase: boolean;
   digits: boolean;
   symbols: boolean;
   excludeAmbiguous: boolean;
-};
+}
 
 export const CHARACTER_SETS = {
   lowercase: 'abcdefghijklmnopqrstuvwxyz',
@@ -125,7 +125,7 @@ export function entropyBits(options: PasswordOptions): number {
   return generatedEntropyBits(sizes, Math.round(options.length));
 }
 
-export type Strength = { label: string; tone: 'danger' | 'warn' | 'ok'; level: 1 | 2 | 3 | 4 };
+export interface Strength { label: string; tone: 'danger' | 'warn' | 'ok'; level: 1 | 2 | 3 | 4 }
 
 export function strengthOf(bits: number): Strength {
   if (bits < 40) return { label: s.weak, tone: 'danger', level: 1 };

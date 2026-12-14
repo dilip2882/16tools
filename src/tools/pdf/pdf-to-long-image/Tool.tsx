@@ -46,7 +46,7 @@ import { s } from './strings';
  * drawn here one at a time.
  */
 
-type Done = { blob: Blob; name: string; report: ReadoutData; inputs: object };
+interface Done { blob: Blob; name: string; report: ReadoutData; inputs: object }
 type Job =
   | { state: 'idle' }
   | { state: 'running'; progress: number | null; label: string }

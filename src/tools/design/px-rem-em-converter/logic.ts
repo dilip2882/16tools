@@ -11,7 +11,7 @@ export const MAX_LIST = 500;
 
 const TOKEN = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(px|rem|em)?$/i;
 
-export type Converted = { px: number; rem: number; em: number };
+export interface Converted { px: number; rem: number; em: number }
 
 export function convert(value: number, unit: Unit, root: number, parent: number): Converted {
   requireNumber(value);

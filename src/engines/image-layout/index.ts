@@ -6,8 +6,8 @@
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Size { width: number; height: number }
+export interface Rect { x: number; y: number; width: number; height: number }
 
 export type CompositeLayout = 'horizontal' | 'vertical' | 'grid';
 /** Scale every picture to the smallest or largest of them along the joining edge, or not at all. */
@@ -15,7 +15,7 @@ export type MatchSize = 'none' | 'smallest' | 'largest';
 export type AlignX = 'left' | 'center' | 'right';
 export type AlignY = 'top' | 'middle' | 'bottom';
 
-export type CompositeOptions = {
+export interface CompositeOptions {
   layout: CompositeLayout;
   /** Grid only: pictures per row. Clamped to the number of pictures. Default 2. */
   columns?: number;
@@ -28,7 +28,7 @@ export type CompositeOptions = {
   spacing?: number;
   /** Pixels around the whole result. Default 0. */
   padding?: number;
-};
+}
 
 export type CompositePlan = Size & {
   /** One per input, in input order, in whole pixels. */
@@ -215,7 +215,7 @@ export function planTiles(size: Size, rows: number, columns: number): Rect[] {
   return tiles;
 }
 
-export type SheetOptions = {
+export interface SheetOptions {
   page: Size;
   columns: number;
   /** Pixels between the page edge and the grid. */
@@ -224,24 +224,24 @@ export type SheetOptions = {
   gap: number;
   /** Pixels under each thumbnail for its caption; 0 for none. */
   captionHeight: number;
-};
+}
 
-export type SheetCell = {
+export interface SheetCell {
   /** Zero-based page number. */
   page: number;
   /** The square the thumbnail is fitted into. */
   thumb: Rect;
   /** The strip under it for the caption, or null when captions are off. */
   caption: Rect | null;
-};
+}
 
-export type SheetPlan = {
+export interface SheetPlan {
   pages: number;
   columns: number;
   rows: number;
   perPage: number;
   cells: SheetCell[];
-};
+}
 
 /** Lays `count` thumbnails out on pages: square cells, left to right, top to bottom. */
 export function planSheet(count: number, options: SheetOptions): SheetPlan {

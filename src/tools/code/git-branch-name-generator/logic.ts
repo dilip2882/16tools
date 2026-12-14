@@ -25,7 +25,7 @@ const FOLD: Record<string, string> = {
   ı: 'i',
 };
 
-export type Slug = { words: string[]; dropped: boolean };
+export interface Slug { words: string[]; dropped: boolean }
 
 /** Splits text into plain Latin words, folding accents and noting what had to go. */
 export function slugWords(text: string): Slug {
@@ -53,11 +53,11 @@ export function isValidBranchName(name: string): boolean {
     .every((part) => part !== '' && !part.startsWith('.') && !part.endsWith('.lock'));
 }
 
-export type Branch = {
+export interface Branch {
   name: string;
   shortened: { from: number; to: number } | null;
   dropped: boolean;
-};
+}
 
 export function buildBranchName(inputs: Inputs): Branch {
   if (inputs.ticket.trim() === '' && inputs.description.trim() === '') {

@@ -8,7 +8,7 @@
 export type ReadBytes = (offset: number, length: number) => Promise<Uint8Array>;
 
 /** A file, or anything else that can hand out byte ranges, plus its total size in bytes. */
-export type ByteSource = { size: number; read: ReadBytes };
+export interface ByteSource { size: number; read: ReadBytes }
 
 /** A source over a Blob or File: only the ranges asked for are ever read into memory. */
 export function blobSource(blob: Blob): ByteSource {

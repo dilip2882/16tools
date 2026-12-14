@@ -18,8 +18,8 @@ export const MAX_LENGTH = 500;
 const MAX_DEPTH = 200;
 
 export type AngleUnit = 'deg' | 'rad';
-export type Registers = { a: number; b: number; c: number; m: number };
-export type Context = { angle: AngleUnit; registers: Registers };
+export interface Registers { a: number; b: number; c: number; m: number }
+export interface Context { angle: AngleUnit; registers: Registers }
 
 type Token =
   | { kind: 'number'; value: number; at: number; text: string }
@@ -163,7 +163,7 @@ export function modulo(x: number, y: number): number {
   return remainder !== 0 && remainder < 0 !== y < 0 ? remainder + y : remainder;
 }
 
-type Fn = { arity: [number, number]; run: (args: number[], context: Context) => number };
+interface Fn { arity: [number, number]; run: (args: number[], context: Context) => number }
 
 const one = (run: (x: number, context: Context) => number): Fn => ({
   arity: [1, 1],

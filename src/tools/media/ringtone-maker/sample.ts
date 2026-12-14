@@ -31,7 +31,7 @@ const PARTIALS = [
 /** A partial is dropped once it has fallen this far. */
 const QUIET = 0.0005;
 
-type Note = { at: number; midi: number; level: number; pan: number };
+interface Note { at: number; midi: number; level: number; pan: number }
 
 const hertz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 

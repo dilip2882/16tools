@@ -166,7 +166,7 @@ class TextWriter {
   }
 }
 
-type Frame = { node: Node; leaving: boolean; linkStart?: number };
+interface Frame { node: Node; leaving: boolean; linkStart?: number }
 
 function isSafeToShow(href: string): boolean {
   const trimmed = href.trim();

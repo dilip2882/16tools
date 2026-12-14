@@ -48,7 +48,7 @@ export function mp3Bitrate(sampleRate: number, kbps: number): number {
   return best;
 }
 
-export type FrameHeader = {
+export interface FrameHeader {
   /** 1 for MPEG-1, 2 for MPEG-2, 2.5 for MPEG-2.5. */
   version: 1 | 2 | 2.5;
   bitrateKbps: number;
@@ -63,7 +63,7 @@ export type FrameHeader = {
   protected: boolean;
   /** The header's fixed fields, for matching the frames of one stream. */
   fixed: number;
-};
+}
 
 const SAMPLE_RATE_TABLE = [44100, 48000, 32000];
 
@@ -113,7 +113,7 @@ export function readFrameHeader(bytes: Uint8Array, offset: number): FrameHeader 
   };
 }
 
-export type FrameIndex = { offset: number; header: FrameHeader };
+export interface FrameIndex { offset: number; header: FrameHeader }
 
 /**
  * Every frame of an MP3 stream that begins at `start`, in order. It stops at
@@ -150,14 +150,14 @@ export const LAME_ENCODER_DELAY = 576;
 /** Samples a layer III decoder adds before the first sample (the LAME tag counts them apart). */
 export const DECODER_DELAY = 529;
 
-export type StreamTag = {
+export interface StreamTag {
   /** Samples per channel of the audio, at the stream's sample rate. */
   samples: number;
   /** True for a variable bitrate stream: an "Xing" tag; false writes "Info". */
   vbr: boolean;
   /** The LAME VBR quality the stream was made with, or null for a constant bitrate. */
   quality: number | null;
-};
+}
 
 const XING_FIELDS = 4 + 4 + 4 + 4 + 100 + 4;
 const LAME_FIELDS = 36;
@@ -240,7 +240,7 @@ export function makeStreamTag(audio: Uint8Array, tag: StreamTag): Uint8Array {
   return frame;
 }
 
-export type Mp3Stream = {
+export interface Mp3Stream {
   sampleRate: number;
   channels: 1 | 2;
   /** Audio frames, the tag frame not counted. */
@@ -259,7 +259,7 @@ export type Mp3Stream = {
     crcMatches: boolean;
     musicCrcMatches: boolean;
   } | null;
-};
+}
 
 /**
  * Reads an MP3 stream the way a player does: the frames from the first one

@@ -22,11 +22,11 @@ export const ENCODE_INFO: Readonly<
   'image/avif': { extension: 'avif', label: s.avif, lossy: true, alpha: true },
 };
 
-export type EncodeOptions = {
+export interface EncodeOptions {
   type: EncodeType;
   /** 1 to 100, for lossy formats. Ignored for PNG. Default 90. */
   quality?: number;
-};
+}
 
 /**
  * The best format to write in this browser: WebP where it really writes it, otherwise JPEG for an

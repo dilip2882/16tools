@@ -10,7 +10,7 @@ import { s } from './strings';
 /** Past this, the readout adds a note that a separate file is usually the better choice. */
 export const LARGE_BYTES = 10 * 1024;
 
-export type Encoded = {
+export interface Encoded {
   mime: string;
   formatLabel: string;
   base64: string;
@@ -18,7 +18,7 @@ export type Encoded = {
   width?: number;
   height?: number;
   animated: boolean;
-};
+}
 
 /** Escapes text for a double-quoted HTML attribute. */
 export function escapeAttribute(text: string): string {

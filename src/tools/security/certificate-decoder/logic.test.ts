@@ -51,7 +51,7 @@ async function keyPair(params: KeyParams): Promise<CryptoKeyPair> {
   return (await crypto.subtle.generateKey(params, true, ['sign', 'verify'])) as CryptoKeyPair;
 }
 
-type CertSpec = {
+interface CertSpec {
   key: CryptoKeyPair;
   subject: NameAttribute[];
   issuer?: NameAttribute[];
@@ -64,7 +64,7 @@ type CertSpec = {
   extensions?: Extension[];
   /** Records this signature algorithm and writes random bytes as the signature. */
   signatureOid?: string;
-};
+}
 
 /** Builds and signs a certificate with pkijs and Web Crypto, here in the test. */
 async function makeCertificate(spec: CertSpec): Promise<Uint8Array<ArrayBuffer>> {
@@ -791,7 +791,7 @@ describe('malformed validity times', () => {
       key: await keyPair(P256),
       subject: [{ type: 'CN', value: 'offset' }],
     });
-    type Node = { valueBlock: { value: Node[] }; idBlock: { tagNumber: number } };
+    interface Node { valueBlock: { value: Node[] }; idBlock: { tagNumber: number } }
     const certificate = asn1js.fromBER(der).result as unknown as Node;
     const tbs = certificate.valueBlock.value[0] as Node;
     const validity = tbs.valueBlock.value.find(

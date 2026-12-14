@@ -14,7 +14,7 @@ export const JPEG_QUALITY = 0.8;
 
 const TILT_DEGREES = { none: 0, slight: 0.6, strong: 1.6 } as const;
 
-export type ScanSettings = {
+export interface ScanSettings {
   dpi: number;
   gray: boolean;
   /** Largest tilt either way, in degrees. */
@@ -23,7 +23,7 @@ export type ScanSettings = {
   grain: number;
   /** Blur radius in pixels at the chosen resolution. */
   blur: number;
-};
+}
 
 /** The blur engine leaves a page untouched below this radius, so no softness goes below it. */
 const MIN_BLUR = 0.6;
@@ -73,7 +73,7 @@ export function seedFor(name: string, size: number): number {
   return hash;
 }
 
-export type PagePlacement = {
+export interface PagePlacement {
   /** Clockwise, in degrees. */
   angle: number;
   /** Shift of the page on the scanner glass, in pixels. */
@@ -82,7 +82,7 @@ export type PagePlacement = {
   /** Direction of the uneven lighting, in radians, and how much darker the far edge is (0 to 1). */
   shadeAngle: number;
   shade: number;
-};
+}
 
 /** How one page lies on the glass: a little crooked, a little off-centre, lit a little unevenly. */
 export function placePage(

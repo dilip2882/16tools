@@ -95,7 +95,7 @@ export function syllables(word: string): number {
   return Math.max(1, count);
 }
 
-export type ReadabilityCounts = {
+export interface ReadabilityCounts {
   /** Words that contain at least one letter. */
   words: number;
   sentences: number;
@@ -104,7 +104,7 @@ export type ReadabilityCounts = {
   polysyllables: number;
   /** Letters and digits in those words. */
   letters: number;
-};
+}
 
 const HAS_LETTER = /\p{L}/u;
 const LETTER_OR_DIGIT = /[\p{L}\p{N}]/gu;
@@ -157,7 +157,7 @@ export function readabilityCounts(
   return counts;
 }
 
-export type Readability = {
+export interface Readability {
   /** Flesch Reading Ease: higher is easier, roughly 0 to 100. */
   fleschReadingEase: number;
   /** The four below are US school grades. */
@@ -169,7 +169,7 @@ export type Readability = {
   automatedReadabilityIndex: number;
   wordsPerSentence: number;
   syllablesPerWord: number;
-};
+}
 
 /** The formulas, or null when there is not a single sentence with a word in it. */
 export function readability(counts: ReadabilityCounts): Readability | null {

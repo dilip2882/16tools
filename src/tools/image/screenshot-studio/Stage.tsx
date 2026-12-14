@@ -21,7 +21,7 @@ const PREVIEW_SIDE = 2400;
 /** Room kept around the picture, so handles on its very edge can still be taken hold of. */
 const WELL_PADDING = 16;
 
-export type StageProps = {
+export interface StageProps {
   bitmap: ImageBitmap;
   name: string;
   layout: Layout;
@@ -35,7 +35,7 @@ export type StageProps = {
   onError: (error: unknown) => void;
   /** Laid over the picture, exactly its size: the layer that takes the pointer. */
   children?: ReactNode;
-};
+}
 
 /**
  * The picture as it will be saved, at a size that fits the page. It is redrawn by the code that
@@ -163,7 +163,7 @@ export function Stage({
   );
 }
 
-type Shrunk = { of: ImageBitmap; canvas: CanvasLike };
+interface Shrunk { of: ImageBitmap; canvas: CanvasLike }
 
 /** The screenshot in a form quick to redraw on every frame of a drag: itself, or a smaller copy. */
 function previewOf(bitmap: ImageBitmap, kept: { current: Shrunk | null }): ScreenImage {

@@ -13,7 +13,7 @@ import {
   Toggle,
 } from './controls';
 
-export type FieldsFormProps<F extends Fields> = {
+export interface FieldsFormProps<F extends Fields> {
   fields: F;
   values: FieldValues<F>;
   onChange: <K extends keyof F>(key: K, value: FieldValues<F>[K]) => void;
@@ -24,7 +24,7 @@ export type FieldsFormProps<F extends Fields> = {
    */
   layout?: 'row' | 'stack' | 'grid';
   className?: string;
-};
+}
 
 /** Renders the controls for a set of declarative fields. */
 export function FieldsForm<F extends Fields>({

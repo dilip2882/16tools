@@ -42,12 +42,12 @@ const ALIASES: Readonly<Record<string, ImageFormat>> = {
   'image/svg': 'svg',
 };
 
-export type Unwrapped = {
+export interface Unwrapped {
   /** The Base64 (or, for a percent-encoded data URI, the decoded bytes). */
   payload: string | Uint8Array;
   /** The media type a data URI declares, lower-cased, or null. */
   declared: string | null;
-};
+}
 
 /**
  * Takes what was pasted apart: a data URI (also inside CSS `url(…)` or quotes) or bare Base64.
@@ -100,7 +100,7 @@ function percentBytes(body: string): Uint8Array {
   return bytes;
 }
 
-export type Decoded = {
+export interface Decoded {
   bytes: Uint8Array<ArrayBuffer>;
   format: ImageFormat;
   mime: string;
@@ -115,7 +115,7 @@ export type Decoded = {
   mismatch: boolean;
   /** The data URI held percent-encoded text rather than Base64. */
   percentEncoded: boolean;
-};
+}
 
 function textStart(bytes: Uint8Array): string | null {
   try {

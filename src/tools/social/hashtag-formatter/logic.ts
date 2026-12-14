@@ -2,12 +2,12 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type HashtagResult = {
+export interface HashtagResult {
   tags: string[];
   duplicates: number;
   overLimit: number;
   numbersOnly: number;
-};
+}
 
 // Entries are separated by line breaks, commas, semicolons and hash signs.
 const ENTRY_SEPARATOR = /[\n\r,;#＃\u2028\u2029]+/u;

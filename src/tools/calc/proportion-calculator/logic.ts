@@ -19,7 +19,7 @@ const LETTER: Record<Term, string> = { a: s.termA, b: s.termB, c: s.termC, d: s.
 /** Decimal places shown for an answer that does not end. */
 const PLACES = 10;
 
-export type Solution = {
+export interface Solution {
   term: Term;
   value: Rational;
   /** All four terms, the unknown filled in. */
@@ -27,7 +27,7 @@ export type Solution = {
   /** Cross-multiplied: unknown × divisor = product. */
   divisor: Rational;
   product: Rational;
-};
+}
 
 /**
  * Solves A / B = C / D for the chosen term by cross-multiplying (A·D = B·C).

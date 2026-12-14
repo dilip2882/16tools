@@ -13,10 +13,10 @@ import { code } from '@/lib/strings';
 import { s } from './strings';
 
 /** A rectangle in PDF user space: lower-left corner, then width and height, in points. */
-export type Box = { x: number; y: number; width: number; height: number };
-export type Size = { width: number; height: number };
+export interface Box { x: number; y: number; width: number; height: number }
+export interface Size { width: number; height: number }
 /** Amounts per side of a page, in points. */
-export type Sides = { top: number; right: number; bottom: number; left: number };
+export interface Sides { top: number; right: number; bottom: number; left: number }
 export type LengthUnit = 'mm' | 'in' | 'pt';
 
 /** Points (1/72 inch) in one of each unit. */
@@ -112,7 +112,7 @@ export function insetBox(box: Box, sides: Sides): Box | null {
 }
 
 /** How to place one size centred inside another: a uniform scale and the lower-left offset. */
-export type Placement = { scale: number; x: number; y: number };
+export interface Placement { scale: number; x: number; y: number }
 
 /**
  * Fits `content` inside `target` keeping its proportions, centred. With
@@ -132,14 +132,14 @@ export function fitInside(
   };
 }
 
-export type PageGeometry = {
+export interface PageGeometry {
   /** The media box, normalised. */
   media: Box;
   /** What a viewer shows: the crop box clipped to the media box. */
   visible: Box;
   /** Clockwise rotation: 0, 90, 180 or 270. */
   rotation: number;
-};
+}
 
 /** A page's boxes and rotation, inherited values included. */
 export function readGeometry(page: PDFPage): PageGeometry {
@@ -173,7 +173,7 @@ export async function setCropBox(page: PDFPage, box: Box): Promise<void> {
  * The affine map x' = scale·x + dx, y' = scale·y + dy. The identity is
  * `{ scale: 1, dx: 0, dy: 0 }`.
  */
-export type Transform = { scale: number; dx: number; dy: number };
+export interface Transform { scale: number; dx: number; dy: number }
 
 /**
  * Gives a page a new media box (and the same crop box), without re-rendering:

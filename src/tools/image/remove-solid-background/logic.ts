@@ -12,7 +12,7 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type SolidResult = { color: Rgb; stats: KeyStats };
+export interface SolidResult { color: Rgb; stats: KeyStats }
 
 /**
  * Removes the background in place: the colour found on the border, or the one chosen. Throws a

@@ -9,15 +9,15 @@ const PMI_NEEDED_ABOVE = 0.8;
 /** …and stops once the scheduled balance falls to this share of the original price. */
 const PMI_ENDS_AT = 0.78;
 
-export type MortgageYear = {
+export interface MortgageYear {
   year: number;
   principal: number;
   interest: number;
   pmi: number;
   balance: number;
-};
+}
 
-export type Mortgage = {
+export interface Mortgage {
   downPayment: number;
   loan: number;
   months: number;
@@ -34,7 +34,7 @@ export type Mortgage = {
   /** Every payment over the term: principal, interest, PMI, tax, insurance and fees. */
   totalPaid: number;
   years: MortgageYear[];
-};
+}
 
 /** The fixed monthly payment that clears `loan` in `months` at `rate` a month. */
 export function annuityPayment(loan: number, rate: number, months: number): number {

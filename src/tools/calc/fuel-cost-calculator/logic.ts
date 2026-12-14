@@ -11,7 +11,7 @@ export type DistanceUnit = 'km' | 'mi';
 export type EconomyUnit = 'l100' | 'mpg-us' | 'mpg-uk' | 'kml';
 export type PriceUnit = 'litre' | 'us-gal' | 'uk-gal';
 
-export type FuelInput = {
+export interface FuelInput {
   distance: number;
   distanceUnit: DistanceUnit;
   roundTrip: boolean;
@@ -20,15 +20,15 @@ export type FuelInput = {
   price: number;
   priceUnit: PriceUnit;
   people: number;
-};
+}
 
-export type FuelResult = {
+export interface FuelResult {
   distanceKm: number;
   litres: number;
   total: number;
   perPerson: number;
   litresPer100Km: number;
-};
+}
 
 const LITRES_PER: Record<PriceUnit, number> = {
   litre: 1,

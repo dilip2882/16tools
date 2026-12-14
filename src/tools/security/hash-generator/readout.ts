@@ -16,7 +16,7 @@ export const ALGORITHM_META = [
 export type AlgorithmId = (typeof ALGORITHM_META)[number]['id'];
 export type Digests = Record<AlgorithmId, Uint8Array>;
 
-export type HashOptions = { format: 'hex' | 'base64'; uppercase: boolean; expected: string };
+export interface HashOptions { format: 'hex' | 'base64'; uppercase: boolean; expected: string }
 
 export function toHex(bytes: Uint8Array, uppercase = false): string {
   let out = '';
@@ -115,7 +115,7 @@ export function hashReadout(digests: Digests, size: number, options: HashOptions
   };
 }
 
-export type RunContext = {
+export interface RunContext {
   /** Fires when a different input takes over or the cache is cleared. */
   signal: AbortSignal;
   /**
@@ -124,13 +124,13 @@ export type RunContext = {
    * chunks stands still while nobody is.
    */
   progress: (fraction: number) => Promise<void>;
-};
+}
 
-type Run<K, V> = {
+interface Run<K, V> {
   input: K;
   stop: () => void;
   join: (signal: AbortSignal, onProgress?: (fraction: number) => void) => Promise<V>;
-};
+}
 
 /**
  * Keeps the latest run and its result, so that asking again for the same

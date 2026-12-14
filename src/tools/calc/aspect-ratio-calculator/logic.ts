@@ -12,13 +12,13 @@ export function nearestEven(value: number): number {
   return Math.max(2, 2 * Math.round(value / 2));
 }
 
-export type AspectResult = {
+export interface AspectResult {
   ratio: { a: number; b: number };
   decimal: number;
   named: ReturnType<typeof nearestNamedRatio>;
   scaled: { width: number; height: number };
   factor: number;
-};
+}
 
 export function aspect(inputs: Inputs): AspectResult {
   if (!positive(inputs.width) || !positive(inputs.height)) throw new ToolError(s.enterSize);

@@ -27,7 +27,7 @@ import type { FileHeadline } from './FileConverterShell';
 
 export type QueueItemStatus = 'idle' | 'working' | 'done' | 'error';
 
-export type QueueItem = {
+export interface QueueItem {
   id: string;
   file: File;
   status: QueueItemStatus;
@@ -36,17 +36,17 @@ export type QueueItem = {
   outputs: OutputFile[];
   error?: unknown;
   info?: string;
-};
+}
 
-export type CombinedState = {
+export interface CombinedState {
   status: QueueItemStatus;
   progress: number | null;
   label?: string;
   outputs: OutputFile[];
   error?: unknown;
-};
+}
 
-export type FileConverterQueueProps = {
+export interface FileConverterQueueProps {
   items: QueueItem[];
   combined: CombinedState;
   combineMode: boolean;
@@ -71,7 +71,7 @@ export type FileConverterQueueProps = {
     outputs: readonly OutputFile[],
   ) => FileHeadline | null | undefined;
   next?: readonly NextTool[];
-};
+}
 
 /** Focus is nowhere: the element that had it has been taken off the page. */
 function focusIsLost(): boolean {

@@ -11,7 +11,7 @@ export const MAX_MAILBOX_MESSAGES = 100_000;
 export const MAILBOX_CHUNK_BYTES = 8 * 1024 * 1024;
 
 /** One message of a mailbox: where it is, and what its headers say. */
-export type MailboxEntry = {
+export interface MailboxEntry {
   /** Position in the mailbox, from 0. */
   index: number;
   start: number;
@@ -21,15 +21,15 @@ export type MailboxEntry = {
   from: EmailAddress[];
   date: string | null;
   dateText: string | null;
-};
+}
 
-export type ScanOptions = {
+export interface ScanOptions {
   signal?: AbortSignal;
   /** Called with the fraction of the file read, from 0 to 1. */
   onProgress?: (fraction: number) => void;
   /** Stop with an error past this many messages. Default `MAX_MAILBOX_MESSAGES`. */
   maxMessages?: number;
-};
+}
 
 /** Reads `[start, end)` of the mailbox file. */
 export type ByteSource = (start: number, end: number) => Promise<Uint8Array>;

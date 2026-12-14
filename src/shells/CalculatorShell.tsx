@@ -30,7 +30,7 @@ import {
 } from '@/ui';
 import type { FieldState } from '@/ui';
 
-export type CalculatorShellProps<F extends Fields> = {
+export interface CalculatorShellProps<F extends Fields> {
   /** The form, as a module-level constant. */
   fields: F;
   /**
@@ -66,7 +66,7 @@ export type CalculatorShellProps<F extends Fields> = {
    * figure with its label.
    */
   headline?: (values: FieldValues<F>, result: ReadoutData) => string;
-};
+}
 
 /** The figure a screen reader should hear when the result changes. */
 function headline(result: ReadoutData): string {

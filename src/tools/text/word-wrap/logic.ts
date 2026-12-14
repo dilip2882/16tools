@@ -34,7 +34,7 @@ function graphemes(text: string): string[] {
   return Array.from(segmenter.segment(text), (part) => part.segment);
 }
 
-type Wrapped = { lines: string[]; split: boolean };
+interface Wrapped { lines: string[]; split: boolean }
 
 function wrapLine(line: string, width: number, options: Options): Wrapped {
   if (columns(line) <= width) return { lines: [line], split: false };

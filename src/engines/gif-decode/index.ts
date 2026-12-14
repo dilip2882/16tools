@@ -14,7 +14,7 @@ import { s } from './strings';
 /** 0 unspecified and 1 keep: leave the frame; 2 clear its area; 3 put back what was there. */
 export type GifDisposal = 0 | 1 | 2 | 3;
 
-export type GifFrame = {
+export interface GifFrame {
   /** 0-based position in the file. */
   index: number;
   left: number;
@@ -33,9 +33,9 @@ export type GifFrame = {
   minCodeSize: number;
   /** The compressed image data, sub-blocks joined. */
   data: Uint8Array;
-};
+}
 
-export type GifFile = {
+export interface GifFile {
   version: '87a' | '89a';
   /** The picture's size: the logical screen, grown to the first frame if that is larger. */
   width: number;
@@ -53,14 +53,14 @@ export type GifFile = {
   truncated: boolean;
   /** More frames than `maxFrames`: only the first `maxFrames` are listed. */
   capped: boolean;
-};
+}
 
-export type ReadGifOptions = {
+export interface ReadGifOptions {
   /** Frames past this many are left out and `capped` is set. Default 5,000. */
   maxFrames?: number;
   /** Largest picture or frame, in pixels. Default 4096 × 4096. */
   maxPixels?: number;
-};
+}
 
 export const DEFAULT_MAX_FRAMES = 5000;
 export const DEFAULT_MAX_PIXELS = 4096 * 4096;
@@ -288,12 +288,12 @@ export function shownDurationMs(gif: Pick<GifFile, 'frames'>): number {
   return gif.frames.reduce((sum, frame) => sum + shownDelayMs(frame.delayMs), 0);
 }
 
-export type FrameIndices = {
+export interface FrameIndices {
   /** Palette indices in display order, `width × height`. */
   indices: Uint8Array;
   /** Pixels decoded; fewer than `width × height` when the data ran out. */
   written: number;
-};
+}
 
 /** Decompresses one frame into palette indices, un-interlaced. */
 export function frameIndices(frame: GifFrame): FrameIndices {
@@ -355,21 +355,21 @@ export function frameRgba(frame: GifFrame): Uint8ClampedArray {
   return rgba;
 }
 
-export type ComposedFrame = {
+export interface ComposedFrame {
   index: number;
   /** The whole picture as shown, `gif.width × gif.height` RGBA. A fresh copy each time. */
   rgba: Uint8ClampedArray;
   delayMs: number;
-};
+}
 
-export type ComposeOptions = {
+export interface ComposeOptions {
   /** First frame to yield, 0-based. Earlier frames are still drawn, as later ones build on them. */
   from?: number;
   /** Last frame to yield, 0-based, inclusive. */
   to?: number;
-};
+}
 
-type Rect = { x0: number; y0: number; x1: number; y1: number };
+interface Rect { x0: number; y0: number; x1: number; y1: number }
 
 function clip(frame: GifFrame, width: number, height: number): Rect {
   return {

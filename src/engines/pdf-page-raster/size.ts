@@ -9,7 +9,7 @@ export const CANVAS_SIDE_LIMIT = 16_384;
 export const MIN_DPI = 36;
 export const MAX_DPI = 600;
 
-export type RasterSize = {
+export interface RasterSize {
   /** Pixels across and down. */
   width: number;
   height: number;
@@ -19,7 +19,7 @@ export type RasterSize = {
   dpi: number;
   /** True when the page was drawn below the asked resolution to fit the canvas limits. */
   reduced: boolean;
-};
+}
 
 /** Throws unless `dpi` is a number in the range this engine draws at. */
 export function checkDpi(dpi: number): void {

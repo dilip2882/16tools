@@ -36,7 +36,7 @@ export type CheckId =
   | 'pdfua'
   | 'encryption';
 
-export type Finding = {
+export interface Finding {
   id: CheckId;
   title: string;
   status: Status;
@@ -49,7 +49,7 @@ export type Finding = {
   why: string;
   /** What to do about it; for a pass, nothing. */
   fix: string;
-};
+}
 
 /** Documents of this many pages or more are expected to have bookmarks. */
 export const BOOKMARK_PAGES = 10;
@@ -643,7 +643,7 @@ const STATUS_WORD: Record<Status, string> = { pass: s.pass, fail: s.fail, unknow
 const STATUS_TONE: Record<Status, Tone> = { pass: 'ok', fail: 'danger', unknown: 'warn' };
 const SEVERITY_RANK: Record<Severity, number> = { critical: 0, serious: 1, moderate: 2, minor: 3 };
 
-type Group = { title: string; findings: Finding[] };
+interface Group { title: string; findings: Finding[] }
 
 export function groupFindings(findings: readonly Finding[]): Group[] {
   const bySeverity = (a: Finding, b: Finding) =>

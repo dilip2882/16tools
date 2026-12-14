@@ -26,7 +26,7 @@ function isWide(code: number): boolean {
   );
 }
 
-type Segmenter = { segment(text: string): Iterable<{ segment: string }> };
+interface Segmenter { segment(text: string): Iterable<{ segment: string }> }
 
 let segmenter: Segmenter | null | undefined;
 

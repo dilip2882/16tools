@@ -18,7 +18,7 @@ import { s } from './strings';
 export const KEEP_QUALITY = 92;
 export const MAX_PADDING = 2000;
 
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Rect { x: number; y: number; width: number; height: number }
 
 export type TransformPlan = RenderPlan & {
   /** The area at the chosen ratio, before padding: the cropped picture, or the extended canvas. */

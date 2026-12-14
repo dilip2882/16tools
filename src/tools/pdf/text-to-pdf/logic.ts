@@ -13,15 +13,15 @@ import { s } from './strings';
 
 export type Format = Options['format'];
 
-export type NamedBytes = { name: string; bytes: Uint8Array };
+export interface NamedBytes { name: string; bytes: Uint8Array }
 
-export type Source = {
+export interface Source {
   blocks: Block[];
   /** Sentences about images that were left out. */
   notes: string[];
   /** A title for the PDF's metadata: the first heading, when there is one. */
   title?: string;
-};
+}
 
 export const MAX_IMAGES = 100;
 

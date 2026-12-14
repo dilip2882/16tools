@@ -15,7 +15,7 @@ import type { ImageBlock } from './model';
 /** Lossy sources go to JPEG, which keeps them small; the rest to PNG, which loses nothing. */
 const TO_JPEG: ReadonlySet<SniffedFormat> = new Set(['heic', 'avif', 'webp', 'jxl']);
 
-export type ImageInput = { alt?: string; width?: number; signal?: AbortSignal };
+export interface ImageInput { alt?: string; width?: number; signal?: AbortSignal }
 
 /** JPEG orientation from EXIF, 1 when absent or unreadable. */
 export async function jpegOrientation(data: Uint8Array): Promise<number> {

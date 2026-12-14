@@ -19,7 +19,7 @@ import { s } from '@/strings/ui/controls';
 /* Label + control wrapper                                                   */
 /* ------------------------------------------------------------------------ */
 
-export type FieldShellProps = {
+export interface FieldShellProps {
   label: string;
   /** Id of the control the label points at. */
   htmlFor: string;
@@ -31,7 +31,7 @@ export type FieldShellProps = {
   aside?: ReactNode;
   className?: string;
   children: ReactNode;
-};
+}
 
 /** Lays out a label, its control, and an optional hint or error. */
 export function FieldShell({
@@ -182,7 +182,7 @@ export function TextInput({
 /* Number input                                                              */
 /* ------------------------------------------------------------------------ */
 
-export type NumberInputProps = {
+export interface NumberInputProps {
   label: string;
   value: number;
   onChange: (value: number) => void;
@@ -195,7 +195,7 @@ export type NumberInputProps = {
   disabled?: boolean;
   className?: string;
   id?: string;
-};
+}
 
 /**
  * A numeric field that tolerates half-typed values ("1.", "-", "") without
@@ -475,7 +475,7 @@ export function Select<V extends string>({
 /* Segmented control (single choice)                                         */
 /* ------------------------------------------------------------------------ */
 
-export type SegmentedProps<V extends string> = {
+export interface SegmentedProps<V extends string> {
   label: string;
   value: V;
   onChange: (value: V) => void;
@@ -483,7 +483,7 @@ export type SegmentedProps<V extends string> = {
   hint?: string;
   hideLabel?: boolean;
   className?: string;
-};
+}
 
 /** A row of mutually exclusive choices, built on native radio buttons. */
 export function Segmented<V extends string>({
@@ -548,14 +548,14 @@ export function Segmented<V extends string>({
 /* Toggle (switch)                                                           */
 /* ------------------------------------------------------------------------ */
 
-export type ToggleProps = {
+export interface ToggleProps {
   label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
   hint?: string;
   disabled?: boolean;
   className?: string;
-};
+}
 
 export function Toggle({ label, checked, onChange, hint, disabled, className }: ToggleProps) {
   const { id, hintId } = useFieldIds();
@@ -599,7 +599,7 @@ export function Toggle({ label, checked, onChange, hint, disabled, className }: 
 /* Slider                                                                    */
 /* ------------------------------------------------------------------------ */
 
-export type SliderProps = {
+export interface SliderProps {
   label: string;
   value: number;
   onChange: (value: number) => void;
@@ -609,7 +609,7 @@ export type SliderProps = {
   unit?: string;
   hint?: string;
   className?: string;
-};
+}
 
 export function Slider({
   label,
@@ -657,14 +657,14 @@ export function Slider({
 /* Color input                                                               */
 /* ------------------------------------------------------------------------ */
 
-export type ColorInputProps = {
+export interface ColorInputProps {
   label: string;
   /** `#rrggbb` */
   value: string;
   onChange: (value: string) => void;
   hint?: string;
   className?: string;
-};
+}
 
 export function ColorInput({ label, value, onChange, hint, className }: ColorInputProps) {
   const { id, hintId } = useFieldIds();

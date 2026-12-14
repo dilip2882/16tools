@@ -2,10 +2,10 @@ import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
 /** 8-bit sRGB channels. */
-export type Rgb = { r: number; g: number; b: number };
+export interface Rgb { r: number; g: number; b: number }
 
 /** What a keying pass did, counted over the whole picture. */
-export type KeyStats = {
+export interface KeyStats {
   /** Pixels that ended fully transparent (including any that already were). */
   cleared: number;
   /** Pixels made partly transparent by the soft edge. */
@@ -13,7 +13,7 @@ export type KeyStats = {
   /** Pixels whose colour was changed by spill suppression. */
   despilled: number;
   total: number;
-};
+}
 
 /** "#00b140" or "#0b4" (any case, optional #) to channels. Throws a `ToolError` otherwise. */
 export function parseHexColor(value: string): Rgb {
@@ -79,7 +79,7 @@ export const CHROMA_TOLERANCE_SPAN = 0.5;
 /** Softness 100 % adds this much more as a partly transparent band. */
 export const CHROMA_SOFTNESS_SPAN = 0.25;
 
-export type ChromaKeyOptions = {
+export interface ChromaKeyOptions {
   key: Rgb;
   /** 0 to 100: how far from the key colour a pixel may be and still be removed. */
   tolerance: number;
@@ -87,7 +87,7 @@ export type ChromaKeyOptions = {
   softness: number;
   /** 0 to 100: how strongly the key colour's tint is taken out of the pixels that stay. */
   spill: number;
-};
+}
 
 /** Which channel the key colour is strongest in: the one spill suppression holds down. */
 export function dominantChannel({ r, g, b }: Rgb): 0 | 1 | 2 {
@@ -180,7 +180,7 @@ export const SOLID_SOFTNESS_SPAN = 0.25;
 
 export type BackgroundMode = 'edges' | 'global';
 
-export type RemoveBackgroundOptions = {
+export interface RemoveBackgroundOptions {
   color: Rgb;
   /**
    * `edges`: only background connected to the picture's border (a flood fill), so the same
@@ -189,7 +189,7 @@ export type RemoveBackgroundOptions = {
   mode: BackgroundMode;
   tolerance: number;
   softness: number;
-};
+}
 
 /**
  * Makes a solid background colour transparent, in place. In `edges` mode the fill spreads from

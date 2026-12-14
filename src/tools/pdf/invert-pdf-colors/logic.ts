@@ -17,12 +17,12 @@ export const STYLES = {
   warm: { paper: { r: 0x22, g: 0x1b, b: 0x14 }, ink: { r: 0xf0, g: 0xd9, b: 0xb5 } },
 } as const satisfies Record<string, { paper: Rgb; ink: Rgb }>;
 
-export type RecolorPlan = {
+export interface RecolorPlan {
   dpi: number;
   encoding: RasterEncoding;
   /** What happens to each page's pixels, in place. */
   pixels: (data: Uint8ClampedArray | Uint8Array) => void;
-};
+}
 
 /** The colors a style maps paper and ink to, or null for a plain negative. */
 export function colorsFor(options: Pick<Options, 'style' | 'paper' | 'ink'>): {

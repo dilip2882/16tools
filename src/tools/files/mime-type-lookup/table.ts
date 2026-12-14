@@ -191,13 +191,13 @@ export const ALIASES: Readonly<Record<string, string>> = {
   'video/avi': 'video/x-msvideo',
 };
 
-export type MimeIndex = {
+export interface MimeIndex {
   /** Every type in the table, in table order. */
   types: string[];
   extsByType: Map<string, string[]>;
   /** Types for each extension, the most usual one first. */
   typesByExt: Map<string, string[]>;
-};
+}
 
 /** Types listed second or later for an extension they share, where the first is less apt. */
 const PREFERRED: Readonly<Record<string, string>> = {

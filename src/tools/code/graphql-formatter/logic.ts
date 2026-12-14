@@ -23,13 +23,13 @@ const loadPrettier = lazyLib(async () => {
 export const MAX_TOKENS = 500_000;
 const MAX_ISSUES_SHOWN = 8;
 
-export type GraphqlResult = {
+export interface GraphqlResult {
   output: string;
   /** One sentence on what the document holds. */
   summary: string;
   /** Schema problems and remarks about the output, each a sentence. */
   warnings: string[];
-};
+}
 
 function reasonOf(error: GraphQLError): string {
   return error.message.replace(/^Syntax Error:\s*/, '');

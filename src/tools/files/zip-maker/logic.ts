@@ -3,7 +3,7 @@ import { readBytes, uniqueNames } from '@/lib/files';
 import { s } from './strings';
 
 export type ZipLevel = 'store' | 'normal' | 'max';
-export type ZipEntry = { name: string; data: Uint8Array };
+export interface ZipEntry { name: string; data: Uint8Array }
 
 const LEVELS: Record<ZipLevel, 0 | 6 | 9> = { store: 0, normal: 6, max: 9 };
 const DEFLATE_CHUNK_BYTES = 256 * 1024;

@@ -28,7 +28,7 @@ const OTHER_TYPES: Record<string, string> = {
   'application/vnd.oasis.opendocument.database': s.kindDatabase,
 };
 
-export type OdtMeta = {
+export interface OdtMeta {
   title: string | null;
   subject: string | null;
   author: string | null;
@@ -37,9 +37,9 @@ export type OdtMeta = {
   generator: string | null;
   pages: number | null;
   words: number | null;
-};
+}
 
-export type OdtDocument = {
+export interface OdtDocument {
   html: string;
   text: string;
   meta: OdtMeta;
@@ -47,7 +47,7 @@ export type OdtDocument = {
   /** Words counted in the converted text. */
   words: number;
   characters: number;
-};
+}
 
 const MANIFEST = code`META-INF/manifest.xml`;
 const WANTED = ['mimetype', 'content.xml', 'styles.xml', 'meta.xml', MANIFEST];

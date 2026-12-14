@@ -165,12 +165,12 @@ export function fadeAway(node: Element, box: Box, options: { shrink?: boolean } 
 /** Above this many rows a list changes at once: moving hundreds of rows is not smooth. */
 const MAX_MOVING_ROWS = 60;
 
-type Row = { node: HTMLElement; box: Box };
-type Followed = {
+interface Row { node: HTMLElement; box: Box }
+interface Followed {
   /** Where the rows were when the list was last looked at, or null when nothing may move. */
   rows: { order: string; at: Map<string, Row> } | null;
   observer?: ResizeObserver;
-};
+}
 
 /** The lists being followed. A list that leaves the page takes its entry with it. */
 const followed = new WeakMap<HTMLElement, Followed>();
@@ -235,8 +235,8 @@ export function followRows(list: HTMLElement): void {
 
   const before = entry.rows;
   if (before && before.order !== order) {
-    type SlideOp = { kind: 'slide'; node: HTMLElement; dx: number; dy: number };
-    type LeaveOp = { kind: 'leave'; was: Row };
+    interface SlideOp { kind: 'slide'; node: HTMLElement; dx: number; dy: number }
+    interface LeaveOp { kind: 'leave'; was: Row }
     const ops: (SlideOp | LeaveOp)[] = [];
     const inFlight: SlideOp[] = [];
     let hasLeaving = false;

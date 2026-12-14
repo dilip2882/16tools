@@ -40,7 +40,7 @@ import { s } from './strings';
  * the sound are shown before anything is encoded, and the result plays on a loop.
  */
 
-type Loaded = { facts: SourceFacts; caps: Capabilities };
+interface Loaded { facts: SourceFacts; caps: Capabilities }
 
 type Job =
   | { status: 'idle' }

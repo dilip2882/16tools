@@ -2,7 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
 export type ImageFormat = 'png' | 'jpeg';
-export type RenderOptions = { format: ImageFormat; dpi: '72' | '144' | '300'; quality: number };
+export interface RenderOptions { format: ImageFormat; dpi: '72' | '144' | '300'; quality: number }
 
 export const FORMATS: Record<ImageFormat, { mime: string; extension: string }> = {
   png: { mime: 'image/png', extension: 'png' },

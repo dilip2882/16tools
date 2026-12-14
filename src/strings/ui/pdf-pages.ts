@@ -2,7 +2,7 @@ import { formatBytes, pluralize } from '@/lib/format';
 import { defineStrings } from '@/lib/strings';
 
 /** What the accessible name of one page in the grid is built from. */
-export type PageNameParts = {
+export interface PageNameParts {
   /** The number shown under the page, when it has one. */
   number?: number;
   /** How many pages that number counts up to. */
@@ -22,24 +22,24 @@ export type PageNameParts = {
   failed: boolean;
   /** Picked up with the keyboard and on the move. */
   carried: boolean;
-};
+}
 
 /** What the line under a page is built from. */
-export type CaptionParts = {
+export interface CaptionParts {
   number?: number;
   was?: number;
   /** The letter of the file it came from, when there are several. */
   letter?: string;
   blank: boolean;
-};
+}
 
 /** Which keys the grid answers to, for the help text. */
-export type KeyHelp = {
+export interface KeyHelp {
   mark: boolean;
   reorder: boolean;
   remove: boolean;
   rotate: boolean;
-};
+}
 
 /** The words of the PDF page grid in src/ui/pdf-pages/. */
 export const s = defineStrings('ui/pdf-pages', {

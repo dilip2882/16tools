@@ -5,21 +5,21 @@ import { s } from './strings';
 export const IMAGE_KIND = { gray1bpp: 1, rgb24: 2, rgba32: 3 } as const;
 
 /** What pdf.js hands back for an image: raw pixels, or an ImageBitmap where the browser has one. */
-export type DecodedImage = {
+export interface DecodedImage {
   width: number;
   height: number;
   kind?: number;
   data?: ArrayLike<number> | null;
   bitmap?: unknown;
-};
+}
 
 export type ImageRef = { kind: 'object'; id: string } | { kind: 'inline'; image: DecodedImage };
 
-export type ImageOps = {
+export interface ImageOps {
   paintImageXObject: number;
   paintImageXObjectRepeat: number;
   paintInlineImageXObject: number;
-};
+}
 
 export const MIN_SIDE = 16;
 export const MAX_SIDE = 16_384;

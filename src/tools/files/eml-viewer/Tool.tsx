@@ -51,7 +51,7 @@ type Opened = { file: Blob; name: string; warning: string | null } & (
   { kind: 'message'; message: EmailMessage } | { kind: 'mailbox'; entries: MailboxEntry[] }
 );
 
-type Busy = { label: string; fraction: number | null };
+interface Busy { label: string; fraction: number | null }
 
 export default function EmlViewer() {
   const runtime = useToolRuntime();

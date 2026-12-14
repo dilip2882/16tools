@@ -388,7 +388,7 @@ class Budget {
   }
 }
 
-export type Written = { text: string; budget: Budget };
+export interface Written { text: string; budget: Budget }
 
 function escapeXml(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');

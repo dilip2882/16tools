@@ -69,7 +69,7 @@ export function wordsFor(durationSeconds: number): number {
 }
 
 export type CharState = 'correct' | 'wrong' | 'pending';
-export type Segment = { text: string; state: CharState; current: boolean };
+export interface Segment { text: string; state: CharState; current: boolean }
 
 /** The text in runs of correct, wrong and untyped characters; the next character is its own run. */
 export function segmentsOf(target: string, typed: string): Segment[] {
@@ -114,7 +114,7 @@ export function clampTyped(typed: string, target: string): string {
   return chars.length > limit ? chars.slice(0, limit).join('') : chars.join('');
 }
 
-export type Score = {
+export interface Score {
   netWpm: number;
   grossWpm: number;
   /** Percent of keys right the first time, or null when no key was pressed. */
@@ -124,7 +124,7 @@ export type Score = {
   keys: number;
   mistakes: number;
   seconds: number;
-};
+}
 
 export function score(input: {
   target: string;

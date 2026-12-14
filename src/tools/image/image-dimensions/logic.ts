@@ -3,7 +3,7 @@ import { formatBytes, formatNumber } from '@/lib/format';
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import { s } from './strings';
 
-export type Measurement = {
+export interface Measurement {
   name: string;
   bytes: number;
   format: ImageFormat | null;
@@ -15,7 +15,7 @@ export type Measurement = {
   upright: boolean;
   /** Why the file could not be measured. */
   error?: string;
-};
+}
 
 function gcd(a: number, b: number): number {
   let x = Math.abs(a);

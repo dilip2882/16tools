@@ -14,7 +14,7 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type DateDifference = {
+export interface DateDifference {
   /** -1 when the end date is before the start date. */
   sign: 1 | -1;
   years: number;
@@ -25,7 +25,7 @@ export type DateDifference = {
   businessDays: number;
   earlier: CalendarDate;
   later: CalendarDate;
-};
+}
 
 /**
  * The span between two dates. With `includeEnd` the later date counts as a

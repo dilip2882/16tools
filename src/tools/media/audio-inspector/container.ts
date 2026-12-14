@@ -41,11 +41,11 @@ export type TagId =
   | 'copyright';
 
 /** A tag: `id` when it is one of the common ones, else the file's own name for it. */
-export type Tag = { id: TagId | null; name: string; value: string };
+export interface Tag { id: TagId | null; name: string; value: string }
 
-export type Picture = { mime: string; bytes: number };
+export interface Picture { mime: string; bytes: number }
 
-export type ContainerInfo = {
+export interface ContainerInfo {
   format: Format;
   /** A sub-kind worth naming: the MP4 brand, "webm", "AIFC". */
   variant?: string;
@@ -65,7 +65,7 @@ export type ContainerInfo = {
   encoder?: string;
   tags: Tag[];
   pictures: Picture[];
-};
+}
 
 const MAX_TAG_BYTES = 16 * 1024 * 1024;
 const MAX_TAGS = 100;
@@ -312,7 +312,7 @@ const BITRATES: Record<string, readonly number[]> = {
 };
 const MPEG_RATES = [44_100, 48_000, 32_000];
 
-export type MpegFrame = {
+export interface MpegFrame {
   version: '1' | '2' | '2.5';
   layer: 1 | 2 | 3;
   bitrate: number;
@@ -320,7 +320,7 @@ export type MpegFrame = {
   channels: number;
   samplesPerFrame: number;
   length: number;
-};
+}
 
 /** Reads the four-byte header of an MPEG audio frame, or null if it is not one. */
 export function mpegFrame(bytes: Uint8Array, at: number): MpegFrame | null {
@@ -657,13 +657,13 @@ async function parseFlac(source: ByteSource, start: number, info: ContainerInfo)
 
 /* Ogg ---------------------------------------------------------------------- */
 
-type OggPage = {
+interface OggPage {
   serial: number;
   granule: number;
   segments: number[];
   bodyStart: number;
   end: number;
-};
+}
 
 function oggPage(bytes: Uint8Array, at: number): OggPage | null {
   if (!startsWith(bytes, at, 'OggS')) return null;
@@ -786,7 +786,7 @@ async function parseOgg(source: ByteSource, info: ContainerInfo): Promise<void> 
 
 /* MP4 / M4A ---------------------------------------------------------------- */
 
-type Box = { type: string; start: number; end: number };
+interface Box { type: string; start: number; end: number }
 
 function* boxes(bytes: Uint8Array, from: number, to: number): Generator<Box> {
   let offset = from;

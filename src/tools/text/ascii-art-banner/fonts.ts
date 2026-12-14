@@ -22,13 +22,13 @@ export type FontId =
   | 'small-braille'
   | 'letter';
 
-export type FontInfo = {
+export interface FontInfo {
   label: string;
   credit: string;
   /** What the font draws with, so the page can say whether it is plain ASCII. */
   drawsWith: 'ascii' | 'blocks' | 'braille';
   load: () => Promise<{ default: string }>;
-};
+}
 
 export const FONTS: Record<FontId, FontInfo> = {
   'ansi-compact': {

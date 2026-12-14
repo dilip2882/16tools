@@ -1,5 +1,5 @@
 /** Straight (not premultiplied) RGBA, four bytes a pixel, row by row: the layout of `ImageData`. */
-export type Pixels = { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number };
+export interface Pixels { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number }
 
 /** Called with a fraction from 0 to 1 as work advances. */
 export type Progress = (fraction: number) => void;

@@ -6,7 +6,7 @@ import type { Options } from './options';
 import { s } from './strings';
 
 /** One file found in the folder: its path inside what was dropped, and its size in bytes. */
-export type Entry = { path: string; size: number };
+export interface Entry { path: string; size: number }
 
 type Kind =
   | 'image'
@@ -57,16 +57,16 @@ const KIND_LABEL: Record<Kind, string> = {
   other: s.kindOther,
 };
 
-type Group = { name: string; size: number; count: number };
+interface Group { name: string; size: number; count: number }
 
-export type Summary = {
+export interface Summary {
   totalSize: number;
   files: Entry[];
   /** Every folder below the top level, with the total size and file count of everything in it. */
   folders: Group[];
   extensions: Group[];
   kinds: Group[];
-};
+}
 
 function normalise(path: string): string {
   return path.replaceAll('\\', '/').replace(/^\/+/, '');

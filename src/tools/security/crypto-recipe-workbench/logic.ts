@@ -173,7 +173,7 @@ export function resultFileName(
   return `${stem}.${resultExtension(steps, utf8)}`;
 }
 
-export type RunSummary = { tone: 'ok' | 'danger' | 'neutral'; text: string };
+export interface RunSummary { tone: 'ok' | 'danger' | 'neutral'; text: string }
 
 /** One sentence for the result's live region. */
 export function summarize(run: RecipeRun, steps: readonly RecipeStep[]): RunSummary {

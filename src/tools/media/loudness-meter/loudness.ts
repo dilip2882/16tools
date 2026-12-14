@@ -3,7 +3,7 @@
  * Pure: takes decoded channels, returns figures. No DOM, no strings.
  */
 
-export type Biquad = { b0: number; b1: number; b2: number; a1: number; a2: number };
+export interface Biquad { b0: number; b1: number; b2: number; a1: number; a2: number }
 
 /** The level below which a block is ignored entirely, in LUFS. */
 export const ABSOLUTE_GATE = -70;
@@ -322,7 +322,7 @@ export function truePeak(channels: readonly Float32Array[], sampleRate: number):
   return best;
 }
 
-export type Loudness = {
+export interface Loudness {
   sampleRate: number;
   channels: number;
   seconds: number;
@@ -338,7 +338,7 @@ export type Loudness = {
   samplePeak: number;
   /** Short-term loudness every 100 ms, for drawing. -Infinity where silent. */
   shortTerm: Float64Array;
-};
+}
 
 function finiteMax(values: Float64Array): number | null {
   let best = -Infinity;

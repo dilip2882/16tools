@@ -17,7 +17,7 @@ export const PAPER: Readonly<Record<Paper, { width: number; height: number }>> =
 };
 
 /** A sheet of identical labels in a grid, all lengths in points. */
-export type SheetSpec = {
+export interface SheetSpec {
   paper: Paper;
   columns: number;
   rows: number;
@@ -25,7 +25,7 @@ export type SheetSpec = {
   height: number;
   gapX: number;
   gapY: number;
-};
+}
 
 const inches = (
   paper: Paper,
@@ -205,16 +205,16 @@ export function withCopies(labels: readonly string[][], options: Options): strin
 // Placing the text
 
 export type Measure = (text: string, size: number) => number;
-export type Rect = { x: number; y: number; width: number; height: number };
-export type PlacedLine = { text: string; x: number; y: number; size: number };
-export type SheetPage = { slots: Rect[]; lines: PlacedLine[] };
-export type LabelLayout = {
+export interface Rect { x: number; y: number; width: number; height: number }
+export interface PlacedLine { text: string; x: number; y: number; size: number }
+export interface SheetPage { slots: Rect[]; lines: PlacedLine[] }
+export interface LabelLayout {
   geometry: Geometry;
   pages: SheetPage[];
   labels: number;
   /** Labels whose text did not fit even at the smallest size and was cut short. */
   overflowed: number;
-};
+}
 
 /** The line as it is if it fits, otherwise cut short with an ellipsis; `always` adds one regardless. */
 function shorten(

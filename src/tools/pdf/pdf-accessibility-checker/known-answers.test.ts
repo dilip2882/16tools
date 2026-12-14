@@ -123,7 +123,7 @@ function pdf(objects: Obj[], trailer = ''): Uint8Array {
  * A one-object-per-role document. Objects: 1 catalog, 2 pages, 3 page,
  * 4 content, 5 Helvetica, 6 image, 7 struct tree root, then `extra` from 8.
  */
-type Doc = {
+interface Doc {
   catalog?: string;
   page?: string;
   content?: string;
@@ -134,7 +134,7 @@ type Doc = {
   extra?: Obj[];
   trailer?: string;
   pages?: number;
-};
+}
 
 function doc(spec: Doc = {}): Uint8Array {
   const pageCount = spec.pages ?? 1;

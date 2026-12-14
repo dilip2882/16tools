@@ -54,8 +54,8 @@ import { s } from './strings';
 /** Sharper than this buys nothing on screen and costs memory on phones. */
 const MOST_DEVICE_PIXELS = 3;
 
-type LiveStroke = { id: number; rect: DOMRect; points: InkPoint[] };
-type Scene = { paths: Path2D[]; color: string; style: StrokeStyle };
+interface LiveStroke { id: number; rect: DOMRect; points: InkPoint[] }
+interface Scene { paths: Path2D[]; color: string; style: StrokeStyle }
 
 /** Draws the finished strokes and the one being drawn, at the canvas's own resolution. */
 function paintScene(canvas: HTMLCanvasElement | null, scene: Scene, stroke: LiveStroke | null) {

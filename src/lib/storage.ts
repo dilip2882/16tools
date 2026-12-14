@@ -7,7 +7,7 @@
  * kept in memory for the rest of the visit, `set` returns false, and listeners
  * registered with `onSaveFailure` are told, once per visit.
  */
-export type Store<T> = {
+export interface Store<T> {
   readonly key: string;
   get(): T;
   /** True when the value was saved; false when it is kept only for this visit. */
@@ -16,7 +16,7 @@ export type Store<T> = {
   subscribe(listener: () => void): () => void;
   /** Stable snapshot for the server and for hydration. */
   getServerSnapshot(): T;
-};
+}
 
 /**
  * `siteConfig.storagePrefix`, written out so that importing storage, which every page does,

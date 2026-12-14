@@ -36,12 +36,12 @@ export function stylesIn(group: Group): StyleId[] {
   return STYLE_IDS.filter((id) => group === 'all' || STYLE_GROUPS[id].includes(group));
 }
 
-export type StyledText = {
+export interface StyledText {
   style: StyleId;
   text: string;
   /** Plain letters and digits from the input that this style has no form for. */
   keptAsTyped: string[];
-};
+}
 
 const ALPHANUMERIC = /[A-Za-z0-9]/g;
 const MAX_LISTED = 12;

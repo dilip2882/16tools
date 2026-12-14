@@ -20,22 +20,22 @@ export type FoundLink =
 
 export type LinkKind = 'web' | 'email' | 'phone' | 'page' | 'file' | 'other';
 
-export type LinkRow = {
+export interface LinkRow {
   page: number;
   kind: LinkKind;
   /** The address as written, or "Page 4" for a jump within the document. */
   target: string;
   source: 'link' | 'text';
-};
+}
 
-export type AddressRow = {
+export interface AddressRow {
   kind: LinkKind;
   target: string;
   pages: number[];
   count: number;
   /** Seen as a clickable link, as text, or both. */
   seen: 'link' | 'text' | 'both';
-};
+}
 
 /** Most rows a page will render; the CSV carries all. */
 export const TABLE_ROWS = 500;
@@ -124,14 +124,14 @@ export function findTextUrls(line: string): string[] {
 }
 
 /** The fields of a pdf.js link annotation this tool reads. */
-export type LinkAnnotation = {
+export interface LinkAnnotation {
   subtype?: unknown;
   url?: unknown;
   unsafeUrl?: unknown;
   dest?: unknown;
   action?: unknown;
   attachment?: { filename?: unknown } | null;
-};
+}
 
 /** Where a link annotation leads; `dest` still has to be resolved to a page. */
 export type AnnotationTarget = { uri: string } | { dest: unknown } | { action: string };

@@ -35,9 +35,9 @@ import {
 import { fields } from './options';
 import { s } from './strings';
 
-type Cell = { row: number; column: number };
+interface Cell { row: number; column: number }
 type Brush = 'paint' | 'erase';
-type ActiveDrag = { pointer: number; from: Cell; to: Cell };
+interface ActiveDrag { pointer: number; from: Cell; to: Cell }
 
 const BRUSHES = [
   { value: 'paint' as const, label: s.paint },

@@ -14,11 +14,11 @@ import { s } from '@/strings/ui/dropzone';
 /** Cached lazy component once loaded. */
 let cachedRefusal: ComponentType<DropzoneRefusalProps> | null = null;
 
-type RefusalBatch = {
+interface RefusalBatch {
   files: File[];
   ticket: number;
   failed: boolean;
-};
+}
 
 /** The words on the touch-screen picker button: "Choose PDFs", "Choose an image". */
 function chooseWords(noun: PickerNoun, multiple: boolean): string {
@@ -37,7 +37,7 @@ function chooseWords(noun: PickerNoun, multiple: boolean): string {
   }
 }
 
-export type DropzoneProps = {
+export interface DropzoneProps {
   /** MIME types, wildcards and extensions: ['image/*', '.heic']. Empty accepts all. */
   accept?: readonly string[];
   multiple?: boolean;
@@ -57,7 +57,7 @@ export type DropzoneProps = {
   /** Called when files are dragged over the zone, for preloading post-drop UI. */
   onDragEnter?: () => void;
   className?: string;
-};
+}
 
 /**
  * The file entry point for a tool: drag and drop, a native file picker that is

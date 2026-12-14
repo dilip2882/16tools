@@ -13,7 +13,7 @@ function inputs(overrides: Partial<Inputs>): Inputs {
   return { ...base, ...overrides };
 }
 
-type Call = { url: string; init: Record<string, unknown> | undefined; logged: unknown[] };
+interface Call { url: string; init: Record<string, unknown> | undefined; logged: unknown[] }
 
 /**
  * Runs the generated code against a stand-in fetch and reports what it was
@@ -217,12 +217,12 @@ function axiosInputs(overrides: Partial<Inputs>): Inputs {
   return { ...axiosBase, loading: 'global', ...overrides };
 }
 
-type Config = {
+interface Config {
   method?: string;
   url?: string;
   headers?: Record<string, string>;
   data?: unknown;
-};
+}
 
 /**
  * Runs the generated code against a stand-in Axios that, like the real one,

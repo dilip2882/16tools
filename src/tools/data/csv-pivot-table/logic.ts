@@ -39,7 +39,7 @@ export function formatFigure(value: number): string {
   return String(Number(value.toPrecision(15)));
 }
 
-type Cell = { rows: number; filled: number; numbers: number[] };
+interface Cell { rows: number; filled: number; numbers: number[] }
 
 function newCell(): Cell {
   return { rows: 0, filled: 0, numbers: [] };
@@ -84,13 +84,13 @@ function compareKeys(a: readonly string[], b: readonly string[]): number {
   return 0;
 }
 
-export type PivotResult = {
+export interface PivotResult {
   output: string;
   summary: string;
   warnings: string[];
   /** Header and rows of the pivot table, as written. */
   table: TableToWrite;
-};
+}
 
 const AGGREGATE_NAMES: Record<Options['aggregate'], () => string> = {
   sum: () => s.sum,

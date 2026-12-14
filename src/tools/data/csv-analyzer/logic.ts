@@ -17,14 +17,14 @@ const TOP_VALUES = 8;
 const MAX_OUTLIERS = 20;
 const MAX_VALUE_CHARS = 80;
 
-export type Analysis = {
+export interface Analysis {
   rows: number;
   columns: number;
   delimiter: Table['delimiter'];
   ragged: number;
   header: boolean;
   profiles: ColumnProfile[];
-};
+}
 
 type ReadOptions = Pick<Options, 'delimiter' | 'header'>;
 

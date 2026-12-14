@@ -4,7 +4,7 @@ import { s } from './strings';
 export type FilterKind = 'peaking' | 'lowshelf' | 'highshelf' | 'highpass' | 'lowpass';
 
 /** One filter, as plain data so that it can be sent to a worker. */
-export type FilterBand = {
+export interface FilterBand {
   kind: FilterKind;
   /** Centre (peaking), corner (shelves) or cut-off (passes) frequency in Hz. */
   frequency: number;
@@ -12,10 +12,10 @@ export type FilterBand = {
   gainDb?: number;
   /** Bandwidth of a peak, steepness of a shelf or resonance of a pass. Default 1/√2. */
   q?: number;
-};
+}
 
 /** Normalised biquad coefficients (a0 = 1). */
-export type Biquad = { b0: number; b1: number; b2: number; a1: number; a2: number };
+export interface Biquad { b0: number; b1: number; b2: number; a1: number; a2: number }
 
 export const MIN_FREQUENCY = 10;
 export const MAX_FREQUENCY = 40_000;

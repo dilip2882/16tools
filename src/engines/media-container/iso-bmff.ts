@@ -40,14 +40,14 @@ const MAX_TAGS = 100;
 /** Seconds between 1904-01-01 (the MP4 epoch) and 1970-01-01. */
 const MAC_EPOCH_OFFSET = 2_082_844_800;
 
-type Box = { type: string; start: number; payload: number; end: number };
+interface Box { type: string; start: number; payload: number; end: number }
 
-type State = {
+interface State {
   boxes: number;
   warnings: Set<MediaWarning>;
   tags: MediaTag[];
   location: GeoLocation | null;
-};
+}
 
 /** The child boxes between `from` and `to`. Stops (and says why) at the first one that lies. */
 function* children(b: Uint8Array, from: number, to: number, state: State): Generator<Box> {

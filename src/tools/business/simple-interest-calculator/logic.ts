@@ -4,7 +4,7 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type SimpleInterest = {
+export interface SimpleInterest {
   /** The term expressed in years. */
   years: number;
   interest: number;
@@ -12,7 +12,7 @@ export type SimpleInterest = {
   perYear: number;
   /** What the same rate compounded once a year would have earned over the same time. */
   compoundedYearly: number;
-};
+}
 
 /** The term in years: months are twelfths, days are counted against the chosen day basis. */
 export function termInYears(term: number, unit: Inputs['termUnit'], basis: number): number {

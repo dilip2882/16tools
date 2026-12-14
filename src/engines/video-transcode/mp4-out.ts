@@ -83,7 +83,7 @@ export class PieceWriter {
   }
 }
 
-type BoxRef = { type: string; start: number; size: number; header: number };
+interface BoxRef { type: string; start: number; size: number; header: number }
 
 function u32(bytes: Uint8Array, at: number): number {
   return (
@@ -194,7 +194,7 @@ export function editBox(
 }
 
 /** Edits to add, by kind of track. */
-export type TrackEdits = { video?: EditTiming; audio?: EditTiming };
+export interface TrackEdits { video?: EditTiming; audio?: EditTiming }
 
 function fullBoxTimescale(bytes: Uint8Array, ref: BoxRef): number {
   const version = bytes[ref.start + ref.header] ?? 0;

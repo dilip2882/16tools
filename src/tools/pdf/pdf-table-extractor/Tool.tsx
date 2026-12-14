@@ -41,8 +41,8 @@ const Results = lazy(() => import('./Results'));
 
 const READ_FIELDS = { pages: fields.pages };
 
-type Opened = { name: string; doc: PDFDocumentProxy; warning: string | null };
-type Job = { fraction: number | null; label: string };
+interface Opened { name: string; doc: PDFDocumentProxy; warning: string | null }
+interface Job { fraction: number | null; label: string }
 
 function countTables(found: Found): { tables: number; pagesWith: number } {
   let tables = 0;

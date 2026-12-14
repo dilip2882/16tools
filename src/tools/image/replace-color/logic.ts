@@ -11,7 +11,7 @@ import { s } from './strings';
 
 export type ReplaceMode = Options['mode'];
 
-export type ReplaceSettings = {
+export interface ReplaceSettings {
   from: Rgb;
   to: Rgb;
   mode: ReplaceMode;
@@ -19,7 +19,7 @@ export type ReplaceSettings = {
   tolerance: number;
   /** 0 to 100. */
   softness: number;
-};
+}
 
 /** In Hue only, tolerance 100 % reaches this many degrees of hue, and softness adds half again. */
 export const HUE_TOLERANCE_SPAN = 90;

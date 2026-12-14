@@ -21,7 +21,7 @@ const EVERY_TOOL = '/';
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-type Refusal = {
+interface Refusal {
   title: string;
   lines: string[];
   routes: RefusalRoute[];
@@ -35,15 +35,15 @@ type Refusal = {
   reachable: boolean;
   /** The refused files themselves, for the launcher. Held in memory only, like the tool's own. */
   files: File[];
-};
+}
 
-export type DropzoneRefusalProps = {
+export interface DropzoneRefusalProps {
   refused: File[];
   accept: readonly string[];
   runtime: ToolRuntime | null;
   onDismiss: () => void;
   onFindTool: () => void;
-};
+}
 
 /**
  * Lazy-loaded refusal notice for `Dropzone`. Only downloaded when a user actually drops or picks

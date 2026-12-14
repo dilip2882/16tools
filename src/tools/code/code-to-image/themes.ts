@@ -1,6 +1,6 @@
 /* eslint-disable toolbox/no-hardcoded-strings -- color values keyed by role; the key named title trips the prose rule. */
 /** Color schemes written for this tool. Colors are data, so they live here rather than in tokens. */
-export type Theme = {
+export interface Theme {
   window: string;
   border: string;
   foreground: string;
@@ -19,7 +19,7 @@ export type Theme = {
     deletion: string;
     addition: string;
   };
-};
+}
 
 export type ThemeId = 'night' | 'paper' | 'forest' | 'harbor';
 

@@ -63,7 +63,7 @@ export function displayedSize(
   return rotation === 90 || rotation === 270 ? { width: height, height: width } : { width, height };
 }
 
-export type Sheet = { box: Box; rotation: 0 | 90 | 180 | 270 };
+export interface Sheet { box: Box; rotation: 0 | 90 | 180 | 270 }
 
 /**
  * Where to draw the letterhead (a form whose own box runs from 0, 0 to its
@@ -113,7 +113,7 @@ function visibleBox(page: ReturnType<PDFDocument['getPage']>): Box {
   return intersect(page.getCropBox(), media) ?? media;
 }
 
-export type LetterheadInput = { name: string; data: Uint8Array };
+export interface LetterheadInput { name: string; data: Uint8Array }
 
 /**
  * Draws the first page of `letterhead` on the chosen pages of `document`,

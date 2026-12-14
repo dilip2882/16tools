@@ -29,7 +29,7 @@ export type Matrix3 = readonly [
   number,
 ];
 
-export type Rgb = { r: number; g: number; b: number };
+export interface Rgb { r: number; g: number; b: number }
 
 export const DEFICIENCIES: readonly Deficiency[] = ['protan', 'deutan', 'tritan', 'achroma'];
 

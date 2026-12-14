@@ -11,7 +11,7 @@ export const MAX_PAGE_PIXELS = 50_000_000;
 const MAX_ENTRIES = 4096;
 
 /** One page of a TIFF, as its directory describes it. Nothing is decoded yet. */
-export type TiffPage = {
+export interface TiffPage {
   /** 1-based, counting only the pages that are converted or reported (not previews). */
   number: number;
   width: number;
@@ -38,18 +38,18 @@ export type TiffPage = {
   orientation: number;
   /** The directory lacks something every page needs, or points outside the file. */
   damaged: boolean;
-};
+}
 
-export type Tiff = {
+export interface Tiff {
   littleEndian: boolean;
   pages: TiffPage[];
   /** Reduced-resolution previews and transparency masks, which are not pages. */
   previews: number;
   /** The list of pages breaks off (points outside the file, or loops) after the last page read. */
   cut: boolean;
-};
+}
 
-type Entry = { type: number; count: number; at: number };
+interface Entry { type: number; count: number; at: number }
 
 const TYPE_SIZE: Readonly<Record<number, number>> = {
   1: 1,
@@ -329,10 +329,10 @@ export function pageProblem(page: TiffPage, maxPixels: number): string | null {
   return null;
 }
 
-export type Plan = {
+export interface Plan {
   convertible: TiffPage[];
   skipped: { page: number; reason: string }[];
-};
+}
 
 /** Which pages will be converted and why the others will not. Throws when none can be. */
 export function planPages(tiff: Tiff, maxPixels: number): Plan {
@@ -806,14 +806,14 @@ function orient(
   return out;
 }
 
-export type DecodedPage = {
+export interface DecodedPage {
   number: number;
   width: number;
   height: number;
   rgba: Uint8ClampedArray<ArrayBuffer>;
-};
+}
 /** A page that failed while decoding, with the sentence that says why. */
-export type PageFailure = { number: number; reason: string };
+export interface PageFailure { number: number; reason: string }
 
 /**
  * Decodes the listed pages in turn and hands each to `onPage`, waiting for it to be taken before

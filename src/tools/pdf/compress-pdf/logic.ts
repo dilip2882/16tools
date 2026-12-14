@@ -22,12 +22,12 @@ export const LEVELS: Record<Level, { dpi: number; quality: number }> = {
   strong: { dpi: 100, quality: 0.55 },
 };
 
-export type OptimizePlan = {
+export interface OptimizePlan {
   kind: 'optimize';
   structure: StructureOptions;
   images: { dpi: number; quality: number } | null;
-};
-export type FlattenPlan = { kind: 'flatten'; dpi: number; quality: number };
+}
+export interface FlattenPlan { kind: 'flatten'; dpi: number; quality: number }
 export type Plan = OptimizePlan | FlattenPlan;
 
 /** The work the chosen options describe. */

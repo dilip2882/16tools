@@ -7,7 +7,7 @@
 export type ImageFormat =
   'jpeg' | 'png' | 'gif' | 'webp' | 'avif' | 'heic' | 'tiff' | 'bmp' | 'ico' | 'svg' | 'jxl';
 
-export type SniffResult = {
+export interface SniffResult {
   format: ImageFormat;
   /** The canonical MIME type of the format. */
   mime: string;
@@ -16,7 +16,7 @@ export type SniffResult = {
   /** Stored pixel size, before any EXIF rotation, when the header gives it. */
   width?: number;
   height?: number;
-};
+}
 
 export const MIME_OF: Readonly<Record<ImageFormat, string>> = {
   jpeg: 'image/jpeg',

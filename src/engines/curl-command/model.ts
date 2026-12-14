@@ -1,4 +1,4 @@
-export type Header = { name: string; value: string };
+export interface Header { name: string; value: string }
 
 export type FormPart =
   | { kind: 'text'; name: string; value: string }
@@ -14,7 +14,7 @@ export type RequestBody =
   | { kind: 'form'; fields: Array<[name: string, value: string]> }
   | { kind: 'multipart'; parts: FormPart[] };
 
-export type CurlRequest = {
+export interface CurlRequest {
   method: string;
   url: string;
   headers: Header[];
@@ -24,7 +24,7 @@ export type CurlRequest = {
   insecure: boolean;
   compressed: boolean;
   timeoutSeconds: number | null;
-};
+}
 
 /** Facts about a command that could not be carried over exactly. Tools word them. */
 export type CurlNote =
@@ -37,6 +37,6 @@ export type CurlNote =
   | { kind: 'other-auth'; option: string }
   | { kind: 'bad-header'; header: string };
 
-export type ParsedCurl = { request: CurlRequest; notes: CurlNote[] };
+export interface ParsedCurl { request: CurlRequest; notes: CurlNote[] }
 
 export const MAX_WORDS = 20_000;

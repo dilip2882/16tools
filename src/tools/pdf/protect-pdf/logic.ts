@@ -128,14 +128,14 @@ export function passwordProblems(
 
 export type Phase = 'checking' | 'writing' | 'verifying';
 
-export type RunContext = {
+export interface RunContext {
   signal?: AbortSignal;
   /** The step under way, and for writing how far it has got (0 to 1). */
   onPhase?: (phase: Phase, fraction: number | null) => void;
   engine?: SecurityEngine;
-};
+}
 
-export type RunResult = { name: string; bytes: Uint8Array; action: SecurityAction };
+export interface RunResult { name: string; bytes: Uint8Array; action: SecurityAction }
 
 const ACTION: Record<Mode, SecurityAction> = {
   protect: 'protected',

@@ -19,7 +19,7 @@ export function chosenSizes(options: Options): IconSize[] {
   return sizes;
 }
 
-export type Placement = {
+export interface Placement {
   /** Source rectangle, in source pixels. */
   sx: number;
   sy: number;
@@ -30,7 +30,7 @@ export type Placement = {
   dy: number;
   dw: number;
   dh: number;
-};
+}
 
 /**
  * Where a picture goes on a square icon. `contain` shows all of it, centred, with transparent bars;
@@ -73,7 +73,7 @@ export function halvingSteps(from: Size, to: Size): Size[] {
   return steps;
 }
 
-export type IcoImage = { size: number; png: Uint8Array };
+export interface IcoImage { size: number; png: Uint8Array }
 
 /**
  * Writes an ICO file whose images are stored as PNG, which Windows has read since Vista and every

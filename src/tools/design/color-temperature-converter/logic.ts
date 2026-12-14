@@ -48,7 +48,7 @@ export function chromaticity(kelvin: number, locus: Locus): { x: number; y: numb
   return { x, y };
 }
 
-export type Light = {
+export interface Light {
   kelvin: number;
   x: number;
   y: number;
@@ -57,7 +57,7 @@ export type Light = {
   hex: string;
   /** True when a channel came out negative, so the hue had to be cut to fit sRGB. */
   clipped: boolean;
-};
+}
 
 /**
  * The sRGB color of a light at `kelvin`, at the brightness where its
@@ -100,7 +100,7 @@ export const STRIP: Record<Locus, readonly number[]> = {
   daylight: [4000, 4500, 5000, 5500, 6000, 6500, 7000, 8000, 10000, 15000, 25000],
 };
 
-export type Swatch = { kelvin: number; hex: string; ink: string };
+export interface Swatch { kelvin: number; hex: string; ink: string }
 
 export function strip(locus: Locus): Swatch[] {
   return STRIP[locus].map((kelvin) => {

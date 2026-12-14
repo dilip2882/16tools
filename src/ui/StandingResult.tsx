@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { code } from '@/lib/strings';
 
-export type StandingResultProps = {
+export interface StandingResultProps {
   /** The same headline the bar will show. */
   headline: string;
   /** The rest of that sentence, as the bar sets it apart. */
@@ -10,7 +10,7 @@ export type StandingResultProps = {
   name?: string;
   /** The plain ways out: a save button, a copy button. */
   children: ReactNode;
-};
+}
 
 /**
  * What stands where the result bar will be, for a result that is on the page

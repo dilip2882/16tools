@@ -4,7 +4,7 @@ import type { Options } from './options';
 import { s } from './strings';
 
 /** One compared character: its comparison key and where it sits in the original text. */
-export type Unit = { key: string; start: number; end: number };
+export interface Unit { key: string; start: number; end: number }
 
 type CompareOptions = Pick<Options, 'compare' | 'foldAccents'>;
 

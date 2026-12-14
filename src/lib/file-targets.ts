@@ -9,7 +9,7 @@
  * Kept tiny on purpose: every tool with a file input carries it.
  */
 
-export type FileTarget = {
+export interface FileTarget {
   /** Id of the tool route the target belongs to, when it is on a tool page. */
   toolId: string | undefined;
   /** What it takes, as a file input understands it. Empty means any file. */
@@ -24,9 +24,9 @@ export type FileTarget = {
    */
   paused?: boolean;
   takeFiles(files: File[]): void;
-};
+}
 
-export type TextTarget = {
+export interface TextTarget {
   toolId: string | undefined;
   /**
    * The files this tool says it reads, when it reads them as text and has no
@@ -34,7 +34,7 @@ export type TextTarget = {
    */
   accept?: readonly string[];
   takeText(text: string): void;
-};
+}
 
 const fileTargets = new Set<FileTarget>();
 const textTargets = new Set<TextTarget>();

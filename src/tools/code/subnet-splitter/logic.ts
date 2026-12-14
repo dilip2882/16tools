@@ -15,7 +15,7 @@ import { s } from './strings';
 /** Rows past this are summarised: a /8 split into /30s is four million subnets. */
 export const LIST_LIMIT = 1024;
 
-export type Split = {
+export interface Split {
   network: string;
   /** The network address differs from what was typed: host bits were cleared. */
   normalised: boolean;
@@ -26,7 +26,7 @@ export type Split = {
   unused: number;
   firstUnused: string | null;
   subnets: { cidr: string; first: string; last: string; broadcast: string; usable: number }[];
-};
+}
 
 function chooseNewPrefix(inputs: Inputs, prefix: number, network: string): number {
   if (inputs.by === 'prefix') {

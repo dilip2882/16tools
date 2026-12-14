@@ -1,10 +1,10 @@
 /** What the browser reports about the audio output. */
-export type OutputFacts = {
+export interface OutputFacts {
   /** Samples a second the output runs at: it carries only frequencies below half of this. */
   sampleRate: number;
   /** The most channels the output takes, as the browser is told (0 when it is not told). */
   maxChannelCount: number;
-};
+}
 
 type AudioContextConstructor = new () => AudioContext;
 

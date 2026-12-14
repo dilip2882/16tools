@@ -11,9 +11,9 @@ export type { FrequencyOptions };
 export const SHOWN_ROWS = 500;
 export const CSV_ROWS = 5000;
 
-export type Entry = { value: string; count: number };
+export interface Entry { value: string; count: number }
 
-export type Frequencies = { entries: Entry[]; total: number };
+export interface Frequencies { entries: Entry[]; total: number }
 
 // Letters, digits and combining marks, joined by an apostrophe, underscore or hyphen: "don't",
 // "e-mail" and "naïve" are one word each, in any script.

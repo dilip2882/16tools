@@ -3,7 +3,7 @@ import { s } from './strings';
 
 export type Group = 'os' | 'editor' | 'language' | 'framework' | 'misc';
 
-export type Template = {
+export interface Template {
   id: string;
   label: string;
   group: Group;
@@ -11,7 +11,7 @@ export type Template = {
   aliases?: string;
   /** Patterns, in the order they should appear. */
   lines: readonly string[];
-};
+}
 
 export const GROUPS: readonly { id: Group; label: string }[] = [
   { id: 'language', label: s.groupLanguage },

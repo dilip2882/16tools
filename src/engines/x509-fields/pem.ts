@@ -3,10 +3,10 @@ import { ToolError, isToolError } from '@/lib/errors';
 import { s } from './strings';
 
 /** One decoded PEM block: the label from its BEGIN line ('' when it has none) and its bytes. */
-export type PemBlock = { label: string; der: Uint8Array<ArrayBuffer> };
+export interface PemBlock { label: string; der: Uint8Array<ArrayBuffer> }
 
 /** How `readArmoured` recognised its input, and what it held. */
-export type ArmouredInput = { format: 'pem' | 'base64' | 'der'; blocks: PemBlock[] };
+export interface ArmouredInput { format: 'pem' | 'base64' | 'der'; blocks: PemBlock[] }
 
 /** More blocks than any real bundle holds; a guard against pathological input. */
 export const MAX_PEM_BLOCKS = 1000;

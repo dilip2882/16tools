@@ -15,7 +15,7 @@ export function batesLabel(options: Pick<Options, 'prefix' | 'digits' | 'suffix'
   return `${options.prefix}${String(value).padStart(options.digits, '0')}${options.suffix}`;
 }
 
-export type FilePlan = { first: number; last: number; stamps: Stamp[] };
+export interface FilePlan { first: number; last: number; stamps: Stamp[] }
 
 /**
  * Numbers every page of every file in order, carrying on from one file to the
@@ -63,7 +63,7 @@ export async function countPages(data: Uint8Array | ArrayBuffer, name?: string):
   return (await openPdf(data, { name })).getPageCount();
 }
 
-export type Input = { name: string; data: Uint8Array | ArrayBuffer };
+export interface Input { name: string; data: Uint8Array | ArrayBuffer }
 
 /** Stamps Bates numbers across several PDFs in order and returns one numbered PDF for each. */
 export async function batesNumber(

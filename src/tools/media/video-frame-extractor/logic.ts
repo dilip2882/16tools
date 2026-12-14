@@ -21,15 +21,15 @@ export const MAX_OUTPUT_PIXELS = 300_000_000;
 /** One step of the frame buttons: a frame at 30 fps, the most common rate. */
 export const FRAME_STEP = 1 / 30;
 
-export type VideoFacts = { duration: number; width: number; height: number };
+export interface VideoFacts { duration: number; width: number; height: number }
 
-export type FramePlan = {
+export interface FramePlan {
   times: number[];
   size: Size;
   type: 'image/png' | 'image/jpeg' | 'image/webp';
   extension: string;
   quality: number;
-};
+}
 
 const FORMATS = {
   png: { type: 'image/png', extension: 'png' },

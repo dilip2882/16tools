@@ -23,7 +23,7 @@ import { soundPieces } from './soundtrack';
 import { s } from './strings';
 import type { DrawFrame, RenderContext } from './types';
 
-type Packet = { data: Uint8Array; pts: number; duration: number; config?: DecoderConfigMeta };
+interface Packet { data: Uint8Array; pts: number; duration: number; config?: DecoderConfigMeta }
 
 /** Sound samples per piece handed to the encoder: a tenth of a second at 48 kHz. */
 const SOUND_PIECE = 4800;
@@ -32,12 +32,12 @@ const SOUND_PIECE = 4800;
 const DEQUEUE_FALLBACK_MS = 50;
 
 /** A WebCodecs encoder whose pending queue can be awaited via `'dequeue'`. */
-export type QueueEncoder = {
+export interface QueueEncoder {
   readonly state?: string;
   readonly encodeQueueSize: number;
   addEventListener?(type: 'dequeue', listener: () => void, options?: { once?: boolean }): void;
   removeEventListener?(type: 'dequeue', listener: () => void): void;
-};
+}
 
 function abortReason(signal: AbortSignal): unknown {
   return signal.reason instanceof Error
@@ -192,7 +192,7 @@ async function encodeSound(
   return packets;
 }
 
-export type EncodeJob = {
+export interface EncodeJob {
   container: Container;
   video: VideoCodec;
   codecString: string;
@@ -206,7 +206,7 @@ export type EncodeJob = {
   maxBytes: number;
   signal?: AbortSignal;
   onProgress?: (fraction: number) => void;
-};
+}
 
 function newCanvas(
   width: number,

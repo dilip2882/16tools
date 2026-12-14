@@ -5,7 +5,7 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type CtrResult = { clicks: number; impressions: number; ctr: number };
+export interface CtrResult { clicks: number; impressions: number; ctr: number }
 
 function requireCount(value: number, positive: boolean, message: string, whole: string): void {
   if (!Number.isFinite(value) || value < 0 || (positive && value === 0)) {

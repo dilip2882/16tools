@@ -4,14 +4,14 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type RoiResult = {
+export interface RoiResult {
   gain: number;
   /** Total return as a fraction of the amount invested. */
   roi: number;
   /** Compound annual rate, as a fraction. */
   annualized: number;
   years: number;
-};
+}
 
 const MAX_AMOUNT = 1e15;
 const PER_YEAR = { years: 1, months: 12, days: 365.25 } as const;

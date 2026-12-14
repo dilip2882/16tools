@@ -6,7 +6,7 @@ import { s } from './strings';
 
 export type { SplitOptions };
 
-export type SplitResult = { output: string; summary: string };
+export interface SplitResult { output: string; summary: string }
 
 /** Past this a split is almost certainly on the wrong separator, and the table would balloon. */
 export const MAX_NEW_COLUMNS = 500;

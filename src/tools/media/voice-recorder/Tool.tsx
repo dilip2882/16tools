@@ -66,7 +66,7 @@ import { s } from './strings';
  */
 
 type Phase = 'off' | 'starting' | 'ready' | 'recording' | 'paused';
-type Take = { result: Recording; name: string };
+interface Take { result: Recording; name: string }
 /** The formats a take can be converted to. */
 type Copy = 'wav' | 'mp3';
 

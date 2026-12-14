@@ -67,12 +67,12 @@ export function remToPx(rem: number, root = 16): number {
   return rem * requireRoot(root);
 }
 
-export type ScaleStep = {
+export interface ScaleStep {
   /** Position relative to the base: negative below it, 0 for the base itself. */
   step: number;
   /** Size in pixels, unrounded. */
   px: number;
-};
+}
 
 /**
  * A geometric scale: `base × ratio^step` for every step from `-below` to
@@ -98,7 +98,7 @@ export function modularScale(options: {
   return steps;
 }
 
-export type FluidClamp = {
+export interface FluidClamp {
   /** Smaller and larger of the two sizes, in pixels. */
   minPx: number;
   maxPx: number;
@@ -112,7 +112,7 @@ export type FluidClamp = {
   css: string;
   /** The preferred (middle) value of the clamp, e.g. `0.75rem + 1.25vw`. */
   preferred: string;
-};
+}
 
 /**
  * Fluid size between two viewport widths: `sizeAtMin` at `minViewport` and

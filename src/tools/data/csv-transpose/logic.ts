@@ -5,7 +5,7 @@ import { s } from './strings';
 
 export type { TransposeOptions };
 
-export type TransposeResult = { output: string; summary: string };
+export interface TransposeResult { output: string; summary: string }
 
 /** Turns the table so that row r, column c becomes row c, column r. Missing cells become empty. */
 export function transposeRows(rows: readonly (readonly string[])[], width: number): string[][] {

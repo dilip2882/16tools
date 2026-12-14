@@ -36,7 +36,7 @@ const EXACT_DIGITS = 5000;
 /** Digits shown in a headline figure before switching to scientific notation. */
 const SHORT = 15;
 
-export type Outcome = {
+export interface Outcome {
   /** The value as shown. */
   text: string;
   /** True when `text` is the exact value, not a rounding of it. */
@@ -51,7 +51,7 @@ export type Outcome = {
   approx?: number;
   notes: string[];
   rules: ReadoutRow[];
-};
+}
 
 function readExponent(text: string): Rational {
   try {

@@ -29,9 +29,9 @@ export function parseList(text: string): bigint[] {
   return numbers;
 }
 
-export type PairStep = { a: bigint; b: bigint; gcd: bigint; lcm: bigint };
+export interface PairStep { a: bigint; b: bigint; gcd: bigint; lcm: bigint }
 
-export type GcdLcm = { gcd: bigint; lcm: bigint; pairs: PairStep[] };
+export interface GcdLcm { gcd: bigint; lcm: bigint; pairs: PairStep[] }
 
 /** Folds the list pairwise: gcd(a, b, c) = gcd(gcd(a, b), c), and the same for lcm. */
 export function gcdLcm(numbers: bigint[]): GcdLcm {

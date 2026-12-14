@@ -4,11 +4,11 @@ import { code } from '@/lib/strings';
 import { s } from './strings';
 
 export type DiffLevel = 'lines' | 'words' | 'chars';
-export type DiffOptions = { level: DiffLevel; ignoreCase: boolean; ignoreWhitespace: boolean };
+export interface DiffOptions { level: DiffLevel; ignoreCase: boolean; ignoreWhitespace: boolean }
 
-export type DiffPart = { value: string; added: boolean; removed: boolean };
+export interface DiffPart { value: string; added: boolean; removed: boolean }
 
-export type DiffSummary = {
+export interface DiffSummary {
   parts: DiffPart[];
   /** Units (lines, words or characters) that were inserted. */
   added: number;
@@ -20,19 +20,19 @@ export type DiffSummary = {
    * word stays.
    */
   identical: boolean;
-};
+}
 
 /**
  * How far one comparison may go. The search for the shortest set of edits
  * takes time that grows with the square of the number of differences, so
  * without a stop two long, very different texts would run for minutes.
  */
-export type DiffLimits = {
+export interface DiffLimits {
   /** Give up once the search has run this long. */
   timeoutMs: number;
   /** Give up once this many tokens would have to be added or removed. */
   maxEdits: number;
-};
+}
 
 export const DIFF_LIMITS: DiffLimits = { timeoutMs: 5000, maxEdits: Infinity };
 
@@ -126,7 +126,7 @@ function sharedTokens(ids: number[], other: Set<number>): { at: number[]; ids: n
   return shared;
 }
 
-type Change = { count: number; added: boolean; removed: boolean };
+interface Change { count: number; added: boolean; removed: boolean }
 
 /** Flags the tokens of one side that the diff of the shared tokens kept as matches. */
 function matchedTokens(
@@ -238,13 +238,13 @@ export async function diffTexts(
 
 const CONTEXT_LINES = 3;
 
-type Hunk = {
+interface Hunk {
   oldStart: number;
   oldLines: number;
   newStart: number;
   newLines: number;
   lines: string[];
-};
+}
 
 /**
  * Groups a line-level diff into the hunks of a unified diff: each run of

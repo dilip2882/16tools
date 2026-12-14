@@ -4,7 +4,7 @@ import { code } from '@/lib/strings';
 import { s } from './strings';
 
 /** The two inner control points of a CSS cubic-bezier(); the outer ones are fixed at (0,0) and (1,1). */
-export type Curve = { x1: number; y1: number; x2: number; y2: number };
+export interface Curve { x1: number; y1: number; x2: number; y2: number }
 
 export const Y_MIN = -1;
 export const Y_MAX = 2;

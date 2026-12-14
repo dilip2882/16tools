@@ -29,7 +29,7 @@ import type { Options } from './options';
  * page keeps going.
  */
 
-type Stroke = { pointer: number; from: Point; pressed: Point; samples: InkSample[] };
+interface Stroke { pointer: number; from: Point; pressed: Point; samples: InkSample[] }
 
 /** A pointer that moved less than this (in CSS pixels) tapped; it did not drag. */
 const TAP_SLOP = 4;

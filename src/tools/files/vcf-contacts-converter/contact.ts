@@ -1,8 +1,8 @@
 /** One contact, in the fields the CSV columns and the vCard writer share. */
 
-export type Typed = { value: string; types: string[] };
+export interface Typed { value: string; types: string[] }
 
-export type Address = {
+export interface Address {
   poBox: string;
   extended: string;
   street: string;
@@ -11,9 +11,9 @@ export type Address = {
   postalCode: string;
   country: string;
   types: string[];
-};
+}
 
-export type Contact = {
+export interface Contact {
   fullName: string;
   family: string;
   given: string;
@@ -31,7 +31,7 @@ export type Contact = {
   addresses: Address[];
   /** Other vCard lines (photo, categories, custom fields…), unfolded, kept as written. */
   extra: string[];
-};
+}
 
 export const SCALARS = [
   'fullName',

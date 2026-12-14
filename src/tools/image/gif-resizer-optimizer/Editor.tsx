@@ -53,7 +53,7 @@ const STAGE: Record<Stage, string> = {
   write: s.stageWrite,
 };
 
-type Loaded = { file: File; bytes: Uint8Array; facts: SourceFacts };
+interface Loaded { file: File; bytes: Uint8Array; facts: SourceFacts }
 
 type Job =
   | { status: 'idle' }

@@ -6,13 +6,13 @@ import { byteLength } from '@/lib/text';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Optimized = {
+export interface Optimized {
   output: string;
   before: number;
   after: number;
   /** The root has no SVG namespace, so neither version can be drawn as an image. */
   noNamespace: boolean;
-};
+}
 
 type SvgoParserError = Error & { reason: string; line: number; column: number };
 

@@ -6,13 +6,13 @@ export function checkPattern(options: Options): RegExp {
   return compilePattern(options.pattern, flagsFor(options));
 }
 
-export type Split = {
+export interface Split {
   output: string;
   pieces: number;
   dropped: number;
   /** False when the pattern never matched, so the text came back whole. */
   matched: boolean;
-};
+}
 
 export function splitText(text: string, options: Options): Split {
   const { pieces, delimiters } = splitByPattern(checkPattern(options), text);

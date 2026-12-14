@@ -3,8 +3,8 @@ import type { Readout } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 
-export type Rgba = { r: number; g: number; b: number; a: number };
-export type Point = { x: number; y: number };
+export interface Rgba { r: number; g: number; b: number; a: number }
+export interface Point { x: number; y: number }
 
 /** Pixels shown across the magnifier: an odd number, so one sits in the middle. */
 export const LOUPE_SPAN = 11;
@@ -86,7 +86,7 @@ export function hslToRgb(h: number, sat: number, l: number): [number, number, nu
   return [Math.round((r1 + m) * 255), Math.round((g1 + m) * 255), Math.round((b1 + m) * 255)];
 }
 
-export type ColorText = { hex: string; rgb: string; hsl: string; alpha: number };
+export interface ColorText { hex: string; rgb: string; hsl: string; alpha: number }
 
 /** The colour written the ways CSS and design tools accept it. */
 export function colorText(color: Rgba): ColorText {

@@ -63,12 +63,12 @@ export function formatDecimal(r: Rational, digits = DECIMAL_DIGITS) {
   };
 }
 
-export type Calculation = {
+export interface Calculation {
   a: Rational;
   b: Rational;
   result: Rational;
   steps: { label: string; value: string }[];
-};
+}
 
 export function calculate(
   firstText: string,

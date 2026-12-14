@@ -6,7 +6,7 @@ import { s } from './strings';
 /** How much of a file is read to recognise it (enough for a GIF's second frame in most files). */
 export const SNIFF_BYTES = 1024 * 1024;
 
-export type DecodedImage = {
+export interface DecodedImage {
   /** Upright (EXIF orientation applied). Call `close()` when done with it. */
   bitmap: ImageBitmap;
   width: number;
@@ -22,9 +22,9 @@ export type DecodedImage = {
    */
   reducedFrom: { width: number; height: number } | null;
   close: () => void;
-};
+}
 
-export type DecodeOptions = {
+export interface DecodeOptions {
   /** Most pixels (width × height) to accept. Default: what this browser's canvas can hold. */
   maxPixels?: number;
   signal?: AbortSignal;
@@ -34,10 +34,10 @@ export type DecodeOptions = {
    * where the person is told the size that will be used, or where no output depends on it.
    */
   allowReduced?: boolean;
-};
+}
 
 /** The browser pieces decoding needs, injectable so the decision logic can be tested in Node. */
-export type DecodeEnv = {
+export interface DecodeEnv {
   bitmap: (blob: Blob) => Promise<ImageBitmap>;
   /** Decodes through an <img> element, or null where there is no document (a worker). */
   viaElement: ((blob: Blob) => Promise<ImageBitmap>) | null;
@@ -47,7 +47,7 @@ export type DecodeEnv = {
     options: { maxPixels: number; signal?: AbortSignal },
   ) => Promise<ImageBitmap>;
   maxPixels: () => number;
-};
+}
 
 export const FORMAT_LABEL: Readonly<Record<ImageFormat, string>> = {
   jpeg: s.jpeg,

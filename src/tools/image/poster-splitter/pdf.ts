@@ -6,10 +6,10 @@ import { s } from './strings';
 /** Which picture to supply: the whole image for the assembly page, or one sheet's slice. */
 export type SliceRequest = { kind: 'guide' } | { kind: 'tile'; index: number };
 
-export type WriteHooks = {
+export interface WriteHooks {
   onProgress?: (done: number, total: number) => void;
   signal?: AbortSignal;
-};
+}
 
 const LABEL_SIZE = 7;
 

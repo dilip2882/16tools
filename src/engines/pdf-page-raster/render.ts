@@ -12,7 +12,7 @@ export type RasterEncoding = { kind: 'jpeg'; quality: number } | { kind: 'gray' 
 export type RasterizeProgress =
   { stage: 'loading' } | { stage: 'page'; page: number; pages: number } | { stage: 'saving' };
 
-export type RasterizeOptions = {
+export interface RasterizeOptions {
   /** Resolution to draw at, 36 to 600. */
   dpi: number;
   encoding: RasterEncoding;
@@ -22,16 +22,16 @@ export type RasterizeOptions = {
   maxPixels?: number;
   signal?: AbortSignal;
   onProgress?: (event: RasterizeProgress) => void;
-};
+}
 
-export type RasterizeResult = {
+export interface RasterizeResult {
   bytes: Uint8Array<ArrayBuffer>;
   pageCount: number;
   /** One-based numbers of the pages drawn below the asked resolution to fit the canvas limit. */
   reducedPages: number[];
   /** The lowest resolution any page was drawn at. */
   lowestDpi: number;
-};
+}
 
 /**
  * Draws every page with pdf.js (browser only: it needs a canvas) and writes a

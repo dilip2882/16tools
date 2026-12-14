@@ -22,11 +22,11 @@ export const DELIMITER_CHARS: Readonly<Record<DelimiterName, string>> = {
 
 const CANDIDATES: readonly DelimiterName[] = ['comma', 'semicolon', 'tab', 'pipe'];
 
-export type TableRow = {
+export interface TableRow {
   cells: string[];
   /** The 1-based line the row starts on. */
   line: number;
-};
+}
 
 /**
  * `unclosed`: a quoted field never ends, so it holds the rest of the text.
@@ -34,11 +34,11 @@ export type TableRow = {
  * exactly as written, quotes included.
  * `bare`: a quote inside a field that does not start with one (`ab"c`); it is kept.
  */
-export type QuoteIssue = { kind: 'unclosed' | 'stray' | 'bare'; line: number; column: number };
+export interface QuoteIssue { kind: 'unclosed' | 'stray' | 'bare'; line: number; column: number }
 
-export type LineEndings = { lf: number; crlf: number; cr: number };
+export interface LineEndings { lf: number; crlf: number; cr: number }
 
-export type ParsedTable = {
+export interface ParsedTable {
   rows: TableRow[];
   delimiter: DelimiterName;
   /** The text started with a byte order mark, which is not part of the first cell. */
@@ -48,7 +48,7 @@ export type ParsedTable = {
   /** Row endings by kind. Line breaks inside quoted fields are not counted. */
   lineEndings: LineEndings;
   issues: QuoteIssue[];
-};
+}
 
 const QUOTE = 34;
 const SPACE = 32;
@@ -59,13 +59,13 @@ function isLowSurrogate(code: number): boolean {
   return code >= 0xdc00 && code <= 0xdfff;
 }
 
-export type ParseOptions = {
+export interface ParseOptions {
   /**
    * Accept spaces around a quoted field, as in `a, "b, c" ,d`, instead of treating its quotes
    * as ordinary characters. The spaces are dropped. Spaces around unquoted values are kept.
    */
   looseSpaces?: boolean;
-};
+}
 
 /** Reads delimited text. Never throws: faults are reported in `issues`. */
 export function parseTable(
@@ -270,12 +270,12 @@ export function mostCommon(values: readonly number[]): { value: number; count: n
   return { value, count };
 }
 
-export type WriteOptions = {
+export interface WriteOptions {
   delimiter: DelimiterName;
   /** Quote every cell, not only those that need it. */
   quoteAll?: boolean;
   newline?: '\n' | '\r\n';
-};
+}
 
 /** True when a cell must be quoted to survive being read back. */
 export function needsQuotes(cell: string, delimiter: DelimiterName): boolean {

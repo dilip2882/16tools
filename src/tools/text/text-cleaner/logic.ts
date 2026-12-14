@@ -7,13 +7,13 @@ import {
 } from '@/engines/text-lines';
 import type { Options } from './options';
 
-export type CleanResult = {
+export interface CleanResult {
   output: string;
   linesIn: number;
   linesOut: number;
   duplicatesRemoved: number;
   emptyRemoved: number;
-};
+}
 
 /** Returns a whole number from 0 up to, but not including, `max`. */
 export type RandomInt = (max: number) => number;

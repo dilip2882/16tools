@@ -11,9 +11,9 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type VideoFacts = { duration: number; width: number; height: number };
+export interface VideoFacts { duration: number; width: number; height: number }
 
-export type SheetPlan = {
+export interface SheetPlan {
   layout: GridLayout;
   /** Seconds, one per cell. */
   times: number[];
@@ -27,7 +27,7 @@ export type SheetPlan = {
   colors: { background: string; ink: string; soft: string };
   type: 'image/jpeg' | 'image/png';
   fileName: string;
-};
+}
 
 const FONT_STACK = code`system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
 

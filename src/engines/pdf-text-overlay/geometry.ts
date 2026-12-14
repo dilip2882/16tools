@@ -19,10 +19,10 @@ export const ANCHORS = [
 export type Anchor = (typeof ANCHORS)[number];
 
 /** A line of text: its advance width, and how far it reaches above and below the baseline. */
-export type LineBox = { width: number; ascent: number; descent: number };
+export interface LineBox { width: number; ascent: number; descent: number }
 
-export type Size = { width: number; height: number };
-export type Point = { x: number; y: number };
+export interface Size { width: number; height: number }
+export interface Point { x: number; y: number }
 /** Where to start drawing a line: the left end of its baseline, and its angle, counterclockwise. */
 export type Placement = Point & { angle: number };
 
@@ -109,7 +109,7 @@ export function tileCount(view: Size, bounds: Size, gap: number): number {
 }
 
 /** A page's visible area in its own coordinates. */
-export type Box = { x: number; y: number; width: number; height: number };
+export interface Box { x: number; y: number; width: number; height: number }
 
 /** The size of the visible area as a reader sees it, after a rotation of 0, 90, 180 or 270. */
 export function viewSize(box: Box, rotation: number): Size {

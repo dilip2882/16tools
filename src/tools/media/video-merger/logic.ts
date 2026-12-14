@@ -71,7 +71,7 @@ export function videoCodecName(family: VideoFamily): string {
 }
 
 /** What a row of the list says about its clip. */
-export type ClipLine = {
+export interface ClipLine {
   length: string;
   resolution: string;
   codec: string;
@@ -79,7 +79,7 @@ export type ClipLine = {
   sound: string | null;
   /** The file is stored turned and shown upright by a rotation setting. */
   rotated: boolean;
-};
+}
 
 export function describeClip(clip: ConcatClip): ClipLine {
   const shown = clipShownSize(clip);

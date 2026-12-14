@@ -4,7 +4,7 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Conversion = { output: string; summary: string; warnings: string[] };
+export interface Conversion { output: string; summary: string; warnings: string[] }
 
 const INDENT: Record<Options['indent'], JsonToXmlOptions['indent']> = {
   '2': '  ',

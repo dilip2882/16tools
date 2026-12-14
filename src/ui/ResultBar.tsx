@@ -76,7 +76,7 @@ import { toast } from './toast';
 export type ResultBarStatus = 'working' | 'done' | 'partial' | 'stopped' | 'stale' | 'failed';
 
 /** Another way to save a result: another format of it, mostly. Listed under the caret beside Save. */
-export type SaveAlternative = {
+export interface SaveAlternative {
   /** The menu entry: "Save as SVG". */
   label: string;
   /** The name it is saved under. If the person renamed the result, the new name with this extension. */
@@ -87,12 +87,12 @@ export type SaveAlternative = {
   mime?: string;
   /** What to say if it cannot be made. Default "That could not be saved". */
   failed?: string;
-};
+}
 
 /** A tool the result can go to next. Filled in by the tool page; see `ToolRuntime.next`. */
-export type NextTool = { id: string; title: string; action: string };
+export interface NextTool { id: string; title: string; action: string }
 
-export type ResultBarProps = {
+export interface ResultBarProps {
   status: ResultBarStatus;
   /** What was made, in a sentence from the caller's strings table: "2 files done". */
   headline: string;
@@ -179,7 +179,7 @@ export type ResultBarProps = {
   /** Per-file rows, shown between the headline and the actions. */
   children?: ReactNode;
   className?: string;
-};
+}
 
 const NO_OUTPUTS: readonly OutputFile[] = [];
 
@@ -195,12 +195,12 @@ function plainReason(error: unknown): string | null {
   return isToolError(error) ? error.message : null;
 }
 
-type ZipCacheEntry = {
+interface ZipCacheEntry {
   of: readonly OutputFile[];
   controller: AbortController;
   making: Promise<Blob>;
   made?: Blob;
-};
+}
 
 function releaseZip(ref: { current: ZipCacheEntry | null }): void {
   const current = ref.current;

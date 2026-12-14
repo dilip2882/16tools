@@ -64,16 +64,16 @@ function audioContextClass(): AudioContextClass | undefined {
   return scope.AudioContext ?? scope.webkitAudioContext;
 }
 
-type Output = {
+interface Output {
   context: AudioContext;
   master: GainNode;
   kit: Kit;
   buffers: Record<Instrument, AudioBuffer>;
   /** The open hat still ringing, so a closed hat can cut it off. */
   openHat: GainNode | null;
-};
+}
 
-type Clock = {
+interface Clock {
   /** Index of the next step to book, 0 to 15. */
   step: number;
   /** Audio-clock time of the start of the bar that step belongs to. */
@@ -84,7 +84,7 @@ type Clock = {
   queue: { time: number; step: number }[];
   timer: ReturnType<typeof setInterval>;
   frame: number;
-};
+}
 
 const NAMES: Record<Instrument, () => string> = {
   kick: () => s.kick,

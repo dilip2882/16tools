@@ -37,7 +37,7 @@ import {
 
 const VisualSourceControl = lazy(() => import('./VisualSourceControl'));
 
-export type CanvasSize = { width: number; height: number };
+export interface CanvasSize { width: number; height: number }
 
 export type CanvasEnvironment = CanvasSize & {
   /** The image the person supplied, when the tool has a `source`. */
@@ -48,7 +48,7 @@ export type CanvasEnvironment = CanvasSize & {
 
 export type ImageFormat = 'png' | 'jpeg' | 'webp';
 
-export type VisualCanvas<F extends Fields> = {
+export interface VisualCanvas<F extends Fields> {
   /** Pixel dimensions of the artwork for the current values. */
   size: (values: FieldValues<F>, source: ImageBitmap | null) => CanvasSize;
   /** Paints the artwork. The canvas is already sized and cleared. */
@@ -69,24 +69,24 @@ export type VisualCanvas<F extends Fields> = {
    * each read is a copy instead of a stall while a slider is dragged.
    */
   readsPixels?: boolean;
-};
+}
 
-export type VisualCode = {
+export interface VisualCode {
   label: string;
   text: string;
   /** Offer a download with this file name as well as copy. */
   filename?: string;
-};
+}
 
-export type VisualExport = {
+export interface VisualExport {
   label: string;
   filename: string;
   /** Builds the file when clicked. Return a string for text formats such as SVG. */
   build: () => Blob | string | Promise<Blob | string>;
   mime?: string;
-};
+}
 
-export type VisualShellProps<F extends Fields> = {
+export interface VisualShellProps<F extends Fields> {
   /** The controls, as a module-level constant. */
   fields: F;
   /**
@@ -130,7 +130,7 @@ export type VisualShellProps<F extends Fields> = {
   persist?: 'hash' | 'none';
   controlsTitle?: string;
   previewTitle?: string;
-};
+}
 
 const MIME: Record<ImageFormat, EncodeType> = {
   png: 'image/png',

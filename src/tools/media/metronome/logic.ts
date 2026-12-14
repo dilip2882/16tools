@@ -9,7 +9,7 @@ import {
 } from './limits';
 import { s } from './strings';
 
-export type Signature = { beats: number; unit: number; label: string };
+export interface Signature { beats: number; unit: number; label: string }
 
 export function parseSignature(key: string): Signature {
   if (!Object.hasOwn(SIGNATURES, key)) throw new ToolError(s.badSignature);
@@ -33,7 +33,7 @@ export function beatSeconds(bpm: number): number {
  * multiplication, never by adding an interval again and again, so they do
  * not drift however long the metronome runs.
  */
-export type Cursor = {
+export interface Cursor {
   /** Audio-clock time of beat `anchorIndex`. */
   anchorTime: number;
   anchorIndex: number;
@@ -41,9 +41,9 @@ export type Cursor = {
   nextIndex: number;
   /** The beat that counts as beat one of a bar. Moves when the signature changes. */
   barStart: number;
-};
+}
 
-export type Click = { time: number; index: number; beatInBar: number; accent: boolean };
+export interface Click { time: number; index: number; beatInBar: number; accent: boolean }
 
 export function startCursor(time: number): Cursor {
   return { anchorTime: time, anchorIndex: 0, nextIndex: 0, barStart: 0 };
@@ -136,7 +136,7 @@ export function clickWave(sampleRate: number, accent: boolean): Float32Array {
   return out;
 }
 
-export type TrackRequest = {
+export interface TrackRequest {
   bpm: number;
   signature: string;
   accent: boolean;
@@ -144,7 +144,7 @@ export type TrackRequest = {
   sampleRate: number;
   /** 0 to 100. */
   volume: number;
-};
+}
 
 export function trackSeconds(bpm: number, beatsPerBar: number, bars: number): number {
   return bars * beatsPerBar * beatSeconds(bpm);

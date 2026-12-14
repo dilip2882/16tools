@@ -144,7 +144,7 @@ function readPositive(value: number, message: string): number {
 }
 
 /** All three quantities in SI units, with the missing one worked out. */
-export type Trip = { metresPerSecond: number; metres: number; seconds: number };
+export interface Trip { metresPerSecond: number; metres: number; seconds: number }
 
 export function solveTrip(options: Options): Trip {
   const readSpeed = () =>

@@ -6,15 +6,15 @@ import { isAbortError } from '@/lib/errors';
 import { s } from '@/strings/shells/visual';
 import { Dropzone, FileName, IconButton, preloadResultBar, useInputLimits } from '@/ui';
 
-export type VisualSourceConfig = {
+export interface VisualSourceConfig {
   accept?: readonly string[];
   required?: boolean;
   title?: string;
   hint?: string;
   decode?: (file: File, options?: { signal?: AbortSignal }) => Promise<ImageBitmap>;
-};
+}
 
-export type VisualSourceControlProps = {
+export interface VisualSourceControlProps {
   source: VisualSourceConfig;
   accept: readonly string[];
   bitmap: ImageBitmap | null;
@@ -25,7 +25,7 @@ export type VisualSourceControlProps = {
   onLoaded: (bitmap: ImageBitmap, name: string, warning: string | null) => void;
   onClear: () => void;
   onFailure: (error: unknown) => void;
-};
+}
 
 /** Upload dropzone and loaded-file card for VisualShell tools that take a source image. */
 export default function VisualSourceControl({

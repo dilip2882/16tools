@@ -23,7 +23,7 @@ function unreadable(name: string, cause: unknown): ToolError {
   return new ToolError(s.pdfUnreadable(name), { detail: s.pdfUnreadableDetail, cause });
 }
 
-type Rect = { x: number; y: number; width: number; height: number };
+interface Rect { x: number; y: number; width: number; height: number }
 
 /**
  * What a viewer shows of a page: its crop box, clipped to its media box, as

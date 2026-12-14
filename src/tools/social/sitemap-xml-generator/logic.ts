@@ -10,12 +10,12 @@ export const MAX_URL_LENGTH = 2048;
 
 const FREQUENCIES = new Set(['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never']);
 
-export type SitemapEntry = {
+export interface SitemapEntry {
   loc: string;
   lastmod?: string;
   changefreq?: string;
   priority?: string;
-};
+}
 
 function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -179,7 +179,7 @@ export function renderSitemap(entries: SitemapEntry[]): string {
   return out.join('\n') + '\n';
 }
 
-export type SitemapResult = { output: string; notice: { tone: Tone; text: string } };
+export interface SitemapResult { output: string; notice: { tone: Tone; text: string } }
 
 export function transform(input: string, options: Options, now: Date = new Date()): SitemapResult {
   let defaultLastmod: string | undefined;

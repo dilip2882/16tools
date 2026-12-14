@@ -23,7 +23,7 @@ function hasStyling(input: string, format: SubtitleFormat): boolean {
   return (format === 'vtt' ? VTT_STYLING : SRT_STYLING).test(input);
 }
 
-export type Conversion = { output: string; notice: string; tone: 'info' | 'warn' };
+export interface Conversion { output: string; notice: string; tone: 'info' | 'warn' }
 
 /** Subtitles (or plain text lines) in; subtitles in the chosen format, or plain text, out. */
 export function convertSubtitles(input: string, options: Options): Conversion {

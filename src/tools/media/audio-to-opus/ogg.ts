@@ -190,7 +190,7 @@ export function packetSamples(packet: Uint8Array): number {
   return total;
 }
 
-export type OggOpusInput = {
+export interface OggOpusInput {
   packets: readonly Uint8Array[];
   channels: number;
   preSkip: number;
@@ -200,7 +200,7 @@ export type OggOpusInput = {
   samples: number;
   serial: number;
   vendor: string;
-};
+}
 
 /** About a second of audio per page, so players can seek without reading far. */
 const PAGE_SAMPLES = OPUS_RATE;

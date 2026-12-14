@@ -5,7 +5,7 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type RoasResult = {
+export interface RoasResult {
   /** Revenue per unit of spend. */
   roas: number;
   /** The ROAS at which profit on sales exactly covers the spend. */
@@ -14,7 +14,7 @@ export type RoasResult = {
   breakEvenRevenue: number;
   /** Revenue × margin − spend. Negative is a loss. */
   profit: number;
-};
+}
 
 export function calculateRoas({ revenue, spend, margin }: Inputs): RoasResult {
   if (!Number.isFinite(revenue) || revenue < 0) throw new ToolError(s.enterRevenue);

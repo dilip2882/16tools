@@ -55,13 +55,13 @@ const worker = createWorkerClient<ChecksumWorkerApi>(
 );
 const digests = new WeakMap<File, Map<AlgorithmId, string>>();
 
-type Item = { file: File; path: string };
-type Done = {
+interface Item { file: File; path: string }
+interface Done {
   /** What the result was made from: it is shown only while these are unchanged. */
   basis: unknown[];
   readout: ReadoutData;
   download: { filename: string; label: string; content: () => string };
-};
+}
 
 const keyOf = (item: Item) => `${item.path}\u0000${item.file.size}\u0000${item.file.lastModified}`;
 

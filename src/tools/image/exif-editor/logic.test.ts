@@ -49,7 +49,7 @@ function exifSegment(dict: piexif.ExifDict): Uint8Array {
   return app1(bytes(piexif.dump(dict)));
 }
 
-type RawEntry = { tag: number; type: number; count: number; value: number[] };
+interface RawEntry { tag: number; type: number; count: number; value: number[] }
 
 /** A little-endian EXIF block from raw IFD0 entries (values given as bytes), for hostile cases. */
 function rawExif(entries: RawEntry[], next = 0): Uint8Array {

@@ -64,12 +64,12 @@ export const half = (value: number) => Math.round(value * 2) / 2;
 
 const n = (value: number) => formatNumber(value, 1);
 
-export type Sizes = {
+export interface Sizes {
   footCm: number;
   us: number;
   uk: number;
   eu: number;
-};
+}
 
 export function sizesFor(footCm: number, group: Group): Sizes {
   const uk = ukAdult(footCm);

@@ -58,7 +58,7 @@ function audioContextClass(): AudioContextClass | undefined {
   return scope.AudioContext ?? scope.webkitAudioContext;
 }
 
-type Engine = {
+interface Engine {
   context: AudioContext;
   /** The audio clock, or real time while the device gives no audio output. */
   clock: AudioClock;
@@ -73,7 +73,7 @@ type Engine = {
   queue: Click[];
   timer: ReturnType<typeof setInterval>;
   frame: number;
-};
+}
 
 function toBuffer(context: AudioContext, wave: Float32Array): AudioBuffer {
   const buffer = context.createBuffer(1, wave.length, context.sampleRate);

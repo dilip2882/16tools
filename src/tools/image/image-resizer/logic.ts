@@ -5,14 +5,14 @@ import { baseName } from '@/lib/files';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 export type ResizeMode = 'fit' | 'exact' | 'percent';
 export type OutputFormat = 'same' | 'jpeg' | 'png' | 'webp';
 /** How exact mode brings a picture of another shape to the size: distort, crop, or add borders. */
 export type ShapeFit = 'stretch' | 'fill' | 'pad';
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Rect { x: number; y: number; width: number; height: number }
 
-export type ResizeOptions = {
+export interface ResizeOptions {
   mode: ResizeMode;
   /** Target or maximum width in pixels. 0 means "no limit" in fit mode. */
   width: number;
@@ -22,7 +22,7 @@ export type ResizeOptions = {
   format: OutputFormat;
   /** 1 to 100. Used for JPEG and WebP. */
   quality: number;
-};
+}
 
 const MAX_SIDE = 16_384;
 

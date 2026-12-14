@@ -12,7 +12,7 @@ import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
 import { s } from './strings';
 
-export type CalendarDate = { year: number; month: number; day: number };
+export interface CalendarDate { year: number; month: number; day: number }
 
 export const MIN_YEAR = 1;
 export const MAX_YEAR = 9999;
@@ -146,7 +146,7 @@ export function addYears(date: CalendarDate, years: number): CalendarDate {
   return addMonths(date, years * 12);
 }
 
-export type CalendarDifference = {
+export interface CalendarDifference {
   /** -1 when the second date is earlier than the first, otherwise 1. */
   sign: 1 | -1;
   years: number;
@@ -156,7 +156,7 @@ export type CalendarDifference = {
   totalMonths: number;
   /** Days between the two, always zero or more. */
   totalDays: number;
-};
+}
 
 /**
  * The span from one date to another in years, months and days: the most whole
@@ -183,7 +183,7 @@ export function dayOfYear(date: CalendarDate): number {
   return toDayNumber(date) - toDayNumber({ year: date.year, month: 1, day: 1 }) + 1;
 }
 
-export type IsoWeek = { weekYear: number; week: number; weekday: number };
+export interface IsoWeek { weekYear: number; week: number; weekday: number }
 
 /** ISO 8601 week: weeks start on Monday and belong to the year their Thursday is in. */
 export function isoWeek(date: CalendarDate): IsoWeek {
@@ -240,14 +240,14 @@ export function weekendDays(weekend: Weekend): ReadonlySet<number> {
   return new Set(WEEKEND_DAYS[weekend]);
 }
 
-export type WorkdayCount = {
+export interface WorkdayCount {
   /** Days that are neither weekend nor holiday. */
   workdays: number;
   calendarDays: number;
   weekendDays: number;
   /** Holidays that fall on a day that would otherwise be worked. */
   holidays: number;
-};
+}
 
 /**
  * Counts the days from `first` to `last`, both included. `holidays` holds day
@@ -323,13 +323,13 @@ export function addWorkdays(
 
 export type DateTimeZone = 'local' | 'utc';
 
-export type ParsedDateTime = {
+export interface ParsedDateTime {
   /** Milliseconds since the Unix epoch. */
   ms: number;
   hasTime: boolean;
   /** Where the zone came from: written in the text, or assumed from `zone`. */
   zoneSource: 'written' | 'assumed';
-};
+}
 
 export type LocalClock = (fields: {
   year: number;
@@ -399,12 +399,12 @@ export function parseDateTime(
 }
 
 /** One row of a month laid out as a calendar. */
-export type MonthWeek = {
+export interface MonthWeek {
   /** Seven days of the month, in the order the week runs; null where a cell falls outside it. */
   days: (number | null)[];
   /** The ISO 8601 week number of the Monday in this row (which may lie in the next or previous month). */
   isoWeek: number;
-};
+}
 
 /**
  * A month as calendar rows. `weekStart` is the ISO weekday the rows begin on:

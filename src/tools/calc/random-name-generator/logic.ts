@@ -6,12 +6,12 @@ import {
 } from '@/engines/random-draw';
 import { s } from './strings';
 
-export type NameOptions = {
+export interface NameOptions {
   kind: 'full' | 'first' | 'last' | 'username';
   length: 'short' | 'medium' | 'long';
   separator: 'none' | 'dot' | 'underscore';
   digits: boolean;
-};
+}
 
 /*
  * Names are assembled from sound pieces rather than drawn from a list of real

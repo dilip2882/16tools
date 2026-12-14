@@ -41,7 +41,7 @@ import { s } from './strings';
  * for the chosen speed before anything is encoded, which the file converter shell cannot do.
  */
 
-type Loaded = { facts: SourceFacts; caps: Capabilities };
+interface Loaded { facts: SourceFacts; caps: Capabilities }
 
 type Job =
   | { status: 'idle' }

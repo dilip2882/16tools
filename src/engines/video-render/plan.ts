@@ -12,7 +12,7 @@ export type AudioCodec = 'aac' | 'opus';
 export type Quality = 'small' | 'standard' | 'high';
 
 /** What this browser can do, as plain data (see `probeRenderCapabilities`). */
-export type RenderCapabilities = {
+export interface RenderCapabilities {
   /** WebCodecs encoders that accept the size and rate asked about: their codec strings. */
   video: Partial<Record<VideoCodec, string>>;
   /** WebCodecs sound encoders and the sample rate each takes. */
@@ -22,7 +22,7 @@ export type RenderCapabilities = {
    * (empty without Web Audio's stream destination) and for one without.
    */
   recorder: { withSound: string[]; silent: string[] };
-};
+}
 
 export const NO_RENDER_CAPABILITIES: RenderCapabilities = {
   video: {},
@@ -45,13 +45,13 @@ export type RenderNote =
   /** A recorded WebM whose length could not be written into the file. */
   | 'no-duration';
 
-export type OutputAsk = {
+export interface OutputAsk {
   container: Container;
   /** The video has a sound track to keep. */
   sound: boolean;
   /** The person agreed to a video without sound when the sound cannot be encoded. */
   allowSilent?: boolean;
-};
+}
 
 export type Decision =
   | {
@@ -283,12 +283,12 @@ export function estimateBytes(input: {
   return Math.ceil(media * 1.02 + 4096);
 }
 
-export type RenderShape = {
+export interface RenderShape {
   width: number;
   height: number;
   frameRate: number;
   seconds: number;
-};
+}
 
 /**
  * Checks and normalises the shape of a video: sides made even (a note says so), the length

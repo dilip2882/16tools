@@ -32,7 +32,7 @@
  */
 export const GROWTH_TIMEOUT = 120_000;
 
-export type GrowthOptions = {
+export interface GrowthOptions {
   /** The input size calibration starts from (the smaller input is never smaller). */
   start: number;
   /**
@@ -50,16 +50,16 @@ export type GrowthOptions = {
   samples?: number;
   /** Rounds before slow growth is reported; it passes once the ratio is under the limit. Default 3. */
   attempts?: number;
-};
+}
 
-export type Growth = {
+export interface Growth {
   /** Whether the ratio is under the limit. */
   ok: boolean;
   /** The fastest time per run of the larger input over the fastest of the smaller one. */
   ratio: number;
   /** For the assertion message: sizes, times per batch, batches and ratio. */
   detail: string;
-};
+}
 
 /**
  * The smaller input grows until one run of it takes this long (or reaches its ceiling): well

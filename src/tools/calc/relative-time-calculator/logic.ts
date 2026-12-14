@@ -58,7 +58,7 @@ export function phrase(
   }).format(value, unit);
 }
 
-export type Environment = { nowMs: number; clock: LocalClock };
+export interface Environment { nowMs: number; clock: LocalClock }
 
 export function browserEnvironment(): Environment {
   return { nowMs: Date.now(), clock: deviceClock };

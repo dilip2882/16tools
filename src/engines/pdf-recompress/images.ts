@@ -16,17 +16,17 @@ import { downscale, fromRgba, toRgba, type Raster } from './resample';
 type Fflate = typeof FflateModule;
 
 /** RGBA pixels, as a canvas holds them. */
-export type RgbaImage = { width: number; height: number; data: Uint8ClampedArray };
+export interface RgbaImage { width: number; height: number; data: Uint8ClampedArray }
 
 /**
  * Pixel decoding and encoding, supplied by the caller: canvas functions in a
  * browser, a fake in tests. Either may throw; the image is then left alone.
  */
-export type ImageCodec = {
+export interface ImageCodec {
   decodeJpeg(bytes: Uint8Array): Promise<RgbaImage>;
   /** `quality` is 0 to 1. Must return a JPEG. */
   encodeJpeg(image: RgbaImage, quality: number): Promise<Uint8Array>;
-};
+}
 
 /** Why an image was left as it was. */
 export type SkipReason =
@@ -41,18 +41,18 @@ export type SkipReason =
   | 'unreadable'
   | 'not-smaller';
 
-export type ImageSettings = {
+export interface ImageSettings {
   dpi: number;
   quality: number;
   codec: ImageCodec;
   maxDecodePixels: number;
   maxEncodePixels: number;
-};
+}
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 /** A painted image and every size, in points, it is known to be painted at. */
-export type Candidate = { ref: PDFRef; sizes: Size[] };
+export interface Candidate { ref: PDFRef; sizes: Size[] }
 
 /** Resampling below this factor is worth it; above it the loss outweighs the gain. */
 const WORTH_RESAMPLING = 0.9;
@@ -384,7 +384,7 @@ export function targetSize(width: number, height: number, sizes: Size[], dpi: nu
   };
 }
 
-type Plan = {
+interface Plan {
   stream: PDFRawStream;
   width: number;
   height: number;
@@ -392,7 +392,7 @@ type Plan = {
   source: 'jpeg' | 'flate' | 'raw';
   predictor: PredictorParams;
   smask: PDFRef | null;
-};
+}
 
 /** Whether an image can be re-encoded without changing how it looks, and how to read it. */
 export function classifyImage(

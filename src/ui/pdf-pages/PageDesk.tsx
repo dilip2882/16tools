@@ -28,7 +28,7 @@ const Output = lazy(() =>
   import('./PageOutput').then((module) => ({ default: module.PageOutput })),
 );
 
-export type PageDeskProps = {
+export interface PageDeskProps {
   /** From `usePageDesk()`. */
   desk: Desk;
   features: PageFeatures;
@@ -38,7 +38,7 @@ export type PageDeskProps = {
   emptyHint?: string;
   /** What goes under the grid: the tool's way out (see `PageOutput`). */
   children?: ReactNode;
-};
+}
 
 /** A live region and the function that speaks through it. */
 function useAnnouncer(): { announce: (message: string) => void; region: ReactNode } {

@@ -3,10 +3,10 @@
  * relying on `AbortSignal.any` (unsupported in Safari 16.4–17.3) and without
  * leaving a dangling timeout timer alive after the operation completes.
  */
-export type TimeoutSignal = {
+export interface TimeoutSignal {
   signal: AbortSignal;
   dispose: () => void;
-};
+}
 
 function timeoutError(): Error {
   try {

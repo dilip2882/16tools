@@ -73,7 +73,7 @@ export function classifyIpv6(value: bigint): Ipv6Kind {
   return 'reserved';
 }
 
-export type Ipv6Range = { network: bigint; last: bigint; size: bigint };
+export interface Ipv6Range { network: bigint; last: bigint; size: bigint }
 
 export function ipv6Range(value: bigint, prefix: number): Ipv6Range {
   const network = value & prefixMask(prefix);

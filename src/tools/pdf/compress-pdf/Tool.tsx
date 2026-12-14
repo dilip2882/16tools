@@ -54,9 +54,9 @@ const worker = createWorkerClient<CompressWorkerApi>(
 );
 
 type Reply<K extends keyof CompressWorkerApi> = Awaited<ReturnType<CompressWorkerApi[K]>>;
-type Source = { blob: Blob; name: string; warning: string | null };
-type Progress = { fraction: number | null; label: string };
-type Result = { readout: ReadoutData; output: Blob | null; name: string; before: number };
+interface Source { blob: Blob; name: string; warning: string | null }
+interface Progress { fraction: number | null; label: string }
+interface Result { readout: ReadoutData; output: Blob | null; name: string; before: number }
 
 function unwrap<T extends object>(reply: T): Exclude<T, Refusal> {
   if ('refused' in reply) {

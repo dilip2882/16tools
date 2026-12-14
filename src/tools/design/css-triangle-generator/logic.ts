@@ -101,7 +101,7 @@ export function triangleProps(options: Options): Props {
 /** The arrow points away from the bubble, so it is a triangle aimed at the side it sits on. */
 const POINTS: Record<Side, Direction> = { top: 'up', bottom: 'down', left: 'left', right: 'right' };
 
-export type TooltipParts = { bubble: Props; arrow: Props };
+export interface TooltipParts { bubble: Props; arrow: Props }
 
 export function tooltipParts(options: Options): TooltipParts {
   const color = toHex(parseHex(options.color));

@@ -470,7 +470,7 @@ describe('the package by the format’s own rules (review)', () => {
   const MASTER_MIN = 2_147_483_648;
   const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 
-  type Rel = { id: string; type: string; target: string };
+  interface Rel { id: string; type: string; target: string }
   const attr = (tag: string, name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1];
   const tags = (xml: string, name: string) => xml.match(new RegExp(`<${name}\\b[^>]*>`, 'g')) ?? [];
 

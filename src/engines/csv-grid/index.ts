@@ -18,14 +18,14 @@ const DELIMITERS: Record<DelimiterName, string> = {
   pipe: '|',
 };
 
-export type GridReadOptions = {
+export interface GridReadOptions {
   /** `auto` picks whichever of comma, semicolon, tab and pipe splits the rows most consistently. */
   delimiter: Delimiter;
   /** Treat the first row as column names. Without one, columns are named column_1, column_2… */
   header: boolean;
-};
+}
 
-export type Grid = {
+export interface Grid {
   /** Unique, non-blank column names (blank and repeated names are numbered). */
   headers: string[];
   /** The names exactly as the file wrote them, or null when there was no header row. */
@@ -36,7 +36,7 @@ export type Grid = {
   delimiter: string;
   /** Rows whose field count differed from the header's. */
   ragged: number;
-};
+}
 
 export async function readGrid(text: string, options: GridReadOptions): Promise<Grid> {
   const { default: Papa } = await import('papaparse');

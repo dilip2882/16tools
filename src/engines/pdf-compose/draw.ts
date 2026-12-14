@@ -29,7 +29,7 @@ export const MAX_PNG_PIXELS = 40_000_000;
 
 export type FontLoader = (file: string) => Promise<Uint8Array>;
 
-export type ComposeOptions = {
+export interface ComposeOptions {
   /** Returns the bytes of a Liberation Sans file by name (`LiberationSans-Bold.ttf`). */
   loadFont: FontLoader;
   /** A TTF or OTF font for characters Liberation Sans does not have. */
@@ -38,9 +38,9 @@ export type ComposeOptions = {
   /** 0 to 1 over layout and drawing. */
   onProgress?: (fraction: number) => void;
   maxPages?: number;
-};
+}
 
-export type Composed = { bytes: Uint8Array; pages: number };
+export interface Composed { bytes: Uint8Array; pages: number }
 
 /** Every text the blocks hold, for the checks made before any font is loaded. */
 export function* blockTexts(blocks: readonly Block[]): Generator<string> {
@@ -130,13 +130,13 @@ export function facesUsed(blocks: readonly Block[]): SansFace[] {
   return SANS_FACES.filter((face) => used.has(face));
 }
 
-export type FontkitFont = {
+export interface FontkitFont {
   unitsPerEm: number;
   hasGlyphForCodePoint(point: number): boolean;
   glyphForCodePoint(point: number): { advanceWidth: number };
-};
+}
 
-export type FontkitModule = { create(bytes: Uint8Array): unknown };
+export interface FontkitModule { create(bytes: Uint8Array): unknown }
 
 type CustomFontKind = 'truetype' | 'cff';
 
@@ -404,13 +404,13 @@ export async function embedImage(
 }
 
 /** What drawLayout draws: pages, in order, as an array or as they are made. */
-type Drawable = {
+interface Drawable {
   pages: Iterable<LaidOutPage>;
   /** How many pages `pages` holds, for progress. */
   count: number;
   outline: readonly OutlineEntry[];
   images: readonly ImageBlock[];
-};
+}
 
 /** Draws a finished layout into a new PDF. */
 async function drawLayout(
@@ -544,7 +544,7 @@ async function drawLayout(
   return bytes;
 }
 
-type OpenedFaces = {
+interface OpenedFaces {
   fontkit: FontkitModule;
   metrics: FontMetrics;
   fonts: {
@@ -552,7 +552,7 @@ type OpenedFaces = {
     custom?: Uint8Array;
     customKind?: CustomFontKind;
   };
-};
+}
 
 /** Loads and opens the Liberation Sans faces asked for, and the person's own font if given. */
 async function openFaces(
@@ -639,7 +639,7 @@ export async function composePdf(
  * Pages a tool laid out itself (a spreadsheet's table, a form), made once the
  * fonts are open so the tool can measure with them.
  */
-export type PagedDocument = {
+export interface PagedDocument {
   /** How many pages `pages` will yield. Known before drawing, for page numbers and progress. */
   pageCount: number;
   /**
@@ -653,7 +653,7 @@ export type PagedDocument = {
   missing: () => readonly string[];
   /** The page size, when the plan chooses it from what it measured (portrait or landscape). */
   size?: { width: number; height: number };
-};
+}
 
 export type ComposePagesOptions = ComposeOptions & {
   /** The Liberation Sans faces the pages draw with. Default: regular only. */

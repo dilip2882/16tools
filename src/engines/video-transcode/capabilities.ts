@@ -82,7 +82,7 @@ function proofFrame(index: number): VideoFrame {
   });
 }
 
-type Outcome = { proven: boolean; timedOut: boolean };
+interface Outcome { proven: boolean; timedOut: boolean }
 
 async function encodeAndDecode(
   config: VideoEncoderConfig,

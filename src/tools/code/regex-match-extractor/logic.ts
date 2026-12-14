@@ -8,10 +8,10 @@ export const MATCH_LIMIT = 100_000;
 /** What each match contributes: a whole match or one group (a string), or every group (a row). */
 type Taken = (string | undefined)[];
 
-export type Prepared = {
+export interface Prepared {
   regex: RegExp;
   pick: (match: Taken, named: Record<string, string | undefined>) => Taken;
-};
+}
 
 /** Compiles the pattern and checks the group choice against it. Throws for anything wrong. */
 export function prepare(options: Options): Prepared {
@@ -53,7 +53,7 @@ export function formatRows(
   return rows.map((row) => row.map((value) => value ?? '').join('\t')).join('\n');
 }
 
-export type Extraction = { output: string; count: number; unique: number; truncated: boolean };
+export interface Extraction { output: string; count: number; unique: number; truncated: boolean }
 
 /** Every match, or the chosen groups of every match, as lines, CSV or JSON. */
 export function extract(text: string, options: Options, limit = MATCH_LIMIT): Extraction {

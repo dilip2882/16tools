@@ -2,7 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 
-export type Contact = {
+export interface Contact {
   firstName: string;
   lastName: string;
   organization: string;
@@ -17,7 +17,7 @@ export type Contact = {
   postalCode: string;
   country: string;
   note: string;
-};
+}
 
 /** Escapes a vCard text value (RFC 2426): backslash, comma, semicolon and line breaks. */
 export function escapeText(value: string): string {

@@ -10,7 +10,7 @@ import { s } from './strings';
 
 type State = FieldState<typeof allFields>;
 
-export type ControlsProps = {
+export interface ControlsProps {
   fields: typeof allFields;
   values: State['values'];
   set: State['set'];
@@ -18,7 +18,7 @@ export type ControlsProps = {
   dimensions: string;
   /** Whether the chosen format has a quality to set. */
   lossy: boolean;
-};
+}
 
 /** Everything beside the stage: the backdrop, the frame and what is saved. */
 export function Controls({ fields, values, set, dimensions, lossy }: ControlsProps) {

@@ -18,15 +18,15 @@ export const Z_SCORES: Record<Inputs['serviceLevel'], number> = {
   '99.9': 3.0902,
 };
 
-export type CostRow = {
+export interface CostRow {
   share: number;
   quantity: number;
   ordering: number;
   holding: number;
   total: number;
-};
+}
 
-export type EoqResult = {
+export interface EoqResult {
   /** The cost-minimising order size, usually fractional. */
   eoq: number;
   /** The whole number of units next to the EOQ with the lower total cost. */
@@ -49,7 +49,7 @@ export type EoqResult = {
   totalCost: number;
   averageStock: number;
   table: CostRow[];
-};
+}
 
 const MAX_AMOUNT = 1e12;
 const SHARES = [0.5, 0.75, 1, 1.25, 1.5, 2];

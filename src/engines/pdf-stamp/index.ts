@@ -68,7 +68,7 @@ export function isStandardFontText(text: string): boolean {
   return true;
 }
 
-export type TextRun = { text: string; kind: 'font' | 'image' };
+export interface TextRun { text: string; kind: 'font' | 'image' }
 
 const RTL = /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u;
 
@@ -93,7 +93,7 @@ export function splitRuns(text: string): TextRun[] {
 }
 
 /** The visible area of a page (its crop box) and how it is turned for display. */
-export type PageBox = { x: number; y: number; width: number; height: number; rotation: number };
+export interface PageBox { x: number; y: number; width: number; height: number; rotation: number }
 
 /** Width and height of a page as it is displayed, after its rotation. */
 export function displaySize(box: PageBox): { width: number; height: number } {
@@ -162,12 +162,12 @@ export type Stamp = StampStyle & {
   margin: number;
 };
 
-export type StampResult = {
+export interface StampResult {
   /** Pages that received a stamp. */
   pages: number;
   /** Runs of text placed as images because the standard fonts lack their characters. */
   imageRuns: number;
-};
+}
 
 function checkStyle(stamp: Stamp): void {
   if (!(stamp.size >= MIN_SIZE && stamp.size <= MAX_SIZE)) throw new ToolError(s.badSize);

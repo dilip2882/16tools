@@ -12,7 +12,7 @@ type Kind = 'tab' | 'space' | 'strip' | 'break' | 'keep';
 
 type NameKey = { [K in keyof typeof s]: K extends `n${string}` ? K : never }[keyof typeof s];
 
-type Info = { name: NameKey; abbr: string; kind: Kind; bidi?: boolean };
+interface Info { name: NameKey; abbr: string; kind: Kind; bidi?: boolean }
 
 function info(name: NameKey, abbr: string, kind: Kind, bidi?: boolean): Info {
   return bidi ? { name, abbr, kind, bidi } : { name, abbr, kind };
@@ -152,9 +152,9 @@ function markerFor(found: Info): string {
 }
 const LF_MARK = '↵';
 
-type Row = { info: Info; cp: number; count: number; line: number; column: number };
+interface Row { info: Info; cp: number; count: number; line: number; column: number }
 
-export type Analysis = {
+export interface Analysis {
   rows: Row[];
   unusual: number;
   tabs: number;
@@ -169,7 +169,7 @@ export type Analysis = {
   previewed: number;
   total: number;
   cleaned: string;
-};
+}
 
 /** One pass over the text: what is in it, a marked preview and a cleaned copy. */
 export function analyse(text: string, options: Options): Analysis {

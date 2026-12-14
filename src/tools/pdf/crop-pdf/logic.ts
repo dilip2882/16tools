@@ -41,7 +41,7 @@ export function scanScale(shown: { width: number; height: number }): number {
 }
 
 /** Pixel rows and columns that hold content: left and top inclusive, right and bottom exclusive. */
-export type PixelBounds = { left: number; top: number; right: number; bottom: number };
+export interface PixelBounds { left: number; top: number; right: number; bottom: number }
 
 /**
  * The smallest rectangle holding every pixel that is not blank, in an RGBA

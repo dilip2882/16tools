@@ -19,7 +19,7 @@ export type Block =
     }
   | { kind: 'signature'; party: string; signer: string };
 
-export type Agreement = { title: string; blocks: Block[] };
+export interface Agreement { title: string; blocks: Block[] }
 
 /** "March 2, 2026": the agreement is written in English, so its date is too. */
 export function contractDate(date: CalendarDate): string {

@@ -6,8 +6,8 @@ import { s } from './strings';
 export const MAX_LINKS = 30;
 export const AVATAR_SIZE = 240;
 
-export type Link = { label: string; href: string };
-export type ParsedLinks = { links: Link[]; problems: string[] };
+export interface Link { label: string; href: string }
+export interface ParsedLinks { links: Link[]; problems: string[] }
 
 const ALLOWED = new Set(['http:', 'https:', 'mailto:', 'tel:']);
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
@@ -95,7 +95,7 @@ export function parseLinks(text: string): ParsedLinks {
   return { links, problems };
 }
 
-export type Colors = { page: string; text: string; button: string; buttonText: string };
+export interface Colors { page: string; text: string; button: string; buttonText: string }
 
 export const THEMES: Record<Exclude<Options['theme'], 'custom'>, Colors> = {
   paper: {

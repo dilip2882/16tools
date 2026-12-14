@@ -23,7 +23,7 @@ export const CATEGORY_IDS = [
 
 export type CategoryId = (typeof CATEGORY_IDS)[number];
 
-export type Category = {
+export interface Category {
   id: CategoryId;
   /** Full name, e.g. "PDF & Documents". */
   name: string;
@@ -42,7 +42,7 @@ export type Category = {
   description: string;
   /** Hue (0-360, OKLCH) used for the category's accent mark. */
   hue: number;
-};
+}
 
 export const categories: readonly Category[] = [
   {

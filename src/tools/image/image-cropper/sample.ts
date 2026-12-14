@@ -5,7 +5,7 @@
 
 export const SAMPLE_SIZE = { width: 1200, height: 800 } as const;
 
-type Hill = { base: number; rise: number; waves: number; shift: number; color: string };
+interface Hill { base: number; rise: number; waves: number; shift: number; color: string }
 
 const HILLS: readonly Hill[] = [
   { base: 0.6, rise: 0.09, waves: 1.3, shift: 0.4, color: '#7fb0a8' },

@@ -94,7 +94,7 @@ export function presetBitrate(facts: SourceFacts, request: JobRequest, preset: P
   return Math.max(MIN_VIDEO_BITRATE, Math.round(bitrate));
 }
 
-export type Compression = { plan: Plan; poor: boolean; targetBytes: number | null };
+export interface Compression { plan: Plan; poor: boolean; targetBytes: number | null }
 
 /** Plans the compression for these options. Throws a `ToolError` the person can act on. */
 export function planCompression(

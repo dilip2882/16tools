@@ -3,9 +3,9 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type SourceFile = { name: string; lastModified: number };
+export interface SourceFile { name: string; lastModified: number }
 
-export type PlannedName = {
+export interface PlannedName {
   /** Position of the file in the list it came from. */
   index: number;
   from: string;
@@ -14,15 +14,15 @@ export type PlannedName = {
   problem: string | null;
   /** True when another file would end up with the same name (ignoring case, as macOS and Windows do). */
   duplicate: boolean;
-};
+}
 
-export type RenamePlan = {
+export interface RenamePlan {
   /** In numbering order, which is the order the preview shows. */
   items: PlannedName[];
   changed: number;
   /** Items that cannot be saved: a problem or a duplicate. */
   blocked: number;
-};
+}
 
 /** Splits off the extension. A leading dot (".gitignore") is part of the name, not an extension. */
 export function splitName(name: string): { base: string; extension: string } {
@@ -204,7 +204,7 @@ export function planRenames(
   };
 }
 
-export type RenameStep = { from: string; to: string };
+export interface RenameStep { from: string; to: string }
 
 /**
  * The order of renames that reaches the plan in a folder without ever

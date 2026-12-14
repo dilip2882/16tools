@@ -27,7 +27,7 @@ export const DEFAULT_LIMITS = {
   maxFiles: 500,
 } as const;
 
-export type ResolvedLimits = {
+export interface ResolvedLimits {
   maxInputBytes: number;
   maxTextBytes: number;
   maxFiles: number;
@@ -35,7 +35,7 @@ export type ResolvedLimits = {
   maxTotalBytes: number | null;
   /** Null when the tool gives no warning threshold. */
   warnBytes: number | null;
-};
+}
 
 /** A tool's declared limits with the defaults filled in. */
 export function resolveLimits(
@@ -105,7 +105,7 @@ export function fileLimitError(
     : null;
 }
 
-export type FileIntake<T> = {
+export interface FileIntake<T> {
   /** The files to take, in the order given. */
   accepted: T[];
   /** One sentence for each file, or group of files, that was turned away. */
@@ -114,7 +114,7 @@ export type FileIntake<T> = {
   warnings: string[];
   /** How many files were turned away. */
   refusedCount: number;
-};
+}
 
 /**
  * The warning for a file at or over the tool's `warnBytes`, or null. The file

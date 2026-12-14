@@ -4,7 +4,7 @@
  * orientation. Pure. Stops at the first scan.
  */
 
-export type JpegInfo = {
+export interface JpegInfo {
   width: number;
   height: number;
   precision: number;
@@ -13,7 +13,7 @@ export type JpegInfo = {
   common: boolean;
   /** EXIF orientation, 1 to 8; 0 when there is none. */
   orientation: number;
-};
+}
 
 const COMMON_FRAMES = new Set([0xc0, 0xc1, 0xc2]);
 const OTHER_FRAMES = new Set([0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);

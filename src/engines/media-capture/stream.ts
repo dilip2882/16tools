@@ -65,18 +65,18 @@ export function stopStream(stream: MediaStream | null | undefined): void {
 }
 
 /** A live stream that can be ended once, from anywhere, and ends itself when the page is left. */
-export type CaptureHandle = {
+export interface CaptureHandle {
   readonly stream: MediaStream;
   readonly source: CaptureSource;
   readonly stopped: boolean;
   /** Ends every track (the camera light goes off) and forgets the page-hide hook. */
   stop(): void;
-};
+}
 
-type MediaDevicesLike = {
+interface MediaDevicesLike {
   getUserMedia?: (constraints: MediaStreamConstraints) => Promise<MediaStream>;
   getDisplayMedia?: (options?: DisplayMediaStreamOptions) => Promise<MediaStream>;
-};
+}
 
 export type OpenRequest =
   | {
@@ -85,11 +85,11 @@ export type OpenRequest =
     }
   | { source: 'screen'; options: DisplayMediaStreamOptions };
 
-export type OpenDeps = {
+export interface OpenDeps {
   mediaDevices?: MediaDevicesLike;
   /** Where to listen for `pagehide`; null to skip. Defaults to `window` in a browser. */
   pageEvents?: Pick<EventTarget, 'addEventListener' | 'removeEventListener'> | null;
-};
+}
 
 function defaultDevices(): MediaDevicesLike | undefined {
   return (globalThis as { navigator?: { mediaDevices?: MediaDevicesLike } }).navigator
@@ -164,17 +164,17 @@ export async function openStream(
 
 export type DeviceKind = 'audioinput' | 'videoinput';
 
-export type CaptureDevice = {
+export interface CaptureDevice {
   id: string;
   kind: DeviceKind;
   label: string;
   /** False when the browser hid the real name (it does until permission is given). */
   named: boolean;
-};
+}
 
-export type DeviceList = { microphones: CaptureDevice[]; cameras: CaptureDevice[] };
+export interface DeviceList { microphones: CaptureDevice[]; cameras: CaptureDevice[] }
 
-type DeviceInfoLike = { deviceId: string; kind: string; label: string };
+interface DeviceInfoLike { deviceId: string; kind: string; label: string }
 
 /**
  * Sorts what enumerateDevices returned into microphones and cameras. Before
@@ -207,11 +207,11 @@ export function sortDevices(infos: readonly DeviceInfoLike[]): DeviceList {
   return { microphones, cameras };
 }
 
-type EnumeratingDevices = {
+interface EnumeratingDevices {
   enumerateDevices?: () => Promise<DeviceInfoLike[]>;
   addEventListener?: (type: 'devicechange', listener: () => void) => void;
   removeEventListener?: (type: 'devicechange', listener: () => void) => void;
-};
+}
 
 /** The microphones and cameras the browser will name. Empty lists where it cannot enumerate. */
 export async function listDevices(

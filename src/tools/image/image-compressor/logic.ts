@@ -8,7 +8,7 @@ import { nearestFormatType } from '@/engines/image-output';
 import { baseName } from '@/lib/files';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 export type CompressFormat = 'webp' | 'jpeg' | 'png';
 /** What "Save as" offers: one format for every file, or each file's own. */
 export type SaveAs = CompressFormat | 'same';
@@ -67,7 +67,7 @@ export function sameFormatNote(
     : s.sameBecomesEverywhere(from, to);
 }
 
-export type CompressOptions = {
+export interface CompressOptions {
   format: CompressFormat;
   /** 1 to 100. Ignored for PNG. */
   quality: number;
@@ -75,7 +75,7 @@ export type CompressOptions = {
   maxSide: number;
   /** Fill for transparent areas when saving as JPEG. */
   background: string;
-};
+}
 
 export const FORMATS: Record<
   CompressFormat,

@@ -6,9 +6,9 @@ import type { Options } from './options';
 import { s } from './strings';
 
 /** The searchable text of one PDF: one string per page. */
-export type IndexedPdf = { name: string; pages: string[] };
+export interface IndexedPdf { name: string; pages: string[] }
 
-export type Hit = {
+export interface Hit {
   /** Index into the list of PDFs searched. */
   file: number;
   /** One-based. */
@@ -16,9 +16,9 @@ export type Hit = {
   before: string;
   match: string;
   after: string;
-};
+}
 
-export type SearchResult = {
+export interface SearchResult {
   /** The first MAX_HITS matches, in file and page order. */
   hits: Hit[];
   /** Matches counted, up to MAX_COUNT. */
@@ -27,7 +27,7 @@ export type SearchResult = {
   perFile: number[];
   /** True when counting stopped at MAX_COUNT. */
   capped: boolean;
-};
+}
 
 /** Matches kept with their context (and written to the CSV). */
 export const MAX_HITS = 5000;

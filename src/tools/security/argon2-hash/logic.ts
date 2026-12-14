@@ -33,7 +33,7 @@ export const VARIANT_NAMES: Record<Variant, string> = {
 /** The one version current libraries write and this tool computes: 1.3. */
 export const ARGON2_VERSION = 19;
 
-export type Argon2Params = {
+export interface Argon2Params {
   variant: Variant;
   /** KiB. */
   memory: number;
@@ -42,7 +42,7 @@ export type Argon2Params = {
   salt: Uint8Array;
   /** Bytes. */
   hashLength: number;
-};
+}
 
 export type Argon2Result = Argon2Params & { hash: Uint8Array; encoded: string };
 

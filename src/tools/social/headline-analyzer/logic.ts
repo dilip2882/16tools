@@ -29,7 +29,7 @@ export function isEmotionalWord(word: string): boolean {
   return inList(emotional, word.toLowerCase());
 }
 
-export type Part = { key: PartKey; got: number; max: number; tone: Tone; note: string };
+export interface Part { key: PartKey; got: number; max: number; tone: Tone; note: string }
 export type PartKey =
   | 'wordCount'
   | 'charCount'
@@ -39,14 +39,14 @@ export type PartKey =
   | 'readability'
   | 'form';
 
-export type Analysis = {
+export interface Analysis {
   headline: string;
   words: number;
   characters: number;
   score: number;
   parts: Part[];
   warnings: string[];
-};
+}
 
 const HAS_LETTER = /\p{L}/u;
 const HAS_DIGIT = /\p{Nd}/u;

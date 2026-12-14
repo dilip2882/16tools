@@ -8,7 +8,7 @@ export type WavBitDepth = '16' | '24' | '32f';
 
 const MAX_RIFF_BYTES = 0xffff_ffff;
 
-export type WavWriter = {
+export interface WavWriter {
   /** The whole file: header first, then whatever has been written so far. */
   readonly bytes: Uint8Array;
   /** Frames written so far. */
@@ -18,7 +18,7 @@ export type WavWriter = {
    * writing past the frame count given up front throws.
    */
   write: (channels: readonly Float32Array[]) => void;
-};
+}
 
 /**
  * Allocates a WAV of a known length and fills it chunk by chunk, so that a

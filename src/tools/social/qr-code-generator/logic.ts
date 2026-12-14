@@ -38,14 +38,14 @@ export function buildMatrix(text: string, errorCorrection: ErrorCorrection): QrM
   }
 }
 
-export type QrLayout = {
+export interface QrLayout {
   /** Pixels per module: a whole number, so module edges land on pixel edges. */
   cell: number;
   /** Final width and height of the image in pixels. */
   pixels: number;
   /** Modules per side including the quiet margin. */
   total: number;
-};
+}
 
 /**
  * Fits the code into roughly `requestedPixels`, using whole-pixel modules.

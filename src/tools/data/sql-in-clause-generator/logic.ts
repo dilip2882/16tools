@@ -6,7 +6,7 @@ import { s } from './strings';
 
 export type { InClauseOptions };
 
-export type InClauseResult = { output: string; summary: string; values: number };
+export interface InClauseResult { output: string; summary: string; values: number }
 
 const SEPARATORS: Record<Exclude<InClauseOptions['split'], 'auto'>, RegExp> = {
   lines: /\r\n|\r|\n/,

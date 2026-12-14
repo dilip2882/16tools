@@ -22,12 +22,12 @@ export const FIELD_KEYS = [
 ] as const;
 export type TextField = (typeof FIELD_KEYS)[number];
 
-export type Location = { latitude: string; longitude: string };
+export interface Location { latitude: string; longitude: string }
 
 /** What the photo says now, as text for the form ('' where the photo has no such field). */
 export type ExifFields = Record<TextField, string> & Location;
 
-export type JpegInfo = {
+export interface JpegInfo {
   /** The file holds an EXIF segment. */
   hasExif: boolean;
   /** The EXIF segment is there but its structure is broken, so nothing of it can be read. */
@@ -46,7 +46,7 @@ export type JpegInfo = {
   truncated: boolean;
   /** An XMP segment, which this tool does not change, records a GPS position too. */
   xmpLocation: boolean;
-};
+}
 
 /** A field set to new text, or null to remove it. Fields left out are kept as they are. */
 export type Changes = Partial<Record<TextField, string | null>> & {
@@ -56,13 +56,13 @@ export type Changes = Partial<Record<TextField, string | null>> & {
 export type WriteOptions =
   { mode: 'edit'; changes: Changes } | { mode: 'remove-all'; keepOrientation: boolean };
 
-export type WriteResult = {
+export interface WriteResult {
   bytes: Uint8Array<ArrayBuffer>;
   /** The EXIF segment's size afterwards; 0 when there is none. */
   exifBytes: number;
   /** A damaged thumbnail inside the block could not be carried over and was left out. */
   thumbnailDropped: boolean;
-};
+}
 
 /** Longest text this tool writes into one field, in UTF-8 bytes. */
 export const MAX_TEXT_BYTES = 2000;
@@ -114,8 +114,8 @@ export const LABELS: Record<TextField, string> = {
 /* JPEG segments.                                                           */
 /* ------------------------------------------------------------------------ */
 
-type Span = { start: number; end: number };
-type JpegLayout = {
+interface Span { start: number; end: number }
+interface JpegLayout {
   /** EXIF segments, in file order: the first is the one readers use. */
   exif: Span[];
   /** Where a new EXIF segment goes: after the start marker and any JFIF (APP0) segments. */
@@ -123,7 +123,7 @@ type JpegLayout = {
   truncated: boolean;
   /** An XMP segment names a GPS latitude or longitude. */
   xmpLocation: boolean;
-};
+}
 
 function isExifSegment(bytes: Uint8Array, start: number, end: number): boolean {
   return (
@@ -217,7 +217,7 @@ type IfdName = '0th' | 'Exif' | 'GPS' | 'Interop' | '1st';
 /** The IFDs a pointer tag leads to, by the names piexifjs gives them. */
 const EXIF_IFD = code`Exif` as IfdName;
 const INTEROP_IFD = code`Interop` as IfdName;
-type RawTag = { ifd: IfdName; tag: number };
+interface RawTag { ifd: IfdName; tag: number }
 
 /**
  * Lists every tag of the TIFF structure inside an EXIF block, or returns null when an IFD or a

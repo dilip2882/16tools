@@ -14,7 +14,7 @@ function nameWith(label: string, what: string | undefined): string | undefined {
   return what && what.toLowerCase().includes(label.toLowerCase()) ? what : undefined;
 }
 
-export type CopyButtonProps = {
+export interface CopyButtonProps {
   /** The text to copy, or a function that produces it when clicked. */
   text: string | (() => string);
   /** Button text. Omit for an icon-only button. */
@@ -29,7 +29,7 @@ export type CopyButtonProps = {
   size?: ButtonSize;
   disabled?: boolean;
   className?: string;
-};
+}
 
 export function CopyButton({
   text,
@@ -87,7 +87,7 @@ export function CopyButton({
   );
 }
 
-export type DownloadButtonProps = {
+export interface DownloadButtonProps {
   /** Suggested file name, with extension. */
   filename: string;
   /** What to save: text, a Blob, or a function producing either when clicked. */
@@ -101,7 +101,7 @@ export type DownloadButtonProps = {
   size?: ButtonSize;
   disabled?: boolean;
   className?: string;
-};
+}
 
 export function DownloadButton({
   filename,

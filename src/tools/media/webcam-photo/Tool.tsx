@@ -54,7 +54,7 @@ import { s } from './strings';
  */
 
 type Phase = 'off' | 'starting' | 'live';
-type Photo = { id: number; name: string; blob: Blob; width: number; height: number };
+interface Photo { id: number; name: string; blob: Blob; width: number; height: number }
 
 function PhotoCard({
   photo,

@@ -15,9 +15,9 @@ import {
   type Poly,
 } from './polynomial';
 
-export type Root = { re: number; im: number; exactRe?: Rational; exactIm?: Rational };
+export interface Root { re: number; im: number; exactRe?: Rational; exactIm?: Rational }
 
-type C = { re: number; im: number };
+interface C { re: number; im: number }
 
 function bitLength(n: bigint): number {
   return n === 0n ? 0 : abs(n).toString(2).length;

@@ -67,7 +67,7 @@ export function unescapeJsonString(input: string): string {
   return JSON.parse(`"${body}"`) as string;
 }
 
-export type EscapeResult = { output: string; notice?: { tone: 'warn'; text: string } };
+export interface EscapeResult { output: string; notice?: { tone: 'warn'; text: string } }
 
 export function convert(input: string, options: Options): EscapeResult {
   if (options.direction === 'escape') {

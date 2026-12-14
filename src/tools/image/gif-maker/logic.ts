@@ -4,7 +4,7 @@ import { formatNumber } from '@/lib/format';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 /** Frames are held as raw pixels until encoded; past this many in all, memory runs short. */
 export const MAX_TOTAL_PIXELS = 120_000_000;

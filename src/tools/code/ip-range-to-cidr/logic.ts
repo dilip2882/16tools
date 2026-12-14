@@ -5,7 +5,7 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type CidrRow = { cidr: string; first: string; last: string; size: number };
+export interface CidrRow { cidr: string; first: string; last: string; size: number }
 
 export function coverRange(startText: string, endText: string): CidrRow[] {
   const start = parseIpv4(startText);

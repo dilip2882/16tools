@@ -39,13 +39,13 @@ export function edge(options: Options): number {
   return Math.round(options.size) * tilesAcross(options);
 }
 
-export type TileDrawing = {
+export interface TileDrawing {
   tile: number;
   count: number;
   background: string | null;
   foreground: string;
   shapes: TileShape[];
-};
+}
 
 /** Everything the canvas needs, worked out without touching the canvas. */
 export function drawing(options: Options): TileDrawing {

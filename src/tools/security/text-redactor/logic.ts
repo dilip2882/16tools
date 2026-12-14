@@ -4,8 +4,8 @@ import type { Options } from './options';
 import { s } from './strings';
 
 export type Kind = 'email' | 'card' | 'ip' | 'phone' | 'term';
-export type Match = { start: number; end: number; kind: Kind };
-export type Redaction = { output: string; counts: Record<Kind, number> };
+export interface Match { start: number; end: number; kind: Kind }
+export interface Redaction { output: string; counts: Record<Kind, number> }
 
 // Letters and digits in any script: internationalised addresses (josé@exämple.com) are as
 // personal as ASCII ones.

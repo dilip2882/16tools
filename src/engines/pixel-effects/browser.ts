@@ -19,12 +19,12 @@ const worker = createWorkerClient<EffectsWorkerApi>(
   () => new Worker(new URL('./effects.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-export type EffectJob = {
+export interface EffectJob {
   signal?: AbortSignal;
   progress?: (fraction: number) => void;
-};
+}
 
-export type EffectFile = { blob: Blob; type: EncodeType; extension: string };
+export interface EffectFile { blob: Blob; type: EncodeType; extension: string }
 
 /**
  * Decode, apply one effect in a worker, encode. `keepFormat` saves in the input's format where

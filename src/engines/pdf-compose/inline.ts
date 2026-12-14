@@ -10,7 +10,7 @@ export type Color =
   'ink' | 'muted' | 'link' | 'codeBackground' | 'quoteBar' | 'rule' | 'border' | 'headerBackground';
 
 /** A measured piece of one line, drawn in one face, size and colour. */
-export type Piece = {
+export interface Piece {
   text: string;
   face: Face;
   size: number;
@@ -20,9 +20,9 @@ export type Piece = {
   link?: string;
   /** Inline code: drawn on a light background. */
   code?: boolean;
-};
+}
 
-export type Line = {
+export interface Line {
   pieces: Piece[];
   /** Sum of the piece widths, trailing spaces excluded. */
   width: number;
@@ -30,9 +30,9 @@ export type Line = {
   height: number;
   /** Largest font size on the line, for placing the baseline. */
   size: number;
-};
+}
 
-export type FlowStyle = {
+export interface FlowStyle {
   size: number;
   lineHeight: number;
   color: Color;
@@ -44,7 +44,7 @@ export type FlowStyle = {
   monoWhole?: boolean;
   /** Keep spaces at the start of a line the source broke (code). */
   preserveSpaces?: boolean;
-};
+}
 
 /** Inline code is set a little smaller than the text around it. */
 export const CODE_SCALE = 0.9;
@@ -64,7 +64,7 @@ type Unit =
   | { kind: 'newline' };
 
 /** Words, spaces and line breaks, measured. Prepared once, broken at any width. */
-export type Prepared = { units: Unit[]; size: number; lineHeight: number };
+export interface Prepared { units: Unit[]; size: number; lineHeight: number }
 
 function measurePieces(
   text: string,

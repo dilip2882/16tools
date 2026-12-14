@@ -94,14 +94,14 @@ export function readPath(path: string, style: PathStyle): PathSegment[] | null {
   return segments.length > 0 ? segments : null;
 }
 
-export type FlattenResult = {
+export interface FlattenResult {
   value: JsonObject;
   paths: number;
   /** Keys that a separator-only path cannot tell apart from structure. */
   ambiguous: number;
   /** Paths that came out identical to an earlier one. */
   collisions: number;
-};
+}
 
 export function flatten(root: JsonValue, style: PathStyle): FlattenResult {
   if (!isJsonObject(root) && !isJsonArray(root)) {
@@ -143,7 +143,7 @@ export function flatten(root: JsonValue, style: PathStyle): FlattenResult {
   return { value, paths: value.size, ambiguous, collisions };
 }
 
-export type UnflattenResult = { value: JsonValue; paths: number; holes: number };
+export interface UnflattenResult { value: JsonValue; paths: number; holes: number }
 
 export function unflatten(flat: JsonValue, style: PathStyle): UnflattenResult {
   if (!isJsonObject(flat)) {
@@ -225,7 +225,7 @@ export function styleOf(options: Options): PathStyle {
     : { notation: 'dot', separator: SEPARATORS[options.separator], arrays: options.arrays };
 }
 
-export type ConvertResult = { output: string; notice: { tone: 'ok' | 'warn'; text: string } };
+export interface ConvertResult { output: string; notice: { tone: 'ok' | 'warn'; text: string } }
 
 export function convert(input: string, options: Options): ConvertResult {
   const { value } = parseJson(input);

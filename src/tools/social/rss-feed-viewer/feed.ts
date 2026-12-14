@@ -18,11 +18,11 @@ import { s } from './strings';
 export type FeedFormat = 'rss2' | 'rss1' | 'atom';
 export type Severity = 'error' | 'warning';
 /** Where a problem is: the feed or channel (0), or an item by its 1-based position. */
-export type Problem = { item: number; severity: Severity; message: string };
+export interface Problem { item: number; severity: Severity; message: string }
 
-export type Enclosure = { url: string; type: string; length: number | null };
+export interface Enclosure { url: string; type: string; length: number | null }
 
-export type FeedItem = {
+export interface FeedItem {
   /** 1-based position in the feed. */
   index: number;
   title: string;
@@ -34,9 +34,9 @@ export type FeedItem = {
   /** Plain text, without markup. */
   summary: string;
   enclosure: Enclosure | null;
-};
+}
 
-export type Feed = {
+export interface Feed {
   format: FeedFormat;
   version: string;
   title: string;
@@ -47,7 +47,7 @@ export type Feed = {
   generator: string;
   items: FeedItem[];
   problems: Problem[];
-};
+}
 
 const ATOM_NS = 'http://www.w3.org/2005/Atom';
 
@@ -203,7 +203,7 @@ function utc(
   );
 }
 
-export type ParsedDate = { time: number; noZone: boolean; twoDigitYear: boolean };
+export interface ParsedDate { time: number; noZone: boolean; twoDigitYear: boolean }
 
 /** An RFC 822 (RFC 2822) date as RSS 2.0 uses: "Tue, 03 Dec 2026 09:30:00 GMT". */
 export function parseRfc822(value: string): ParsedDate | null {
@@ -300,7 +300,7 @@ export function isAbsoluteUrl(value: string): boolean {
 
 // ---------------------------------------------------------------- RSS
 
-type Context = { problems: Problem[] };
+interface Context { problems: Problem[] }
 
 function requireField(ctx: Context, item: number, parent: XmlElement, name: string): string {
   const value = childText(parent, name);

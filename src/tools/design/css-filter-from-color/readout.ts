@@ -9,12 +9,12 @@ import { s } from './strings';
  */
 
 /** A solution and the colors it is about, as the worker hands it back. */
-export type Found = {
+export interface Found {
   target: string;
   solution: Solution;
   /** What the chain turns black into, as hex. */
   produced: string;
-};
+}
 
 function percent(value: number): string {
   return `${Number((value * 100).toFixed(1))}%`;

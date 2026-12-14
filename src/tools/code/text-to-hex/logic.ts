@@ -14,7 +14,7 @@ import { s } from './strings';
 
 export type { Options };
 
-export type ConversionResult = { output: string; note?: string };
+export interface ConversionResult { output: string; note?: string }
 
 const SEPARATORS: Record<Options['separator'], string> = {
   space: ' ',

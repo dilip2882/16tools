@@ -35,7 +35,7 @@ const Workbench = lazy(() => import('./Workbench'));
 
 type Side = 'a' | 'b';
 /** A chosen file with a number of its own, so it keeps its opened document when the sides swap. */
-type Entry = { id: number; file: File };
+interface Entry { id: number; file: File }
 type Slots = Record<Side, Entry | null>;
 
 const WORDS = {

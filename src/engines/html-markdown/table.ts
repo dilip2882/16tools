@@ -11,7 +11,7 @@ const MAX_ROW_SPAN = 1000;
 
 const RULE: Record<string, string> = { left: ':---', center: ':---:', right: '---:' };
 
-type Cell = { text: string; align: string };
+interface Cell { text: string; align: string }
 
 function rowsOf(table: Element): Element[] {
   const head: Element[] = [];

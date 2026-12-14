@@ -4,19 +4,19 @@ import { ByteReader, toSafe } from './reader';
 import { s } from './strings';
 
 /** What a Windows Portable Executable says about itself (PE/COFF specification). */
-export type PeSection = {
+export interface PeSection {
   name: string;
   virtualAddress: number;
   virtualSize: number;
   rawSize: number;
   rawOffset: number;
   characteristics: number;
-};
+}
 
-export type PeImport = { dll: string; name: string; delayed: boolean };
-export type PeExport = { ordinal: number; name: string; forwarder: string | null };
+export interface PeImport { dll: string; name: string; delayed: boolean }
+export interface PeExport { ordinal: number; name: string; forwarder: string | null }
 
-export type PeFile = {
+export interface PeFile {
   format: 'pe';
   plus: boolean;
   machine: number;
@@ -46,7 +46,7 @@ export type PeFile = {
   pdbGuid: string | null;
   /** The timestamp is a hash of the content (a reproducible build), not a date. */
   reproducible: boolean;
-};
+}
 
 export const IMAGE_FILE_DLL = 0x2000;
 export const IMAGE_FILE_EXECUTABLE = 0x0002;

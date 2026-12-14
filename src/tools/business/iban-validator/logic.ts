@@ -17,9 +17,9 @@ export type IbanProblem =
   | { kind: 'checkDigits'; expected: string }
   | { kind: 'bbanFormat'; role: PartRole };
 
-export type IbanPart = { role: PartRole; value: string; ok: boolean };
+export interface IbanPart { role: PartRole; value: string; ok: boolean }
 
-export type IbanCheck = {
+export interface IbanCheck {
   /** What the person typed, trimmed. */
   input: string;
   /** Upper case, without spaces, hyphens, dots or an "IBAN" prefix. */
@@ -29,7 +29,7 @@ export type IbanCheck = {
   checkDigits: string;
   parts: IbanPart[] | null;
   problem: IbanProblem | null;
-};
+}
 
 // Includes the invisible characters web pages and PDFs put inside numbers.
 const SEPARATORS = /[\s\-._/​-‍⁠﻿]+/gu;

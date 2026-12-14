@@ -52,14 +52,14 @@ const MAX_RECORDS = 0xffff_ffff;
 export type Meta = { kind: 'text' } | { kind: 'file'; name: string; type: string };
 
 /** Where encrypted or plain bytes come from: a byte array or a Blob, read a piece at a time. */
-export type Source = {
+export interface Source {
   size: number;
   read(offset: number, length: number): Promise<Uint8Array<ArrayBuffer>>;
-};
+}
 
 export type RandomBytes = (length: number) => Uint8Array<ArrayBuffer>;
 
-export type RunOptions = {
+export interface RunOptions {
   signal?: AbortSignal;
   onProgress?: (fraction: number) => void;
   /** A cache shared between runs, so typing does not repeat the slow key derivation. */
@@ -72,7 +72,7 @@ export type RunOptions = {
    * them, so a caller can move a large output into Blobs as it goes.
    */
   onPart?: (part: Uint8Array<ArrayBuffer>) => void;
-};
+}
 
 export const secureRandomBytes: RandomBytes = (length) => {
   const bytes = new Uint8Array(length);
@@ -139,13 +139,13 @@ async function deriveKey(
   }
 }
 
-type Derived = { salt: Uint8Array<ArrayBuffer>; iterations: number; key: Promise<CryptoKey> };
+interface Derived { salt: Uint8Array<ArrayBuffer>; iterations: number; key: Promise<CryptoKey> }
 
-export type KeyCache = {
+export interface KeyCache {
   forEncrypt(password: string, iterations: number, random: RandomBytes): Derived;
   forDecrypt(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Derived;
   clear(): void;
-};
+}
 
 /**
  * Remembers the last key derived for encryption and for decryption. Reusing a

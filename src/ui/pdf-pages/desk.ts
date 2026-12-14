@@ -33,7 +33,7 @@ const HUES = [187, 28, 285, 130, 335, 75, 235, 5];
 /** How a file is protected. A protected file can be looked at here but not saved from. */
 export type Protection = 'none' | 'password' | 'restricted';
 
-export type DeskSource = {
+export interface DeskSource {
   id: string;
   name: string;
   /** Bytes. */
@@ -47,10 +47,10 @@ export type DeskSource = {
   /** Size of its first page in points, as displayed. */
   firstPage: { width: number; height: number };
   protection: Protection;
-};
+}
 
 /** A file on its way in: being opened, waiting for a password, or turned away. */
-export type IntakeItem = {
+export interface IntakeItem {
   id: string;
   name: string;
   /** Bytes. */
@@ -61,14 +61,14 @@ export type IntakeItem = {
   /** A password was tried and did not open the file. */
   wrongPassword?: boolean;
   error?: unknown;
-};
+}
 
-export type WriteOptions = {
+export interface WriteOptions {
   signal?: AbortSignal;
   onProgress?: (done: number, total: number) => void;
-};
+}
 
-export type PageDesk = {
+export interface PageDesk {
   list: PageList;
   sources: readonly DeskSource[];
   intake: readonly IntakeItem[];
@@ -98,7 +98,7 @@ export type PageDesk = {
   blockedBy: readonly DeskSource[];
   /** How many bytes and files are held, for the limit checks. */
   held: { count: number; bytes: number };
-};
+}
 
 type Action =
   | { type: 'apply' | 'nudge'; change: (list: PageList) => PageList }

@@ -4,7 +4,7 @@ import { s } from './strings';
 export type GradientType = 'linear' | 'radial' | 'conic';
 export type GradientSpace = 'srgb' | 'oklch' | 'hsl';
 
-export type GradientOptions = {
+export interface GradientOptions {
   type: GradientType;
   /** Degrees. Direction for linear, starting angle for conic. */
   angle: number;
@@ -16,7 +16,7 @@ export type GradientOptions = {
   /** Position of the middle color, in percent. */
   middleAt: number;
   space: GradientSpace;
-};
+}
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 

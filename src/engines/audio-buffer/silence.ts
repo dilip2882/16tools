@@ -12,7 +12,7 @@ export const MAX_SILENCE_SECONDS = 600;
 
 export type SilenceScope = 'all' | 'edges';
 
-export type SilenceOptions = {
+export interface SilenceOptions {
   /** A 10 ms window whose RMS level is at or below this, in dBFS, is silent (in every channel). */
   thresholdDb: number;
   /** A pause inside the audio is shortened only when it lasts at least this many seconds. */
@@ -21,10 +21,10 @@ export type SilenceOptions = {
   keep: number;
   /** 'edges' trims only the start and end; 'all' also shortens pauses inside. */
   scope: SilenceScope;
-};
+}
 
 /** A stretch of frames, start inclusive and end exclusive. */
-export type FrameRange = { start: number; end: number };
+export interface FrameRange { start: number; end: number }
 
 /** The silent stretches, in frames, at window resolution (the last window may be shorter). */
 export function findSilence(audio: AudioData, thresholdDb: number): FrameRange[] {
@@ -79,13 +79,13 @@ export function silenceCuts(
   return cuts;
 }
 
-export type SilenceResult = {
+export interface SilenceResult {
   audio: AudioData;
   /** Seconds taken out in all. */
   removedSeconds: number;
   /** Places something was taken out, the start and end included. */
   cuts: number;
-};
+}
 
 /**
  * Removes the silence at the start and end, and with scope 'all' shortens

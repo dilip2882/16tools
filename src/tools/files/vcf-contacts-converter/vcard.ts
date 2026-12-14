@@ -13,13 +13,13 @@ import {
  * type words, quoted-printable values with soft line breaks, a missing END.
  */
 
-type Line = {
+interface Line {
   group: string;
   name: string;
   params: Map<string, string[]>;
   value: string;
   raw: string;
-};
+}
 
 const KNOWN = new Set([
   'FN',

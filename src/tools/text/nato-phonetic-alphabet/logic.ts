@@ -3,7 +3,7 @@ import type { Options } from './options';
 import { DECODE, keyOf, LETTERS, PLAIN_DIGITS, RADIO_DIGITS } from './alphabet';
 import { s } from './strings';
 
-export type Translation = { output: string; notice?: { tone: Tone; text: string } };
+export interface Translation { output: string; notice?: { tone: Tone; text: string } }
 
 const WORD_BREAK = ' / ';
 

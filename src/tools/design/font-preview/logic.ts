@@ -46,10 +46,10 @@ export const NAME_KEYS: readonly NameKey[] = [
   'sampleText',
 ];
 
-export type FontAxis = { tag: string; name: string; min: number; default: number; max: number };
+export interface FontAxis { tag: string; name: string; min: number; default: number; max: number }
 
 /** Everything the page shows about a font. Plain data, so it crosses from the worker intact. */
-export type FontReport = {
+export interface FontReport {
   format: FontFormat;
   names: { key: NameKey; value: string }[];
   metrics: {
@@ -72,7 +72,7 @@ export type FontReport = {
   codePoints: number[];
   features: string[];
   axes: FontAxis[];
-};
+}
 
 /** Long name-table entries (licence texts run to pages) are cut to this many characters. */
 export const MAX_NAME_LENGTH = 2000;

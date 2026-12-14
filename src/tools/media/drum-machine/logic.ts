@@ -90,7 +90,7 @@ export function barSeconds(bpm: number): number {
   return STEPS * stepSeconds(bpm);
 }
 
-export type Tempo = { bpm: number; swing: number };
+export interface Tempo { bpm: number; swing: number }
 
 /**
  * The tempo the player follows: the one asked for when it can be played,
@@ -115,7 +115,7 @@ export function rebaseBar(barStart: number, step: number, from: Tempo, to: Tempo
   return barStart + stepTime(step, from.bpm, from.swing) - stepTime(step, to.bpm, to.swing);
 }
 
-export type RenderRequest = {
+export interface RenderRequest {
   pattern: Pattern;
   kit: Kit;
   bpm: number;
@@ -126,7 +126,7 @@ export type RenderRequest = {
   loop: boolean;
   /** 0 to 1. */
   volume: number;
-};
+}
 
 /** What playing needs: a tempo and a swing in range. */
 export function checkTempo(bpm: number, swing: number): void {
@@ -157,14 +157,14 @@ export function panGains(pan: number): [number, number] {
   return [Math.cos(angle), Math.sin(angle)];
 }
 
-export type Render = {
+export interface Render {
   channels: [Float32Array, Float32Array];
   /** The gain applied to the mix: the volume, or less where that would have clipped. */
   gain: number;
   /** The volume was lowered to keep the loudest moment below full scale. */
   limited: boolean;
   hits: number;
-};
+}
 
 const CHOKE_SECONDS = 0.004;
 
@@ -185,7 +185,7 @@ export function renderPattern(request: RenderRequest): Render {
   const openIndex = INSTRUMENTS.indexOf('openHat');
   const closedIndex = INSTRUMENTS.indexOf('closedHat');
 
-  type Event = { at: number; row: number };
+  interface Event { at: number; row: number }
   const events: Event[] = [];
   for (let bar = 0; bar < bars; bar += 1) {
     for (let step = 0; step < STEPS; step += 1) {

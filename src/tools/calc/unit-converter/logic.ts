@@ -2,7 +2,7 @@ import { ToolError } from '@/lib/errors';
 import type { Readout } from '@/lib/readout';
 import { s } from './strings';
 
-export type Unit = {
+export interface Unit {
   id: string;
   name: string;
   symbol: string;
@@ -10,9 +10,9 @@ export type Unit = {
   factor: number;
   toBase?: (value: number) => number;
   fromBase?: (value: number) => number;
-};
+}
 
-export type Quantity = { id: string; name: string; units: readonly Unit[] };
+export interface Quantity { id: string; name: string; units: readonly Unit[] }
 
 const linear = (id: string, name: string, symbol: string, factor: number): Unit => ({
   id,

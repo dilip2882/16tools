@@ -98,9 +98,9 @@ const EXACT: Options = { ...DEFAULTS, smoothing: 0, detail: 100, speckle: 0 };
 /* Reading an SVG back                                                       */
 /* ------------------------------------------------------------------------ */
 
-type Command = { letter: string; values: number[] };
-type TracedPath = { d: string; evenodd: boolean; subpaths: Command[][] };
-type Group = { fill: string; stroke: string | null; paths: TracedPath[] };
+interface Command { letter: string; values: number[] }
+interface TracedPath { d: string; evenodd: boolean; subpaths: Command[][] }
+interface Group { fill: string; stroke: string | null; paths: TracedPath[] }
 
 const ARITY: Record<string, number> = { M: 2, L: 2, C: 6, Z: 0 };
 

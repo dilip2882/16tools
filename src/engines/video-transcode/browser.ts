@@ -50,12 +50,12 @@ async function pagePcm(
   return { sampleRate: audio.sampleRate, channels: audio.channels.map((c) => c.slice(from, to)) };
 }
 
-type RunOptions = {
+interface RunOptions {
   signal?: AbortSignal;
   onProgress?: (fraction: number) => void;
   /** What the job measured, such as the level a boost reached (`JobReport`). */
   onReport?: (report: JobReport) => void;
-};
+}
 
 async function attempt(
   file: Blob,

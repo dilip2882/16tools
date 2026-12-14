@@ -40,7 +40,7 @@ const worker = createWorkerClient<FontWorkerApi>(
 const PAGE = 256;
 const WATERFALL = [12, 16, 24, 36, 48, 72] as const;
 
-type Entry = { id: number; file: File };
+interface Entry { id: number; file: File }
 
 type Settled =
   | { status: 'error'; error: unknown }

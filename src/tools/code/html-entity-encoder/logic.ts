@@ -107,7 +107,7 @@ const WINDOWS_1252: ReadonlyMap<number, number> = new Map([
 ]);
 
 export type EncodeOptions = Pick<Options, 'mode' | 'base' | 'quotes'>;
-export type EncodeResult = { output: string; encoded: number; loneSurrogates: number };
+export interface EncodeResult { output: string; encoded: number; loneSurrogates: number }
 
 function numericReference(codePoint: number, base: Options['base']): string {
   return base === 'hex' ? code`&#x${codePoint.toString(16).toUpperCase()};` : code`&#${codePoint};`;
@@ -176,7 +176,7 @@ const REFERENCE = /&(?:#[xX]([0-9a-fA-F]+);?|#([0-9]+);?|[A-Za-z][A-Za-z0-9]*;?)
 const MARKUP_TEXT = new Set(['&', '<', '>', '"', "'"]);
 
 export type DecodeOptions = Pick<Options, 'keepMarkup'>;
-export type DecodeResult = { output: string; decoded: number };
+export interface DecodeResult { output: string; decoded: number }
 
 function parseCodePoint(digits: string, radix: number): number {
   // Anything this long is past U+10FFFF however it is written; spare parseInt the work.
@@ -215,7 +215,7 @@ export function decodeEntities(
   return { output, decoded };
 }
 
-export type Converted = { output: string; counted: number; loneSurrogates: number };
+export interface Converted { output: string; counted: number; loneSurrogates: number }
 
 export function convert(text: string, options: Options, resolveNamed: NamedResolver): Converted {
   if (options.direction === 'encode') {

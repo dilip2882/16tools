@@ -43,7 +43,7 @@ export function toleranceOf(detail: number, unit = 1): number {
   return 5 * 0.06 ** (clamp(detail, 0, 100) / 100) * Math.max(1, unit / 2);
 }
 
-export type TraceInput = {
+export interface TraceInput {
   /** RGBA bytes, as `ImageData.data` holds them. */
   data: Rgba;
   width: number;
@@ -53,9 +53,9 @@ export type TraceInput = {
   sourceHeight?: number;
   /** See `WorkSize.unit`. Default 1. */
   unit?: number;
-};
+}
 
-export type TraceResult = {
+export interface TraceResult {
   /** The SVG file. */
   svg: string;
   /** Every traced path as one string of path data, for a wireframe view. */
@@ -73,7 +73,7 @@ export type TraceResult = {
   background: string | null;
   /** Size of `svg` in bytes. */
   bytes: number;
-};
+}
 
 /** A setting as a number within its range; anything that is not a number takes the fallback. */
 function setting(value: unknown, min: number, max: number, fallback: number): number {
@@ -182,7 +182,7 @@ function loopPath(
   };
 }
 
-type Shape = { label: number; area: number; pixel: number; outer: string | null; holes: string[] };
+interface Shape { label: number; area: number; pixel: number; outer: string | null; holes: string[] }
 
 function checkInput(input: TraceInput): void {
   const { width, height, data } = input;

@@ -33,7 +33,7 @@ const STRIKE: CSSProperties = {
   background: code`linear-gradient(to top right, transparent calc(50% - 1px), ${ON_PAPER.strike} calc(50% - 1px), ${ON_PAPER.strike} calc(50% + 1px), transparent calc(50% + 1px))`,
 };
 
-export type PageCellProps = {
+export interface PageCellProps {
   entry: PageEntry;
   /** The number under the page: its position, or its number in the file where nothing moves. */
   number: number | undefined;
@@ -56,7 +56,7 @@ export type PageCellProps = {
   part: number | undefined;
   failed: boolean;
   thumbnails: Thumbnails;
-};
+}
 
 /**
  * One sheet on the desk. It draws nothing itself: the thumbnail renderer

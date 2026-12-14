@@ -6,7 +6,7 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
-type Node = { name: string; dir: boolean; size: number; children: Map<string, Node> };
+interface Node { name: string; dir: boolean; size: number; children: Map<string, Node> }
 
 const STYLES = {
   unicode: { branch: '├── ', last: '└── ', pipe: '│   ', gap: '    ' },
@@ -89,7 +89,7 @@ function newNode(name: string, dir: boolean): Node {
   return { name, dir, size: 0, children: new Map() };
 }
 
-export type Tree = { root: Node; ignored: number };
+export interface Tree { root: Node; ignored: number }
 
 /**
  * Builds the tree. When every path starts with the same folder (a dropped folder), that folder is
@@ -150,7 +150,7 @@ export function buildTree(scan: Pick<FolderScan, 'files' | 'folders'>, ignore: M
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
-export type Rendered = { text: string; folders: number; files: number };
+export interface Rendered { text: string; folders: number; files: number }
 
 /** Draws the tree as text, in the manner of the `tree` command. */
 export function renderTree(root: Node, options: Options): Rendered {
@@ -172,7 +172,7 @@ export function renderTree(root: Node, options: Options): Rendered {
 
   lines.push(label(root));
   // An explicit stack: a hostile folder could nest deeper than the call stack allows.
-  type Frame = { node: Node; prefix: string; depth: number };
+  interface Frame { node: Node; prefix: string; depth: number }
   const stack: Frame[] = [];
   const pushChildren = (node: Node, prefix: string, depth: number) => {
     if (options.depth > 0 && depth > options.depth) return;

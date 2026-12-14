@@ -16,7 +16,7 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type Age = {
+export interface Age {
   birth: CalendarDate;
   on: CalendarDate;
   years: number;
@@ -27,7 +27,7 @@ export type Age = {
   /** Undefined when the next birthday would fall after the year 9999. */
   next?: { date: CalendarDate; inDays: number; turning: number };
   isBirthday: boolean;
-};
+}
 
 export function age(inputs: Inputs, today: CalendarDate): Age {
   const birth = parseDate(inputs.birth);

@@ -122,7 +122,7 @@ export async function hideMessage(
   return embed(rgba, pack(payload, password ? FLAG_ENCRYPTED : 0));
 }
 
-export type Revealed = { text: string; encrypted: boolean };
+export interface Revealed { text: string; encrypted: boolean }
 
 /** Finds and, if needed, decrypts a hidden message. */
 export async function revealMessage(

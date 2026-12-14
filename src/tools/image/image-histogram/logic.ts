@@ -93,7 +93,7 @@ export function clippingWarnings(h: Histogram): string[] {
   return warnings;
 }
 
-export type ImageInfo = { width: number; height: number; animated: boolean };
+export interface ImageInfo { width: number; height: number; animated: boolean }
 
 /** The figures under the histograms. Throws a `ToolError` when nothing is visible. */
 export function buildReadout(h: Histogram, info: ImageInfo): Readout {

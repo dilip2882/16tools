@@ -4,7 +4,7 @@ import { indexOfBytes, type Detected } from './signatures';
 import { s } from './strings';
 
 /** One fact read from inside the file. */
-export type Fact = { label: string; value: string };
+export interface Fact { label: string; value: string }
 
 const u16be = (b: Uint8Array, o: number) => (((b[o] ?? 0) << 8) | (b[o + 1] ?? 0)) >>> 0;
 const u16le = (b: Uint8Array, o: number) => ((b[o] ?? 0) | ((b[o + 1] ?? 0) << 8)) >>> 0;

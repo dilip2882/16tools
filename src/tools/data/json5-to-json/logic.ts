@@ -8,7 +8,7 @@ export const MAX_DEPTH = 500;
 
 const loadJson5 = lazyLib(async () => (await import('json5')).default);
 
-export type Json5Result = { output: string; summary: string; warnings: string[] };
+export interface Json5Result { output: string; summary: string; warnings: string[] }
 
 type Container = Record<string, unknown> | unknown[];
 

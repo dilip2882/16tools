@@ -7,7 +7,7 @@
  */
 import { code } from '@/lib/strings';
 
-export type SlideSpec = {
+export interface SlideSpec {
   /** The children of the slide's `p:spTree`, after its group properties. */
   shapes: string;
   /** Extra children of `p:sld` after `p:cSld` (`p:clrMapOvr`, `p:transition`, `p:timing`). */
@@ -19,9 +19,9 @@ export type SlideSpec = {
   rels?: Record<string, readonly [type: string, target: string, external?: boolean]>;
   /** Speaker notes, one string per paragraph. */
   notes?: string[];
-};
+}
 
-export type DeckSpec = {
+export interface DeckSpec {
   /** Slide size in EMU (12700 per point). Default 16:9, 12192000 × 6858000. */
   width?: number;
   height?: number;
@@ -33,7 +33,7 @@ export type DeckSpec = {
   masterShapes?: string;
   /** Extra children of `p:presentation`'s `p:defaultTextStyle`, or other presentation additions. */
   presentationExtra?: string;
-};
+}
 
 const NS =
   'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';

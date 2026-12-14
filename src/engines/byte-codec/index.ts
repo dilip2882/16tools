@@ -33,14 +33,14 @@ const SEPARATORS = /[\s,;:|[\](){}"'`-]+/;
 
 const MAX_CODE_POINT = 0x10ffff;
 
-export type NumberFormat = {
+export interface NumberFormat {
   radix: Radix;
   separator: string;
   prefix?: string;
   uppercase?: boolean;
   /** Pad each number with zeros to at least this many digits. */
   minDigits?: number;
-};
+}
 
 export function utf8Bytes(text: string): Uint8Array {
   return new TextEncoder().encode(text);

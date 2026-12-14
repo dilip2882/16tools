@@ -21,18 +21,18 @@ export function draftSizeError(bytes: number): ToolError | null {
   return bytes > MAX_DRAFT_BYTES ? new ToolError(s.draftTooLarge) : null;
 }
 
-export type Labelled = { label: string; value: string };
+export interface Labelled { label: string; value: string }
 
-export type Column = {
+export interface Column {
   key: 'description' | 'sku' | 'quantity' | 'unitPrice' | 'discount' | 'tax' | 'amount';
   label: string;
   numeric: boolean;
-};
+}
 
 export type TotalRow = Labelled & { strong?: boolean };
 
 /** Everything the printed document shows, worded and formatted, in order. */
-export type DocumentView = {
+export interface DocumentView {
   kind: DocumentKind;
   title: string;
   /** Number, dates, references and terms, in the order they print. Blank ones are left out. */
@@ -48,14 +48,14 @@ export type DocumentView = {
   acceptance: boolean;
   /** Things worth fixing before sending; the document still renders. */
   warnings: string[];
-};
+}
 
-export type DocumentInput = {
+export interface DocumentInput {
   kind: DocumentKind;
   taxMode: TaxMode;
   currency: string;
   draft: DocumentDraft;
-};
+}
 
 function present(items: (Labelled | null | false)[]): Labelled[] {
   return items.filter((item): item is Labelled => Boolean(item && item.value.trim()));

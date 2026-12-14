@@ -59,7 +59,7 @@ import { s } from './strings';
  */
 
 type Phase = 'idle' | 'starting' | 'recording' | 'paused';
-type Take = { result: Recording; name: string };
+interface Take { result: Recording; name: string }
 
 export default function ScreenRecorder() {
   const { values, set } = useFieldValues(fields);

@@ -7,7 +7,7 @@ export type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingConte
 
 export type FrameTheme = 'light' | 'dark';
 
-export type FrameLook = {
+export interface FrameLook {
   /** Browser, mac and windows frames. Default light. */
   theme?: FrameTheme;
   /** Mac and windows title bar text. */
@@ -18,15 +18,15 @@ export type FrameLook = {
   bodyColor?: string;
   /** Fills the whole picture first; leave out for a transparent background. */
   background?: string | null;
-};
+}
 
 /** Paints the screenshot into `rect` (layout units; the context is already scaled). */
 export type PaintScreen = (context: Context2D, rect: Rect) => void;
 
-export type DrawEnv = {
+export interface DrawEnv {
   /** Makes the off-screen canvas a tilted laptop lid is drawn on first. */
   createCanvas: (width: number, height: number) => CanvasLike;
-};
+}
 
 const PALETTE = {
   light: {
@@ -52,7 +52,7 @@ const PALETTE = {
 const TRAFFIC = ['#ff5f57', '#febc2e', '#28c840'] as const;
 const FONT_STACK = code`system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
 
-type Corners = { tl: number; tr: number; br: number; bl: number };
+interface Corners { tl: number; tr: number; br: number; bl: number }
 
 /** A rounded rectangle path built from arcs, which every browser draws (unlike older roundRect). */
 export function traceRoundRect(context: Context2D, rect: Rect, radius: number | Corners): void {

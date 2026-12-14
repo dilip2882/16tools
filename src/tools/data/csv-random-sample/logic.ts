@@ -7,7 +7,7 @@ import { s } from './strings';
 
 export type { SampleOptions };
 
-export type SampleResult = { output: string; summary: string; complete: boolean };
+export interface SampleResult { output: string; summary: string; complete: boolean }
 
 const TWO_32 = 0x1_0000_0000;
 

@@ -2,7 +2,7 @@ import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
 
-type Punycode = { encode(input: string): string; decode(input: string): string };
+interface Punycode { encode(input: string): string; decode(input: string): string }
 
 // The package path, never bare 'punycode': under Node that name is the built-in module.
 const loadPunycode = lazyLib(async (): Promise<Punycode> => {
@@ -27,12 +27,12 @@ const ACE_PREFIX = 'xn--';
 export type Direction = Options['direction'];
 
 /** A line that could not be converted, or a name DNS would refuse. */
-export type Issue = { line: number; message: string; blocking: boolean };
+export interface Issue { line: number; message: string; blocking: boolean }
 
-export type LineResult = { text: string; changed: boolean; issues: Issue[] };
+export interface LineResult { text: string; changed: boolean; issues: Issue[] }
 
 /** The parts of a line: what comes before the host, the host, and what follows it. */
-export type HostParts = { before: string; host: string; after: string };
+export interface HostParts { before: string; host: string; after: string }
 
 /**
  * Finds the host in a line: the whole line for a bare name, the host of a web
@@ -194,12 +194,12 @@ export function convertLine(
   return { text, changed: text !== line, issues };
 }
 
-export type ConversionResult = {
+export interface ConversionResult {
   output: string;
   converted: number;
   unchanged: number;
   issues: Issue[];
-};
+}
 
 /** Converts every line of `input`, one domain name (or address) per line. */
 export async function convertNames(input: string, options: Options): Promise<ConversionResult> {

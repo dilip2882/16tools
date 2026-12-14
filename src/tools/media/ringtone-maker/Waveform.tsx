@@ -38,7 +38,7 @@ const GUTTER = 30;
 /** How much of a handle's 44 px target lies outside the selection: where its grip is drawn. */
 const OUTSIDE = 30;
 
-type Palette = { accent: string; faint: string };
+interface Palette { accent: string; faint: string }
 
 /** The plain colors used where a browser's canvas cannot read the theme's own. */
 const FALLBACK: Palette = { accent: '#0b7c78', faint: '#6b7280' };
@@ -73,13 +73,13 @@ function usePalette(): Palette {
   return palette;
 }
 
-type Size = { width: number; height: number };
+interface Size { width: number; height: number }
 
 type Drag =
   | { kind: 'start' | 'end'; pointer: number; grip: number }
   | { kind: 'slide'; pointer: number; grip: number };
 
-export type WaveformProps = {
+export interface WaveformProps {
   name: string;
   /** The track's waveform, or null while it is still being worked out. */
   peaks: Peaks | null;
@@ -91,7 +91,7 @@ export type WaveformProps = {
   onChange: (selection: Selection) => void;
   /** Where the preview is, in seconds of the track; null while nothing plays. */
   position: (() => number) | null;
-};
+}
 
 /**
  * The track as a waveform with the ringtone marked on it. It holds no selection of its own: it

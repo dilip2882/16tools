@@ -5,7 +5,7 @@
  * one, and none of it needs a DOM to be tested.
  */
 
-export type GridGeometry = {
+export interface GridGeometry {
   /** Top-left corner of the first cell, in the same coordinates as the pointer. */
   left: number;
   top: number;
@@ -16,15 +16,15 @@ export type GridGeometry = {
   columns: number;
   /** How many cells the grid shows. */
   count: number;
-};
+}
 
-export type Insertion = {
+export interface Insertion {
   /** The dragged pages go before the cell at this index; `count` means the end. */
   index: number;
   /** Where to draw the marker: the row, and the gap before this column (0 to `columns`). */
   row: number;
   column: number;
-};
+}
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, value));

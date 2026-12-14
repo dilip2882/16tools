@@ -8,7 +8,7 @@ import {
   type LinkAnnotation,
 } from './logic';
 
-export type Extracted = { pageCount: number; links: FoundLink[]; truncated: boolean };
+export interface Extracted { pageCount: number; links: FoundLink[]; truncated: boolean }
 
 /** One-based page number of a destination, or null when it leads nowhere. */
 async function pageOfDestination(pdf: PDFDocumentProxy, dest: unknown): Promise<number | null> {

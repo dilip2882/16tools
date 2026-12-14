@@ -7,7 +7,7 @@
  */
 import { code } from '@/lib/strings';
 
-export type Point = { x: number; y: number };
+export interface Point { x: number; y: number }
 
 /** Rounds for output: at most `digits` decimals, no trailing zeros, never "-0". */
 export function num(value: number, digits = 2): string {

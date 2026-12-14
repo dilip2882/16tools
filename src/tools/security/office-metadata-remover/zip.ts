@@ -17,7 +17,7 @@ export class ZipFault extends Error {
   }
 }
 
-export type ZipEntry = {
+export interface ZipEntry {
   name: string;
   nameBytes: Uint8Array;
   versionMadeBy: number;
@@ -33,7 +33,7 @@ export type ZipEntry = {
   externalAttributes: number;
   /** Where the compressed data starts in the archive. */
   dataStart: number;
-};
+}
 
 const LOCAL = 0x04034b50;
 const CENTRAL = 0x02014b50;
@@ -141,11 +141,11 @@ export function crc32(data: Uint8Array): number {
 }
 
 /** An entry to write: either the original compressed bytes, or new content to deflate. */
-export type OutEntry = {
+export interface OutEntry {
   entry: ZipEntry;
   /** New uncompressed content, already deflated into `compressed`. */
   replaced?: { compressed: Uint8Array; crc: number; size: number };
-};
+}
 
 /** DOS date for 1 January 1980, the earliest a zip can record, with time 00:00. */
 export const DOS_EPOCH_DATE = (0 << 9) | (1 << 5) | 1;

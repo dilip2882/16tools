@@ -3,14 +3,14 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Size { width: number; height: number }
+export interface Rect { x: number; y: number; width: number; height: number }
 
 /** How a picture is cut out: a full square, or a circle (Android's round launcher icon). */
 export type IconShape = 'square' | 'circle';
 
 /** One PNG to make: its path in the zip, its pixel size and how the picture sits on it. */
-export type IconImage = {
+export interface IconImage {
   path: string;
   size: number;
   /** Share of the side the picture spans, centred (1 = edge to edge). */
@@ -18,15 +18,15 @@ export type IconImage = {
   shape: IconShape;
   /** Fill the square with the background colour first (iOS icons must not be transparent). */
   opaque: boolean;
-};
+}
 
-export type IconPlan = {
+export interface IconPlan {
   images: IconImage[];
   /** Text files (Contents.json, Android XML), by path. */
   texts: { path: string; text: string }[];
-};
+}
 
-type IosIcon = { idiom: 'iphone' | 'ipad' | 'ios-marketing'; points: number; scale: 1 | 2 | 3 };
+interface IosIcon { idiom: 'iphone' | 'ipad' | 'ios-marketing'; points: number; scale: 1 | 2 | 3 }
 
 /** Every slot of a classic AppIcon set, which every Xcode version accepts. */
 export const IOS_ICONS: readonly IosIcon[] = [

@@ -5,7 +5,7 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type CpmResult = { spend: number; impressions: number; cpm: number };
+export interface CpmResult { spend: number; impressions: number; cpm: number }
 
 function invalid(value: number, positive: boolean): boolean {
   return !Number.isFinite(value) || value < 0 || (positive && value === 0);

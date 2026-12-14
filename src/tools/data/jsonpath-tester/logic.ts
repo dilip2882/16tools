@@ -13,13 +13,13 @@ export const PREVIEW_CHARS = 160;
 /** Characters of the copyable result, so a huge match cannot freeze the page. */
 export const RESULT_CHARS = 2_000_000;
 
-export type Match = {
+export interface Match {
   /** Normalized path (RFC 9535), e.g. `$['store']['book'][0]`. */
   path: string;
   /** JSON Pointer (RFC 6901), e.g. `/store/book/0`. */
   pointer: string;
   value: unknown;
-};
+}
 
 function columnAt(text: string, index: number): number {
   return Array.from(text.slice(0, index)).length + 1;
@@ -208,7 +208,7 @@ export function previewValue(value: unknown, limit = PREVIEW_CHARS): string {
   return complete ? text : `${text.slice(0, limit)}…`;
 }
 
-type RawResult = { path: string; pointer: string; value: unknown };
+interface RawResult { path: string; pointer: string; value: unknown }
 
 /** Runs a checked path over a parsed document. Script evaluation is always off. */
 export async function selectMatches(

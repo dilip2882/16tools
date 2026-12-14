@@ -13,7 +13,7 @@ import {
 } from '@/lib/limits';
 import { useToolRuntime } from './tool-runtime';
 
-export type InputLimits = {
+export interface InputLimits {
   limits: ResolvedLimits;
   /** The error to show for text that is too large, or null when it fits. */
   checkText: (text: string) => ToolError | null;
@@ -31,7 +31,7 @@ export type InputLimits = {
     incoming: readonly T[],
     held?: { count: number; bytes: number },
   ) => FileIntake<T>;
-};
+}
 
 /**
  * The limits declared in the tool's meta.ts (with defaults filled in) and the

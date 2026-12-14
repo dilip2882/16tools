@@ -12,7 +12,7 @@ import { s } from './strings';
  */
 export type RatioPart = 'rate' | 'numerator' | 'denominator';
 
-export type RatioValues = { rate: number; numerator: number; denominator: number };
+export interface RatioValues { rate: number; numerator: number; denominator: number }
 
 /** Largest figure accepted in or out; beyond it doubles stop printing as plain whole numbers. */
 export const MAX_FIGURE = 1e15;

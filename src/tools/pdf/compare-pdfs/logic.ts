@@ -13,7 +13,7 @@ import { s } from './strings';
  * (pdf.js needs a browser); the pixels and the strings arrive here.
  */
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 /* ------------------------------------------------------------------------ */
 /* Pixels                                                                    */
@@ -36,7 +36,7 @@ export const COMPARE_SCALE = 2;
  */
 export const MAX_SHEET_PIXELS = 4_000_000;
 
-export type ComparePlan = {
+export interface ComparePlan {
   /** Pixels per point both pages are drawn at. */
   scale: number;
   /** The white sheet both pages are laid on, from their top left corners. */
@@ -47,7 +47,7 @@ export type ComparePlan = {
   b: Size | null;
   /** Both pages exist and their sizes differ by more than half a point. */
   mismatch: boolean;
-};
+}
 
 function checkSize(size: Size): void {
   const { width, height } = size;
@@ -162,16 +162,16 @@ export function sizeText(size: Size): string {
 /* ------------------------------------------------------------------------ */
 
 /** What comparing the pixels of one page pair found. */
-export type PageScan = {
+export interface PageScan {
   /** Pixels on the shared sheet; 0 for a page only one PDF has. */
   total: number;
   histogram: number[];
   mismatch: boolean;
-};
+}
 
-export type TextCount = { added: number; removed: number; changed: number };
+export interface TextCount { added: number; removed: number; changed: number }
 
-export type PageVerdict = {
+export interface PageVerdict {
   /** One-based. */
   page: number;
   /** Which of the two PDFs has this page. */
@@ -183,7 +183,7 @@ export type PageVerdict = {
   mismatch: boolean;
   /** Something is known to differ. A page still being compared does not differ yet. */
   differs: boolean;
-};
+}
 
 /** The state of every page, from what has been compared so far. */
 export function pageVerdicts(
@@ -226,7 +226,7 @@ export function pageVerdicts(
   return verdicts;
 }
 
-export type Summary = {
+export interface Summary {
   pages: number;
   pagesA: number;
   pagesB: number;
@@ -239,7 +239,7 @@ export type Summary = {
   /** Pages both PDFs have whose pixels are not compared yet. */
   visualPending: number;
   textPending: boolean;
-};
+}
 
 export function summarize(verdicts: readonly PageVerdict[]): Summary {
   const count = (test: (verdict: PageVerdict) => boolean) => verdicts.filter(test).length;
@@ -323,11 +323,11 @@ export function comparableText(text: string): string {
     .join('\n');
 }
 
-export type TextOptions = { ignoreCase: boolean; ignoreWhitespace: boolean };
+export interface TextOptions { ignoreCase: boolean; ignoreWhitespace: boolean }
 
 export type PageText = TextCount & { rows: DiffRow[] };
 
-export type TextComparison = {
+export interface TextComparison {
   /** Each page against the page of the same number. A page one PDF lacks is all added or removed. */
   pages: PageText[];
   /**
@@ -338,9 +338,9 @@ export type TextComparison = {
   /** Lines of text on each page, for placing a document line on its page. */
   linesA: number[];
   linesB: number[];
-};
+}
 
-export type TextLimits = { pageMs: number; documentMs: number };
+export interface TextLimits { pageMs: number; documentMs: number }
 export const TEXT_LIMITS: TextLimits = { pageMs: 1500, documentMs: 5000 };
 
 /** Two texts that could not be lined up: everything removed, then everything added. */
@@ -419,9 +419,9 @@ export function textTotals(comparison: TextComparison): TextCount {
   return totals;
 }
 
-export type SkipRow = { kind: 'skip'; count: number };
+export interface SkipRow { kind: 'skip'; count: number }
 /** A divider: the rows after it are on these pages. Null where that PDF has no part in them. */
-export type PageRow = { kind: 'page'; a: number | null; b: number | null };
+export interface PageRow { kind: 'page'; a: number | null; b: number | null }
 export type ViewRow = DiffRow | SkipRow | PageRow;
 
 /** Unchanged lines kept next to each change when the rest are folded away. */
@@ -554,7 +554,7 @@ export function dividerText(row: PageRow): string {
 /* The report                                                                */
 /* ------------------------------------------------------------------------ */
 
-export type ReportInput = {
+export interface ReportInput {
   format: 'md' | 'txt';
   nameA: string;
   nameB: string;
@@ -568,7 +568,7 @@ export type ReportInput = {
   rows: readonly ViewRow[];
   /** Rows before the cap. */
   totalRows: number;
-};
+}
 
 const SENSITIVITY_WORD: Record<Sensitivity, string> = {
   exact: s.exact,

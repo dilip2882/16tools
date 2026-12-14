@@ -10,7 +10,7 @@ import {
 export type EncryptionMethod = 'aes-256' | 'aes-128' | 'rc4' | 'unknown';
 
 /** What a reader of the file may do without the owner password. */
-export type ReadPermissions = {
+export interface ReadPermissions {
   printing: PrintingLevel;
   /** One of the five levels, or 'custom' for a mix no level matches. */
   changing: ChangingLevel | 'custom';
@@ -23,10 +23,10 @@ export type ReadPermissions = {
   accessibility: true;
   /** The underlying flags, for writing the same permissions again. */
   flags: QpdfPermissions;
-};
+}
 
 /** The facts about an encrypted file that can be read once it is open. */
-export type EncryptionDetails = {
+export interface EncryptionDetails {
   method: EncryptionMethod;
   bits: number;
   permissions: ReadPermissions;
@@ -34,7 +34,7 @@ export type EncryptionDetails = {
   restricted: boolean;
   /** The password that opened it was the owner password, which lifts every restriction. */
   ownerPasswordMatched: boolean;
-};
+}
 
 /**
  * A PDF's protection, as a tool needs to know it.

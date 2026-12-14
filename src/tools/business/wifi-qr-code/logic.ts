@@ -5,12 +5,12 @@ import { s } from './strings';
 
 export type Security = 'WPA' | 'WEP' | 'nopass';
 
-export type Network = {
+export interface Network {
   ssid: string;
   security: Security;
   password: string;
   hidden: boolean;
-};
+}
 
 /** Backslash-escapes the characters the Wi-Fi QR format reserves: \ ; , : and ". */
 export function escapeWifi(value: string): string {
@@ -64,7 +64,7 @@ export function networkMatrix(network: Network, level: ErrorCorrection): QrMatri
 /** The card is 4 × 5.6 in at 250 dpi: large enough to print sharply, small enough for any canvas. */
 export const CARD = { width: 1000, height: 1400, padding: 70, codeSide: 720 } as const;
 
-export type CardLayout = {
+export interface CardLayout {
   cell: number;
   codeX: number;
   codeY: number;
@@ -72,7 +72,7 @@ export type CardLayout = {
   titleY: number;
   textTop: number;
   textWidth: number;
-};
+}
 
 /** Where the parts of the printable card go, for a code with `modules` modules a side. */
 export function cardLayout(modules: number): CardLayout {

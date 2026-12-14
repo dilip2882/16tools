@@ -7,9 +7,9 @@ import { s } from './strings';
 /** Most tags listed in the table; a page with more is unusual and the rest are counted. */
 export const TABLE_LIMIT = 300;
 
-export type Tag = { key: string; value: string };
+export interface Tag { key: string; value: string }
 
-export type Card = {
+export interface Card {
   title: string;
   titleFrom: string;
   description: string;
@@ -29,7 +29,7 @@ export type Card = {
   card: string;
   tags: Tag[];
   warnings: string[];
-};
+}
 
 export type ParseHtml = (html: string) => Document;
 

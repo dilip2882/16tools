@@ -23,7 +23,7 @@ import { s } from './strings';
 const KIND_NAMES = { gradient: s.gradient, mesh: s.mesh, noise: s.noise, pattern: s.pattern };
 const NOISE_TILE = 256;
 
-type GrainCache = { size: number; amount: number; image: ImageData };
+interface GrainCache { size: number; amount: number; image: ImageData }
 
 function makeTile(side: number): HTMLCanvasElement {
   const tile = document.createElement('canvas');

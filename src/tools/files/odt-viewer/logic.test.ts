@@ -304,12 +304,12 @@ describe('hostile and large input', () => {
   });
 });
 
-type RawZipEntry = {
+interface RawZipEntry {
   name: string;
   data: Uint8Array;
   compressedSize?: number;
   uncompressedSize?: number;
-};
+}
 
 /** Builds a minimal STORED ZIP allowing duplicate names and custom central-directory sizes. */
 function buildRawZip(entries: RawZipEntry[]): Uint8Array {

@@ -17,11 +17,11 @@ export const TAG = {
   context1: 0xa1,
 } as const;
 
-export type Element = {
+export interface Element {
   tag: number;
   /** The value bytes, without tag and length. */
   content: Uint8Array;
-};
+}
 
 /** Reads one element at `offset`. Returns it and the offset just past it. */
 export function readElement(bytes: Uint8Array, offset = 0): { element: Element; end: number } {

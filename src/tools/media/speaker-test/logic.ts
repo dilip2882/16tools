@@ -17,15 +17,15 @@ export type Pattern = 'left' | 'right' | 'both' | 'alternate' | 'sweep';
 export type Speaker = 'left' | 'right' | 'both';
 
 /** Which speaker is sounding from `from` to `to` seconds after the start. */
-export type Segment = { from: number; to: number; speaker: Speaker };
+export interface Segment { from: number; to: number; speaker: Speaker }
 
-export type SpeakerPlan = {
+export interface SpeakerPlan {
   spec: SynthSpec;
   segments: Segment[];
   seconds: number;
   /** The sweep's range, for a sweep. */
   sweep?: { from: number; to: number; tone: ToneSpec };
-};
+}
 
 /** Peak amplitude for a level in dBFS, kept within the range offered. */
 export function levelGain(levelDb: number): number {

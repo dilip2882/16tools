@@ -3,7 +3,7 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Heading = {
+export interface Heading {
   level: number;
   /** The heading as it reads on the page, with Markdown markup removed. */
   text: string;
@@ -11,9 +11,9 @@ export type Heading = {
   slug: string;
   /** False for a heading inside a quote or a list item. */
   topLevel: boolean;
-};
+}
 
-export type TocResult = { output: string; headings: Heading[]; listed: number };
+export interface TocResult { output: string; headings: Heading[]; listed: number }
 
 // Everything GitHub drops from a heading id: anything that is not a letter, mark, digit,
 // connector punctuation (such as "_"), space or hyphen.

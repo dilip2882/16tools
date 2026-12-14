@@ -12,14 +12,14 @@ export const HEAD_BYTES = 256 * 1024;
 export const TAIL_BYTES = 64 * 1024;
 const PREVIEW_BYTES = 64;
 
-export type FileFacts = {
+export interface FileFacts {
   name: string;
   size: number;
   /** Milliseconds since 1970, as `File.lastModified` gives it; 0 or less when unknown. */
   lastModified: number;
   /** The MIME type the browser guessed, usually from the name; may be empty. */
   browserType: string;
-};
+}
 
 const KIND_LABEL: Record<Kind, string> = {
   image: s.kindImage,
@@ -50,7 +50,7 @@ const VERDICT_TONE: Record<Verdict, Tone> = {
   noExtension: 'info',
 };
 
-export type Identification = { detected: Detected | null; ext: string; verdict: Verdict };
+export interface Identification { detected: Detected | null; ext: string; verdict: Verdict }
 
 /** What the bytes say the file is, and whether the name agrees. */
 export function identify(

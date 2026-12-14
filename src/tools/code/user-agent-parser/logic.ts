@@ -3,12 +3,12 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import { s } from './strings';
 
 /** The parts of bowser's result this tool uses. */
-export type ParsedUserAgent = {
+export interface ParsedUserAgent {
   browser: { name?: string; version?: string };
   os: { name?: string; version?: string; versionName?: string };
   platform: { type?: string; vendor?: string; model?: string };
   engine: { name?: string; version?: string };
-};
+}
 
 const MAX_LENGTH = 2048;
 

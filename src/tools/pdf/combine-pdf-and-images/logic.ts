@@ -17,7 +17,7 @@ export const MAX_PAGES = 5000;
 /** The most pixels one image may have: the PNG writer holds every one of them in memory. */
 export const MAX_IMAGE_PIXELS = 40_000_000;
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 export type Box = Size & { x: number; y: number };
 
 export type ImageFormat = 'jpeg' | 'png' | 'webp';
@@ -80,14 +80,14 @@ function crc32(bytes: Uint8Array, start: number, end: number): number {
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 /** What a PNG's header says, and where its compressed pixel data lies. */
-export type PngLayout = {
+export interface PngLayout {
   width: number;
   height: number;
   colour: number;
   depth: number;
   interlace: number;
   data: Uint8Array[];
-};
+}
 
 /** Samples per pixel, and the bit depths allowed, for each PNG colour type. */
 const PNG_CHANNELS: Readonly<Record<number, number>> = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
@@ -222,7 +222,7 @@ export function uprightSize(size: Size, orientation = 1): Size {
 export type SequenceItem = { kind: 'pdf'; pages: readonly Size[] } | { kind: 'image'; size: Size };
 
 /** Where an image goes: the page made for it and the box it is drawn in, in points. */
-export type ImagePage = { page: Size; box: Box };
+export interface ImagePage { page: Size; box: Box }
 
 /** `inner` scaled to fit inside `outer` with its proportions kept, centred. */
 export function fitInside(inner: Size, outer: Box): Box {

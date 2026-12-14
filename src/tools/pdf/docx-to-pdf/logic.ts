@@ -9,7 +9,7 @@ import { s } from './strings';
 const VECTOR_IMAGES = /\.(?:emf|wmf|emz|wmz)$/i;
 const MEDIA = /^word\/media\//i;
 
-export type DocxSummary = { images: number; drawings: number };
+export interface DocxSummary { images: number; drawings: number }
 
 /**
  * Most a document may unpack to. Real ones, pictures and all, stay far below

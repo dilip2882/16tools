@@ -82,7 +82,7 @@ function stringPool(strings: string[], utf8 = false): Uint8Array {
 type A =
   | { name: string; ns?: false; str: string }
   | { name: string; ns?: false; type: number; data: number };
-type El = { name: string; attrs?: A[]; children?: El[] };
+interface El { name: string; attrs?: A[]; children?: El[] }
 
 const ANDROID = 'http://schemas.android.com/apk/res/android';
 const ATTR_IDS: Record<string, number> = {

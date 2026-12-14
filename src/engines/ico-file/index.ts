@@ -8,10 +8,10 @@ import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
 /** One image to store: PNG bytes and the pixel size they encode. */
-export type IcoImage = { width: number; height: number; png: Uint8Array };
+export interface IcoImage { width: number; height: number; png: Uint8Array }
 
 /** One entry of an icon file's directory. */
-export type IcoEntry = {
+export interface IcoEntry {
   width: number;
   height: number;
   bitCount: number;
@@ -19,7 +19,7 @@ export type IcoEntry = {
   png: boolean;
   offset: number;
   length: number;
-};
+}
 
 /** The ICO header stores the count in 16 bits; real favicons hold a handful. */
 export const MAX_ICO_IMAGES = 64;

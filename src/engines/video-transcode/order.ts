@@ -15,16 +15,16 @@
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
-export type OrderedChunk<T> = {
+export interface OrderedChunk<T> {
   /** Presentation time in seconds, `shift` added. */
   pts: number;
   /** Decode time in seconds, `shift` added: rising, and never after `pts`. */
   dts: number;
   key: boolean;
   payload: T;
-};
+}
 
-type Pending<T> = { pts: number; key: boolean; payload: T };
+interface Pending<T> { pts: number; key: boolean; payload: T }
 
 /** A microsecond: the resolution the muxer keeps. */
 const STEP = 1e-6;

@@ -5,7 +5,7 @@ import { s } from './strings';
 export const MAX_COUNT = 10_000;
 export const MAX_PLACES = 10;
 
-export type DrawOptions = {
+export interface DrawOptions {
   min: number;
   max: number;
   kind: 'integer' | 'decimal';
@@ -14,7 +14,7 @@ export type DrawOptions = {
   unique: boolean;
   sort: 'none' | 'asc' | 'desc';
   separator: 'newline' | 'comma' | 'space';
-};
+}
 
 /** Slack for decimal ends such as 0.7 × 10 = 7.000000000000001. */
 const EPSILON = 1e-9;

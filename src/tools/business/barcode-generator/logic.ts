@@ -112,7 +112,7 @@ export function normaliseValue(format: BarcodeFormat, raw: string): string {
   return value;
 }
 
-export type BarSegment = {
+export interface BarSegment {
   /** One character per module: '1' is a bar, '0' a space. */
   bits: string;
   /** The human-readable text printed under this segment; '' for none. */
@@ -120,16 +120,16 @@ export type BarSegment = {
   align: 'left' | 'center' | 'right';
   /** EAN and UPC guard bars, drawn longer than the rest. */
   guard: boolean;
-};
+}
 
-export type EncodedBarcode = {
+export interface EncodedBarcode {
   format: BarcodeFormat;
   /** The data encoded, including any check digit. */
   value: string;
   segments: BarSegment[];
   /** Total width in modules, without the quiet zone. */
   modules: number;
-};
+}
 
 function flattenEncodings(
   encoded: JsBarcodeEncoded,
@@ -164,22 +164,22 @@ export function encodeBarcode(format: BarcodeFormat, raw: string): EncodedBarcod
   return { format, value, segments, modules };
 }
 
-export type LayoutOptions = {
+export interface LayoutOptions {
   moduleWidth: number;
   barHeight: number;
   /** Quiet zone on each side, in modules. */
   margin: number;
   showText: boolean;
   fontSize: number;
-};
+}
 
-export type BarcodeLayout = {
+export interface BarcodeLayout {
   width: number;
   height: number;
   bars: { x: number; y: number; width: number; height: number }[];
   labels: { x: number; y: number; text: string; anchor: 'start' | 'middle' | 'end' }[];
   fontSize: number;
-};
+}
 
 const TEXT_GAP = 4;
 

@@ -12,7 +12,7 @@ export type AudioFamily = 'aac' | 'opus' | 'mp3' | 'other';
  * track's own timescale. `mediaStart` and `delay` come from the edit list: the media time shown
  * first, and an empty stretch (seconds) before it.
  */
-export type SampleTable = {
+export interface SampleTable {
   timescale: number;
   count: number;
   dts: Float64Array;
@@ -28,16 +28,16 @@ export type SampleTable = {
    * samples hold when a clip was trimmed by its edit list alone. Absent when it does not say.
    */
   shown?: number | null;
-};
+}
 
-export type ColorSpace = {
+export interface ColorSpace {
   primaries?: 'bt709' | 'bt470bg' | 'smpte170m';
   transfer?: 'bt709' | 'smpte170m' | 'iec61966-2-1';
   matrix?: 'rgb' | 'bt709' | 'bt470bg' | 'smpte170m';
   fullRange?: boolean;
-};
+}
 
-export type VideoTrackFacts = {
+export interface VideoTrackFacts {
   /** WebCodecs codec string (`avc1.64001f`), or '' when unknown. */
   codec: string;
   family: VideoFamily;
@@ -56,18 +56,18 @@ export type VideoTrackFacts = {
   /** Presentation times (seconds) of the keyframes, sorted. Empty unless the index was read. */
   keyframes: number[];
   colorSpace: ColorSpace | null;
-};
+}
 
-export type AudioTrackFacts = {
+export interface AudioTrackFacts {
   codec: string;
   family: AudioFamily;
   sampleRate: number;
   channels: number;
   bitRate: number | null;
-};
+}
 
 /** What the planner needs to know about a file. Plain data: it crosses to and from workers. */
-export type SourceFacts = {
+export interface SourceFacts {
   /** Container as named by its first bytes (`mp4`, `mov`, `webm`…), or 'unknown'. */
   container: string;
   /** The MP4/MOV sample tables were read: lossless operations and the fast decode path are open. */
@@ -79,12 +79,12 @@ export type SourceFacts = {
   size: number;
   video: VideoTrackFacts | null;
   audio: AudioTrackFacts | null;
-};
+}
 
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Rect { x: number; y: number; width: number; height: number }
 
 /** What to do to a video. Every field has a neutral default (`makeRequest`). */
-export type JobRequest = {
+export interface JobRequest {
   /** Seconds into the video. */
   start: number;
   /** Seconds, or null for the end. */
@@ -137,13 +137,13 @@ export type JobRequest = {
   gainGuard?: boolean;
   /** Images drawn over the picture between two times (default none). Re-encodes. */
   overlays?: VideoOverlay[];
-};
+}
 
 /**
  * An image composited over every output frame whose time falls in `[start, end)` (seconds of one
  * pass of the output), at `x, y, width, height` in output pixels: after rotation, crop and scaling.
  */
-export type VideoOverlay = {
+export interface VideoOverlay {
   start: number;
   end: number;
   x: number;
@@ -151,10 +151,10 @@ export type VideoOverlay = {
   width: number;
   height: number;
   image: ImageBitmap;
-};
+}
 
 /** What a job measured while it ran, for a tool to word. */
-export type JobReport = {
+export interface JobReport {
   audio?: {
     /** The boost asked for and the one applied (lower when the clipping guard held it back). */
     requestedDb: number;
@@ -165,10 +165,10 @@ export type JobReport = {
     /** Samples pushed past full scale, then clipped (only with the guard off). */
     clippedSamples: number;
   };
-};
+}
 
 /** What this browser can do for a given file and output size, found by asking it. */
-export type Capabilities = {
+export interface Capabilities {
   /** VideoEncoder and VideoDecoder exist. */
   webCodecs: boolean;
   /** VideoDecoder accepts the source's video configuration. */
@@ -188,10 +188,10 @@ export type Capabilities = {
   encodeAudio: Partial<
     Record<AudioEncodeCodec, { codec: string; sampleRate: number; channels: number }>
   >;
-};
+}
 
 /** How to turn each decoded frame into an output frame. Sizes in pixels. */
-export type FrameTransform = {
+export interface FrameTransform {
   /** Source rectangle, in coded pixels. */
   sx: number;
   sy: number;
@@ -204,7 +204,7 @@ export type FrameTransform = {
   matrix: [number, number, number, number, number, number];
   width: number;
   height: number;
-};
+}
 
 export type VideoPlan =
   | { mode: 'copy'; matrix: number[] }
@@ -291,7 +291,7 @@ export type PlanNote =
   /** Images are drawn over the picture. */
   | 'overlays';
 
-export type Plan = {
+export interface Plan {
   container: OutputContainer;
   mime: string;
   extension: OutputContainer;
@@ -314,6 +314,6 @@ export type Plan = {
    * boomerang and for a copied repeat: the runner times them from the file's own frames).
    */
   repeat?: { count: number; boomerang: boolean; pass: number };
-};
+}
 
 export type Progress = (fraction: number) => void;

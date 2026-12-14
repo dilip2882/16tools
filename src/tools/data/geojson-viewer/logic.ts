@@ -13,14 +13,14 @@ import { s } from './strings';
 
 export type Lonlat = [number, number];
 
-export type Shapes = {
+export interface Shapes {
   points: Lonlat[];
   lines: Lonlat[][];
   /** Each polygon is its rings: the outer one first, then any holes. */
   polygons: Lonlat[][][];
-};
+}
 
-export type Feature = {
+export interface Feature {
   index: number;
   /** The geometry type, or null for a feature without geometry. */
   geometryType: string | null;
@@ -31,15 +31,15 @@ export type Feature = {
   /** A human name for the feature, from a name-like property, if it has one. */
   label: string | null;
   vertices: number;
-};
+}
 
 export type Severity = 'error' | 'warning';
 
-export type Issue = { severity: Severity; path: string; message: string };
+export interface Issue { severity: Severity; path: string; message: string }
 
 export type BBox = [minLon: number, minLat: number, maxLon: number, maxLat: number];
 
-export type Parsed = {
+export interface Parsed {
   rootType: string;
   features: Feature[];
   issues: Issue[];
@@ -51,7 +51,7 @@ export type Parsed = {
   types: [string, number][];
   vertices: number;
   propertyKeys: string[];
-};
+}
 
 export const MAX_ISSUES = 200;
 const MAX_COLLECTION_DEPTH = 16;
@@ -95,13 +95,13 @@ class Collector {
 }
 
 /** What the walk of one feature's geometry learns, beyond its shapes. */
-type GeometryState = {
+interface GeometryState {
   shapes: Shapes;
   vertices: number;
   outOfRange: boolean;
   extraDimensions: boolean;
   winding: boolean;
-};
+}
 
 function readPosition(value: Json, path: string, issues: Collector, state: GeometryState) {
   if (!Array.isArray(value) || value.length < 2) {
@@ -455,7 +455,7 @@ export function parseGeoJson(text: string): Parsed {
 // ---------------------------------------------------------------------------
 // Projection and hit testing
 
-export type View = {
+export interface View {
   width: number;
   height: number;
   /** Horizontal stretch: cos of the middle latitude, so shapes keep their proportions there. */
@@ -463,7 +463,7 @@ export type View = {
   scale: number;
   centerX: number;
   centerY: number;
-};
+}
 
 /** A plain equirectangular view that fits the box into the canvas with a margin. */
 export function fitView(bbox: BBox, width: number, height: number, margin = 24): View {
@@ -509,12 +509,12 @@ export function unproject(view: View, x: number, y: number): Lonlat {
   ];
 }
 
-export type ScreenFeature = {
+export interface ScreenFeature {
   index: number;
   points: [number, number][];
   lines: [number, number][][];
   polygons: [number, number][][][];
-};
+}
 
 export function projectFeatures(view: View, features: readonly Feature[]): ScreenFeature[] {
   const p = (position: Lonlat) => project(view, position);
@@ -600,10 +600,10 @@ export function gridStep(span: number): number {
   return 10 * power;
 }
 
-export type Graticule = {
+export interface Graticule {
   meridians: { x: number; label: string }[];
   parallels: { y: number; label: string }[];
-};
+}
 
 // A grid step gives about five to ten lines; this is far more than that.
 const MAX_GRID_LINES = 64;

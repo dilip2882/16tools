@@ -54,17 +54,17 @@ import { fields, type Options } from './options';
 import { s } from './strings';
 
 /** What the signing desk asks of this panel: the signature as it stands, as a picture. */
-export type SignatureHandle = {
+export interface SignatureHandle {
   /** Throws a ToolError saying what is missing when there is no signature yet. */
   make(): Promise<Picture>;
-};
+}
 
 /** Sharper than this buys nothing on screen and costs memory on phones. */
 const MOST_DEVICE_PIXELS = 3;
 const MOST_PAD_PIXELS = 2400;
 
-type LiveStroke = { id: number; rect: DOMRect; points: InkPoint[] };
-type Scene = { paths: Path2D[]; color: string; style: StrokeStyle };
+interface LiveStroke { id: number; rect: DOMRect; points: InkPoint[] }
+interface Scene { paths: Path2D[]; color: string; style: StrokeStyle }
 
 const STYLE_IDS = Object.keys(TYPED_STYLES) as Options['style'][];
 

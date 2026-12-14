@@ -21,7 +21,7 @@ export type DrawFrame = (
   index: number,
 ) => void | Promise<void>;
 
-export type RenderRequest = {
+export interface RenderRequest {
   width: number;
   height: number;
   frameRate: number;
@@ -48,10 +48,10 @@ export type RenderRequest = {
   onProgress?: (fraction: number) => void;
   /** Called once the method is chosen, before any frame is drawn: a tool says what happens. */
   onStart?: (start: { method: 'encode' | 'record'; seconds: number; notes: RenderNote[] }) => void;
-};
+}
 
 /** Facts about the file written; a tool turns `notes` into words. */
-export type RenderReport = {
+export interface RenderReport {
   method: 'encode' | 'record';
   container: Container;
   mimeType: string;
@@ -68,6 +68,6 @@ export type RenderReport = {
   seconds: number;
   bytes: number;
   notes: RenderNote[];
-};
+}
 
-export type RenderResult = { blob: Blob; report: RenderReport };
+export interface RenderResult { blob: Blob; report: RenderReport }

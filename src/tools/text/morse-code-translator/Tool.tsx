@@ -16,7 +16,7 @@ import { s } from './strings';
  * screen; runOnEmpty makes clearing the input clear it here too.
  */
 
-type Playable = { morse: string; wpm: number; frequency: number };
+interface Playable { morse: string; wpm: number; frequency: number }
 
 const PEAK = 0.4;
 const RAMP_SECONDS = 0.005;

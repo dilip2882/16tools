@@ -9,12 +9,12 @@ import { s } from './strings';
 export const WEBP_QUALITY = 90;
 
 /** The part of a canvas context the path needs, so it can be tested without a canvas. */
-export type PathSink = {
+export interface PathSink {
   moveTo(x: number, y: number): void;
   lineTo(x: number, y: number): void;
   arcTo(x1: number, y1: number, x2: number, y2: number, radius: number): void;
   closePath(): void;
-};
+}
 
 /** The radius in pixels for a picture of this size, never more than half its shorter side. */
 export function radiusFor(

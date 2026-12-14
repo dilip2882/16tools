@@ -47,9 +47,9 @@ export type FindingId =
   | 'executable'
   | 'long';
 
-export type Finding = { id: FindingId; severity: Severity; title: string; detail: string };
+export interface Finding { id: FindingId; severity: Severity; title: string; detail: string }
 
-export type UrlAnalysis = {
+export interface UrlAnalysis {
   /** The text as pasted, without surrounding whitespace. */
   input: string;
   scheme: string;
@@ -64,7 +64,7 @@ export type UrlAnalysis = {
   /** Path, query and fragment. */
   rest: string;
   findings: Finding[];
-};
+}
 
 const SEVERITY_ORDER: Record<Severity, number> = { high: 0, medium: 1, low: 2, info: 3 };
 
@@ -371,7 +371,7 @@ function joinScripts(scripts: Script[]): string {
   return names.length === 0 ? last : s.scriptsJoin(names.join(s.listJoin), last);
 }
 
-type PunycodeLib = { decode(input: string): string; toUnicode(input: string): string };
+interface PunycodeLib { decode(input: string): string; toUnicode(input: string): string }
 
 const loadPunycode = async (): Promise<PunycodeLib> =>
   (await import('punycode/punycode.js')).default;

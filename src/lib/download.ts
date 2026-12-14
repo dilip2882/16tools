@@ -140,13 +140,13 @@ export async function downloadEach(
   return started;
 }
 
-type SaveFileHandle = {
+interface SaveFileHandle {
   createWritable: () => Promise<{
     write: (data: Blob) => Promise<void>;
     close: () => Promise<void>;
     abort?: () => Promise<void>;
   }>;
-};
+}
 type SavePicker = (options: { suggestedName: string }) => Promise<SaveFileHandle>;
 
 function savePicker(): SavePicker | null {

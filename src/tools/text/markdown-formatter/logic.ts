@@ -2,22 +2,22 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type FormatResult = {
+export interface FormatResult {
   output: string;
   changed: boolean;
   /** Underlined headings rewritten as # headings. */
   headingsConverted: number;
-};
+}
 
-type Point = { offset?: number };
-type MdNode = {
+interface Point { offset?: number }
+interface MdNode {
   type: string;
   depth?: number;
   position?: { start: Point; end: Point };
   children?: MdNode[];
-};
+}
 
-type Edit = { start: number; end: number; text: string };
+interface Edit { start: number; end: number; text: string }
 
 const loadPrettier = () =>
   Promise.all([import('prettier/standalone'), import('prettier/plugins/markdown')]);

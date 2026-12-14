@@ -5,7 +5,7 @@ import type { Options } from './options';
 import { s } from './strings';
 
 /** A rectangle in PDF points, from the bottom-left corner of the page. */
-export type Box = { x: number; y: number; width: number; height: number };
+export interface Box { x: number; y: number; width: number; height: number }
 
 export type Placement = Box & {
   /** Index of the image in the input order. */
@@ -14,7 +14,7 @@ export type Placement = Box & {
   clip?: Box;
 };
 
-export type PagePlan = { width: number; height: number; items: Placement[] };
+export interface PagePlan { width: number; height: number; items: Placement[] }
 
 /** Largest page side PDF readers accept: 200 inches. */
 export const MAX_PAGE_SIDE = 14_400;

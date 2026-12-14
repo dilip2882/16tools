@@ -133,7 +133,7 @@ const PORTS: readonly (readonly [number, Transport])[] = [
   [51820, 'udp'],
 ];
 
-export type Port = { port: number; transport: Transport; name: string; description: string };
+export interface Port { port: number; transport: Transport; name: string; description: string }
 
 function word(prefix: 'n' | 'd', port: number): string {
   const value = s[(prefix + String(port)) as keyof typeof s];

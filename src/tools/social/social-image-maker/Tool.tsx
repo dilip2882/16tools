@@ -32,7 +32,7 @@ import { s } from './strings';
 
 const GUIDE_WIDTH = 640;
 
-type Logo = { bitmap: ImageBitmap; name: string };
+interface Logo { bitmap: ImageBitmap; name: string }
 
 function sizeOf(values: Options): SizePreset {
   return resolveSize(values.size, values.width, values.height);

@@ -17,7 +17,7 @@ const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
 const seconds = (value: number) => code`${num(value, 3)}s`;
 
-type Sizes = { size: number; thick: number; cycle: number; color: string; track: string };
+interface Sizes { size: number; thick: number; cycle: number; color: string; track: string }
 
 function sizes(options: Options): Sizes {
   return {

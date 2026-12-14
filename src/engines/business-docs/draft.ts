@@ -5,21 +5,21 @@ import { MAX_LINES } from './totals';
 import { s } from './strings';
 
 /** One line of a document, every value as typed. */
-export type LineDraft = {
+export interface LineDraft {
   description: string;
   sku: string;
   quantity: string;
   unitPrice: string;
   discountPercent: string;
   taxPercent: string;
-};
+}
 
 /**
  * Everything a person writes on a document. Every field is plain text; which
  * of them a kind of document shows is in its profile. Fields a kind does not
  * show are kept, so switching kinds loses nothing.
  */
-export type DocumentDraft = {
+export interface DocumentDraft {
   number: string;
   issueDate: string;
   /** Due date, valid-until date or delivery date, by kind. */
@@ -36,14 +36,14 @@ export type DocumentDraft = {
   notes: string;
   amountPaid: string;
   lines: LineDraft[];
-};
+}
 
-export type DraftFile = {
+export interface DraftFile {
   kind: DocumentKind;
   taxMode: TaxMode;
   currency: string;
   draft: DocumentDraft;
-};
+}
 
 const TEXT_KEYS = [
   'number',

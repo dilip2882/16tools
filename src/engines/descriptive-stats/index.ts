@@ -61,7 +61,7 @@ export function mean(values: readonly number[]): number {
   return values.length === 0 ? Number.NaN : sum(values) / values.length;
 }
 
-export type Spread = {
+export interface Spread {
   /** Sum of squared deviations from the mean. */
   sumOfSquares: number;
   populationVariance: number;
@@ -69,7 +69,7 @@ export type Spread = {
   sampleVariance: number;
   populationSd: number;
   sampleSd: number;
-};
+}
 
 export function spread(values: readonly number[]): Spread {
   const n = values.length;
@@ -139,12 +139,12 @@ export function quantile(
   return low + fraction * (high - low);
 }
 
-export type Modes = {
+export interface Modes {
   /** Every value that occurs most often; empty when no value occurs more than once. */
   values: number[];
   /** How often each of them occurs. */
   count: number;
-};
+}
 
 export function modes(sorted: readonly number[]): Modes {
   let best = 1;
@@ -220,7 +220,7 @@ export function summarize(
   };
 }
 
-export type Rank = {
+export interface Rank {
   below: number;
   equal: number;
   above: number;
@@ -230,7 +230,7 @@ export type Rank = {
   percentAtOrBelow: number;
   /** Below plus half of the ties: the usual definition of a percentile rank. */
   rank: number;
-};
+}
 
 export function percentileRank(sorted: readonly number[], value: number): Rank {
   let below = 0;

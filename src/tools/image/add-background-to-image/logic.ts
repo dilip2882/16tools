@@ -3,8 +3,8 @@ import { blurPlane } from '@/engines/pixel-effects';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 
-export type Size = { width: number; height: number };
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Size { width: number; height: number }
+export interface Rect { x: number; y: number; width: number; height: number }
 
 export const FILE_NAME = code`with-background`;
 
@@ -89,7 +89,7 @@ export function featherSigma(size: Size, level: Options['feather']): number {
   return Math.max(0.75, Math.min(size.width, size.height) * share);
 }
 
-export type AlphaCount = { transparent: number; total: number };
+export interface AlphaCount { transparent: number; total: number }
 
 /** How many pixels of straight RGBA data are less than fully opaque. */
 export function countTransparent(data: Uint8ClampedArray): AlphaCount {

@@ -2,13 +2,13 @@ import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
 /** Straight (not premultiplied) RGBA, four bytes a pixel, row by row: the layout of `ImageData`. */
-export type Pixels = { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number };
+export interface Pixels { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number }
 
 /** A tone table: entry `v` is what an 8-bit value `v` becomes. Always 256 entries of 0 to 255. */
 export type Lut = Uint8Array<ArrayBuffer>;
 
 /** One table per colour channel. Alpha is never changed. */
-export type ChannelLuts = { red: Lut; green: Lut; blue: Lut };
+export interface ChannelLuts { red: Lut; green: Lut; blue: Lut }
 
 /** A number forced into a range; anything that is not a finite number becomes `fallback`. */
 function clampTo(value: number, min: number, max: number, fallback: number): number {
@@ -29,7 +29,7 @@ export function isIdentityLut(lut: ArrayLike<number>): boolean {
   return true;
 }
 
-export type Levels = {
+export interface Levels {
   /** Input value that becomes the output black. 0 to 254. */
   inBlack: number;
   /** Input value that becomes the output white. Kept at least one above `inBlack`. */
@@ -40,7 +40,7 @@ export type Levels = {
   outBlack: number;
   /** Output for the input white point, 0 to 255. */
   outWhite: number;
-};
+}
 
 export const NEUTRAL_LEVELS: Levels = {
   inBlack: 0,
@@ -184,7 +184,7 @@ export function luma601(r: number, g: number, b: number): number {
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
-export type Histogram = {
+export interface Histogram {
   red: Uint32Array<ArrayBuffer>;
   green: Uint32Array<ArrayBuffer>;
   blue: Uint32Array<ArrayBuffer>;
@@ -192,7 +192,7 @@ export type Histogram = {
   luma: Uint32Array<ArrayBuffer>;
   /** Pixels counted: those not fully transparent. */
   count: number;
-};
+}
 
 /** 256-bin counts of each channel and of luma over the pixels that are not fully transparent. */
 export function histogram(pixels: Pixels): Histogram {
@@ -216,7 +216,7 @@ export function histogram(pixels: Pixels): Histogram {
   return { red, green, blue, luma, count };
 }
 
-export type ChannelStats = {
+export interface ChannelStats {
   count: number;
   mean: number;
   median: number;
@@ -227,7 +227,7 @@ export type ChannelStats = {
   atBlack: number;
   /** Share (0 to 1) of pixels at 255. */
   atWhite: number;
-};
+}
 
 /** The smallest value at or under which at least `fraction` (0 to 1) of the counted pixels lie. */
 export function percentile(bins: ArrayLike<number>, fraction: number): number {

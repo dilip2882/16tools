@@ -48,7 +48,7 @@ export function penStyle(values: Pick<Options, 'thickness' | 'vary'>): StrokeSty
   };
 }
 
-export type ScreenRect = { left: number; top: number; width: number; height: number };
+export interface ScreenRect { left: number; top: number; width: number; height: number }
 
 /**
  * A pointer position on screen as a point of the drawing, held to the
@@ -94,7 +94,7 @@ export function drawingShapes(drawing: InkDrawing, style: StrokeStyle): StrokeSh
   return drawing.map((stroke) => strokeShape(stroke, style));
 }
 
-export type ExportSize = { width: number; height: number; scale: number; narrowed: boolean };
+export interface ExportSize { width: number; height: number; scale: number; narrowed: boolean }
 
 /**
  * Pixel size of an export of the box at the chosen height, keeping its

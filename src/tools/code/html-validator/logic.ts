@@ -73,25 +73,25 @@ export function prepareHtml(text: string): string {
 
 export type Severity = 'error' | 'warning';
 
-export type Finding = {
+export interface Finding {
   line: number;
   column: number;
   rule: string;
   severity: Severity;
   message: string;
   excerpt: string;
-};
+}
 
-export type LintResult = {
+export interface LintResult {
   findings: Finding[];
   total: number;
   errors: number;
   warnings: number;
   lines: number;
   rules: number;
-};
+}
 
-type Hint = {
+interface Hint {
   type: string;
   message: string;
   raw: string;
@@ -99,7 +99,7 @@ type Hint = {
   line: number;
   col: number;
   rule: { id: string };
-};
+}
 
 /** The library's finding, in this tool's words. Its own sentence only supplies the details. */
 export function describeHint(rule: string, message: string, raw: string): string {

@@ -329,7 +329,7 @@ const BAYER_OFFSETS = Float32Array.from({ length: 64 }, (_, i) => {
   return ((v + 0.5) / 64 - 0.5) * 255;
 });
 
-export type ThresholdResult = { pixels: Pixels; level: number };
+export interface ThresholdResult { pixels: Pixels; level: number }
 
 export function threshold(
   pixels: Pixels,

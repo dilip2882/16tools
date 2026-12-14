@@ -69,7 +69,7 @@ function asMatrix(value: unknown): Matrix | null {
   return numbers as unknown as Matrix;
 }
 
-export type Box = { x0: number; y0: number; x1: number; y1: number };
+export interface Box { x0: number; y0: number; x1: number; y1: number }
 
 /** The page area an image covers: the unit square through the transform. */
 export function unitSquareBox(m: Matrix): Box {
@@ -141,7 +141,7 @@ export function transformItems<T>(items: readonly T[], m: Matrix): T[] {
 }
 
 /** The operator codes this module follows, from the PDF library's `OPS`. */
-export type OpCodes = {
+export interface OpCodes {
   save: number;
   restore: number;
   transform: number;
@@ -151,7 +151,7 @@ export type OpCodes = {
   endGroup: number;
   paintImageXObject: number;
   paintInlineImageXObject: number;
-};
+}
 
 export type ImageDraw =
   { kind: 'object'; id: string; box: Box } | { kind: 'inline'; image: unknown; box: Box };
@@ -247,14 +247,14 @@ export function keepImage(box: Box, pageArea: number, pageHasText: boolean): boo
 // Image pixels
 
 /** An image as the PDF library hands it over: decoded pixels, or a bitmap. */
-export type RawImage = {
+export interface RawImage {
   width: number;
   height: number;
   /** 1: one bit per pixel, grey. 2: RGB, 8 bits each. 3: RGBA. */
   kind?: number;
   data?: Uint8Array | Uint8ClampedArray;
   bitmap?: unknown;
-};
+}
 
 export function isRawImage(value: unknown): value is RawImage {
   if (value === null || typeof value !== 'object') return false;
@@ -392,7 +392,7 @@ export function downsampleRgba(
 // ---------------------------------------------------------------------------
 // The Word document
 
-export type EncodedImage = { data: Uint8Array; type: 'png' | 'jpg' };
+export interface EncodedImage { data: Uint8Array; type: 'png' | 'jpg' }
 
 const TWIPS_PER_POINT = 20;
 const PIXELS_PER_POINT = 96 / 72;

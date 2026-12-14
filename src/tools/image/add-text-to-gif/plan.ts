@@ -27,7 +27,7 @@ export type Motion = Options['motion'];
 export type Rgb = [number, number, number];
 
 /** What the page needs to know about a GIF before anything is drawn. */
-export type GifSummary = {
+export interface GifSummary {
   width: number;
   height: number;
   frames: number;
@@ -36,9 +36,9 @@ export type GifSummary = {
   delaysMs: number[];
   durationMs: number;
   truncated: boolean;
-};
+}
 
-export type FrameRange = { from: number; to: number };
+export interface FrameRange { from: number; to: number }
 
 /** The frames that carry the text, 0-based and inclusive. Throws for a range outside the file. */
 export function resolveRange(
@@ -64,7 +64,7 @@ export function marginFor(picture: Size): number {
 }
 
 /** How the text is laid out: its lines and the size of the layer they are drawn on. */
-export type StampPlan = {
+export interface StampPlan {
   lines: string[];
   fontSize: number;
   outlineWidth: number;
@@ -79,7 +79,7 @@ export type StampPlan = {
   height: number;
   /** The block is larger than the picture inside its margins, so part of it is cut off. */
   cutOff: boolean;
-};
+}
 
 type TextOptions = Pick<Options, 'text' | 'size' | 'outline' | 'position' | 'motion'>;
 
@@ -140,7 +140,7 @@ export function restingPosition(
 }
 
 /** Where the text layer goes on one frame, and how opaque it is. */
-export type Placement = { x: number; y: number; opacity: number };
+export interface Placement { x: number; y: number; opacity: number }
 
 /**
  * The text's placement on every frame of the GIF: null outside `range`, and inside it a pure
@@ -249,7 +249,7 @@ export function flatten(rgba: Uint8ClampedArray, background: Rgb): boolean {
 }
 
 /** The drawn text: straight (not premultiplied) RGBA, as a canvas hands it back. */
-export type StampImage = { rgba: Uint8ClampedArray; width: number; height: number };
+export interface StampImage { rgba: Uint8ClampedArray; width: number; height: number }
 
 /**
  * Lays `stamp` over an opaque picture, in place, with its top-left at (x, y) and its own alpha
@@ -282,16 +282,16 @@ export function blendStamp(
 }
 
 /** Everything the worker needs, decided on the page from the options and the text layer. */
-export type JobSettings = {
+export interface JobSettings {
   range: FrameRange;
   motion: Motion;
   rest: Point;
   background: string;
   palette: Options['palette'];
   dither: boolean;
-};
+}
 
-export type JobReport = {
+export interface JobReport {
   frames: number;
   plays: number;
   width: number;
@@ -301,13 +301,13 @@ export type JobReport = {
   /** Frames whose stored delay was under 20 ms, saved as the 100 ms browsers show. */
   raisedDelays: number;
   truncated: boolean;
-};
+}
 
-export type JobHooks = {
+export interface JobHooks {
   signal?: AbortSignal;
   /** Share done, 0 to 1, and the frame being drawn (null once encoding has begun). */
   onProgress?: (fraction: number, frame: number | null) => void;
-};
+}
 
 /** What the sample is called in the page and its download. */
 export const SAMPLE_NAME = code`sample.gif`;

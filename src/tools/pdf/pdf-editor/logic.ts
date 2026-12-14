@@ -38,13 +38,13 @@ import { s } from './strings';
 export type Face = 'sans' | 'serif' | 'mono';
 export type HighlightColor = 'yellow' | 'green' | 'pink' | 'blue';
 
-type Placed = {
+interface Placed {
   id: string;
   /** One-based. */
   page: number;
   /** Where it is, in fractions of the page as shown. */
   mark: Mark;
-};
+}
 
 export type TextNote = Placed & {
   kind: 'text';
@@ -129,10 +129,10 @@ const finite = (...values: number[]) => values.every((value) => Number.isFinite(
 export type FontKey = Face | `${Face}-bold`;
 
 /** One standard font's measures, in units of the text size (multiply by the size in points). */
-export type FontMeasures = {
+export interface FontMeasures {
   /** The advance of every character the font can write. */
   widths: Record<string, number>;
-};
+}
 export type FontTable = Record<FontKey, FontMeasures>;
 
 /** PDF's names for the fonts every reader has; nothing is embedded but the name. */
@@ -178,14 +178,14 @@ export async function readFontTable(): Promise<FontTable> {
   return table;
 }
 
-export type Measure = {
+export interface Measure {
   /** Whether the standard fonts can write this one character. */
   standard(char: string): boolean;
   /** Advance in points of text the standard fonts can write. */
   font(text: string, face: Face, bold: boolean, size: number): number;
   /** Advance in points of any other text, as a font of the device draws it. */
   device(text: string, face: Face, bold: boolean, size: number): number;
-};
+}
 
 /** A measure from the fonts' table and a way to measure what they cannot write. */
 export function measureWith(table: FontTable, device: Measure['device']): Measure {
@@ -237,21 +237,21 @@ export function cleanText(text: string): string {
 }
 
 export type TextStyle = Pick<TextNote, 'face' | 'size' | 'bold'>;
-export type LaidRun = {
+export interface LaidRun {
   text: string;
   /** From the box's left edge, in points. */
   x: number;
   width: number;
   /** Written with a standard font, or drawn as a picture with a font of the device. */
   drawn: 'font' | 'image';
-};
-export type LaidLine = {
+}
+export interface LaidLine {
   runs: LaidRun[];
   /** From the box's top edge, in points. */
   baseline: number;
   width: number;
-};
-export type TextLayout = { lines: LaidLine[]; width: number; height: number };
+}
+export interface TextLayout { lines: LaidLine[]; width: number; height: number }
 
 /** Splits one line into what the standard fonts write and what must be drawn as a picture. */
 export function splitRuns(
@@ -409,7 +409,7 @@ export type PathStep =
   | readonly ['Z'];
 
 /** Coordinates are points on the page as shown, from its top left, y downwards. */
-export type Shape = {
+export interface Shape {
   type: 'path';
   steps: PathStep[];
   fill: string | null;
@@ -418,8 +418,8 @@ export type Shape = {
   opacity: number;
   /** Darkens what is under it, as a highlighter does, where plain paint would hide it. */
   multiply: boolean;
-};
-export type Glyphs = {
+}
+export interface Glyphs {
   type: 'text';
   text: string;
   x: number;
@@ -431,8 +431,8 @@ export type Glyphs = {
   size: number;
   color: string;
   drawn: 'font' | 'image';
-};
-export type Picture = {
+}
+export interface Picture {
   type: 'image';
   /** Which picture: an index into the pictures handed over with the drawing. */
   image: number;
@@ -441,7 +441,7 @@ export type Picture = {
   y: number;
   width: number;
   height: number;
-};
+}
 export type Primitive = Shape | Glyphs | Picture;
 
 const round = (value: number, digits: number) => {
@@ -842,7 +842,7 @@ export function draftSegment(
 }
 
 /** One sample of a line being drawn: a position in fractions of the page, and when. */
-export type InkSample = { x: number; y: number; time: number };
+export interface InkSample { x: number; y: number; time: number }
 
 /**
  * A hand-drawn line made ready to keep: jitter evened out, points closer than
@@ -1119,13 +1119,13 @@ export function editedName(original: string): string {
 /** Steps kept; older ones are forgotten. */
 export const MOST_UNDO = 200;
 
-export type History<T> = {
+export interface History<T> {
   readonly past: readonly T[];
   readonly present: T;
   readonly future: readonly T[];
   /** What made the last step, when more of the same should join it: a drag, a run of typing. */
   readonly tag: string | null;
-};
+}
 
 export function startHistory<T>(present: T): History<T> {
   return { past: [], present, future: [], tag: null };
@@ -1209,7 +1209,7 @@ export function stepZoom(percent: number, direction: 1 | -1): number {
 /* ------------------------------------------------------------------------ */
 
 /** Everything drawn on one page, with the size the page was shown at when it was laid out. */
-export type PageDrawing = { page: number; shown: Size; items: Primitive[] };
+export interface PageDrawing { page: number; shown: Size; items: Primitive[] }
 
 /** The drawings of every page that has edits, in page order, each page's edits oldest first. */
 export function drawPages(
@@ -1352,13 +1352,13 @@ export function checkDrawings(
   }
 }
 
-export type EditResult = {
+export interface EditResult {
   bytes: Uint8Array<ArrayBuffer>;
   /** Pages that were drawn on. */
   pages: number;
   /** The file carried a digital signature, which a rewritten copy no longer verifies. */
   hadDigitalSignature: boolean;
-};
+}
 
 /**
  * Writes the drawings onto their pages, on top of what is there. Nothing else

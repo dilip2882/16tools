@@ -6,7 +6,7 @@ import { minifySql } from './minify';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type SqlResult = { output: string; summary?: string };
+export interface SqlResult { output: string; summary?: string }
 
 const loadFormatter = lazyLib(() => import('sql-formatter'));
 

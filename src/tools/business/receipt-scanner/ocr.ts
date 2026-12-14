@@ -22,7 +22,7 @@ function getEngine(): Promise<OcrWorker> {
 }
 
 export type Progress = (fraction: number | null, label: string) => void;
-export type Recognition = { text: string; confidence: number };
+export interface Recognition { text: string; confidence: number }
 
 /**
  * The engine is given a PNG the browser drew, never the file: the browser turns

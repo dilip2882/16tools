@@ -59,7 +59,7 @@ export function bodyMeasurements(options: Options): { kg: number; cm: number } {
   return { kg, cm };
 }
 
-export type Energy = { bmr: number; maintenance: number; target: number; floor: number };
+export interface Energy { bmr: number; maintenance: number; target: number; floor: number }
 
 export function dailyEnergy(options: Options): Energy {
   if (!Number.isFinite(options.age)) throw new ToolError(s.enterAge);

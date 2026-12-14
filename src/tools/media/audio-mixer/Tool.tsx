@@ -64,10 +64,10 @@ const worker = createWorkerClient<MixerWorkerApi>(
   () => new Worker(new URL('./mixer.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Held = { id: number; name: string; size: number; audio: AudioData; settings: TrackSettings };
-type Failure = { key: string; name: string; error: unknown };
-type Busy = { label: string; fraction: number | null; controller: AbortController };
-type Mixed = { blob: Blob; report: MixReport; signature: string };
+interface Held { id: number; name: string; size: number; audio: AudioData; settings: TrackSettings }
+interface Failure { key: string; name: string; error: unknown }
+interface Busy { label: string; fraction: number | null; controller: AbortController }
+interface Mixed { blob: Blob; report: MixReport; signature: string }
 type FocusTarget = { id: number; which: 'up' | 'down' } | 'list';
 
 const samplesOf = (audio: AudioData) => frameCount(audio) * audio.channels.length;

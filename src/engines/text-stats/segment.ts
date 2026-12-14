@@ -1,14 +1,14 @@
 /** Splitting text into words, characters, sentences, paragraphs and lines. */
 
-export type Span = { start: number; end: number };
+export interface Span { start: number; end: number }
 export type WordToken = Span & { word: string };
-export type SegmentOptions = {
+export interface SegmentOptions {
   /**
    * Use the browser's language-aware segmenter. Defaults to whether one
    * exists; tests set it to false to exercise the fallback.
    */
   segmenter?: boolean;
-};
+}
 
 type Granularity = 'word' | 'grapheme' | 'sentence';
 

@@ -56,7 +56,7 @@ export const FIRST_SAMPLE_PROBE_BYTES = 64 * 1024;
  * What a clip's index says about joining it to others, as plain data (it crosses from the
  * worker): present for an MP4 or MOV whose tables were read.
  */
-export type SpliceFacts = {
+export interface SpliceFacts {
   video: {
     /** The decoder configuration (avcC, hvcC, av1C) as hex: equal text, one decoder plays both. */
     config: string;
@@ -82,18 +82,18 @@ export type SpliceFacts = {
     /** Seconds one packet lasts. */
     packet: number;
   } | null;
-};
+}
 
-export type ConcatClip = { facts: SourceFacts; splice: SpliceFacts | null };
+export interface ConcatClip { facts: SourceFacts; splice: SpliceFacts | null }
 
-export type ConcatRequest = {
+export interface ConcatRequest {
   /** The output picture: the first clip's, the largest clip's, or a standard size. */
   size: 'first' | 'largest' | '1080p' | '720p';
   /** A clip of another shape is shown whole with bars, or fills the frame and loses its edges. */
   framing: 'fit' | 'fill';
   audio: 'keep' | 'drop';
   container: 'auto' | OutputContainer;
-};
+}
 
 export const DEFAULT_CONCAT_REQUEST: ConcatRequest = {
   size: 'first',
@@ -120,7 +120,7 @@ export const NO_CONCAT_CAPABILITIES: ConcatCapabilities = {
 };
 
 /** Why the picture of these clips cannot be copied; `clip` counts from zero where one is named. */
-export type ConcatObstacle = {
+export interface ConcatObstacle {
   code:
     | 'not-mp4'
     | 'fragmented'
@@ -133,7 +133,7 @@ export type ConcatObstacle = {
     | 'size-asked'
     | 'webm-asked';
   clip?: number;
-};
+}
 
 /** Why the sound of these clips cannot be copied as it is. */
 export type ConcatAudioObstacle = 'audio-missing' | 'audio-codec' | 'audio-differs' | 'audio-short';
@@ -191,7 +191,7 @@ export type ConcatAudioPlan =
   | { mode: 'drop'; why: 'asked' | 'none' | 'cannot-encode' };
 
 /** One clip's place in the output and where its picture and sound come from. */
-export type ConcatClipPlan = {
+export interface ConcatClipPlan {
   /** Seconds into the output where the clip starts, and how long it lasts. */
   at: number;
   length: number;
@@ -206,9 +206,9 @@ export type ConcatClipPlan = {
   transform: FrameTransform | null;
   /** Re-encoded sound: decoded from the file's packets, decoded on the page, or silence. */
   audio: 'samples' | 'pcm' | 'silence';
-};
+}
 
-export type ConcatPlan = {
+export interface ConcatPlan {
   container: OutputContainer;
   mime: string;
   extension: OutputContainer;
@@ -227,7 +227,7 @@ export type ConcatPlan = {
   /** Why the sound is not copied as it is; empty when it is, or when there is none to keep. */
   audioObstacles: ConcatAudioObstacle[];
   notes: ConcatNote[];
-};
+}
 
 function hex(bytes: Uint8Array | null): string {
   if (!bytes) return '';
@@ -837,7 +837,7 @@ export function planNeedsNoCodecs(plan: ConcatPlan): boolean {
 }
 
 /** Output timing of one clip's copied samples, in seconds, in decode order. */
-export type ConcatTiming = { dts: Float64Array; pts: Float64Array; duration: Float64Array };
+export interface ConcatTiming { dts: Float64Array; pts: Float64Array; duration: Float64Array }
 
 /**
  * Timing for copying every video sample of a clip that starts `at` seconds into the output.

@@ -59,7 +59,7 @@ export function checkOptions(options: Options): void {
 }
 
 /** Where the image goes on a page, as the page is shown: lower-left corner `u`, `v` and size. */
-export type Placement = { u: number; v: number; width: number; height: number };
+export interface Placement { u: number; v: number; width: number; height: number }
 
 /**
  * The image's place on one page. Its width is the chosen share of the shown

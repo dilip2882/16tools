@@ -4,7 +4,7 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type TaxResult = { net: number; tax: number; gross: number };
+export interface TaxResult { net: number; tax: number; gross: number }
 
 const MAX_AMOUNT = 1e13;
 

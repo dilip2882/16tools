@@ -61,11 +61,11 @@ export function normalizeNumeral(text: string): string {
   return result;
 }
 
-export type ParsedNumeral = {
+export interface ParsedNumeral {
   value: number;
   numeral: string;
   standard: boolean;
-};
+}
 
 /**
  * Reads a numeral by the usual rule (a letter before a larger one is

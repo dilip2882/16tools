@@ -69,7 +69,7 @@ async function readBack(blob: Blob, password?: string) {
   return out;
 }
 
-type Raw = { name: string; method: number; strength: number; actualMethod: number; data: Buffer };
+interface Raw { name: string; method: number; strength: number; actualMethod: number; data: Buffer }
 
 /**
  * A second, independent reader of AES ZIP archives, written from the

@@ -6,16 +6,16 @@ import type { Options } from './options';
 import { STOP_WORDS } from './stop-words';
 import { s } from './strings';
 
-export type WordCount = { word: string; count: number };
+export interface WordCount { word: string; count: number }
 
-export type Counted = {
+export interface Counted {
   /** The words for the cloud, most frequent first, at most `maxWords`. */
   words: WordCount[];
   /** Every word occurrence read (text mode) or the sum of the counts (list mode). */
   total: number;
   /** Different words that passed the filters, before `maxWords` was applied. */
   distinct: number;
-};
+}
 
 export type CountOptions = Pick<
   Options,
@@ -202,7 +202,7 @@ export function pictureSize(size: Options['size']): { width: number; height: num
   return { width: width || 1200, height: height || 630 };
 }
 
-export type Placed = {
+export interface Placed {
   text: string;
   count: number;
   /** Center of the text on its baseline, relative to the picture's center. */
@@ -216,7 +216,7 @@ export type Placed = {
    * size. Its size no longer shows how often it appears, so the page says so.
    */
   smaller: boolean;
-};
+}
 
 export type Shape = Options['shape'];
 
@@ -271,14 +271,14 @@ export function escapeXml(text: string): string {
     .replaceAll('\'', '&apos;');
 }
 
-export type PictureStyle = {
+export interface PictureStyle {
   width: number;
   height: number;
   /** A #rrggbb color, or null for a transparent background. */
   background: string | null;
   font: Options['font'];
   bold: boolean;
-};
+}
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 

@@ -27,7 +27,7 @@ import { s } from './strings';
 const PKCS8: Options = { style: 'pkcs8', publicOnly: false, kid: false };
 const TRADITIONAL: Options = { style: 'traditional', publicOnly: false, kid: false };
 
-type Pair = { publicKey: KeyObject; privateKey: KeyObject };
+interface Pair { publicKey: KeyObject; privateKey: KeyObject }
 
 function pairs(): Record<string, Pair> {
   return {

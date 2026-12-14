@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cx } from '@/lib/cx';
 
-export type PaneProps = {
+export interface PaneProps {
   /** Short title in the pane's header bar. Also its accessible name. */
   title: string;
   /** Buttons on the right of the header. */
@@ -13,7 +13,7 @@ export type PaneProps = {
   className?: string;
   bodyClassName?: string;
   children: ReactNode;
-};
+}
 
 /**
  * The basic container of a tool: a bordered surface with a compact header bar

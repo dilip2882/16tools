@@ -28,7 +28,7 @@ import { s } from './strings';
  */
 const GAMUT_SLACK = 0.5 / 255;
 
-export type ConvertedColor = {
+export interface ConvertedColor {
   hex: string;
   rgb: string;
   hsl: string;
@@ -49,7 +49,7 @@ export type ConvertedColor = {
    */
   contrastWhite: number;
   contrastBlack: number;
-};
+}
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 

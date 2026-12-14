@@ -12,24 +12,24 @@ import { byteLength } from '@/lib/text';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type IconFile = { name: string; text: string };
+export interface IconFile { name: string; text: string }
 
-export type SpriteIcon = {
+export interface SpriteIcon {
   id: string;
   /** The file the symbol came from. */
   file: string;
   /** The icon on its own, for a preview. */
   preview: string;
   snippet: string;
-};
+}
 
-export type Sprite = {
+export interface Sprite {
   sprite: string;
   icons: SpriteIcon[];
   /** Sentences about files left out, renamed or given a default size. */
   notes: string[];
   bytes: number;
-};
+}
 
 /** Root attributes that only make sense on a standalone file, or that a symbol must not carry. */
 const DROPPED = new Set([
@@ -140,7 +140,7 @@ function viewBoxOf(root: RootTag): { viewBox: string; guessed: boolean } {
   return { viewBox: `0 0 ${size.width} ${size.height}`, guessed: size.source === 'default' };
 }
 
-type Prepared = { id: string; file: string; symbol: string; preview: string; guessed: boolean };
+interface Prepared { id: string; file: string; symbol: string; preview: string; guessed: boolean }
 
 async function prepareIcon(file: IconFile, id: string, options: Options): Promise<Prepared> {
   let original: RootTag;

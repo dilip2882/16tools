@@ -13,9 +13,9 @@ import { s } from './strings';
  * height: `x` and `y` are its top-left corner, measured from the top left of
  * the page, y growing downwards. Fractions stay true at any zoom and any DPI.
  */
-export type Mark = { x: number; y: number; width: number; height: number };
-export type Point = { x: number; y: number };
-export type Size = { width: number; height: number };
+export interface Mark { x: number; y: number; width: number; height: number }
+export interface Point { x: number; y: number }
+export interface Size { width: number; height: number }
 
 /** The crop box of a page in its own coordinates, and the clockwise turn it is shown with. */
 export type PageFrame = PageBox;
@@ -30,7 +30,7 @@ export type Direction = 'left' | 'right' | 'up' | 'down';
 /** The smallest side a mark may have: one hundredth of the page's. */
 export const MIN_MARK = 0.01;
 
-export type ResizeOptions = {
+export interface ResizeOptions {
   /** Smallest width and height, as fractions. Default `MIN_MARK` each. */
   min?: Size;
   /**
@@ -38,7 +38,7 @@ export type ResizeOptions = {
    * Without it each side moves freely.
    */
   ratio?: number;
-};
+}
 
 const clamp = (value: number, low: number, high: number) =>
   Math.min(Math.max(value, low), Math.max(low, high));
@@ -260,7 +260,7 @@ export function markToPixels(mark: Mark, pixels: Size): Mark {
 }
 
 /** Where to draw something in a page's own coordinates so that it fills a mark upright. */
-export type PageRect = {
+export interface PageRect {
   /** The corner that is shown at the mark's bottom left. */
   x: number;
   y: number;
@@ -269,7 +269,7 @@ export type PageRect = {
   height: number;
   /** Counter-clockwise turn, in degrees, that makes it read upright on the shown page. */
   angle: number;
-};
+}
 
 /**
  * A mark in the page's own coordinates: the page's crop box need not start at

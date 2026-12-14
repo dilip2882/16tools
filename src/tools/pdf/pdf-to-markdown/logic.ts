@@ -31,7 +31,7 @@ const SYMBOL_BULLET = /^[•◦▪▫‣⁃●○■□▸►✓✔➢➤�
 const TEXT_BULLET = /^[-*–—·]\s+(?=\S)/u;
 const NUMBERED = /^(\d{1,3})[.)]\s+(?=\S)/;
 
-type Marker = { ordered: boolean; number: number; length: number };
+interface Marker { ordered: boolean; number: number; length: number }
 
 /** The list marker a line starts with, if any. */
 export function listMarker(text: string): Marker | null {

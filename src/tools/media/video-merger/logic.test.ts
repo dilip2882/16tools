@@ -38,7 +38,7 @@ const AVCC = [1, 0x42, 0xc0, 0x1e, 0xff, 0xe1, 0, 4, 0x67, 0x42, 0xc0, 0x1e, 1, 
 const ASC = new Uint8Array([0x11, 0x90]);
 const PRIMING = 2112;
 
-type ClipOptions = {
+interface ClipOptions {
   frames: number;
   width?: number;
   height?: number;
@@ -46,7 +46,7 @@ type ClipOptions = {
   audio?: boolean;
   channels?: number;
   avcc?: number[];
-};
+}
 
 /** A 30 fps H.264 clip of fake pictures, with AAC sound if asked: enough for anything that copies. */
 async function clipBytes(options: ClipOptions): Promise<Uint8Array> {

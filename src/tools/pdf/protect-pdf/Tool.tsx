@@ -84,9 +84,9 @@ const CHANGING = {
   custom: s.changeCustom,
 };
 
-type Loaded = { file: File; state: SecurityState };
-type Busy = { phase: 'reading' | Phase; fraction: number | null };
-type Done = { name: string; blob: Blob; mode: Mode };
+interface Loaded { file: File; state: SecurityState }
+interface Busy { phase: 'reading' | Phase; fraction: number | null }
+interface Done { name: string; blob: Blob; mode: Mode }
 
 function stateText(state: SecurityState): string {
   if (state.protection === 'none') return s.stateNone;

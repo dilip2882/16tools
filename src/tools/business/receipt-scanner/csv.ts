@@ -12,18 +12,18 @@ import { s } from './strings';
  * a phone names every photo taken from the page "image.jpg", so the name alone does not
  * tie a line item to its receipt.
  */
-export type ReceiptRow = {
+export interface ReceiptRow {
   receipt: number;
   file: string;
   values: Readonly<Record<FieldKey, string>>;
-};
-export type ItemRow = {
+}
+export interface ItemRow {
   receipt: number;
   file: string;
   description: string;
   quantity: string;
   amount: string;
-};
+}
 
 /** Text a spreadsheet would run as a formula is kept as text, as the site's other CSV writers do. */
 export function csvCell(text: string): string {

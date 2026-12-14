@@ -3,11 +3,11 @@ import { exposeWorker, transfer } from '@/lib/worker';
 import { workbookToCsv, type CsvFile } from './logic';
 import type { Options } from './options';
 
-export type ConvertOutcome = {
+export interface ConvertOutcome {
   files: CsvFile[];
   /** A ToolError loses its detail crossing out of a worker, so it travels as data. */
   failure?: { message: string; detail?: string };
-};
+}
 
 const api = {
   /** Reads the workbook here, so a large one never blocks the page and Cancel can end it. */

@@ -2,9 +2,9 @@ import { formatBytes, formatNumber } from '@/lib/format';
 import type { Readout, ReadoutRow } from '@/lib/readout';
 import { s } from './strings';
 
-export type CompareOptions = { hashes: boolean };
+export interface CompareOptions { hashes: boolean }
 
-export type FileComparison = {
+export interface FileComparison {
   sizeA: number;
   sizeB: number;
   identical: boolean;
@@ -19,7 +19,7 @@ export type FileComparison = {
   /** Hex SHA-256 digests, when asked for. */
   sha256A: string | null;
   sha256B: string | null;
-};
+}
 
 /** "0x0000_1a2f" style offset, padded to eight digits. */
 export function hexOffset(offset: number): string {

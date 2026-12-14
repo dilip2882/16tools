@@ -17,14 +17,14 @@ import { pipeTable } from './table';
 
 export { tidyPastedHtml, unwrapRedirect } from './office';
 
-export type MarkdownStyle = {
+export interface MarkdownStyle {
   /** `atx` writes `# Title`; `setext` underlines levels 1 and 2. */
   headingStyle: 'atx' | 'setext';
   bullet: '-' | '*' | '+';
   codeBlock: 'fenced' | 'indented';
   /** Pipe tables and ~~strikethrough~~. Without it, tables stay as HTML. */
   gfm: boolean;
-};
+}
 
 export type HtmlToMarkdownOptions = MarkdownStyle & {
   /** Keep images as Markdown images, or leave them out. */
@@ -33,7 +33,7 @@ export type HtmlToMarkdownOptions = MarkdownStyle & {
   tidy: boolean;
 };
 
-export type HtmlToMarkdownResult = {
+export interface HtmlToMarkdownResult {
   markdown: string;
   /** Elements or attributes the sanitiser took out (scripts, forms, handlers…). */
   removed: number;
@@ -44,7 +44,7 @@ export type HtmlToMarkdownResult = {
    * copied on (Word puts pasted pictures there). Nobody else can open them.
    */
   localImages: number;
-};
+}
 
 /** Deeper nesting than this is refused: the converter recurses once per level. */
 export const MAX_DEPTH = 512;

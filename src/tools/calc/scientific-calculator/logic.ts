@@ -10,21 +10,21 @@ export const MAX_LENGTH = 300;
 export const DIGITS = 12;
 
 /** A result as plain data, so it can cross from the worker and come back as `ans`. */
-export type Answer = { re: number; im: number };
+export interface Answer { re: number; im: number }
 
-export type Evaluation = { text: string; answer: Answer; complex: boolean };
+export interface Evaluation { text: string; answer: Answer; complex: boolean }
 
 type Value = number | Complex;
 
 /** The parts of a mathjs syntax tree this calculator reads. Anything else is refused. */
-type Node = {
+interface Node {
   type: string;
   value?: unknown;
   name?: string;
   fn?: unknown;
   args?: Node[];
   content?: Node;
-};
+}
 
 const CONSTANTS: Record<string, number> = {
   pi: Math.PI,

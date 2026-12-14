@@ -3,7 +3,7 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Converted = { output: string; tone: 'ok' | 'warn'; summary: string };
+export interface Converted { output: string; tone: 'ok' | 'warn'; summary: string }
 
 export function convertDelimiter(input: string, options: Options): Converted {
   const table = parseTable(input, options.from);

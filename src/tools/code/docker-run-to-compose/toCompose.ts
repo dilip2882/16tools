@@ -6,12 +6,12 @@ import { toYaml, type YamlMap, type YamlValue } from './yaml';
 
 type Service = YamlMap;
 
-type Context = {
+interface Context {
   service: Service;
   volumes: YamlMap;
   networks: YamlMap;
   notes: string[];
-};
+}
 
 type Handler = (context: Context, value: string, option: string) => void;
 
@@ -135,7 +135,7 @@ const ulimit: Handler = ({ service }, value) => {
   }
 };
 
-type Spec = { names: string[]; value: boolean; handle: Handler };
+interface Spec { names: string[]; value: boolean; handle: Handler }
 
 const spec = (names: string, value: boolean, handle: Handler): Spec => ({
   names: names.split(' '),

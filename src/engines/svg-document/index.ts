@@ -2,18 +2,18 @@ import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
 /** One attribute of the root tag, with where its source text sits in the document. */
-export type RootAttribute = { name: string; value: string; start: number; end: number };
+export interface RootAttribute { name: string; value: string; start: number; end: number }
 
 /** The opening tag of a document's first element. `end` is the index just past its `>`. */
-export type RootTag = {
+export interface RootTag {
   name: string;
   attributes: RootAttribute[];
   start: number;
   end: number;
   selfClosing: boolean;
-};
+}
 
-export type ViewBox = { minX: number; minY: number; width: number; height: number };
+export interface ViewBox { minX: number; minY: number; width: number; height: number }
 
 /**
  * Where an intrinsic size came from: both `width` and `height`, one of them
@@ -22,7 +22,7 @@ export type ViewBox = { minX: number; minY: number; width: number; height: numbe
  */
 export type SizeSource = 'attributes' | 'mixed' | 'viewBox' | 'default';
 
-export type IntrinsicSize = { width: number; height: number; source: SizeSource };
+export interface IntrinsicSize { width: number; height: number; source: SizeSource }
 
 export const DEFAULT_WIDTH = 300;
 export const DEFAULT_HEIGHT = 150;

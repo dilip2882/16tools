@@ -11,13 +11,13 @@ export const MAX_RANGE_LENGTH = 2048;
 
 export type Identifier = string | number;
 
-export type SemVer = {
+export interface SemVer {
   major: number;
   minor: number;
   patch: number;
   prerelease: Identifier[];
   build: string[];
-};
+}
 
 const NUMERIC = /^(0|[1-9]\d*)$/;
 const ALNUM = /^[0-9A-Za-z-]+$/;
@@ -267,12 +267,12 @@ export type Comparator = { operator: Operator; version: SemVer } | { operator: '
 
 const ANY: Comparator = { operator: 'any' };
 
-type PartialVersion = {
+interface PartialVersion {
   major: number | null;
   minor: number | null;
   patch: number | null;
   prerelease: Identifier[];
-};
+}
 
 const X = /^[xX*]$/;
 

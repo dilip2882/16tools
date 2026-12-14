@@ -32,7 +32,7 @@ import { s } from './strings';
 /** Sound decoded at the rate both sound encoders take, so it is never resampled again. */
 const SOUND_RATE = 48000;
 
-export type Clip = { audio: AudioData; seconds: number; levels: Float32Array };
+export interface Clip { audio: AudioData; seconds: number; levels: Float32Array }
 
 /** Decodes the clip and measures its loudness for the waveform. */
 export async function readClip(file: File, signal: AbortSignal): Promise<Clip> {
@@ -210,11 +210,11 @@ export function createPainter(input: {
   };
 }
 
-export type AudiogramContext = {
+export interface AudiogramContext {
   signal: AbortSignal;
   onStage: (stage: 'encode' | 'record', seconds: number) => void;
   onProgress: (fraction: number) => void;
-};
+}
 
 /** Makes the video: every frame painted, the clip as its sound track, ending together. */
 export async function makeAudiogram(

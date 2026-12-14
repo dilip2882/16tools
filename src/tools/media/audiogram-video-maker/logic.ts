@@ -64,7 +64,7 @@ export function splitInputs<T extends { name: string; type: string }>(
 
 /* ---------------------------------------------------------------- Timed captions (SRT, WebVTT) */
 
-export type Cue = { start: number; end: number; text: string };
+export interface Cue { start: number; end: number; text: string }
 
 const TIME = /^(?:(\d{1,3}):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?$/;
 
@@ -250,10 +250,10 @@ export function wrapText(
   return kept;
 }
 
-export type Box = { x: number; y: number; width: number; height: number };
+export interface Box { x: number; y: number; width: number; height: number }
 export type TextBlock = Box & { size: number; lines: number };
 
-export type Layout = {
+export interface Layout {
   cover: Box | null;
   align: 'center' | 'left';
   title: TextBlock;
@@ -262,7 +262,7 @@ export type Layout = {
   subtitle: TextBlock;
   wave: Box;
   time: TextBlock | null;
-};
+}
 
 const LINE = 1.25;
 
@@ -419,14 +419,14 @@ export function barCount(waveWidth: number, unit: number): number {
 
 /* ------------------------------------------------------------------------------------- Plan */
 
-export type AudiogramPlan = {
+export interface AudiogramPlan {
   width: number;
   height: number;
   frameRate: number;
   seconds: number;
   frames: number;
   estimatedBytes: number;
-};
+}
 
 /** The video's shape for a clip of `seconds`. Throws the person's words for a clip too long. */
 export function planAudiogram(seconds: number, options: Options): AudiogramPlan {

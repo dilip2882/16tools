@@ -3,13 +3,13 @@ import { ToolError } from '@/lib/errors';
 import type { Readout, ReadoutRow } from '@/lib/readout';
 import { s } from './strings';
 
-export type DecodedJwt = {
+export interface DecodedJwt {
   header: Record<string, unknown>;
   payload: Record<string, unknown>;
   signature: string;
   /** Number of bytes in the decoded signature, or null if it is not valid Base64URL. */
   signatureBytes: number | null;
-};
+}
 
 const BASE64URL = /^[A-Za-z0-9_-]*={0,2}$/;
 
@@ -113,7 +113,7 @@ function formatDate(seconds: number): string {
   return new Date(seconds * 1000).toISOString().replace('T', ' ').replace('.000Z', ' UTC');
 }
 
-export type Validity = { tone: 'ok' | 'warn' | 'danger'; text: string };
+export interface Validity { tone: 'ok' | 'warn' | 'danger'; text: string }
 
 /** Why a time claim that is present cannot be read as a time. */
 function unreadable(name: 'exp' | 'nbf', value: unknown): string {

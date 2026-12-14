@@ -117,9 +117,9 @@ export function standardQuantile(p: number): number {
   return z;
 }
 
-export type Region = { from: number; to: number };
+export interface Region { from: number; to: number }
 
-export type Result = {
+export interface Result {
   find: Inputs['find'];
   /** The probability asked for. */
   probability: number;
@@ -131,7 +131,7 @@ export type Result = {
   values: number[];
   /** The shaded part of the real line (endpoints may be infinite). */
   regions: Region[];
-};
+}
 
 function check(inputs: Inputs): void {
   const { mean, sd } = inputs;
@@ -368,7 +368,7 @@ export function calculate(inputs: Inputs): Readout {
   };
 }
 
-export type Curve = {
+export interface Curve {
   width: number;
   height: number;
   baseline: number;
@@ -380,7 +380,7 @@ export type Curve = {
   ticks: { at: number; label: string }[];
   /** The marked values of x, as positions. */
   marks: number[];
-};
+}
 
 const WIDTH = 600;
 const HEIGHT = 220;

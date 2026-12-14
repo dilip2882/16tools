@@ -13,14 +13,14 @@
  * safe. It returns facts, not sentences: tools word them.
  */
 
-export type JsonPosition = {
+export interface JsonPosition {
   /** Offset in UTF-16 code units, as `String.prototype.slice` counts. */
   offset: number;
   /** 1-based line. `\n`, `\r\n` and a lone `\r` each end a line. */
   line: number;
   /** 1-based column, counted in Unicode code points. A tab counts as one. */
   column: number;
-};
+}
 
 export type JsonValueType = 'object' | 'array' | 'string' | 'number' | 'boolean' | 'null';
 
@@ -56,7 +56,7 @@ export type JsonSyntaxErrorCode =
 export type JsonExpectation =
   'value' | 'key' | 'colon' | 'commaOrCloseObject' | 'commaOrCloseArray' | 'end';
 
-export type JsonSyntaxError = {
+export interface JsonSyntaxError {
   code: JsonSyntaxErrorCode;
   at: JsonPosition;
   expected: JsonExpectation;
@@ -68,20 +68,20 @@ export type JsonSyntaxError = {
   numberReason?: BadNumberReason;
   /** Where the string started, for errors inside a string. */
   stringStart?: JsonPosition;
-};
+}
 
 export type JsonWarningCode = 'duplicateKey' | 'unsafeInteger' | 'numberOverflow' | 'loneSurrogate';
 
-export type JsonWarning = {
+export interface JsonWarning {
   code: JsonWarningCode;
   at: JsonPosition;
   /** The key, for `duplicateKey`; the number as written, for number warnings. */
   text: string;
   /** The JSON path of the object or value concerned, such as `$.items[2]`. */
   path: string;
-};
+}
 
-export type JsonStats = {
+export interface JsonStats {
   root: JsonValueType;
   /** Every value, containers included. */
   values: number;
@@ -95,19 +95,19 @@ export type JsonStats = {
   keys: number;
   /** Deepest nesting of containers. A scalar root is 0; `{}` is 1. */
   maxDepth: number;
-};
+}
 
-export type JsonParseOptions = {
+export interface JsonParseOptions {
   /** Build and return the parsed value. Turn off to only check and count. Default true. */
   keepValue?: boolean;
   /** Most warnings to keep. The counts in `warningCounts` are always complete. Default 1000. */
   maxWarnings?: number;
-};
+}
 
-type Base = {
+interface Base {
   warnings: JsonWarning[];
   warningCounts: Record<JsonWarningCode, number>;
-};
+}
 
 export type JsonParseResult =
   | (Base & { ok: true; value: unknown; stats: JsonStats })
@@ -238,7 +238,7 @@ export function childPath(parent: string, key: string | number): string {
     : `${parent}[${JSON.stringify(key)}]`;
 }
 
-type Frame = {
+interface Frame {
   kind: '{' | '[';
   openOffset: number;
   /** start: just opened; key: after a key; colon: after ':'; value: after a value; comma: after ','. */
@@ -251,7 +251,7 @@ type Frame = {
   parent: Frame | undefined;
   /** This container's key or index in its parent. */
   keyInParent: string | number;
-};
+}
 
 /** Built only when a warning needs it: most documents never pay for paths. */
 function framePath(frame: Frame | undefined): string {

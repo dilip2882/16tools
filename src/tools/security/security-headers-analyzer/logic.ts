@@ -5,23 +5,23 @@ import { s } from './strings';
 
 export type Status = 'good' | 'warn' | 'bad' | 'info';
 
-export type Finding = {
+export interface Finding {
   /** The header the finding is about, as it is usually written. */
   header: string;
   status: Status;
   message: string;
   /** A header line that would fix it, when there is a standard one. */
   fix?: string;
-};
+}
 
-export type ParsedHeaders = {
+export interface ParsedHeaders {
   /** Lower-case name to every value it was sent with, in order. */
   headers: Map<string, string[]>;
   /** Number of HTTP responses in the paste (a redirect chain has several). */
   responses: number;
   /** Lines that were neither a header, a status line nor blank. */
   ignored: number;
-};
+}
 
 const NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
 const STATUS_LINE = /^HTTP\/\d(?:\.\d)?\s+\d{3}\b/i;

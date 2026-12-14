@@ -411,7 +411,7 @@ export function decodeText(text: string, options: Options): Uint8Array {
   }
 }
 
-export type CodecResult = { output: string; note?: string };
+export interface CodecResult { output: string; note?: string }
 
 const toHex = (bytes: Uint8Array) =>
   formatNumbers(bytes, { radix: 'hex', separator: ' ', minDigits: 2 });

@@ -225,7 +225,7 @@ export function resetCanvasPixels(): void {
   canvasPixels = undefined;
 }
 
-type PixelSize = { width: number; height: number };
+interface PixelSize { width: number; height: number }
 
 /**
  * The canvases to halve through before the final draw, so that no single draw shrinks either side

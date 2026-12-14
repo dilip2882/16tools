@@ -23,7 +23,7 @@ export type BlockKind =
   | 'trailer'
   | 'other';
 
-export type Block = { kind: BlockKind; start: number; end: number; label: string };
+export interface Block { kind: BlockKind; start: number; end: number; label: string }
 
 const ascii = (bytes: Uint8Array, start: number, length: number) =>
   String.fromCharCode(...bytes.subarray(start, start + length));
@@ -207,12 +207,12 @@ export function exifTiff(bytes: Uint8Array, blocks: Block[], container: ImageCon
   );
 }
 
-export type StripOptions = { keepOrientation: boolean; keepColorProfile: boolean };
-export type StripResult = {
+export interface StripOptions { keepOrientation: boolean; keepColorProfile: boolean }
+export interface StripResult {
   bytes: Uint8Array<ArrayBuffer>;
   removed: BlockKind[];
   orientation: number | null;
-};
+}
 
 const METADATA: ReadonlySet<BlockKind> = new Set([
   'exif',

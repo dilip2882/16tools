@@ -1,22 +1,22 @@
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
-export type LedgerColumn = {
+export interface LedgerColumn {
   label: string;
   /** Relative width: the columns share the page width in proportion. */
   width: number;
   /** Right-aligned, for figures. */
   numeric?: boolean;
-};
+}
 
-export type LedgerAttachment = {
+export interface LedgerAttachment {
   kind: 'jpeg' | 'png' | 'pdf';
   bytes: Uint8Array;
   /** The file's name, shown on its page and in error messages. */
   name: string;
-};
+}
 
-export type LedgerDocument = {
+export interface LedgerDocument {
   pageSize: 'a4' | 'letter';
   title: string;
   subtitle?: string;
@@ -31,7 +31,7 @@ export type LedgerDocument = {
   notes: { label: string; text: string }[];
   /** Receipts and other documents appended after the report, one image per page or every page of a PDF. */
   attachments: LedgerAttachment[];
-};
+}
 
 const PAGE_SIZES = { a4: [595.28, 841.89], letter: [612, 792] } as const;
 const MARGIN = 48;

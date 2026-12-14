@@ -4,7 +4,7 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type RateResult = {
+export interface RateResult {
   profit: number;
   tax: number;
   revenue: number;
@@ -13,7 +13,7 @@ export type RateResult = {
   hourly: number;
   daily: number;
   weekly: number;
-};
+}
 
 const MAX_AMOUNT = 1e15;
 

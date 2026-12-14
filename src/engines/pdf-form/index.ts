@@ -39,7 +39,7 @@ export type FormFlag =
  */
 export type FormFieldValue = string | string[] | boolean | null;
 
-export type FormField = {
+export interface FormField {
   /** The fully qualified name, parts joined with dots. */
   name: string;
   kind: FormFieldKind;
@@ -55,9 +55,9 @@ export type FormField = {
   pages: number[];
   /** The field's description for people (/TU), shown by readers as a tooltip. */
   tooltip: string | null;
-};
+}
 
-export type PdfForm = {
+export interface PdfForm {
   fields: FormField[];
   pageCount: number;
   /** The form also carries XFA, which pdf-lib does not read or write. */
@@ -66,16 +66,16 @@ export type PdfForm = {
   needAppearances: boolean;
   /** More fields than `MAX_FIELDS`: only the first ones are listed. */
   truncated: boolean;
-};
+}
 
-export type FieldFill = { name: string; value: FormFieldValue };
+export interface FieldFill { name: string; value: FormFieldValue }
 
-export type FillOptions = {
+export interface FillOptions {
   /** Draw every field into its page and remove the form. */
   flatten: boolean;
-};
+}
 
-export type FillResult = {
+export interface FillResult {
   bytes: Uint8Array;
   /**
    * Fields whose new value has characters the built-in font cannot draw. They
@@ -83,7 +83,7 @@ export type FillResult = {
    * it. Always empty when flattening, which refuses such values instead.
    */
   readerDrawn: string[];
-};
+}
 
 /** Most fields read; a form with more is marked `truncated`. */
 export const MAX_FIELDS = 5000;

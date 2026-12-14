@@ -7,12 +7,12 @@ import { s } from './strings';
  * in a worker with a time limit, since any of these can take exponential time on a hostile pattern.
  */
 
-export type RegexFlags = {
+export interface RegexFlags {
   ignoreCase?: boolean;
   multiline?: boolean;
   dotAll?: boolean;
   unicode?: boolean;
-};
+}
 
 /** The flag letters for the options, always including g. */
 export function flagsFor(options: RegexFlags): string {
@@ -54,7 +54,7 @@ export function groupNames(regex: RegExp): string[] {
   return groups ? Object.keys(groups) : [];
 }
 
-export type Match = {
+export interface Match {
   /** Offset in UTF-16 code units. */
   index: number;
   text: string;
@@ -62,9 +62,9 @@ export type Match = {
   groups: (string | undefined)[];
   /** Named groups; a null-prototype record, so a group called __proto__ is safe. */
   named: Record<string, string | undefined>;
-};
+}
 
-export type MatchList = { matches: Match[]; truncated: boolean };
+export interface MatchList { matches: Match[]; truncated: boolean }
 
 function withGlobal(regex: RegExp): RegExp {
   return new RegExp(regex.source, regex.flags.includes('g') ? regex.flags : `${regex.flags}g`);
@@ -99,11 +99,11 @@ export function findMatches(regex: RegExp, text: string, limit = Infinity): Matc
   }
 }
 
-export type SplitResult = {
+export interface SplitResult {
   /** The text between delimiters: always one more than `delimiters`. */
   pieces: string[];
   delimiters: string[];
-};
+}
 
 /**
  * Splits text where the pattern matches, with the semantics of String.prototype.split for a

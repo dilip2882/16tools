@@ -10,10 +10,10 @@ export const SCREEN = { width: 1080, height: 1920 } as const;
 /** Largest frame side taken, the most any browser can draw on a canvas. */
 export const MAX_SIDE = 16_384;
 
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Rect { x: number; y: number; width: number; height: number }
 
 /** How far in from each edge of the 1080 × 1920 screen the app's own interface reaches. */
-export type Margins = { top: number; right: number; bottom: number; left: number };
+export interface Margins { top: number; right: number; bottom: number; left: number }
 
 export type Platform = Exclude<PlatformChoice, 'all'>;
 
@@ -64,7 +64,7 @@ export function safeArea(platform: PlatformChoice): Rect {
   };
 }
 
-export type Zone = { id: 'top' | 'bottom' | 'left' | 'right'; rect: Rect; label: string };
+export interface Zone { id: 'top' | 'bottom' | 'left' | 'right'; rect: Rect; label: string }
 
 /** The covered parts of the screen, as four bands around the safe area, each with its name. */
 export function coveredZones(platform: PlatformChoice): Zone[] {
@@ -97,7 +97,7 @@ export function checkFrameSize(width: number, height: number): void {
 }
 
 /** Where a frame sits on the 9:16 screen: its scale and its top-left corner, in screen pixels. */
-export type Placement = { scale: number; x: number; y: number; width: number; height: number };
+export interface Placement { scale: number; x: number; y: number; width: number; height: number }
 
 export function placeFrame(width: number, height: number, fit: FitChoice): Placement {
   checkFrameSize(width, height);

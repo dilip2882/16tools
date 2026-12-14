@@ -24,7 +24,7 @@ const ZERO = rational(0n);
 const ONE = rational(1n);
 
 /** A system as an augmented matrix [A | b] with a name for each column of A. */
-export type System = { names: string[]; augmented: Matrix };
+export interface System { names: string[]; augmented: Matrix }
 
 const NUMBER = String.raw`(\d+(?:\.\d*)?|\.\d+)`;
 const TERM = new RegExp(
@@ -32,7 +32,7 @@ const TERM = new RegExp(
   'u',
 );
 
-type Side = { coefficients: Map<string, Rational>; constant: Rational };
+interface Side { coefficients: Map<string, Rational>; constant: Rational }
 
 function number(text: string, line: number): Rational {
   if (text.replaceAll(/^0+|\./g, '').length > MAX_DIGITS) throw new ToolError(s.numberTooLong(line));
@@ -168,13 +168,13 @@ export type Solution =
   | { kind: 'infinite'; free: number[]; constant: Rational[]; dependence: Rational[][] }
   | { kind: 'none'; row: Rational[] };
 
-export type Solved = {
+export interface Solved {
   solution: Solution;
   reduced: Matrix;
   steps: RowStep[];
   rankA: number;
   rankAugmented: number;
-};
+}
 
 export function solveSystem(system: System): Solved {
   const n = system.names.length;

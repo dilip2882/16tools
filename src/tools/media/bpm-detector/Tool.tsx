@@ -37,7 +37,7 @@ async function sampleFile(signal: AbortSignal): Promise<File> {
   return new File([bytes as Uint8Array<ArrayBuffer>], s.sampleName, { type: 'audio/wav' });
 }
 
-type Analysed = { name: string; rhythm: Rhythm };
+interface Analysed { name: string; rhythm: Rhythm }
 
 /*
  * A custom layout: the estimate sits beside a player and a tap pad, which

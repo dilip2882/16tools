@@ -4,14 +4,14 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { onSaveFailure } from '@/lib/storage';
 
 type ToastTone = 'neutral' | 'ok' | 'danger';
-type ToastAction = { label: string; run: () => void };
-type ToastItem = {
+interface ToastAction { label: string; run: () => void }
+interface ToastItem {
   id: number;
   message: string;
   tone: ToastTone;
   action?: ToastAction;
   leaving?: boolean;
-};
+}
 
 let items: readonly ToastItem[] = [];
 let nextId = 1;

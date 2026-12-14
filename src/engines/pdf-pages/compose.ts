@@ -75,7 +75,7 @@ export async function composePages(
 }
 
 /** A file to take pages from: `id` is what a `PlannedPage` names as its source. */
-export type SourceData = { id: string; name?: string; data: Uint8Array | ArrayBuffer };
+export interface SourceData { id: string; name?: string; data: Uint8Array | ArrayBuffer }
 
 /**
  * Writes one PDF per part from the pages planned for it (`planPages`). Each

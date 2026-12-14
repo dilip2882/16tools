@@ -5,14 +5,14 @@ import { s } from './strings';
 
 export type Form = Options['form'];
 
-export type Change = {
+export interface Change {
   /** The character as written, with any marks that belong to it. */
   from: string;
   to: string;
   count: number;
-};
+}
 
-export type Normalized = {
+export interface Normalized {
   output: string;
   /** Characters (as a reader sees them) that are written differently after normalizing. */
   changed: number;
@@ -20,7 +20,7 @@ export type Normalized = {
   changes: Change[];
   codePointsBefore: number;
   codePointsAfter: number;
-};
+}
 
 /** The table stops here; a text can hold thousands of different changes. */
 export const MAX_ROWS = 300;

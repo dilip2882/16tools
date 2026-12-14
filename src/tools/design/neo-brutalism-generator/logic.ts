@@ -3,7 +3,7 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 
 export type Properties = Record<string, string>;
-export type State = { selector: string; properties: Properties };
+export interface State { selector: string; properties: Properties }
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, Math.round(value)));

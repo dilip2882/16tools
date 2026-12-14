@@ -15,7 +15,7 @@ export type GithubKind =
   | 'issue'
   | 'section';
 
-export type GithubTarget = {
+export interface GithubTarget {
   owner: string;
   repo: string;
   kind: GithubKind;
@@ -26,7 +26,7 @@ export type GithubTarget = {
   lines: { start: number; end: number } | null;
   number: number | null;
   section: string | null;
-};
+}
 
 const MAX_LENGTH = 4096;
 const OWNER = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/;

@@ -103,7 +103,7 @@ export function transitionLength(
   return Math.max(0, Math.min(options.transitionSeconds, options.seconds / 2));
 }
 
-export type Layer = { index: number; alpha: number; x: number };
+export interface Layer { index: number; alpha: number; x: number }
 
 const ease = (p: number) => p * p * (3 - 2 * p);
 
@@ -163,7 +163,7 @@ export function neededAt(
   return [...new Set([...shown, current, ...upcoming])];
 }
 
-export type Placement = {
+export interface Placement {
   sx: number;
   sy: number;
   sw: number;
@@ -172,7 +172,7 @@ export type Placement = {
   dy: number;
   dw: number;
   dh: number;
-};
+}
 
 /**
  * Where a picture of `sw` × `sh` goes in a frame of `dw` × `dh`: the whole picture, centred and
@@ -198,7 +198,7 @@ export function placeImage(
   return { sx: 0, sy: 0, sw, sh, dx: (dw - w) / 2, dy: (dh - h) / 2, dw: w, dh: h };
 }
 
-export type SlideshowPlan = {
+export interface SlideshowPlan {
   width: number;
   height: number;
   frameRate: number;
@@ -206,7 +206,7 @@ export type SlideshowPlan = {
   frames: number;
   transitionSeconds: number;
   estimatedBytes: number;
-};
+}
 
 /**
  * The slideshow's shape for `count` images: length, frames and the largest likely size. Throws

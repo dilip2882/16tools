@@ -38,13 +38,13 @@ const worker = createWorkerClient<LevelsWorkerApi>(
 
 const MAX_DECODE_BYTES = 512 * 1024 * 1024;
 
-type Inspection = {
+interface Inspection {
   name: string;
   size: number;
   info: ContainerInfo;
   levels: Levels | null;
   decodeFailed: boolean;
-};
+}
 
 /** A short sample: a WAV of a gliding tone, made here, so its headers are real. */
 function sampleFile(): File {

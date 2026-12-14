@@ -13,7 +13,7 @@
 import type { PageLayout, PlacedRun, Rule } from '@/engines/pdf-text';
 
 /** A table's cells, as boundaries: its outer edges and the lines between columns and rows. */
-export type Grid = {
+export interface Grid {
   left: number;
   right: number;
   top: number;
@@ -22,9 +22,9 @@ export type Grid = {
   columns: number[];
   /** y of each boundary between two rows, ascending, strictly inside top..bottom. */
   rows: number[];
-};
+}
 
-export type Table = {
+export interface Table {
   grid: Grid;
   /** Found from drawn lines rather than from whitespace. */
   ruled: boolean;
@@ -36,10 +36,10 @@ export type Table = {
    * rest, and the person is told.
    */
   columnsFound?: number;
-};
+}
 
 /** A piece of one string, after splitting at wide runs of spaces. */
-export type Piece = {
+export interface Piece {
   text: string;
   x0: number;
   x1: number;
@@ -47,21 +47,21 @@ export type Piece = {
   baseline: number;
   top: number;
   bottom: number;
-};
+}
 
 /** Pieces of one line that sit close enough together to read as one cell's text. */
-export type Fragment = { text: string; x0: number; x1: number; parts: Piece[] };
+export interface Fragment { text: string; x0: number; x1: number; parts: Piece[] }
 
-export type Line = {
+export interface Line {
   top: number;
   bottom: number;
   baseline: number;
   size: number;
   /** Left to right. */
   fragments: Fragment[];
-};
+}
 
-export type PageText = {
+export interface PageText {
   /** Top to bottom. */
   lines: Line[];
   /** Strings left out because their position or size is unusable (not finite, no size). */
@@ -70,7 +70,7 @@ export type PageText = {
   turned: number;
   /** Strings past MAX_RUNS, not read. */
   skipped: number;
-};
+}
 
 /** The most strings of one page that are read. */
 export const MAX_RUNS = 50_000;
@@ -257,7 +257,7 @@ export function lineMiddle(line: Line): number {
   return line.baseline - line.size * 0.3;
 }
 
-type Segment = { at: number; from: number; to: number };
+interface Segment { at: number; from: number; to: number }
 
 /** Collinear, overlapping or touching rules of one axis become one. */
 function mergeRules(rules: readonly Rule[], axis: 'h' | 'v'): Segment[] {
@@ -314,7 +314,7 @@ function snap(values: number[]): number[] {
   return result;
 }
 
-type Box = { left: number; right: number; top: number; bottom: number; xs: number[]; ys: number[] };
+interface Box { left: number; right: number; top: number; bottom: number; xs: number[]; ys: number[] }
 
 /** Groups of horizontal and vertical rules that meet, as boxes with their inner lines. */
 function ruledBoxes(rules: readonly Rule[]): Box[] {
@@ -765,7 +765,7 @@ function ruledTable(box: Box, lines: readonly Line[]): Table | null {
   };
 }
 
-export type Detection = { tables: Table[]; text: PageText };
+export interface Detection { tables: Table[]; text: PageText }
 
 /**
  * Every table found on a page, top to bottom: ruled grids first (from drawn

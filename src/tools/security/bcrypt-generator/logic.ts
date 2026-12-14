@@ -11,13 +11,13 @@ export const MAX_VERIFY_COST = 16;
 /** Bcrypt reads at most this many bytes of the password. */
 export const MAX_PASSWORD_BYTES = 72;
 
-export type ParsedHash = {
+export interface ParsedHash {
   hash: string;
   version: string;
   cost: number;
   salt: string;
   digest: string;
-};
+}
 
 const HASH_PATTERN = /^\$(2[a-z]?)\$(\d{2})\$([./A-Za-z0-9]{22})([./A-Za-z0-9]{31})$/;
 const SUPPORTED_VERSIONS = new Set(['2a', '2b', '2y']);

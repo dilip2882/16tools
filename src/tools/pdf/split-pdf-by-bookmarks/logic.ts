@@ -5,7 +5,7 @@ import { readBookmarks, type Bookmark } from './outline';
 import { s } from './strings';
 
 /** One output file: pages `first` to `last`, zero-based and inclusive. */
-export type Section = { title: string; first: number; last: number; front: boolean };
+export interface Section { title: string; first: number; last: number; front: boolean }
 
 /** Longest file title kept, in characters as people count them. */
 const MAX_TITLE = 80;
@@ -87,7 +87,7 @@ export function sectionFileNames(sections: readonly Section[]): string[] {
   );
 }
 
-export type SectionFile = { name: string; data: Uint8Array<ArrayBuffer>; pages: number };
+export interface SectionFile { name: string; data: Uint8Array<ArrayBuffer>; pages: number }
 
 /** Counts for the file list: pages, and bookmarks at the top level. */
 export async function summarize(

@@ -34,7 +34,7 @@ import { s } from './strings';
 /** How often the page checks which speaker is sounding. */
 const TICK_MS = 100;
 
-type Running = { plan: SpeakerPlan; startedAt: number };
+interface Running { plan: SpeakerPlan; startedAt: number }
 
 function channelWords(output: OutputFacts | null): string {
   if (!output) return s.channelsUnknown;

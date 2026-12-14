@@ -49,10 +49,10 @@ export function renameFile(original: string, typed: string): string | null {
   return `${Array.from(stem).slice(0, MAX_STEM).join('')}${extension}`;
 }
 
-type Sized = { name: string; type?: string; size: number };
+interface Sized { name: string; type?: string; size: number }
 
 /** One input and what was made from it. */
-export type SizePair = { input: Sized; outputs: readonly Sized[] };
+export interface SizePair { input: Sized; outputs: readonly Sized[] }
 
 export type SizeStory =
   /** Each output is its input in the same format: a percentage means something. */

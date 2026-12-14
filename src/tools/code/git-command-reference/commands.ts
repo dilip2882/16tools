@@ -6,12 +6,12 @@ export type GroupId =
 
 export type Caution = 'rewrites' | 'destructive';
 
-export type Command = {
+export interface Command {
   group: GroupId;
   command: string;
   summary: string;
   caution?: Caution;
-};
+}
 
 export const GROUPS: readonly { id: GroupId; label: string }[] = [
   { id: 'start', label: s.gStart },

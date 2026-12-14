@@ -30,12 +30,12 @@ export async function countPages(data: Uint8Array | ArrayBuffer): Promise<number
   return (await openPdf(data)).getPageCount();
 }
 
-export type Hooks = {
+export interface Hooks {
   signal?: AbortSignal;
   rasterize?: Rasterizer;
   onProgress?: (done: number, total: number) => void;
   now?: Date;
-};
+}
 
 /** Prints the date on the chosen pages and returns the new file. */
 export async function stampDate(

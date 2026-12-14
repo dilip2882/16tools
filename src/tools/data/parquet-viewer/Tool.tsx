@@ -43,7 +43,7 @@ const exporter = createWorkerClient<ParquetWorkerApi>(
 const PAGE_SIZES = ['25', '50', '100'] as const;
 type PageSize = (typeof PAGE_SIZES)[number];
 
-type Opened = { id: number; blob: Blob; name: string; summary: ParquetSummary };
+interface Opened { id: number; blob: Blob; name: string; summary: ParquetSummary }
 type PageState =
   | { status: 'loading' }
   | { status: 'error'; error: unknown }

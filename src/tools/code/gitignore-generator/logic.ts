@@ -2,7 +2,7 @@ import { code } from '@/lib/strings';
 import { s } from './strings';
 import { TEMPLATES, type Template } from './templates';
 
-export type Gitignore = {
+export interface Gitignore {
   text: string;
   /** Templates that contributed (custom patterns count as one when present). */
   sections: number;
@@ -10,7 +10,7 @@ export type Gitignore = {
   patterns: number;
   /** Pattern lines left out because an earlier section already had them. */
   removed: number;
-};
+}
 
 function heading(label: string): string {
   return code`# ${label}`;

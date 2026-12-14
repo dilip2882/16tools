@@ -9,16 +9,16 @@ import {
 import { context2d, type CanvasLike } from '@/lib/files';
 
 /** RGBA pixels, row by row, four bytes each. */
-export type Pixels = { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number };
+export interface Pixels { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number }
 
 /** Most pixels a keying tool takes: two full copies of a 40 MP picture are about 320 MB. */
 export const MAX_KEYING_PIXELS = 40_000_000;
 
-export type EditPixelsOptions = {
+export interface EditPixelsOptions {
   signal?: AbortSignal;
   /** Called as each stage starts, for a progress label. */
   onStage?: (stage: 'decode' | 'edit' | 'encode') => void;
-};
+}
 
 /**
  * Decodes an image (upright, first frame), hands its RGBA pixels to `edit`, which may change them

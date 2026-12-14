@@ -4,7 +4,7 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type JoinSplitResult = { mode: 'join' | 'split'; output: string; count: number };
+export interface JoinSplitResult { mode: 'join' | 'split'; output: string; count: number }
 
 function tidy(items: readonly string[], options: Options): string[] {
   const trimmed = options.trim ? items.map(trimLine) : [...items];

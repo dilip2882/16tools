@@ -30,7 +30,7 @@ export function pagesToStamp(options: Options, pageCount: number): number[] {
   ].toSorted((a, b) => a - b);
 }
 
-export type Context = { fileName: string; pageCount: number; today: string };
+export interface Context { fileName: string; pageCount: number; today: string }
 
 /**
  * The texts for one page, slot by slot. `{page}` counts from `firstNumber` on
@@ -57,12 +57,12 @@ export async function countPages(data: Uint8Array | ArrayBuffer): Promise<number
   return (await openPdf(data)).getPageCount();
 }
 
-export type Hooks = {
+export interface Hooks {
   signal?: AbortSignal;
   rasterize?: Rasterizer;
   onProgress?: (done: number, total: number) => void;
   now?: Date;
-};
+}
 
 /** Writes the header and footer texts onto the chosen pages and returns the new file. */
 export async function addHeaderFooter(

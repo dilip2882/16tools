@@ -33,7 +33,7 @@ import {
 import { fields } from './options';
 import { s } from './strings';
 
-type Layer = { key: string; source: ImageBitmap; canvas: CanvasLike; opaque: boolean };
+interface Layer { key: string; source: ImageBitmap; canvas: CanvasLike; opaque: boolean }
 
 /** The cut-out at its drawn size, feathered: rebuilt only when the picture, size or level changes. */
 function buildLayer(source: ImageBitmap, width: number, height: number, sigma: number): Layer {

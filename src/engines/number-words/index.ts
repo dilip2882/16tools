@@ -21,17 +21,17 @@ export const MAX_WHOLE_DIGITS = 3 * (SCALES.length + 1);
 /** Decimals are read digit by digit; past this the result stops being useful. */
 export const MAX_DECIMAL_DIGITS = 100;
 
-export type WordsOptions = {
+export interface WordsOptions {
   /** British usage: "one hundred and five", "two thousand and ten". */
   and?: boolean;
-};
+}
 
-export type ParsedNumber = {
+export interface ParsedNumber {
   negative: boolean;
   whole: bigint;
   /** The digits after the decimal point exactly as written, possibly empty. */
   fraction: string;
-};
+}
 
 /**
  * Reads a decimal number written with digits. Grouping commas, spaces and

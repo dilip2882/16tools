@@ -20,9 +20,9 @@ export const MAX_SUBJECTS = 100;
 /** Subjects given a full report when several are compared. */
 export const MAX_DETAILED = 10;
 
-export type Check = { label: string; tone: Tone; text: string };
+export interface Check { label: string; tone: Tone; text: string }
 
-export type SubjectReport = {
+export interface SubjectReport {
   subject: string;
   characters: number;
   words: number;
@@ -32,7 +32,7 @@ export type SubjectReport = {
   checks: Check[];
   /** Checks whose tone is warn or danger. */
   issues: number;
-};
+}
 
 // A character drawn as emoji by default, one asked to be (U+FE0F), a flag or a
 // keycap. Symbols such as ® and ™ are pictographic but drawn as text.

@@ -65,9 +65,9 @@ const FLATTEN_DPI = 200;
 const FLATTEN_QUALITY = 0.9;
 
 /** A picture in use on the document, with the address the preview shows it from. */
-type Asset = { picture: Picture; url: string };
-type Progress = { fraction: number | null; label: string };
-type Saved = {
+interface Asset { picture: Picture; url: string }
+interface Progress { fraction: number | null; label: string }
+interface Saved {
   name: string;
   blob: Blob;
   signatures: number;
@@ -75,7 +75,7 @@ type Saved = {
   flattened: boolean;
   reduced: { count: number; dpi: number } | null;
   hadDigitalSignature: boolean;
-};
+}
 
 const dateOptions = fields.dateFormat.options as readonly {
   value: (typeof fields.dateFormat.options)[number]['value'];

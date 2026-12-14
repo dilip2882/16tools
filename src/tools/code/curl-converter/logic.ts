@@ -27,7 +27,7 @@ function describeUnsupported(kind: Unsupported): string {
   return kind === 'insecure' ? s.insecure : s.partType;
 }
 
-export type Conversion = { output: string; notes: string[] };
+export interface Conversion { output: string; notes: string[] }
 
 /** Turns a curl command into code for the chosen language, listing what did not carry over. */
 export function convertCurl(input: string, options: CurlConverterOptions): Conversion {

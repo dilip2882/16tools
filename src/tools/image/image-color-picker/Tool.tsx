@@ -38,7 +38,7 @@ import { s } from './strings';
 const CELL = 14;
 const LOUPE_SIZE = LOUPE_SPAN * CELL;
 
-type Picture = { pixels: Pixels; name: string };
+interface Picture { pixels: Pixels; name: string }
 
 export default function ImageColorPicker() {
   const { values, set } = useFieldValues(fields);

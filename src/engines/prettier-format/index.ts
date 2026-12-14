@@ -14,14 +14,14 @@ import { s } from './strings';
 
 export type PrettierLanguage = 'css' | 'html';
 
-export type PrettierOptions = {
+export interface PrettierOptions {
   /** Spaces per level, or 'tab' for one tab per level. */
   indent: 2 | 4 | 'tab';
   /** The line length Prettier tries to keep to. Default 80. */
   printWidth?: number;
   /** HTML only: put every attribute of a tag that does not fit on one line on its own line. */
   singleAttributePerLine?: boolean;
-};
+}
 
 type Plugin = NonNullable<PrettierFormatOptions['plugins']>[number];
 
@@ -60,10 +60,10 @@ const loadTypeScript = lazyLib(async () => {
   return [pluginOf(typescript), pluginOf(estree)];
 });
 
-type PrettierSyntaxError = {
+interface PrettierSyntaxError {
   loc?: { start?: { line?: number; column?: number } };
   message?: string;
-};
+}
 
 /** The first line of a parser message, without the "CssSyntaxError:" prefix or the "(1:3)" suffix. */
 function reasonOf(error: PrettierSyntaxError): string {
@@ -119,7 +119,7 @@ export async function formatWithPrettier(
 /** JavaScript (with JSX) or TypeScript (with TSX). */
 export type ScriptLanguage = 'javascript' | 'typescript';
 
-export type ScriptOptions = {
+export interface ScriptOptions {
   /** Spaces per level, or 'tab' for one tab per level. */
   indent: 2 | 4 | 'tab';
   /** The line length Prettier tries to keep to. Default 80. */
@@ -134,7 +134,7 @@ export type ScriptOptions = {
   arrowParens?: boolean;
   /** Spaces inside object braces: { a } rather than {a}. Default true. */
   bracketSpacing?: boolean;
-};
+}
 
 /**
  * Formats `source` as JavaScript or TypeScript. JSX is read in either. Throws

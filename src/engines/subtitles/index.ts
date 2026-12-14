@@ -34,14 +34,14 @@ export type SubtitleFormat = 'srt' | 'vtt' | 'ass';
 export type OutputFormat = SubtitleFormat | 'txt';
 
 /** One cue. Times in whole milliseconds; text uses `\n` and balanced `<i>`, `<b>`, `<u>` only. */
-export type Cue = { start: number; end: number; text: string };
+export interface Cue { start: number; end: number; text: string }
 
-export type ParsedSubtitles = {
+export interface ParsedSubtitles {
   format: SubtitleFormat;
   cues: Cue[];
   /** Cues whose timings were unreadable or ended before they started. */
   skipped: number;
-};
+}
 
 export const FORMAT_EXTENSIONS: Record<OutputFormat, string> = {
   srt: 'srt',
@@ -146,7 +146,7 @@ function splitFields(text: string, count: number): string[] {
   return fields;
 }
 
-type AssColumns = { count: number; start: number; end: number; text: number };
+interface AssColumns { count: number; start: number; end: number; text: number }
 
 function assColumns(format: readonly string[]): AssColumns | null {
   const start = format.indexOf('start');
@@ -278,14 +278,14 @@ export function cuesFromLines(text: string, durationMs: number): Cue[] {
   }));
 }
 
-export type Retimed = {
+export interface Retimed {
   /** Cues kept. */
   cues: number;
   /** Cues that would have ended before the start of the video, removed. */
   dropped: number;
   /** Cues that would have started before zero, now starting at zero. */
   clamped: number;
-};
+}
 
 function moveCue(start: number, end: number, map: TimeMap) {
   const newStart = Math.round(map(start));

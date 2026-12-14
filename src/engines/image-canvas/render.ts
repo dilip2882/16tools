@@ -218,12 +218,12 @@ export type ConvertOptions = RenderOptions & {
   signal?: AbortSignal;
 };
 
-export type Converted = {
+export interface Converted {
   blob: Blob;
   width: number;
   height: number;
   source: Pick<DecodedImage, 'width' | 'height' | 'format' | 'animated'>;
-};
+}
 
 /** Decode, redraw and encode one file, releasing every bitmap and canvas on the way out. */
 export async function convertImage(blob: Blob, options: ConvertOptions): Promise<Converted> {

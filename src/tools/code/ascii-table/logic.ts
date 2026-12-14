@@ -2,7 +2,7 @@ import type { Readout } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 
-export type AsciiRow = {
+export interface AsciiRow {
   code: number;
   dec: string;
   hex: string;
@@ -14,7 +14,7 @@ export type AsciiRow = {
   control: boolean;
   /** Searchable notations of a control character: ^C and, where one exists, \n. */
   notations: string[];
-};
+}
 
 const ABBREVIATIONS = [
   'NUL',

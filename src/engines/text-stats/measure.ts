@@ -1,6 +1,6 @@
 import { forEachGrapheme, graphemeCount, hasSegmenter, type SegmentOptions } from './segment';
 
-export type CharacterStats = {
+export interface CharacterStats {
   /** User-perceived characters (grapheme clusters). */
   characters: number;
   /** Characters that are not whitespace. */
@@ -16,7 +16,7 @@ export type CharacterStats = {
   /** UTF-16 code units: what JavaScript's `length` and many databases count. */
   utf16Units: number;
   utf8Bytes: number;
-};
+}
 
 const WHITESPACE = /^\s/u;
 const LETTER = /^\p{L}/u;
@@ -172,7 +172,7 @@ export function characterStats(text: string, options: SegmentOptions = {}): Char
   };
 }
 
-export type LineStats = {
+export interface LineStats {
   total: number;
   nonEmpty: number;
   /** Empty lines and lines holding only spaces or tabs. */
@@ -183,7 +183,7 @@ export type LineStats = {
   averageCharacters: number;
   endsWithLineBreak: boolean;
   endings: { lf: number; crlf: number; cr: number };
-};
+}
 
 export function lineStats(text: string, options: SegmentOptions = {}): LineStats {
   const len = text.length;

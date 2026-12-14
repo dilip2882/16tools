@@ -19,9 +19,9 @@ import type { PDFDocumentProxy } from '@/lib/vendor/pdfjs';
 import { createRenderQueue, type RenderJob } from './render-queue';
 import { canvasBytes, createLedger, memoryCeiling, thumbnailSize } from './thumbnail-budget';
 
-export type PageSize = { width: number; height: number };
+export interface PageSize { width: number; height: number }
 
-export type Thumbnails = {
+export interface Thumbnails {
   /** Starts looking after a cell. It must contain a `canvas` and a `[data-page-box]`. */
   watch(cell: HTMLElement, page: { source: string; pageIndex: number }): void;
   unwatch(cell: HTMLElement): void;
@@ -30,9 +30,9 @@ export type Thumbnails = {
   /** The size in points of a page that has been looked at, as it is displayed. */
   sizeOf(source: string, pageIndex: number): PageSize | undefined;
   destroy(): void;
-};
+}
 
-type Watched = { source: string; pageIndex: number; canvas: HTMLCanvasElement | null };
+interface Watched { source: string; pageIndex: number; canvas: HTMLCanvasElement | null }
 
 /** How long a cell stays near the screen before its thumbnail is started. */
 const SETTLE_MS = 70;

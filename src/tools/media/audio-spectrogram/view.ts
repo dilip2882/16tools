@@ -17,14 +17,14 @@ export const IMAGE = {
 export const WINDOW_SIZES = [512, 1024, 2048, 4096, 8192] as const;
 const LOWEST_LOG_HZ = 20;
 
-export type Analysis = {
+export interface Analysis {
   /** One grid per window size, so switching sizes needs no new work. */
   grids: Record<string, Spectrogram>;
   dominant: { frequency: number; levelDb: number; note: Note | null } | null;
   seconds: number;
   sampleRate: number;
   channels: number;
-};
+}
 
 /** The top of the picture in Hz: the chosen limit, or half the sample rate if lower. */
 export function upperFrequency(options: Options, sampleRate: number): number {
@@ -123,7 +123,7 @@ export function renderPlot(
   return pixels;
 }
 
-export type Tick = { position: number; label: string };
+export interface Tick { position: number; label: string }
 
 const frequencyLabel = (hz: number) =>
   hz >= 1000 ? s.kHzLabel(formatNumber(hz / 1000, 1)) : formatNumber(hz, 0);

@@ -12,21 +12,21 @@ const CHECK_LIGHT = '#ffffff';
 const CHECK_DARK = '#d4d4d8';
 const IS_LITTLE_ENDIAN = new Uint8Array(new Uint32Array([0x01020304]).buffer)[0] === 0x04;
 
-type ScratchSurface = {
+interface ScratchSurface {
   canvas: HTMLCanvasElement;
   context: CanvasRenderingContext2D;
   imageData: ImageData;
   u32: Uint32Array;
   width: number;
   height: number;
-};
+}
 
-type CheckerCache = {
+interface CheckerCache {
   context: CanvasRenderingContext2D;
   cell: number;
   tile: HTMLCanvasElement;
   pattern: CanvasPattern | null;
-};
+}
 
 export function cellSize(drawing: Pick<Drawing, 'width' | 'height'>): number {
   return Math.max(2, Math.floor(TARGET / Math.max(drawing.width, drawing.height)));
@@ -160,7 +160,7 @@ function paint(
   if (cursor) mark(cursor, false);
 }
 
-export type PixelCanvasProps = {
+export interface PixelCanvasProps {
   drawing: Drawing;
   grid: boolean;
   /** Shown only while the canvas has keyboard focus. */
@@ -172,7 +172,7 @@ export type PixelCanvasProps = {
   onUp: () => void;
   onKeyDown: (event: KeyboardEvent<HTMLCanvasElement>) => void;
   onFocusChange: (focused: boolean) => void;
-};
+}
 
 export function PixelCanvas({
   drawing,

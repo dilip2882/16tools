@@ -200,7 +200,7 @@ async function buildPackage(values: Options, source: ImageBitmap | null): Promis
 /** An SVG is redrawn at this many pixels on its longest side, so large icons stay sharp. */
 const VECTOR_SIDE = 1024;
 
-type Logo = { bitmap: ImageBitmap; name: string; width: number; height: number };
+interface Logo { bitmap: ImageBitmap; name: string; width: number; height: number }
 
 /*
  * Icons are at most 512 px, so a phone that opens a very large photo at a reduced size (Chrome on

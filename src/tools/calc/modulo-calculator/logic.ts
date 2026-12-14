@@ -6,9 +6,9 @@ import { s } from './strings';
 
 export const MAX_DIGITS = 1000;
 
-export type Division = { quotient: bigint; remainder: bigint };
+export interface Division { quotient: bigint; remainder: bigint }
 
-export type Divisions = { truncated: Division; floored: Division; euclidean: Division };
+export interface Divisions { truncated: Division; floored: Division; euclidean: Division }
 
 /**
  * a = q·n + r under the three common rules for rounding the quotient.

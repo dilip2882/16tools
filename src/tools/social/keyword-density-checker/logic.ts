@@ -111,16 +111,16 @@ export function shouldReadAsHtml(text: string, markup: Options['markup'], fileNa
 const BREAK = /[.!?;:,()[\]{}"“”…|/\\]|\n\s*\n/;
 const HAS_LETTER = /\p{L}/u;
 
-export type Phrase = { phrase: string; count: number; density: number };
+export interface Phrase { phrase: string; count: number; density: number }
 
-export type Analysis = {
+export interface Analysis {
   words: number;
   distinct: number;
   phrases: Phrase[];
   /** How many different phrases passed the filters, before the top rows were taken. */
   candidates: number;
   targets: Phrase[];
-};
+}
 
 /** Whether the gap between two words ends a phrase (punctuation or a blank line). */
 function breaksAfter(text: string, tokens: readonly WordToken[]): boolean[] {

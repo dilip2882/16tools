@@ -22,10 +22,10 @@ import { fileNameOf, mimeFromName, type OutputFile } from './files';
 /** How a share ended. `blocked`: the browser wanted a fresh tap or click first. */
 export type ShareOutcome = 'shared' | 'dismissed' | 'blocked' | 'unsupported' | 'failed';
 
-type ShareApi = {
+interface ShareApi {
   share?: (data: ShareData) => Promise<void>;
   canShare?: (data?: ShareData) => boolean;
-};
+}
 
 function shareApi(): ShareApi | null {
   return typeof navigator === 'undefined' ? null : (navigator as ShareApi);

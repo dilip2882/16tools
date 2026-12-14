@@ -7,7 +7,7 @@
  */
 
 /** One entry of the file, in a flat list whose first item is the root. */
-export type CompoundEntry = {
+export interface CompoundEntry {
   /** At most 31 characters. */
   name: string;
   kind: 'root' | 'storage' | 'stream';
@@ -15,7 +15,7 @@ export type CompoundEntry = {
   bytes?: Uint8Array;
   /** Indices of a root's or storage's direct children in the list. */
   children?: number[];
-};
+}
 
 const SECTOR = 512;
 const MINI_SECTOR = 64;

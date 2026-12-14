@@ -17,7 +17,7 @@ import {
 } from './logic';
 import { s } from './strings';
 
-export type ReceiptState = {
+export interface ReceiptState {
   id: number;
   file: File;
   status: 'waiting' | 'reading' | 'done' | 'failed' | 'stopped';
@@ -29,7 +29,7 @@ export type ReceiptState = {
   edits: Edits;
   /** The line items once the person has changed them; until then, those read. */
   items: EditableItem[] | null;
-};
+}
 
 export type EditableItem = Omit<LineItem, 'source'> & {
   key: number;
@@ -38,7 +38,7 @@ export type EditableItem = Omit<LineItem, 'source'> & {
 
 const AMOUNT_FIELDS: ReadonlySet<FieldKey> = new Set(['subtotal', 'tax', 'tip', 'total']);
 
-type Props = {
+interface Props {
   receipt: ReceiptState;
   index: number;
   draft: ReceiptDraft | null;
@@ -48,7 +48,7 @@ type Props = {
   onItems: (items: EditableItem[]) => void;
   onRemove: () => void;
   onRetry: () => void;
-};
+}
 
 export function ReceiptCard({
   receipt,

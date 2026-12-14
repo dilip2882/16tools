@@ -13,7 +13,7 @@ import { context2d, createCanvas, type CanvasLike } from '@/lib/files';
 import { EFFECT_MAX_PIXELS, EFFECT_QUALITY } from './limits';
 import { flatten, type Pixels } from './pixels';
 
-export type ReadImage = { pixels: Pixels; format: ImageFormat | null; animated: boolean };
+export interface ReadImage { pixels: Pixels; format: ImageFormat | null; animated: boolean }
 
 /** Decodes the first frame, upright, into straight RGBA. */
 export async function readPixels(blob: Blob, signal?: AbortSignal): Promise<ReadImage> {

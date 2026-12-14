@@ -45,8 +45,8 @@ const worker = createWorkerClient<FormWorkerApi>(
   () => new Worker(new URL('./form.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Loaded = { file: File; form: PdfForm };
-type Saved = { name: string; blob: Blob; readerDrawn: number };
+interface Loaded { file: File; form: PdfForm }
+interface Saved { name: string; blob: Blob; readerDrawn: number }
 
 function FieldControl({
   field,

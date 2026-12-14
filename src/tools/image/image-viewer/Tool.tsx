@@ -56,7 +56,7 @@ import {
 import { fields } from './options';
 import { s } from './strings';
 
-type View = { zoom: Zoom; rotation: Rotation; flipH: boolean; flipV: boolean };
+interface View { zoom: Zoom; rotation: Rotation; flipH: boolean; flipV: boolean }
 const START_VIEW: View = { zoom: 'fit', rotation: 0, flipH: false, flipV: false };
 /** Share of the visible area one Shift+arrow press moves a zoomed picture. */
 const PAN_SHARE = 0.2;

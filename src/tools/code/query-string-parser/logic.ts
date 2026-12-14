@@ -2,14 +2,14 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { ParserOptions } from './options';
 import { s } from './strings';
 
-export type Parameter = { name: string; value: string };
-export type ParsedQuery = {
+export interface Parameter { name: string; value: string }
+export interface ParsedQuery {
   /** False when the input was a URL without a ? part. */
   hasQuery: boolean;
   parameters: Parameter[];
   /** Percent sequences that are not valid UTF-8, kept as written. */
   malformed: number;
-};
+}
 
 export const MAX_TABLE_ROWS = 1000;
 

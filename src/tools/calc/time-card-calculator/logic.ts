@@ -7,7 +7,7 @@ import { s } from './strings';
 
 export const MAX_SHIFTS = 200;
 
-export type Shift = {
+export interface Shift {
   line: number;
   label: string;
   /** Milliseconds after midnight, after rounding. */
@@ -17,7 +17,7 @@ export type Shift = {
   breakMs: number;
   workedMs: number;
   overnight: boolean;
-};
+}
 
 const AM_PM = /(\d)\s+([ap])\.?\s*(m\.?)?(?=[\s,;-]|$)/gi;
 
@@ -80,9 +80,9 @@ export function parseShifts(text: string, roundMinutes: number): Shift[] {
   return shifts;
 }
 
-export type DayTotal = { label: string; workedMs: number; overtimeMs: number };
+export interface DayTotal { label: string; workedMs: number; overtimeMs: number }
 
-export type TimeCard = {
+export interface TimeCard {
   shifts: Shift[];
   totalMs: number;
   regularMs: number;
@@ -90,7 +90,7 @@ export type TimeCard = {
   days: DayTotal[];
   /** Undefined when no rate was given. */
   pay?: { regular: number; overtime: number; total: number };
-};
+}
 
 export function timeCard(inputs: Inputs): TimeCard {
   const roundMinutes = inputs.rounding === 'none' ? 0 : Number(inputs.rounding);

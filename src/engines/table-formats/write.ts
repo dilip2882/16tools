@@ -3,7 +3,7 @@ import type { Alignment } from './read';
 import { displayWidth, padCenter, padEnd, padStart } from './width';
 
 /** A table to write. `headers` is null when the first row is data like the rest. */
-export type TableToWrite = { headers: string[] | null; rows: string[][] };
+export interface TableToWrite { headers: string[] | null; rows: string[][] }
 
 function allRows(table: TableToWrite): string[][] {
   return table.headers ? [table.headers, ...table.rows] : table.rows;
@@ -34,11 +34,11 @@ function escapeMarkdown(cell: string): string {
     .replaceAll(/\r\n|\r|\n/g, '<br>');
 }
 
-export type MarkdownWriteOptions = {
+export interface MarkdownWriteOptions {
   /** Pad cells so the columns line up in plain text. Default true. */
   pad?: boolean;
   alignments?: readonly Alignment[];
-};
+}
 
 /**
  * A GitHub-flavoured Markdown pipe table. Markdown requires a header row, so a table without one

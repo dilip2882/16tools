@@ -52,32 +52,32 @@ const LABEL_SHARE = 0.4;
 const HEADER_SHARE = 0.5;
 const EPSILON = 1e-6;
 
-export type TableRow = {
+export interface TableRow {
   /** Cell text by column of the table; missing means empty. */
   cells: string[];
   /** Columns printed aligned right (numbers and dates). */
   numeric?: ReadonlySet<number>;
   /** The row's number in the sheet or file, from 1, for messages. */
   source: number;
-};
+}
 
-export type Table = {
+export interface Table {
   /** The sheet's name; '' when it has none (CSV). */
   name: string;
   /** Each column's name in the sheet ("A", "B"… or "1", "2"…), for page labels and messages. */
   columnNames: string[];
   rows: TableRow[];
-};
+}
 
 /** A column's text widths at a type size of 1 point: its longest word and its longest line. */
-export type Natural = { min: number; max: number };
+export interface Natural { min: number; max: number }
 
 /** A part of a table's columns: the label columns first, then its own. */
-export type Band = { columns: number[]; widths: number[] };
+export interface Band { columns: number[]; widths: number[] }
 
 export type FitMode = 'natural' | 'wrapped' | 'shrunk' | 'split';
 
-export type Fit = {
+export interface Fit {
   size: number;
   mode: FitMode;
   bands: Band[];
@@ -85,7 +85,7 @@ export type Fit = {
   labelColumns: number;
   /** Fewer label columns than asked for, because they were too wide to repeat. */
   labelsReduced: boolean;
-};
+}
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const cellEms = (content: number) => content + 2 * PAD_X;
@@ -184,13 +184,13 @@ export function fitColumns(
 // ---------------------------------------------------------------------------
 // Measuring
 
-type Measured = {
+interface Measured {
   naturals: Natural[];
   /** Longest line of each cell at 1 pt, by row × columns + column. */
   maxLine: Float32Array;
   /** Lines each cell has before wrapping. */
   hardLines: Uint32Array;
-};
+}
 
 /** Scripts that need shaping, tested with one quick pattern before the named ones. */
 const MAYBE_COMPLEX = /[֐-ࣿऀ-෿฀-࿿က-႟ក-᢯ᬀ-᭿꣠-ꣿꦀ-꧟ꩠ-ꩿיִ-﻾]/u;
@@ -200,11 +200,11 @@ function cellRef(table: Table, row: TableRow, column: number): string {
   return table.name ? s.cellOfSheet(table.name, name, row.source) : s.cellOfFile(name, row.source);
 }
 
-type Collector = {
+interface Collector {
   note: (character: string) => void;
   missing: string[];
   missingCells: number;
-};
+}
 
 function collector(): Collector {
   const seen = new Set<string>();
@@ -277,12 +277,12 @@ function measureTable(
 // ---------------------------------------------------------------------------
 // Pages
 
-type Segment = { row: number; from: number; to: number; height: number };
-type Chunk = { header: boolean; segments: Segment[] };
+interface Segment { row: number; from: number; to: number; height: number }
+interface Chunk { header: boolean; segments: Segment[] }
 
-export type PageBox = { width: number; height: number; margins: Margins };
+export interface PageBox { width: number; height: number; margins: Margins }
 
-export type SheetLayoutOptions = {
+export interface SheetLayoutOptions {
   /** The page upright; turned for landscape. */
   page: PageBox;
   orientation: 'auto' | 'portrait' | 'landscape';
@@ -297,9 +297,9 @@ export type SheetLayoutOptions = {
   sheetNames: boolean;
   maxPages: number;
   signal?: AbortSignal;
-};
+}
 
-export type SheetReport = {
+export interface SheetReport {
   name: string;
   rows: number;
   columns: number;
@@ -313,9 +313,9 @@ export type SheetReport = {
   headerRows: number;
   headerRepeated: boolean;
   splitRows: number;
-};
+}
 
-export type LayoutReport = {
+export interface LayoutReport {
   orientation: 'portrait' | 'landscape';
   width: number;
   height: number;
@@ -324,9 +324,9 @@ export type LayoutReport = {
   /** Characters no font has, and how many cells lost one. Complete once drawing has finished. */
   missing: string[];
   missingCells: number;
-};
+}
 
-type Planned = {
+interface Planned {
   table: Table;
   measured: Measured;
   fit: Fit;
@@ -334,7 +334,7 @@ type Planned = {
   heights: Float64Array;
   chunks: Chunk[];
   report: SheetReport;
-};
+}
 
 function turned(page: PageBox): PageBox {
   const { top, right, bottom, left } = page.margins;

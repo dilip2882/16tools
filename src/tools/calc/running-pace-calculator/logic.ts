@@ -27,7 +27,7 @@ export function clock(ms: number): string {
   return formatClock(Math.round(ms / SECOND) * SECOND);
 }
 
-export type Run = { km: number; timeMs: number };
+export interface Run { km: number; timeMs: number }
 
 /** Fills in whichever of pace, time and distance is being solved for. */
 export function solveRun(options: Options): Run {

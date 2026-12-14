@@ -23,7 +23,7 @@ import { extensionOf, matchesAccept } from './files';
 export const FILE_ROUTES_PATH = '/file-routes.json';
 
 /** One tool that takes files, as the route file lists it. Presets are left out. */
-export type RouteTool = {
+export interface RouteTool {
   href: string;
   title: string;
   /** What the person is choosing, verb first: "Make a PDF". */
@@ -33,10 +33,10 @@ export type RouteTool = {
   accepts: readonly string[];
   /** Kind tokens, as in `produces.kinds`. */
   produces: readonly string[];
-};
+}
 
 /** Compact wire format of /file-routes.json: one row per tool, token lists joined by "|". */
-export type FileRoutesFile = {
+export interface FileRoutesFile {
   v: 1;
   tools: [
     href: string,
@@ -46,7 +46,7 @@ export type FileRoutesFile = {
     accepts: string,
     produces: string,
   ][];
-};
+}
 
 export function encodeFileRoutes(tools: readonly RouteTool[]): FileRoutesFile {
   return {

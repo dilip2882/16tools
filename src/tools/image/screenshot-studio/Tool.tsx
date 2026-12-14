@@ -115,7 +115,7 @@ const HINTS: Record<StageTool, string> = {
   badge: s.hintBadge,
 };
 
-type Picture = {
+interface Picture {
   /** Counts the pictures opened, so two of the same name and size are still told apart. */
   id: number;
   bitmap: ImageBitmap;
@@ -123,7 +123,7 @@ type Picture = {
   sample: boolean;
   /** What the limits in meta.ts say about a file that is taken but large. */
   warning: string | null;
-};
+}
 
 export default function ScreenshotStudio() {
   const format = useWritableFormat(allFields, 'format', TYPE_OF, PREFERRED);

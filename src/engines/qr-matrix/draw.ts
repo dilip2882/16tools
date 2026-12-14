@@ -1,6 +1,6 @@
 import type { QrMatrix } from './encode';
 
-export type QrLayout = {
+export interface QrLayout {
   /** Pixels per module: whole, so module edges land on pixel edges. */
   cell: number;
   /** Side of the square image in pixels, margin included. */
@@ -9,7 +9,7 @@ export type QrLayout = {
   total: number;
   /** Margin in pixels on each side. */
   offset: number;
-};
+}
 
 /** Fits `modules` plus a quiet margin into at most `requestedPixels` (never under 1 px a module). */
 export function layoutQr(modules: number, margin: number, requestedPixels: number): QrLayout {
@@ -19,7 +19,7 @@ export function layoutQr(modules: number, margin: number, requestedPixels: numbe
   return { cell, pixels: cell * total, total, offset: quiet * cell };
 }
 
-export type Run = { row: number; column: number; length: number };
+export interface Run { row: number; column: number; length: number }
 
 /** Every horizontal run of dark modules, left to right, top to bottom. */
 export function darkRuns(matrix: QrMatrix): Run[] {
@@ -41,10 +41,10 @@ export function darkRuns(matrix: QrMatrix): Run[] {
 }
 
 /** The part of a 2D context the drawing needs, so this stays free of the DOM. */
-export type FillTarget = {
+export interface FillTarget {
   fillStyle: unknown;
   fillRect: (x: number, y: number, width: number, height: number) => void;
-};
+}
 
 /** Draws the dark modules at (x, y), `cell` pixels each. The background is the caller's. */
 export function drawQr(

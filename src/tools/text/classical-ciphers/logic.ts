@@ -3,7 +3,7 @@ import type { Tone } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Translation = { output: string; notice?: { tone: Tone; text: string } };
+export interface Translation { output: string; notice?: { tone: Tone; text: string } }
 
 const UPPER_A = 65;
 const LOWER_A = 97;

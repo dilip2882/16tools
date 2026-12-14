@@ -12,7 +12,7 @@ function emailKey(value: string): string {
   return value.trim().toLowerCase();
 }
 
-type Phone = { digits: string; international: boolean };
+interface Phone { digits: string; international: boolean }
 
 /**
  * A phone number's digits. Written with + or 00 it is international and starts with a country
@@ -152,7 +152,7 @@ export function mergeDuplicates(contacts: readonly Contact[]): Contact[] {
 
 /* ---------- the tool ---------- */
 
-export type Result = { output: string; notice?: { tone: Tone; text: string } };
+export interface Result { output: string; notice?: { tone: Tone; text: string } }
 
 export function transform(input: string, options: Options): Result {
   const fromCsv = options.direction === 'csv-to-vcf';

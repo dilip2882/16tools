@@ -3,8 +3,8 @@ import { fitText, rotatedBounds, type FittedBlock, type Measure } from '@/engine
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 
-export type Size = { width: number; height: number };
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Size { width: number; height: number }
+export interface Rect { x: number; y: number; width: number; height: number }
 
 export const FILE_NAME = code`instant-photo`;
 

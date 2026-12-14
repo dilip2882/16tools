@@ -11,7 +11,7 @@
 import { makeStreamTag } from './mp3-format';
 import { s } from '@/strings/vendor/mp3';
 
-type LameExports = {
+interface LameExports {
   memory: WebAssembly.Memory;
   _initialize(): void;
   malloc(bytes: number): number;
@@ -24,7 +24,7 @@ type LameExports = {
   enc_encode(encoder: number, samples: number): number;
   enc_flush(encoder: number): number;
   enc_free(encoder: number): void;
-};
+}
 
 /** What the binary names itself; a different build would need its interface checked again. */
 export const LAME_BUILD = 'wasm-media-encoders-0.7.0';

@@ -10,7 +10,7 @@ import { costAfter, meetingRates, meetingReadout } from './logic';
 import { fields, type Inputs } from './options';
 import { s } from './strings';
 
-type Clock = { running: boolean; startedAt: number; banked: number };
+interface Clock { running: boolean; startedAt: number; banked: number }
 
 const IDLE: Clock = { running: false, startedAt: 0, banked: 0 };
 

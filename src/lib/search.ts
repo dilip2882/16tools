@@ -14,7 +14,7 @@
  * dropped, so a search never ends empty-handed.
  */
 
-export type SearchDoc = {
+export interface SearchDoc {
   /** `category/slug` */
   id: string;
   title: string;
@@ -28,24 +28,24 @@ export type SearchDoc = {
   converts?: boolean;
   /** For a preset: the id of the tool it opens with different options. */
   host?: string;
-};
+}
 
 /** One row of the file-kind table, reduced to what words can name. */
-export type KindWords = { id: string; family: string; extensions: readonly string[] };
+export interface KindWords { id: string; family: string; extensions: readonly string[] }
 
-export type SearchOptions = {
+export interface SearchOptions {
   /** Tool ids, most used first. Breaks ties between equally good matches. */
   popularity?: readonly string[];
   /** The file-kind table, for reading "X to Y". */
   kinds?: readonly KindWords[];
-};
+}
 
-export type SearchHit<D extends SearchDoc = SearchDoc> = { doc: D; score: number };
+export interface SearchHit<D extends SearchDoc = SearchDoc> { doc: D; score: number }
 
 /** A query read as "turn this kind of file into that one". */
-export type Conversion = { from: string; to: string };
+export interface Conversion { from: string; to: string }
 
-export type SearchAnswer<D extends SearchDoc = SearchDoc> = {
+export interface SearchAnswer<D extends SearchDoc = SearchDoc> {
   /** Best first. Every hit, uncut: the caller decides how many to show. */
   hits: SearchHit<D>[];
   /** False when no tool matched every word and `hits` are the closest matches. */
@@ -53,7 +53,7 @@ export type SearchAnswer<D extends SearchDoc = SearchDoc> = {
   /** The words that had to match, after filler was dropped and conversions read. */
   words: string[];
   conversion: Conversion | null;
-};
+}
 
 const FILLER = new Set([
   'a',
@@ -214,7 +214,7 @@ export function isAdjacentSwap(a: string, b: string): boolean {
   );
 }
 
-type Weights = { exact: number; prefix: number; inner: number; fuzzy: number };
+interface Weights { exact: number; prefix: number; inner: number; fuzzy: number }
 
 const TITLE: Weights = { exact: 100, prefix: 82, inner: 46, fuzzy: 38 };
 const KEYWORD: Weights = { exact: 72, prefix: 56, inner: 30, fuzzy: 26 };
@@ -250,7 +250,7 @@ function matchWords(token: string, words: readonly string[], weights: Weights): 
   return best;
 }
 
-type Prepared<D extends SearchDoc> = {
+interface Prepared<D extends SearchDoc> {
   doc: D;
   /** Position in the searcher's list: where its scores are kept (see `memoFor`). */
   index: number;
@@ -266,7 +266,7 @@ type Prepared<D extends SearchDoc> = {
   accepts: ReadonlySet<string>;
   produces: ReadonlySet<string>;
   rank: number;
-};
+}
 
 /** Strips a plural ending, so "documents" finds "document" and "boxes" finds "box". */
 export function singular(word: string): string {
@@ -337,9 +337,9 @@ function scoreWord<D extends SearchDoc>(token: string, entry: Prepared<D>): numb
  * A word of the query. `kind` marks an end of a conversion; a `soft` word adds
  * to a match but never rules a tool out ("count", read from "how many").
  */
-type QueryWord = { word: string; kind: boolean; soft: boolean };
+interface QueryWord { word: string; kind: boolean; soft: boolean }
 
-type ParsedQuery = { phrase: string; words: QueryWord[]; conversion: Conversion | null };
+interface ParsedQuery { phrase: string; words: QueryWord[]; conversion: Conversion | null }
 
 /** Resolves words like "jpg", "video" or "word" to the kind ids they name. */
 export type KindLookup = (word: string) => ReadonlySet<string> | undefined;
@@ -472,7 +472,7 @@ export function createSearcher<D extends SearchDoc>(
    * reached (NaN is not scored yet), so a query never does more work than it
    * did without it; the least recently used words are let go.
    */
-  type Memo = { score: Float64Array; title: Uint8Array };
+  interface Memo { score: Float64Array; title: Uint8Array }
   const memos = new Map<string, Memo>();
   const MAX_MEMOS = 32;
   /** Longer queries are pasted text, not typed: scored as before, and not remembered. */

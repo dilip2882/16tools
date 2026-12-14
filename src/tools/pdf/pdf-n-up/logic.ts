@@ -22,7 +22,7 @@ const GRIDS: Record<Options['perSheet'], [number, number]> = {
   '16': [4, 4],
 };
 
-export type Layout = { sheet: Size; columns: number; rows: number };
+export interface Layout { sheet: Size; columns: number; rows: number }
 
 function layoutFor(base: Size, landscape: boolean, perSheet: Options['perSheet']): Layout {
   const [columns, rows] = GRIDS[perSheet];

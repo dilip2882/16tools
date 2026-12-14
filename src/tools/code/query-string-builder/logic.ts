@@ -3,8 +3,8 @@ import { code } from '@/lib/strings';
 import type { BuilderOptions } from './options';
 import { s } from './strings';
 
-export type Row = { name: string; value: string; line: number };
-export type Built = { output: string; parameters: number; names: number };
+export interface Row { name: string; value: string; line: number }
+export interface Built { output: string; parameters: number; names: number }
 
 /** Reads name=value lines. Spaces around the name and value are dropped; blank lines are skipped. */
 export function parseRows(text: string): Row[] {

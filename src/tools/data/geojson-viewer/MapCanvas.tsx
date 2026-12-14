@@ -22,14 +22,14 @@ import { s } from './strings';
 const MAX_SIDE_PX = 4096;
 const TOLERANCE_PX = 5;
 
-type Palette = {
+interface Palette {
   surface: string;
   grid: string;
   label: string;
   fill: string;
   stroke: string;
   highlight: string;
-};
+}
 
 const FALLBACK: Palette = {
   surface: '#ffffff',

@@ -23,7 +23,7 @@ import { s } from './strings';
 export const MAX_SIDE = 16_384;
 export const MAX_PIXELS = 4096 * 4096;
 
-export type Format = { mime: string; extension: string };
+export interface Format { mime: string; extension: string }
 
 const FORMATS: Record<Options['format'], Format> = {
   png: { mime: 'image/png', extension: 'png' },
@@ -77,7 +77,7 @@ function attributeNumber(value: number): string {
   return String(Math.round(value * 10_000) / 10_000);
 }
 
-export type PreparedSvg = { markup: string; width: number; height: number };
+export interface PreparedSvg { markup: string; width: number; height: number }
 
 /**
  * Sets the root's width and height to the output size, so every browser draws

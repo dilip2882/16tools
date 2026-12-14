@@ -29,7 +29,7 @@ import { s } from '@/strings/ui/pdf-stage';
 import { drawPage, releaseCanvas, type ShownSize } from './render';
 
 /** One box on the page, as the stage shows it. */
-export type StageMark = {
+export interface StageMark {
   id: string;
   mark: Mark;
   /** Its accessible name: "Signature 1", "Redaction 3". */
@@ -38,9 +38,9 @@ export type StageMark = {
   ratio?: number;
   /** Which handles it has. Default: the four corners. */
   handles?: 'corners' | 'all';
-};
+}
 
-export type PdfStageProps = {
+export interface PdfStageProps {
   pdf: PDFDocumentProxy;
   /** One-based. */
   pageNumber: number;
@@ -63,7 +63,7 @@ export type PdfStageProps = {
   /** The page could not be drawn. */
   onError?: (error: unknown) => void;
   className?: string;
-};
+}
 
 /** Sharper than this buys nothing on screen and costs memory on phones. */
 const MOST_DEVICE_PIXELS = 3;

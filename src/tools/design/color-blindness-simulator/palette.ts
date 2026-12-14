@@ -54,7 +54,7 @@ export function tryParseHexPalette(text: string): Srgb[] | null {
   return colors;
 }
 
-export type Simulated = { original: string; simulated: string };
+export interface Simulated { original: string; simulated: string }
 
 export function simulatePalette(colors: Srgb[], kind: Kind, severity: number): Simulated[] {
   return colors.map((color) => ({
@@ -107,7 +107,7 @@ export function confusablePairs(palette: Simulated[]): [string, string][] {
   return pairs;
 }
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 /** The scaled size of one image pane. */
 export function paneSize(source: Size): Size {

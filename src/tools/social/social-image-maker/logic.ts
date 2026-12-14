@@ -1,8 +1,8 @@
 import { code } from '@/lib/strings';
 import { s } from './strings';
 
-export type Rect = { x: number; y: number; width: number; height: number };
-export type Size = { width: number; height: number };
+export interface Rect { x: number; y: number; width: number; height: number }
+export interface Size { width: number; height: number }
 
 export type Guide =
   | { shape: 'rect'; tone: 'keep' | 'covered'; rect: Rect; label: string; note: string }
@@ -281,7 +281,7 @@ export type Corner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 export type Align = 'left' | 'center' | 'right';
 export type VAlign = 'top' | 'middle' | 'bottom';
 
-export type DesignText = {
+export interface DesignText {
   headline: string;
   subtitle: string;
   smallPrint: string;
@@ -294,12 +294,12 @@ export type DesignText = {
   logoCorner: Corner;
   /** Logo height as a percentage of the shorter side of the content area. */
   logoSize: number;
-};
+}
 
-export type Line = { text: string; x: number; y: number };
-export type TextBlock = { lines: Line[]; px: number };
+export interface Line { text: string; x: number; y: number }
+export interface TextBlock { lines: Line[]; px: number }
 
-export type Layout = {
+export interface Layout {
   content: Rect;
   headline: TextBlock;
   subtitle: TextBlock;
@@ -308,7 +308,7 @@ export type Layout = {
   logo: Rect | null;
   /** True when some text had to be cut off. */
   overflow: boolean;
-};
+}
 
 const HEADLINE_LEADING = 1.15;
 const SUBTITLE_LEADING = 1.35;

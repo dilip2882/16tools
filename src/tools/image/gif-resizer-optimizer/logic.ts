@@ -38,7 +38,7 @@ const SAMPLE_PIXELS = 1_000_000;
 
 export type Ending = 'complete' | 'unmarked' | 'cutShort';
 
-export type SourceFacts = {
+export interface SourceFacts {
   width: number;
   height: number;
   frames: number;
@@ -46,7 +46,7 @@ export type SourceFacts = {
   durationMs: number;
   plays: number;
   ending: Ending;
-};
+}
 
 /** How a GIF ends: properly, without its end marker (or with junk after it), or cut short. */
 export function endingOf(gif: GifFile): Ending {
@@ -77,7 +77,7 @@ export function readSource(bytes: Uint8Array): { gif: GifFile; facts: SourceFact
   };
 }
 
-export type Plan = {
+export interface Plan {
   /** The part of the picture kept, in its pixels. */
   crop: Rect;
   /** The new picture's size. */
@@ -89,7 +89,7 @@ export type Plan = {
   frames: number;
   /** A size larger than the (cropped) picture was asked for, and the picture was kept. */
   notEnlarged: boolean;
-};
+}
 
 function whole(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Math.round(Number.isFinite(value) ? value : min)));
@@ -176,7 +176,7 @@ export function planWork(facts: SourceFacts, options: Options): Plan {
   return { crop, ...size, keepEvery, colors: whole(options.colors, 2, 256), frames };
 }
 
-export type FrameGroup = { first: number; delayMs: number };
+export interface FrameGroup { first: number; delayMs: number }
 
 /**
  * Which frames are kept: every `keepEvery`th, starting with the first. Each kept frame shows for
@@ -198,7 +198,7 @@ export function groupFrames(delaysMs: readonly number[], keepEvery: number): Fra
   return groups;
 }
 
-type Span = { first: number; weights: Float64Array };
+interface Span { first: number; weights: Float64Array }
 
 /** For each of `target` cells, the `source` cells it covers and the share of each (summing to 1). */
 function spans(source: number, target: number): Span[] {
@@ -216,12 +216,12 @@ function spans(source: number, target: number): Span[] {
   });
 }
 
-type Resampler = {
+interface Resampler {
   xs: Span[];
   ys: Span[];
   /** Reusable intermediate buffer holding weighted (r, g, b, a) sums per (x, srcY). */
   mid: Float64Array;
-};
+}
 
 function createResampler(crop: Rect, width: number, height: number): Resampler {
   return {
@@ -330,14 +330,14 @@ export function resampleFrame(
 type Quantize = (rgba: Uint8Array, colors: number) => Palette;
 
 /** A palette for one or more frames: the visible colors, then the see-through entry if any. */
-type FramePalette = {
+interface FramePalette {
   visible: Palette;
   /** Index of the see-through entry: `visible.length`, when the palette has room for it. */
   slot: number | undefined;
   /** Palette index for an opaque color. */
   index: (r: number, g: number, b: number) => number;
   quantised: boolean;
-};
+}
 
 const rgbKey = (r: number, g: number, b: number) => (r << 16) | (g << 8) | b;
 
@@ -406,12 +406,12 @@ function ownPalette(rgba: Uint8ClampedArray, colors: number, quantize: Quantize)
 }
 
 /** What the first pass learns about the frames to write. */
-type Survey = {
+interface Survey {
   transparent: boolean;
   /** Every color in every frame, in order of appearance; null past 256. */
   colors: Map<number, number> | null;
   sample: Uint8Array;
-};
+}
 
 function survey(frames: Iterable<Uint8ClampedArray>, totalPixels: number): Survey {
   const stride = Math.max(1, Math.ceil(totalPixels / SAMPLE_PIXELS));
@@ -447,7 +447,7 @@ function survey(frames: Iterable<Uint8ClampedArray>, totalPixels: number): Surve
 }
 
 /** A frame mapped to its palette, with the picture it shows (0 see-through, else RGB + 1). */
-type Prepared = {
+interface Prepared {
   shows: Int32Array;
   indices: Uint8Array;
   palette: FramePalette;
@@ -456,7 +456,7 @@ type Prepared = {
   cleared: boolean;
   /** What the picture showed before it, when not cleared. */
   under: Int32Array | null;
-};
+}
 
 function prepare(rgba: Uint8ClampedArray, palette: FramePalette, delayMs: number) {
   const count = rgba.length / 4;
@@ -562,7 +562,7 @@ function paletteWithSlot(palette: FramePalette): Palette {
 export type Stage = 'compose' | 'frames' | 'write';
 export type Progress = (fraction: number, stage: Stage, done: number, total: number) => void;
 
-export type ResultFacts = {
+export interface ResultFacts {
   width: number;
   height: number;
   frames: number;
@@ -571,15 +571,15 @@ export type ResultFacts = {
   /** The most visible colors in one frame's palette. */
   colors: number;
   perFramePalettes: boolean;
-};
+}
 
-export type Outcome = {
+export interface Outcome {
   bytes: Uint8Array;
   before: SourceFacts;
   after: ResultFacts;
   /** Sentences about what was done that a person would not otherwise expect. */
   notes: string[];
-};
+}
 
 const MAX_CACHED_PIXELS = 25_000_000;
 

@@ -5,8 +5,8 @@ import { formatNumber } from '@/lib/format';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
-export type SaveFormat = { mime: string; extension: string };
+export interface Size { width: number; height: number }
+export interface SaveFormat { mime: string; extension: string }
 export type PipelineOptions = Omit<Options, 'name'>;
 
 function checked(size: Size): Size {
@@ -133,7 +133,7 @@ export function archiveName(input: string): string {
   return `${cleaned || 'processed-images'}.zip`;
 }
 
-export type ZipItem = { name: string; data: Uint8Array };
+export interface ZipItem { name: string; data: Uint8Array }
 
 /**
  * Packs the results without compressing them again: JPEG, PNG and WebP are

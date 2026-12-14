@@ -16,9 +16,9 @@ import {
  * is one (no language, density or other qualifier), else from the first
  * configuration that defines it.
  */
-export type ResourceTable = {
+export interface ResourceTable {
   resolve(id: number): { dataType: number; data: number; text: string } | null;
-};
+}
 
 const FLAG_SPARSE = 0x01;
 const FLAG_OFFSET16 = 0x02;
@@ -28,7 +28,7 @@ const NO_ENTRY_32 = 0xffffffff;
 const NO_ENTRY_16 = 0xffff;
 const MAX_ENTRIES = 1_000_000;
 
-type Value = { dataType: number; data: number; isDefault: boolean };
+interface Value { dataType: number; data: number; isDefault: boolean }
 
 export function parseResourceTable(bytes: Uint8Array): ResourceTable | null {
   const c = new Chunks(bytes);

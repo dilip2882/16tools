@@ -17,7 +17,7 @@ import { s } from './strings';
  * A ToolError crossing back to the page keeps its message but loses its
  * detail, so expected failures come back as data and are rethrown there.
  */
-export type Refusal = { refused: { message: string; detail?: string } };
+export interface Refusal { refused: { message: string; detail?: string } }
 
 async function refusing<T>(work: () => Promise<T>): Promise<T | Refusal> {
   try {

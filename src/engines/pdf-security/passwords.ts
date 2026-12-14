@@ -35,26 +35,26 @@ export function passwordStrength(password: string): {
 }
 
 /** The new passwords a person typed, each with its confirmation. */
-export type NewPasswords = {
+export interface NewPasswords {
   userPassword: string;
   userConfirm: string;
   ownerPassword: string;
   ownerConfirm: string;
-};
+}
 
 export type PasswordField = keyof NewPasswords;
 
 /** A message for each field that is not ready, keyed by field. */
 export type PasswordProblems = Partial<Record<PasswordField, string>>;
 
-export type EncryptionRequest = {
+export interface EncryptionRequest {
   /**
    * True when the new file needs a password to open. False writes an empty
    * open password: the file opens for anyone and only the permissions apply.
    */
   openPassword: boolean;
   permissions: QpdfPermissions;
-};
+}
 
 /** True when the request needs an owner password of its own: it restricts something. */
 export function needsOwnerPassword(request: EncryptionRequest): boolean {

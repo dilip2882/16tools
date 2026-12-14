@@ -6,7 +6,7 @@ import { s } from './strings';
 
 export type { InsertOptions };
 
-export type InsertResult = { output: string; summary: string };
+export interface InsertResult { output: string; summary: string }
 
 export async function generateInserts(text: string, options: InsertOptions): Promise<InsertResult> {
   const grid = await readGrid(text, { delimiter: options.delimiter, header: options.header });

@@ -130,14 +130,14 @@ const ENCRYPTIONS: Record<string, string> = {
 const OID_PKCS7_DATA = '1.2.840.113549.1.7.1';
 const OID_PKCS7_PREFIX = '1.2.840.113549.1.7.';
 
-export type Identity = {
+export interface Identity {
   kind: Kind;
   keyAlgorithm?: string;
   bits?: number;
   curve?: string;
   signatureAlgorithm?: string;
   encryption?: string;
-};
+}
 
 const isTime = (node: Node | undefined) =>
   node?.tag === TAG.utcTime || node?.tag === TAG.generalizedTime;
@@ -295,7 +295,7 @@ export function identify(data: Uint8Array, root: Node, hint: string | null = nul
   return { kind: 'unknown' };
 }
 
-export type Block = { label: string | null; der: Uint8Array };
+export interface Block { label: string | null; der: Uint8Array }
 
 const BEGIN_HEAD = /^-----BEGIN ([A-Z0-9 #/_-]{1,64})-----/;
 const END_HEAD = /^-----END ([A-Z0-9 #/_-]{1,64})-----/;
@@ -414,7 +414,7 @@ export function toPem(der: Uint8Array, label: string): string {
   return [`-----BEGIN ${label}-----`, ...lines, `-----END ${label}-----`, ''].join('\n');
 }
 
-export type Converted = {
+export interface Converted {
   index: number;
   identity: Identity;
   kindName: string;
@@ -423,7 +423,7 @@ export type Converted = {
   base64: string;
   der: Uint8Array;
   readout: Readout;
-};
+}
 
 export const LABEL_CHOICES = {
   auto: '',
@@ -500,7 +500,7 @@ function convertBlock(block: Block, index: number, options: Options): Converted 
   };
 }
 
-export type Conversion = { blocks: Converted[]; total: number };
+export interface Conversion { blocks: Converted[]; total: number }
 
 export function convert(text: string, options: Options): Conversion {
   const blocks = readInput(text);

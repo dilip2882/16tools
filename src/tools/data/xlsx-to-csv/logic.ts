@@ -5,7 +5,7 @@ import { baseName, uniqueNames } from '@/lib/files';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type CsvFile = { name: string; bytes: Uint8Array };
+export interface CsvFile { name: string; bytes: Uint8Array }
 
 type Selection = Pick<Options, 'sheets' | 'sheet' | 'includeHidden'>;
 

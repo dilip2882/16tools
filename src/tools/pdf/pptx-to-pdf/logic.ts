@@ -37,7 +37,7 @@ export function chooseSlides(
   }
 }
 
-export type Conversion = {
+export interface Conversion {
   bytes: Uint8Array;
   pages: number;
   /** Slides in the presentation, and how many were converted. */
@@ -47,15 +47,15 @@ export type Conversion = {
   deck: FeatureCounts;
   missing: string[];
   title: string | null;
-};
+}
 
-export type ConvertDeps = {
+export interface ConvertDeps {
   loadFont: FontLoader;
   convertImage?: (bytes: Uint8Array, format: ImageFormat) => Promise<Uint8Array | null>;
   signal?: AbortSignal;
   /** Fraction done, and the slide being drawn of how many. */
   onProgress?: (fraction: number, done: number, total: number) => void;
-};
+}
 
 /** A .pptx to a PDF, with the report of what was not drawn. */
 export async function convertPresentation(

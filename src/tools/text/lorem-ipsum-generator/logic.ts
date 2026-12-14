@@ -74,7 +74,7 @@ function listItem(random: Random): string {
   return capitalise(words(random, between(random, 2, 6)).join(' '));
 }
 
-export type LoremBlock = { kind: 'paragraph' | 'item'; text: string };
+export interface LoremBlock { kind: 'paragraph' | 'item'; text: string }
 
 /** The text as blocks (paragraphs or list items), before it is written in a format. */
 export function generateBlocks(options: Options, random: Random = Math.random): LoremBlock[] {

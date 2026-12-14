@@ -1,12 +1,12 @@
 import type { XmlDocument, XmlElement, XmlNode } from './parse';
 
-export type XmlLayout = {
+export interface XmlLayout {
   /** 'pretty' puts each element on its own line; 'minify' removes the whitespace between tags. */
   mode: 'pretty' | 'minify';
   /** The string for one level of indentation. Ignored when minifying. */
   indent: string;
   keepComments: boolean;
-};
+}
 
 /*
  * Only whitespace that sits between tags is changed. An element that holds

@@ -11,14 +11,14 @@ const COMPOUNDS: Record<Inputs['compounding'], number | 'continuous'> = {
   continuous: 'continuous',
 };
 
-export type Doubling = {
+export interface Doubling {
   /** 72 ÷ rate. */
   estimate: number;
   /** ln 2 over the log growth per year at the chosen compounding. */
   exact: number;
   rule70: number;
   rule69: number;
-};
+}
 
 export function doubling(input: Inputs): Doubling {
   const rate = input.annualRate;

@@ -22,10 +22,10 @@ export const MARKS_MIN_MARGIN_MM = 3;
 export const LABEL_MIN_MARGIN_MM = 4;
 
 export type Orientation = 'portrait' | 'landscape';
-export type Box = { x: number; y: number; width: number; height: number };
+export interface Box { x: number; y: number; width: number; height: number }
 
 /** One sheet of the poster. Lengths are PDF points, measured from the sheet's top-left corner. */
-export type Tile = {
+export interface Tile {
   row: number;
   column: number;
   /** A1, B1… : column letter, row number. */
@@ -42,9 +42,9 @@ export type Tile = {
   pixels: { width: number; height: number };
   hasRight: boolean;
   hasBelow: boolean;
-};
+}
 
-export type PosterPlan = {
+export interface PosterPlan {
   paper: string;
   paperName: string;
   orientation: Orientation;
@@ -66,7 +66,7 @@ export type PosterPlan = {
   marks: boolean;
   labels: boolean;
   tiles: Tile[];
-};
+}
 
 function sheetPoints(paper: string, orientation: Orientation): { width: number; height: number } {
   // paperPoints falls back to A4 for an id it does not know; a poster on the wrong paper would not.
@@ -223,7 +223,7 @@ export function planPoster(imageWidth: number, imageHeight: number, options: Opt
   return paperUse(landscape) > paperUse(portrait) + 1e-9 ? landscape : portrait;
 }
 
-export type Mark = { x1: number; y1: number; x2: number; y2: number; kind: 'cut' | 'join' };
+export interface Mark { x1: number; y1: number; x2: number; y2: number; kind: 'cut' | 'join' }
 
 /** The gap between a mark and the picture, so a mark never prints on it. */
 const MARK_GAP = mmToPoints(1);

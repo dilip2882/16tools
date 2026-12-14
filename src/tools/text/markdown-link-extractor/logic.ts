@@ -8,7 +8,7 @@ import { s } from './strings';
 
 export type LinkKind = 'inline' | 'reference' | 'autolink' | 'image' | 'reference-image';
 
-export type FoundLink = {
+export interface FoundLink {
   kind: LinkKind;
   /** Link text as it reads, or an image's alternative text. */
   text: string;
@@ -16,11 +16,11 @@ export type FoundLink = {
   title: string;
   /** The definition label a reference uses, normalised; empty for other kinds. */
   label: string;
-};
+}
 
-export type Definition = { label: string; target: string; title: string; uses: number };
+export interface Definition { label: string; target: string; title: string; uses: number }
 
-export type Extraction = { links: FoundLink[]; definitions: Definition[] };
+export interface Extraction { links: FoundLink[]; definitions: Definition[] }
 
 /** Most rows a readout table shows; the CSV always holds every row. */
 export const TABLE_ROWS = 500;

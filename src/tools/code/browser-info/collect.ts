@@ -32,7 +32,7 @@ function canvasEncodes(type: string): boolean {
   }
 }
 
-type GlInfo = { webgl: boolean; webgl2: boolean; gpu: string | null };
+interface GlInfo { webgl: boolean; webgl2: boolean; gpu: string | null }
 
 function probeGl(): GlInfo {
   const info: GlInfo = { webgl: false, webgl2: false, gpu: null };

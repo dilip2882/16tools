@@ -1,4 +1,4 @@
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 export type Rotation = 0 | 90 | 180 | 270;
 /** 'fit' shrinks the picture to the viewer (never enlarging it); a number is a scale, 1 = 100%. */
 export type Zoom = 'fit' | number;

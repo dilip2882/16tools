@@ -41,17 +41,17 @@ const worker = createWorkerClient<SheetWorkerApi>(
   () => new Worker(new URL('./sheet.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Chosen = { key: string; file: File; bytes: Uint8Array };
+interface Chosen { key: string; file: File; bytes: Uint8Array }
 /** What the worker said about a file, read with a delimiter; `of` names both. */
 type Inspection =
   | { of: string; state: 'done'; summary: BookSummary }
   | { of: string; state: 'error'; error: unknown };
-type Built = {
+interface Built {
   bytes: Uint8Array;
   name: string;
   readout: ReturnType<typeof resultReadout>;
   inputs: object;
-};
+}
 type Job =
   | { state: 'idle' }
   | { state: 'running'; progress: number | null; label: string }

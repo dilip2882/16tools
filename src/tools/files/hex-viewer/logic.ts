@@ -249,7 +249,7 @@ export function dumpSegments(
   return segments;
 }
 
-export type PageRequest = {
+export interface PageRequest {
   /** Bytes from `start`: at least one page, plus what the value inspector needs past the cursor. */
   bytes: Uint8Array;
   start: number;
@@ -257,7 +257,7 @@ export type PageRequest = {
   cursor: number;
   selectionLength: number;
   options: Options;
-};
+}
 
 /** Where to read for a page, given the cursor. */
 export function pageRange(cursor: number, size: number, pageSize: number) {

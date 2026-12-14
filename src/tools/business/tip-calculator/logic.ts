@@ -4,7 +4,7 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type TipResult = {
+export interface TipResult {
   bill: number;
   tip: number;
   total: number;
@@ -14,7 +14,7 @@ export type TipResult = {
   shares: { amount: number; count: number }[];
   /** Added to the tip by rounding shares up; 0 when exact. */
   roundingExtra: number;
-};
+}
 
 const MAX_AMOUNT = 1e12;
 

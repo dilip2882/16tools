@@ -30,12 +30,12 @@ export const KEY_TYPE_NAMES: Record<KeyType, string> = {
 };
 
 /** A key pair made for one request, kept in memory only. */
-export type RequestKey = { type: KeyType; pair: CryptoKeyPair };
+export interface RequestKey { type: KeyType; pair: CryptoKeyPair }
 
 /** What the request will say, checked. */
-export type RequestContent = { subject: NameAttribute[]; sans: SanEntry[] };
+export interface RequestContent { subject: NameAttribute[]; sans: SanEntry[] }
 
-export type SignedRequest = {
+export interface SignedRequest {
   csrPem: string;
   keyPem: string;
   csrFilename: string;
@@ -44,7 +44,7 @@ export type SignedRequest = {
   sans: SanEntry[];
   signatureAlgorithm: string;
   checkCommand: string;
-};
+}
 
 const EXTENSION_REQUEST = '1.2.840.113549.1.9.14';
 const SUBJECT_ALT_NAME = '2.5.29.17';

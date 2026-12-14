@@ -13,13 +13,13 @@ import { isToolError, ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Shifted = {
+export interface Shifted {
   output: string;
   /** The format written, for the file name. */
   format: SubtitleFormat;
   notice: string;
   tone: 'info' | 'warn';
-};
+}
 
 function readPoint(text: string, label: string): number {
   try {
@@ -30,7 +30,7 @@ function readPoint(text: string, label: string): number {
   }
 }
 
-type Plan = { map: TimeMap; summary: (cues: number) => string };
+interface Plan { map: TimeMap; summary: (cues: number) => string }
 
 /** Turns the options into a time map and the sentence that describes it. */
 export function planShift(options: Options): Plan {

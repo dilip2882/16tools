@@ -14,13 +14,13 @@ export type ExtractOptions = Pick<
   'sensitivity' | 'ink' | 'color' | 'despeckle' | 'trim' | 'padding'
 >;
 
-export type Extracted = {
+export interface Extracted {
   data: Uint8ClampedArray;
   width: number;
   height: number;
   /** Pixels kept as ink (any opacity). */
   inkPixels: number;
-};
+}
 
 const INK_COLORS = { black: '#000000', blue: '#1d3a9a' } as const;
 

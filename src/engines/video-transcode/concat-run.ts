@@ -23,7 +23,7 @@ import { s } from './strings';
 import type { PageFrame, PagePcm, PipelineOptions } from './transcode';
 import type { SampleTable } from './types';
 
-export type ConcatIO = {
+export interface ConcatIO {
   /** How far along the whole job is, and which clip (from zero) is being worked on. */
   onProgress?: (fraction: number, clip: number) => void;
   /** The <video> fallback: the next frame of a clip from the page, or null after its last. */
@@ -33,10 +33,10 @@ export type ConcatIO = {
   signal?: AbortSignal;
   /** For tests: the stall watchdog's settings. */
   pipeline?: PipelineOptions;
-};
+}
 
 /** Samples of one track to write: which, and when. */
-type Lane = { table: SampleTable; index: ArrayLike<number> | null; timing: ConcatTiming };
+interface Lane { table: SampleTable; index: ArrayLike<number> | null; timing: ConcatTiming }
 
 /** Writes one clip's copied samples, picture and sound in decode-time order. */
 async function copyClip(

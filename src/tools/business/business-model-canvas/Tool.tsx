@@ -65,8 +65,8 @@ const worker = createWorkerClient<BoardWorkerApi>(
   () => new Worker(new URL('./board.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Note = { id: number; text: string };
-type Draft = { title: string; notes: Record<string, Note[]> };
+interface Note { id: number; text: string }
+interface Draft { title: string; notes: Record<string, Note[]> }
 type Job =
   | { state: 'idle' }
   | { state: 'running'; label: string }

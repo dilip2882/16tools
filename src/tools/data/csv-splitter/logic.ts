@@ -22,9 +22,9 @@ export const CHUNK_BYTES = 1024 * 1024;
 
 const HEAD_BYTES = 64 * 1024;
 
-export type Part = { name: string; rows: number; chunks: string[] };
+export interface Part { name: string; rows: number; chunks: string[] }
 
-type Bucket = { label: string; rows: number; chunks: string[]; pending: string[][] };
+interface Bucket { label: string; rows: number; chunks: string[]; pending: string[][] }
 
 /** `\r` alone is the line end of old Mac spreadsheet exports. */
 export type Newline = '\n' | '\r\n' | '\r';
@@ -171,13 +171,13 @@ export function sniff(
   };
 }
 
-export type SplitContext = {
+export interface SplitContext {
   signal?: AbortSignal;
   /** Fraction of the input read so far. */
   onProgress?: (fraction: number) => void;
   /** Smaller chunks in tests, to cross chunk boundaries often. */
   chunkSize?: number;
-};
+}
 
 /**
  * Splits a CSV file (or text) into parts, reading it a chunk at a time so that a large file is

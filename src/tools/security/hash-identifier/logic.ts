@@ -8,17 +8,17 @@ export const MAX_LINE_LENGTH = 1024;
 
 export type Likelihood = 'high' | 'medium' | 'low';
 
-export type Candidate = {
+export interface Candidate {
   /** Display name of the algorithm or format. */
   name: string;
   likelihood: Likelihood;
   why: string;
-};
+}
 
 export type Encoding =
   'hex' | 'hexUpper' | 'base64' | 'base64url' | 'crypt' | 'ldap' | 'prefixed' | 'other';
 
-export type Identification = {
+export interface Identification {
   /** The string as examined, after trimming and removing a prefix such as 0x. */
   value: string;
   length: number;
@@ -30,7 +30,7 @@ export type Identification = {
   notes: string[];
   ignoredPrefix?: string;
   jwt?: boolean;
-};
+}
 
 const HEX = /^[0-9a-fA-F]+$/;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;

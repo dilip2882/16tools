@@ -33,7 +33,7 @@ export const MAX_GAIN_DB = 12;
 export const BUDGET_MINUTES = 8;
 export const MAX_SAMPLES = BUDGET_MINUTES * 60 * 48_000 * 2;
 
-export type TrackSettings = {
+export interface TrackSettings {
   /** Seconds from the start of the mix. Negative: the track's first seconds are left out. */
   offset: number;
   /** Volume change in dB. */
@@ -44,7 +44,7 @@ export type TrackSettings = {
   fadeOut: number;
   mute: boolean;
   solo: boolean;
-};
+}
 
 export const DEFAULT_SETTINGS: TrackSettings = {
   offset: 0,
@@ -56,26 +56,26 @@ export const DEFAULT_SETTINGS: TrackSettings = {
 };
 
 /** What the layout needs to know about a track: no samples. */
-export type TrackShape = {
+export interface TrackShape {
   name: string;
   sampleRate: number;
   channels: number;
   frames: number;
   settings: TrackSettings;
-};
+}
 
-export type MixTrack = { name: string; audio: AudioData; settings: TrackSettings };
+export interface MixTrack { name: string; audio: AudioData; settings: TrackSettings }
 
-export type MixOptions = {
+export interface MixOptions {
   /** The rate of the result; null for the highest rate among the tracks that are heard. */
   sampleRate: number | null;
   curve: FadeCurve;
   /** Lower the whole mix just enough when the sum passes full scale. */
   autoLower: boolean;
-};
+}
 
 /** Where one track sits in the result, in frames at the result's rate. */
-export type TrackPlacement = {
+export interface TrackPlacement {
   index: number;
   name: string;
   heard: boolean;
@@ -92,16 +92,16 @@ export type TrackPlacement = {
   /** A fade was longer than the part of the track that is heard, and now covers all of it. */
   fadeInClamped: boolean;
   fadeOutClamped: boolean;
-};
+}
 
-export type MixLayout = {
+export interface MixLayout {
   sampleRate: number;
   channels: number;
   frames: number;
   tracks: TrackPlacement[];
-};
+}
 
-export type MixReport = {
+export interface MixReport {
   sampleRate: number;
   channels: number;
   frames: number;
@@ -115,7 +115,7 @@ export type MixReport = {
   loweredDb: number;
   /** Samples beyond full scale in what is written (each channel counted). */
   clippedSamples: number;
-};
+}
 
 const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);

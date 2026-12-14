@@ -12,12 +12,12 @@ import {
 } from './plist';
 import { s } from './strings';
 
-export type ParsedPlist = {
+export interface ParsedPlist {
   format: 'binary' | 'xml';
   root: PlistValue;
   /** Entries in the object table of a binary plist; null for XML. */
   objects: number | null;
-};
+}
 
 /** Reads a .plist file's bytes, binary or XML (UTF-8 or UTF-16 with a byte order mark). */
 export function readPlistBytes(bytes: Uint8Array): ParsedPlist {

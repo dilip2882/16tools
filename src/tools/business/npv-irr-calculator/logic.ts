@@ -141,14 +141,14 @@ export function payback(flows: readonly number[]): number | null {
   return wasNegative ? null : 0;
 }
 
-export type NpvInput = {
+export interface NpvInput {
   initial: number;
   /** Percent per period. */
   rate: number;
   flows: readonly number[];
-};
+}
 
-export type NpvResult = {
+export interface NpvResult {
   /** Period 0 first: the initial investment as a negative amount. */
   series: number[];
   presentValues: number[];
@@ -162,7 +162,7 @@ export type NpvResult = {
   pvOut: number;
   /** Present value of the later flows over the initial investment. Null without one. */
   profitabilityIndex: number | null;
-};
+}
 
 export function analyse(input: NpvInput): NpvResult {
   if (!Number.isFinite(input.rate) || input.rate < -99 || input.rate > 1000) {

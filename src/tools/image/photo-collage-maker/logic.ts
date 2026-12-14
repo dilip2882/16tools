@@ -4,11 +4,11 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Size { width: number; height: number }
+export interface Rect { x: number; y: number; width: number; height: number }
 
 /** Where one photo goes. Rectangles are in output pixels before rotation. */
-export type Placement = {
+export interface Placement {
   /** The outer edge: the border colour fills it, and the corner radius rounds it. */
   frame: Rect;
   /** Where the photo itself is drawn: the frame inset by the border. */
@@ -17,9 +17,9 @@ export type Placement = {
   crop: Rect;
   /** Clockwise degrees about the frame's centre. */
   rotation: number;
-};
+}
 
-export type CollagePlan = { width: number; height: number; placements: Placement[] };
+export interface CollagePlan { width: number; height: number; placements: Placement[] }
 
 export const MIN_PHOTOS = 2;
 export const MAX_PHOTOS = 60;
@@ -159,10 +159,10 @@ export function autoColumns(count: number, area: Size, photoRatio: number): numb
   return best;
 }
 
-type PartitionBuffers = {
+interface PartitionBuffers {
   cost: Float64Array;
   cut: Int32Array;
-};
+}
 
 function ensureBuffers(
   buffers: PartitionBuffers | undefined,

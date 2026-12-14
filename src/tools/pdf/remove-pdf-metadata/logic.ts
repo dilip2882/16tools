@@ -7,7 +7,7 @@ import { s } from './strings';
 type Lib = typeof PdfLib;
 
 /** What a document carries that describes it rather than its pages. */
-export type MetadataFindings = {
+export interface MetadataFindings {
   /** Keys of the document information dictionary, such as Title, Author or Producer. */
   infoFields: string[];
   /** XMP packets: the document's own and any attached to pages, images or other objects. */
@@ -18,7 +18,7 @@ export type MetadataFindings = {
   privateData: number;
   /** Objects stored in the file that nothing in the document refers to. */
   unreferenced: number;
-};
+}
 
 // Both keys are written by editing programs and say which program touched a
 // page or object, and when. Neither changes how anything looks.

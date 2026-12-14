@@ -6,7 +6,7 @@ import { s } from './strings';
 export const MAX_NAMES = 10_000;
 export const MAX_TEXT = 200_000;
 
-export type TeamOptions = {
+export interface TeamOptions {
   names: string;
   splitOn: 'lines' | 'commas';
   by: 'teams' | 'size';
@@ -14,7 +14,7 @@ export type TeamOptions = {
   size: number;
   layout: 'blocks' | 'lines';
   merge: boolean;
-};
+}
 
 /** The names as written, trimmed, blanks dropped; duplicates merged when asked. */
 export function parseNames(

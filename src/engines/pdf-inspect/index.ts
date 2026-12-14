@@ -47,7 +47,7 @@ export type {
 } from './accessibility';
 export { iccProfileName } from './icc';
 
-export type PdfInspection = {
+export interface PdfInspection {
   header: HeaderFacts;
   /** True when the file has an encryption dictionary. */
   encrypted: boolean;
@@ -57,13 +57,13 @@ export type PdfInspection = {
   document: DocumentFacts | null;
   /** Null when not asked for, or when `document` is null. */
   resources: ResourceFacts | null;
-};
+}
 
-export type InspectOptions = {
+export interface InspectOptions {
   /** Walk every page's resources (fonts, images, color spaces, annotations). Default true. */
   resources?: boolean;
   signal?: AbortSignal;
-};
+}
 
 function laterVersion(a: string, b: string | null): string {
   if (!b) return a;
@@ -72,14 +72,14 @@ function laterVersion(a: string, b: string | null): string {
   return bMajor > aMajor || (bMajor === aMajor && bMinor > aMinor) ? b : a;
 }
 
-type Parsed = {
+interface Parsed {
   reader: PdfReader;
   catalog: PdfLib.PDFDict;
   nodes: PdfLib.PDFDict[];
   info: PdfLib.PDFDict | undefined;
   /** References that did not resolve while reading the document, then the resources. */
   misses: { document: number; resources: number };
-};
+}
 
 /** Opens the file once for `inspectPdf` and `inspectAccessibility`. */
 async function open(

@@ -11,9 +11,9 @@ export const MAX_HISTORY = 60;
 /** Exports stay within what every browser, iPhones included, can draw on one canvas. */
 export const MAX_EXPORT_SIDE = 4096;
 
-export type Layer = { id: number; visible: boolean; pixels: Int32Array };
+export interface Layer { id: number; visible: boolean; pixels: Int32Array }
 /** Layers are listed bottom first. Treated as immutable: edits make new arrays. */
-export type Drawing = { width: number; height: number; layers: Layer[]; active: number };
+export interface Drawing { width: number; height: number; layers: Layer[]; active: number }
 export type Cell = [number, number];
 export type Mirror = 'none' | 'x' | 'y' | 'both';
 export type DrawTool = 'pencil' | 'eraser' | 'fill' | 'line' | 'rect';

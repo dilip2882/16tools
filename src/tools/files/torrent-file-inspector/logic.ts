@@ -6,14 +6,14 @@ import { decodeBencode, decodeText, type BValue } from './bencode';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type TorrentFile = {
+export interface TorrentFile {
   path: string;
   size: number;
   /** A BEP 47 padding file: filler for piece alignment, never written to disk by clients. */
   padding: boolean;
-};
+}
 
-export type Torrent = {
+export interface Torrent {
   name: string;
   files: TorrentFile[];
   /** Bytes of real content, padding excluded. */
@@ -34,7 +34,7 @@ export type Torrent = {
   source: string | null;
   /** Padding files listed, kept apart from the content count. */
   paddingFiles: number;
-};
+}
 
 /** More files than this are listed only as a count; the table would be unreadable anyway. */
 export const MAX_LISTED_FILES = 1000;

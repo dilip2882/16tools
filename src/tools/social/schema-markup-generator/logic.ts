@@ -191,7 +191,7 @@ export function faqPairs(text: string): { question: string; answer: string }[] {
   return pairs;
 }
 
-export type SchemaResult = { data: JsonObject; warnings: string[] };
+export interface SchemaResult { data: JsonObject; warnings: string[] }
 
 export function buildSchema(input: Inputs): SchemaResult {
   const warnings: string[] = [];

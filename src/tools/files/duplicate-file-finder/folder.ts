@@ -4,7 +4,7 @@
  * useless placeholder for it. The entry API exists in all three engines.
  */
 
-export type PickedFile = { file: File; path: string };
+export interface PickedFile { file: File; path: string }
 
 /** Stops a walk of a huge tree long before it could freeze the page. */
 export const MAX_WALK = 50_000;

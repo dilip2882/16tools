@@ -30,7 +30,7 @@ export function levelStyles(list: El | undefined): LevelStyles {
   return Array.from({ length: 9 }, (_, index) => child(list, `a:lvl${index + 1}pPr`) ?? fallback);
 }
 
-export type TextContext = {
+export interface TextContext {
   colors: ColorContext;
   /** List styles nearest first: the shape's, then its layout and master placeholders'. */
   near: LevelStyles[];
@@ -44,7 +44,7 @@ export type TextContext = {
   bodies: (El | undefined)[];
   slideNumber: number;
   features: FeatureCounts;
-};
+}
 
 export function count(features: FeatureCounts, feature: keyof FeatureCounts, by = 1): void {
   features[feature] = (features[feature] ?? 0) + by;
@@ -148,9 +148,9 @@ function symbolBullet(character: string): string {
   return '•';
 }
 
-type Counter = { scheme: string; start: number; n: number };
+interface Counter { scheme: string; start: number; n: number }
 
-type RunSource = { rPr: El | undefined; text: string; link: boolean };
+interface RunSource { rPr: El | undefined; text: string; link: boolean }
 
 /** Runs of a paragraph in order: text runs, line breaks and fields. */
 function paragraphRuns(paragraph: El, context: TextContext): RunSource[] {

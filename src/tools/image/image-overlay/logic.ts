@@ -3,7 +3,7 @@ import { anchorOf, rotatedBounds, type Position } from '@/engines/image-text-lay
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 export type Blend = Options['blend'];
 
 export const FILE_NAME = code`overlay`;

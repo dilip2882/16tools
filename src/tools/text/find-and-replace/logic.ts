@@ -2,7 +2,7 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type ReplaceResult = { output: string; count: number };
+export interface ReplaceResult { output: string; count: number }
 
 /** Large enough for any real edit, small enough that a runaway replacement cannot exhaust memory. */
 export const MAX_OUTPUT_LENGTH = 64 * 1024 * 1024;

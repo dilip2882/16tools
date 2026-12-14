@@ -70,7 +70,7 @@ async function evaluate(
   }
 }
 
-type Entry = { expression: string; result: string };
+interface Entry { expression: string; result: string }
 
 export default function ScientificCalculator() {
   const { values, set } = useFieldValues(fields, { persist: 'hash' });

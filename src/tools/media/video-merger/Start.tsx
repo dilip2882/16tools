@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { Button, Card, Dropzone, Spinner, ToolLayout } from '@/ui';
 import { s } from './strings';
 
-export type StartProps = {
+export interface StartProps {
   accept?: readonly string[];
   onFiles: (files: File[]) => void;
   onSample: () => void;
@@ -13,7 +13,7 @@ export type StartProps = {
   busy?: string | null;
   /** Notices to show between the drop area and the sample: refusals, errors. */
   children?: ReactNode;
-};
+}
 
 /** The tool with no clips in it: where to drop them, and sample clips to try a join with. */
 export function Start({ accept, onFiles, onSample, busy, children }: StartProps) {

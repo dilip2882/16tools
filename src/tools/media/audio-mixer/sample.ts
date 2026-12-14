@@ -38,7 +38,7 @@ function chime(): AudioData {
   return { sampleRate: rate, channels: [out] };
 }
 
-export type SampleTrack = { audio: AudioData; settings: TrackSettings };
+export interface SampleTrack { audio: AudioData; settings: TrackSettings }
 
 /** Two tracks at different rates and channel counts, the second entering a second in. */
 export function sampleTracks(): [SampleTrack, SampleTrack] {

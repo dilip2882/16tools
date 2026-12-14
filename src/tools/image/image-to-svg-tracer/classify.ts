@@ -7,13 +7,13 @@ import { quantizePixels, toHex } from '@/engines/color-quantize';
 
 export type Rgba = Uint8ClampedArray | Uint8Array;
 
-export type PaletteColor = { r: number; g: number; b: number; hex: string };
+export interface PaletteColor { r: number; g: number; b: number; hex: string }
 
-export type Classified = {
+export interface Classified {
   /** One byte per pixel: 0 for nothing, otherwise 1 + the index of its palette color. */
   labels: Uint8Array;
   palette: PaletteColor[];
-};
+}
 
 /** Pixels with less alpha than this are treated as empty. */
 const OPAQUE = 128;

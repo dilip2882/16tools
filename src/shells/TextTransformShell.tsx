@@ -45,7 +45,7 @@ export type TextTransformOutput =
 
 type NoFields = Record<never, never>;
 
-export type TextTransformShellProps<F extends Fields = NoFields> = {
+export interface TextTransformShellProps<F extends Fields = NoFields> {
   /**
    * Turns input text into output text. Runs on every change, after a short
    * pause. Throw a `ToolError` to show a friendly message instead of output.
@@ -98,7 +98,7 @@ export type TextTransformShellProps<F extends Fields = NoFields> = {
   runOnEmpty?: boolean;
   /** Pause after typing before transforming, in ms. Default 120. */
   delayMs?: number;
-};
+}
 
 const NO_FIELDS: Fields = {};
 

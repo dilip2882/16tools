@@ -6,14 +6,14 @@
 import type { Paint, Rgb } from './model';
 import { attr, child, children, intAttr, type El } from './xml';
 
-export type ColorContext = {
+export interface ColorContext {
   /** Theme colours by scheme name: dk1, lt1, dk2, lt2, accent1…6, hlink, folHlink. */
   theme: ReadonlyMap<string, Rgb>;
   /** bg1, tx1, bg2, tx2 (and accents) to theme names. */
   map: ReadonlyMap<string, string>;
   /** The colour a style reference supplies for `phClr`. */
   placeholder?: Paint;
-};
+}
 
 const COLOR_ELEMENTS = new Set([
   'a:srgbClr',

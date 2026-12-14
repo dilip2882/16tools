@@ -39,10 +39,10 @@ export function seededRandom(seed?: number): Random {
   };
 }
 
-export type NoiseSource = {
+export interface NoiseSource {
   /** Writes the next `out.length` samples. Successive calls continue the same signal. */
   fill(out: Float32Array): void;
-};
+}
 
 function clampUnit(value: number): number {
   return value > 1 ? 1 : value < -1 ? -1 : value;
@@ -108,14 +108,14 @@ export function createNoise(color: NoiseColor, sampleRate: number, random: Rando
   };
 }
 
-export type ExportRequest = {
+export interface ExportRequest {
   color: NoiseColor;
   seconds: number;
   sampleRate: number;
   stereo: boolean;
   /** 0 to 100. */
   volume: number;
-};
+}
 
 /** Checks what the person asked for before anything is allocated. */
 export function checkRequest({ seconds, sampleRate, volume }: ExportRequest): void {

@@ -50,7 +50,7 @@ export function penStyle(thickness: number): StrokeStyle {
   };
 }
 
-export type ScreenRect = { left: number; top: number; width: number; height: number };
+export interface ScreenRect { left: number; top: number; width: number; height: number }
 
 /**
  * A pointer position on screen as a point of the pad, held inside it. Null
@@ -93,12 +93,12 @@ export function pictureSize(
 /** Longest typed signature, in characters as people count them. */
 export const MOST_NAME_CHARACTERS = 80;
 
-export type TypedStyle = {
+export interface TypedStyle {
   /** A CSS font-family list of fonts that ship with operating systems; nothing is downloaded. */
   family: string;
   italic: boolean;
   weight: number;
-};
+}
 
 /*
  * Handwriting-like fonts differ from one operating system to the next, so each
@@ -228,7 +228,7 @@ export function liftPaper(data: Uint8ClampedArray, width: number, height: number
   return true;
 }
 
-export type PixelBox = { x: number; y: number; width: number; height: number };
+export interface PixelBox { x: number; y: number; width: number; height: number }
 
 /**
  * The smallest box holding every pixel more opaque than `threshold` (0 to
@@ -274,7 +274,7 @@ export function inkBox(
 export type PlacementKind = 'signature' | 'date';
 
 /** One picture on one page. */
-export type Placement = {
+export interface Placement {
   id: string;
   kind: PlacementKind;
   /** One-based. */
@@ -284,7 +284,7 @@ export type Placement = {
   ratio: number;
   /** Which picture: an index into the pictures handed over with the placements. */
   image: number;
-};
+}
 
 /** A new signature is this wide, as a share of the page, unless that makes it too tall. */
 const SIGNATURE_WIDTH = 0.3;
@@ -341,7 +341,7 @@ export function dateMark(
   return { mark: clampMark({ x: signature.x, y, width, height }), ratio };
 }
 
-export type Summary = { signatures: number; dates: number; pages: number };
+export interface Summary { signatures: number; dates: number; pages: number }
 
 /** How much is placed, for the line under the document. */
 export function summarize(placements: readonly Pick<Placement, 'kind' | 'page'>[]): Summary {
@@ -366,7 +366,7 @@ export const MOST_PLACEMENTS = 500;
 
 export type PlacedImage = Pick<Placement, 'page' | 'mark' | 'image'>;
 
-export type SignResult = {
+export interface SignResult {
   bytes: Uint8Array<ArrayBuffer>;
   /** Pictures drawn. */
   placed: number;
@@ -374,7 +374,7 @@ export type SignResult = {
   pages: number;
   /** The file carried a digital signature, which a rewritten copy no longer verifies. */
   hadDigitalSignature: boolean;
-};
+}
 
 /** Refuses a set of placements that cannot be written: none, too many, or one off the document. */
 export function checkPlacements(

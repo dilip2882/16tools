@@ -39,9 +39,9 @@ function audioContextClass(): AudioContextClass | undefined {
   return scope.AudioContext ?? scope.webkitAudioContext;
 }
 
-type Voice = { source: AudioBufferSourceNode; fade: GainNode };
+interface Voice { source: AudioBufferSourceNode; fade: GainNode }
 
-type Player = {
+interface Player {
   context: AudioContext;
   /** The audio clock, or real time while the device gives no audio output. */
   clock: AudioClock;
@@ -54,7 +54,7 @@ type Player = {
   endAt: number | null;
   /** The audio clock came back after a stall, so the sound's stop time needs booking again. */
   resync: boolean;
-};
+}
 
 function startVoice(player: Player, options: Options): Voice {
   const { context } = player;

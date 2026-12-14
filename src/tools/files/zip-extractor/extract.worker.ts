@@ -2,14 +2,14 @@ import { isToolError } from '@/lib/errors';
 import { exposeWorker, transfer } from '@/lib/worker';
 import { extractZip, type ExtractedFile } from './logic';
 
-export type ExtractOutcome = {
+export interface ExtractOutcome {
   files: ExtractedFile[];
   /**
    * An error loses its detail line on the way out of a worker, so an expected
    * failure travels as data and becomes a ToolError again on the page.
    */
   failure?: { message: string; detail?: string };
-};
+}
 
 const api = {
   /**

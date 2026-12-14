@@ -11,7 +11,7 @@ export type DocumentKind = 'word' | 'excel' | 'powerpoint';
 
 type Inflate = (data: Uint8Array, opts: { out: Uint8Array }) => Uint8Array;
 type Deflate = (data: Uint8Array, opts: { level: 6 }) => Uint8Array;
-type Codec = { inflateSync: Inflate; deflateSync: Deflate };
+interface Codec { inflateSync: Inflate; deflateSync: Deflate }
 
 function fault(error: unknown): never {
   if (error instanceof ZipFault) {
@@ -381,7 +381,7 @@ function safeChar(cp: number): string {
   return cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : '';
 }
 
-export type FoundMetadata = {
+export interface FoundMetadata {
   author: string | null;
   lastModifiedBy: string | null;
   company: string | null;
@@ -392,7 +392,7 @@ export type FoundMetadata = {
   reviewers: number;
   customProperties: boolean;
   folderPath: boolean;
-};
+}
 
 /** Lists the identifying metadata a document holds. */
 export async function findMetadata(bytes: Uint8Array): Promise<FoundMetadata> {

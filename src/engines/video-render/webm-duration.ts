@@ -12,7 +12,7 @@ const CLUSTER = 0x1f43b675;
 const TIMECODE_SCALE = 0x2ad7b1;
 const DURATION = 0x4489;
 
-type Vint = { length: number; value: number; unknown: boolean };
+interface Vint { length: number; value: number; unknown: boolean }
 
 /** An element ID: its length comes from the first byte, and the marker bit is kept. */
 function readId(bytes: Uint8Array, at: number): Vint | null {
@@ -68,7 +68,7 @@ function readUint(bytes: Uint8Array, at: number, length: number): number {
   return value;
 }
 
-type Element = { id: number; start: number; dataStart: number; size: Vint };
+interface Element { id: number; start: number; dataStart: number; size: Vint }
 
 function elementAt(bytes: Uint8Array, at: number): Element | null {
   const id = readId(bytes, at);

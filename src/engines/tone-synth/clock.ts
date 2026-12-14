@@ -20,16 +20,16 @@ export const STALL_MS = 400;
  */
 export const MIN_AUDIO_RATE = 0.5;
 
-export type ClockReaders = {
+export interface ClockReaders {
   /** The audio clock, in seconds: `AudioContext.currentTime`. */
   audio: () => number;
   /** Whether the audio context says it is running. */
   running: () => boolean;
   /** A monotonic clock, in milliseconds: `performance.now()`. */
   monotonic: () => number;
-};
+}
 
-export type AudioClock = {
+export interface AudioClock {
   /**
    * Reads both clocks and returns the time, in seconds, on the timeline the
    * tool keeps its schedule on. It starts at the audio clock's reading, never
@@ -42,7 +42,7 @@ export type AudioClock = {
   toAudio: (time: number) => number;
   /** True while the audio clock is stalled, so nothing can be heard. */
   readonly stalled: boolean;
-};
+}
 
 /**
  * Pure: everything it knows comes from `read`. `onChange` is called with

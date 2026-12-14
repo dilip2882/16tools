@@ -4,23 +4,23 @@
  * inspector's header preview and the hex viewer.
  */
 
-export type DumpRow = {
+export interface DumpRow {
   /** Offset of the row's first byte in the whole file. */
   offset: number;
   /** The row's bytes as two-digit hex, space separated, with a wider gap after the eighth. */
   hex: string;
   /** The row's bytes as ASCII, with a dot for anything that is not printable. */
   ascii: string;
-};
+}
 
-export type DumpOptions = {
+export interface DumpOptions {
   /** Offset of `bytes[0]` in the whole file. Default 0. */
   offset?: number;
   /** Bytes per row, 1 to 64. Default 16. */
   width?: number;
   /** Minimum digits in the offset column. Default 8. */
   offsetDigits?: number;
-};
+}
 
 /** Lowercase two-digit hex for one byte. */
 export function byteHex(byte: number): string {

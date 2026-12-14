@@ -9,15 +9,15 @@ export const MAX_DEPTH = 500;
 const INDENT = '  ';
 const LINE_WIDTH = 100;
 
-type Attribute = { name: string; value: string | null };
-type ElementNode = {
+interface Attribute { name: string; value: string | null }
+interface ElementNode {
   type: 'element';
   name: string;
   attrs: Attribute[];
   children: Node[];
-};
-type TextNode = { type: 'text'; value: string };
-type CommentNode = { type: 'comment'; value: string };
+}
+interface TextNode { type: 'text'; value: string }
+interface CommentNode { type: 'comment'; value: string }
 type Node = ElementNode | TextNode | CommentNode;
 
 const set = (words: string) => new Set(words.split(' '));
@@ -379,7 +379,7 @@ function attributeValue(value: string): string {
   return `{${jsString(decodeEntities(value))}}`;
 }
 
-type Context = { options: Options; removed: Set<string>; dropped: Set<string> };
+interface Context { options: Options; removed: Set<string>; dropped: Set<string> }
 
 const DEFAULT_VALUE_ELEMENTS = set(code`input select`);
 
@@ -534,7 +534,7 @@ function printChildren(children: Node[], indent: string, context: Context): stri
   return lines;
 }
 
-export type JsxResult = { output: string; removedHandlers: string[]; removedAttributes: string[] };
+export interface JsxResult { output: string; removedHandlers: string[]; removedAttributes: string[] }
 
 /** Converts an HTML snippet into JSX, optionally wrapped in a function component. */
 export function htmlToJsx(html: string, options: Options): JsxResult {

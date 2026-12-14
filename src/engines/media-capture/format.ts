@@ -12,11 +12,11 @@ import { code } from '@/lib/strings';
 export type RecordingKind = 'audio' | 'video';
 export type Container = 'webm' | 'mp4' | 'ogg' | 'matroska';
 
-export type RecordingFormat = {
+export interface RecordingFormat {
   /** The type to hand to MediaRecorder. */
   mimeType: string;
   container: Container;
-};
+}
 
 /** Preference order. WebM first: it is what Chromium and Firefox record best. */
 export const AUDIO_CANDIDATES: readonly string[] = [

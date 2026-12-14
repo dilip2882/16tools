@@ -32,7 +32,7 @@ import { toolId, toolPath } from './tool-path';
 
 export type ToolCategoryId = CategoryId;
 
-export type ToolFlags = {
+export interface ToolFlags {
   /**
    * The tool downloads a large engine (several MB of wasm or a big library) the
    * first time it runs. The page shows a notice so the wait is expected.
@@ -64,7 +64,7 @@ export type ToolFlags = {
    * can be exported and is removed by "erase everything" in Settings.
    */
   persists?: boolean;
-};
+}
 
 export const TOOL_FLAGS = [
   'heavy',
@@ -75,12 +75,12 @@ export const TOOL_FLAGS = [
   'persists',
 ] as const satisfies readonly (keyof ToolFlags)[];
 
-export type ToolFaq = {
+export interface ToolFaq {
   /** A question, ending in a question mark. */
   q: string;
   /** A plain-text answer of one to three sentences. */
   a: string;
-};
+}
 
 // Declared with the rest of the file vocabulary, so that code which ranks
 // tools in the browser does not have to carry this module's validation.
@@ -91,7 +91,7 @@ export type { ToolIntent };
  * What a tool takes: files, pasted text, or both. This is what lets the site
  * offer the tool to someone holding a matching file and hand that file over.
  */
-export type ToolAccepts = {
+export interface ToolAccepts {
   /**
    * File kinds, as tokens from `@/lib/file-kinds`: a kind id
    * ('application/pdf'), a wildcard ('image/*'), 'image:raster', 'textual' or
@@ -125,20 +125,20 @@ export type ToolAccepts = {
   prefersMany?: boolean;
   /** Pasted text the tool recognises: ['jwt'], ['base64'], ['json']. */
   text?: readonly TextSignal[];
-};
+}
 
 /** What a tool makes, so its output can be offered to the next tool. */
-export type ToolProduces = {
+export interface ToolProduces {
   /** Kind tokens, as in `accepts.kinds`. */
   kinds: readonly AcceptToken[];
-};
+}
 
 /**
  * How much a tool will take. Shells refuse more with a clear message, before
  * reading anything, instead of freezing the page. Omitted fields fall back to
  * the defaults in `@/lib/limits`.
  */
-export type ToolLimits = {
+export interface ToolLimits {
   /** Largest single file, in bytes. */
   maxInputBytes?: number;
   /** Largest text a text input may hold, in UTF-8 bytes. At most 32 MiB. */
@@ -152,16 +152,16 @@ export type ToolLimits = {
    * Shown as a warning, never a refusal.
    */
   warnBytes?: number;
-};
+}
 
-export type ToolPreset = {
+export interface ToolPreset {
   /** Id (`category/slug`) of the host tool this route renders. */
   of: string;
   /** Starting values for the host's fields. The rest keep the host's defaults. */
   values: Readonly<Record<string, FieldValue>>;
-};
+}
 
-type ToolBase = {
+interface ToolBase {
   /** Kebab-case, unique across the site, identical to the folder name. */
   slug: string;
   /** Identical to the parent folder name. */
@@ -182,7 +182,7 @@ type ToolBase = {
   accepts?: ToolAccepts;
   produces?: ToolProduces;
   limits?: ToolLimits;
-};
+}
 
 /** A tool with code of its own. */
 export type OwnToolMeta = ToolBase & {

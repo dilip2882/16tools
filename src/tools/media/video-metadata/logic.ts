@@ -13,10 +13,10 @@ import { formatBytes, formatNumber } from '@/lib/format';
 import type { Readout, ReadoutRow, ReadoutSection, ReadoutStat } from '@/lib/readout';
 import { s } from './strings';
 
-export type FileFacts = { name: string; size: number };
+export interface FileFacts { name: string; size: number }
 
 /** What the browser itself said about the file: a separate fact from the file's structure. */
-export type BrowserReport = {
+export interface BrowserReport {
   /** From a `<video>` element given the file: it loaded the metadata, refused, or never said. */
   playback:
     | { status: 'plays'; durationSeconds: number | null; width: number; height: number }
@@ -25,7 +25,7 @@ export type BrowserReport = {
     | { status: 'unavailable' };
   /** `canPlayType` for the container type with the codec strings read from the file. */
   codecSupport: 'probably' | 'maybe' | 'no' | null;
-};
+}
 
 const CONTAINER_NAMES: Record<ContainerKind, string> = {
   mp4: s.containerMp4,

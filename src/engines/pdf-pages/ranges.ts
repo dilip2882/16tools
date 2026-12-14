@@ -4,12 +4,12 @@ import { s } from './strings';
 /** The most page indices one selection may produce, repeats included. */
 export const MAX_SELECTION = 100_000;
 
-export type RangeOptions = {
+export interface RangeOptions {
   /** Allow a page to be listed more than once ("1, 1, 2"). Default false: a repeat is an error. */
   allowDuplicates?: boolean;
   /** Allow ranges written high to low ("5-2" gives 5, 4, 3, 2). Default false: an error. */
   allowDescending?: boolean;
-};
+}
 
 const KEYWORDS = new Set(['odd', 'even', 'all']);
 const RANGE = /^(\d+|last)?\s*(?:(-|to)\s*(\d+|last)?)?$/;

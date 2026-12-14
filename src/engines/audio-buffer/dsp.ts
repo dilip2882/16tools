@@ -3,7 +3,7 @@ import { checkBudget } from './budget';
 import { s } from './strings';
 
 /** Decoded audio: one Float32Array per channel, all the same length, nominally -1 to 1. */
-export type AudioData = { sampleRate: number; channels: Float32Array[] };
+export interface AudioData { sampleRate: number; channels: Float32Array[] }
 
 export type FadeCurve = 'linear' | 'equal-power' | 's-curve';
 
@@ -80,13 +80,13 @@ function curveAt(curve: FadeCurve, t: number): number {
   return t;
 }
 
-export type FadeOptions = {
+export interface FadeOptions {
   /** Seconds of fade-in from silence at the start. */
   fadeIn: number;
   /** Seconds of fade-out to silence at the end. */
   fadeOut: number;
   curve: FadeCurve;
-};
+}
 
 /**
  * Fades in from silence and out to silence. The first sample of a fade-in and
@@ -292,12 +292,12 @@ function kernel(): Float32Array {
   return table;
 }
 
-type PolyphaseBank = {
+interface PolyphaseBank {
   phases: number;
   halfTaps: number;
   taps: number;
   weights: Float32Array;
-};
+}
 
 let unityBank: PolyphaseBank | null = null;
 const downBankCache = new Map<number, PolyphaseBank>();

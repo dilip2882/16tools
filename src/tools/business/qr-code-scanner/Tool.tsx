@@ -14,12 +14,12 @@ const worker = createWorkerClient<ScanWorkerApi>(
   () => new Worker(new URL('./scan.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Detected = { rawValue: string };
-type Detector = { detect: (source: CanvasImageSource) => Promise<Detected[]> };
-type DetectorClass = {
+interface Detected { rawValue: string }
+interface Detector { detect: (source: CanvasImageSource) => Promise<Detected[]> }
+interface DetectorClass {
   new (options: { formats: string[] }): Detector;
   getSupportedFormats: () => Promise<string[]>;
-};
+}
 
 /**
  * The browser's own reader where it has one for QR codes (Chromium on Android

@@ -66,14 +66,14 @@ export function normaliseLocale(raw: string): string {
 const meta = (attribute: 'name' | 'property', key: string, value: string) =>
   code`<meta ${attribute}="${key}" content="${escapeHtml(value)}">`;
 
-export type MetaTags = {
+export interface MetaTags {
   /** One tag per line. */
   html: string;
   tags: number;
   warnings: string[];
   titleChars: number;
   descriptionChars: number;
-};
+}
 
 export function buildMetaTags(input: Inputs): MetaTags {
   const title = tidy(input.title);

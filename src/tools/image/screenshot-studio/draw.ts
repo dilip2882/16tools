@@ -19,9 +19,9 @@ import {
 export type RedactStyle = 'pixelate' | 'blur' | 'solid';
 
 /** The screenshot as something a canvas can draw, with the pixel size it has in that form. */
-export type ScreenImage = { image: CanvasImageSource; width: number; height: number };
+export interface ScreenImage { image: CanvasImageSource; width: number; height: number }
 
-export type Scene = {
+export interface Scene {
   layout: Layout;
   backdrop: Backdrop;
   bar: BarStyle;
@@ -31,7 +31,7 @@ export type Scene = {
   screen: ScreenImage;
   /** Painted under everything, for a format that has no transparency. */
   flatten: string | null;
-};
+}
 
 export type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 export type Scratch = HTMLCanvasElement | OffscreenCanvas;
@@ -40,12 +40,12 @@ export type Scratch = HTMLCanvasElement | OffscreenCanvas;
  * What draws the marks. It lives with the rest of the annotation code, which is loaded when
  * someone starts to annotate: until then there are no marks, and nothing here to draw them with.
  */
-export type MarksPainter = {
+export interface MarksPainter {
   /** The hidden areas. Called clipped to the screenshot, with the origin at its top left. */
   hide: (context: Context2D, scene: Scene, makeCanvas: MakeCanvas) => void;
   /** Boxes, arrows and badges. Called unclipped, with the origin at the screenshot's top left. */
   callouts: (context: Context2D, scene: Scene, scale: number) => void;
-};
+}
 
 export type MakeCanvas = (width: number, height: number) => Scratch;
 

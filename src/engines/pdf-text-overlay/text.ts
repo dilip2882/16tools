@@ -77,7 +77,7 @@ export function cleanStampText(text: string): string {
   return cleanJoiners(stripped).trim();
 }
 
-export type TextRun = { text: string; standard: boolean };
+export interface TextRun { text: string; standard: boolean }
 
 function graphemes(text: string): string[] {
   if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
@@ -145,7 +145,7 @@ export function expandTokens(template: string, values: Record<string, string>): 
   });
 }
 
-export type CalendarDate = { year: number; month: number; day: number };
+export interface CalendarDate { year: number; month: number; day: number }
 
 function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();

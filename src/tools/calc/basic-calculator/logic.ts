@@ -45,7 +45,7 @@ export type Key =
 export type Fault = 'divideByZero' | 'tooLarge';
 
 /** One finished sum on the tape. Values are as the display shows them. */
-export type TapeLine = { left: string; operator: Operator; right: string; result: string };
+export interface TapeLine { left: string; operator: Operator; right: string; result: string }
 
 /** What a key press produced that someone should hear about. */
 export type CalcEvent =
@@ -54,7 +54,7 @@ export type CalcEvent =
   | { kind: 'memory'; value: string | null }
   | { kind: 'cleared' };
 
-export type CalcState = {
+export interface CalcState {
   /** The number on the display, as typed ("12.50") or as a full-precision decimal. */
   entry: string;
   /** True while the entry is the person's own typing, digit by digit. */
@@ -71,7 +71,7 @@ export type CalcState = {
   fault: Fault | null;
   tape: TapeLine[];
   event: CalcEvent | null;
-};
+}
 
 export const initialState: CalcState = {
   entry: '0',

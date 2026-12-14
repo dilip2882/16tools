@@ -100,7 +100,7 @@ function withDelay(bytes: Uint8Array, frame: number, hundredths: number): Uint8A
   throw new Error('frame not found');
 }
 
-type Shown = { pixels: number[][]; delayMs: number };
+interface Shown { pixels: number[][]; delayMs: number }
 
 function play(bytes: Uint8Array) {
   const gif = readGif(bytes);
@@ -736,7 +736,7 @@ describe('describeOutcome', () => {
  * global and local tables and interlaced frames. Each is composed frame by frame before and after
  * and compared pixel for pixel, delay for delay. */
 
-type RawFrame = {
+interface RawFrame {
   left: number;
   top: number;
   width: number;
@@ -748,7 +748,7 @@ type RawFrame = {
   transparentIndex: number | null;
   interlaced: boolean;
   local: number[][] | null;
-};
+}
 
 /** A seeded generator, so a failure names the GIF that caused it. */
 function random(seed: number) {

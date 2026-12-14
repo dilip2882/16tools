@@ -1,7 +1,7 @@
 /** Path, name, accept-list, Blob and DataTransfer helpers (no canvas or string-table imports). */
 
 /** A file a tool produced, ready to download. */
-export type OutputFile = { name: string; blob: Blob };
+export interface OutputFile { name: string; blob: Blob }
 
 /** "photo.final.JPG" -> "jpg". Empty string when there is no extension. */
 export function extensionOf(name: string): string {

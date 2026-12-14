@@ -11,7 +11,7 @@ export const MAX_OUTPUT_PAGES = 10_000;
  * original page i (zero-based), and `slots[pageCount]` how many come after the
  * last page. Its length is always pageCount + 1.
  */
-export type BlankPlan = { slots: number[]; added: number; total: number };
+export interface BlankPlan { slots: number[]; added: number; total: number }
 
 function wholeIn(value: number, max: number): boolean {
   return Number.isInteger(value) && value >= 1 && value <= max;

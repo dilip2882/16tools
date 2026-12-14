@@ -6,13 +6,13 @@ import { s } from './strings';
 
 export const CYCLE_COUNTS = [3, 4, 5, 6] as const;
 
-export type Suggestion = {
+export interface Suggestion {
   cycles: number;
   /** Time asleep, in milliseconds. */
   sleepMs: number;
   /** The suggested clock time, in milliseconds after midnight (0 up to a day). */
   time: number;
-};
+}
 
 const wrap = (ms: number) => ((ms % DAY) + DAY) % DAY;
 

@@ -26,12 +26,12 @@ export const MIN_CONFIDENCE = 0.8;
 const SHARP_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const FLAT_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
 
-type Tuning = {
+interface Tuning {
   /** MIDI note numbers of the open strings, lowest-pitched first. */
   midi: readonly number[];
   /** Name the notes with flats (E♭), as players of that tuning do. */
   flats?: boolean;
-};
+}
 
 export const TUNINGS: Record<Exclude<TuningId, 'chromatic'>, Tuning> = {
   'guitar-standard': { midi: [40, 45, 50, 55, 59, 64] },
@@ -63,7 +63,7 @@ export function centsFrom(frequency: number, target: number): number {
   return 1200 * Math.log2(frequency / target);
 }
 
-export type TuningString = { number: number; label: string; frequency: number };
+export interface TuningString { number: number; label: string; frequency: number }
 
 /**
  * The strings of a tuning as a player numbers them: string 1 is the
@@ -81,7 +81,7 @@ export function tuningStrings(tuning: TuningId, a4: number): TuningString[] {
 
 export type Verdict = 'in-tune' | 'flat' | 'sharp';
 
-export type Reading = {
+export interface Reading {
   frequency: number;
   /** The nearest note of the chromatic scale to what was heard. */
   note: string;
@@ -91,7 +91,7 @@ export type Reading = {
   /** Index into tuningStrings() of the string nearest the sound; null in chromatic mode. */
   stringIndex: number | null;
   verdict: Verdict;
-};
+}
 
 export function verdictOf(cents: number): Verdict {
   if (Math.abs(cents) <= IN_TUNE_CENTS) return 'in-tune';
@@ -144,7 +144,7 @@ export function needlePosition(cents: number): number {
   return (clamped + METER_CENTS) / (2 * METER_CENTS);
 }
 
-export type Steady = { frequency: number; holding: boolean };
+export interface Steady { frequency: number; holding: boolean }
 
 const toCents = (frequency: number) => 1200 * Math.log2(frequency / 440);
 const fromCents = (cents: number) => 440 * 2 ** (cents / 1200);

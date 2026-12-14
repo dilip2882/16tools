@@ -4,12 +4,12 @@
  * where every row starts with its own filter byte. Pure; no PDF objects.
  */
 
-export type PredictorParams = {
+export interface PredictorParams {
   predictor: number;
   colors: number;
   bitsPerComponent: number;
   columns: number;
-};
+}
 
 /** Bytes in one row of samples, without the PNG filter byte. */
 export function rowBytes(params: PredictorParams): number {

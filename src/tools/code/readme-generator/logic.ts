@@ -52,7 +52,7 @@ export function npmPath(name: string): string {
     .join('/');
 }
 
-export type Badge = { alt: string; image: string; link: string };
+export interface Badge { alt: string; image: string; link: string }
 
 export type SectionBody =
   | { kind: 'list'; items: string[] }

@@ -8,10 +8,10 @@ export const MAX_DEPTH = 500;
 /** Line numbers listed in a note before it is cut short. */
 const LISTED = 10;
 
-export type NdjsonResult = { output: string; summary: string; warnings: string[] };
+export interface NdjsonResult { output: string; summary: string; warnings: string[] }
 
-type Line = { line: number; text: string };
-type Bad = { line: number; column: number };
+interface Line { line: number; text: string }
+interface Bad { line: number; column: number }
 
 function nonBlankLines(input: string): Line[] {
   const out: Line[] = [];
@@ -29,12 +29,12 @@ function listLines(bad: readonly Bad[]): string {
   return bad.length > LISTED ? `${shown.join(', ')}, …` : shown.join(', ');
 }
 
-type Checked = {
+interface Checked {
   items: { text: string; value: unknown }[];
   bad: Bad[];
   unsafe: number;
   duplicates: number;
-};
+}
 
 /** Parses every line on its own. Never throws for a bad line; it is reported in `bad`. */
 function checkLines(lines: readonly Line[], keepValue: boolean): Checked {

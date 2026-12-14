@@ -8,32 +8,32 @@ import type { Entry } from './logic';
  * can pass plain objects.
  */
 
-type FileEntryLike = {
+interface FileEntryLike {
   isFile: true;
   isDirectory: false;
   fullPath: string;
   file: (ok: (file: { size: number }) => void, fail: (error: unknown) => void) => void;
-};
+}
 
-type DirectoryEntryLike = {
+interface DirectoryEntryLike {
   isFile: false;
   isDirectory: true;
   fullPath: string;
   createReader: () => {
     readEntries: (ok: (entries: EntryLike[]) => void, fail: (error: unknown) => void) => void;
   };
-};
+}
 
 export type EntryLike = FileEntryLike | DirectoryEntryLike;
 
-export type ScanResult = { entries: Entry[]; unreadable: number; overLimit: boolean };
+export interface ScanResult { entries: Entry[]; unreadable: number; overLimit: boolean }
 
-export type ScanOptions = {
+export interface ScanOptions {
   /** Most files to collect; the walk stops once there would be more. */
   limit: number;
   signal?: AbortSignal;
   onProgress?: (found: number) => void;
-};
+}
 
 function readBatch(reader: ReturnType<DirectoryEntryLike['createReader']>): Promise<EntryLike[]> {
   return new Promise((resolve, reject) => reader.readEntries(resolve, reject));

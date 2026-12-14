@@ -3,12 +3,12 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 
 export type Properties = Record<string, string>;
-export type ButtonStates = {
+export interface ButtonStates {
   base: Properties;
   hover: Properties;
   active: Properties;
   focus: Properties;
-};
+}
 
 const INK = '#111111';
 

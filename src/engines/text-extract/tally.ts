@@ -8,10 +8,10 @@
  */
 
 /** One match: the text to show and the key that decides which matches are the same. */
-export type Found = { key: string; text: string };
+export interface Found { key: string; text: string }
 
 /** A distinct match with how often it occurred and where it first appeared (0-based). */
-export type Tallied = { key: string; text: string; count: number; first: number };
+export interface Tallied { key: string; text: string; count: number; first: number }
 
 export type TallyOrder = 'appearance' | 'frequency' | 'alpha';
 

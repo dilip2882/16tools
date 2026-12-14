@@ -38,14 +38,14 @@ function exportRows(cells: string[][], options: Options): string[][] {
   });
 }
 
-export type ResultsProps = {
+export interface ResultsProps {
   name: string;
   doc: PDFDocumentProxy;
   found: Found;
   update: (change: (found: Found) => Found) => void;
   values: Options;
   set: <K extends keyof Options>(key: K, value: Options[K]) => void;
-};
+}
 
 export default function Results({ name, doc, found, update, values, set }: ResultsProps) {
   const [current, setCurrent] = useState(() =>

@@ -11,14 +11,14 @@ export type MixSpace = Options['space'];
 
 type Channels = [number, number, number];
 
-type SpaceInfo = {
+interface SpaceInfo {
   /** culori's name for the space. */
   mode: 'rgb' | 'lrgb' | 'oklab' | 'lab' | 'oklch' | 'lch';
   /** The name color-mix() uses. */
   css: string;
   keys: readonly [string, string, string];
   polar: boolean;
-};
+}
 
 const SPACES: Record<MixSpace, SpaceInfo> = {
   srgb: { mode: 'rgb', css: 'srgb', keys: ['r', 'g', 'b'], polar: false },
@@ -37,7 +37,7 @@ const ACHROMATIC = 1e-4;
 /** Half of one 8-bit step: the rounding in HEX output is not counted as leaving sRGB. */
 const GAMUT_SLACK = 0.5 / 255;
 
-type Coords = { channels: Channels; hasHue: boolean };
+interface Coords { channels: Channels; hasHue: boolean }
 
 function coordsOf(hex: string, space: MixSpace): Coords {
   const info = SPACES[space];
@@ -90,7 +90,7 @@ function toColor(channels: Channels, space: MixSpace): Color {
   return color as unknown as Color;
 }
 
-export type Displayable = { hex: string; rgb: string; hsl: string; oklch: string; mapped: boolean };
+export interface Displayable { hex: string; rgb: string; hsl: string; oklch: string; mapped: boolean }
 
 function round(value: number, digits: number): string {
   const factor = 10 ** digits;

@@ -1,6 +1,6 @@
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 export type Preset = Size & { label: string };
 
@@ -24,16 +24,16 @@ export type PresetId = keyof typeof PRESETS;
 
 export type FitMode = 'cover' | 'contain';
 
-export type Placement = {
+export interface Placement {
   fit: FitMode;
   /** 100 is the natural fit; 200 doubles it. */
   zoom: number;
   /** 0 keeps the left (or top) edge, 50 centres, 100 keeps the right (or bottom). */
   focusX: number;
   focusY: number;
-};
+}
 
-export type DrawRect = { x: number; y: number; width: number; height: number };
+export interface DrawRect { x: number; y: number; width: number; height: number }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 

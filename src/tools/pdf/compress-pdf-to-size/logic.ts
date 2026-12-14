@@ -30,7 +30,7 @@ export const ALL_PAGES_UP_TO = 12;
 export const HEAVIEST_PAGES = 10;
 
 /** Resolution kept at the size each image is drawn, and JPEG quality from 0 to 1. */
-export type Setting = { dpi: number; quality: number };
+export interface Setting { dpi: number; quality: number }
 
 /**
  * Image settings from gentlest to harshest. Both figures only ever fall, so
@@ -65,10 +65,10 @@ export type Step =
   { kind: 'lossless' } | { kind: 'images'; index: number } | { kind: 'pictures'; index: number };
 
 /** A made file, as the search sees it. `fixed`: no other image setting could change it. */
-export type Trial<T> = { size: number; payload: T; fixed?: boolean };
+export interface Trial<T> { size: number; payload: T; fixed?: boolean }
 
-export type Attempt = { step: Step; size: number; fits: boolean };
-export type Found<T> = { step: Step; size: number; payload: T };
+export interface Attempt { step: Step; size: number; fits: boolean }
+export interface Found<T> { step: Step; size: number; payload: T }
 
 /**
  * Why the search stopped. `fits`: a step fits. `already`: the original fits,
@@ -78,7 +78,7 @@ export type Found<T> = { step: Step; size: number; payload: T };
  */
 export type Stop = 'already' | 'fits' | 'no-images' | 'images-fixed' | 'harshest';
 
-export type Search<T> = {
+export interface Search<T> {
   target: number;
   originalBytes: number;
   attempts: Attempt[];
@@ -89,7 +89,7 @@ export type Search<T> = {
   stop: Stop;
   /** Whether pages were drawn as pictures. */
   picturesTried: boolean;
-};
+}
 
 /** The target in bytes. Refuses what no file could be measured against. */
 export function targetBytes(targetKb: number): number {
@@ -327,7 +327,7 @@ export function share(part: number, whole: number): string {
 const exact = (bytes: number) => s.exactBytes(bytes.toLocaleString('en'));
 
 /** Everything the result is built from, all of it measured. */
-export type Outcome = {
+export interface Outcome {
   search: Search<unknown>;
   pageCount: number;
   imageCount: number;
@@ -341,7 +341,7 @@ export type Outcome = {
   images: { recompressed: number; downscaled: number } | null;
   /** Measured on the smallest text-keeping file made: what is not image data. */
   floor: { otherBytes: number; imageBytes: number } | null;
-};
+}
 
 function summaryOf(outcome: Outcome): NonNullable<Readout['summary']> {
   const { search } = outcome;

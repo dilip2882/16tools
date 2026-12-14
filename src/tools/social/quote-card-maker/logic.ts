@@ -3,7 +3,7 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 export type Align = 'left' | 'center';
 export type Family = 'serif' | 'sans' | 'mono';
 /** Measures the width of `text` at `px` in the given font. Injected so layout is testable. */
@@ -17,7 +17,7 @@ export const SIZES: Record<Options['size'], Size> = {
   link: { width: 1200, height: 630 },
 };
 
-type StyleSpec = {
+interface StyleSpec {
   family: Family;
   weight: number;
   italic: boolean;
@@ -28,7 +28,7 @@ type StyleSpec = {
   lineHeight: number;
   /** Largest quote size as a share of the card's width, at 100%. */
   scale: number;
-};
+}
 
 export const STYLES: Record<Options['style'], StyleSpec> = {
   classic: {
@@ -137,9 +137,9 @@ export function wrapText(text: string, maxWidth: number, width: (t: string) => n
   return lines;
 }
 
-export type TextLine = { text: string; x: number; y: number };
+export interface TextLine { text: string; x: number; y: number }
 
-export type Layout = {
+export interface Layout {
   style: StyleSpec;
   quoteFont: string;
   quotePx: number;
@@ -151,7 +151,7 @@ export type Layout = {
   mark: { x: number; y: number; px: number; font: string } | null;
   bar: { x: number; y: number; width: number; height: number } | null;
   overflow: boolean;
-};
+}
 
 export type LayoutInput = Pick<
   Options,
@@ -250,7 +250,7 @@ export function layoutCard(size: Size, input: LayoutInput, measure: Measure): La
   };
 }
 
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Rect { x: number; y: number; width: number; height: number }
 
 /** Where to draw an image so it covers the card, centred, keeping its shape. */
 export function coverRect(image: Size, card: Size): Rect {

@@ -23,14 +23,14 @@ export const MAX_UNPACKED_BYTES = 600 * 1024 * 1024;
 const SKIPPED_MEDIA =
   /\.(?:mp4|m4v|mov|wmv|avi|mpg|mpeg|mkv|webm|asf|flv|3gp|mp3|m4a|wav|wma|aac|ogg|oga|flac|aif|aiff|mid|midi|swf)$/i;
 
-export type Relationship = {
+export interface Relationship {
   type: string;
   /** The part it points to, resolved inside the package; null when external or outside. */
   target: string | null;
   external: boolean;
-};
+}
 
-export type Package = {
+export interface Package {
   has(part: string): boolean;
   bytes(part: string): Uint8Array | undefined;
   /**
@@ -41,7 +41,7 @@ export type Package = {
   rels(part: string): Map<string, Relationship>;
   /** Parts over the size limit, left unpacked. */
   oversized: ReadonlySet<string>;
-};
+}
 
 /** True for an entry name that resolves inside the package. */
 export function safeEntryName(name: string): boolean {

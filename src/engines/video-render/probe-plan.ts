@@ -18,10 +18,10 @@ import {
  */
 const RENDER_AVC_PROFILES = ['42', '4d', '64'] as const;
 
-export type ProbeInput = { width: number; height: number; frameRate: number; channels: number };
+export interface ProbeInput { width: number; height: number; frameRate: number; channels: number }
 
 /** The configurations the encoders are asked about: the ones a render then uses. */
-export type ProbeCandidates = {
+export interface ProbeCandidates {
   video: {
     family: VideoCodec;
     config: {
@@ -46,16 +46,16 @@ export type ProbeCandidates = {
     };
   }[];
   recorder: { silent: string[]; withSound: string[] };
-};
+}
 
 /** One answer per candidate, in order, and whether a canvas can be recorded at all. */
-export type ProbeAnswers = {
+export interface ProbeAnswers {
   video: boolean[];
   audio: boolean[];
   canvasRecorder: boolean;
   audioStream: boolean;
   recorder: { silent: boolean[]; withSound: boolean[] };
-};
+}
 
 export function renderProbeCandidates(input: ProbeInput): ProbeCandidates {
   const { width, height, frameRate } = input;

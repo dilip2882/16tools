@@ -7,14 +7,14 @@ import { s } from './strings';
 
 export type Encoding = 'utf-8' | 'utf-16le' | 'utf-16be' | 'text';
 
-export type Decoded = {
+export interface Decoded {
   text: string;
   encoding: Encoding;
   /** Byte sequences that are not UTF-8, and the line of the first; null when there are none. */
   invalid: { count: number; line: number } | null;
-};
+}
 
-export type Problem = { line: number | null; severity: 'error' | 'warning'; message: string };
+export interface Problem { line: number | null; severity: 'error' | 'warning'; message: string }
 
 /** The most problems listed; the rest are counted. */
 export const MAX_LISTED = 500;
@@ -140,13 +140,13 @@ function encodingProblems(text: string): Problem[] {
   return problems;
 }
 
-export type Validation = {
+export interface Validation {
   problems: Problem[];
   rows: number;
   dataRows: number;
   columns: number;
   readout: Readout;
-};
+}
 
 export function validateCsv(decoded: Decoded, options: Options): Validation {
   const table = parseTable(decoded.text, options.delimiter);

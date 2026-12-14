@@ -38,14 +38,14 @@ export type AudioOp =
       scope: SilenceScope;
     };
 
-export type WavOutput = {
+export interface WavOutput {
   bitDepth: WavBitDepth;
   /** Resample to this rate at the end. Left out, the audio keeps its rate. */
   sampleRate?: number;
-};
+}
 
 /** Facts about a render, for a tool to word as it likes. */
-export type RenderReport = {
+export interface RenderReport {
   sampleRate: number;
   channels: number;
   seconds: number;
@@ -58,9 +58,9 @@ export type RenderReport = {
   normalizeGainDb?: number;
   /** What a silence step took out. */
   silence?: { removedSeconds: number; cuts: number };
-};
+}
 
-export type RenderResult = { wav: Uint8Array; report: RenderReport };
+export interface RenderResult { wav: Uint8Array; report: RenderReport }
 
 /** Runs the steps in order. Pure: the input is not changed. */
 export function applyOps(

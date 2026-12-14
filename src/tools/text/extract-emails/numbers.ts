@@ -3,19 +3,19 @@ import type { Options } from './options';
 import { s } from './strings';
 
 /** An exact decimal: (negative ? -1 : 1) * digits / 10^scale. */
-export type Decimal = { negative: boolean; digits: bigint; scale: number };
+export interface Decimal { negative: boolean; digits: bigint; scale: number }
 
-export type FoundNumber = { text: string; value: Decimal };
+export interface FoundNumber { text: string; value: Decimal }
 
-export type NumbersResult = { output: string; notice: { tone: 'ok' | 'info'; text: string } };
+export interface NumbersResult { output: string; notice: { tone: 'ok' | 'info'; text: string } }
 
 /** The options of the Numbers find, under the names its functions have always used. */
-export type NumberOptions = {
+export interface NumberOptions {
   separators: Options['separators'];
   negatives: boolean;
   order: Options['numOrder'];
   unique: boolean;
-};
+}
 
 type Style = NumberOptions['separators'];
 

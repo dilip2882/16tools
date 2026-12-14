@@ -44,7 +44,7 @@ export async function countPages(data: Uint8Array | ArrayBuffer): Promise<number
   return (await openPdf(data)).getPageCount();
 }
 
-export type Extracted = { name: string; data: Uint8Array<ArrayBuffer>; pages: number };
+export interface Extracted { name: string; data: Uint8Array<ArrayBuffer>; pages: number }
 
 /** Builds the new PDF. Pages are copied as they are, never re-encoded. */
 export async function extractPages(

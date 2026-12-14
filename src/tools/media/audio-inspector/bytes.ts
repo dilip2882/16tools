@@ -5,10 +5,10 @@
  */
 
 /** Random access to a file without reading all of it. */
-export type ByteSource = {
+export interface ByteSource {
   size: number;
   read: (offset: number, length: number) => Promise<Uint8Array>;
-};
+}
 
 /** A ByteSource over bytes already in memory (tests, small files). */
 export function memorySource(bytes: Uint8Array): ByteSource {

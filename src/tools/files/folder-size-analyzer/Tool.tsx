@@ -33,7 +33,7 @@ import { s } from './strings';
  * is the number of files, not their size.
  */
 
-type Scan = { found: number; controller: AbortController };
+interface Scan { found: number; controller: AbortController }
 
 export default function FolderSizeAnalyzer() {
   const { values, set } = useFieldValues(fields);

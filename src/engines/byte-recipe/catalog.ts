@@ -35,13 +35,13 @@ export const CATEGORIES: readonly { id: OperationCategory; label: string }[] = [
 export type ParamValue = string | number;
 export type ParamValues = Readonly<Record<string, ParamValue>>;
 
-type ParamBase = {
+interface ParamBase {
   name: string;
   label: string;
   help?: string;
   /** Shown only when this returns true; the value is kept (and validated) either way. */
   when?: (values: ParamValues) => boolean;
-};
+}
 
 export type ChoiceParam = ParamBase & {
   kind: 'choice';
@@ -71,7 +71,7 @@ export type TextParam = ParamBase & {
 
 export type ParamSpec = ChoiceParam | IntegerParam | TextParam;
 
-export type Operation = {
+export interface Operation {
   id: string;
   category: OperationCategory;
   label: string;
@@ -81,7 +81,7 @@ export type Operation = {
   extension?: string;
   /** The most bytes the step can produce from `inputLength` bytes, checked before it runs. */
   maxOutput: (inputLength: number, values: ParamValues) => number;
-};
+}
 
 /** The engine's messages, so a tool's tests can assert the words a person sees. */
 export const messages = s;
@@ -98,11 +98,11 @@ export const MAX_RECIPE_JSON_CHARS = 256 * 1024;
 export const RECIPE_FORMAT = 'byte-recipe';
 export const RECIPE_VERSION = 1;
 
-export type RecipeStep = { op: string; params: ParamValues; enabled: boolean };
+export interface RecipeStep { op: string; params: ParamValues; enabled: boolean }
 
 export type StepStatus = 'done' | 'skipped' | 'failed' | 'not-run';
 
-export type StepResult = {
+export interface StepResult {
   status: StepStatus;
   /** What the step produced; null unless it is done. */
   output: Uint8Array | null;
@@ -110,9 +110,9 @@ export type StepResult = {
   utf8: boolean;
   /** How long the step took, in milliseconds. */
   ms: number;
-};
+}
 
-export type RecipeFailure = {
+export interface RecipeFailure {
   /** 0-based position of the step in the recipe. */
   step: number;
   op: string;
@@ -120,24 +120,24 @@ export type RecipeFailure = {
   reason: string;
   /** The whole sentence: the step's number and name, then the reason. */
   message: string;
-};
+}
 
-export type RecipeRun = {
+export interface RecipeRun {
   steps: StepResult[];
   /** The bytes after the last step that ran: the result, or what came before a failure. */
   output: Uint8Array;
   utf8: boolean;
   failure: RecipeFailure | null;
-};
+}
 
-export type RunProgress = { step: number; total: number; fraction: number };
+export interface RunProgress { step: number; total: number; fraction: number }
 
-export type RunOptions = {
+export interface RunOptions {
   signal?: AbortSignal;
   /** Called before each enabled step and once at the end; awaited, so the page can keep up. */
   onProgress?: (progress: RunProgress) => void | Promise<void>;
   now?: () => number;
-};
+}
 
 const KEY_CHARS = 4096;
 const PASSWORD_CHARS = 1024;
@@ -868,14 +868,14 @@ export function parseRecipe(json: string): RecipeStep[] {
 export type ByteView = 'auto' | 'text' | 'hex' | 'base64';
 export type ByteForm = 'text' | 'hex' | 'base64';
 
-export type ViewedBytes = {
+export interface ViewedBytes {
   form: ByteForm;
   text: string;
   /** True when only the first `maxBytes` bytes are shown. */
   truncated: boolean;
   /** True when bytes that are not UTF-8 were shown as U+FFFD in a text view. */
   lossy: boolean;
-};
+}
 
 // Large inputs are checked in pieces, so no single giant string is built.
 const UTF8_PIECE = 1024 * 1024;

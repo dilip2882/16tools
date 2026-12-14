@@ -30,7 +30,7 @@ function headerItem(header: Header): string {
   return code`${header.name}:${value}`;
 }
 
-type Body = { flags: string[]; items: string[]; contentType?: string; note?: string };
+interface Body { flags: string[]; items: string[]; contentType?: string; note?: string }
 
 function bodyArguments(body: RequestBody): Body {
   if (body.kind === 'text') {

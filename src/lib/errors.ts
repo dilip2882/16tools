@@ -50,7 +50,7 @@ export function throwIfAborted(signal: AbortSignal | undefined): void {
   if (signal?.aborted) throw abortError();
 }
 
-export type ErrorDescription = { message: string; detail?: string; expected: boolean };
+export interface ErrorDescription { message: string; detail?: string; expected: boolean }
 
 /** Turns anything thrown into text that is safe and useful to show. */
 export function describeError(error: unknown): ErrorDescription {

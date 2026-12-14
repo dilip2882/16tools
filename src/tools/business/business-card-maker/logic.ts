@@ -28,7 +28,7 @@ const SIZES = {
 
 const BLEEDS = { none: 0, mm3: 3, eighth: MM_PER_INCH / 8 } as const;
 
-export type CardGeometry = { width: number; height: number; bleed: number };
+export interface CardGeometry { width: number; height: number; bleed: number }
 
 export function cardGeometry(
   options: Pick<Options, 'cardSize' | 'orientation' | 'bleed'>,
@@ -73,7 +73,7 @@ export type DrawOp =
     }
   | { kind: 'qr'; matrix: QrMatrix; x: number; y: number; size: number; color: string };
 
-export type SideLayout = { ops: DrawOp[]; warnings: string[] };
+export interface SideLayout { ops: DrawOp[]; warnings: string[] }
 
 export function safeColor(value: string, fallback: string): string {
   return /^#[0-9a-f]{6}$/iu.test(value) ? value.toLowerCase() : fallback;
@@ -128,14 +128,14 @@ export function qrPayload(options: Pick<Options, 'qrTarget' | 'website' | 'email
   return /^[a-z][a-z0-9+.-]*:/iu.test(site) ? site : code`https://${site}`;
 }
 
-type Line = {
+interface Line {
   text: string;
   label: string;
   size: number;
   min: number;
   weight: Weight;
   color: string;
-};
+}
 
 function placeLines(
   lines: Line[],
@@ -358,10 +358,10 @@ export function layoutBack(options: Options, measure: Measure, encode?: EncodeQr
   return { ops, warnings };
 }
 
-export type PdfLine = { x1: number; y1: number; x2: number; y2: number };
-export type Box = { x: number; y: number; width: number; height: number };
+export interface PdfLine { x1: number; y1: number; x2: number; y2: number }
+export interface Box { x: number; y: number; width: number; height: number }
 
-export type PdfPlan = {
+export interface PdfPlan {
   pageWidth: number;
   pageHeight: number;
   /** Where the side's image goes: the trim box plus bleed. */
@@ -369,7 +369,7 @@ export type PdfPlan = {
   bleedBox: Box;
   trimBox: Box;
   marks: PdfLine[];
-};
+}
 
 const MARK_LENGTH_MM = 5;
 const MARK_GAP_MM = 1.5;

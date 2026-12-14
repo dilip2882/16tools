@@ -2,25 +2,25 @@ import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
 export type JsonIndent = '2' | '4' | 'tab' | 'min';
-export type JsonOptions = { indent: JsonIndent; sortKeys: boolean };
+export interface JsonOptions { indent: JsonIndent; sortKeys: boolean }
 
-type RawJson = { rawJSON: string };
-type JsonWithSource = {
+interface RawJson { rawJSON: string }
+interface JsonWithSource {
   parse(
     text: string,
     reviver: (key: string, value: unknown, context?: { source?: string }) => unknown,
   ): unknown;
   rawJSON?: (text: string) => RawJson;
   isRawJSON?: (value: unknown) => boolean;
-};
+}
 
 const json = JSON as unknown as JsonWithSource;
 
-export type ParsedJson = {
+export interface ParsedJson {
   value: unknown;
   /** False if numbers went through the engine's doubles instead of being kept as written. */
   exactNumbers: boolean;
-};
+}
 
 /**
  * Parses JSON while keeping every number exactly as written.
@@ -67,9 +67,9 @@ export function locate(text: string, position: number): { line: number; column: 
   return { line, column: end - lineStart + 1 };
 }
 
-export type JsonSyntaxError = { position: number; reason: string };
+export interface JsonSyntaxError { position: number; reason: string }
 
-export type JsonScan = {
+export interface JsonScan {
   /** The first syntax error, or null if the document is valid. */
   error: JsonSyntaxError | null;
   /**
@@ -82,7 +82,7 @@ export type JsonScan = {
    * 1.10 or a 20-digit id. Only looked for when `numbers` is set.
    */
   inexactNumbers: { count: number; position: number } | null;
-};
+}
 
 // Sticky, so that it matches at `lastIndex` in the whole text and a number of any length is read.
 const NUMBER = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
@@ -398,12 +398,12 @@ function describeWarnings(text: string, scan: JsonScan): string[] {
   return warnings;
 }
 
-export type JsonResult = {
+export interface JsonResult {
   output: string;
   summary: string;
   /** Ways in which the output says less than the input did. Empty when there are none. */
   warnings: string[];
-};
+}
 
 /** Formats or minifies JSON. Throws a ToolError locating the first syntax error. */
 export function formatJson(input: string, options: JsonOptions): JsonResult {

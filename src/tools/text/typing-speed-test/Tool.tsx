@@ -37,7 +37,7 @@ import { s } from './strings';
  * are kept in component state only, for this visit.
  */
 
-type Run = {
+interface Run {
   /** The text and duration the run belongs to; a change starts a new run. */
   key: string;
   typed: string;
@@ -45,7 +45,7 @@ type Run = {
   mistakes: number;
   startedAt: number | null;
   finished: Score | null;
-};
+}
 
 const fresh = (key: string): Run => ({
   key,

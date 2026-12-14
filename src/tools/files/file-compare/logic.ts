@@ -16,7 +16,7 @@ export const CHUNK_BYTES = 4 * 1024 * 1024;
 /** Bytes shown either side of the first difference. */
 export const CONTEXT_BYTES = 8;
 
-export type ByteDiff = { first: number; count: number };
+export interface ByteDiff { first: number; count: number }
 
 /** Compares two byte runs over the length they share. `first` is -1 when they agree. */
 export function diffBytes(a: Uint8Array, b: Uint8Array): ByteDiff {

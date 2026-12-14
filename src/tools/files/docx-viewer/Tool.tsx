@@ -37,9 +37,9 @@ const worker = createWorkerClient<UnpackWorkerApi>(
 /** Also offered, so that an old .doc reaches the tool and is refused in words. */
 const EXTRA_ACCEPT = ['.docm', '.dotx', '.dotm', '.doc'];
 
-type Opened = { name: string; size: number; unpacked: UnpackedDocx };
-type Work = { label: string; fraction: number | null };
-type Shown = { report: RenderReport; nodes: Node[]; page?: { width: string; height: string } };
+interface Opened { name: string; size: number; unpacked: UnpackedDocx }
+interface Work { label: string; fraction: number | null }
+interface Shown { report: RenderReport; nodes: Node[]; page?: { width: string; height: string } }
 
 export default function DocxViewer() {
   const { values, set } = useFieldValues(fields);

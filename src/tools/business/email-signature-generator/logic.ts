@@ -9,19 +9,19 @@ import { s } from './strings';
  * preview cannot drift from what is copied.
  */
 export type SigTag = 'table' | 'tbody' | 'tr' | 'td' | 'a' | 'span' | 'img' | 'br' | 'div';
-export type SigNode = {
+export interface SigNode {
   tag: SigTag;
   style?: Readonly<Record<string, string>>;
   attrs?: Readonly<Record<string, string>>;
   children?: readonly (SigNode | string)[];
-};
+}
 
-export type Signature = {
+export interface Signature {
   root: SigNode;
   warnings: string[];
   /** The image address used, if any: the preview shows a placeholder for it. */
   photo: string | null;
-};
+}
 
 const TEXT_COLOR = '#1f2933';
 const MUTED_COLOR = '#52606d';

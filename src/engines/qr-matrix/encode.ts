@@ -5,13 +5,13 @@ import { s } from './strings';
 
 export type ErrorCorrection = 'L' | 'M' | 'Q' | 'H';
 
-export type QrMatrix = {
+export interface QrMatrix {
   /** Modules per side, without the quiet margin. */
   size: number;
   /** QR version, 1 to 40. */
   version: number;
   isDark: (row: number, column: number) => boolean;
-};
+}
 
 /** The most characters any QR code holds (digits only, version 40, level L). */
 export const MAX_QR_CHARACTERS = 7089;

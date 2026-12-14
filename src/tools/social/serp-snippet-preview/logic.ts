@@ -25,7 +25,7 @@ export function graphemes(text: string): string[] {
   return Array.from(segmenter.segment(text), (part) => part.segment);
 }
 
-export type Fit = {
+export interface Fit {
   /** The text as it would be shown, with the ellipsis when it was cut. */
   shown: string;
   cut: boolean;
@@ -34,7 +34,7 @@ export type Fit = {
   /** Characters of the original that are still shown. */
   shownChars: number;
   totalChars: number;
-};
+}
 
 /**
  * Cuts a text to the longest start that fits the width with an ellipsis after
@@ -91,11 +91,11 @@ export function breadcrumb(raw: string): string {
   return [url.host, ...segments].join(code` › `);
 }
 
-export type Snippet = {
+export interface Snippet {
   crumb: string;
   title: Fit;
   description: Fit | null;
-};
+}
 
 function tidy(text: string): string {
   return text.replaceAll(/\s+/g, ' ').trim();

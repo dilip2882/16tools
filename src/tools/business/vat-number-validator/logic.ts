@@ -15,7 +15,7 @@ export type VatStatus =
   | 'badCharacter'
   | 'empty';
 
-export type VatCheck = {
+export interface VatCheck {
   input: string;
   /** Country prefix as checked: GR is read as EL. */
   country: string;
@@ -26,7 +26,7 @@ export type VatCheck = {
   character?: string;
   /** Things worth saying about how the input was read. */
   notes: ('belgiumPadded' | 'greecePrefix' | 'ukPrefix')[];
-};
+}
 
 // Includes the invisible characters web pages and PDFs put inside numbers.
 const SEPARATORS = /[\s\-._/,:​-‍⁠﻿]+/gu;

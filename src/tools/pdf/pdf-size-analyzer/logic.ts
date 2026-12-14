@@ -20,7 +20,7 @@ export const CATEGORIES = [
 export type Category = (typeof CATEGORIES)[number];
 
 /** One stored object with data, as it sits in the file. */
-export type StreamEntry = {
+export interface StreamEntry {
   category: Category;
   /** Bytes as stored, compressed or not. */
   bytes: number;
@@ -32,9 +32,9 @@ export type StreamEntry = {
   name?: string;
   /** One-based pages that use it, directly or through a reused drawing. */
   pages: number[];
-};
+}
 
-export type SizeAnalysis = {
+export interface SizeAnalysis {
   fileBytes: number;
   pageCount: number;
   totals: Record<Category, { bytes: number; count: number }>;
@@ -44,7 +44,7 @@ export type SizeAnalysis = {
   largest: StreamEntry[];
   streamCount: number;
   uncompressed: { count: number; bytes: number };
-};
+}
 
 /** How many of the largest objects are kept for the report. */
 export const LARGEST_SHOWN = 25;

@@ -42,20 +42,20 @@ const RADIANS = Math.PI / 180;
 const CM_PER_POINT = 2.54 / 72;
 
 /** A rectangle on the drawn page image, in pixels, origin at the top left, y down. */
-export type PixelBox = { x0: number; y0: number; x1: number; y1: number };
-export type OcrWord = { text: string; box: PixelBox };
+export interface PixelBox { x0: number; y0: number; x1: number; y1: number }
+export interface OcrWord { text: string; box: PixelBox }
 /** A recognised line: its box, its baseline as two points, if known, and its words. */
-export type OcrLine = { box: PixelBox; baseline: PixelBox | null; words: OcrWord[] };
-export type ImageSize = { width: number; height: number };
+export interface OcrLine { box: PixelBox; baseline: PixelBox | null; words: OcrWord[] }
+export interface ImageSize { width: number; height: number }
 
 /**
  * How a drawn page image relates to the page: the visible area in the page's
  * own coordinates (points, y up), the page's clockwise rotation, and pixels per
  * point. The image shows the visible area as a reader displays it.
  */
-export type PageView = { box: Box; rotation: number; scale: number };
+export interface PageView { box: Box; rotation: number; scale: number }
 
-export type RenderPlan = { scale: number; dpi: number; width: number; height: number };
+export interface RenderPlan { scale: number; dpi: number; width: number; height: number }
 
 /**
  * The resolution to draw a page at, from its displayed size in points:
@@ -316,7 +316,7 @@ export function overallProgress(done: number, total: number, within: number): nu
   return Math.min(1, (done + part) / total);
 }
 
-export type RunSummary = {
+export interface RunSummary {
   pageCount: number;
   /** One-based numbers of the pages left alone because they already had text. */
   kept: number[];
@@ -327,7 +327,7 @@ export type RunSummary = {
   characters: string[];
   /** The file has a signed signature field, which rewriting it invalidates. */
   signed?: boolean;
-};
+}
 
 /** Form fields looked at, at most, and how deep, when looking for a signature. */
 const MAX_FORM_FIELDS = 10_000;

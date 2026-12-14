@@ -24,13 +24,13 @@ import {
 
 export type { ReadRange } from './zip';
 
-export type Component = {
+export interface Component {
   kind: 'activity' | 'service' | 'receiver' | 'provider';
   name: string;
   exported: string | null;
-};
+}
 
-export type ApkReport = {
+export interface ApkReport {
   packageName: string;
   versionName: string | null;
   versionCode: string | null;
@@ -51,7 +51,7 @@ export type ApkReport = {
   dexCount: number;
   entries: ZipEntry[];
   manifestXml: string;
-};
+}
 
 const MAX_MANIFEST = 16 * 1024 * 1024;
 const MAX_RESOURCES = 96 * 1024 * 1024;

@@ -9,7 +9,7 @@
 /** Where a drawing operation sits: in tagged content (an MCID), in an artifact, or in neither. */
 export type Coverage = 'tagged' | 'artifact' | 'none';
 
-export type ContentHandlers = {
+export interface ContentHandlers {
   /** Whether the named property list in the resources (`/Properties`) carries an MCID. */
   propertiesHaveMcid(name: string): boolean;
   /** `Do`: an XObject is drawn. */
@@ -20,16 +20,16 @@ export type ContentHandlers = {
   inlineImage(coverage: Coverage): void;
   /** A marked-content sequence opens: with an MCID, as an artifact, or neither. */
   marked(kind: Coverage): void;
-};
+}
 
-export type ScanBudget = { operators: number };
+export interface ScanBudget { operators: number }
 
-export type ScanResult = {
+export interface ScanResult {
   /** An EMC without its opening, or sequences still open at the end. */
   unbalanced: boolean;
   /** The operator budget ran out before the end of the stream. */
   truncated: boolean;
-};
+}
 
 const WHITESPACE = 1;
 const DELIMITER = 2;

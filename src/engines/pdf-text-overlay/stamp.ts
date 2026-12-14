@@ -26,7 +26,7 @@ export function mmToPoints(mm: number): number {
   return mm * MM;
 }
 
-export type StampStyle = {
+export interface StampStyle {
   /** Text size in points. */
   fontSize: number;
   /** `#rrggbb`. */
@@ -34,7 +34,7 @@ export type StampStyle = {
   /** 0 (invisible) to 1 (solid). Default 1. */
   opacity?: number;
   bold?: boolean;
-};
+}
 
 export type Stamp = StampStyle & {
   text: string;
@@ -55,31 +55,31 @@ export type Stamp = StampStyle & {
 };
 
 /** An image of a run of text, sized in points, with its baseline `descent` above the bottom. */
-export type RasterRun = { png: Uint8Array; width: number; ascent: number; descent: number };
+export interface RasterRun { png: Uint8Array; width: number; ascent: number; descent: number }
 export type Rasterizer = (
   text: string,
   style: Required<Omit<StampStyle, 'opacity'>>,
 ) => Promise<RasterRun>;
 
-export type StampOptions = {
+export interface StampOptions {
   /** Draws text a standard font cannot. Without one, such text is an error naming the characters. */
   rasterize?: Rasterizer;
   signal?: AbortSignal;
   /** Called after each page with the number done and the number to do. */
   onProgress?: (done: number, total: number) => void;
-};
+}
 
-export type StampReport = {
+export interface StampReport {
   /** Pages that received at least one stamp. */
   pages: number;
   /** Distinct runs of text drawn as images rather than as text. */
   imageRuns: number;
-};
+}
 
 type MeasuredRun =
   | { kind: 'font'; text: string; font: PDFFont; width: number }
   | { kind: 'image'; image: PDFImage; width: number; ascent: number; descent: number };
-type MeasuredLine = { runs: MeasuredRun[]; box: LineBox; size: number };
+interface MeasuredLine { runs: MeasuredRun[]; box: LineBox; size: number }
 
 /** `#rrggbb` to pdf-lib's 0-1 channels. */
 export function parseHexColor(value: string): { r: number; g: number; b: number } {

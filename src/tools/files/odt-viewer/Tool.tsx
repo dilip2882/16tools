@@ -31,7 +31,7 @@ const worker = createWorkerClient<OdtWorkerApi>(
   () => new Worker(new URL('./odt.worker.ts', import.meta.url), { type: 'module' }),
 );
 
-type Source = { name: string; read: () => Promise<Uint8Array> };
+interface Source { name: string; read: () => Promise<Uint8Array> }
 
 type View =
   | { status: 'idle' }

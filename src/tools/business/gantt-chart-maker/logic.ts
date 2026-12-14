@@ -21,7 +21,7 @@ export const MAX_WIDTH = 4096;
 const MAX_AREA = 4096 * 4096;
 
 /** A task as written, before dates are worked out. */
-export type TaskDraft = {
+export interface TaskDraft {
   line: number;
   name: string;
   start: number | null;
@@ -29,10 +29,10 @@ export type TaskDraft = {
   length: number | null;
   end: number | null;
   dependsOn: string[];
-};
+}
 
 /** A task with its dates resolved, as day numbers (days since 1970-01-01). */
-export type Task = {
+export interface Task {
   name: string;
   /** First day of the task. For a milestone, the day it marks the start of. */
   start: number;
@@ -41,16 +41,16 @@ export type Task = {
   milestone: boolean;
   /** Indexes of the tasks this one follows. */
   dependsOn: number[];
-};
+}
 
-export type Schedule = {
+export interface Schedule {
   tasks: Task[];
   /** Warnings that do not stop the chart: a task set to start before its predecessor ends. */
   warnings: string[];
   first: number;
   /** The day after the last task ends (or after the last milestone's day). */
   last: number;
-};
+}
 
 const HEADING = /^[^|\t]*[|\t]\s*start\s*[|\t]/i;
 const LENGTH = /^(\d+)\s*(d|days?|w|wks?|weeks?)?$/i;
@@ -233,7 +233,7 @@ export type Shape =
       anchor?: 'start' | 'middle' | 'end';
     };
 
-export type Chart = { width: number; height: number; shapes: Shape[] };
+export interface Chart { width: number; height: number; shapes: Shape[] }
 
 export const PALETTE = {
   background: '#ffffff',

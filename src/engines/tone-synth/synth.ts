@@ -6,7 +6,7 @@ export type Waveform = 'sine' | 'square' | 'sawtooth' | 'triangle';
 export type SweepCurve = 'linear' | 'log';
 export type NoiseColor = 'white' | 'pink' | 'brown';
 
-export type ToneSpec = {
+export interface ToneSpec {
   waveform: Waveform;
   /** Hz at the start of the tone. */
   frequency: number;
@@ -20,14 +20,14 @@ export type ToneSpec = {
   start?: number;
   /** Seconds from the start of the sound. Default the end of the sound. */
   end?: number;
-};
+}
 
-export type NoiseSpec = { color: NoiseColor; gain: number };
+export interface NoiseSpec { color: NoiseColor; gain: number }
 
 /** What one output channel holds: tones added together, plus optional noise. */
-export type ChannelSpec = { tones: readonly ToneSpec[]; noise?: NoiseSpec };
+export interface ChannelSpec { tones: readonly ToneSpec[]; noise?: NoiseSpec }
 
-export type SynthSpec = {
+export interface SynthSpec {
   sampleRate: number;
   seconds: number;
   channels: readonly ChannelSpec[];
@@ -38,7 +38,7 @@ export type SynthSpec = {
   ramp?: number;
   /** Seed for the noise, so the same spec always gives the same samples. */
   seed?: number;
-};
+}
 
 export const MIN_FREQUENCY = 1;
 export const MIN_SYNTH_RATE = 8000;
@@ -217,21 +217,21 @@ function noiseSource(color: NoiseColor, seed: number): () => number {
   };
 }
 
-type ToneState = {
+interface ToneState {
   tone: ToneSpec;
   startFrame: number;
   endFrame: number;
   length: number;
-};
+}
 
-export type Synth = {
+export interface Synth {
   /** Frames in the whole sound. */
   readonly frames: number;
   /** Frames rendered so far. */
   readonly position: number;
   /** Renders the next `count` frames (fewer at the end), one array per channel. */
   next: (count: number) => Float32Array[];
-};
+}
 
 /**
  * Renders a spec piece by piece, so that it can be played while it is being

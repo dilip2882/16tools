@@ -8,17 +8,17 @@ export const MAX_NOTE_CHARS = 1000;
 export const MAX_TITLE_CHARS = 120;
 
 /** Where a section sits on the board's grid; columns and rows count from 0. */
-export type Area = { col: number; row: number; colSpan: number; rowSpan: number };
+export interface Area { col: number; row: number; colSpan: number; rowSpan: number }
 
-export type SectionDef = {
+export interface SectionDef {
   key: string;
   heading: string;
   hint: string;
   sample: string;
   area: Area;
-};
+}
 
-export type TemplateDef = {
+export interface TemplateDef {
   id: TemplateId;
   name: string;
   /** Equal-width columns. */
@@ -30,7 +30,7 @@ export type TemplateDef = {
   textSize: number;
   headingSize: number;
   fileName: string;
-};
+}
 
 const area = (col: number, row: number, colSpan: number, rowSpan: number): Area => ({
   col,
@@ -149,7 +149,7 @@ export const TEMPLATES: Readonly<Record<TemplateId, TemplateDef>> = {
 export const TEMPLATE_IDS = Object.keys(TEMPLATES) as TemplateId[];
 
 /** A board's content: a title and, per section key, its notes in order. */
-export type Board = { title: string; notes: Readonly<Record<string, readonly string[]>> };
+export interface Board { title: string; notes: Readonly<Record<string, readonly string[]>> }
 
 export function emptyBoard(template: TemplateId): Board {
   const notes: Record<string, string[]> = Object.create(null) as Record<string, string[]>;
@@ -315,14 +315,14 @@ export type Placed =
   | { kind: 'rect'; x: number; y: number; width: number; height: number }
   | { kind: 'dot'; x: number; y: number; r: number };
 
-export type BoardLayout = {
+export interface BoardLayout {
   width: number;
   height: number;
   /** Everything to draw; y grows downwards and text y is its baseline. */
   items: Placed[];
   /** Sections whose notes did not all fit, even at the smallest size. */
   overflowed: number;
-};
+}
 
 export const PAGE = { width: 841.89, height: 595.28 }; // A4 landscape, in points
 const MARGIN = 28;
@@ -386,7 +386,7 @@ function withEllipsis(line: string, width: number, size: number, measure: Measur
   return characters.join('').trimEnd() + ELLIPSIS;
 }
 
-type Box = { x: number; y: number; width: number; height: number };
+interface Box { x: number; y: number; width: number; height: number }
 
 function layoutCell(
   box: Box,

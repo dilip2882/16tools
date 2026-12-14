@@ -9,7 +9,7 @@ import { s } from './strings';
 
 export type Method = 'kmeans' | 'median-cut';
 
-export type Swatch = {
+export interface Swatch {
   r: number;
   g: number;
   b: number;
@@ -19,23 +19,23 @@ export type Swatch = {
   count: number;
   /** `count` as a fraction (0 to 1) of all sampled opaque pixels. */
   share: number;
-};
+}
 
-export type Quantized = {
+export interface Quantized {
   /** Most common first; ties in hex order, so the result is stable. */
   colors: Swatch[];
   /** Opaque pixels that were looked at. */
   sampled: number;
   /** Pixels in the input, transparent ones included. */
   pixels: number;
-};
+}
 
-export type SampleOptions = {
+export interface SampleOptions {
   /** Pixels with less alpha than this (0 to 255) are skipped. Default 128. */
   alphaThreshold?: number;
   /** At most this many pixels are kept, spread evenly over the picture. Default 100,000. */
   maxSamples?: number;
-};
+}
 
 export type QuantizeOptions = SampleOptions & {
   /** How many colors to find, `MIN_COLORS` to `MAX_COLORS`. Fewer come back if the picture has fewer. */
@@ -133,7 +133,7 @@ function oklabToSrgb(L: number, a: number, b: number): [number, number, number] 
   return [linearChannelToSrgb(lr), linearChannelToSrgb(lg), linearChannelToSrgb(lb)];
 }
 
-type WeightedBins = {
+interface WeightedBins {
   /** Number of populated bins. */
   count: number;
   /** Packed OKLab coordinates (L, a, b) per bin, length `count * 3`. */
@@ -142,7 +142,7 @@ type WeightedBins = {
   weights: Uint32Array;
   /** Total pixels across all bins. */
   total: number;
-};
+}
 
 /**
  * Aggregates packed RGB samples into a weighted 5-bit RGB histogram (up to 32,768 bins), keeping
@@ -188,7 +188,7 @@ function buildWeightedBins(samples: Uint8Array): WeightedBins {
   return { count: binCount, lab, weights: weights.subarray(0, binCount), total };
 }
 
-type Box = { start: number; end: number; weight: number; range: number; channel: number };
+interface Box { start: number; end: number; weight: number; range: number; channel: number }
 
 function describeBox(
   lab: Float64Array,

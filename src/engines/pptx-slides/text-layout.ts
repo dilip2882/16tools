@@ -15,7 +15,7 @@ const ASCENT = 0.905;
 /** Smallest share of its size that overflowing text is shrunk to. */
 export const MIN_SHRINK = 0.4;
 
-export type PlacedPiece = {
+export interface PlacedPiece {
   x: number;
   /** Baseline, from the top of the box. */
   y: number;
@@ -26,9 +26,9 @@ export type PlacedPiece = {
   paint: Paint;
   underline: boolean;
   strike: boolean;
-};
+}
 
-export type TextLayout = {
+export interface TextLayout {
   pieces: PlacedPiece[];
   /** Height of the laid-out text, insets excluded. */
   contentHeight: number;
@@ -36,19 +36,19 @@ export type TextLayout = {
   scale: number;
   /** Characters no font could draw; they are left out. */
   missing: string[];
-};
+}
 
-type Chunk = { text: string; face: Face; width: number };
-type Token = {
+interface Chunk { text: string; face: Face; width: number }
+interface Token {
   kind: 'word' | 'space' | 'newline';
   chunks: Chunk[];
   width: number;
   run: TextRun;
   size: number;
-};
+}
 
-type LineItem = { token: Token; x: number };
-type Line = { items: LineItem[]; start: number; avail: number; maxSize: number; forced: boolean };
+interface LineItem { token: Token; x: number }
+interface Line { items: LineItem[]; start: number; avail: number; maxSize: number; forced: boolean }
 
 function measure(
   text: string,
@@ -123,10 +123,10 @@ function splitWord(token: Token, avail: number, metrics: FontMetrics): Token[] {
   return pieces;
 }
 
-type ParagraphLines = {
+interface ParagraphLines {
   lines: Line[];
   bullet: { chunks: Chunk[]; x: number; size: number } | null;
-};
+}
 
 function breakParagraph(
   paragraph: TextParagraph,
@@ -243,7 +243,7 @@ function spacingOf(spacing: TextParagraph['spaceBefore'], size: number, scale: n
   return 'points' in spacing ? spacing.points * scale : spacing.lines * LINE_HEIGHT * size;
 }
 
-type Attempt = { pieces: PlacedPiece[]; height: number };
+interface Attempt { pieces: PlacedPiece[]; height: number }
 
 function attempt(
   frame: TextFrame,

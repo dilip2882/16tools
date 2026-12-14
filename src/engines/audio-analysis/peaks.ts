@@ -1,14 +1,14 @@
 /** Which samples a waveform summarises: all channels averaged, or one of them. */
 export type PeakSource = 'mix' | number;
 
-export type Peaks = {
+export interface Peaks {
   /** Lowest sample in each bucket, -1 to 1 (or beyond, for float audio). */
   min: Float32Array;
   /** Highest sample in each bucket. */
   max: Float32Array;
   /** Root mean square of each bucket. */
   rms: Float32Array;
-};
+}
 
 export const MAX_BUCKETS = 100_000;
 

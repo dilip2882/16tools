@@ -7,7 +7,7 @@ import { TextInput } from '../controls';
 import { Spinner } from '../primitives';
 import { s } from '@/strings/ui/pdf-stage';
 
-export type PasswordPromptProps = {
+export interface PasswordPromptProps {
   /** The file's name, for the heading. */
   name: string;
   /** What the tool does with a protected file, said before anyone types. */
@@ -17,7 +17,7 @@ export type PasswordPromptProps = {
   /** One is being tried now. */
   trying: boolean;
   onSubmit: (password: string) => void;
-};
+}
 
 /**
  * Asks, in the page, for the password of a protected PDF. The password goes

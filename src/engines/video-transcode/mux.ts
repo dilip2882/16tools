@@ -10,16 +10,16 @@ import { s } from './strings';
 import { AUDIO_PREROLL, audioRange, copyTiming, videoRange, type CopyTiming } from './timeline';
 import type { ColorSpace, OutputContainer } from './types';
 
-export type VideoTrackSpec = {
+export interface VideoTrackSpec {
   codec: 'avc' | 'hevc' | 'av1' | 'vp9' | 'vp8';
   width: number;
   height: number;
   /** MP4 only: the nine-number matrix, or a clockwise rotation. */
   matrix?: number[];
-};
-export type AudioTrackSpec = { codec: 'aac' | 'opus'; sampleRate: number; channels: number };
+}
+export interface AudioTrackSpec { codec: 'aac' | 'opus'; sampleRate: number; channels: number }
 
-export type DecoderConfigMeta = {
+export interface DecoderConfigMeta {
   codec: string;
   description?: Uint8Array;
   codedWidth?: number;
@@ -27,10 +27,10 @@ export type DecoderConfigMeta = {
   sampleRate?: number;
   numberOfChannels?: number;
   colorSpace?: ColorSpace;
-};
+}
 
 /** Where written samples go. Times in seconds; `dts` defaults to `pts`. */
-export type Sink = {
+export interface Sink {
   addVideo(
     data: Uint8Array,
     key: boolean,
@@ -42,7 +42,7 @@ export type Sink = {
   addAudio(data: Uint8Array, pts: number, duration: number, config?: DecoderConfigMeta): void;
   /** Ends the file; MP4 edits make each track start exactly where its edit says. */
   finish(edits?: TrackEdits): Uint8Array[];
-};
+}
 
 const MP4_COLOUR = {
   primaries: ['bt709', 'bt470bg', 'smpte170m'],
@@ -198,13 +198,13 @@ export class SampleReader {
 }
 
 /** A track's part to copy: its samples, how they are timed in the output, and their config. */
-export type CopyJob = {
+export interface CopyJob {
   track: TrackSamples;
   first: number;
   timing: CopyTiming;
   /** The source sample of each one written, when they are not `first` onwards (a repeat). */
   index?: Uint32Array;
-};
+}
 
 /** The video samples to copy for `[start, end)`, `start` being a keyframe time (fast cut). */
 export function videoCopyJob(track: TrackSamples, start: number, end: number): CopyJob {

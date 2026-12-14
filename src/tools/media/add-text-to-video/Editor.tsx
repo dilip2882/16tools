@@ -54,7 +54,7 @@ import {
 import { fields, previewFields } from './options';
 import { s } from './strings';
 
-type Loaded = { facts: SourceFacts; caps: Capabilities };
+interface Loaded { facts: SourceFacts; caps: Capabilities }
 
 type Job =
   | { status: 'idle' }
@@ -62,13 +62,13 @@ type Job =
   | { status: 'done'; blob: Blob; name: string }
   | { status: 'error'; error: unknown };
 
-type Drawn = {
+interface Drawn {
   base: Plan;
   frame: Size;
   duration: number;
   layouts: CaptionLayout[];
   error: unknown;
-};
+}
 
 const measureFor = (caption: Caption) =>
   canvasMeasure({ family: caption.font as FontFamily, bold: caption.bold });

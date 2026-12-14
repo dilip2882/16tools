@@ -104,14 +104,14 @@ export function capLongestSide(size: Size, maxSide: number): Size {
   };
 }
 
-export type SizeSearch = {
+export interface SizeSearch {
   /** The file at the chosen quality. */
   blob: Blob;
   /** 1 to 100. */
   quality: number;
   /** How many encodes the search took. */
   attempts: number;
-};
+}
 
 /**
  * The highest encoder quality (1 to 100) whose output is at most `maxBytes`, by bisection: at most

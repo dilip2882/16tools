@@ -38,7 +38,7 @@ function slowCrc(bytes: Uint8Array): number {
   return crc >>> 0;
 }
 
-type Page = {
+interface Page {
   flags: number;
   granule: bigint;
   serial: number;
@@ -46,7 +46,7 @@ type Page = {
   crc: number;
   lacing: number[];
   body: Uint8Array;
-};
+}
 
 /** An independent reader of Ogg pages, checking each one's CRC. */
 function readPages(file: Uint8Array): Page[] {

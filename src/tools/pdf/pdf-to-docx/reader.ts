@@ -47,12 +47,12 @@ import { s } from './strings';
 const OBJECT_WAIT_MS = 15_000;
 const JPEG_QUALITY = 0.85;
 
-export type ReadResult = {
+export interface ReadResult {
   title: string | null;
   pages: PageContent[];
   images: EncodedImage[];
   skippedImages: number;
-};
+}
 
 type ObjectStore = PDFPageProxy['objs'];
 
@@ -104,7 +104,7 @@ function titleOf(info: unknown): string | null {
   return typeof title === 'string' && title.trim() !== '' ? title.trim() : null;
 }
 
-type Style = { bold: boolean; italic: boolean };
+interface Style { bold: boolean; italic: boolean }
 
 async function styleOf(
   page: PDFPageProxy,

@@ -37,11 +37,11 @@ export const FIELD_LABELS: Readonly<Record<FieldKey, string>> = {
 };
 
 /** Where a value came from: 1-based line numbers of the recognised text, and those lines. */
-export type Source = { lines: number[]; text: string };
+export interface Source { lines: number[]; text: string }
 
-export type Extracted = { value: string; source: Source };
+export interface Extracted { value: string; source: Source }
 
-export type DateReading = {
+export interface DateReading {
   /** The date as YYYY-MM-DD. */
   iso: string;
   /** How the digits were read: year first, day first, month first, or with the month named. */
@@ -50,31 +50,31 @@ export type DateReading = {
   ambiguous: boolean;
   alternative: string | null;
   source: Source;
-};
+}
 
-export type LineItem = {
+export interface LineItem {
   description: string;
   quantity: string;
   /** A plain decimal with a dot and two places, negative for a discount: "-1.50". */
   amount: string;
   source: Source;
-};
+}
 
-export type TaxLine = { label: string; amount: string; source: Source };
+export interface TaxLine { label: string; amount: string; source: Source }
 
 export type Check =
   | { kind: 'totals'; ok: boolean; expected: string; total: string }
   | { kind: 'items'; ok: boolean; sum: string; against: 'subtotal' | 'total'; value: string };
 
 /** What the printed total holds besides the subtotal and tax, as far as the lines show. */
-export type CheckBasis = {
+export interface CheckBasis {
   /** Rounding lines printed above the total, in cents. */
   adjustment: number;
   /** False when the tip is printed below the total, which then does not include it. */
   tipInTotal: boolean;
-};
+}
 
-export type ReceiptDraft = {
+export interface ReceiptDraft {
   /** False when the text shows no amounts or totals worth reading: every field is then empty. */
   looksLikeReceipt: boolean;
   fields: Record<FieldKey, Extracted | null>;
@@ -83,9 +83,9 @@ export type ReceiptDraft = {
   items: LineItem[];
   checks: Check[];
   basis: CheckBasis;
-};
+}
 
-export type ParseOptions = { dateOrder: DateOrder };
+export interface ParseOptions { dateOrder: DateOrder }
 
 /** Recognised text beyond this is not a receipt; parsing stops there rather than slow down. */
 export const MAX_TEXT_CHARS = 200_000;
@@ -94,7 +94,7 @@ const MAX_LINE_CHARS = 400;
 // ---------------------------------------------------------------------------
 // Amounts
 
-type Amount = { cents: number; start: number; end: number; symbol: string | null };
+interface Amount { cents: number; start: number; end: number; symbol: string | null }
 
 /*
  * A money amount with exactly two decimals, as receipts print them: "12.50",
@@ -205,7 +205,7 @@ export function parseAmount(text: string): number | null {
 type Role =
   'item' | 'subtotal' | 'tax' | 'taxTotal' | 'tip' | 'rounding' | 'total' | 'tender' | 'ignore';
 
-type Entry = {
+interface Entry {
   lines: number[];
   text: string;
   /** The words before the amount, tidied. */
@@ -214,7 +214,7 @@ type Entry = {
   /** How many amounts the line with the figure carries: more than one is a row of a table. */
   count: number;
   role: Role;
-};
+}
 
 /** Upper case, with the digits OCR reads for letters turned back: "T0TAL" is "TOTAL". */
 export function keywordText(label: string): string {
@@ -321,13 +321,13 @@ function tidyLabel(text: string): string {
 
 const letters = (text: string) => (text.match(/\p{L}/gu) ?? []).length;
 
-type Line = {
+interface Line {
   number: number;
   text: string;
   amount: Amount | null;
   count: number;
   label: string;
-};
+}
 
 function readLines(text: string): Line[] {
   return text
@@ -818,7 +818,7 @@ export function checkFigures(figures: {
 // ---------------------------------------------------------------------------
 // Preparing a photo for the engine
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 /**
  * At most 12 megapixels go to the engine: a phone's photo of a receipt keeps

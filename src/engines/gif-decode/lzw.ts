@@ -6,11 +6,11 @@
 
 const MAX_CODES = 4096;
 
-export type LzwResult = {
+export interface LzwResult {
   /** Palette indices, `pixelCount` long. Pixels past `written` were not in the data. */
   indices: Uint8Array;
   written: number;
-};
+}
 
 export function lzwDecode(data: Uint8Array, minCodeSize: number, pixelCount: number): LzwResult {
   const indices = new Uint8Array(pixelCount);

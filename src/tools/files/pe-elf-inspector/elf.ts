@@ -4,7 +4,7 @@ import { ByteReader, toSafe } from './reader';
 import { s } from './strings';
 
 /** What an ELF file says about itself (System V ABI, with the GNU extensions). */
-export type ElfSection = {
+export interface ElfSection {
   index: number;
   name: string;
   type: number;
@@ -13,20 +13,20 @@ export type ElfSection = {
   offset: number | null;
   size: number | null;
   link: number;
-};
+}
 
-export type ElfSegment = {
+export interface ElfSegment {
   type: number;
   flags: number;
   offset: number | null;
   vaddr: bigint;
   fileSize: number | null;
   memSize: number | null;
-};
+}
 
-export type ElfSymbol = { name: string; binding: number; type: number };
+export interface ElfSymbol { name: string; binding: number; type: number }
 
-export type ElfFile = {
+export interface ElfFile {
   format: 'elf';
   bits: 32 | 64;
   littleEndian: boolean;
@@ -52,7 +52,7 @@ export type ElfFile = {
   imports: ElfSymbol[];
   /** Defined global and weak dynamic symbols. */
   exportCount: number;
-};
+}
 
 export const SHT_SYMTAB = 2;
 export const SHT_DYNAMIC = 6;

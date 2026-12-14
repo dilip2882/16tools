@@ -13,12 +13,12 @@ import {
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Rhythm = {
+export interface Rhythm {
   acf: Float64Array;
   frameRate: number;
   seconds: number;
   analysedSeconds: number;
-};
+}
 
 export const RANGES: Record<Options['range'], readonly [number, number]> = {
   '60-120': [60, 120],

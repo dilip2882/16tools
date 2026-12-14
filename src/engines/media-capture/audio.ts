@@ -179,12 +179,12 @@ function disconnectSafely(node: { disconnect?: () => void } | null | undefined):
   }
 }
 
-type AnalyserGraph = {
+interface AnalyserGraph {
   context: AudioContext;
   analyser: AnalyserNode;
   resume(): void;
   close(): void;
-};
+}
 
 /**
  * Connects `stream -> analyser -> silentGain (gain = 0) -> context.destination` so Safari/iOS
@@ -243,15 +243,15 @@ function openAnalyserGraph(stream: MediaStream, fftSize: number): AnalyserGraph 
   };
 }
 
-export type Level = { rmsDb: number; peakDb: number };
+export interface Level { rmsDb: number; peakDb: number }
 
-export type LevelMeter = {
+export interface LevelMeter {
   /** The level of the most recent block of sound. */
   read(): Level;
   /** Starts the audio clock if the browser held it back until a tap. Call from a tap. */
   resume(): void;
   close(): void;
-};
+}
 
 /**
  * A meter on the audio of a stream. Returns null where the browser has no
@@ -278,7 +278,7 @@ export function createLevelMeter(stream: MediaStream): LevelMeter | null {
   };
 }
 
-export type AudioTap = {
+export interface AudioTap {
   /** The audio clock's rate, in hertz: what the samples read are measured against. */
   readonly sampleRate: number;
   /** How many samples each read returns. */
@@ -291,7 +291,7 @@ export type AudioTap = {
   /** Starts the audio clock if the browser held it back until a tap. Call from a tap. */
   resume(): void;
   close(): void;
-};
+}
 
 /** The frame sizes an AnalyserNode accepts. */
 export const MIN_TAP_SIZE = 32;
@@ -334,11 +334,11 @@ export function createAudioTap(stream: MediaStream, { size = 2048 } = {}): Audio
   };
 }
 
-export type MixedStream = {
+export interface MixedStream {
   stream: MediaStream;
   /** Releases the mixer. The source tracks are left to whoever opened them. */
   close(): void;
-};
+}
 
 /**
  * One stream holding the given video tracks and a single audio track: the

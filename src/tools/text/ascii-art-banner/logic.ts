@@ -10,7 +10,7 @@ export const MAX_CHARS = 500;
 /** Most input lines drawn at once. */
 export const MAX_LINES = 20;
 
-export type Banner = {
+export interface Banner {
   /** The finished banner, ready to copy. Empty when there was nothing to draw. */
   art: string;
   /** Characters the font has no letter for, each once, in the order they first appear. */
@@ -19,15 +19,15 @@ export type Banner = {
   reading: string;
   lines: number;
   columns: number;
-};
+}
 
 /** A font as the drawing step needs it: whether it has a letter, and how to draw a line. */
-export type BannerFont = {
+export interface BannerFont {
   /** Height of one row of letters, in lines. */
   height: number;
   hasGlyph: (codePoint: number) => boolean;
   draw: (line: string, layout: Options['layout'], width: number | undefined) => string;
-};
+}
 
 const loadFiglet = lazyLib(async () => (await import('figlet')).default);
 const loaded = new Map<FontId, Promise<BannerFont>>();

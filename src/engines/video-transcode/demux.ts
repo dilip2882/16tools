@@ -30,23 +30,23 @@ import type {
 } from './types';
 
 /** A demuxed track: its index, the codec string and the codec's description bytes. */
-export type TrackSamples = {
+export interface TrackSamples {
   table: SampleTable;
   codec: string;
   /** avcC/hvcC/av1C payload, AAC AudioSpecificConfig, or an OpusHead. */
   description: Uint8Array | null;
-};
+}
 
-export type Demuxed = {
+export interface Demuxed {
   facts: SourceFacts;
   video: TrackSamples | null;
   audio: TrackSamples | null;
-};
+}
 
 /** Header-only reads of the top level stop after this many boxes: a damaged file can be endless. */
 const MAX_TOP_LEVEL = 4096;
 
-type LooseBox = { start?: number; size: number; hdr_size?: number; type?: string };
+interface LooseBox { start?: number; size: number; hdr_size?: number; type?: string }
 type LooseColr = LooseBox & {
   colour_type?: string;
   colour_primaries?: number;
@@ -66,20 +66,20 @@ type LooseEntry = LooseBox & {
     esd?: { descs?: { tag?: number; descs?: { tag?: number; data?: ArrayLike<number> }[] }[] };
   };
 };
-type LooseSample = {
+interface LooseSample {
   dts: number;
   cts: number;
   duration: number;
   offset: number;
   size: number;
   is_sync: boolean;
-};
-type LooseTrak = {
+}
+interface LooseTrak {
   samples?: LooseSample[];
   edts?: { elst?: { entries?: { segment_duration: number; media_time: number }[] } };
   mdia?: { minf?: { stbl?: { stsd?: { entries?: LooseEntry[] } } } };
-};
-type LooseTrack = {
+}
+interface LooseTrack {
   id: number;
   codec: string;
   timescale: number;
@@ -87,7 +87,7 @@ type LooseTrack = {
   matrix?: ArrayLike<number>;
   video?: { width: number; height: number };
   audio?: { sample_rate: number; channel_count: number };
-};
+}
 
 /** Reads the facts of any file the media-container engine knows, and the tables of an MP4/MOV. */
 export async function demux(source: ByteSource, signal?: AbortSignal): Promise<Demuxed> {

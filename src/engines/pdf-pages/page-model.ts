@@ -9,7 +9,7 @@
 /** A clockwise turn in quarter circles. */
 export type Turn = 0 | 90 | 180 | 270;
 
-export type PageEntry = {
+export interface PageEntry {
   /** Unique within the list, and stable for the life of the entry. */
   readonly id: string;
   /** The file the page comes from; null for a blank page added here. */
@@ -24,9 +24,9 @@ export type PageEntry = {
   readonly splitBefore: boolean;
   /** Size in points of a blank page. */
   readonly blank?: { readonly width: number; readonly height: number };
-};
+}
 
-export type PageList = {
+export interface PageList {
   readonly pages: readonly PageEntry[];
   readonly selected: ReadonlySet<string>;
   /** Where a range selection starts from. */
@@ -35,7 +35,7 @@ export type PageList = {
   readonly sources: readonly string[];
   /** How many ids have been handed out. */
   readonly minted: number;
-};
+}
 
 /** Which pages an operation that works on "all" of something considers. */
 export type Scope = 'all' | 'live';
@@ -480,11 +480,11 @@ export function planPages(entries: readonly PageEntry[]): PlannedPage[] {
 /** How many steps can be undone. Older ones are forgotten. */
 export const MAX_HISTORY = 200;
 
-export type PageHistory = {
+export interface PageHistory {
   readonly past: readonly PageList[];
   readonly present: PageList;
   readonly future: readonly PageList[];
-};
+}
 
 export function createHistory(present: PageList = emptyPages()): PageHistory {
   return { past: [], present, future: [] };

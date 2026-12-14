@@ -33,7 +33,7 @@ function decimalsOf(value: number): number {
   return text.split('.')[1]?.length ?? 0;
 }
 
-export type Ratio = { a: number; b: number };
+export interface Ratio { a: number; b: number }
 
 /**
  * The smallest whole-number ratio equal to a : b. Decimals are kept exactly
@@ -70,14 +70,14 @@ const NAMED: readonly { long: number; short: number; label: [string, string] }[]
 /** How far, as a fraction, a ratio may be from a named one and still be called by its name. */
 export const NAMED_TOLERANCE = 0.015;
 
-export type NamedRatio = {
+export interface NamedRatio {
   /** As written for this orientation: "16:9", or "9:16" for a portrait size. */
   label: string;
   /** True when the size is exactly this ratio. */
   exact: boolean;
   /** Signed difference from the named ratio, as a fraction (0.01 is 1% wider). */
   difference: number;
-};
+}
 
 /**
  * The common ratio a : b is, or is close to, in either orientation, or null

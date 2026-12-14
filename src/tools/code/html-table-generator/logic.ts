@@ -7,7 +7,7 @@ export const MAX_ROWS = 1000;
 export const MAX_COLUMNS = 50;
 const CLASS_NAME = 'data-table';
 
-export type TableModel = {
+export interface TableModel {
   caption: string;
   /** Null when the first row is data. */
   head: string[] | null;
@@ -19,7 +19,7 @@ export type TableModel = {
   ragged: boolean;
   /** Some rows had more cells than MAX_COLUMNS. */
   wide: boolean;
-};
+}
 
 /** Reads the pasted text into a rectangular table. Never throws. */
 export function readTable(options: Options): TableModel {
@@ -50,7 +50,7 @@ export function readTable(options: Options): TableModel {
 /** A style as property and value pairs, so the same values serve the HTML and the preview. */
 export type Declarations = readonly (readonly [string, string])[];
 
-export type TableStyle = {
+export interface TableStyle {
   table: Declarations;
   caption: Declarations;
   cell: Declarations;
@@ -58,7 +58,7 @@ export type TableStyle = {
   td: Declarations;
   /** Extra declarations for the cells of every second body row. */
   stripe: Declarations;
-};
+}
 
 const INK = '#1f2328';
 const LINE = '#c8ccd0';

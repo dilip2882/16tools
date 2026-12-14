@@ -11,7 +11,7 @@ import { clampTime, formatTimecode } from './plan';
 import { s } from './strings';
 
 /** The parts of HTMLVideoElement this engine uses. */
-export type VideoLike = {
+export interface VideoLike {
   src: string;
   currentTime: number;
   readonly duration: number;
@@ -29,11 +29,11 @@ export type VideoLike = {
   load(): void;
   requestVideoFrameCallback?: (callback: () => void) => number;
   cancelVideoFrameCallback?: (handle: number) => void;
-};
+}
 
 type Context2d = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
-export type VideoEnv = {
+export interface VideoEnv {
   createVideo(): VideoLike;
   /** Puts the element where the browser will decode it; returns how to take it away. */
   attach(video: VideoLike): () => void;
@@ -46,36 +46,36 @@ export type VideoEnv = {
   draw(context: Context2d, video: VideoLike, x: number, y: number, w: number, h: number): void;
   setTimeout(callback: () => void, ms: number): unknown;
   clearTimeout(handle: unknown): void;
-};
+}
 
-export type OpenOptions = {
+export interface OpenOptions {
   signal?: AbortSignal;
   /** How long to wait for the browser to read the file's header or show a frame. Default 30 s. */
   timeoutMs?: number;
-};
+}
 
-export type FrameOptions = {
+export interface FrameOptions {
   /** Size to draw the frame at. Default: the video's own size. */
   width?: number;
   height?: number;
   signal?: AbortSignal;
-};
+}
 
 export type FramesOptions = FrameOptions & {
   /** Called after each frame with the share done, 0 to 1. */
   onProgress?: (fraction: number) => void;
 };
 
-export type VideoFrame = {
+export interface VideoFrame {
   /** Position in the list of times asked for. */
   index: number;
   /** The time asked for, after clamping to the video. */
   time: number;
   /** Holds this frame until the iteration moves on; it is reused for the next one. */
   canvas: CanvasLike;
-};
+}
 
-export type OpenedVideo = {
+export interface OpenedVideo {
   /** Seconds, always finite and greater than 0. */
   readonly duration: number;
   readonly width: number;
@@ -90,7 +90,7 @@ export type OpenedVideo = {
   frames(times: readonly number[], options?: FramesOptions): AsyncGenerator<VideoFrame>;
   /** Stops decoding, releases the element and revokes the URL. Safe to call twice. */
   close(): void;
-};
+}
 
 const HAVE_CURRENT_DATA = 2;
 /** Seeking this far makes a file with no stated length find its real end. */

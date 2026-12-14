@@ -18,7 +18,7 @@ import { PageGrid, type GridSize, type PageFeatures } from './PageGrid';
 import { ActionBar, SelectionBar } from './PageToolbar';
 import { s } from '@/strings/ui/pdf-pages';
 
-export type PageWorkspaceProps = {
+export interface PageWorkspaceProps {
   desk: PageDesk;
   features: PageFeatures;
   announce: (message: string) => void;
@@ -31,7 +31,7 @@ export type PageWorkspaceProps = {
   /** Messages about files: turned away, still opening, protected. */
   notices: ReactNode;
   children?: ReactNode;
-};
+}
 
 /**
  * Everything a desk shows once it has pages: the files, the bars, the grid

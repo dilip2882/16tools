@@ -3,9 +3,9 @@ import { MAX_CANVAS_SIDE } from '@/lib/files';
 import type { Readout, Tone } from '@/lib/readout';
 import { s } from './strings';
 
-export type OcrOptions = { joinLines: boolean };
-export type Size = { width: number; height: number };
-export type Recognition = { text: string; confidence: number };
+export interface OcrOptions { joinLines: boolean }
+export interface Size { width: number; height: number }
+export interface Recognition { text: string; confidence: number }
 export type ProgressListener = (fraction: number | null, label: string) => void;
 
 /**
@@ -47,12 +47,12 @@ export function recognitionError(cause: unknown): ToolError {
   });
 }
 
-export type RecognitionJob = {
+export interface RecognitionJob {
   /** Fires if a different image is asked for while this one is still being read. */
   signal: AbortSignal;
   /** Reaches whoever asked for this image most recently, and nobody once it is replaced. */
   progress: ProgressListener;
-};
+}
 
 /**
  * Wraps a slow `read` so that each image is read once.

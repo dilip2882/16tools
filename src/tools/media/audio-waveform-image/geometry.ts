@@ -8,9 +8,9 @@ export const MAX_SIZE = { width: 4000, height: 1000 };
 /** Peaks measured once per file; every drawing is reduced from these. */
 export const FINE_BUCKETS = 8192;
 
-export type Rect = { x: number; y: number; width: number; height: number };
+export interface Rect { x: number; y: number; width: number; height: number }
 
-export type Geometry = {
+export interface Geometry {
   width: number;
   height: number;
   color: string;
@@ -22,16 +22,16 @@ export type Geometry = {
   bars: Rect[];
   /** Outline of the solid shape: along the tops left to right, back along the bottoms. */
   outline: [number, number][];
-};
+}
 
 /** The peaks the worker measures for one file: all channels mixed, then the first two. */
-export type FilePeaks = {
+export interface FilePeaks {
   mix: Peaks;
   left: Peaks;
   right: Peaks;
   channels: number;
   seconds: number;
-};
+}
 
 /** Measures what every drawing of this audio will need. Runs in the tool's worker. */
 export function measureFile(audio: { sampleRate: number; channels: Float32Array[] }): FilePeaks {

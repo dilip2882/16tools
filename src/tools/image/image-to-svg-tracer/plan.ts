@@ -8,7 +8,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 /**
  * The longest side a picture is traced at. Larger ones are reduced to it and smaller ones enlarged

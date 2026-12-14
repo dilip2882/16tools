@@ -11,14 +11,14 @@ import { s } from './strings';
 const OPEN_TIMEOUT_MS = 20_000;
 const SEEK_TIMEOUT_MS = 15_000;
 
-export type OpenedVideo = {
+export interface OpenedVideo {
   video: HTMLVideoElement;
   width: number;
   height: number;
   /** Seconds; not finite for a stream whose length the file does not state. */
   duration: number;
   close: () => void;
-};
+}
 
 /** Resolves on the first of `ready`, rejects on `failed`, on the time limit or on abort. */
 function waitFor(

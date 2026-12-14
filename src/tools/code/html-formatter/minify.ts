@@ -12,15 +12,15 @@
 import { lazyLib } from '@/lib/lazy';
 import { s } from './strings';
 
-export type HtmlMinifyOptions = {
+export interface HtmlMinifyOptions {
   removeComments: boolean;
   minifyCss: boolean;
   minifyJs: boolean;
-};
+}
 
-export type HtmlMinifyResult = { output: string; warnings: string[] };
+export interface HtmlMinifyResult { output: string; warnings: string[] }
 
-type Attr = { name: string; quote: '"' | "'" | ''; value: string | null };
+interface Attr { name: string; quote: '"' | "'" | ''; value: string | null }
 
 type Token =
   | { kind: 'text'; value: string }

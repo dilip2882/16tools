@@ -17,15 +17,15 @@ export const MAX_ROUNDS = 12;
 /** Encodes the picture drawn at `size` at a quality from 1 to 100. */
 export type SizedEncoder = (size: Size, quality: number) => Promise<Blob>;
 
-export type FitOptions = {
+export interface FitOptions {
   maxBytes: number;
   /** 1 to 100: the search never goes below it. */
   minQuality: number;
   /** When even `minQuality` is too big, scale the picture down rather than fail. */
   allowResize: boolean;
-};
+}
 
-export type FitResult = {
+export interface FitResult {
   blob: Blob;
   quality: number;
   size: Size;
@@ -33,7 +33,7 @@ export type FitResult = {
   attempts: number;
   /** True when the picture had to be made smaller than the source. */
   resized: boolean;
-};
+}
 
 /** The target in bytes, refusing anything under 1 KB or not a number. */
 export function targetBytes(targetKb: number): number {

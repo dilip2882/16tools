@@ -3,7 +3,7 @@ import { byteLength } from '@/lib/text';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type ConvertResult = { output: string; notice: { tone: 'ok' | 'warn'; text: string } };
+export interface ConvertResult { output: string; notice: { tone: 'ok' | 'warn'; text: string } }
 
 export async function convertMarkdown(
   source: string,

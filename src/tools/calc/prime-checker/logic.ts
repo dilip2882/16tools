@@ -28,14 +28,14 @@ export function divisorCount(factorization: Factorization): bigint {
   return factorization.factors.reduce((count, f) => count * BigInt(f.exponent + 1), 1n);
 }
 
-export type PrimeReport = {
+export interface PrimeReport {
   n: bigint;
   kind: 'prime' | 'composite' | 'neither';
   certain: boolean;
   factorization: Factorization | null;
   next: bigint;
   previous: bigint | null;
-};
+}
 
 export function checkPrime(text: string): PrimeReport {
   const n = parseInteger(text, MAX_DIGITS);

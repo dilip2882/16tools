@@ -4,15 +4,15 @@ import type { Readout } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
 
-type Unit = { one: string; other: string };
+interface Unit { one: string; other: string }
 
-export type Currency = {
+export interface Currency {
   major: Unit;
   /** The smaller unit, absent for currencies without one in use (yen). */
   minor: Unit | null;
   /** Decimal places: 2 for cents, 0 for yen. */
   digits: number;
-};
+}
 
 const dollar: Unit = { one: s.dollarOne, other: s.dollarOther };
 const cent: Unit = { one: s.centOne, other: s.centOther };
@@ -52,7 +52,7 @@ export const CURRENCIES: Record<Options['currency'], Currency> = {
 /** Fifteen digits is 999 trillion, or 9,999 crore crore: past any cheque or invoice. */
 export const MAX_WHOLE_DIGITS = 15;
 
-export type Amount = { whole: bigint; minor: bigint };
+export interface Amount { whole: bigint; minor: bigint }
 
 /**
  * Reads an amount written with digits for a currency with `digits` decimal
@@ -143,7 +143,7 @@ export function applyCase(text: string, letterCase: Options['letterCase']): stri
   }
 }
 
-export type AmountWords = { words: string; figures: string };
+export interface AmountWords { words: string; figures: string }
 
 export function amountInWords(options: Options): AmountWords {
   const currency = CURRENCIES[options.currency];

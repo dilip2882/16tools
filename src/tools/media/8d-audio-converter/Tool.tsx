@@ -53,7 +53,7 @@ type Job =
 
 type Planned = { chain: EffectChain; shape: ChainShape } | { error: unknown };
 
-type Made = { blob: Blob; seconds: number; limitedDb: number | null; key: string };
+interface Made { blob: Blob; seconds: number; limitedDb: number | null; key: string }
 
 export default function EightDAudioConverter() {
   const { values, set } = useFieldValues(fields, { persist: 'hash' });

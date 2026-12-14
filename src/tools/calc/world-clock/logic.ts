@@ -39,7 +39,7 @@ export function serializeZoneList(zones: readonly string[]): string {
   return zones.join(',');
 }
 
-export type AddResult = { zones: string[]; refusal?: string };
+export interface AddResult { zones: string[]; refusal?: string }
 
 export function addZone(zones: readonly string[], zone: string): AddResult {
   if (zones.includes(zone)) return { zones: [...zones], refusal: s.already(zoneCity(zone)) };
@@ -52,7 +52,7 @@ export function removeZone(zones: readonly string[], zone: string): string[] {
   return zones.filter((entry) => entry !== zone);
 }
 
-export type ClockFace = {
+export interface ClockFace {
   zone: string;
   city: string;
   time: string;
@@ -62,7 +62,7 @@ export type ClockFace = {
   difference: string;
   relation: string;
   daytime: boolean;
-};
+}
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
@@ -87,7 +87,7 @@ export function clockFace(zone: string, now: number, viewerZone: string): ClockF
   };
 }
 
-export type ZoneSeason = {
+export interface ZoneSeason {
   /**
    * The name of the time kept now, as the browser gives it: "CDT (Central
    * Daylight Time)", or the long name alone where the browser has only an
@@ -99,7 +99,7 @@ export type ZoneSeason = {
   daylight: string;
   /** The instant after which this description no longer holds. */
   until: number;
-};
+}
 
 /** "1 h", "30 min", "1 h 30 min": the size of a change of offset, without a sign. */
 export function changeAmount(change: ClockChange): string {

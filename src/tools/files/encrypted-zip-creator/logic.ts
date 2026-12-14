@@ -50,7 +50,7 @@ const COMPRESSED = new Set([
   'zst',
 ]);
 
-export type EntryInput = { name: string; blob: Blob; lastModified?: number };
+export interface EntryInput { name: string; blob: Blob; lastModified?: number }
 export type BuildOptions = Pick<Options, 'password' | 'hideNames' | 'compression'>;
 
 /** Refuses a password that is missing or too short to resist guessing. */

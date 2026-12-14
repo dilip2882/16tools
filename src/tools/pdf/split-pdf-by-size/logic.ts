@@ -16,17 +16,17 @@ export function targetBytes(options: Options): number {
 }
 
 /** One part: pages `first` to `last` (zero-based, inclusive) and the saved file. */
-export type Part = {
+export interface Part {
   first: number;
   last: number;
   data: Uint8Array<ArrayBuffer>;
   oversize: boolean;
-};
+}
 
 /** Saves pages `first` to `last` as a PDF of their own. */
 export type Probe = (first: number, last: number) => Promise<Uint8Array<ArrayBuffer>>;
 
-export type Hooks = { signal?: AbortSignal; onProgress?: (done: number, total: number) => void };
+export interface Hooks { signal?: AbortSignal; onProgress?: (done: number, total: number) => void }
 
 /**
  * Cuts `pageCount` pages into runs that each save to at most `target` bytes,

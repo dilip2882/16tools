@@ -66,13 +66,13 @@ function referencedBy(html: string | null, contentId: string | null): boolean {
   return lower.includes(`cid:${id}`) || lower.includes(`cid:${encodeURIComponent(id)}`);
 }
 
-export type RawFile = {
+export interface RawFile {
   name: string | null;
   type: string;
   bytes: Uint8Array<ArrayBuffer>;
   contentId: string | null;
   message: boolean;
-};
+}
 
 /**
  * Names the files of a message and separates the images its HTML shows by

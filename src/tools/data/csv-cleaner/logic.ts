@@ -3,7 +3,7 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-export type Cleaned = { output: string; tone: 'ok' | 'warn'; summary: string };
+export interface Cleaned { output: string; tone: 'ok' | 'warn'; summary: string }
 
 const SPLIT_CHARS = {
   space: ' ',

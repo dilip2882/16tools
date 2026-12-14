@@ -5,8 +5,8 @@ import { s } from './strings';
 export type SamplePage = Options['page'];
 
 export type IssueKind = 'unclosedComment' | 'unclosedString' | 'unclosedBlock' | 'strayClose';
-export type CssIssue = { kind: IssueKind; line: number };
-export type CssCheck = {
+export interface CssIssue { kind: IssueKind; line: number }
+export interface CssCheck {
   /** Lines in the text; 0 for an empty text. */
   lines: number;
   /** Every `{` outside comments and strings: rules, at-rule blocks and nested rules. */
@@ -15,7 +15,7 @@ export type CssCheck = {
   issues: CssIssue[];
   /** How many issues there were in all, including any beyond MAX_ISSUES. */
   issueCount: number;
-};
+}
 
 /** A stylesheet with thousands of problems is listed only this far. */
 export const MAX_ISSUES = 50;

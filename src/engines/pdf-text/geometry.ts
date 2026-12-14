@@ -11,15 +11,15 @@
 export type Matrix = readonly [number, number, number, number, number, number];
 
 /** A page as it is shown: its size in points and the transform from user space. */
-export type PageView = {
+export interface PageView {
   width: number;
   height: number;
   /** User space to display space; pdf.js gives it as `page.getViewport({ scale: 1 }).transform`. */
   transform: Matrix;
-};
+}
 
 /** One string of text in display space. */
-export type PlacedRun = {
+export interface PlacedRun {
   text: string;
   /** Left edge of the box the string occupies. */
   x0: number;
@@ -37,10 +37,10 @@ export type PlacedRun = {
   horizontal: boolean;
   /** Written right to left. */
   rtl: boolean;
-};
+}
 
 /** A straight line drawn along one axis: a table rule, a box edge, an underline. */
-export type Rule = {
+export interface Rule {
   /** `h`: runs across the page at y = `at`; `v`: runs down it at x = `at`. */
   axis: 'h' | 'v';
   at: number;
@@ -49,10 +49,10 @@ export type Rule = {
   to: number;
   /** How thick it is drawn, in points; 0 for the edge of a filled box. */
   thickness: number;
-};
+}
 
 /** The pdf.js operator codes `findRules` reads. Pass pdf.js's own `OPS` table. */
-export type PathOps = {
+export interface PathOps {
   save: number;
   restore: number;
   transform: number;
@@ -77,22 +77,22 @@ export type PathOps = {
   paintImageMaskXObject: number;
   paintInlineImageXObjectGroup: number;
   paintImageMaskXObjectGroup: number;
-};
+}
 
-export type FoundRules = {
+export interface FoundRules {
   rules: Rule[];
   /** Images the page paints: a page with images and no text is probably a scan. */
   images: number;
   /** The page drew more than the limits allow; the rules found before that are kept. */
   truncated: boolean;
-};
+}
 
-export type RuleLimits = {
+export interface RuleLimits {
   /** Path segments examined before giving up. Default 200,000. */
   maxSegments?: number;
   /** Rules kept. Default 20,000. */
   maxRules?: number;
-};
+}
 
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
@@ -180,7 +180,7 @@ export function placeRuns(items: readonly unknown[], view: Matrix): PlacedRun[] 
   return runs;
 }
 
-type State = { ctm: Matrix; lineWidth: number };
+interface State { ctm: Matrix; lineWidth: number }
 
 // pdf.js path data: an opcode followed by its coordinates (see DrawOPS in pdf.js).
 const MOVE = 0;
@@ -190,7 +190,7 @@ const QUADRATIC = 3;
 const CLOSE = 4;
 
 type Point = [number, number];
-type Subpath = { points: Point[]; closed: boolean; straight: boolean };
+interface Subpath { points: Point[]; closed: boolean; straight: boolean }
 
 function readPath(data: ArrayLike<unknown>): Subpath[] {
   const paths: Subpath[] = [];

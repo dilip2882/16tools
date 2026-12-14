@@ -23,13 +23,13 @@ function toBin5(value: number): number {
   return Math.round(value) >> 3;
 }
 
-type Box = {
+interface Box {
   start: number;
   end: number;
   spread: number;
   channel: 0 | 1 | 2;
   totalWeight: number;
-};
+}
 
 function makeBox(order: Int32Array, start: number, end: number): Box {
   let minR = Infinity;
@@ -279,12 +279,12 @@ export function medianCutRgba(rgba: ArrayLike<number>, count: number): Rgb[] {
   }
 }
 
-export type ColorIndexLookup = {
+export interface ColorIndexLookup {
   palR: Float64Array;
   palG: Float64Array;
   palB: Float64Array;
   findIndex: (r: number, g: number, b: number) => number;
-};
+}
 
 /**
  * Builds an O(1) 6-bit-per-channel RGB nearest-color lookup table for a palette (lazily populated

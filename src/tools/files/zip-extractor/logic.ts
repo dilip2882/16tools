@@ -3,16 +3,16 @@ import { ToolError } from '@/lib/errors';
 import { withSuffix } from '@/lib/files';
 import { s } from './strings';
 
-export type ExtractedFile = { path: string; data: Uint8Array<ArrayBuffer> };
+export interface ExtractedFile { path: string; data: Uint8Array<ArrayBuffer> }
 
-export type ExtractLimits = {
+export interface ExtractLimits {
   /** Files to extract. Folders and skipped clutter do not count. */
   maxFiles: number;
   /** Size of those files once unpacked, in bytes. */
   maxBytes: number;
   /** Everything the archive lists, folders and clutter included. */
   maxEntries?: number;
-};
+}
 
 export const DEFAULT_LIMITS = {
   maxFiles: 10_000,
@@ -116,14 +116,14 @@ function pathNumberer(): (path: string) => string {
   };
 }
 
-type Entry = {
+interface Entry {
   path: string;
   deflated: boolean;
   /** Where the entry's bytes begin in the archive, after its local header. */
   dataStart: number;
   compressedSize: number;
   originalSize: number;
-};
+}
 
 /**
  * Lists the files to extract from the central directory, the index at the end

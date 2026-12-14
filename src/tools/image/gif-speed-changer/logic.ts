@@ -40,7 +40,7 @@ export function frameOrder(count: number, order: Order): number[] {
   return forward;
 }
 
-export type DelayPlan = {
+export interface DelayPlan {
   /** Source frame at each position. */
   order: number[];
   /** New delay at each position, in hundredths of a second as the file stores it. */
@@ -63,7 +63,7 @@ export type DelayPlan = {
   shownMs: number;
   /** Frames a second over one play, as shown. */
   fps: number;
-};
+}
 
 /**
  * The new delays. Each frame starts from the delay browsers really show (under 20 ms counts as
@@ -201,13 +201,13 @@ export function outputName(inputName: string, speed: number, order: Order): stri
  * before its image, or null), the offsets of that extension's two delay bytes (null when it is too
  * short to hold them), its flags and transparent index as `readGif` reads them, and the image.
  */
-type FrameSite = {
+interface FrameSite {
   control: number | null;
   delay: readonly [number, number] | null;
   flags: number;
   transparentIndex: number;
   image: number;
-};
+}
 
 /** Steps over data sub-blocks from `at`; the offset after the terminator, or -1 if cut off. */
 function skipBlocks(bytes: Uint8Array, at: number): number {
@@ -314,11 +314,11 @@ export function retimeGif(bytes: Uint8Array, delaysCs: readonly number[]): Uint8
   return out;
 }
 
-export type IndexedFrame = {
+export interface IndexedFrame {
   indices: Uint8Array;
   palette: Palette;
   transparentIndex: number | null;
-};
+}
 
 type Quantize = (rgba: Uint8Array, colors: number) => Palette;
 
@@ -396,10 +396,10 @@ export function indexFrame(
   return { indices: mapped, palette: [...chosen, [0, 0, 0]], transparentIndex };
 }
 
-export type RebuildHooks = {
+export interface RebuildHooks {
   onProgress?: (done: number, total: number) => void;
   signal?: AbortSignal;
-};
+}
 
 /** Refuses, before any decoding, a GIF whose frames would take too much memory to hold. */
 export function checkRebuild(gif: Pick<GifFile, 'frames' | 'width' | 'height'>): void {

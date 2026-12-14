@@ -16,13 +16,13 @@ export const ALIGN_SELF = [
 export type AlignSelf = (typeof ALIGN_SELF)[number];
 
 /** What one flex item sets for itself. */
-export type Item = {
+export interface Item {
   grow: number;
   shrink: number;
   basis: string;
   order: number;
   alignSelf: AlignSelf;
-};
+}
 
 export const DEFAULT_ITEM: Readonly<Item> = {
   grow: 0,

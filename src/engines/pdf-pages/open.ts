@@ -98,13 +98,13 @@ export async function savePdf(document: PDFDocument): Promise<Uint8Array<ArrayBu
   return (await document.save()) as Uint8Array<ArrayBuffer>;
 }
 
-export type PageFacts = {
+export interface PageFacts {
   /** Media box width and height, in points (1/72 inch), before rotation. */
   width: number;
   height: number;
   /** Clockwise rotation: 0, 90, 180 or 270. */
   rotation: number;
-};
+}
 
 /** Page count and each page's size and rotation. */
 export function describePdf(document: PDFDocument): { pageCount: number; pages: PageFacts[] } {

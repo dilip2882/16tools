@@ -45,14 +45,14 @@ function checkedDate(text: string): CalendarDate {
   return date;
 }
 
-export type Pregnancy = {
+export interface Pregnancy {
   start: CalendarDate;
   conception: CalendarDate;
   due: CalendarDate;
   on: CalendarDate;
   /** Days from gestational day 0 to `on`; negative before it. */
   elapsedDays: number;
-};
+}
 
 export function pregnancy(inputs: Inputs, today: CalendarDate): Pregnancy {
   const entered = checkedDate(inputs.date);

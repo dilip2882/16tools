@@ -534,7 +534,7 @@ export async function encodeGif(
 }
 
 /** A still picture that already has its palette: one index per pixel, row by row. */
-export type IndexedImage = {
+export interface IndexedImage {
   width: number;
   height: number;
   indices: Uint8Array;
@@ -542,7 +542,7 @@ export type IndexedImage = {
   palette: Palette;
   /** The palette entry shown as see-through, if any. */
   transparentIndex?: number;
-};
+}
 
 /** Throws a `ToolError` for an indexed picture this engine cannot write. */
 export function checkIndexedImage(image: IndexedImage): void {
@@ -599,13 +599,13 @@ export type IndexedFrame = IndexedImage & {
   top?: number;
 };
 
-export type IndexedAnimationOptions = {
+export interface IndexedAnimationOptions {
   /** The whole picture (the logical screen). Default: the first frame's size. */
   width?: number;
   height?: number;
   /** How many times the animation plays: 0 for forever, 1 for once (no loop block). */
   plays: number;
-};
+}
 
 /** The colour table size field: a table holds 2^(n + 1) entries. */
 function tableBits(entries: number): number {

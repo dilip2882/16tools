@@ -6,7 +6,7 @@ export type { Options };
 export { dockerRunToCompose, serviceName } from './toCompose';
 export { composeToDockerRun, durationSeconds } from './toRun';
 
-export type ConversionResult = { output: string; notes: string[] };
+export interface ConversionResult { output: string; notes: string[] }
 
 /** docker run to Compose, or Compose back to docker run, as the direction says. */
 export async function convert(input: string, options: Options): Promise<ConversionResult> {

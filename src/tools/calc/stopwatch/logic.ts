@@ -8,13 +8,13 @@ export const MAX_LAPS = 999;
  * A stopwatch as data. Time is never counted by ticks: while running it is
  * the time banked from earlier runs plus `now − startedAt`.
  */
-export type Watch = {
+export interface Watch {
   startedAt: number | null;
   /** Milliseconds banked from runs that have been stopped. */
   banked: number;
   /** Total elapsed time at each lap press, in order. */
   splits: number[];
-};
+}
 
 export const INITIAL_WATCH: Watch = { startedAt: null, banked: 0, splits: [] };
 
@@ -41,12 +41,12 @@ export function lapWatch(watch: Watch, now: number): Watch {
   return { ...watch, splits: [...watch.splits, elapsed(watch, now)] };
 }
 
-export type LapRow = {
+export interface LapRow {
   index: number;
   lap: number;
   split: number;
   mark: 'fastest' | 'slowest' | null;
-};
+}
 
 /** Each lap's own time and running total, with the fastest and slowest marked once there is a choice. */
 export function lapRows(splits: readonly number[]): LapRow[] {

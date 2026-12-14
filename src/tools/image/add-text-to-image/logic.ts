@@ -13,7 +13,7 @@ import type { Options } from './options';
 /** Leading as a multiple of the text size: room for accents and descenders without gaps. */
 export const LINE_HEIGHT = 1.2;
 
-export type TextPlan = {
+export interface TextPlan {
   /** Output canvas size. */
   width: number;
   height: number;
@@ -23,7 +23,7 @@ export type TextPlan = {
   bar: { y: number; height: number } | null;
   block: TextBlock;
   box: LinesBox;
-};
+}
 
 const pct = (value: number, of: number) => (of * (Number.isFinite(value) ? value : 0)) / 100;
 

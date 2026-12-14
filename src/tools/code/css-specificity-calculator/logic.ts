@@ -6,12 +6,12 @@ import { s } from './strings';
 /** (A, B, C): IDs; classes, attributes and pseudo-classes; types and pseudo-elements. */
 export type Specificity = readonly [number, number, number];
 
-export type Measured = {
+export interface Measured {
   selector: string;
   specificity: Specificity;
   /** The selector uses &, whose weight comes from a parent rule that is not known here. */
   nesting: boolean;
-};
+}
 
 export const MAX_SELECTORS = 200;
 const MAX_DEPTH = 32;
@@ -355,10 +355,10 @@ export function specificity(selector: string): Specificity {
   return max(measureList(selector).map((item) => item.specificity));
 }
 
-export type Measurement = {
+export interface Measurement {
   measured: Measured[];
   errors: { line: number; text: string; message: string }[];
-};
+}
 
 export function measureLines(input: string): Measurement {
   const measured: Measured[] = [];

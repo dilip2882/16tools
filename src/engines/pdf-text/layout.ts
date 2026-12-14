@@ -6,7 +6,7 @@
  */
 
 /** One string as pdf.js reports it, in PDF user space (y grows upwards). */
-export type TextRun = {
+export interface TextRun {
   text: string;
   /** Left end of the baseline. */
   x: number;
@@ -22,11 +22,11 @@ export type TextRun = {
   rtl: boolean;
   /** Drawn along the x axis (not rotated). */
   horizontal: boolean;
-};
+}
 
-export type TextLine = { text: string; x: number; y: number; size: number };
+export interface TextLine { text: string; x: number; y: number; size: number }
 
-export type TextBlock = { text: string; size: number; lines: TextLine[] };
+export interface TextBlock { text: string; size: number; lines: TextLine[] }
 
 function isNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
@@ -258,7 +258,7 @@ export function bodySize(blocks: readonly TextBlock[]): number {
   return best;
 }
 
-export type HeadingOptions = {
+export interface HeadingOptions {
   /** How much larger than body text a heading is set. Default 1.15. */
   ratio?: number;
   /** Longest heading, in characters. Default 200. */
@@ -267,7 +267,7 @@ export type HeadingOptions = {
   maxLines?: number;
   /** Deepest level given. Default 3. */
   levels?: number;
-};
+}
 
 /**
  * A heading level for each block (1 is the largest), or 0 for body text. A

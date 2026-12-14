@@ -2,25 +2,25 @@ import { ToolError } from '@/lib/errors';
 import type { Readout, ReadoutSegment } from '@/lib/readout';
 import { s } from './strings';
 
-export type RegexOptions = {
+export interface RegexOptions {
   pattern: string;
   global: boolean;
   ignoreCase: boolean;
   multiline: boolean;
   dotAll: boolean;
   unicode: boolean;
-};
+}
 
-export type RegexMatch = {
+export interface RegexMatch {
   /** Offset of the match in UTF-16 code units. */
   index: number;
   text: string;
   /** Numbered groups, starting with group 1. Undefined means it did not participate. */
   groups: (string | undefined)[];
   named: Record<string, string | undefined>;
-};
+}
 
-export type RegexResult = { flags: string; matches: RegexMatch[]; truncated: boolean };
+export interface RegexResult { flags: string; matches: RegexMatch[]; truncated: boolean }
 
 export const MATCH_LIMIT = 1000;
 

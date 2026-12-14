@@ -182,7 +182,7 @@ const words: WordCount[] = [
   ['volunteers', 1],
 ].map(([word, count]) => ({ word: String(word), count: Number(count) }));
 
-type Box = { x0: number; y0: number; x1: number; y1: number };
+interface Box { x0: number; y0: number; x1: number; y1: number }
 
 /** The ink box of a placed word in the stand-in's metrics, rotation ignored. */
 function boxOf(word: { text: string; x: number; y: number; size: number }): Box {

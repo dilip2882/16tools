@@ -18,7 +18,7 @@ import { s } from './strings';
  */
 export const MAX_PLAIN_BYTES = 3 * 1024 * 1024 - 1024;
 
-export type Result = { output: string; notice: { tone: 'ok'; text: string } };
+export interface Result { output: string; notice: { tone: 'ok'; text: string } }
 
 /** Encrypts a message into one line of Base64 that carries everything needed to decrypt it. */
 export async function encryptText(

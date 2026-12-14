@@ -2,12 +2,12 @@ import { composeGif, frameRgba, readGif } from '@/engines/gif-decode';
 import { exposeWorker, transfer } from '@/lib/worker';
 import { MAX_FRAMES } from './logic';
 
-export type DecodedFrame = {
+export interface DecodedFrame {
   index: number;
   width: number;
   height: number;
   rgba: Uint8ClampedArray;
-};
+}
 
 /**
  * Decodes the frames `from` to `to` and hands each to `onFrame` as it is ready, waiting for it to

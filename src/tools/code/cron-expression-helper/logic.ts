@@ -46,20 +46,20 @@ function libraryMessage(error: unknown): string {
   return text.replace(/^Error:\s*/, '');
 }
 
-export type Schedule = {
+export interface Schedule {
   expression: string;
   description: string;
   runs: Date[];
   shape: Shape;
-};
+}
 
-export type ScheduleOptions = {
+export interface ScheduleOptions {
   /** IANA zone, or undefined for the device's own. */
   zone?: string;
   count: number;
   use24: boolean;
   now?: Date;
-};
+}
 
 const HORIZON_MS = 5 * 366 * 24 * 3600 * 1000;
 

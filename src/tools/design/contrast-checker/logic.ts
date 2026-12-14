@@ -74,7 +74,7 @@ function read(
   }
 }
 
-export type Pair = {
+export interface Pair {
   /** The text as painted on the background. */
   text: Srgb;
   /** The background as painted on a white page. */
@@ -82,7 +82,7 @@ export type Pair = {
   ratio: number;
   textAlpha: number;
   backgroundAlpha: number;
-};
+}
 
 export function measure(inputs: Inputs, fallbackParser?: ColorParser): Pair {
   const rawText = read(inputs.text, s.enterText, s.inText, fallbackParser);

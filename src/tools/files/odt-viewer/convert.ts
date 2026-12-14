@@ -13,17 +13,17 @@ import { s } from './strings';
  * escaped text and a fixed set of tags, and is sanitised again before display.
  */
 
-type TextLook = {
+interface TextLook {
   bold?: boolean;
   italic?: boolean;
   underline?: boolean;
   strike?: boolean;
   position?: 'super' | 'sub' | 'none';
-};
+}
 
-type StyleEntry = { parent: string | null; look: TextLook };
+interface StyleEntry { parent: string | null; look: TextLook }
 
-export type ConvertStats = {
+export interface ConvertStats {
   paragraphs: number;
   headings: number;
   lists: number;
@@ -34,9 +34,9 @@ export type ConvertStats = {
   comments: number;
   /** True when repeated table rows or cells were cut short. */
   truncated: boolean;
-};
+}
 
-export type Converted = { html: string; text: string; stats: ConvertStats };
+export interface Converted { html: string; text: string; stats: ConvertStats }
 
 /** Repeats of a table row or cell honoured at most, and table cells in all. */
 const MAX_REPEAT = 1000;
@@ -161,7 +161,7 @@ export class StyleSheet {
 }
 
 /** One block's worth of inline output. */
-type Inline = { html: string[]; text: string[] };
+interface Inline { html: string[]; text: string[] }
 
 export function convertBody(part: OdfPart, body: XmlElement, styles: StyleSheet): Converted {
   const stats: ConvertStats = {

@@ -14,7 +14,7 @@ export const LINE_HEIGHT = 1.1;
 /** Smallest text the fitting may shrink to, as a share of the image width (and never below 6 px). */
 const MIN_SHARE = 0.02;
 
-export type MemeBox = { slot: 'top' | 'middle' | 'bottom'; block: FittedBlock; box: LinesBox };
+export interface MemeBox { slot: 'top' | 'middle' | 'bottom'; block: FittedBlock; box: LinesBox }
 
 const pct = (value: number, of: number) => (of * (Number.isFinite(value) ? value : 0)) / 100;
 

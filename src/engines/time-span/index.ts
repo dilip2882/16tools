@@ -119,14 +119,14 @@ export function parseDuration(input: string, bareUnit: BareUnit = 'seconds'): nu
   return checked(sign * units);
 }
 
-export type SpanParts = {
+export interface SpanParts {
   sign: 1 | -1;
   days: number;
   hours: number;
   minutes: number;
   seconds: number;
   milliseconds: number;
-};
+}
 
 export function splitSpan(ms: number): SpanParts {
   const sign = ms < 0 ? -1 : 1;
@@ -197,14 +197,14 @@ export function parseTimeOfDay(input: string): number {
   return hour * HOUR + minute * MINUTE + second * SECOND + Number(fraction.padEnd(3, '0'));
 }
 
-export type ClockTime = {
+export interface ClockTime {
   /** Whole days moved from the starting day: -1 is the day before, 1 the day after. */
   dayOffset: number;
   hour: number;
   minute: number;
   second: number;
   millisecond: number;
-};
+}
 
 /** Where a count of milliseconds from midnight lands on the clock, and on which day. */
 export function clockTime(msFromMidnight: number): ClockTime {

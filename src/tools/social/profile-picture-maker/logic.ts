@@ -1,12 +1,12 @@
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 
-export type Size = { width: number; height: number };
+export interface Size { width: number; height: number }
 
 /** A square on the canvas, with the radius of its corners (half its side for a circle). */
-export type Box = { x: number; y: number; side: number; radius: number };
+export interface Box { x: number; y: number; side: number; radius: number }
 
-export type DrawRect = { x: number; y: number; width: number; height: number };
+export interface DrawRect { x: number; y: number; width: number; height: number }
 
 export type Shape = Options['shape'];
 

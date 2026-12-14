@@ -4,7 +4,7 @@ import type { Options } from './options';
 import { s } from './strings';
 
 /** A page of the fronts file (0) or the backs file (1), zero-based. */
-export type Slot = { from: 0 | 1; index: number };
+export interface Slot { from: 0 | 1; index: number }
 
 /**
  * Front 1, back 1, front 2, back 2… When one file runs out, the rest of the
@@ -22,7 +22,7 @@ export function weaveOrder(fronts: number, backs: number, reverseBacks: boolean)
   return order;
 }
 
-export type ScanFile = { name: string; data: Uint8Array | ArrayBuffer };
+export interface ScanFile { name: string; data: Uint8Array | ArrayBuffer }
 
 export async function countPages(file: ScanFile): Promise<number> {
   return (await openPdf(file.data, { name: file.name })).getPageCount();

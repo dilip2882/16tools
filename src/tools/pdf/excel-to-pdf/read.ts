@@ -27,14 +27,14 @@ export const MAX_UNPACKED_BYTES = 200 * 1024 * 1024;
 export type SourceKind = 'xlsx' | 'xls' | 'ods' | 'csv' | 'tsv';
 export type Encoding = 'utf-8' | 'utf-16le' | 'utf-16be' | 'windows-1252';
 
-export type RawRow = {
+export interface RawRow {
   /** Cell text by column index; missing or '' for an empty cell. */
   cells: string[];
   /** Columns whose value is a number or a date, printed aligned right. */
   numeric?: Set<number>;
-};
+}
 
-export type RawSheet = {
+export interface RawSheet {
   /** The sheet's name; '' for a CSV or TSV file, which has none. */
   name: string;
   hidden: boolean;
@@ -49,19 +49,19 @@ export type RawSheet = {
   formulasWithoutValue: number;
   /** More rows than MAX_ROWS; only the first ones were read. */
   truncated: boolean;
-};
+}
 
 /** What the file holds that is not drawn. Counts are of parts in the file. */
-export type Extras = { charts: number; pictures: number; comments: number; shapes: boolean };
+export interface Extras { charts: number; pictures: number; comments: number; shapes: boolean }
 
-export type Book = {
+export interface Book {
   kind: SourceKind;
   sheets: RawSheet[];
   extras: Extras;
   /** Delimited text only. */
   encoding?: Encoding;
   delimiter?: DelimiterName;
-};
+}
 
 const NO_EXTRAS: Extras = { charts: 0, pictures: 0, comments: 0, shapes: false };
 const WORKBOOK_EXTENSIONS = new Set(['xlsx', 'xlsm', 'xls', 'ods']);
@@ -244,7 +244,7 @@ function holdsEncryptionInfo(bytes: Uint8Array): boolean {
   return false;
 }
 
-type ZipEntry = { name: string; size: number };
+interface ZipEntry { name: string; size: number }
 
 async function listZip(bytes: Uint8Array, name: string): Promise<ZipEntry[]> {
   const { unzipSync } = await import('fflate');
@@ -381,13 +381,13 @@ function valuedCells(row: string): number {
   return count;
 }
 
-type SheetJsCell = { t?: string; v?: unknown; w?: string; f?: string; z?: unknown };
-type SheetJsSheet = {
+interface SheetJsCell { t?: string; v?: unknown; w?: string; f?: string; z?: unknown }
+interface SheetJsSheet {
   '!data'?: (SheetJsCell[] | undefined)[];
   '!rows'?: ({ hidden?: boolean } | undefined)[];
   '!cols'?: ({ hidden?: boolean } | undefined)[];
   '!merges'?: unknown[];
-};
+}
 
 /**
  * The text a cell shows: the library's formatted text, else its value. `isDate` tells a date

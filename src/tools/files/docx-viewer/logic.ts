@@ -16,22 +16,22 @@ export const MAX_DOCUMENT_XML_BYTES = 25 * 1024 * 1024;
 /** Compressed input fed to the inflater at a time: bounds what one step can produce. */
 const INFLATE_STEP = 16 * 1024;
 
-export type ZipEntry = {
+export interface ZipEntry {
   name: string;
   method: number;
   encrypted: boolean;
   compressedSize: number;
   size: number;
   localOffset: number;
-};
+}
 
-export type UnpackedDocx = {
+export interface UnpackedDocx {
   /** The same parts, repacked without compression and with honest sizes. */
   bytes: Uint8Array;
   parts: number;
   pictures: number;
   unpackedBytes: number;
-};
+}
 
 const textDecoder = new TextDecoder();
 
@@ -288,9 +288,9 @@ export async function unpackDocx(
   };
 }
 
-export type Relationship = { id: string; type: string; target: string; targetMode?: string };
+export interface Relationship { id: string; type: string; target: string; targetMode?: string }
 
-export type FilteredRelationships = { kept: Relationship[]; remote: number; altChunks: number };
+export interface FilteredRelationships { kept: Relationship[]; remote: number; altChunks: number }
 
 const HYPERLINK = /\/hyperlink$/i;
 const ALT_CHUNK = /\/aFChunk$/i;
@@ -457,7 +457,7 @@ export function fontFamilies(value: string): string[] {
     .filter((family) => family !== '');
 }
 
-export type ViewReport = {
+export interface ViewReport {
   name: string;
   size: number;
   pictures: number;
@@ -467,7 +467,7 @@ export type ViewReport = {
   remote: number;
   altChunks: number;
   removedStyles: number;
-};
+}
 
 /** The summary and details shown beside an open document. */
 export function docxReadout(report: ViewReport): Readout {

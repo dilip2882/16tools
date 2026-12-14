@@ -20,15 +20,15 @@ import {
 import type { Options } from './options';
 import { s } from './strings';
 
-export type ConversionResult = { output: string; summary: string; warnings: string[] };
+export interface ConversionResult { output: string; summary: string; warnings: string[] }
 
-type Read = {
+interface Read {
   rows: string[][];
   header: boolean | null;
   alignments?: Alignment[];
   caption?: string;
   warnings: string[];
-};
+}
 
 function read(input: string, format: TableFormat): Read {
   switch (format) {

@@ -16,7 +16,7 @@ export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
  * Which parts a kind of document has. A tool decides the wording; this says
  * only what is there.
  */
-export type KindProfile = {
+export interface KindProfile {
   /** Lines carry prices and the document has totals. False for a packing slip. */
   priced: boolean;
   /** The second date, and what it means. */
@@ -45,7 +45,7 @@ export type KindProfile = {
   paidInFull: boolean;
   /** Part payments can be recorded, leaving a balance due. */
   partPayment: boolean;
-};
+}
 
 const BASE: KindProfile = {
   priced: true,

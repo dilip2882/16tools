@@ -85,7 +85,7 @@ function trimLink(raw: string): string {
   return raw.slice(0, end);
 }
 
-export type LinkSpan = { start: number; end: number; text: string };
+export interface LinkSpan { start: number; end: number; text: string }
 
 /** Where the links are in a text, as UTF-16 offsets. */
 export function findLinks(text: string): LinkSpan[] {
@@ -167,12 +167,12 @@ function weighPlainText(text: string): number {
   return total;
 }
 
-export type XLength = {
+export interface XLength {
   /** The length X shows against its 280 limit. */
   length: number;
   /** How many links were each counted as 23. */
   links: number;
-};
+}
 
 /** The length of a post as X counts it. */
 export function xLength(text: string): XLength {

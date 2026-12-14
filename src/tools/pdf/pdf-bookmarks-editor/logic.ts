@@ -9,7 +9,7 @@ import { s } from './strings';
  * One bookmark in the editor, in reading order. `depth` 0 is the top level;
  * an entry belongs to the closest entry above it that is one level up.
  */
-export type Entry = {
+export interface Entry {
   /** Stable identity for the interface. */
   key: number;
   /** Position of the bookmark this came from in the file's own outline, or null for a new one. */
@@ -20,18 +20,18 @@ export type Entry = {
   depth: number;
   /** Shows its nested bookmarks when the file opens. */
   open: boolean;
-};
+}
 
-export type Outline = {
+export interface Outline {
   entries: Entry[];
   pageCount: number;
   /** The file asks readers to open the bookmarks panel. */
   showPanel: boolean;
   /** The outline had more than `MAX_BOOKMARKS` items, or looped. */
   truncated: boolean;
-};
+}
 
-export type WriteOptions = { showPanel: boolean };
+export interface WriteOptions { showPanel: boolean }
 
 export const MAX_BOOKMARKS = 10_000;
 export const MAX_DEPTH = 32;
@@ -84,7 +84,7 @@ function textOf(lib: PdfLib, object: PDFObject | undefined): string | null {
   return null;
 }
 
-type Item = { ref: PDFRef | null; dict: PDFDict; depth: number };
+interface Item { ref: PDFRef | null; dict: PDFDict; depth: number }
 
 /**
  * The outline's items in reading order, each once, however the file links
@@ -233,7 +233,7 @@ export async function readOutline(bytes: Uint8Array): Promise<Outline> {
   return { entries, pageCount: pdf.getPageCount(), showPanel: mode === N.useOutlines, truncated };
 }
 
-export type EntryProblem = { on: 'title' | 'page'; message: string };
+export interface EntryProblem { on: 'title' | 'page'; message: string }
 
 /** Why an entry cannot be saved, and which of its inputs is at fault, or null. */
 export function entryProblem(entry: Entry, pageCount: number): EntryProblem | null {
@@ -253,7 +253,7 @@ export function entryProblem(entry: Entry, pageCount: number): EntryProblem | nu
   return null;
 }
 
-type Node = { entry: Entry; children: Node[] };
+interface Node { entry: Entry; children: Node[] }
 
 /** Nests a list by depth. A depth more than one below the entry above is read as one below. */
 export function buildTree(entries: readonly Entry[]): Node[] {

@@ -76,7 +76,7 @@ function customBands(options: Options): FilterBand[] {
 /** The loudest peak the headroom setting allows: -0.1 dBFS. */
 export const CEILING = 10 ** (-0.1 / 20);
 
-export type Equalized = { audio: AudioData; gainDb: number };
+export interface Equalized { audio: AudioData; gainDb: number }
 
 /**
  * Filters every channel through the bands. With `headroom`, a result whose

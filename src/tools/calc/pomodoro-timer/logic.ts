@@ -10,7 +10,7 @@ import type { Options } from './options';
 import { s } from './strings';
 
 export type Phase = 'focus' | 'short' | 'long';
-export type Settings = { focus: number; short: number; long: number; every: number };
+export interface Settings { focus: number; short: number; long: number; every: number }
 
 export const PHASE_LABELS: Record<Phase, string> = {
   focus: s.phaseFocus,
@@ -46,7 +46,7 @@ export function sessionsUntilLong(completedFocus: number, settings: Settings): n
   return settings.every - (completedFocus % settings.every);
 }
 
-export type Cycle = { phase: Phase; completedFocus: number; countdown: Countdown };
+export interface Cycle { phase: Phase; completedFocus: number; countdown: Countdown }
 
 export function initialCycle(settings: Settings): Cycle {
   return {

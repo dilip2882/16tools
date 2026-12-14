@@ -9,21 +9,21 @@ import { s } from './strings';
 export type Algorithm = Options['algorithm'];
 export type Format = Options['format'];
 
-export type KeyMaterial = {
+export interface KeyMaterial {
   algorithm: Algorithm;
   publicJwk: JsonWebKey;
   privateJwk: JsonWebKey;
   spki: Uint8Array<ArrayBuffer>;
   pkcs8: Uint8Array<ArrayBuffer>;
-};
+}
 
-export type KeyPairText = {
+export interface KeyPairText {
   publicKey: string;
   privateKey: string;
   publicFilename: string;
   privateFilename: string;
   fingerprint: { label: string; value: string };
-};
+}
 
 export const ALGORITHM_NAMES: Record<Algorithm, string> = {
   ed25519: s.ed25519,

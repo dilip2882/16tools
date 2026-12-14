@@ -40,7 +40,7 @@ function stripEnd(text: string, chars: ReadonlySet<string>): string {
 const encoder = new TextEncoder();
 const bytes = (text: string) => encoder.encode(text).length;
 
-export type Address = { local: string; domain: string };
+export interface Address { local: string; domain: string }
 
 /** The parts of a candidate if, and only if, it is a usable address. */
 export function parseAddress(candidate: string): Address | null {
@@ -83,7 +83,7 @@ export function splitEntries(input: string): string[] {
   return entries;
 }
 
-export type Cleaned = {
+export interface Cleaned {
   /** Valid addresses, cased as chosen, each once, in the chosen order. */
   kept: string[];
   /** Valid entries dropped because an earlier entry was the same address. */
@@ -92,7 +92,7 @@ export type Cleaned = {
   rejected: string[];
   /** Every rejected entry, repeats included. */
   rejectedCount: number;
-};
+}
 
 const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
 const compare = (a: string, b: string) => collator.compare(a, b) || (a < b ? -1 : a > b ? 1 : 0);
@@ -144,7 +144,7 @@ const SEPARATORS: Record<Options['separator'], string> = {
   semicolon: '; ',
 };
 
-export type Result = { output: string; notice: { tone: Tone; text: string } };
+export interface Result { output: string; notice: { tone: Tone; text: string } }
 
 export function transform(input: string, options: Options): Result {
   const result = cleanList(input, options.letterCase, options.order);

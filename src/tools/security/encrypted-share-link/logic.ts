@@ -20,17 +20,17 @@ const KEY_BYTES = 32;
 const IV_BYTES = 12;
 const TAG_BYTES = 16;
 
-export type SealOptions = {
+export interface SealOptions {
   random?: RandomBytes;
   /** PBKDF2 rounds for the password layer. Only tests lower it. */
   iterations?: number;
-};
+}
 
-export type ParsedLink = {
+export interface ParsedLink {
   needsPassword: boolean;
   key: Uint8Array<ArrayBuffer>;
   data: Uint8Array<ArrayBuffer>;
-};
+}
 
 function subtle(): SubtleCrypto {
   const api = globalThis.crypto?.subtle;

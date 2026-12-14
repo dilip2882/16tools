@@ -22,13 +22,13 @@ export const IMAGE_TYPES: Record<
 };
 
 /** A page as the file describes it: its media box in points and its rotation in degrees. */
-export type PageBox = { index: number; width: number; height: number; rotation: number };
+export interface PageBox { index: number; width: number; height: number; rotation: number }
 
 /** What this browser can draw on one canvas: an area in pixels and a longest side. */
-export type CanvasLimits = { maxPixels: number; maxSide: number };
+export interface CanvasLimits { maxPixels: number; maxSide: number }
 
 /** One page placed on its picture, in pixels. `index` is the page's zero-based place in the PDF. */
-export type PlacedPage = {
+export interface PlacedPage {
   index: number;
   x: number;
   y: number;
@@ -36,18 +36,18 @@ export type PlacedPage = {
   height: number;
   /** Scaled below the chosen width because, at that width, it was taller than a picture can be. */
   shrunk: boolean;
-};
+}
 
-export type Part = { width: number; height: number; pages: PlacedPage[] };
+export interface Part { width: number; height: number; pages: PlacedPage[] }
 
-export type LongPlan = {
+export interface LongPlan {
   width: number;
   /** The tallest a picture may be at this width in this browser. */
   maxHeight: number;
   parts: Part[];
   /** One-based numbers of the pages scaled down to fit. */
   shrunk: number[];
-};
+}
 
 /**
  * The zero-based pages to stitch: every page for an empty selection, otherwise what the person

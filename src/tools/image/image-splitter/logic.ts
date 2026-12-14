@@ -55,7 +55,7 @@ export function autoSlideCount(size: Size, slide: Size): number {
   return Math.min(MAX_SLIDES, Math.max(1, Number.isFinite(count) ? count : 1));
 }
 
-export type SlidePlan = {
+export interface SlidePlan {
   count: number;
   slide: Size;
   /**
@@ -68,7 +68,7 @@ export type SlidePlan = {
   seams: number[];
   /** The part of the picture that appears on the slides, in its own pixels. */
   kept: Rect;
-};
+}
 
 export type SlideOptions = Pick<Options, 'slideSize' | 'count' | 'slides' | 'fit'>;
 

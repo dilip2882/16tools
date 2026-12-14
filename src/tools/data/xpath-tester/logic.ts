@@ -27,7 +27,7 @@ const XML_NAMESPACE = 'http://www.w3.org/XML/1998/namespace';
 export type NodeKind =
   'element' | 'attribute' | 'text' | 'cdata' | 'comment' | 'instruction' | 'document' | 'other';
 
-export type Match = {
+export interface Match {
   kind: NodeKind;
   /** A location path that selects this node alone, in document order. */
   path: string;
@@ -35,7 +35,7 @@ export type Match = {
   value: string;
   /** The node as XML (for an attribute, name="value"). */
   markup: string;
-};
+}
 
 export type Outcome =
   | { type: 'nodes'; count: number; matches: Match[] }
@@ -43,7 +43,7 @@ export type Outcome =
   | { type: 'string'; value: string }
   | { type: 'boolean'; value: boolean };
 
-export type Evaluation = {
+export interface Evaluation {
   outcome: Outcome;
   /** Prefixes the expression may use, with their namespace URIs. */
   namespaces: [string, string][];
@@ -51,7 +51,7 @@ export type Evaluation = {
   defaultNamespace: string | null;
   /** A prefix declared twice with different URIs: only the first is used. */
   conflicts: string[];
-};
+}
 
 function kindOf(node: Node): NodeKind {
   switch (node.nodeType) {

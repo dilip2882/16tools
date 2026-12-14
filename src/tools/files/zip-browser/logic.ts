@@ -11,16 +11,16 @@ import { s } from './strings';
  */
 export type ByteReader = (offset: number, length: number) => Promise<Uint8Array>;
 
-export type DosTime = {
+export interface DosTime {
   year: number;
   month: number;
   day: number;
   hour: number;
   minute: number;
   second: number;
-};
+}
 
-export type ZipEntry = {
+export interface ZipEntry {
   /** Position in the central directory, from 0. */
   index: number;
   /** The stored name with backslashes turned into slashes and any trailing slash removed. */
@@ -38,15 +38,15 @@ export type ZipEntry = {
   modified: DosTime | null;
   /** Where the entry's local header starts, already corrected for data before the archive. */
   localHeaderOffset: number;
-};
+}
 
-export type ZipListing = {
+export interface ZipListing {
   entries: ZipEntry[];
   comment: string;
   zip64: boolean;
   /** Bytes of other data in front of the archive (a self-extracting stub), or 0. */
   prefixBytes: number;
-};
+}
 
 export const LISTING_LIMITS = {
   maxEntries: 100_000,
@@ -359,7 +359,7 @@ export function formatSaved(fraction: number | null): string {
 
 // ---- Tree ------------------------------------------------------------------
 
-export type TreeRow = {
+export interface TreeRow {
   kind: 'folder' | 'file';
   /** Full path, unique for folders; files with a duplicated path keep their own index. */
   path: string;
@@ -372,9 +372,9 @@ export type TreeRow = {
   modified: DosTime | null;
   /** The directory entry, for files and explicit folders. */
   entry: ZipEntry | null;
-};
+}
 
-type FolderNode = {
+interface FolderNode {
   name: string;
   path: string;
   folders: Map<string, FolderNode>;
@@ -383,7 +383,7 @@ type FolderNode = {
   size: number;
   compressedSize: number;
   fileCount: number;
-};
+}
 
 function newFolder(name: string, path: string): FolderNode {
   return {
@@ -494,14 +494,14 @@ export function filterRows(rows: readonly TreeRow[], filter: string): TreeRow[] 
   );
 }
 
-export type ListingSummary = {
+export interface ListingSummary {
   files: number;
   folders: number;
   size: number;
   compressedSize: number;
   encrypted: number;
   duplicates: number;
-};
+}
 
 export function summarise(entries: readonly ZipEntry[], rows: readonly TreeRow[]): ListingSummary {
   const seen = new Set<string>();

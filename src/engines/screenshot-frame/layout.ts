@@ -1,14 +1,14 @@
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
 
-export type Size = { width: number; height: number };
-export type Rect = { x: number; y: number; width: number; height: number };
-export type Circle = { x: number; y: number; r: number };
+export interface Size { width: number; height: number }
+export interface Rect { x: number; y: number; width: number; height: number }
+export interface Circle { x: number; y: number; r: number }
 
 export type FrameKind = 'browser' | 'mac' | 'windows' | 'phone' | 'laptop';
 export const FRAME_KINDS: readonly FrameKind[] = ['browser', 'mac', 'windows', 'phone', 'laptop'];
 
-export type FrameOptions = {
+export interface FrameOptions {
   kind: FrameKind;
   /** Drop shadow strength, 0 (none) to 100. */
   shadow?: number;
@@ -16,10 +16,10 @@ export type FrameOptions = {
   padding?: number;
   /** Laptop only: how far the lid leans back, 0 to 40 degrees. 0 draws it flat, face on. */
   tilt?: number;
-};
+}
 
 /** Window frames: browser, mac and windows. */
-export type WindowParts = {
+export interface WindowParts {
   /** Height of the title bar or toolbar above the screenshot. */
   bar: number;
   /** Size of the title or address text. */
@@ -34,15 +34,15 @@ export type WindowParts = {
   title: Rect | null;
   /** Windows: minimise, maximise and close, left to right. */
   captions: Rect[];
-};
+}
 
-export type PhoneParts = {
+export interface PhoneParts {
   camera: Circle;
   /** Side buttons, drawn behind the body so only their outer edge shows. */
   buttons: Rect[];
-};
+}
 
-export type LaptopParts = {
+export interface LaptopParts {
   /** The lid before any tilt, in its own coordinates (origin at its top left). */
   lid: Size;
   /** Screen inside the lid, in lid coordinates. */
@@ -61,9 +61,9 @@ export type LaptopParts = {
   distance: number;
   base: Rect;
   notch: Rect;
-};
+}
 
-export type FrameLayout = {
+export interface FrameLayout {
   kind: FrameKind;
   /** Scale of the chrome relative to a 1000-pixel-wide screenshot. */
   unit: number;
@@ -81,16 +81,16 @@ export type FrameLayout = {
   window: WindowParts | null;
   phone: PhoneParts | null;
   laptop: LaptopParts | null;
-};
+}
 
-export type FramePlan = {
+export interface FramePlan {
   layout: FrameLayout;
   /** Output pixels per layout unit (1 keeps the screenshot's own resolution). */
   scale: number;
   /** Output canvas size in pixels. */
   width: number;
   height: number;
-};
+}
 
 /** Largest canvas side every current browser draws. */
 export const MAX_SIDE = 16_384;

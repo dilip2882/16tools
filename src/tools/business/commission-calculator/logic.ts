@@ -4,7 +4,7 @@ import type { Readout } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
 
-export type Tier = { from: number; rate: number };
+export interface Tier { from: number; rate: number }
 
 export type TierLine = Tier & {
   /** Where the tier ends; Infinity for the last. */
@@ -14,13 +14,13 @@ export type TierLine = Tier & {
   earned: number;
 };
 
-export type CommissionResult = {
+export interface CommissionResult {
   commission: number;
   total: number;
   /** Commission as a fraction of sales; 0 when there are no sales. */
   effectiveRate: number;
   lines: TierLine[];
-};
+}
 
 const MAX_AMOUNT = 1e15;
 const MAX_TIERS = 50;
