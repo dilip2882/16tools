@@ -1,7 +1,7 @@
 'use client';
 
 import { FileText, Sparkles, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { abortError, isAbortError, ToolError } from '@/lib/errors';
 import { formatBytes } from '@/lib/format';
 import { bytesToBlob, canvasToBlob, readBytes, releaseCanvas } from '@/lib/files';
@@ -26,6 +26,7 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import {
   checkFoundWords,
@@ -340,16 +341,13 @@ export default function OcrPdf() {
   const job = useRef<AbortController | null>(null);
   const sampleTicket = useRef(0);
 
-  useEffect(
-    () => () => {
-      sampleTicket.current += 1;
-      job.current?.abort();
-      job.current = null;
-      worker.terminate();
-      terminateEngine();
-    },
-    [],
-  );
+  useUnmount(() => {
+    sampleTicket.current += 1;
+    job.current?.abort();
+    job.current = null;
+    worker.terminate();
+    terminateEngine();
+  });
 
   function cancel() {
     const active = job.current;

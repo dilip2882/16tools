@@ -1,7 +1,7 @@
 'use client';
 
 import { FileText, GalleryVertical, Sparkles, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { MAX_SIDE, maxCanvasPixels } from '@/engines/image-canvas';
 import { isAbortError } from '@/lib/errors';
 import { readBytes } from '@/lib/files';
@@ -25,6 +25,7 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import {
   checkOutputBytes,
@@ -120,14 +121,11 @@ export default function PdfToLongImage() {
   const controller = useRef<AbortController | null>(null);
   const sampleTicket = useRef(0);
 
-  useEffect(
-    () => () => {
-      sampleTicket.current += 1;
-      controller.current?.abort();
-      controller.current = null;
-    },
-    [],
-  );
+  useUnmount(() => {
+    sampleTicket.current += 1;
+    controller.current?.abort();
+    controller.current = null;
+  });
 
   // A new object whenever the file or an option changes: a picture made from older ones is stale.
   const inputs = useMemo(() => ({ file, values }), [file, values]);

@@ -1,7 +1,7 @@
 'use client';
 
 import { FileSearch, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { extractPdfText } from '@/engines/pdf-text';
 import { withTimeoutSignal } from '@/lib/abort';
 import { isAbortError, ToolError } from '@/lib/errors';
@@ -23,6 +23,7 @@ import {
   useInputLimits,
   useLiveResult,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import {
   buildMatcher,
@@ -146,7 +147,7 @@ export default function SearchMultiplePdfs() {
     }
   }
 
-  useEffect(() => () => controller.current?.abort(), []);
+  useUnmount(() => controller.current?.abort());
 
   function take(files: File[]) {
     const intake = admit(files, held.current);

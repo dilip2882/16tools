@@ -1,7 +1,7 @@
 'use client';
 
 import { FileText, Link2, Sparkles, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
 import { formatBytes } from '@/lib/format';
 import { baseName, bytesToBlob, readBytes } from '@/lib/files';
@@ -21,6 +21,8 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useMountedRef,
+  useUnmount,
 } from '@/ui';
 import type { Extracted } from './extract';
 import type * as LogicModule from './logic';
@@ -47,17 +49,13 @@ export default function PdfLinkExtractor() {
   const [found, setFound] = useState<Found | null>(null);
   const job = useRef<AbortController | null>(null);
   const sampleTicket = useRef(0);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      sampleTicket.current += 1;
-      job.current?.abort();
-      job.current = null;
-    };
-  }, []);
+  useUnmount(() => {
+    sampleTicket.current += 1;
+    job.current?.abort();
+    job.current = null;
+  });
 
   function cancel() {
     job.current?.abort();

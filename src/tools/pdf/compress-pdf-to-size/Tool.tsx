@@ -1,7 +1,7 @@
 'use client';
 
 import { FileText, Sparkles, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ImageWeights, PageImage } from '@/engines/pdf-recompress';
 import { isAbortError, ToolError } from '@/lib/errors';
 import { formatBytes } from '@/lib/format';
@@ -25,6 +25,7 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import {
   buildSamplePdf,
@@ -171,14 +172,11 @@ export default function CompressPdfToSize() {
   const job = useRef<AbortController | null>(null);
   const sampleTicket = useRef(0);
 
-  useEffect(
-    () => () => {
-      sampleTicket.current += 1;
-      job.current?.abort();
-      job.current = null;
-    },
-    [],
-  );
+  useUnmount(() => {
+    sampleTicket.current += 1;
+    job.current?.abort();
+    job.current = null;
+  });
 
   function cancel() {
     job.current?.abort();

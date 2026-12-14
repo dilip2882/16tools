@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { PdfForm } from '@/engines/pdf-form';
 import { isAbortError } from '@/lib/errors';
 import { createWorkerClient } from '@/lib/worker';
@@ -15,6 +15,8 @@ import {
   ToolLayout,
   useInputLimits,
   useToolRuntime,
+  useMountedRef,
+  useUnmount,
 } from '@/ui';
 import type { FormWorkerApi } from './form.worker';
 import { exportBaseName, formCsv, formJson, formReadout } from './logic';
@@ -33,16 +35,12 @@ export default function PdfFormFieldsInspector() {
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const running = useRef<AbortController | null>(null);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      running.current?.abort();
-      running.current = null;
-    };
-  }, []);
+  useUnmount(() => {
+    running.current?.abort();
+    running.current = null;
+  });
 
   async function open(files: File[]) {
     const file = files[0];

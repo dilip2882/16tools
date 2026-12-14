@@ -1,7 +1,7 @@
 'use client';
 
 import { Search, Sparkles, X } from 'lucide-react';
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
 import { bytesToBlob, readBytes } from '@/lib/files';
 import { openPdf, type PDFDocumentProxy } from '@/lib/vendor/pdfjs';
@@ -20,6 +20,8 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useMountedRef,
+  useUnmount,
 } from '@/ui';
 import { fields, type Options } from './options';
 import type { Found } from './run';
@@ -66,19 +68,15 @@ export default function PdfTableExtractor() {
   const docRef = useRef<PDFDocumentProxy | null>(null);
   const openJob = useRef(0);
   const findJob = useRef<AbortController | null>(null);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      openJob.current += 1;
-      findJob.current?.abort();
-      findJob.current = null;
-      void docRef.current?.loadingTask.destroy();
-      docRef.current = null;
-    };
-  }, []);
+  useUnmount(() => {
+    openJob.current += 1;
+    findJob.current?.abort();
+    findJob.current = null;
+    void docRef.current?.loadingTask.destroy();
+    docRef.current = null;
+  });
 
   function forget() {
     openJob.current += 1;

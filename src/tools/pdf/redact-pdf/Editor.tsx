@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, Search, SquarePlus, Trash2, Undo2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { Mark } from '@/engines/page-marks';
 import { placeRuns, type Matrix } from '@/engines/pdf-text';
 import { isAbortError, ToolError } from '@/lib/errors';
@@ -26,6 +26,8 @@ import {
   useFieldValues,
   useRunShortcut,
   useToolRuntime,
+  useMountedRef,
+  useCleanupValue,
 } from '@/ui';
 import {
   drawPage,
@@ -184,7 +186,7 @@ export default function RedactEditor({
   const lastEdit = useRef<{ id: string; at: number }>({ id: '', at: 0 });
   const job = useRef<AbortController | null>(null);
   const hunt = useRef<AbortController | null>(null);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
 
   // A new PDF starts a new desk: no box drawn on the last one belongs on this one.
   const [shownFile, setShownFile] = useState(file);
@@ -202,17 +204,13 @@ export default function RedactEditor({
   }
 
   // Work in flight belongs to one document: it is stopped when that document goes.
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      job.current?.abort();
-      job.current = null;
-      hunt.current?.abort();
-      hunt.current = null;
-      worker.terminate();
-    };
-  }, [file]);
+  useCleanupValue(file, () => {
+    job.current?.abort();
+    job.current = null;
+    hunt.current?.abort();
+    hunt.current = null;
+    worker.terminate();
+  });
 
   const opened: OpenedPdf | null = state.status === 'ready' ? state : null;
   const pageCount = opened?.pageCount ?? 1;

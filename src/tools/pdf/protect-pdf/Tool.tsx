@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   inspectSecurity,
   needsOwnerPassword,
@@ -27,6 +27,7 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import {
   NO_PASSWORDS,
@@ -143,7 +144,7 @@ export default function ProtectPdf() {
   const controller = useRef<AbortController | null>(null);
 
   // Nothing typed outlives the page's use of it: leaving the tool ends any run.
-  useEffect(() => () => controller.current?.abort(), []);
+  useUnmount(() => controller.current?.abort());
 
   const mode = options.mode;
   const state = loaded?.state ?? null;

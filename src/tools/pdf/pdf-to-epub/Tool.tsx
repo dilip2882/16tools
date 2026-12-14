@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
 import { readBytes } from '@/lib/files';
 import { code } from '@/lib/strings';
@@ -19,6 +19,7 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import { epubFileName, startingLanguage } from './epub';
 import type { EpubWorkerApi } from './epub.worker';
@@ -79,7 +80,7 @@ export default function PdfToEpub() {
   // One identifier per opened PDF, so remaking the same book keeps it.
   const identifier = useRef(newIdentifier());
 
-  useEffect(() => () => abort.current?.abort(), []);
+  useUnmount(() => abort.current?.abort());
 
   async function open(files: File[]) {
     const file = files[0];

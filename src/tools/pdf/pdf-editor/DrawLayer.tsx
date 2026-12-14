@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Point, Size } from '@/engines/page-marks';
 import { cx } from '@/lib/cx';
+import { useDocumentEvent } from '@/ui';
 import { Artwork } from './Artwork';
 import {
   draftBox,
@@ -159,13 +160,9 @@ export function DrawLayer({
   }
 
   // Escape lets go of an edit that is still being dragged out.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && stroke.current) end();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  useDocumentEvent('keydown', (event) => {
+    if (event.key === 'Escape' && stroke.current) end();
+  });
 
   return (
     <div

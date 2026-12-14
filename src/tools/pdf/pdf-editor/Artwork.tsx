@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import type { Mark } from '@/engines/page-marks';
 import { code } from '@/lib/strings';
+import { useElementEffect } from '@/ui';
 import {
   LINE_HEIGHT,
   MOST_TEXT,
@@ -121,20 +122,20 @@ export function TextField({
   const drawn = Math.max(FIELD_PIXELS, pixels);
   const shrink = pixels / drawn;
 
-  useEffect(() => {
-    const element = field.current;
-    if (!element) return;
+  useElementEffect(field, (element) => {
     element.focus({ preventScroll: true });
     element.setSelectionRange(element.value.length, element.value.length);
   }, []);
 
   // As tall as its lines, so the caret is never out of sight.
-  useEffect(() => {
-    const element = field.current;
-    if (!element) return;
-    element.style.height = code`auto`;
-    element.style.height = code`${element.scrollHeight}px`;
-  }, [note.text, drawn, room, note.face, note.bold]);
+  useElementEffect(
+    field,
+    (element) => {
+      element.style.height = code`auto`;
+      element.style.height = code`${element.scrollHeight}px`;
+    },
+    [note.text, drawn, room, note.face, note.bold],
+  );
 
   return (
     <textarea

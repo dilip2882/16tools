@@ -1,7 +1,7 @@
 'use client';
 
 import { FileStack, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { describeError, isAbortError } from '@/lib/errors';
 import { readBytes } from '@/lib/files';
 import { createWorkerClient, transfer } from '@/lib/worker';
@@ -17,6 +17,7 @@ import {
   ToolLayout,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import type { CountReply, CountWorkerApi } from './count.worker';
 import { countsCsv, countsReadout, type CountResult } from './logic';
@@ -86,7 +87,7 @@ export default function PdfPageCounter() {
     }
   }
 
-  useEffect(() => () => controller.current?.abort(), []);
+  useUnmount(() => controller.current?.abort());
 
   function take(files: File[]) {
     const intake = admit(files, held.current);

@@ -8,7 +8,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
 import { bytesToBlob } from '@/lib/files';
 import { createWorkerClient } from '@/lib/worker';
@@ -30,6 +30,7 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import {
   canIndent,
@@ -71,13 +72,10 @@ export default function PdfBookmarksEditor() {
   const running = useRef<AbortController | null>(null);
   const nextKey = useRef(1_000_000);
 
-  useEffect(
-    () => () => {
-      running.current?.abort();
-      running.current = null;
-    },
-    [],
-  );
+  useUnmount(() => {
+    running.current?.abort();
+    running.current = null;
+  });
 
   function begin(): AbortController {
     running.current?.abort();

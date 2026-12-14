@@ -1,7 +1,7 @@
 'use client';
 
 import { Eraser, FileText, Sparkles, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ToolError, isAbortError } from '@/lib/errors';
 import { baseName, extensionOf, readBytes, readText, releaseCanvas } from '@/lib/files';
 import { createWorkerClient, workerCallback } from '@/lib/worker';
@@ -22,6 +22,9 @@ import {
   useInputLimits,
   useRunShortcut,
   useToolRuntime,
+  useMountedRef,
+  useElementEffect,
+  useUnmount,
 } from '@/ui';
 import type { ComposeWorkerApi } from './compose.worker';
 import type { NamedBytes } from './logic';
@@ -62,17 +65,13 @@ export default function TextToPdf() {
   const [job, setJob] = useState<Job>({ state: 'idle' });
   const [previewFailed, setPreviewFailed] = useState<Built | null>(null);
   const controller = useRef<AbortController | null>(null);
-  const mounted = useRef(true);
+  const mounted = useMountedRef();
   const canvas = useRef<HTMLCanvasElement | null>(null);
 
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      controller.current?.abort();
-      controller.current = null;
-    };
-  }, []);
+  useUnmount(() => {
+    controller.current?.abort();
+    controller.current = null;
+  });
 
   // A new object whenever anything that shapes the PDF changes: a PDF made
   // from an older one is out of date.
@@ -80,24 +79,27 @@ export default function TextToPdf() {
 
   const built = job.state === 'done' ? job.built : null;
   const previewError = built !== null && previewFailed === built;
-  useEffect(() => {
-    if (!built || !canvas.current) return;
-    const abort = new AbortController();
-    const target = canvas.current;
-    void import('./preview')
-      .then(({ drawFirstPage }) =>
-        abort.signal.aborted
-          ? undefined
-          : drawFirstPage(built.bytes, target, PREVIEW_WIDTH, abort.signal),
-      )
-      .catch((error: unknown) => {
-        if (!abort.signal.aborted && !isAbortError(error)) setPreviewFailed(built);
-      });
-    return () => {
-      abort.abort();
-      releaseCanvas(target);
-    };
-  }, [built]);
+  useElementEffect(
+    canvas,
+    (target) => {
+      if (!built) return;
+      const abort = new AbortController();
+      void import('./preview')
+        .then(({ drawFirstPage }) =>
+          abort.signal.aborted
+            ? undefined
+            : drawFirstPage(built.bytes, target, PREVIEW_WIDTH, abort.signal),
+        )
+        .catch((error: unknown) => {
+          if (!abort.signal.aborted && !isAbortError(error)) setPreviewFailed(built);
+        });
+      return () => {
+        abort.abort();
+        releaseCanvas(target);
+      };
+    },
+    [built],
+  );
 
   function takeText(next: string, name: string | null = null) {
     const tooLarge = checkText(next);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormField, FormFieldValue, PdfForm } from '@/engines/pdf-form';
 import { isAbortError } from '@/lib/errors';
 import { bytesToBlob } from '@/lib/files';
@@ -23,6 +23,7 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import type { FormWorkerApi } from './form.worker';
 import {
@@ -178,13 +179,10 @@ export default function FillPdfForm() {
   const [saved, setSaved] = useState<Saved | null>(null);
   const running = useRef<AbortController | null>(null);
 
-  useEffect(
-    () => () => {
-      running.current?.abort();
-      running.current = null;
-    },
-    [],
-  );
+  useUnmount(() => {
+    running.current?.abort();
+    running.current = null;
+  });
 
   function begin(): AbortController {
     running.current?.abort();
