@@ -121,6 +121,11 @@ describe('stripHtml', () => {
   });
 });
 
+const page = (links: number) => {
+  const html = '<p><a href="https://x.example">link</a> text</p>'.repeat(links);
+  return { html, doc: parseWithDomParser(html) };
+};
+
 describe('review probes', () => {
   it('never runs scripts or event handlers', () => {
     const spy = vi.fn();
@@ -139,10 +144,6 @@ describe('review probes', () => {
   it(
     'keeps link addresses on a page with many links in linear time',
     () => {
-      const page = (links: number) => {
-        const html = '<p><a href="https://x.example">link</a> text</p>'.repeat(links);
-        return { html, doc: parseWithDomParser(html) };
-      };
       const strip = ({ html, doc }: ReturnType<typeof page>) =>
         stripHtml(html, { keepBreaks: true, keepLinks: true }, () => doc);
       const text = strip(page(2_000));

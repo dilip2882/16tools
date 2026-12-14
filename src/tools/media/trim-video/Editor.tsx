@@ -57,6 +57,13 @@ type Job =
   | { status: 'done'; blob: Blob; name: string }
   | { status: 'error'; error: unknown };
 
+/** Our own play button: native controls draw their icons from blob: URLs this page refuses. */
+function toggle(element: HTMLVideoElement | null) {
+  if (!element) return;
+  if (element.paused) void element.play().catch(() => undefined);
+  else element.pause();
+}
+
 export default function TrimVideoEditor({ initialFile }: { initialFile: File }) {
   const { values, set } = useFieldValues(fields);
   const { checkFile } = useInputLimits();
@@ -125,12 +132,6 @@ export default function TrimVideoEditor({ initialFile }: { initialFile: File }) 
     setFile(next);
   }
 
-  /** Our own play button: native controls draw their icons from blob: URLs this page refuses. */
-  function toggle(element: HTMLVideoElement | null) {
-    if (!element) return;
-    if (element.paused) void element.play().catch(() => undefined);
-    else element.pause();
-  }
 
   function seek(time: number) {
     const next = clampPlayhead(time, duration);

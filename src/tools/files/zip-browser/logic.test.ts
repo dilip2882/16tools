@@ -521,6 +521,19 @@ describe('names and dates', () => {
   });
 });
 
+const entry = (path: string, index: number): ZipEntry => ({
+  index,
+  path,
+  isFolder: false,
+  size: 1,
+  compressedSize: 1,
+  method: 0,
+  encrypted: false,
+  crc32: 0,
+  modified: null,
+  localHeaderOffset: 0,
+});
+
 describe('tree', () => {
   it('builds folders first, in natural order, with totals', async () => {
     const result = await listing(fixture);
@@ -544,18 +557,6 @@ describe('tree', () => {
   });
 
   it('keeps duplicate paths and ignores empty or dot segments', () => {
-    const entry = (path: string, index: number): ZipEntry => ({
-      index,
-      path,
-      isFolder: false,
-      size: 1,
-      compressedSize: 1,
-      method: 0,
-      encrypted: false,
-      crc32: 0,
-      modified: null,
-      localHeaderOffset: 0,
-    });
     const rows = buildTreeRows([
       entry('a.txt', 0),
       entry('./a.txt', 1),

@@ -64,6 +64,18 @@ function blob(...parts: (string | Uint8Array)[]): Uint8Array {
 
 const filled = (length: number, value = 0x80) => new Uint8Array(length).fill(value);
 
+const raw = (...parts: Uint8Array[]) => {
+  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let offset = 0;
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.length;
+  }
+  return out;
+};
+
+const line = (key: Uint8Array) => `ssh-ed25519-cert-v01@openssh.com ${bytesToBase64(key)}`;
+
 describe('parseKeys', () => {
   it('matches ssh-keygen for Ed25519, RSA and ECDSA keys', () => {
     const [ed] = parseKeys(ED25519).keys;
@@ -188,15 +200,6 @@ describe('parseKeys', () => {
   });
 
   it('refuses a certificate signed by another certificate, as OpenSSH does', () => {
-    const raw = (...parts: Uint8Array[]) => {
-      const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
-      let offset = 0;
-      for (const part of parts) {
-        out.set(part, offset);
-        offset += part.length;
-      }
-      return out;
-    };
     const certOver = (ca: Uint8Array) =>
       raw(
         wireString('ssh-ed25519-cert-v01@openssh.com'),
@@ -214,7 +217,6 @@ describe('parseKeys', () => {
         wireString(''),
       );
     const plainCa = blob('ssh-ed25519', filled(32, 7));
-    const line = (key: Uint8Array) => `ssh-ed25519-cert-v01@openssh.com ${bytesToBase64(key)}`;
     expect(parseKeys(line(certOver(plainCa))).keys).toHaveLength(1);
     // Without the rule, ten thousand nested certificates overflowed the stack.
     expect(() => parseKeys(line(certOver(certOver(plainCa))))).toThrow(s.truncated(1));

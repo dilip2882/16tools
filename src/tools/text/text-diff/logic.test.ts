@@ -342,9 +342,10 @@ describe('limits', () => {
   });
 });
 
+const patchOf = async (original: string, changed: string) =>
+  unifiedDiff((await diffTexts(original, changed, lines)).parts);
+
 describe('unifiedDiff', () => {
-  const patchOf = async (original: string, changed: string) =>
-    unifiedDiff((await diffTexts(original, changed, lines)).parts);
 
   it('produces a patch with hunk headers', async () => {
     const patch = await patchOf('a\nb\nc\n', 'a\nB\nc\n');
@@ -476,9 +477,10 @@ describe('diffReadout', () => {
   });
 });
 
+const kinds = async (original: string, changed: string, options: DiffOptions) =>
+  (await compareTexts(original, changed, options)).sections.map((section) => section.kind);
+
 describe('compareTexts', () => {
-  const kinds = async (original: string, changed: string, options: DiffOptions) =>
-    (await compareTexts(original, changed, options)).sections.map((section) => section.kind);
 
   it('adds a patch to an exact line comparison, built from the same comparison', async () => {
     const original = 'a\nb\nc\n';

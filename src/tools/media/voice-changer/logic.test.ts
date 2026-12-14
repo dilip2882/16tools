@@ -66,6 +66,23 @@ describe('strength and pitch', () => {
   });
 });
 
+const rms = (channel: Float32Array) =>
+  Math.sqrt(channel.reduce((sum, v) => sum + v * v, 0) / channel.length);
+
+const toneAt = (frequency: number) =>
+  Float32Array.from(
+    { length: RATE },
+    (_, i) => 0.2 * Math.sin((2 * Math.PI * frequency * i) / RATE),
+  );
+
+const through = (frequency: number) =>
+  rms(
+    runChain(
+      { sampleRate: RATE, channels: [toneAt(frequency)] },
+      voiceChain({ voice: 'radio', strength: 50 }, RATE),
+    ).audio.channels[0] as Float32Array,
+  );
+
 describe('voices', () => {
   it('deep and chipmunk move a tone by the promised semitones and keep the length', () => {
     const tone = Float32Array.from(
@@ -123,20 +140,6 @@ describe('voices', () => {
   });
 
   it('the old radio cuts the low and high ends', () => {
-    const rms = (channel: Float32Array) =>
-      Math.sqrt(channel.reduce((sum, v) => sum + v * v, 0) / channel.length);
-    const tone = (frequency: number) =>
-      Float32Array.from(
-        { length: RATE },
-        (_, i) => 0.2 * Math.sin((2 * Math.PI * frequency * i) / RATE),
-      );
-    const through = (frequency: number) =>
-      rms(
-        runChain(
-          { sampleRate: RATE, channels: [tone(frequency)] },
-          voiceChain({ voice: 'radio', strength: 50 }, RATE),
-        ).audio.channels[0] as Float32Array,
-      );
     expect(through(1500) / through(100)).toBeGreaterThan(30);
     expect(through(1500) / through(6500)).toBeGreaterThan(10);
   });
@@ -187,17 +190,18 @@ describe('names and captions', () => {
   });
 });
 
+const probeTone = (frequency: number, seconds: number, rate: number, amplitude = 0.5) =>
+  Float32Array.from(
+    { length: Math.round(seconds * rate) },
+    (_, i) => amplitude * Math.sin((2 * Math.PI * frequency * i) / rate),
+  );
+
 describe('reviewer probes', () => {
   const ceiling = 10 ** (CEILING_DB / 20);
-  const tone = (frequency: number, seconds: number, rate: number, amplitude = 0.5) =>
-    Float32Array.from(
-      { length: Math.round(seconds * rate) },
-      (_, i) => amplitude * Math.sin((2 * Math.PI * frequency * i) / rate),
-    );
 
   it('every voice works at 8 kHz and 192 kHz, inside full scale, with no NaN', () => {
     for (const rate of [8000, 192_000]) {
-      const input = { sampleRate: rate, channels: [tone(300, 0.4, rate, 0.9)] };
+      const input = { sampleRate: rate, channels: [probeTone(300, 0.4, rate, 0.9)] };
       for (const voice of VOICES) {
         const { audio, report } = runChain(input, voiceChain({ voice, strength: 100 }, rate));
         expect(report.sampleRate).toBe(rate);
@@ -212,7 +216,7 @@ describe('reviewer probes', () => {
 
   it('deep and chipmunk span 3 to 9 semitones: 2^(±3/12) and 2^(±9/12) of the pitch', () => {
     const rate = RATE;
-    const input = { sampleRate: rate, channels: [tone(400, 1, rate)] };
+    const input = { sampleRate: rate, channels: [probeTone(400, 1, rate)] };
     const ratio = (voice: Voice, strength: number) =>
       frequencyOf(
         runChain(input, voiceChain({ voice, strength }, rate)).audio.channels[0] as Float32Array,

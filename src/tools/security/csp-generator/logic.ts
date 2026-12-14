@@ -254,9 +254,10 @@ function list(...parts: (string | false | string[])[]): string[] {
   return parts.flatMap((part) => (part === false ? [] : Array.isArray(part) ? part : [part]));
 }
 
+const keyword = (word: string) => `'${word}'`;
+
 /** The directives the build form describes, in a conventional order. */
 export function buildPolicy(options: Options): Directive[] {
-  const keyword = (word: string) => `'${word}'`;
   const choice = (value: string) => (value === 'none' ? keyword('none') : keyword('self'));
   const directives: Directive[] = [{ name: 'default-src', sources: [choice(options.defaultSrc)] }];
   const add = (name: string, sources: string[]) => {

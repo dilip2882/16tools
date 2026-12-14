@@ -335,6 +335,8 @@ function daysIn(year: number, month: number): number {
   return [4, 6, 9, 11].includes(month) ? 30 : 31;
 }
 
+const two = (n: number) => String(n).padStart(2, '0');
+
 /**
  * A date and time as typed ("2024-06-01 14:30", "2024:06:01 14:30:05", "2024-06-01T14:30") in
  * the EXIF form "YYYY:MM:DD HH:MM:SS". Parsed by hand: no time zone is implied or applied.
@@ -359,7 +361,6 @@ export function parseDateTaken(text: string): string {
   ) {
     throw new ToolError(s.badDate(typed));
   }
-  const two = (n: number) => String(n).padStart(2, '0');
   return `${String(year).padStart(4, '0')}:${two(month)}:${two(day)} ${two(hour)}:${two(minute)}:${two(second)}`;
 }
 

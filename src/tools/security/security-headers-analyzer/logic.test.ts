@@ -89,6 +89,14 @@ describe('parseCsp', () => {
   });
 });
 
+const hsts = (value: string) =>
+  about(analyze(`strict-transport-security: ${value}`), 'Strict-Transport-Security')[0];
+
+const policy = (value: string) =>
+  about(analyze(`referrer-policy: ${value}`), 'Referrer-Policy')[0]?.message;
+
+const cors = (text: string) => about(analyze(text), 'Access-Control-Allow-Origin')[0]?.message;
+
 describe('analyzeHeaders', () => {
   it('finds nothing wrong with a strong set', () => {
     const findings = analyze(STRONG);
@@ -107,8 +115,6 @@ describe('analyzeHeaders', () => {
   });
 
   it('grades HSTS by max-age and subdomains', () => {
-    const hsts = (value: string) =>
-      about(analyze(`strict-transport-security: ${value}`), 'Strict-Transport-Security')[0];
     expect(hsts('max-age=86400')?.message).toBe(s.hstsShort('1'));
     expect(hsts('max-age=0')?.message).toBe(s.hstsZero);
     expect(hsts('includeSubDomains')?.message).toBe(s.hstsNoMaxAge);
@@ -188,8 +194,6 @@ describe('analyzeHeaders', () => {
   });
 
   it('uses the last referrer policy a browser recognises', () => {
-    const policy = (value: string) =>
-      about(analyze(`referrer-policy: ${value}`), 'Referrer-Policy')[0]?.message;
     expect(policy('unsafe-url')).toBe(s.referrerUnsafe);
     expect(policy('no-referrer, no-referrer-when-downgrade')).toBe(s.referrerDowngrade);
     expect(policy('unsafe-url, made-up, same-origin')).toBe(s.referrerGood('same-origin'));
@@ -211,7 +215,6 @@ describe('analyzeHeaders', () => {
   });
 
   it('checks CORS', () => {
-    const cors = (text: string) => about(analyze(text), 'Access-Control-Allow-Origin')[0]?.message;
     expect(cors('access-control-allow-origin: *')).toBe(s.corsAny);
     expect(cors('access-control-allow-origin: *\naccess-control-allow-credentials: true')).toBe(
       s.corsAnyWithCredentials,

@@ -293,20 +293,21 @@ describe('exportAnnotations', () => {
   });
 });
 
+function fakePdf(pages: unknown[][]) {
+  const destroy = vi.fn(async () => undefined);
+  const document = {
+    numPages: pages.length,
+    getPage: vi.fn(async (number: number) => ({
+      getAnnotations: vi.fn(async () => pages[number - 1]),
+      cleanup: vi.fn(),
+    })),
+    loadingTask: { destroy },
+  };
+  vi.mocked(openPdf).mockResolvedValueOnce(document as never);
+  return { document, destroy };
+}
+
 describe('readAnnotations', () => {
-  function fakePdf(pages: unknown[][]) {
-    const destroy = vi.fn(async () => undefined);
-    const document = {
-      numPages: pages.length,
-      getPage: vi.fn(async (number: number) => ({
-        getAnnotations: vi.fn(async () => pages[number - 1]),
-        cleanup: vi.fn(),
-      })),
-      loadingTask: { destroy },
-    };
-    vi.mocked(openPdf).mockResolvedValueOnce(document as never);
-    return { document, destroy };
-  }
 
   it('reads every page, reports progress and closes the document', async () => {
     const { destroy } = fakePdf([

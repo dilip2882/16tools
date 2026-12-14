@@ -374,12 +374,13 @@ describe('emojiCodes', () => {
   });
 });
 
+function rows(readout: ReturnType<typeof emojiReadout>) {
+  const section = readout.sections[0];
+  if (section?.kind !== 'rows') throw new Error('rows expected');
+  return section.rows;
+}
+
 describe('emojiReadout', () => {
-  function rows(readout: ReturnType<typeof emojiReadout>) {
-    const section = readout.sections[0];
-    if (section?.kind !== 'rows') throw new Error('rows expected');
-    return section.rows;
-  }
 
   it('lists every code with copy buttons, in the chosen tone', () => {
     const readout = emojiReadout(find('👋'), 'medium', catalog);

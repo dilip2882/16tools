@@ -40,16 +40,17 @@ import {
 // The page engine asks the reader about encrypted files only; nothing here is encrypted.
 vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
+const chunk = (type: string, data: Buffer) => {
+  const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+  const out = Buffer.alloc(body.length + 8);
+  out.writeUInt32BE(data.length, 0);
+  body.copy(out, 4);
+  out.writeUInt32BE(crc32(body), body.length + 4);
+  return out;
+};
+
 /** A real PNG of one colour with an alpha channel, so pdf-lib can embed it. */
 function png(width: number, height: number, rgba = [0, 0, 0, 255]): Uint8Array {
-  const chunk = (type: string, data: Buffer) => {
-    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
-    const out = Buffer.alloc(body.length + 8);
-    out.writeUInt32BE(data.length, 0);
-    body.copy(out, 4);
-    out.writeUInt32BE(crc32(body), body.length + 4);
-    return out;
-  };
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
@@ -238,6 +239,20 @@ describe('formatDate', () => {
   });
 });
 
+/** A 6 × 4 picture of `paper` with a 2 × 2 block of `ink` in the middle. */
+function scan(paper: number[], ink: number[]) {
+  const data = new Uint8ClampedArray(6 * 4 * 4);
+  for (let y = 0; y < 4; y += 1) {
+    for (let x = 0; x < 6; x += 1) {
+      const inked = x >= 2 && x <= 3 && y >= 1 && y <= 2;
+      data.set(inked ? ink : paper, (y * 6 + x) * 4);
+    }
+  }
+  return data;
+}
+
+const alphaAt = (data: Uint8ClampedArray, x: number, y: number) => data[(y * 6 + x) * 4 + 3];
+
 describe('an uploaded picture', () => {
   it('refuses a file over 25 MB before it is read, by name', () => {
     expect(() => checkImageFile('scan.png', MOST_IMAGE_BYTES)).not.toThrow();
@@ -259,18 +274,6 @@ describe('an uploaded picture', () => {
     expect(workingSize(1, 99999)).toEqual({ width: 1, height: 1600 });
   });
 
-  /** A 6 × 4 picture of `paper` with a 2 × 2 block of `ink` in the middle. */
-  function scan(paper: number[], ink: number[]) {
-    const data = new Uint8ClampedArray(6 * 4 * 4);
-    for (let y = 0; y < 4; y += 1) {
-      for (let x = 0; x < 6; x += 1) {
-        const inked = x >= 2 && x <= 3 && y >= 1 && y <= 2;
-        data.set(inked ? ink : paper, (y * 6 + x) * 4);
-      }
-    }
-    return data;
-  }
-  const alphaAt = (data: Uint8ClampedArray, x: number, y: number) => data[(y * 6 + x) * 4 + 3];
 
   it('makes light paper transparent and leaves dark ink solid', () => {
     const data = scan([246, 244, 238, 255], [20, 24, 90, 255]);

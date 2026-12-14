@@ -44,13 +44,14 @@ const encode = (file: FakeFile) => new TextEncoder().encode(JSON.stringify(file)
 const decode = (bytes: Blob | Uint8Array) =>
   JSON.parse(new TextDecoder().decode(bytes as Uint8Array)) as FakeFile;
 
+function open(file: FakeFile, password: string | undefined): 'user' | 'owner' {
+  if (!file) return 'user';
+  if (password !== undefined && password === file.owner) return 'owner';
+  if ((password ?? '') === file.user) return 'user';
+  throw new ToolError(password ? 'wrong password' : 'password needed');
+}
+
 function fakeEngine(log: string[] = []): SecurityEngine {
-  function open(file: FakeFile, password: string | undefined): 'user' | 'owner' {
-    if (!file) return 'user';
-    if (password !== undefined && password === file.owner) return 'owner';
-    if ((password ?? '') === file.user) return 'user';
-    throw new ToolError(password ? 'wrong password' : 'password needed');
-  }
   return {
     async check(input, password) {
       const file = decode(input);

@@ -169,26 +169,32 @@ describe('formatPages', () => {
   });
 });
 
-describe('sizeReadout', () => {
-  const base = (
-    overrides: Partial<SizeAnalysis['totals']>,
-    structureBytes = 1000,
-  ): SizeAnalysis => {
-    const totals = Object.fromEntries(
-      CATEGORIES.map((category) => [category, { bytes: 0, count: 0 }]),
-    ) as SizeAnalysis['totals'];
-    Object.assign(totals, overrides);
-    const streams = Object.values(totals).reduce((sum, item) => sum + item.bytes, 0);
-    return {
-      fileBytes: streams + structureBytes,
-      pageCount: 4,
-      totals,
-      structureBytes,
-      largest: [],
-      streamCount: 0,
-      uncompressed: { count: 0, bytes: 0 },
-    };
+const base = (
+  overrides: Partial<SizeAnalysis['totals']>,
+  structureBytes = 1000,
+): SizeAnalysis => {
+  const totals = Object.fromEntries(
+    CATEGORIES.map((category) => [category, { bytes: 0, count: 0 }]),
+  ) as SizeAnalysis['totals'];
+  Object.assign(totals, overrides);
+  const streams = Object.values(totals).reduce((sum, item) => sum + item.bytes, 0);
+  return {
+    fileBytes: streams + structureBytes,
+    pageCount: 4,
+    totals,
+    structureBytes,
+    largest: [],
+    streamCount: 0,
+    uncompressed: { count: 0, bytes: 0 },
   };
+};
+
+const notes = (analysis: SizeAnalysis) =>
+  sizeReadout(analysis)
+    .sections.filter((section) => section.kind === 'note')
+    .map((section) => (section.kind === 'note' ? section.text : ''));
+
+describe('sizeReadout', () => {
 
   it('leads with the largest share and sorts the breakdown', () => {
     const readout = sizeReadout(
@@ -203,10 +209,6 @@ describe('sizeReadout', () => {
   });
 
   it('gives advice only where it applies', () => {
-    const notes = (analysis: SizeAnalysis) =>
-      sizeReadout(analysis)
-        .sections.filter((section) => section.kind === 'note')
-        .map((section) => (section.kind === 'note' ? section.text : ''));
     expect(
       notes(base({ images: { bytes: 9000, count: 1 } })).some((text) =>
         text.startsWith('Images are most'),

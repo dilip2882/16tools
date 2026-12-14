@@ -32,6 +32,8 @@ function tableRows(table: Element): Element[] {
 
 const ALIGN: Record<string, string> = { left: ':---', center: ':---:', right: '---:' };
 
+const line = (cells: string[]) => `| ${cells.join(' | ')} |`;
+
 /** A GFM pipe table. The first row is the header, as GFM requires one. */
 function pipeTable(table: Element, cellToMarkdown: (html: string) => string): string {
   const rows = tableRows(table).map((row) => {
@@ -56,7 +58,6 @@ function pipeTable(table: Element, cellToMarkdown: (html: string) => string): st
   }
   const [header, ...body] = rows;
   if (!header || width === 0) return '';
-  const line = (cells: string[]) => `| ${cells.join(' | ')} |`;
   const fill = (row: { text: string }[]) =>
     Array.from({ length: width }, (_, i) => row[i]?.text ?? '');
   const rule = Array.from({ length: width }, (_, i) => ALIGN[header[i]?.align ?? ''] ?? '---');

@@ -152,26 +152,29 @@ describe('details', () => {
   });
 });
 
-describe('longest palindrome', () => {
-  const units = (text: string) => compareUnits(text, exact);
-  const longestOf = (text: string) => {
-    const list = units(text);
-    const { from, to } = longestPalindrome(list);
-    return list
-      .slice(from, to + 1)
-      .map((u) => u.key)
-      .join('');
-  };
-  const brute = (text: string) => {
-    let best = text.slice(0, 1);
-    for (let i = 0; i < text.length; i += 1) {
-      for (let j = i + best.length + 1; j <= text.length; j += 1) {
-        const piece = text.slice(i, j);
-        if (piece === Array.from(piece).toReversed().join('')) best = piece;
-      }
+const units = (text: string) => compareUnits(text, exact);
+
+const brute = (text: string) => {
+  let best = text.slice(0, 1);
+  for (let i = 0; i < text.length; i += 1) {
+    for (let j = i + best.length + 1; j <= text.length; j += 1) {
+      const piece = text.slice(i, j);
+      if (piece === Array.from(piece).toReversed().join('')) best = piece;
     }
-    return best;
-  };
+  }
+  return best;
+};
+
+const longestOf = (text: string) => {
+  const list = units(text);
+  const { from, to } = longestPalindrome(list);
+  return list
+    .slice(from, to + 1)
+    .map((u) => u.key)
+    .join('');
+};
+
+describe('longest palindrome', () => {
 
   it('matches known answers', () => {
     expect(longestOf('babad')).toBe('bab');

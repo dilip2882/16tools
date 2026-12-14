@@ -2,6 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { probeInBrowser } from './probe';
 
+async function probe(type: string, known: Record<string, CanPlayTypeResult>) {
+  vi.spyOn(HTMLMediaElement.prototype, 'canPlayType').mockImplementation((t) => known[t] ?? '');
+  const pending = probeInBrowser(new Blob([]), type, new AbortController().signal);
+  await vi.advanceTimersByTimeAsync(10_000);
+  return pending;
+}
+
 describe('probeInBrowser', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -14,12 +21,6 @@ describe('probeInBrowser', () => {
     vi.restoreAllMocks();
   });
 
-  async function probe(type: string, known: Record<string, CanPlayTypeResult>) {
-    vi.spyOn(HTMLMediaElement.prototype, 'canPlayType').mockImplementation((t) => known[t] ?? '');
-    const pending = probeInBrowser(new Blob([]), type, new AbortController().signal);
-    await vi.advanceTimersByTimeAsync(10_000);
-    return pending;
-  }
 
   it('gives no codec answer when the browser does not know the container type at all', async () => {
     const report = await probe('video/quicktime; codecs="avc1.640028, mp4a.40.2"', {});

@@ -176,6 +176,35 @@ describe('fitColumns', () => {
   });
 });
 
+const fills = (zebra: boolean) =>
+  plan([table(people(6))], { zebra }).pages[0]?.back.filter(
+    (item: PlacedItem) => item.kind === 'rect' && item.fill === 'codeBackground',
+  ).length;
+
+const lines = (grid: boolean) =>
+  plan([table(people(4))], { grid }).pages[0]?.items.filter((item) => item.kind === 'line')
+    .length;
+
+const measured = (words: number) => {
+  let calls = 0;
+  const counting: FontMetrics = {
+    faceFor: (character, style) => metrics.faceFor(character, style),
+    widthOf: (text, face, size) => {
+      calls += 1;
+      return metrics.widthOf(text, face, size);
+    },
+  };
+  const { document, report } = planSheets(
+    [table([['Notes'], ['word '.repeat(words)]])],
+    options({ pageNumbers: false }),
+    counting,
+  );
+  calls = 0;
+  const pages = [...document.pages];
+  expect(pages.length).toBe(report.pages);
+  return { calls, pages: pages.length };
+};
+
 describe('planSheets', () => {
   it('repeats the header row at the top of every page', () => {
     const { pages, report } = plan([table(people(60))]);
@@ -315,18 +344,11 @@ describe('planSheets', () => {
   });
 
   it('shades alternate body rows when asked', () => {
-    const fills = (zebra: boolean) =>
-      plan([table(people(6))], { zebra }).pages[0]?.back.filter(
-        (item: PlacedItem) => item.kind === 'rect' && item.fill === 'codeBackground',
-      ).length;
     expect(fills(true)).toBe(3);
     expect(fills(false)).toBe(0);
   });
 
   it('draws grid lines, or only a rule under the header without them', () => {
-    const lines = (grid: boolean) =>
-      plan([table(people(4))], { grid }).pages[0]?.items.filter((item) => item.kind === 'line')
-        .length;
     // Six horizontal lines (top, under each of five rows) and three vertical ones.
     expect(lines(true)).toBe(9);
     expect(lines(false)).toBe(1);
@@ -427,25 +449,6 @@ describe('planSheets', () => {
   });
 
   it('draws a cell that runs over many pages in time that grows with its length, not its square', () => {
-    const measured = (words: number) => {
-      let calls = 0;
-      const counting: FontMetrics = {
-        faceFor: (character, style) => metrics.faceFor(character, style),
-        widthOf: (text, face, size) => {
-          calls += 1;
-          return metrics.widthOf(text, face, size);
-        },
-      };
-      const { document, report } = planSheets(
-        [table([['Notes'], ['word '.repeat(words)]])],
-        options({ pageNumbers: false }),
-        counting,
-      );
-      calls = 0;
-      const pages = [...document.pages];
-      expect(pages.length).toBe(report.pages);
-      return { calls, pages: pages.length };
-    };
     const short = measured(3_000);
     const long = measured(12_000);
     expect(long.pages).toBeGreaterThan(3 * short.pages);

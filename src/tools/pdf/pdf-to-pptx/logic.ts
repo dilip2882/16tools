@@ -177,9 +177,10 @@ export interface DeckFacts {
   fitted: number;
 }
 
+const inches = (emu: number) => s.inches(emu / EMU_PER_INCH);
+
 /** What the person is told after the presentation is made. */
 export function deckReport(facts: DeckFacts): Readout {
-  const inches = (emu: number) => s.inches(emu / EMU_PER_INCH);
   const notes: ReadoutSection[] = [{ kind: 'note', tone: 'info', text: s.notEditable }];
   if (facts.slide.clamped) notes.push({ kind: 'note', tone: 'warn', text: s.clampedSlide });
   if (facts.fitted > 0) {

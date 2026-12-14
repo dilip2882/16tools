@@ -21,6 +21,14 @@ import { s } from './strings';
 
 type AddressPart = Exclude<keyof Address, 'types'>;
 
+const typed = (list: readonly Typed[], count: number) => {
+  const cells: string[] = [];
+  for (let i = 0; i < count; i++) {
+    cells.push(list[i]?.value ?? '', list[i]?.types.join(', ') ?? '');
+  }
+  return cells;
+};
+
 /* ---------- writing ---------- */
 
 export function contactsToCsv(contacts: readonly Contact[]): string {
@@ -68,13 +76,6 @@ export function contactsToCsv(contacts: readonly Contact[]): string {
   for (let n = 1; n <= urls; n++) header.push(s.colWebsite(n));
   header.push(s.colNote);
 
-  const typed = (list: readonly Typed[], count: number) => {
-    const cells: string[] = [];
-    for (let i = 0; i < count; i++) {
-      cells.push(list[i]?.value ?? '', list[i]?.types.join(', ') ?? '');
-    }
-    return cells;
-  };
   const rows = contacts.map((c) => {
     const row = [
       displayName(c),

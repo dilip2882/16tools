@@ -91,13 +91,14 @@ function newNode(name: string, dir: boolean): Node {
 
 export interface Tree { root: Node; ignored: number }
 
+const split = (path: string) => path.split('/').filter(Boolean);
+
 /**
  * Builds the tree. When every path starts with the same folder (a dropped folder), that folder is
  * the root; otherwise the root is ".". Ignored items, and everything inside ignored folders, are
  * left out and counted once each.
  */
 export function buildTree(scan: Pick<FolderScan, 'files' | 'folders'>, ignore: Matcher): Tree {
-  const split = (path: string) => path.split('/').filter(Boolean);
   const all = [...scan.folders.map(split), ...scan.files.map((f) => split(f.path))];
   const firsts = new Set(all.map((parts) => parts[0]));
   const [onlyFirst] = firsts;

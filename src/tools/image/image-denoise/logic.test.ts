@@ -23,10 +23,11 @@ function flat(width: number, height: number, rgba: number[]): Pixels {
   return { width, height, data };
 }
 
+const clamp = (v: number, n: number) => Math.min(n - 1, Math.max(0, v));
+
 /** The textbook median: sort each window. A second, independent implementation. */
 function naiveMedian(p: Pixels, r: number): Uint8ClampedArray<ArrayBuffer> {
   const out = new Uint8ClampedArray(p.data.length);
-  const clamp = (v: number, n: number) => Math.min(n - 1, Math.max(0, v));
   for (let y = 0; y < p.height; y++) {
     for (let x = 0; x < p.width; x++) {
       const i = (y * p.width + x) * 4;
@@ -104,6 +105,17 @@ function naiveBilateral(p: Pixels, r: number, sr: number, x: number, y: number):
   return acc.map((v) => Math.round(v / sum));
 }
 
+const variance = (q: Pixels) => {
+  let sum = 0;
+  let sq = 0;
+  const n = q.data.length / 4;
+  for (let i = 0; i < q.data.length; i += 4) {
+    sum += q.data[i] ?? 0;
+    sq += (q.data[i] ?? 0) ** 2;
+  }
+  return sq / n - (sum / n) ** 2;
+};
+
 describe('bilateralFilter', () => {
   it('matches the formula pixel by pixel', () => {
     const p = noise(9, 7, 11);
@@ -138,16 +150,6 @@ describe('bilateralFilter', () => {
 
   it('smooths mild noise', () => {
     const p = noise(30, 30);
-    const variance = (q: Pixels) => {
-      let sum = 0;
-      let sq = 0;
-      const n = q.data.length / 4;
-      for (let i = 0; i < q.data.length; i += 4) {
-        sum += q.data[i] ?? 0;
-        sq += (q.data[i] ?? 0) ** 2;
-      }
-      return sq / n - (sum / n) ** 2;
-    };
     expect(variance(bilateralFilter(p, 3, 100))).toBeLessThan(variance(p) / 3);
   });
 

@@ -64,6 +64,8 @@ describe('adding numbers', () => {
   });
 });
 
+const hostile = (size: number) => `1${' '.repeat(size)}x\n`.repeat(20);
+
 describe('removing numbers', () => {
   it('strips numbering in each style this tool writes', () => {
     for (const separator of ['dot', 'colon', 'paren', 'pipe', 'tab', 'space'] as const) {
@@ -100,7 +102,6 @@ describe('removing numbers', () => {
   it(
     'takes time in proportion to a hostile line',
     () => {
-      const hostile = (size: number) => `1${' '.repeat(size)}x\n`.repeat(20);
       expect(lineNumbers(hostile(100_000), STRIP)).toMatchObject({ mode: 'strip', count: 20 });
       const growth = measureGrowth(hostile, (text) => lineNumbers(text, STRIP), {
         start: 50,

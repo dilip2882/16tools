@@ -137,6 +137,16 @@ describe('silentMp3', () => {
   });
 });
 
+const unsync = (raw: number[]) =>
+  raw.flatMap((b, i) =>
+    (b === 0xff && (raw[i + 1] ?? 0) >= 0xe0) || (b === 0xff && raw[i + 1] === 0)
+      ? [b, 0]
+      : [b],
+  );
+
+const notice = async (...parts: (Uint8Array | number[])[]) =>
+  endTagNotice(await openMp3(file(AUDIO, ...parts), 'a.mp3'));
+
 describe('openMp3', () => {
   it('opens an MP3 with no tag', async () => {
     const opened = await openMp3(file(AUDIO), 'a.mp3');
@@ -232,12 +242,6 @@ describe('openMp3', () => {
     // The tag-wide flag alone says every frame is unsynchronised, even with no frame flag.
     const title = [1, ...utf16('ÿ 2.4')]; // FF FE byte-order mark, then FF for ÿ
     const priv = [...latin1('owner'), 0, 0xff, 0xe0, 0xff, 0x00, 7];
-    const unsync = (raw: number[]) =>
-      raw.flatMap((b, i) =>
-        (b === 0xff && (raw[i + 1] ?? 0) >= 0xe0) || (b === 0xff && raw[i + 1] === 0)
-          ? [b, 0]
-          : [b],
-      );
     const t = tag(4, [frame24('TIT2', unsync(title)), frame24('PRIV', unsync(priv))], 0x80);
     const opened = await openMp3(file(t, AUDIO), 'a.mp3');
     expect(opened.fields.title).toBe('ÿ 2.4');
@@ -319,8 +323,6 @@ describe('openMp3', () => {
     v1.set(latin1('TAG'));
     const lyrics = latin1('LYRICSBEGININD00002110000011LYRICS200');
     const ape = [...latin1('APETAGEX'), 0xd0, 0x07, ...Array.from({ length: 22 }, () => 0)];
-    const notice = async (...parts: (Uint8Array | number[])[]) =>
-      endTagNotice(await openMp3(file(AUDIO, ...parts), 'a.mp3'));
     // Readers look for Lyrics3 just before an ID3v1 tag, which saving removes.
     expect(await notice(lyrics, v1)).toBe(
       'The file also has a Lyrics3 block near its end. It stays in the file, but programs find it just before the old ID3v1 tag, which is removed, so they may no longer read it.',
@@ -420,6 +422,15 @@ describe('refusing what is not an MP3', () => {
   });
 });
 
+const line = async (marker: string, at: number) => {
+  const audio = silentMp3(40);
+  audio.set(latin1(marker), at);
+  const t = tag(3, [frame23('TIT2', text23('x'))]);
+  const opened = await openMp3(file(t, audio), 'x');
+  expect(opened.audioStart).toBe(t.length);
+  return streamLine(opened.stream, opened.vbr);
+};
+
 describe('hostile and damaged files', () => {
   it('refuses a tag that claims to be larger than the file', async () => {
     const t = Uint8Array.from([0x49, 0x44, 0x33, 3, 0, 0, 0x7f, 0x7f, 0x7f, 0x7f]);
@@ -471,14 +482,6 @@ describe('hostile and damaged files', () => {
   });
 
   it('does not give the bit rate of a VBR header frame as the bit rate of the file', async () => {
-    const line = async (marker: string, at: number) => {
-      const audio = silentMp3(40);
-      audio.set(latin1(marker), at);
-      const t = tag(3, [frame23('TIT2', text23('x'))]);
-      const opened = await openMp3(file(t, audio), 'x');
-      expect(opened.audioStart).toBe(t.length);
-      return streamLine(opened.stream, opened.vbr);
-    };
     // Mono MPEG-1: the Xing header follows 17 bytes of side information; VBRI is always at 36.
     expect(await line('Xing', 4 + 17)).toBe(
       'Audio: MPEG-1 Layer III, variable bit rate, 44.1 kHz, mono',
@@ -490,6 +493,8 @@ describe('hostile and damaged files', () => {
     expect(await line('Info', 4 + 17)).toBe('Audio: MPEG-1 Layer III, 128 kbps, 44.1 kHz, mono');
   });
 });
+
+const hex = (a: number[] | Uint8Array) => Buffer.from(Uint8Array.from(a)).toString('hex');
 
 describe('saveMp3', () => {
   it('writes every field and the cover, and copies the audio byte for byte', async () => {
@@ -601,7 +606,6 @@ describe('saveMp3', () => {
     const out = await bytes(
       await saveMp3(input, opened, { ...EMPTY_FIELDS, title: 'T' }, opened.cover),
     );
-    const hex = (a: number[] | Uint8Array) => Buffer.from(Uint8Array.from(a)).toString('hex');
     for (const frame of [lyrics, txxx, popm, priv, back]) expect(hex(out)).toContain(hex(frame));
 
     const metadata = await parseBuffer(out, { mimeType: 'audio/mpeg' });
@@ -760,24 +764,26 @@ describe('saveMp3', () => {
   });
 });
 
+const chapterBody = (element: string, start: number, end: number) => [
+  ...latin1(element),
+  0,
+  ...be32(0),
+  ...be32(1000),
+  ...be32(start),
+  ...be32(end),
+];
+
+/** The start and end byte offsets of the chapter `element` in a saved file. */
+function offsetsOf(out: Uint8Array, element: string): [number, number] {
+  const head = Buffer.from([...latin1(element), 0, ...be32(0), ...be32(1000)]);
+  const at = Buffer.from(out).indexOf(head) + head.length;
+  expect(at).toBeGreaterThan(head.length);
+  const view = new DataView(out.buffer, out.byteOffset);
+  return [view.getUint32(at), view.getUint32(at + 4)];
+}
+
 describe('chapter byte offsets', () => {
   const NONE = 0xffffffff;
-  const chapterBody = (element: string, start: number, end: number) => [
-    ...latin1(element),
-    0,
-    ...be32(0),
-    ...be32(1000),
-    ...be32(start),
-    ...be32(end),
-  ];
-  /** The start and end byte offsets of the chapter `element` in a saved file. */
-  function offsetsOf(out: Uint8Array, element: string): [number, number] {
-    const head = Buffer.from([...latin1(element), 0, ...be32(0), ...be32(1000)]);
-    const at = Buffer.from(out).indexOf(head) + head.length;
-    expect(at).toBeGreaterThan(head.length);
-    const view = new DataView(out.buffer, out.byteOffset);
-    return [view.getUint32(at), view.getUint32(at + 4)];
-  }
 
   it.each([
     ['larger', 16],
@@ -910,11 +916,12 @@ describe('chapter byte offsets', () => {
   });
 });
 
+const people = (...values: string[]) => [
+  1,
+  ...values.flatMap((value, i) => [...(i > 0 ? [0, 0] : []), ...utf16(value)]),
+];
+
 describe('frames that exist only in ID3v2.4', () => {
-  const people = (...values: string[]) => [
-    1,
-    ...values.flatMap((value, i) => [...(i > 0 ? [0, 0] : []), ...utf16(value)]),
-  ];
 
   it('converts TIPL and TMCL into one IPLS, the TIPL pairs first', async () => {
     const tipl = frame24('TIPL', [3, ...enc.encode('producer'), 0, ...enc.encode('Zoë')]);
@@ -1033,6 +1040,16 @@ describe('frames that exist only in ID3v2.4', () => {
   });
 });
 
+const fail = (data: Uint8Array) => {
+  try {
+    readCover(data);
+  } catch (error) {
+    expect(isToolError(error)).toBe(true);
+    return (error as Error).message;
+  }
+  throw new Error('expected a ToolError');
+};
+
 describe('readCover', () => {
   it('takes JPEG and PNG', () => {
     expect(readCover(jpeg()).mime).toBe('image/jpeg');
@@ -1041,15 +1058,6 @@ describe('readCover', () => {
   });
 
   it('refuses what is not a JPEG or PNG, empty files and huge images', () => {
-    const fail = (data: Uint8Array) => {
-      try {
-        readCover(data);
-      } catch (error) {
-        expect(isToolError(error)).toBe(true);
-        return (error as Error).message;
-      }
-      throw new Error('expected a ToolError');
-    };
     expect(fail(enc.encode('GIF89a not allowed'))).toBe(
       'That file is not a JPEG or PNG image. Choose a JPEG or PNG for the cover.',
     );

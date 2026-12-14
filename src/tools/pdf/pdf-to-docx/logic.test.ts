@@ -255,6 +255,21 @@ describe('columns and reading order', () => {
   });
 });
 
+// Growth, not a wall-clock budget: a quarter of the input to all of it is
+// about 4x when linear and 16x when quadratic, however busy the machine is.
+const timed = (build: () => string[]) => {
+  const started = performance.now();
+  const result = build();
+  return { result, took: performance.now() - started };
+};
+
+// The same across 20,000 pages that each continue the paragraph.
+const across = (n: number) => () =>
+  texts(
+    Array.from({ length: n }, (_, index) => page(lines(['and so on'], 700), index + 1)),
+    { ...options, pageBreaks: false },
+  );
+
 describe('buildDocument', () => {
   it('joins lines into paragraphs, splits at gaps and finds headings', () => {
     const runs = [
@@ -484,13 +499,6 @@ describe('buildDocument', () => {
       ['a-', 150_000, (n) => 'a-'.repeat(n)],
       ['ab-', 100_000, (n) => `${'ab'.repeat(n)}-`],
     ];
-    // Growth, not a wall-clock budget: a quarter of the input to all of it is
-    // about 4x when linear and 16x when quadratic, however busy the machine is.
-    const timed = (build: () => string[]) => {
-      const started = performance.now();
-      const result = build();
-      return { result, took: performance.now() - started };
-    };
     for (const [line, count, expected] of shapes) {
       const join = (n: number) => () =>
         texts([page(lines(Array.from({ length: n }, () => line), 700))]);
@@ -499,12 +507,6 @@ describe('buildDocument', () => {
       expect(whole.result).toEqual([expected(count)]);
       expect(whole.took, line).toBeLessThan(quarter.took * 10 + 50);
     }
-    // The same across 20,000 pages that each continue the paragraph.
-    const across = (n: number) => () =>
-      texts(
-        Array.from({ length: n }, (_, index) => page(lines(['and so on'], 700), index + 1)),
-        { ...options, pageBreaks: false },
-      );
     const quarter = timed(across(5_000));
     const whole = timed(across(20_000));
     expect(whole.took).toBeLessThan(quarter.took * 10 + 50);
@@ -542,19 +544,20 @@ const OPS: OpCodes = {
   paintInlineImageXObject: 86,
 };
 
+/** pdf.js text items for lines of a landscape page, drawn `turns` quarter turns round. */
+function turnedItems(strings: string[], turns: number) {
+  const turn = levelMatrix(-turns);
+  return strings.map((text, index) => ({
+    str: text,
+    dir: 'ltr',
+    width: text.length * 5,
+    hasEOL: false,
+    fontName: 'f1',
+    transform: [...compose(turn, [10, 0, 0, 10, 72, 540 - index * 12])],
+  }));
+}
+
 describe('pages whose text is turned', () => {
-  /** pdf.js text items for lines of a landscape page, drawn `turns` quarter turns round. */
-  function turnedItems(strings: string[], turns: number) {
-    const turn = levelMatrix(-turns);
-    return strings.map((text, index) => ({
-      str: text,
-      dir: 'ltr',
-      width: text.length * 5,
-      hasEOL: false,
-      fontName: 'f1',
-      transform: [...compose(turn, [10, 0, 0, 10, 72, 540 - index * 12])],
-    }));
-  }
 
   it('reads a landscape page stored as a turned portrait page as level lines', () => {
     const lines = ['A landscape page whose text', 'was drawn turned a quarter', 'turn round.'];
@@ -827,9 +830,10 @@ describe('writeDocx', () => {
   });
 });
 
+const joined = (a: string, b: string) => texts([page(lines([a, b], 700))])[0];
+
 describe('review: structure with known answers', () => {
   it('closes up or keeps line-end hyphens', () => {
-    const joined = (a: string, b: string) => texts([page(lines([a, b], 700))])[0];
     expect(joined('a con-', 'tinuation')).toBe('a continuation');
     // A hyphen before a capital is part of the name.
     expect(joined('the Anglo-', 'Saxon era')).toBe('the Anglo-Saxon era');

@@ -244,6 +244,8 @@ describe('parseLine', () => {
   });
 });
 
+const line = (index: number) => `${nodeHex('md5', String(index))}  file-${index}.bin`;
+
 describe('parseList', () => {
   const a = nodeHex('sha256', 'a');
   const b = nodeHex('sha256', 'b');
@@ -314,7 +316,6 @@ describe('parseList', () => {
   });
 
   it('reads a very long list and refuses one past the limit', async () => {
-    const line = (index: number) => `${nodeHex('md5', String(index))}  file-${index}.bin`;
     const lines = Array.from({ length: MAX_ENTRIES }, (_, index) => line(index));
     expect(parseList(lines.join('\n')).entries).toHaveLength(MAX_ENTRIES);
     lines.push(line(MAX_ENTRIES));
@@ -347,13 +348,14 @@ describe('looksLikeList', () => {
   );
 });
 
+const entry = (name: string, line = 1) => ({
+  line,
+  name,
+  hex: nodeHex('md5', name),
+  algorithm: 'md5' as const,
+});
+
 describe('matchKey and matchFiles', () => {
-  const entry = (name: string, line = 1) => ({
-    line,
-    name,
-    hex: nodeHex('md5', name),
-    algorithm: 'md5' as const,
-  });
 
   it('compares names in one Unicode form, with forward slashes and no leading ./', () => {
     expect(matchKey('./cafe\u0301.txt')).toBe('café.txt');

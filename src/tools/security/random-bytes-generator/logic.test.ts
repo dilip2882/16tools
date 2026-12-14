@@ -12,6 +12,8 @@ function rowsOf(value: string, encoding: 'hex' | 'base64' | 'base64url') {
   return Object.fromEntries((section?.rows ?? []).map((row) => [row.label, row.value]));
 }
 
+const one = () => new Uint8Array([0xfb]);
+
 describe('generateBytes', () => {
   it('encodes in each format, agreeing with node:buffer', () => {
     const bytes = fixed(33);
@@ -26,7 +28,6 @@ describe('generateBytes', () => {
   });
 
   it('has known answers for one byte', () => {
-    const one = () => new Uint8Array([0xfb]);
     expect(generateBytes({ bytes: 1, encoding: 'hex' }, one)).toBe('fb');
     expect(generateBytes({ bytes: 1, encoding: 'base64' }, one)).toBe('+w==');
     expect(generateBytes({ bytes: 1, encoding: 'base64url' }, one)).toBe('-w');

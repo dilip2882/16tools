@@ -89,6 +89,8 @@ async function drawPage(
   }
 }
 
+const failure = () => new ToolError(s.couldNotDraw, { detail: s.couldNotDrawDetail });
+
 /**
  * Draws one planned picture and encodes it. Before any page is drawn the canvas is checked to
  * really hold pixels at its far corner, and afterwards at the far corner of the last page, so a
@@ -102,7 +104,6 @@ export async function drawPart(
   signal: AbortSignal,
   onPage: (placed: PlacedPage) => void,
 ): Promise<Blob> {
-  const failure = () => new ToolError(s.couldNotDraw, { detail: s.couldNotDrawDetail });
   const canvas = document.createElement('canvas');
   try {
     canvas.width = part.width;

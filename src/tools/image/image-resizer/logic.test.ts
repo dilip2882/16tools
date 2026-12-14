@@ -128,6 +128,13 @@ describe('limits', () => {
   });
 });
 
+const opaque = () => false;
+
+// Formats it can write are kept, and transparency is not even looked at for them.
+const never = () => {
+  throw new Error('not needed');
+};
+
 describe('output', () => {
   it('keeps saveable formats and falls back to PNG for the rest', () => {
     expect(outputFormat('image/jpeg', 'same')).toEqual({ mime: 'image/jpeg', extension: 'jpg' });
@@ -139,7 +146,6 @@ describe('output', () => {
 
   it('keeps a WebP as something this browser can write (Safari cannot write WebP)', () => {
     const safari = ['image/jpeg', 'image/png'] as const;
-    const opaque = () => false;
     expect(outputFormat('image/webp', 'same', safari, opaque)).toEqual({
       mime: 'image/jpeg',
       extension: 'jpg',
@@ -148,10 +154,6 @@ describe('output', () => {
       mime: 'image/png',
       extension: 'png',
     });
-    // Formats it can write are kept, and transparency is not even looked at for them.
-    const never = () => {
-      throw new Error('not needed');
-    };
     expect(outputFormat('image/jpeg', 'same', safari, never).mime).toBe('image/jpeg');
     expect(outputFormat('image/png', 'same', safari, never).mime).toBe('image/png');
     expect(outputFormat('image/gif', 'same', safari, never).mime).toBe('image/png');

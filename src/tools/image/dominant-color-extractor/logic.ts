@@ -32,12 +32,13 @@ function hsl({ r, g, b }: Swatch): { h: number; s: number; l: number } {
   return { h: (h * 60 + 360) % 360, s: sat, l };
 }
 
+const lin = (v: number) => {
+  const c = v / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+};
+
 /** Relative luminance (WCAG), 0 to 1. */
 export function luminance({ r, g, b }: Pick<Swatch, 'r' | 'g' | 'b'>): number {
-  const lin = (v: number) => {
-    const c = v / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 

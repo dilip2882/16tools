@@ -26,6 +26,10 @@ function isEditable(target: EventTarget | null): boolean {
   );
 }
 
+function onButtonKeyUp(event: KeyboardEvent<HTMLButtonElement>) {
+  if (event.key === ' ') event.preventDefault();
+}
+
 /*
  * The calculator shell keeps the two options in the address and shows the
  * readout; the taps themselves live here. Every tap is timed by its event's
@@ -73,9 +77,6 @@ export default function TapTempo() {
     tap(event.timeStamp);
   }
 
-  function onButtonKeyUp(event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.key === ' ') event.preventDefault();
-  }
 
   function onButtonClick(event: MouseEvent<HTMLButtonElement>) {
     // A click the browser makes from a key already handled above is not a second tap.

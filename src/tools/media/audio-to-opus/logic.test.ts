@@ -168,6 +168,15 @@ describe('opusHead and opusTags', () => {
   });
 });
 
+const message = (packet: Uint8Array) => {
+  try {
+    packetSamples(packet);
+    return null;
+  } catch (error) {
+    return isToolError(error) ? error.message : 'not a ToolError';
+  }
+};
+
 describe('packetSamples', () => {
   it('reads the frame length of every mode from the TOC byte', () => {
     // SILK 10, 20, 40, 60 ms
@@ -187,14 +196,6 @@ describe('packetSamples', () => {
   });
 
   it('refuses empty packets, zero frames and more than 120 ms', () => {
-    const message = (packet: Uint8Array) => {
-      try {
-        packetSamples(packet);
-        return null;
-      } catch (error) {
-        return isToolError(error) ? error.message : 'not a ToolError';
-      }
-    };
     expect(message(new Uint8Array(0))).toBe(s.badPacket);
     expect(message(bytes((31 << 3) | 3))).toBe(s.badPacket);
     expect(message(bytes((31 << 3) | 3, 0))).toBe(s.badPacket);
@@ -258,21 +259,22 @@ describe('OggStream', () => {
   });
 });
 
+const file = (packets: Uint8Array[], samples: number, preSkip = 312, channels = 2) =>
+  readPages(
+    join(
+      writeOggOpus({
+        packets,
+        channels,
+        preSkip,
+        inputRate: 44_100,
+        samples,
+        serial: 0x1234,
+        vendor: 'test',
+      }),
+    ),
+  );
+
 describe('writeOggOpus', () => {
-  const file = (packets: Uint8Array[], samples: number, preSkip = 312, channels = 2) =>
-    readPages(
-      join(
-        writeOggOpus({
-          packets,
-          channels,
-          preSkip,
-          inputRate: 44_100,
-          samples,
-          serial: 0x1234,
-          vendor: 'test',
-        }),
-      ),
-    );
 
   it('puts each header on a page of its own, then the audio, with RFC 7845 positions', () => {
     // 2 seconds of audio at 48 kHz, plus the pre-skip and the flush padding: 103 packets, of
@@ -365,10 +367,20 @@ describe('encodeRate', () => {
   });
 });
 
+/** Whole minutes of `channels` at `rate` that fit the decoder's budget of 32-bit samples. */
+const minutes = (channels: number, rate: number) =>
+  Math.floor(MAX_DECODED_BYTES / (4 * channels * rate) / 60);
+
+const fits = (seconds: number, rate: number, channels: number) => {
+  try {
+    checkEncodeBudget(Math.round(seconds * rate), rate, 48_000, channels);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 describe('the length limit on the page', () => {
-  /** Whole minutes of `channels` at `rate` that fit the decoder's budget of 32-bit samples. */
-  const minutes = (channels: number, rate: number) =>
-    Math.floor(MAX_DECODED_BYTES / (4 * channels * rate) / 60);
   const answer = meta.faq?.find((item) => item.q === 'Is there a length limit?')?.a ?? '';
 
   it('states the figures the budget gives, for every channel layout it covers', () => {
@@ -385,14 +397,6 @@ describe('the length limit on the page', () => {
   });
 
   it('holds stereo and mono to the 48 kHz figures whatever rate they arrive at', () => {
-    const fits = (seconds: number, rate: number, channels: number) => {
-      try {
-        checkEncodeBudget(Math.round(seconds * rate), rate, 48_000, channels);
-        return true;
-      } catch {
-        return false;
-      }
-    };
     for (const rate of [44_100, 48_000]) {
       expect(fits(minutes(2, 48_000) * 60, rate, 2)).toBe(true);
       expect(fits((minutes(2, 48_000) + 1) * 60, rate, 2)).toBe(false);
@@ -414,11 +418,15 @@ describe('checkEncodeBudget', () => {
   });
 });
 
+const pcm = (...channels: number[][]) => ({
+  sampleRate: 48_000,
+  channels: channels.map((c) => Float32Array.from(c)),
+});
+
+const peak = (audio: { channels: Float32Array[] }) =>
+  Math.max(...audio.channels.flatMap((c) => [...c].map(Math.abs)));
+
 describe('channels', () => {
-  const pcm = (...channels: number[][]) => ({
-    sampleRate: 48_000,
-    channels: channels.map((c) => Float32Array.from(c)),
-  });
 
   it('keeps mono and stereo as they are', () => {
     expect(mixChannels(pcm([0.5]), 'keep').channels).toHaveLength(1);
@@ -447,8 +455,6 @@ describe('channels', () => {
   it('never takes a full-scale multi-channel source past full scale', () => {
     const sine = Array.from({ length: 480 }, (_, i) => Math.sin((i / 48) * 2 * Math.PI));
     const silent = sine.map(() => 0);
-    const peak = (audio: { channels: Float32Array[] }) =>
-      Math.max(...audio.channels.flatMap((c) => [...c].map(Math.abs)));
     // 5.1 with the same full-scale sine in L, C and SL (and in R, C and SR for the right).
     const six = pcm(sine, sine, sine, silent, sine, sine);
     expect(peak(mixChannels(six, 'keep'))).toBeCloseTo(1, 5);
@@ -477,23 +483,24 @@ describe('channels', () => {
   });
 });
 
-describe('wavRate', () => {
-  function wav(rate: number, extra = 0): Uint8Array {
-    const out = new Uint8Array(44 + extra + 8);
-    const view = new DataView(out.buffer);
-    out.set(new TextEncoder().encode('RIFF'), 0);
-    out.set(new TextEncoder().encode('WAVE'), 8);
-    let at = 12;
-    if (extra) {
-      out.set(new TextEncoder().encode('LIST'), at);
-      view.setUint32(at + 4, extra, true);
-      at += 8 + extra + (extra % 2);
-    }
-    out.set(new TextEncoder().encode('fmt '), at);
-    view.setUint32(at + 4, 16, true);
-    view.setUint32(at + 12, rate, true);
-    return out;
+function wav(rate: number, extra = 0): Uint8Array {
+  const out = new Uint8Array(44 + extra + 8);
+  const view = new DataView(out.buffer);
+  out.set(new TextEncoder().encode('RIFF'), 0);
+  out.set(new TextEncoder().encode('WAVE'), 8);
+  let at = 12;
+  if (extra) {
+    out.set(new TextEncoder().encode('LIST'), at);
+    view.setUint32(at + 4, extra, true);
+    at += 8 + extra + (extra % 2);
   }
+  out.set(new TextEncoder().encode('fmt '), at);
+  view.setUint32(at + 4, 16, true);
+  view.setUint32(at + 12, rate, true);
+  return out;
+}
+
+describe('wavRate', () => {
 
   it('reads the rate, after other chunks too', () => {
     expect(wavRate(wav(44_100))).toBe(44_100);

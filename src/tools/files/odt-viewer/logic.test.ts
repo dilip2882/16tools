@@ -171,6 +171,8 @@ describe('text and inline content', () => {
   });
 });
 
+const item = (text: string) => `<text:list-item><text:p>${text}</text:p></text:list-item>`;
+
 describe('lists and tables', () => {
   it('numbers ordered lists, nests, and indents the text', async () => {
     const automatic =
@@ -188,7 +190,6 @@ describe('lists and tables', () => {
   it('continues the numbering of a list interrupted by a paragraph', async () => {
     const automatic =
       '<text:list-style style:name="N"><text:list-level-style-number text:level="1"/></text:list-style>';
-    const item = (text: string) => `<text:list-item><text:p>${text}</text:p></text:list-item>`;
     const document = await open(
       `<text:list xml:id="list1" text:style-name="N">${item('One')}${item('Two')}</text:list><text:p>Note</text:p><text:list xml:id="list2" text:continue-list="list1" text:style-name="N">${item('Three')}</text:list><text:p>Again</text:p><text:list text:continue-numbering="true" text:style-name="N">${item('Four')}</text:list><text:list text:style-name="N">${item('Restart')}</text:list>`,
       automatic,
@@ -367,12 +368,13 @@ function buildRawZip(entries: RawZipEntry[]): Uint8Array {
   return out;
 }
 
+const zip = (files: Record<string, string>) =>
+  zipSync(
+    Object.fromEntries(Object.entries(files).map(([name, text]) => [name, strToU8(text)])),
+  );
+
 describe('errors', () => {
   it('explains every refusal', async () => {
-    const zip = (files: Record<string, string>) =>
-      zipSync(
-        Object.fromEntries(Object.entries(files).map(([name, text]) => [name, strToU8(text)])),
-      );
     await expect(readOdt(new Uint8Array())).rejects.toThrow(s.emptyFile);
     await expect(readOdt(strToU8('%PDF-1.7'))).rejects.toThrow(s.notZip);
     await expect(readOdt(strToU8('PK\u0003\u0004 not really'))).rejects.toThrow(s.damaged);

@@ -92,9 +92,10 @@ export function parseMailDate(text: string): number | null {
   return Date.UTC(year, month, d, h, m, Math.min(sec, 59)) - offset * 60_000;
 }
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
 export function formatUtc(ms: number): string {
   const date = new Date(ms);
-  const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`;
 }
 
@@ -283,6 +284,9 @@ const RESULT_TONE: Record<string, Tone> = {
   policy: 'warn',
 };
 
+const names = (list: [string, string | undefined][]) =>
+  list.map(([m]) => m.toUpperCase()).join(', ');
+
 export function inspectHeaders(text: string, partial = false): Readout {
   if (text.trim() === '') throw new ToolError(s.empty);
   const headers = parseHeaderBlock(text);
@@ -337,8 +341,6 @@ export function inspectHeaders(text: string, partial = false): Readout {
   const weak = Object.entries(checks).filter(
     ([, r]) => r !== undefined && r !== 'pass' && r !== 'fail' && r !== 'permerror',
   );
-  const names = (list: [string, string | undefined][]) =>
-    list.map(([m]) => m.toUpperCase()).join(', ');
   if (failed.length > 0) {
     notes.push({ kind: 'note', tone: 'danger', text: s.authFailed(names(failed)) });
   }

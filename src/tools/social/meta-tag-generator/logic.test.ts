@@ -18,6 +18,11 @@ const minimal = (over: Partial<Inputs> = {}): Inputs =>
     ...over,
   });
 
+const robots = (value: Inputs['robots']) =>
+  buildMetaTags(minimal({ robots: value }))
+    .html.split('\n')
+    .find((line) => line.includes('"robots"'));
+
 describe('buildMetaTags', () => {
   it('writes the exact tags for the minimal case', () => {
     expect(buildMetaTags(minimal()).html).toBe(
@@ -76,10 +81,6 @@ describe('buildMetaTags', () => {
   });
 
   it('maps each robots choice', () => {
-    const robots = (value: Inputs['robots']) =>
-      buildMetaTags(minimal({ robots: value }))
-        .html.split('\n')
-        .find((line) => line.includes('"robots"'));
     expect(robots('omit')).toBeUndefined();
     expect(robots('index')).toContain('content="index, follow"');
     expect(robots('noindex')).toContain('content="noindex, follow"');

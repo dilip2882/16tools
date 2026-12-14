@@ -96,9 +96,10 @@ describe('ISO 9', () => {
   });
 });
 
+const notice = (text: string, cyrillic: Options['cyrillic'] = 'ru') =>
+  noticeFor(transliterate(text, { cyrillic }));
+
 describe('noticeFor', () => {
-  const notice = (text: string, cyrillic: Options['cyrillic'] = 'ru') =>
-    noticeFor(transliterate(text, { cyrillic }));
 
   it('reports both ISO 9 letters and letters left as written when a text has both', () => {
     const result = transliterate('Київ Қазақ', { cyrillic: 'ru' });

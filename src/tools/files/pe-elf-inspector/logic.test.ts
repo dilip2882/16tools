@@ -140,6 +140,8 @@ function buildElf64({ flags1 = 0x08000001, stackFlags = 6, withRelro = true }: E
   return f.bytes;
 }
 
+const at = (rva: number) => rva - 0x2000 + 0x600;
+
 /**
  * A 64-bit Windows DLL laid out by hand: headers to 0x400, .text at RVA 0x1000
  * (file 0x400), .rdata at RVA 0x2000 (file 0x600) holding the import table,
@@ -192,7 +194,6 @@ function buildPe64({ reproducible = true } = {}) {
   sec(0, '.text', 0x1000, 0x400, 0x60000020);
   sec(1, '.rdata', 0x2000, 0x600, 0x40000040);
 
-  const at = (rva: number) => rva - 0x2000 + 0x600;
   f.u32(at(0x2000), 0x2040);
   f.u32(at(0x2000) + 12, 0x2080);
   f.u32(at(0x2000) + 16, 0x2060);

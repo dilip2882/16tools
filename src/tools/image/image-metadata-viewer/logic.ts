@@ -113,13 +113,14 @@ export function formatExifDate(
   return code`${y}-${mo}-${d} ${h}:${mi}:${sec}${fraction}${zone}`;
 }
 
+const pad = (n: number) => String(Math.floor(n)).padStart(2, '0');
+
 /** GPS date and time, which receivers record in UTC. */
 export function formatGpsTime(date: string | null, time: string | null): string | null {
   const parts = numbersOf(time);
   if (!parts || parts.length < 3) return null;
   const [h = 0, m = 0, sec = 0] = parts;
   if (h > 24 || m >= 60 || sec >= 61 || h < 0 || m < 0 || sec < 0) return null;
-  const pad = (n: number) => String(Math.floor(n)).padStart(2, '0');
   const secText = Number.isInteger(sec)
     ? pad(sec)
     : code`${pad(sec)}${trimNumber(sec % 1, 3).slice(1)}`;

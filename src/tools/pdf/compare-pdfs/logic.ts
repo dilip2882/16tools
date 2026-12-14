@@ -639,6 +639,8 @@ function visualWord(verdict: PageVerdict): string {
     : s.reportSizesDiffer;
 }
 
+const item = (text: string) => code`- ${text}`;
+
 /**
  * The comparison as a document to keep or send: what was compared, how many pages differ, a line
  * a page, and the text differences on show. Markdown, or the same in plain text.
@@ -648,7 +650,6 @@ export function buildReport(input: ReportInput, texts: readonly TextCount[] | nu
   const summary = summarize(input.verdicts);
   const heading = (level: number, text: string) =>
     md ? code`${'#'.repeat(level)} ${text}` : code`${text}\n${'='.repeat(text.length)}`;
-  const item = (text: string) => code`- ${text}`;
   const out: string[] = [heading(1, s.reportTitle), ''];
 
   out.push(item(s.reportOriginal(oneLine(input.nameA), summary.pagesA)));

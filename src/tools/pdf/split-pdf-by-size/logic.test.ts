@@ -61,6 +61,10 @@ describe('targetBytes', () => {
   });
 });
 
+// Shared resources can make sizes jump about; every part must still be measured and fit.
+const probe: Probe = async (first, last) =>
+  new Uint8Array(500 + (last - first + 1) * 90 + ((last * 7919) % 400));
+
 describe('planParts', () => {
   it('fills each part as far as the target allows', async () => {
     const sizes = [300, 300, 300, 300, 300, 300, 300];
@@ -104,9 +108,6 @@ describe('planParts', () => {
   });
 
   it('stays correct when a longer run saves smaller than a shorter one', async () => {
-    // Shared resources can make sizes jump about; every part must still be measured and fit.
-    const probe: Probe = async (first, last) =>
-      new Uint8Array(500 + (last - first + 1) * 90 + ((last * 7919) % 400));
     const parts = await planParts(5000, 2000, probe, 90);
     let next = 0;
     for (const part of parts) {

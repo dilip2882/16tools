@@ -285,11 +285,12 @@ describe('searchKeepingText', () => {
   });
 });
 
+async function missed(target: number): Promise<Search<string>> {
+  const { attempt } = fakeAttempts();
+  return searchKeepingText({ target, originalBytes: ORIGINAL, imageCount: 2, attempt });
+}
+
 describe('searchAsPictures', () => {
-  async function missed(target: number): Promise<Search<string>> {
-    const { attempt } = fakeAttempts();
-    return searchKeepingText({ target, originalBytes: ORIGINAL, imageCount: 2, attempt });
-  }
 
   it('runs only when allowed, nothing gentler fit, and the document is not too long', async () => {
     const search = await missed(500);

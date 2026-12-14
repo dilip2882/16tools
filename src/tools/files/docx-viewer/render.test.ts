@@ -193,6 +193,21 @@ describe('a document that points outside itself everywhere it can', () => {
   });
 });
 
+/** Every style rule in the page's sheets, inside @media too, without pseudo-elements. */
+function selectors(): string[] {
+  const found: string[] = [];
+  const walk = (rules: CSSRuleList) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSStyleRule) {
+        found.push(rule.selectorText.replaceAll(/::?(?:before|after)/g, ''));
+      }
+      else if (rule instanceof CSSMediaRule) walk(rule.cssRules);
+    }
+  };
+  for (const sheet of document.styleSheets) walk(sheet.cssRules);
+  return found;
+}
+
 describe('a document that tries to restyle the page', () => {
   const RESTYLE = {
     styled: 'Styled paragraph',
@@ -200,20 +215,6 @@ describe('a document that tries to restyle the page', () => {
     pageFont: 'GeistSans',
   };
 
-  /** Every style rule in the page's sheets, inside @media too, without pseudo-elements. */
-  function selectors(): string[] {
-    const found: string[] = [];
-    const walk = (rules: CSSRuleList) => {
-      for (const rule of rules) {
-        if (rule instanceof CSSStyleRule) {
-          found.push(rule.selectorText.replaceAll(/::?(?:before|after)/g, ''));
-        }
-        else if (rule instanceof CSSMediaRule) walk(rule.cssRules);
-      }
-    };
-    for (const sheet of document.styleSheets) walk(sheet.cssRules);
-    return found;
-  }
 
   it('keeps every rule of its styles inside its own pages', async () => {
     measureShapes();
@@ -270,13 +271,14 @@ describe('a document that tries to restyle the page', () => {
   });
 });
 
+function clean(html: string) {
+  const root = document.createElement('div');
+  root.innerHTML = html;
+  const report = neutralise(root);
+  return { root, report };
+}
+
 describe('neutralise', () => {
-  function clean(html: string) {
-    const root = document.createElement('div');
-    root.innerHTML = html;
-    const report = neutralise(root);
-    return { root, report };
-  }
 
   it('removes handlers, script and frames', () => {
     const { root } = clean(

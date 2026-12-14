@@ -371,11 +371,12 @@ describe('fillFor with a padded ratio', () => {
   });
 });
 
+const shown = (over: Partial<Options>) =>
+  Object.entries(fields)
+    .filter(([, field]) => isVisible(field, opts(over)))
+    .map(([, field]) => field.label);
+
 describe('the ratio controls say what they do', () => {
-  const shown = (over: Partial<Options>) =>
-    Object.entries(fields)
-      .filter(([, field]) => isVisible(field, opts(over)))
-      .map(([, field]) => field.label);
 
   it('labels the ratio "Crop to ratio" only while cropping, as before', () => {
     expect(shown({})).toContain('Crop to ratio');

@@ -531,8 +531,9 @@ describe('hostile and large input', () => {
   });
 });
 
+const frag = (x0: number, x1: number) => ({ text: 'x', x0, x1, parts: [] });
+
 describe('whitespaceColumns and groupRows', () => {
-  const frag = (x0: number, x1: number) => ({ text: 'x', x0, x1, parts: [] });
 
   it('puts a boundary in the widest uncovered stretch of each gap', () => {
     expect(whitespaceColumns([frag(0, 10), frag(0, 20), frag(40, 50)], 0, 2)).toEqual([30]);
@@ -563,8 +564,9 @@ describe('whitespaceColumns and groupRows', () => {
   });
 });
 
+const grid = (): Grid => detectTables(page(priceList())).tables[0]!.grid;
+
 describe('cells and correction', () => {
-  const grid = (): Grid => detectTables(page(priceList())).tables[0]!.grid;
   const PAGE = { width: 612, height: 792 };
 
   it('moves, adds and removes column guides, keeping them in order and inside the table', () => {
@@ -768,6 +770,39 @@ describe('page choice and empty documents', () => {
   });
 });
 
+function layout(runs: PlacedRun[], rules: Rule[] = []): PageLayout {
+  return {
+    number: 1,
+    width: 595,
+    height: 842,
+    rotation: 0,
+    runs,
+    rules,
+    images: 0,
+    truncated: false,
+  };
+}
+
+function hr(y: number, x0: number, x1: number, thickness = 0.5): Rule {
+  return { axis: 'h', at: y, from: x0, to: x1, thickness };
+}
+
+function vr(x: number, y0: number, y1: number, thickness = 0.5): Rule {
+  return { axis: 'v', at: x, from: y0, to: y1, thickness };
+}
+
+function found(runs: PlacedRun[], rules: Rule[] = []): string[][][] {
+  const { tables, text } = detectTables(layout(runs, rules));
+  return tables.map((table) => cellsOf(text.lines, table.grid).cells);
+}
+
+/** A ruled grid: every x in xs and y in ys drawn edge to edge. */
+function ruledGrid(xs: number[], ys: number[]): Rule[] {
+  const [x0, x1] = [xs[0]!, xs.at(-1)!];
+  const [y0, y1] = [ys[0]!, ys.at(-1)!];
+  return [...ys.map((y) => hr(y, x0, x1)), ...xs.map((x) => vr(x, y0, y1))];
+}
+
 describe('review: detection against hand-built pages', () => {
   // Helvetica-like widths: 0.55 of the size per character, unlike the fixtures above.
   const W = 0.55;
@@ -788,35 +823,6 @@ describe('review: detection against hand-built pages', () => {
   function ra(text: string, x: number, y: number, size = 9): PlacedRun {
     return at(text, x - text.length * size * W, y, size);
   }
-  function layout(runs: PlacedRun[], rules: Rule[] = []): PageLayout {
-    return {
-      number: 1,
-      width: 595,
-      height: 842,
-      rotation: 0,
-      runs,
-      rules,
-      images: 0,
-      truncated: false,
-    };
-  }
-  function found(runs: PlacedRun[], rules: Rule[] = []): string[][][] {
-    const { tables, text } = detectTables(layout(runs, rules));
-    return tables.map((table) => cellsOf(text.lines, table.grid).cells);
-  }
-  function hr(y: number, x0: number, x1: number, thickness = 0.5): Rule {
-    return { axis: 'h', at: y, from: x0, to: x1, thickness };
-  }
-  function vr(x: number, y0: number, y1: number, thickness = 0.5): Rule {
-    return { axis: 'v', at: x, from: y0, to: y1, thickness };
-  }
-  /** A ruled grid: every x in xs and y in ys drawn edge to edge. */
-  function grid(xs: number[], ys: number[]): Rule[] {
-    const [x0, x1] = [xs[0]!, xs.at(-1)!];
-    const [y0, y1] = [ys[0]!, ys.at(-1)!];
-    return [...ys.map((y) => hr(y, x0, x1)), ...xs.map((x) => vr(x, y0, y1))];
-  }
-
   it('reads a fully ruled grid, an entirely empty column kept', () => {
     const xs = [50, 160, 230, 300, 420];
     const ys = [200, 218, 236, 254];
@@ -828,7 +834,7 @@ describe('review: detection against hand-built pages', () => {
     const runs = data.flatMap((row, r) =>
       row.flatMap((cell, c) => (cell ? [at(cell, xs[c]! + 4, ys[r]! + 13)] : [])),
     );
-    const tables = found(runs, grid(xs, ys));
+    const tables = found(runs, ruledGrid(xs, ys));
     expect(tables).toEqual([data]);
   });
 
@@ -1096,8 +1102,8 @@ describe('review: detection against hand-built pages', () => {
       ...right.flatMap((row, r) => row.map((cell, c) => at(cell, 334 + c * 80, 213 + r * 18))),
     ];
     const rules = [
-      ...grid([50, 130, 210], [200, 218, 236]),
-      ...grid([330, 410, 490], [200, 218, 236]),
+      ...ruledGrid([50, 130, 210], [200, 218, 236]),
+      ...ruledGrid([330, 410, 490], [200, 218, 236]),
     ];
     expect(found(runs, rules)).toEqual([left, right]);
   });
@@ -1117,7 +1123,7 @@ describe('review: detection against hand-built pages', () => {
       ...ruled.flatMap((row, r) => row.map((cell, c) => at(cell, 54 + c * 80, 313 + r * 18))),
       ...aligned.flatMap(([a, b], r) => [at(a!, 320, 313 + r * 18), ra(b!, 450, 313 + r * 18)]),
     ];
-    expect(found(runs, grid([50, 130, 210], [300, 318, 336, 354]))).toEqual([ruled, aligned]);
+    expect(found(runs, ruledGrid([50, 130, 210], [300, 318, 336, 354]))).toEqual([ruled, aligned]);
   });
 
   it('finds two whitespace tables one above the other as two tables', () => {
@@ -1329,7 +1335,7 @@ describe('review: detection against hand-built pages', () => {
     const runs = [0, 1].flatMap((r) =>
       xs.slice(0, -1).map((x, c) => at(`${c % 10}`, x + 2, 213 + r * 18, 6)),
     );
-    const { tables, text } = detectTables(layout(runs, grid(xs, [200, 218, 236])));
+    const { tables, text } = detectTables(layout(runs, ruledGrid(xs, [200, 218, 236])));
     expect(tables).toHaveLength(1);
     const [table] = tables;
     expect(table!.grid.columns).toHaveLength(MAX_COLUMNS);

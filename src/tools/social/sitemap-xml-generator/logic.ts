@@ -49,9 +49,10 @@ export function isW3cDate(text: string): boolean {
   return true;
 }
 
+const pad = (value: number) => String(value).padStart(2, '0');
+
 /** The local calendar date as YYYY-MM-DD. */
 export function localDate(now: Date): string {
-  const pad = (value: number) => String(value).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 

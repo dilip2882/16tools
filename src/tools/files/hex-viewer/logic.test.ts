@@ -172,11 +172,12 @@ describe('findNext', () => {
   });
 });
 
+const values = (bytes: number[], little = true) =>
+  Object.fromEntries(
+    inspectValues(Uint8Array.from(bytes), little).map((r) => [r.label, r.value]),
+  );
+
 describe('inspectValues', () => {
-  const values = (bytes: number[], little = true) =>
-    Object.fromEntries(
-      inspectValues(Uint8Array.from(bytes), little).map((r) => [r.label, r.value]),
-    );
 
   it('reads integers in both byte orders', () => {
     const v = values([0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x88]);
@@ -223,8 +224,9 @@ describe('inspectValues', () => {
   });
 });
 
+const text = (segments: { text: string }[]) => segments.map((x) => x.text).join('');
+
 describe('dumpSegments and pageReadout', () => {
-  const text = (segments: { text: string }[]) => segments.map((x) => x.text).join('');
 
   it('lays out rows and marks the selection in both columns', () => {
     const bytes = enc.encode('Hello, world!');

@@ -114,6 +114,8 @@ export function cleanCueText(lines: readonly string[]): string {
     .join('\n');
 }
 
+const blank = (line: string | undefined) => line === undefined || line.trim() === '';
+
 /**
  * Reads pasted SRT or WebVTT: blocks separated by blank lines, each a time range (after an
  * optional number or name) and its text. WebVTT's header, notes, styles and regions are skipped,
@@ -125,7 +127,6 @@ export function parseCaptions(input: string): Cue[] {
   const lines = input.replace(/^﻿/, '').split(/\r\n|\r|\n/);
   const cues: Cue[] = [];
   let i = 0;
-  const blank = (line: string | undefined) => line === undefined || line.trim() === '';
   if ((lines[0] ?? '').trim().startsWith('WEBVTT')) {
     while (i < lines.length && !blank(lines[i])) i += 1;
   }

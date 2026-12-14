@@ -207,11 +207,13 @@ describe('splitRuns', () => {
   });
 });
 
+// Courier at 10 points: every character is 6 points wide. 66 points of room hold 10 of them.
+const lay = (words: string, room = 66) => layoutText(text({ text: words }), room, measure);
+
+const lines = (words: string, room?: number) =>
+  lay(words, room).lines.map((line) => line.runs.map((run) => run.text).join(''));
+
 describe('layoutText', () => {
-  // Courier at 10 points: every character is 6 points wide. 66 points of room hold 10 of them.
-  const lay = (words: string, room = 66) => layoutText(text({ text: words }), room, measure);
-  const lines = (words: string, room?: number) =>
-    lay(words, room).lines.map((line) => line.runs.map((run) => run.text).join(''));
 
   it('wraps at spaces and drops the space at a wrap', () => {
     expect(lines('hello world foo')).toEqual(['hello', 'world foo']);
@@ -750,17 +752,18 @@ describe('snapEnd', () => {
   });
 });
 
+const ends = (draft: Segment | Omit<Segment, 'id' | 'page'>) => ({
+  from: {
+    x: (draft.mark.x + draft.from.x * draft.mark.width) * 600,
+    y: (draft.mark.y + draft.from.y * draft.mark.height) * 800,
+  },
+  to: {
+    x: (draft.mark.x + draft.to.x * draft.mark.width) * 600,
+    y: (draft.mark.y + draft.to.y * draft.mark.height) * 800,
+  },
+});
+
 describe('draftSegment', () => {
-  const ends = (draft: Segment | Omit<Segment, 'id' | 'page'>) => ({
-    from: {
-      x: (draft.mark.x + draft.from.x * draft.mark.width) * 600,
-      y: (draft.mark.y + draft.from.y * draft.mark.height) * 800,
-    },
-    to: {
-      x: (draft.mark.x + draft.to.x * draft.mark.width) * 600,
-      y: (draft.mark.y + draft.to.y * draft.mark.height) * 800,
-    },
-  });
 
   it('holds its ends as fractions of a mark that has room for its thickness', () => {
     const draft = draftSegment(
@@ -818,13 +821,14 @@ describe('draftSegment', () => {
   });
 });
 
+const stroke = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    x: 0.2 + (0.4 * index) / (count - 1),
+    y: 0.5 + 0.1 * Math.sin((index / (count - 1)) * Math.PI * 2),
+    time: index * 8,
+  }));
+
 describe('draftInk', () => {
-  const stroke = (count: number) =>
-    Array.from({ length: count }, (_, index) => ({
-      x: 0.2 + (0.4 * index) / (count - 1),
-      y: 0.5 + 0.1 * Math.sin((index / (count - 1)) * Math.PI * 2),
-      time: index * 8,
-    }));
 
   it('boxes the line, with room for its thickness, and holds it as fractions of the box', () => {
     const draft = draftInk(stroke(60), PAGE, { penColor: '#1D4ED8', penWidth: 4 }) as Ink;
@@ -1344,14 +1348,16 @@ describe('zoom', () => {
   });
 });
 
+const at = (matrix: readonly number[], u: number, v: number) => ({
+  x: matrix[0]! * u + matrix[2]! * v + matrix[4]!,
+  y: matrix[1]! * u + matrix[3]! * v + matrix[5]!,
+});
+
+const frame = (rotation: number) => ({ x: 10, y: 20, width: 400, height: 600, rotation });
+
 /* ------------------------------------------------------------------------ */
 
 describe('displayMatrix', () => {
-  const at = (matrix: readonly number[], u: number, v: number) => ({
-    x: matrix[0]! * u + matrix[2]! * v + matrix[4]!,
-    y: matrix[1]! * u + matrix[3]! * v + matrix[5]!,
-  });
-  const frame = (rotation: number) => ({ x: 10, y: 20, width: 400, height: 600, rotation });
 
   it('takes the shown page’s corners to the crop box’s corners, at every turn', () => {
     // An upright page: the shown bottom left is the crop box's bottom left.
@@ -1386,16 +1392,17 @@ describe('displayMatrix', () => {
   });
 });
 
+const chunk = (type: string, data: Buffer) => {
+  const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+  const out = Buffer.alloc(body.length + 8);
+  out.writeUInt32BE(data.length, 0);
+  body.copy(out, 4);
+  out.writeUInt32BE(crc32(body), body.length + 4);
+  return out;
+};
+
 /** A real PNG of one colour with an alpha channel, so pdf-lib can embed it. */
 function png(width: number, height: number, rgba = [0, 0, 0, 255]): Uint8Array {
-  const chunk = (type: string, data: Buffer) => {
-    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
-    const out = Buffer.alloc(body.length + 8);
-    out.writeUInt32BE(data.length, 0);
-    body.copy(out, 4);
-    out.writeUInt32BE(crc32(body), body.length + 4);
-    return out;
-  };
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
@@ -1420,20 +1427,21 @@ const fakeRaster = (label: string): RasterText => ({
   descent: 3,
 });
 
+const run = (over: Partial<Glyphs>): Glyphs => ({
+  type: 'text',
+  text: '✓',
+  x: 100,
+  y: 200,
+  width: 10,
+  face: 'sans',
+  bold: false,
+  size: 10,
+  color: '#d92d20',
+  drawn: 'image',
+  ...over,
+});
+
 describe('rasterizeRuns', () => {
-  const run = (over: Partial<Glyphs>): Glyphs => ({
-    type: 'text',
-    text: '✓',
-    x: 100,
-    y: 200,
-    width: 10,
-    face: 'sans',
-    bold: false,
-    size: 10,
-    color: '#d92d20',
-    drawn: 'image',
-    ...over,
-  });
 
   it('puts a picture on the baseline in place of each run the fonts cannot write', async () => {
     const calls: unknown[] = [];
@@ -1546,6 +1554,8 @@ describe('drawPages', () => {
   });
 });
 
+const on = (page: number, ...items: Primitive[]): PageDrawing => ({ page, shown: PAGE, items });
+
 describe('checkDrawings', () => {
   const box: Shape = {
     type: 'path',
@@ -1559,7 +1569,6 @@ describe('checkDrawings', () => {
     opacity: 1,
     multiply: false,
   };
-  const on = (page: number, ...items: Primitive[]): PageDrawing => ({ page, shown: PAGE, items });
 
   it('accepts what can be written', () => {
     expect(() => checkDrawings([on(1, box), on(3, box)], 3, 0)).not.toThrow();

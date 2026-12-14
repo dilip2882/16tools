@@ -54,8 +54,9 @@ describe('luhn', () => {
   });
 });
 
+const name = (digits: string) => detectNetwork(digits)?.name;
+
 describe('detectNetwork', () => {
-  const name = (digits: string) => detectNetwork(digits)?.name;
 
   it('names the common networks', () => {
     expect(name('4111111111111111')).toBe(s.visa);

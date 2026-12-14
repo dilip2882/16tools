@@ -64,6 +64,9 @@ describe('planFor', () => {
   });
 });
 
+const light = (c: { r: number; g: number; b: number }) =>
+  0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+
 describe('colorsFor', () => {
   it('has no colors for a plain negative', () => {
     expect(colorsFor({ style: 'invert', paper: '#000000', ink: '#ffffff' })).toBeNull();
@@ -71,8 +74,6 @@ describe('colorsFor', () => {
 
   it('keeps every style readable: light text on a dark background', () => {
     for (const { paper, ink } of Object.values(STYLES)) {
-      const light = (c: { r: number; g: number; b: number }) =>
-        0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
       expect(light(ink) - light(paper)).toBeGreaterThan(150);
     }
   });

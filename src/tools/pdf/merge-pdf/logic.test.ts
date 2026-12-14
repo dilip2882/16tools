@@ -234,30 +234,30 @@ describe('mergePdfs and what pages point at', () => {
   });
 });
 
+const refusal = async (data: Uint8Array): Promise<ToolError> => {
+  const inputs = [
+    { name: 'open.pdf', data: await makePdf([100]) },
+    { name: 'locked.pdf', data },
+  ];
+  const failure: unknown = await mergePdfs(inputs).catch((error) => error);
+  expect(failure).toBeInstanceOf(ToolError);
+  return failure as ToolError;
+};
+
+/** A PDF that declares itself encrypted, which is all pdf-lib looks at before refusing it. */
+async function makeEncrypted(): Promise<Uint8Array> {
+  const pdf = await PDFDocument.create();
+  pdf.addPage([100, 100]);
+  pdf.context.trailerInfo.Encrypt = pdf.context.register(
+    pdf.context.obj({ Filter: 'Standard', V: 4, R: 4 }),
+  );
+  return pdf.save();
+}
+
 describe('mergePdfs and encrypted files', () => {
   beforeEach(() => {
     pdfjs.openPdf.mockReset();
   });
-
-  /** A PDF that declares itself encrypted, which is all pdf-lib looks at before refusing it. */
-  async function makeEncrypted(): Promise<Uint8Array> {
-    const pdf = await PDFDocument.create();
-    pdf.addPage([100, 100]);
-    pdf.context.trailerInfo.Encrypt = pdf.context.register(
-      pdf.context.obj({ Filter: 'Standard', V: 4, R: 4 }),
-    );
-    return pdf.save();
-  }
-
-  const refusal = async (data: Uint8Array): Promise<ToolError> => {
-    const inputs = [
-      { name: 'open.pdf', data: await makePdf([100]) },
-      { name: 'locked.pdf', data },
-    ];
-    const failure: unknown = await mergePdfs(inputs).catch((error) => error);
-    expect(failure).toBeInstanceOf(ToolError);
-    return failure as ToolError;
-  };
 
   it('asks for the password to be removed when a PDF needs one to open', async () => {
     const needsPassword = Object.assign(new Error('No password given'), {
@@ -316,23 +316,15 @@ describe('mergePdfs and encrypted files', () => {
   });
 });
 
+const needsPassword = () =>
+  new ToolError('This PDF is password protected.', {
+    cause: Object.assign(new Error('No password given'), { name: 'PasswordException' }),
+  });
+
 describe('an encrypted file is marked when added and left out of the merge', () => {
   beforeEach(() => {
     pdfjs.openPdf.mockReset();
   });
-
-  async function makeEncrypted(): Promise<Uint8Array> {
-    const pdf = await PDFDocument.create();
-    pdf.addPage([100, 100]);
-    pdf.context.trailerInfo.Encrypt = pdf.context.register(
-      pdf.context.obj({ Filter: 'Standard', V: 4, R: 4 }),
-    );
-    return pdf.save();
-  }
-  const needsPassword = () =>
-    new ToolError('This PDF is password protected.', {
-      cause: Object.assign(new Error('No password given'), { name: 'PasswordException' }),
-    });
 
   it('marks the row with the kind of protection, before anything is merged', async () => {
     const locked = { name: 'locked.pdf', data: await makeEncrypted() };

@@ -108,6 +108,17 @@ describe('binary property lists (known answers from plistlib)', () => {
   });
 });
 
+const u64 = (value: number) => [
+  0,
+  0,
+  0,
+  0,
+  (value >>> 24) & 0xff,
+  (value >>> 16) & 0xff,
+  (value >>> 8) & 0xff,
+  value & 0xff,
+];
+
 /** A minimal bplist00 writer for hostile cases: objects are given as raw bytes. */
 function bplist(objects: number[][], top = 0, refSize = 1): Uint8Array {
   const body: number[] = [...encode('bplist00')];
@@ -119,16 +130,6 @@ function bplist(objects: number[][], top = 0, refSize = 1): Uint8Array {
   const tableStart = body.length;
   for (const offset of offsets) body.push((offset >> 8) & 0xff, offset & 0xff);
   const trailer = [0, 0, 0, 0, 0, 0, 2, refSize];
-  const u64 = (value: number) => [
-    0,
-    0,
-    0,
-    0,
-    (value >>> 24) & 0xff,
-    (value >>> 16) & 0xff,
-    (value >>> 8) & 0xff,
-    value & 0xff,
-  ];
   return Uint8Array.from([
     ...body,
     ...trailer,

@@ -267,11 +267,12 @@ describe('sheetMarks', () => {
   });
 });
 
+const notes = (plan: PosterPlan) =>
+  describePlan(plan, 1, 1).sections.flatMap((section) =>
+    section.kind === 'note' ? [section.text] : [],
+  );
+
 describe('describePlan', () => {
-  const notes = (plan: PosterPlan) =>
-    describePlan(plan, 1, 1).sections.flatMap((section) =>
-      section.kind === 'note' ? [section.text] : [],
-    );
 
   it('shows the finished size, sheets and resolution', () => {
     const plan = planPoster(3000, 2000, options());

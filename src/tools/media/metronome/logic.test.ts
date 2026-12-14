@@ -165,6 +165,14 @@ describe('tapTempo', () => {
   });
 });
 
+const crossings = (wave: Float32Array) => {
+  let count = 0;
+  for (let i = 1; i < wave.length; i++) {
+    if ((wave[i - 1] ?? 0) <= 0 && (wave[i] ?? 0) > 0) count++;
+  }
+  return count;
+};
+
 describe('clickWave', () => {
   it('is short, starts at zero and stays inside full scale', () => {
     const wave = clickWave(48000, false);
@@ -175,13 +183,6 @@ describe('clickWave', () => {
   });
 
   it('makes the accent an octave higher and louder', () => {
-    const crossings = (wave: Float32Array) => {
-      let count = 0;
-      for (let i = 1; i < wave.length; i++) {
-        if ((wave[i - 1] ?? 0) <= 0 && (wave[i] ?? 0) > 0) count++;
-      }
-      return count;
-    };
     const normal = clickWave(44100, false);
     const strong = clickWave(44100, true);
     expect(crossings(normal)).toBe(40);

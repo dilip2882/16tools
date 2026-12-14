@@ -51,6 +51,14 @@ group('blankText', () => {
   });
 });
 
+const category = (id: CharacterId) => {
+  const char = String.fromCodePoint(CHARACTERS[id].codePoint);
+  for (const cat of ['Lo', 'So', 'Cf', 'Mn', 'Zs']) {
+    if (new RegExp(`^\\p{${cat}}$`, 'u').test(char)) return cat;
+  }
+  return '?';
+};
+
 group('the character table', () => {
   it('marks whitespace exactly as the Unicode White_Space property does', () => {
     for (const id of ids) {
@@ -62,13 +70,6 @@ group('the character table', () => {
   });
 
   it('has the general categories the Unicode database gives them', () => {
-    const category = (id: CharacterId) => {
-      const char = String.fromCodePoint(CHARACTERS[id].codePoint);
-      for (const cat of ['Lo', 'So', 'Cf', 'Mn', 'Zs']) {
-        if (new RegExp(`^\\p{${cat}}$`, 'u').test(char)) return cat;
-      }
-      return '?';
-    };
     expect(category('hangul-filler')).toBe('Lo');
     expect(category('halfwidth-hangul-filler')).toBe('Lo');
     expect(category('braille-blank')).toBe('So');

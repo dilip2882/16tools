@@ -71,10 +71,12 @@ export function createInspector(inspect: typeof inspectPdf = inspectPdf) {
   };
 }
 
+const mm = (pt: number) => String(Math.round((pt * 25.4) / 72));
+
+const inches = (pt: number) => formatFixed(pt / 72, 2);
+
 /** Points to "210 × 297 mm (8.27 × 11.69 in)". */
 export function pageSizeLabel(widthPt: number, heightPt: number): string {
-  const mm = (pt: number) => String(Math.round((pt * 25.4) / 72));
-  const inches = (pt: number) => formatFixed(pt / 72, 2);
   return s.pageSizeValue(mm(widthPt), mm(heightPt), inches(widthPt), inches(heightPt));
 }
 

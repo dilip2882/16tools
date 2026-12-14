@@ -24,6 +24,17 @@ export function methodLabel(encryption: EncryptionFacts): string {
   }
 }
 
+const row = (label: string, value: boolean | null): ReadoutRow[] =>
+  value === null
+    ? []
+    : [
+        {
+          label,
+          value: value ? s.versionAllowed : s.versionNotAllowed,
+          tone: value ? 'ok' : 'warn',
+        },
+      ];
+
 function encryptionSections(encryption: EncryptionFacts): ReadoutSection[] {
   const sections: ReadoutSection[] = [
     {
@@ -51,16 +62,6 @@ function encryptionSections(encryption: EncryptionFacts): ReadoutSection[] {
   }
   const p = encryption.permissions;
   if (p) {
-    const row = (label: string, value: boolean | null): ReadoutRow[] =>
-      value === null
-        ? []
-        : [
-            {
-              label,
-              value: value ? s.versionAllowed : s.versionNotAllowed,
-              tone: value ? 'ok' : 'warn',
-            },
-          ];
     sections.push({
       kind: 'rows',
       title: s.versionPermissionsSection,

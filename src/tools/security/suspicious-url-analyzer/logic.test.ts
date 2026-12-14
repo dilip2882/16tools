@@ -419,6 +419,12 @@ describe('the readout', () => {
   });
 });
 
+// Firefox refuses broken xn-- labels and an empty hexadecimal part ("0x") that others read as 0.
+const firefox = (text: string) =>
+    /xn--abc-|xn--u-ccb|\/\/(?:[\d.]*\.)?0x(?:[./:]|$)/i.test(text) ? null : {};
+
+const host = async (text: string) => (await analyzeUrl(text)).host;
+
 describe('the same answer in every engine', () => {
   const RealURL = URL;
 
@@ -458,9 +464,6 @@ describe('the same answer in every engine', () => {
   };
   const chromium = (text: string) =>
     Object.hasOwn(CHROMIUM, text) ? { hostname: CHROMIUM[text] } : {};
-  // Firefox refuses broken xn-- labels and an empty hexadecimal part ("0x") that others read as 0.
-  const firefox = (text: string) =>
-    /xn--abc-|xn--u-ccb|\/\/(?:[\d.]*\.)?0x(?:[./:]|$)/i.test(text) ? null : {};
 
   it('refuses a space in the host however it is written, in every engine', async () => {
     for (const text of Object.keys(CHROMIUM).slice(0, 3)) {
@@ -499,7 +502,6 @@ describe('the same answer in every engine', () => {
   });
 
   it('reads numeric hosts by the URL standard', async () => {
-    const host = async (text: string) => (await analyzeUrl(text)).host;
     expect(await host('http://0xffffffff/')).toBe('255.255.255.255');
     expect(await host('http://0X7F.1/')).toBe('127.0.0.1');
     expect(await host('http://1.2.65535/')).toBe('1.2.255.255');

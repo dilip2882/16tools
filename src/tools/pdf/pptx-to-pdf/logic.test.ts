@@ -14,9 +14,11 @@ const defaults = { slides: '', hidden: false, notes: 'none' as const };
 const textBox = (text: string) =>
   `<p:sp><p:nvSpPr><p:cNvPr id="3" name="T"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="2540000" cy="635000"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US"/><a:t>${text}</a:t></a:r></a:p></p:txBody></p:sp>`;
 
+const none = () => false;
+
+const secondHidden = (index: number) => index === 1;
+
 describe('chooseSlides', () => {
-  const none = () => false;
-  const secondHidden = (index: number) => index === 1;
 
   it('takes every slide by default, leaving out hidden ones unless asked', () => {
     expect(chooseSlides('', 4, none, false)).toEqual([0, 1, 2, 3]);

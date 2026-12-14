@@ -57,6 +57,9 @@ const expectSamples = (actual: number[], expected: number[]) => {
   expected.forEach((value, index) => expect(actual[index]).toBeCloseTo(value, 6));
 };
 
+const mixedAt = (frames: number) =>
+  samples(mixTracks([track(mono([1]), { offset: frames * FRAME })], options).audio);
+
 describe('mixTracks: summing at offsets', () => {
   it('adds two tracks sample by sample, the second two frames late', () => {
     // A: 0.1 0.2 0.3 0.4
@@ -84,11 +87,9 @@ describe('mixTracks: summing at offsets', () => {
 
   it('rounds an offset once, to the nearest frame at the result rate', () => {
     // 1.2 frames -> 1; 1.5 frames -> 2 (halves round up, towards later).
-    const at = (frames: number) =>
-      samples(mixTracks([track(mono([1]), { offset: frames * FRAME })], options).audio);
-    expect(at(1.2)).toEqual([0, 1]);
-    expect(at(1.5)).toEqual([0, 0, 1]);
-    expect(at(1.49)).toEqual([0, 1]);
+    expect(mixedAt(1.2)).toEqual([0, 1]);
+    expect(mixedAt(1.5)).toEqual([0, 0, 1]);
+    expect(mixedAt(1.49)).toEqual([0, 1]);
   });
 
   it('mixes one track on its own, unchanged', () => {
@@ -254,16 +255,17 @@ describe('mixTracks: fades', () => {
   });
 });
 
+const three = (settings: Partial<TrackSettings>[]) =>
+  mixTracks(
+    [
+      track(dc(0.1, 2), settings[0]),
+      track(dc(0.2, 2), settings[1]),
+      track(dc(0.4, 4), settings[2]),
+    ],
+    options,
+  );
+
 describe('mixTracks: mute and solo', () => {
-  const three = (settings: Partial<TrackSettings>[]) =>
-    mixTracks(
-      [
-        track(dc(0.1, 2), settings[0]),
-        track(dc(0.2, 2), settings[1]),
-        track(dc(0.4, 4), settings[2]),
-      ],
-      options,
-    );
 
   it('leaves out a muted track, and its length', () => {
     const { audio, report } = three([{}, {}, { mute: true }]);
@@ -291,9 +293,10 @@ describe('mixTracks: mute and solo', () => {
   });
 });
 
+// 0.9 + 0.6 = 1.5 and -0.3 + -0.9 = -1.2: the peak of the sum is 1.5.
+const loud = () => [track(mono([0.9, -0.3])), track(mono([0.6, -0.9]))];
+
 describe('mixTracks: going past full scale', () => {
-  // 0.9 + 0.6 = 1.5 and -0.3 + -0.9 = -1.2: the peak of the sum is 1.5.
-  const loud = () => [track(mono([0.9, -0.3])), track(mono([0.6, -0.9]))];
 
   it('lowers the whole mix just enough, and says by how many decibels', () => {
     const { audio, report } = mixTracks(loud(), options);
@@ -346,9 +349,10 @@ describe('mixTracks: going past full scale', () => {
   });
 });
 
+const shape = (settings: Partial<TrackSettings> = {}, name = 'a.wav') =>
+  shapeOf(name, dc(0.1, 4), { ...DEFAULT_SETTINGS, ...settings });
+
 describe('planMix: limits and hostile values', () => {
-  const shape = (settings: Partial<TrackSettings> = {}, name = 'a.wav') =>
-    shapeOf(name, dc(0.1, 4), { ...DEFAULT_SETTINGS, ...settings });
 
   it('refuses zero tracks', () => {
     expect(() => planMix([], options)).toThrow(s.noTracks);
@@ -607,6 +611,14 @@ describe('review: known answers worked out by hand', () => {
   });
 });
 
+const budgetTrack = (frames: number, channels: number) => ({
+  name: 'big.wav',
+  sampleRate: 48_000,
+  channels,
+  frames,
+  settings: DEFAULT_SETTINGS,
+});
+
 describe('review: hostile and boundary input', () => {
   it('treats samples that are not finite numbers as silence instead of silencing the mix', () => {
     // A float WAV can hold infinities and NaN; one such sample must not wipe out the rest.
@@ -657,19 +669,16 @@ describe('review: hostile and boundary input', () => {
   });
 
   it('takes a result of exactly the budget and refuses one frame more', () => {
-    const at = (frames: number, channels: number) => ({
-      name: 'big.wav',
-      sampleRate: 48_000,
-      channels,
-      frames,
-      settings: DEFAULT_SETTINGS,
-    });
-    expect(planMix([at(8 * 60 * 48_000, 2)], options).frames).toBe(8 * 60 * 48_000);
-    expect(() => planMix([at(8 * 60 * 48_000 + 1, 2)], options)).toThrow(s.resultTooLong(8));
+    expect(planMix([budgetTrack(8 * 60 * 48_000, 2)], options).frames).toBe(8 * 60 * 48_000);
+    expect(() => planMix([budgetTrack(8 * 60 * 48_000 + 1, 2)], options)).toThrow(
+      s.resultTooLong(8),
+    );
     // Mono: twice as long.
-    expect(planMix([at(16 * 60 * 48_000, 1)], options).channels).toBe(1);
+    expect(planMix([budgetTrack(16 * 60 * 48_000, 1)], options).channels).toBe(1);
     // A stereo track makes the whole mix stereo, so a long mono track no longer fits.
-    expect(() => planMix([at(16 * 60 * 48_000, 1), at(1, 2)], options)).toThrow(s.resultTooLong(8));
+    expect(() => planMix([budgetTrack(16 * 60 * 48_000, 1), budgetTrack(1, 2)], options)).toThrow(
+      s.resultTooLong(8),
+    );
   });
 
   it('refuses a long track at a low rate that the highest rate would stretch past the budget', () => {
@@ -700,15 +709,16 @@ describe('review: hostile and boundary input', () => {
   });
 });
 
+const caught = (run: () => void): unknown => {
+  try {
+    run();
+  } catch (error) {
+    return error;
+  }
+  return null;
+};
+
 describe('trackError', () => {
-  const caught = (run: () => void): unknown => {
-    try {
-      run();
-    } catch (error) {
-      return error;
-    }
-    return null;
-  };
 
   it("states this tool's 8-minute limit when the decoder refuses audio over its own larger one", () => {
     // What decoding refuses before and after a 40-minute file: the decoder's own budget, in its words.

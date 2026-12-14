@@ -14,10 +14,13 @@ import { analysePage, cellsOf, checkHasText, type PageResult } from './logic';
 import { buildSamplePdf } from './sample';
 import { s } from './strings';
 
+function load() {
+  // eslint-disable-next-line no-restricted-syntax -- Node cannot start the vendor loader's browser worker.
+  return import('pdfjs-dist/legacy/build/pdf.mjs');
+}
+
 // pdf.js in Node: the same package the site serves, in its Node build.
 vi.mock('@/lib/vendor/pdfjs', () => {
-  // eslint-disable-next-line no-restricted-syntax -- Node cannot start the vendor loader's browser worker.
-  const load = () => import('pdfjs-dist/legacy/build/pdf.mjs');
   return {
     loadPdfJs: load,
     openPdf: async (data: Uint8Array) =>

@@ -68,6 +68,8 @@ describe('unwrap', () => {
   });
 });
 
+const svgText = (text: string) => decodeImageText(b64(new TextEncoder().encode(text)));
+
 describe('decodeImageText', () => {
   it('returns nothing for empty or blank input', () => {
     expect(decodeImageText('')).toBeNull();
@@ -182,7 +184,6 @@ describe('decodeImageText', () => {
   });
 
   it('calls markup an SVG only when its first element is <svg>', () => {
-    const svgText = (text: string) => decodeImageText(b64(new TextEncoder().encode(text)));
     expect(
       svgText(
         '﻿<?xml version="1.0"?>\n<!-- made by hand -->\n' +
@@ -257,11 +258,12 @@ describe('decodeImageText', () => {
   });
 });
 
+const rows = (readout: ReturnType<typeof describeDecoded>) =>
+  readout.sections.flatMap((section) => (section.kind === 'rows' ? section.rows : []));
+
 describe('describeDecoded', () => {
   it('lists format, size and dimensions, falling back to what the browser drew', () => {
     const decoded = decodeImageText(s.sample)!;
-    const rows = (readout: ReturnType<typeof describeDecoded>) =>
-      readout.sections.flatMap((section) => (section.kind === 'rows' ? section.rows : []));
     expect(rows(describeDecoded(decoded)).find((row) => row.label === s.dimensions)?.value).toBe(
       s.unknownSize,
     );

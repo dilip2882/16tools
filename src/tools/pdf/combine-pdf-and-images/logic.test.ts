@@ -277,14 +277,15 @@ describe('combinedName', () => {
   });
 });
 
+const pngBlock = (width: number, height: number) => ({
+  type: 'image' as const,
+  data: png(width, height),
+  format: 'png' as const,
+  pixelWidth: width,
+  pixelHeight: height,
+});
+
 describe('buildCombinedPdf', () => {
-  const pngBlock = (width: number, height: number) => ({
-    type: 'image' as const,
-    data: png(width, height),
-    format: 'png' as const,
-    pixelWidth: width,
-    pixelHeight: height,
-  });
 
   it('copies PDF pages and puts each image on its own page, in the order given', async () => {
     const inputs: CombineInput[] = [
@@ -511,10 +512,11 @@ describe('buildCombinedPdf: the order is the product', () => {
   });
 });
 
+// A header and nothing else: pdf-lib loads it without complaint, with no catalog to find
+// pages in, and openPdf's own page count wraps the resulting TypeError as a ToolError.
+const damaged = () => new TextEncoder().encode('%PDF-1.7 garbage');
+
 describe('the pdf-pages engine on a damaged file', () => {
-  // A header and nothing else: pdf-lib loads it without complaint, with no catalog to find
-  // pages in, and openPdf's own page count wraps the resulting TypeError as a ToolError.
-  const damaged = () => new TextEncoder().encode('%PDF-1.7 garbage');
 
   it('openPdf turns the catalog TypeError into a ToolError naming the file', async () => {
     const { openPdf } = await import('@/engines/pdf-pages');
@@ -646,29 +648,30 @@ describe('buildCombinedPdf: the size a PDF page shows at', () => {
   });
 });
 
-describe('what happens to a PNG, as the page says', () => {
-  /** A 16-bit RGB PNG, every pixel the same deep value. */
-  function png16(width: number, height: number): Uint8Array {
-    const raw = Buffer.alloc((width * 6 + 1) * height);
-    for (let y = 0; y < height; y += 1) {
-      for (let x = 0; x < width * 3; x += 1) {
-        raw.writeUInt16BE(0x1234, y * (width * 6 + 1) + 1 + x * 2);
-      }
+/** A 16-bit RGB PNG, every pixel the same deep value. */
+function png16(width: number, height: number): Uint8Array {
+  const raw = Buffer.alloc((width * 6 + 1) * height);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width * 3; x += 1) {
+      raw.writeUInt16BE(0x1234, y * (width * 6 + 1) + 1 + x * 2);
     }
-    const header = Buffer.alloc(13);
-    header.writeUInt32BE(width, 0);
-    header.writeUInt32BE(height, 4);
-    header[8] = 16;
-    header[9] = 2;
-    return new Uint8Array(
-      Buffer.concat([
-        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-        chunk('IHDR', header),
-        chunk('IDAT', deflateSync(raw)),
-        chunk('IEND', new Uint8Array(0)),
-      ]),
-    );
   }
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 16;
+  header[9] = 2;
+  return new Uint8Array(
+    Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      chunk('IHDR', header),
+      chunk('IDAT', deflateSync(raw)),
+      chunk('IEND', new Uint8Array(0)),
+    ]),
+  );
+}
+
+describe('what happens to a PNG, as the page says', () => {
 
   it('stores a 16-bit PNG at 8 bits per channel, not byte for byte', async () => {
     const data = png16(3, 2);
@@ -696,43 +699,45 @@ describe('what happens to a PNG, as the page says', () => {
   });
 });
 
-describe('buildCombinedPdf: a PNG whose pixel data is cut short or does not fit', () => {
-  /** A PNG from its header fields and raw (filtered) scanlines, its data split over `parts` IDATs. */
-  function pngOf(spec: {
-    width: number;
-    height: number;
-    colour: number;
-    depth: number;
-    interlace?: number;
-    deflated: Uint8Array;
-    before?: Buffer[];
-    parts?: number;
-  }): Uint8Array {
-    const header = Buffer.alloc(13);
-    header.writeUInt32BE(spec.width, 0);
-    header.writeUInt32BE(spec.height, 4);
-    header[8] = spec.depth;
-    header[9] = spec.colour;
-    header[12] = spec.interlace ?? 0;
-    const parts = spec.parts ?? 1;
-    const step = Math.ceil(spec.deflated.length / parts);
-    const data: Buffer[] = [];
-    for (let at = 0; at < spec.deflated.length; at += step) {
-      data.push(chunk('IDAT', spec.deflated.subarray(at, at + step)));
-    }
-    return new Uint8Array(
-      Buffer.concat([
-        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-        chunk('IHDR', header),
-        ...(spec.before ?? []),
-        ...data,
-        chunk('IEND', new Uint8Array(0)),
-      ]),
-    );
+/** A PNG from its header fields and raw (filtered) scanlines, its data split over `parts` IDATs. */
+function pngOf(spec: {
+  width: number;
+  height: number;
+  colour: number;
+  depth: number;
+  interlace?: number;
+  deflated: Uint8Array;
+  before?: Buffer[];
+  parts?: number;
+}): Uint8Array {
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(spec.width, 0);
+  header.writeUInt32BE(spec.height, 4);
+  header[8] = spec.depth;
+  header[9] = spec.colour;
+  header[12] = spec.interlace ?? 0;
+  const parts = spec.parts ?? 1;
+  const step = Math.ceil(spec.deflated.length / parts);
+  const data: Buffer[] = [];
+  for (let at = 0; at < spec.deflated.length; at += step) {
+    data.push(chunk('IDAT', spec.deflated.subarray(at, at + step)));
   }
+  return new Uint8Array(
+    Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      chunk('IHDR', header),
+      ...(spec.before ?? []),
+      ...data,
+      chunk('IEND', new Uint8Array(0)),
+    ]),
+  );
+}
 
-  const build = (name: string, data: Uint8Array, width: number, height: number) =>
-    buildCombinedPdf([{ kind: 'image', name, block: pngBlockOf(data, width, height) }], defaults);
+const build = (name: string, data: Uint8Array, width: number, height: number) =>
+  buildCombinedPdf([{ kind: 'image', name, block: pngBlockOf(data, width, height) }], defaults);
+
+describe('buildCombinedPdf: a PNG whose pixel data is cut short or does not fit', () => {
+
 
   it('names a PNG whose checksums and IEND are right but whose compressed pixels stop halfway', async () => {
     // 64 × 64 RGB of noise, so the compressor uses dynamic Huffman codes; half of its

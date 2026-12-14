@@ -272,8 +272,9 @@ describe('built-in looks', () => {
   });
 });
 
+const file = (name: string, type = '') => ({ name, type });
+
 describe('inputs', () => {
-  const file = (name: string, type = '') => ({ name, type });
 
   it('recognises a .cube file by name or type', () => {
     expect(isCubeFile(file('Film Look.CUBE'))).toBe(true);

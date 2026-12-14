@@ -16,6 +16,10 @@ import { s } from './strings';
 
 const answersOf = (entries: Array<[number, Answer]>) => new Map<number, Answer>(entries);
 
+// The top octave, where hearing usually ends, holds more tones than any other octave.
+const inOctave = (low: number) =>
+  TEST_FREQUENCIES.filter((frequency) => frequency >= low && frequency <= low * 2).length;
+
 describe('TEST_FREQUENCIES', () => {
   it('spans 20 Hz to 20 kHz, rising, denser at the top', () => {
     expect(TEST_FREQUENCIES[0]).toBe(20);
@@ -23,9 +27,6 @@ describe('TEST_FREQUENCIES', () => {
     for (let index = 1; index < TEST_FREQUENCIES.length; index++) {
       expect(TEST_FREQUENCIES[index] ?? 0).toBeGreaterThan(TEST_FREQUENCIES[index - 1] ?? 0);
     }
-    // The top octave, where hearing usually ends, holds more tones than any other octave.
-    const inOctave = (low: number) =>
-      TEST_FREQUENCIES.filter((frequency) => frequency >= low && frequency <= low * 2).length;
     for (let low = 20; low < 10_000; low *= 2) expect(inOctave(low)).toBeLessThan(inOctave(10_000));
   });
 });

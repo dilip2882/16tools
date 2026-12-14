@@ -22,16 +22,17 @@ import {
 import { deckParts, openDeck, writeDeck, xmlText, type DeckSlide } from './package';
 import { s } from './strings';
 
+const chunk = (type: string, data: Buffer) => {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, crc]);
+};
+
 /** A real PNG of the given size, one grey row repeated: enough for any reader to sniff. */
 function png(width: number, height: number): Uint8Array {
-  const chunk = (type: string, data: Buffer) => {
-    const length = Buffer.alloc(4);
-    length.writeUInt32BE(data.length);
-    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(crc32(body));
-    return Buffer.concat([length, body, crc]);
-  };
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
@@ -466,13 +467,15 @@ describe('the presentation package', () => {
   });
 });
 
+const attr = (tag: string, name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1];
+
+const tags = (xml: string, name: string) => xml.match(new RegExp(`<${name}\\b[^>]*>`, 'g')) ?? [];
+
 describe('the package by the format’s own rules (review)', () => {
   const MASTER_MIN = 2_147_483_648;
   const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 
   interface Rel { id: string; type: string; target: string }
-  const attr = (tag: string, name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1];
-  const tags = (xml: string, name: string) => xml.match(new RegExp(`<${name}\\b[^>]*>`, 'g')) ?? [];
 
   function relsOf(files: Record<string, Uint8Array>, part: string): Rel[] {
     const slash = part.lastIndexOf('/');

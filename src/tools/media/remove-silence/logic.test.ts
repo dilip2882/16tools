@@ -63,8 +63,9 @@ describe('plan', () => {
   });
 });
 
+const talk = () => track([0.4, 0], [1, 0.5], [1.2, 0], [1, 0.5], [0.3, 0.0001], [1, 0.5], [1, 0]);
+
 describe('the rendered result', () => {
-  const talk = () => track([0.4, 0], [1, 0.5], [1.2, 0], [1, 0.5], [0.3, 0.0001], [1, 0.5], [1, 0]);
 
   it('trims both edges and shortens long pauses to the kept length', () => {
     // The 1.2 s pause becomes 0.25 s; the 0.3 s one is under the minimum and stays.

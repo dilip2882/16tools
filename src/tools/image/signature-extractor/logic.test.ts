@@ -66,6 +66,12 @@ describe('thresholdFraction', () => {
   });
 });
 
+// Paper fades from 245 on the left to 110 on the right: a single global level set between
+// paper and ink would turn the right side into ink. The stroke is dark everywhere.
+const shade = (x: number) => Math.round(245 - (135 * x) / 199);
+
+const dusty: Paint = (x, y) => stroke(x, y) ?? (x === 5 && y === 5 ? [30, 30, 30, 255] : null);
+
 describe('extractSignature', () => {
   it('keeps the stroke, drops the paper and trims to the ink', () => {
     const result = extractSignature(picture(100, 100, stroke), 100, 100, DEFAULTS);
@@ -114,9 +120,6 @@ describe('extractSignature', () => {
   });
 
   it('copes with a shadow across the paper that is darker than the ink-free threshold elsewhere', () => {
-    // Paper fades from 245 on the left to 110 on the right: a single global level set between
-    // paper and ink would turn the right side into ink. The stroke is dark everywhere.
-    const shade = (x: number) => Math.round(245 - (135 * x) / 199);
     const data = picture(
       200,
       100,
@@ -151,7 +154,6 @@ describe('extractSignature', () => {
   });
 
   it('removes dust specks but keeps them when asked', () => {
-    const dusty: Paint = (x, y) => stroke(x, y) ?? (x === 5 && y === 5 ? [30, 30, 30, 255] : null);
     const clean = extractSignature(picture(100, 100, dusty), 100, 100, DEFAULTS);
     expect([clean.width, clean.height]).toEqual([40, 6]);
     const raw = extractSignature(picture(100, 100, dusty), 100, 100, {

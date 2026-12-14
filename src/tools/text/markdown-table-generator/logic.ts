@@ -67,8 +67,9 @@ export function escapeCell(cell: string): string {
     .replaceAll('|', code`\\|`);
 }
 
+const dashes = (n: number) => '-'.repeat(Math.max(1, n));
+
 function delimiterCell(align: Options['align'], width: number): string {
-  const dashes = (n: number) => '-'.repeat(Math.max(1, n));
   switch (align) {
     case 'left':
       return `:${dashes(width - 1)}`;

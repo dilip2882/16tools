@@ -97,12 +97,13 @@ export function centreRect(rect: Rect, shown: Size): Rect {
   );
 }
 
+const pct = (value: number, of: number) => `${of > 0 ? (value / of) * 100 : 0}%`;
+
 /** Where the rectangle sits in the picture, in percent, for the preview overlay. */
 export function overlayBox(
   rect: Rect,
   shown: Size,
 ): Record<'left' | 'top' | 'width' | 'height', string> {
-  const pct = (value: number, of: number) => `${of > 0 ? (value / of) * 100 : 0}%`;
   return {
     left: pct(rect.x, shown.width),
     top: pct(rect.y, shown.height),

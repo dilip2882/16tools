@@ -61,6 +61,9 @@ describe('planFor', () => {
   });
 });
 
+const fonts = (document: PDFDocument) =>
+  document.getPage(0).node.Resources()?.lookup(PDFName.of('Font'), PDFDict)?.keys().length;
+
 describe('grayOverlay', () => {
   it('covers every page with a white Saturation layer and keeps everything else', async () => {
     const pages: number[] = [];
@@ -84,8 +87,6 @@ describe('grayOverlay', () => {
     const before = await PDFDocument.load(input);
     const output = await grayOverlay(input);
     const after = await PDFDocument.load(output);
-    const fonts = (document: PDFDocument) =>
-      document.getPage(0).node.Resources()?.lookup(PDFName.of('Font'), PDFDict)?.keys().length;
     expect(fonts(after)).toBe(fonts(before));
   });
 

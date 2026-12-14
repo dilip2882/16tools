@@ -564,6 +564,8 @@ export function describeAspect(width: number, height: number): string {
   return s.ratioToOne(formatNumber(w / h, 2));
 }
 
+const signed = (lost: number) => (lost === 0 ? '0' : s.less(formatNumber(lost, 0)));
+
 /** How the saved picture compares with the whole one: "−1,200 × −300 px, 64% of the pixels". */
 export function describeChange(size: Size, original: Size): string {
   const lostW = side(original.width) - side(size.width);
@@ -573,7 +575,6 @@ export function describeChange(size: Size, original: Size): string {
     (side(size.width) * side(size.height)) / (side(original.width) * side(original.height));
   // A sliver of a large photo is not "0%": say less than one.
   const percent = share * 100 < 1 ? s.underOnePercent : s.percent(Math.round(share * 100));
-  const signed = (lost: number) => (lost === 0 ? '0' : s.less(formatNumber(lost, 0)));
   return s.delta(signed(lostW), signed(lostH), percent);
 }
 

@@ -193,6 +193,9 @@ export function faqPairs(text: string): { question: string; answer: string }[] {
 
 export interface SchemaResult { data: JsonObject; warnings: string[] }
 
+// Two times can be compared as instants only when both or neither name a time zone.
+const zoned = (text: string) => /(?:Z|[+-]\d{2}:\d{2})$/.test(text);
+
 export function buildSchema(input: Inputs): SchemaResult {
   const warnings: string[] = [];
   const url = checkUrl(input.url, s.url);
@@ -269,8 +272,6 @@ export function buildSchema(input: Inputs): SchemaResult {
       if (!start) throw new ToolError(s.noStart);
       const end = checkDate(input.endDate, s.endDate);
       if (end && end.slice(0, 10) < start.slice(0, 10)) throw new ToolError(s.endBeforeStart);
-      // Two times can be compared as instants only when both or neither name a time zone.
-      const zoned = (text: string) => /(?:Z|[+-]\d{2}:\d{2})$/.test(text);
       if (
         end.includes('T') &&
         start.includes('T') &&

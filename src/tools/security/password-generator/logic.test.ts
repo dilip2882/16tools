@@ -102,6 +102,8 @@ function entropyByMix(
   return { bits, probability };
 }
 
+const zero = () => 0;
+
 describe('generatePassword', () => {
   it('produces the requested length for the whole allowed range', () => {
     for (const length of [4, 5, 16, 64, 128]) {
@@ -146,7 +148,6 @@ describe('generatePassword', () => {
   });
 
   it('is fully determined by the random source', () => {
-    const zero = () => 0;
     expect(generatePassword({ ...all, length: 6 }, zero)).toBe('A0!aaa');
   });
 
@@ -212,6 +213,11 @@ describe('secureRandomInt', () => {
   });
 });
 
+const nameOf = (char: string) => {
+  if (/[0-9]/.test(char)) return `the digit ${char}`;
+  return char === char.toUpperCase() ? `capital ${char}` : `lowercase ${char}`;
+};
+
 describe('pools and strength', () => {
   it('builds one pool per selected type', () => {
     expect(buildPools(all)).toEqual(Object.values(CHARACTER_SETS));
@@ -230,10 +236,6 @@ describe('pools and strength', () => {
     expect(leftOut.join('')).toBe('loIO01');
 
     const answer = meta.faq.find((item) => item.q === 'What are ambiguous characters?')?.a;
-    const nameOf = (char: string) => {
-      if (/[0-9]/.test(char)) return `the digit ${char}`;
-      return char === char.toUpperCase() ? `capital ${char}` : `lowercase ${char}`;
-    };
     for (const char of leftOut) expect(answer, nameOf(char)).toContain(nameOf(char));
   });
 

@@ -46,6 +46,16 @@ const TINY_JPEG = Uint8Array.from(
   (char) => char.charCodeAt(0),
 );
 
+// Stripes one pixel wide: any real blur changes them.
+const stripes = () => {
+  const data = new Uint8ClampedArray(16 * 16 * 4);
+  for (let p = 0; p < 256; p += 1) {
+    const value = p % 2 === 0 ? 0 : 255;
+    data.set([value, value, value, 255], p * 4);
+  }
+  return { data, width: 16, height: 16 };
+};
+
 describe('scanSettings', () => {
   it('turns the options into effect strengths', () => {
     expect(scanSettings(options())).toEqual({
@@ -75,15 +85,6 @@ describe('scanSettings', () => {
   });
 
   it('softens the page at every non-zero softness and resolution', () => {
-    // Stripes one pixel wide: any real blur changes them.
-    const stripes = () => {
-      const data = new Uint8ClampedArray(16 * 16 * 4);
-      for (let p = 0; p < 256; p += 1) {
-        const value = p % 2 === 0 ? 0 : 255;
-        data.set([value, value, value, 255], p * 4);
-      }
-      return { data, width: 16, height: 16 };
-    };
     for (const dpi of ['100', '150', '200'] as const) {
       for (let blur = 5; blur <= 100; blur += 5) {
         const radius = scanSettings(options({ blur, dpi })).blur;

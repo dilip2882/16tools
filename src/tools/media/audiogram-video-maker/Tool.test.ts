@@ -175,6 +175,11 @@ describe('opened with MP4 as its starting format', () => {
   });
 });
 
+const settle = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
 describe('the cover read for the preview', () => {
   it('is never painted after it has been let go, when the size goes away and comes back', async () => {
     // A drawing surface that accepts anything, so the preview is painted.
@@ -186,10 +191,6 @@ describe('the cover read for the preview', () => {
     covers.read = (_file, side) =>
       new Promise((resolve) => {
         pending.push({ side, resolve });
-      });
-    const settle = () =>
-      act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
     await open(onMp4, EVERYTHING);

@@ -435,6 +435,11 @@ function buildTiff(ifd0: Entry[], exif: Entry[], gps: Entry[]): Uint8Array {
   return out;
 }
 
+const withSpace = (value: number) => buildTiff([], [[0xa001, 3, [value]]], []);
+
+const segment = (marker: number, data: Uint8Array) =>
+  Uint8Array.of(0xff, marker, (data.length + 2) >> 8, (data.length + 2) & 0xff, ...data);
+
 describe('inspectPhoto', () => {
   it('reads a real TIFF structure end to end', async () => {
     const file = buildTiff(
@@ -491,7 +496,6 @@ describe('inspectPhoto', () => {
   });
 
   it('names the colour space a camera stores as a number', async () => {
-    const withSpace = (value: number) => buildTiff([], [[0xa001, 3, [value]]], []);
     expect(rows(await inspectPhoto(withSpace(1)), s.picture)[s.colorSpace]).toBe('sRGB');
     expect(rows(await inspectPhoto(withSpace(65535)), s.picture)[s.colorSpace]).toBe(
       s.uncalibrated,
@@ -501,8 +505,6 @@ describe('inspectPhoto', () => {
 
   it('says an XMP block is present instead of claiming the file is empty', async () => {
     const text = new TextEncoder();
-    const segment = (marker: number, data: Uint8Array) =>
-      Uint8Array.of(0xff, marker, (data.length + 2) >> 8, (data.length + 2) & 0xff, ...data);
     const jpeg = (...segments: Uint8Array[]) =>
       Uint8Array.of(
         0xff,

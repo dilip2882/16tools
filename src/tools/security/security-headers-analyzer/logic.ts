@@ -103,6 +103,8 @@ export function parseCsp(policy: string): Directives {
 const NONCE_OR_HASH = /^'(?:nonce-|sha256-|sha384-|sha512-)/i;
 const BROAD_SOURCES = new Set(['*', 'http:', 'https:', 'data:', 'blob:']);
 
+const scriptOf = (p: Directives) => p.get('script-src') ?? p.get('default-src');
+
 function checkCsp(values: string[] | undefined, reportOnly: string[] | undefined): Finding[] {
   const header = code`Content-Security-Policy`;
   if (!values || values.length === 0) {
@@ -116,7 +118,6 @@ function checkCsp(values: string[] | undefined, reportOnly: string[] | undefined
   // counts only when no policy closes it.
   const policies = values.map(parseCsp);
   const findings: Finding[] = [];
-  const scriptOf = (p: Directives) => p.get('script-src') ?? p.get('default-src');
   const restricting = policies.filter((p) => scriptOf(p) !== undefined);
   if (restricting.length === 0) {
     findings.push({ header, status: 'bad', message: s.cspNoScript });

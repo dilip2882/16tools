@@ -163,6 +163,18 @@ export class StyleSheet {
 /** One block's worth of inline output. */
 interface Inline { html: string[]; text: string[] }
 
+function push(out: Inline, look: TextLook, html: string, text: string) {
+  let wrapped = html;
+  if (look.bold) wrapped = code`<strong>${wrapped}</strong>`;
+  if (look.italic) wrapped = code`<em>${wrapped}</em>`;
+  if (look.underline) wrapped = code`<u>${wrapped}</u>`;
+  if (look.strike) wrapped = code`<s>${wrapped}</s>`;
+  if (look.position === 'super') wrapped = code`<sup>${wrapped}</sup>`;
+  if (look.position === 'sub') wrapped = code`<sub>${wrapped}</sub>`;
+  out.html.push(wrapped);
+  out.text.push(text);
+}
+
 export function convertBody(part: OdfPart, body: XmlElement, styles: StyleSheet): Converted {
   const stats: ConvertStats = {
     paragraphs: 0,
@@ -480,17 +492,6 @@ export function convertBody(part: OdfPart, body: XmlElement, styles: StyleSheet)
     }
   }
 
-  function push(out: Inline, look: TextLook, html: string, text: string) {
-    let wrapped = html;
-    if (look.bold) wrapped = code`<strong>${wrapped}</strong>`;
-    if (look.italic) wrapped = code`<em>${wrapped}</em>`;
-    if (look.underline) wrapped = code`<u>${wrapped}</u>`;
-    if (look.strike) wrapped = code`<s>${wrapped}</s>`;
-    if (look.position === 'super') wrapped = code`<sup>${wrapped}</sup>`;
-    if (look.position === 'sub') wrapped = code`<sub>${wrapped}</sub>`;
-    out.html.push(wrapped);
-    out.text.push(text);
-  }
 
   const html: string[] = [];
   const lines: string[] = [];

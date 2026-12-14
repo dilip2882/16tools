@@ -109,8 +109,9 @@ describe('JWK to PEM matches OpenSSL byte for byte', () => {
   });
 });
 
+const sorted = (value: object) => Object.fromEntries(Object.entries(value).toSorted(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+
 describe('PEM to JWK matches OpenSSL', () => {
-  const sorted = (value: object) => Object.fromEntries(Object.entries(value).toSorted(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
   for (const [name, pair] of Object.entries(KEYS)) {
     it(`${name}: PKCS #8 and SPKI`, async () => {
       if (name === 'ed448' || name === 'x448') {
@@ -243,9 +244,10 @@ describe('PEM to JWK matches OpenSSL', () => {
   });
 });
 
+const fails = (text: string, message: string, options: Options = PKCS8) =>
+  expect(convert(text, options)).rejects.toThrow(new ToolError(message));
+
 describe('errors', () => {
-  const fails = (text: string, message: string, options: Options = PKCS8) =>
-    expect(convert(text, options)).rejects.toThrow(new ToolError(message));
 
   it('explains input it cannot recognise', async () => {
     await fails('hello', s.unrecognised);

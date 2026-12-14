@@ -446,8 +446,9 @@ describe('judgeLanguage', () => {
   });
 });
 
+const h = (...levels: (number | null)[]) => levels.map((level) => ({ level, page: null }));
+
 describe('headingProblem', () => {
-  const h = (...levels: (number | null)[]) => levels.map((level) => ({ level, page: null }));
   it('accepts a clean outline and going back up any number of levels', () => {
     expect(headingProblem(h(1, 2, 3, 1, 2))).toBeNull();
     expect(headingProblem(h(null, null))).toBeNull();
@@ -472,9 +473,10 @@ describe('pagesLabel', () => {
   });
 });
 
+const sectionTitles = (readout: Readout) =>
+  readout.sections.map((section) => ('title' in section ? section.title : section.kind));
+
 describe('checkPdf', () => {
-  const sectionTitles = (readout: Readout) =>
-    readout.sections.map((section) => ('title' in section ? section.title : section.kind));
 
   it('announces a summary and groups findings by severity, with a Markdown report', async () => {
     const readout = await checkPdf(

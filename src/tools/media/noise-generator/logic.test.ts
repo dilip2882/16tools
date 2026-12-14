@@ -78,6 +78,16 @@ describe('seededRandom', () => {
   });
 });
 
+const lagOne = (samples: Float32Array) => {
+  let num = 0;
+  let den = 0;
+  for (let i = 1; i < samples.length; i++) {
+    num += (samples[i] ?? 0) * (samples[i - 1] ?? 0);
+    den += (samples[i] ?? 0) ** 2;
+  }
+  return num / den;
+};
+
 describe('createNoise', () => {
   const length = 1 << 17;
 
@@ -113,15 +123,6 @@ describe('createNoise', () => {
   });
 
   it('white noise samples are uncorrelated; brown noise is smooth', () => {
-    const lagOne = (samples: Float32Array) => {
-      let num = 0;
-      let den = 0;
-      for (let i = 1; i < samples.length; i++) {
-        num += (samples[i] ?? 0) * (samples[i - 1] ?? 0);
-        den += (samples[i] ?? 0) ** 2;
-      }
-      return num / den;
-    };
     expect(Math.abs(lagOne(noise('white', length)))).toBeLessThan(0.02);
     expect(lagOne(noise('brown', length))).toBeGreaterThan(0.99);
   });

@@ -90,8 +90,9 @@ export function sliderClips(position: number): { first: string; second: string }
   };
 }
 
+const stem = (name: string) => name.replace(/\.[^.]*$/, '').trim() || code`image`;
+
 /** "photo-vs-edit-difference.png". */
 export function mapName(first: string, second: string): string {
-  const stem = (name: string) => name.replace(/\.[^.]*$/, '').trim() || code`image`;
   return code`${stem(first)}-vs-${stem(second)}-difference.png`;
 }

@@ -29,6 +29,8 @@ export function generateBytes(
   return encodeBytes(source(bytes), encoding);
 }
 
+const row = (label: string, text: string) => ({ label, value: text, mono: true, copy: true });
+
 /**
  * The value shown, re-expressed in every encoding, so any of them can be
  * copied. Null when the value is not in `encoding`, which happens for a moment
@@ -41,7 +43,6 @@ export function allEncodings(value: string, encoding: Encoding): Readout | null 
   } catch {
     return null;
   }
-  const row = (label: string, text: string) => ({ label, value: text, mono: true, copy: true });
   return {
     sections: [
       { kind: 'note', tone: 'neutral', text: s.sizeSummary(bytes.length, bytes.length * 8) },

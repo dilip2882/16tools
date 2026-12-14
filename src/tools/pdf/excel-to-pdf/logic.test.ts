@@ -134,6 +134,16 @@ describe('readBook: text files', () => {
   });
 });
 
+const le = (text: string) => Array.from(text).flatMap((character) => [character.charCodeAt(0), 0]);
+
+const be = (text: string) => Array.from(text).flatMap((character) => [0, character.charCodeAt(0)]);
+
+const archive = (end: string) =>
+      `MIME-Version: 1.0${end}X-Document-Type: Workbook${end}Content-Type: multipart/related${end}${end}--b${end}`;
+
+const row = (rows: number, columns: number) =>
+      `<table:table-row table:number-rows-repeated="${rows}"><table:table-cell table:number-columns-repeated="${columns}" office:value-type="string"><text:p>x</text:p></table:table-cell></table:table-row>`;
+
 describe('readBook: workbooks', () => {
   it('reads formatted numbers, dates and the saved results of formulas', async () => {
     const bytes = workbook([
@@ -352,11 +362,7 @@ describe('readBook: workbooks', () => {
   });
 
   it('tells real markup and web archives from text tables that start like them', async () => {
-    const le = (text: string) => Array.from(text).flatMap((character) => [character.charCodeAt(0), 0]);
-    const be = (text: string) => Array.from(text).flatMap((character) => [0, character.charCodeAt(0)]);
     const html = '<html><body><table><tr><td>Name</td><td>Qty</td></tr></table></body></html>';
-    const archive = (end: string) =>
-      `MIME-Version: 1.0${end}X-Document-Type: Workbook${end}Content-Type: multipart/related${end}${end}--b${end}`;
     const refused = [
       utf8(archive('\n')),
       utf8(archive('\r\n')),
@@ -415,8 +421,6 @@ describe('readBook: workbooks', () => {
   }, 30_000);
 
   it('refuses an OpenDocument sheet that repeats a filled cell billions of times', () => {
-    const row = (rows: number, columns: number) =>
-      `<table:table-row table:number-rows-repeated="${rows}"><table:table-cell table:number-columns-repeated="${columns}" office:value-type="string"><text:p>x</text:p></table:table-cell></table:table-row>`;
     expect(() => checkOdsCells(row(1_048_576, 16_384), 'bomb.ods')).toThrow(
       'bomb.ods declares millions of filled cells, far more than this tool prints. It was not read.',
     );
@@ -460,24 +464,25 @@ describe('readBook: workbooks', () => {
   });
 });
 
-describe('choosing what is printed', () => {
-  const book = async (): Promise<Book> =>
-    readBook(
-      workbook([
-        { name: 'Notes', rows: [] },
-        {
-          name: 'Sales',
-          rows: [
-            ['', ''],
-            ['', 'Item', 'Qty'],
-            ['', 'Tea', 4],
-          ],
-        },
-        { name: 'Archive', rows: [['old']], hidden: true },
-        { name: 'Costs', rows: [['Rent', 900]] },
-      ]),
+const book = async (): Promise<Book> =>
+  readBook(
+    workbook([
+      { name: 'Notes', rows: [] },
+      {
+        name: 'Sales',
+        rows: [
+          ['', ''],
+          ['', 'Item', 'Qty'],
+          ['', 'Tea', 4],
+        ],
+      },
+      { name: 'Archive', rows: [['old']], hidden: true },
+      { name: 'Costs', rows: [['Rent', 900]] },
+    ]),
       'book.xlsx',
-    );
+  );
+
+describe('choosing what is printed', () => {
 
   it('prints every visible sheet, trimmed to its text, and says what it skipped', async () => {
     const selection = selectTables(await book(), opts(), 'book.xlsx');
@@ -836,6 +841,19 @@ describe('what the page says', () => {
   });
 });
 
+const csv = (rows: number, headerRows: number) =>
+  [
+    ...Array.from({ length: headerRows }, (_, index) => `Head${index},City,Amount`),
+    ...Array.from({ length: rows }, (_, index) => `P${index + 1},Zürich,${index * 10}`),
+  ].join('\n');
+
+const printed = async (rows: number, headerRows: number) => {
+  const book = await readBook(utf8(csv(rows, headerRows)), 'p.csv');
+  const options = opts({ headerRows: String(headerRows) as Options['headerRows'] });
+  const result = await convertBook(book, 'p.csv', options, { loadFont });
+  return (await pdfText(result.bytes)).map((text) => text.split(' '));
+};
+
 describe('values and rows, read back from the PDF', () => {
   it('prints values as the workbook formats them', async () => {
     const bytes = workbook([
@@ -880,17 +898,6 @@ describe('values and rows, read back from the PDF', () => {
   });
 
   it('prints every row once, in order, with the header rows on every page, at page breaks', async () => {
-    const csv = (rows: number, headerRows: number) =>
-      [
-        ...Array.from({ length: headerRows }, (_, index) => `Head${index},City,Amount`),
-        ...Array.from({ length: rows }, (_, index) => `P${index + 1},Zürich,${index * 10}`),
-      ].join('\n');
-    const printed = async (rows: number, headerRows: number) => {
-      const book = await readBook(utf8(csv(rows, headerRows)), 'p.csv');
-      const options = opts({ headerRows: String(headerRows) as Options['headerRows'] });
-      const result = await convertBook(book, 'p.csv', options, { loadFont });
-      return (await pdfText(result.bytes)).map((text) => text.split(' '));
-    };
     for (const headerRows of [0, 1, 2]) {
       const perPage = (await printed(120, headerRows))[0]?.filter((word) => /^P\d+$/.test(word))
         .length as number;

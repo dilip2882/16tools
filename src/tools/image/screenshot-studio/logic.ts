@@ -19,13 +19,14 @@ export interface Size { width: number; height: number }
 export interface Point { x: number; y: number }
 export interface Rect { x: number; y: number; width: number; height: number }
 
+const whole = (value: number) => Number.isInteger(value) && value >= 1;
+
 /* ------------------------------------------------------------------------ */
 /* The screenshot                                                             */
 /* ------------------------------------------------------------------------ */
 
 /** Refuses a picture with nothing in it, in words. */
 export function checkSource(source: Size): void {
-  const whole = (value: number) => Number.isInteger(value) && value >= 1;
   if (!whole(source.width) || !whole(source.height)) throw new ToolError(s.noPixels);
 }
 
@@ -162,9 +163,10 @@ export interface BackdropChoice {
   angle: number;
 }
 
+const color = (value: string) => (isHexColor(value) ? value.toLowerCase() : INK_LIGHT);
+
 /** The backdrop the options describe. A value that is not a color falls back to white. */
 export function backdropOf(choice: BackdropChoice): Backdrop {
-  const color = (value: string) => (isHexColor(value) ? value.toLowerCase() : INK_LIGHT);
   switch (choice.background) {
     case 'none':
       return { kind: 'none' };

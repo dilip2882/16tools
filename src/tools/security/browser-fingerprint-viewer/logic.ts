@@ -109,9 +109,10 @@ function coreLevel(cores: number | null): Level {
   return [2, 6, 10, 12, 16].includes(cores) ? 'varies' : 'distinctive';
 }
 
+const yesNo = (value: boolean) => (value ? s.yes : s.no);
+
 /** Rates every signal by how much it narrows down who you are. */
 export function describeSignals(sig: Signals): Attribute[] {
-  const yesNo = (value: boolean) => (value ? s.yes : s.no);
   const screen = `${sig.screen.width}x${sig.screen.height}`;
   // Phones report portrait sizes, but a rotated tablet or phone reports landscape.
   const rotated = `${sig.screen.height}x${sig.screen.width}`;

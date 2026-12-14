@@ -379,28 +379,29 @@ describe('shrinkGif where the result cannot be exact', () => {
   });
 });
 
+/** An animation as a typical encoder writes it: whole frames, a palette each. */
+async function ordinaryGif(): Promise<Uint8Array> {
+  const frames = Array.from({ length: 12 }, (_, n) => {
+    const rgba = new Uint8Array(120 * 90 * 4);
+    for (let p = 0; p < 120 * 90; p += 1) {
+      const x = p % 120;
+      const y = (p - x) / 120;
+      const inBall = (x - 20 - n * 7) ** 2 + (y - 45) ** 2 < 15 ** 2;
+      rgba.set(inBall ? [230, 80, 40, 255] : [x * 2, y * 2, 160, 255], p * 4);
+    }
+    return { rgba, delayMs: 80 };
+  });
+  return encodeGif(frames, {
+    width: 120,
+    height: 90,
+    colors: 256,
+    dither: 'none',
+    palette: 'per-frame',
+    plays: 0,
+  });
+}
+
 describe('shrinkGif makes ordinary animations smaller', () => {
-  /** An animation as a typical encoder writes it: whole frames, a palette each. */
-  async function ordinaryGif(): Promise<Uint8Array> {
-    const frames = Array.from({ length: 12 }, (_, n) => {
-      const rgba = new Uint8Array(120 * 90 * 4);
-      for (let p = 0; p < 120 * 90; p += 1) {
-        const x = p % 120;
-        const y = (p - x) / 120;
-        const inBall = (x - 20 - n * 7) ** 2 + (y - 45) ** 2 < 15 ** 2;
-        rgba.set(inBall ? [230, 80, 40, 255] : [x * 2, y * 2, 160, 255], p * 4);
-      }
-      return { rgba, delayMs: 80 };
-    });
-    return encodeGif(frames, {
-      width: 120,
-      height: 90,
-      colors: 256,
-      dither: 'none',
-      palette: 'per-frame',
-      plays: 0,
-    });
-  }
 
   it('is smaller at 128 colors, every frame kept, and says so', async () => {
     const source = await ordinaryGif();
@@ -530,16 +531,17 @@ const FACTS: SourceFacts = {
   ending: 'complete',
 };
 
+const refuse = (facts: SourceFacts, patch: Partial<Options>) => {
+  try {
+    planWork(facts, options(patch));
+  } catch (error) {
+    expect(error).toBeInstanceOf(ToolError);
+    return [(error as ToolError).message, (error as ToolError).detail];
+  }
+  throw new Error('expected a refusal');
+};
+
 describe('planWork', () => {
-  const refuse = (facts: SourceFacts, patch: Partial<Options>) => {
-    try {
-      planWork(facts, options(patch));
-    } catch (error) {
-      expect(error).toBeInstanceOf(ToolError);
-      return [(error as ToolError).message, (error as ToolError).detail];
-    }
-    throw new Error('expected a refusal');
-  };
 
   it('leaves everything as it is at the defaults', () => {
     expect(planWork(FACTS, options())).toEqual({
@@ -918,6 +920,9 @@ const SEEDS = Array.from({ length: 300 }, (_, i) => i + 1);
 /** Fewer GIFs with many frames. */
 const LONG = Array.from({ length: 20 }, (_, i) => 1000 + i);
 
+const opaque = (pixels: number[][]) =>
+  new Set(pixels.flatMap((p) => (p[3] !== 0 ? [p.join()] : []))).size;
+
 describe('shrinkGif on randomly made GIFs', () => {
   it('shows the same pictures at the same times, and again on the next play', async () => {
     for (const seed of [...SEEDS, ...LONG]) {
@@ -1029,8 +1034,6 @@ describe('shrinkGif on randomly made GIFs', () => {
           frame.pixels.map((p) => p[3]),
           label,
         ).toEqual(was.map((p) => p[3]));
-        const opaque = (pixels: number[][]) =>
-          new Set(pixels.flatMap((p) => (p[3] !== 0 ? [p.join()] : []))).size;
         const seeThrough = frame.pixels.some((p) => p[3] === 0) ? 1 : 0;
         expect(opaque(frame.pixels) + seeThrough, label).toBeLessThanOrEqual(colors);
         // A picture that already fits the count comes through unchanged.
@@ -1045,25 +1048,27 @@ describe('shrinkGif on randomly made GIFs', () => {
   });
 });
 
+// 200 colors in the global table, 200 others in the second frame's: never more than 200 at
+// once, though 400 in all.
+const shade = (n: number, base: number) => [base, n, 255 - n];
+
+const whole = (palette: number[][] | null, hundredths: number): RawFrame => ({
+  left: 0,
+  top: 0,
+  width: 20,
+  height: 10,
+  indices: Array.from({ length: 200 }, (_, p) => p),
+  hundredths,
+  disposal: 1,
+  transparentIndex: null,
+  interlaced: false,
+  local: palette,
+});
+
 describe('shrinkGif with a local color table', () => {
   it('keeps the colors exact at 256 when one frame brings a table of its own', async () => {
-    // 200 colors in the global table, 200 others in the second frame's: never more than 200 at
-    // once, though 400 in all.
-    const shade = (n: number, base: number) => [base, n, 255 - n];
     const global = Array.from({ length: 200 }, (_, n) => shade(n, 10));
     const local = Array.from({ length: 200 }, (_, n) => shade(n, 90));
-    const whole = (palette: number[][] | null, hundredths: number): RawFrame => ({
-      left: 0,
-      top: 0,
-      width: 20,
-      height: 10,
-      indices: Array.from({ length: 200 }, (_, p) => p),
-      hundredths,
-      disposal: 1,
-      transparentIndex: null,
-      interlaced: false,
-      local: palette,
-    });
     const source = rawGif(20, 10, global, 0, [whole(null, 10), whole(local, 20)]);
     const outcome = await shrinkGif(source, options());
     expect(play(outcome.bytes).frames.map((f) => f.pixels)).toEqual(
@@ -1097,21 +1102,22 @@ describe('the copy about scaling', () => {
 const EXACT_WHEN =
   'all the frames as shown use at most 256 colors between them, see-through counting as one';
 
+const frame = (patch: Partial<RawFrame>): RawFrame => ({
+  left: 0,
+  top: 0,
+  width: 16,
+  height: 16,
+  indices: Array.from({ length: 256 }, (_, p) => p),
+  hundredths: 10,
+  disposal: 1,
+  transparentIndex: null,
+  interlaced: false,
+  local: null,
+  ...patch,
+});
+
 describe('the copy for the color count', () => {
   const all = Array.from({ length: 256 }, (_, n) => [n, (n * 7) % 256, 255 - n]);
-  const frame = (patch: Partial<RawFrame>): RawFrame => ({
-    left: 0,
-    top: 0,
-    width: 16,
-    height: 16,
-    indices: Array.from({ length: 256 }, (_, p) => p),
-    hundredths: 10,
-    disposal: 1,
-    transparentIndex: null,
-    interlaced: false,
-    local: null,
-    ...patch,
-  });
   const reduced =
     'The frames as shown hold more colors than the limit, so each color was replaced with the nearest one in a smaller palette.';
   const exact = async (source: Uint8Array) => {

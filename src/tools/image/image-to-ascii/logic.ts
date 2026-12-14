@@ -116,9 +116,10 @@ export function toText(
   return lines.join('\n');
 }
 
+// Each channel to its nearest of 16 levels: 0x00, 0x11 … 0xff.
+const nibble = (value: number) => Math.round(value / 17).toString(16);
+
 function shortHex(r: number, g: number, b: number): string {
-  // Each channel to its nearest of 16 levels: 0x00, 0x11 … 0xff.
-  const nibble = (value: number) => Math.round(value / 17).toString(16);
   return `#${nibble(r)}${nibble(g)}${nibble(b)}`;
 }
 

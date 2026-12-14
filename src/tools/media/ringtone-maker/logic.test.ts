@@ -593,8 +593,9 @@ describe('the track line', () => {
   });
 });
 
+const noPause = () => Promise.resolve();
+
 describe('the waveform', () => {
-  const noPause = () => Promise.resolve();
 
   it('matches the engine’s peaks, worked out in stretches', async () => {
     const audio = tone(2, 0.6, 4800);
@@ -675,11 +676,13 @@ describe('the waveform', () => {
   });
 });
 
+const source = (file: string) => readFileSync(path.join(import.meta.dirname, file), 'utf8');
+
+/** The modules a file brings with it: every import that is not of types alone. */
+const loadedWith = (text: string) =>
+  [...text.matchAll(/^import\s+(?!type\b)[^;]*?from\s+'([^']+)';/gms)].map((match) => match[1]);
+
 describe('what the page loads, and when', () => {
-  const source = (file: string) => readFileSync(path.join(import.meta.dirname, file), 'utf8');
-  /** The modules a file brings with it: every import that is not of types alone. */
-  const loadedWith = (text: string) =>
-    [...text.matchAll(/^import\s+(?!type\b)[^;]*?from\s+'([^']+)';/gms)].map((match) => match[1]);
 
   it('opens with the way in alone: the trimmer comes with the first track', () => {
     const page = source('Tool.tsx');

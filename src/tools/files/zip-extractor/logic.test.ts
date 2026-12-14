@@ -7,14 +7,15 @@ import { decodeEntryName, extractZip, isClutter, safeEntryPath } from './logic';
 /** Calls made to the parts of fflate that start workers of their own. */
 const workerCalls = vi.hoisted(() => [] as string[]);
 
+function recorded<Args extends unknown[], Result>(name: string, call: (...args: Args) => Result) {
+  return (...args: Args): Result => {
+    workerCalls.push(name);
+    return call(...args);
+  };
+}
+
 vi.mock('fflate', async (importOriginal) => {
   const actual = await importOriginal<typeof Fflate>();
-  const recorded =
-    <Args extends unknown[], Result>(name: string, call: (...args: Args) => Result) =>
-    (...args: Args): Result => {
-      workerCalls.push(name);
-      return call(...args);
-    };
   return {
     ...actual,
     unzip: recorded('unzip', actual.unzip),
@@ -394,6 +395,8 @@ describe('extractZip', () => {
   });
 });
 
+const bytes = (...values: number[]) => Uint8Array.from(values);
+
 describe('path helpers', () => {
   it('normalises entry paths', () => {
     expect(safeEntryPath('a\\b\\c.txt')).toBe('a/b/c.txt');
@@ -403,7 +406,6 @@ describe('path helpers', () => {
   });
 
   it('decodes entry names as UTF-8 first and code page 437 otherwise', () => {
-    const bytes = (...values: number[]) => Uint8Array.from(values);
     expect(decodeEntryName(text('plain.txt'), false)).toBe('plain.txt');
     expect(decodeEntryName(text('naïve 文.txt'), false)).toBe('naïve 文.txt');
     expect(decodeEntryName(text('naïve 文.txt'), true)).toBe('naïve 文.txt');

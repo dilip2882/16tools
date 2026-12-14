@@ -12,11 +12,12 @@ const GLYPH_WIDTH = 0.6;
 const MAX_WIDTH_SHARE = 0.9;
 const MAX_HEIGHT_SHARE = 0.3;
 
+const ok = (value: number) => Number.isFinite(value) && value >= 1 && value <= MAX_SIDE;
+
 /** Width and height rounded to whole pixels, or a `ToolError` when they are not 1 to 4096. */
 export function checkedSize(width: number, height: number): { width: number; height: number } {
   const w = Math.round(width);
   const h = Math.round(height);
-  const ok = (value: number) => Number.isFinite(value) && value >= 1 && value <= MAX_SIDE;
   if (!ok(w) || !ok(h)) throw new ToolError(s.badSize(MAX_SIDE));
   return { width: w, height: h };
 }

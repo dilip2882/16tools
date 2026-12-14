@@ -51,6 +51,9 @@ describe('splitName', () => {
   });
 });
 
+const many = (count: number) =>
+  Array.from({ length: count }, (_, i) => ({ name: `IMG_${i}.jpg`, lastModified: i }));
+
 describe('planRenames', () => {
   it('changes nothing with the default options', () => {
     const plan = rename(['a.txt', 'b.txt'], {});
@@ -208,8 +211,6 @@ describe('planRenames', () => {
   it(
     'copes with a large batch in time that grows with its size',
     () => {
-      const many = (count: number) =>
-        Array.from({ length: count }, (_, i) => ({ name: `IMG_${i}.jpg`, lastModified: i }));
       const options = { ...defaults, numbering: 'replace', digits: 4, order: 'name' } as const;
       // Sorting by name makes n log n the best possible: four times the files, about five times
       // the time, still well under the sixteen of comparing every file with every other.

@@ -62,6 +62,8 @@ function part(key: PartKey, got: number, max: number, note: string): Part {
   return { key, got, max, tone: tone(got, max), note };
 }
 
+const unique = (list: string[]) => [...new Set(list)];
+
 export function analyseHeadline(raw: string, goal: Options['goal']): Analysis {
   const headline = raw.trim().replaceAll(/\s+/g, ' ');
   const tokens = wordTokens(headline).filter(
@@ -104,7 +106,6 @@ export function analyseHeadline(raw: string, goal: Options['goal']): Analysis {
     parts.push(part('commonShare', 4, 10, s.commonMany(commonPct)));
   }
 
-  const unique = (list: string[]) => [...new Set(list)];
   const powerFound = unique(lower.filter(isPowerWord));
   parts.push(
     powerFound.length > 0

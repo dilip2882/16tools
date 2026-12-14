@@ -95,6 +95,22 @@ export interface AnnotatorProps {
   onAnnounce: (text: string) => void;
 }
 
+function capture(event: ReactPointerEvent<HTMLElement>) {
+  try {
+    event.currentTarget.setPointerCapture(event.pointerId);
+  } catch {
+    // A pointer the browser does not track cannot be captured; the drag still works.
+  }
+}
+
+const percent = (rect: { left: number; top: number; width: number; height: number }) =>
+  ({
+    left: `${rect.left}%`,
+    top: `${rect.top}%`,
+    width: `${rect.width}%`,
+    height: `${rect.height}%`,
+  }) satisfies CSSProperties;
+
 /**
  * The layer over the picture that takes the pointer and the keyboard. It holds no marks of its
  * own: it lays a control over each one it is given and reports every drag and key as a new list.
@@ -137,13 +153,6 @@ export function Annotator({
     return shown > 0 ? (pixels * layout.canvas.width) / shown : pixels;
   }
 
-  function capture(event: ReactPointerEvent<HTMLElement>) {
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {
-      // A pointer the browser does not track cannot be captured; the drag still works.
-    }
-  }
 
   function emit(active: Drag, mark: Mark) {
     onMarks(putMark(active.base, mark), active.recorded ? 'amend' : 'record');
@@ -296,13 +305,6 @@ export function Annotator({
   }
 
   const chosen = marks.find((mark) => mark.id === selected) ?? null;
-  const percent = (rect: { left: number; top: number; width: number; height: number }) =>
-    ({
-      left: `${rect.left}%`,
-      top: `${rect.top}%`,
-      width: `${rect.width}%`,
-      height: `${rect.height}%`,
-    }) satisfies CSSProperties;
 
   return (
     <>

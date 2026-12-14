@@ -53,6 +53,12 @@ function sizeKey(page: PageGeometry): string {
   return `${Math.round(page.width * 100)}x${Math.round(page.height * 100)}`;
 }
 
+const describe = (page: PageGeometry) =>
+  s.sizeWithOrientation(
+    paperLabel(page.width, page.height),
+    orientationOf(page.width, page.height),
+  );
+
 /** The report: the sizes found, then every page, then every page's boxes. */
 export function dimensionsReadout(geometry: PdfGeometry, options: Options): Readout {
   const { pages } = geometry;
@@ -67,11 +73,6 @@ export function dimensionsReadout(geometry: PdfGeometry, options: Options): Read
   }
   let common: { page: PageGeometry; count: number } | undefined;
   for (const entry of counts.values()) if (!common || entry.count > common.count) common = entry;
-  const describe = (page: PageGeometry) =>
-    s.sizeWithOrientation(
-      paperLabel(page.width, page.height),
-      orientationOf(page.width, page.height),
-    );
 
   const sections: ReadoutSection[] = [
     {

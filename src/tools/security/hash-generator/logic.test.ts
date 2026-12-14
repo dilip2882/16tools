@@ -98,15 +98,16 @@ describe('encoding', () => {
   });
 });
 
+/** The hash as groups of `size` digits with `gap` between them. */
+const grouped = (hash: string, size: number, gap: string) =>
+  (hash.match(new RegExp(`.{${size}}`, 'g')) ?? []).join(gap);
+
 describe('comparison', () => {
   const digests = hashText('abc');
   const md5 = '900150983cd24fb0d6963f7d28e17f72';
   const sha256 = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
   const sha512 =
     'ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f';
-  /** The hash as groups of `size` digits with `gap` between them. */
-  const grouped = (hash: string, size: number, gap: string) =>
-    (hash.match(new RegExp(`.{${size}}`, 'g')) ?? []).join(gap);
 
   it('normalises pasted hashes', () => {
     expect(pastedHashes(`  ${sha256.toUpperCase()}  `)).toEqual([sha256]);
@@ -227,6 +228,9 @@ describe('comparison', () => {
   });
 });
 
+/** Lets everything that is already due to happen, happen. */
+const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
 describe('run cache', () => {
   interface StartedRun {
     input: string;
@@ -258,8 +262,6 @@ describe('run cache', () => {
     return { cache, runs, run };
   }
 
-  /** Lets everything that is already due to happen, happen. */
-  const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
   const aborted = { name: 'AbortError' };
 
   it('carries on with the same run when the request for it is abandoned and made again', async () => {

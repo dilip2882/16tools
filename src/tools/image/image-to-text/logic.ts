@@ -54,6 +54,8 @@ export interface RecognitionJob {
   progress: ProgressListener;
 }
 
+let listener: ProgressListener = () => undefined;
+
 /**
  * Wraps a slow `read` so that each image is read once.
  *
@@ -68,7 +70,6 @@ export function createRecogniser<Image>(
 ): (image: Image, onProgress: ProgressListener) => Promise<Recognition> {
   let latest: { image: Image; result: Promise<Recognition> } | null = null;
   let running: AbortController | null = null;
-  let listener: ProgressListener = () => undefined;
 
   return (image, onProgress) => {
     if (latest?.image === image) {

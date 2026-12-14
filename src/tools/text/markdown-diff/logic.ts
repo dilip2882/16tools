@@ -131,6 +131,12 @@ async function diffByKey(
   return runs;
 }
 
+const toLines = (text: string) => {
+  const lines = normalise(text).split('\n');
+  lines.pop();
+  return lines;
+};
+
 /** A line-by-line comparison of the Markdown source. */
 export async function compareSource(
   original: string,
@@ -138,11 +144,6 @@ export async function compareSource(
   options: Options,
   limits: DiffLimits = DIFF_LIMITS,
 ): Promise<Readout> {
-  const toLines = (text: string) => {
-    const lines = normalise(text).split('\n');
-    lines.pop();
-    return lines;
-  };
   const left = toLines(original);
   const right = toLines(changed);
   const runs = await diffByKey(left, right, options.ignoreWhitespace, limits);

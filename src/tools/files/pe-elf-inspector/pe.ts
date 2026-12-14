@@ -275,9 +275,10 @@ export function parsePe(bytes: Uint8Array): PeFile {
   };
 }
 
+const h = (value: number | null, digits: number) =>
+  (value ?? 0).toString(16).padStart(digits, '0');
+
 function formatGuid(r: ByteReader, at: number): string {
-  const h = (value: number | null, digits: number) =>
-    (value ?? 0).toString(16).padStart(digits, '0');
   let tail = '';
   for (let index = 0; index < 8; index++) {
     tail += h(r.u8(at + 8 + index), 2);

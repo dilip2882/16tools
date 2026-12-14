@@ -155,8 +155,9 @@ describe('the plan, in words', () => {
   });
 });
 
+const report = (audio: NonNullable<JobReport['audio']>): JobReport => ({ audio });
+
 describe('describeReport', () => {
-  const report = (audio: NonNullable<JobReport['audio']>): JobReport => ({ audio });
 
   it('says what was applied, from what the job measured', () => {
     const base = { requestedDb: 6, appliedDb: 6, limited: false, peakDb: -12, clippedSamples: 0 };

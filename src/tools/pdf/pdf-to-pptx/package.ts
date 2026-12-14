@@ -135,8 +135,9 @@ function theme(): string {
   return code`${DECL}<a:theme xmlns:a="${NS_A}" name="Pages"><a:themeElements><a:clrScheme name="Pages">${colors}</a:clrScheme><a:fontScheme name="Pages"><a:majorFont>${font}</a:majorFont><a:minorFont>${font}</a:minorFont></a:fontScheme><a:fmtScheme name="Pages"><a:fillStyleLst>${fill}${fill}${fill}</a:fillStyleLst><a:lnStyleLst>${line(6350)}${line(12700)}${line(19050)}</a:lnStyleLst><a:effectStyleLst>${effect}${effect}${effect}</a:effectStyleLst><a:bgFillStyleLst>${fill}${fill}${fill}</a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>`;
 }
 
+const level = (size: number) => code`<a:lvl1pPr><a:defRPr sz="${size}"/></a:lvl1pPr>`;
+
 function master(): string {
-  const level = (size: number) => code`<a:lvl1pPr><a:defRPr sz="${size}"/></a:lvl1pPr>`;
   return code`${DECL}<p:sldMaster ${NAMESPACES}><p:cSld><p:bg><p:bgPr>${solid(srgb('FFFFFF'))}<a:effectLst/></p:bgPr></p:bg><p:spTree>${TREE_ROOT}</p:spTree></p:cSld><p:clrMap ${COLOR_MAP}/><p:sldLayoutIdLst><p:sldLayoutId id="${LAYOUT_ID}" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle>${level(3200)}</p:titleStyle><p:bodyStyle>${level(1800)}</p:bodyStyle><p:otherStyle>${level(1800)}</p:otherStyle></p:txStyles></p:sldMaster>`;
 }
 
@@ -161,6 +162,9 @@ type PartList = [name: string, value: string | Uint8Array][];
 const MEDIA = (index: number, format: PictureFormat) =>
   `media/page${index + 1}.${PICTURE_TYPES[format].extension}`;
 
+const override = (name: string, type: string) =>
+  code`<Override PartName="${name}" ContentType="${type}"/>`;
+
 /** The parts that do not depend on the slide size: written before the first slide. */
 function headParts(count: number, title: string, created: Date): PartList {
   const slideOverrides = Array.from(
@@ -168,8 +172,6 @@ function headParts(count: number, title: string, created: Date): PartList {
     (_, index) =>
       code`<Override PartName="/ppt/slides/slide${index + 1}.xml" ContentType="${CONTENT_TYPE.slide}"/>`,
   ).join('');
-  const override = (name: string, type: string) =>
-    code`<Override PartName="${name}" ContentType="${type}"/>`;
   const date = w3cDate(created);
   return [
     [

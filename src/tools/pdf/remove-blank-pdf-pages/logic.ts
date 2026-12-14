@@ -69,6 +69,9 @@ function median(histogram: Uint32Array, count: number): number {
   return 255;
 }
 
+const over = (channel: number, alpha: number) =>
+  Math.round((channel * alpha + 255 * (255 - alpha)) / 255);
+
 /**
  * How much of a page is ink, from RGBA pixels (as `getImageData` gives them).
  *
@@ -89,8 +92,6 @@ export function measureInk(pixels: ArrayLike<number>, width: number, height: num
   const reds = new Uint32Array(256);
   const greens = new Uint32Array(256);
   const blues = new Uint32Array(256);
-  const over = (channel: number, alpha: number) =>
-    Math.round((channel * alpha + 255 * (255 - alpha)) / 255);
   for (let at = 0; at < count * 4; at += 4) {
     const alpha = pixels[at + 3] ?? 255;
     reds[over(pixels[at] ?? 255, alpha)]! += 1;

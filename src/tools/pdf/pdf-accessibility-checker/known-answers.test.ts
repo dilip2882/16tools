@@ -220,15 +220,16 @@ describe('known answers: tagging', () => {
   });
 });
 
+const headings = (types: string[], roleMap = '') =>
+  doc({
+    catalog: TAGGED,
+    pages: 3,
+    tree: types.map((_, i) => `${8 + i} 0 R`).join(' '),
+    extra: types.map((type) => elem(type, '/Pg 3 0 R')),
+    rootExtra: roleMap,
+  });
+
 describe('known answers: headings and the role map', () => {
-  const headings = (types: string[], roleMap = '') =>
-    doc({
-      catalog: TAGGED,
-      pages: 3,
-      tree: types.map((_, i) => `${8 + i} 0 R`).join(' '),
-      extra: types.map((type) => elem(type, '/Pg 3 0 R')),
-      rootExtra: roleMap,
-    });
 
   it('passes headings in order and fails a skipped level', async () => {
     expect(await statusOf(headings(['H1', 'H2', 'H3', 'H2']), 'headings')).toBe('pass');
@@ -247,14 +248,15 @@ describe('known answers: headings and the role map', () => {
   });
 });
 
+const figure = (attrs: string, extra: Obj[] = []) =>
+  doc({
+    catalog: TAGGED,
+    tree: '8 0 R',
+    extra: [elem('Figure', `/Pg 3 0 R /K 0 ${attrs}`), ...extra],
+    content: '/Figure << /MCID 0 >> BDC /Im1 Do EMC',
+  });
+
 describe('known answers: figures and images', () => {
-  const figure = (attrs: string, extra: Obj[] = []) =>
-    doc({
-      catalog: TAGGED,
-      tree: '8 0 R',
-      extra: [elem('Figure', `/Pg 3 0 R /K 0 ${attrs}`), ...extra],
-      content: '/Figure << /MCID 0 >> BDC /Im1 Do EMC',
-    });
 
   it('passes /Alt, fails an empty /Alt, passes /ActualText only', async () => {
     expect(await statusOf(figure('/Alt (A red circle)'), 'figures')).toBe('pass');
@@ -304,18 +306,19 @@ describe('known answers: figures and images', () => {
   });
 });
 
-describe('known answers: tables', () => {
-  const table = (cell: string) =>
-    doc({
-      catalog: TAGGED,
-      tree: '8 0 R',
-      extra: [
-        elem('Table', '/Pg 3 0 R /K 9 0 R'),
+const table = (cell: string) =>
+  doc({
+    catalog: TAGGED,
+    tree: '8 0 R',
+    extra: [
+      elem('Table', '/Pg 3 0 R /K 9 0 R'),
         `<< /Type /StructElem /S /TR /P 8 0 R /K 10 0 R >>`,
         `<< /Type /StructElem /S /${cell} /P 9 0 R /Pg 3 0 R /K 0 >>`,
-      ],
-      content: `/${cell} << /MCID 0 >> BDC BT /F1 9 Tf (x) Tj ET EMC`,
-    });
+    ],
+    content: `/${cell} << /MCID 0 >> BDC BT /F1 9 Tf (x) Tj ET EMC`,
+  });
+
+describe('known answers: tables', () => {
 
   it('passes a table with a TH and fails one without', async () => {
     expect(await statusOf(table('TH'), 'tables')).toBe('pass');
@@ -323,9 +326,13 @@ describe('known answers: tables', () => {
   });
 });
 
+const withCatalog = (catalog: string, extra: Obj[] = [], trailer = '') =>
+  doc({ catalog: `/MarkInfo << /Marked true >> ${catalog}`, extra, trailer });
+
+const shown = (value: string) =>
+  withCatalog(value === '' ? '' : `/ViewerPreferences << /DisplayDocTitle ${value} >>`);
+
 describe('known answers: language, title and title display', () => {
-  const withCatalog = (catalog: string, extra: Obj[] = [], trailer = '') =>
-    doc({ catalog: `/MarkInfo << /Marked true >> ${catalog}`, extra, trailer });
 
   it('judges /Lang absent, empty, malformed and present only on elements', async () => {
     expect(await statusOf(withCatalog(''), 'language')).toBe('fail');
@@ -355,13 +362,25 @@ describe('known answers: language, title and title display', () => {
   });
 
   it('reads DisplayDocTitle true, false and absent', async () => {
-    const shown = (value: string) =>
-      withCatalog(value === '' ? '' : `/ViewerPreferences << /DisplayDocTitle ${value} >>`);
     expect(await statusOf(shown('true'), 'displayTitle')).toBe('pass');
     expect(await statusOf(shown('false'), 'displayTitle')).toBe('fail');
     expect(await statusOf(shown(''), 'displayTitle')).toBe('fail');
   });
 });
+
+const descriptor = (file: string) =>
+      `/FontDescriptor << /Type /FontDescriptor /FontName /X /Flags 32 /${file} 8 0 R >>`;
+
+const xmp = (body: string) =>
+  doc({
+    catalog: '/Metadata 8 0 R',
+    extra: [
+      {
+        dict: '/Type /Metadata /Subtype /XML',
+        stream: `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/">${body}</rdf:Description></rdf:RDF></x:xmpmeta>`,
+      },
+    ],
+  });
 
 describe('known answers: tab order, fonts, identifier, encryption', () => {
   it('fails only the pages with annotations that lack /Tabs /S', async () => {
@@ -381,8 +400,6 @@ describe('known answers: tab order, fonts, identifier, encryption', () => {
   });
 
   it('fails a standard-14 font that is not embedded, passes embedded and subset fonts, skips Type 3', async () => {
-    const descriptor = (file: string) =>
-      `/FontDescriptor << /Type /FontDescriptor /FontName /X /Flags 32 /${file} 8 0 R >>`;
     const program: Obj = { dict: '', stream: '\x00\x01\x00\x00' };
     expect(await statusOf(doc({ content: 'BT /F1 9 Tf (x) Tj ET' }), 'fonts')).toBe('fail');
     expect(
@@ -405,16 +422,6 @@ describe('known answers: tab order, fonts, identifier, encryption', () => {
   });
 
   it('reads the PDF/UA identifier from XMP', async () => {
-    const xmp = (body: string) =>
-      doc({
-        catalog: '/Metadata 8 0 R',
-        extra: [
-          {
-            dict: '/Type /Metadata /Subtype /XML',
-            stream: `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/">${body}</rdf:Description></rdf:RDF></x:xmpmeta>`,
-          },
-        ],
-      });
     const claimed = (await checks(xmp('<pdfuaid:part>1</pdfuaid:part>'))).get('pdfua');
     expect(claimed?.status).toBe('pass');
     expect(claimed?.found).toMatch(/not verified/);
@@ -437,14 +444,15 @@ describe('known answers: tab order, fonts, identifier, encryption', () => {
   });
 });
 
+const tagged = (content: string) =>
+  doc({
+    catalog: TAGGED,
+    tree: '8 0 R',
+    extra: [elem('P', '/Pg 3 0 R /K 0')],
+    content: `/P << /MCID 0 >> BDC BT /F1 9 Tf (x) Tj ET EMC ${content}`,
+  });
+
 describe('the content-stream scanner reads tokens, not bytes', () => {
-  const tagged = (content: string) =>
-    doc({
-      catalog: TAGGED,
-      tree: '8 0 R',
-      extra: [elem('P', '/Pg 3 0 R /K 0')],
-      content: `/P << /MCID 0 >> BDC BT /F1 9 Tf (x) Tj ET EMC ${content}`,
-    });
 
   it('is not fooled by operators inside strings, hex strings, comments and arrays', async () => {
     const bytes = tagged(
@@ -841,6 +849,27 @@ describe('review: the PDF/UA identifier of an encrypted file', () => {
   });
 });
 
+const wellMade = () =>
+  doc({
+    catalog: `${TAGGED} /ViewerPreferences << /DisplayDocTitle true >> /Metadata 15 0 R`,
+    pages: 3,
+    tree: '8 0 R 9 0 R 10 0 R 13 0 R 14 0 R',
+    font: '<< /Type /Font /Subtype /TrueType /BaseFont /ABCDEF+Body /FontDescriptor << /Type /FontDescriptor /FontName /ABCDEF+Body /Flags 32 /FontFile2 16 0 R >> >>',
+    extra: [
+      elem('H1', '/Pg 3 0 R /K 0'),
+      elem('Figure', '/Alt (A chart) /Pg 3 0 R /K 1'),
+      elem('Table', '/Pg 3 0 R /K 11 0 R'),
+        '<< /Type /StructElem /S /TR /P 10 0 R /K 12 0 R >>',
+        '<< /Type /StructElem /S /TH /P 11 0 R /Pg 3 0 R /K 2 >>',
+      elem('P', '/Pg 17 0 R /K [0 1 2]'),
+      elem('P', '/Pg 18 0 R /K [0 1 2]'),
+      { dict: '/Type /Metadata /Subtype /XML', stream: XMP_PACKET },
+      { dict: '', stream: '\x00\x01\x00\x00' },
+    ],
+    content:
+        '/H1 << /MCID 0 >> BDC BT /F1 12 Tf (Title) Tj ET EMC /Figure << /MCID 1 >> BDC /Im1 Do EMC /TH << /MCID 2 >> BDC BT /F1 9 Tf (Head) Tj ET EMC',
+  });
+
 /**
  * The rule, pinned: never pass, and never fail for something not found, on
  * incomplete evidence; cannot tell only when evidence is incomplete; an
@@ -852,26 +881,6 @@ describe('review: every check against every kind of incomplete evidence', () => 
   type Facts = NonNullable<Inspection['accessibility']>;
   type Structure = NonNullable<Facts['structure']>;
 
-  const wellMade = () =>
-    doc({
-      catalog: `${TAGGED} /ViewerPreferences << /DisplayDocTitle true >> /Metadata 15 0 R`,
-      pages: 3,
-      tree: '8 0 R 9 0 R 10 0 R 13 0 R 14 0 R',
-      font: '<< /Type /Font /Subtype /TrueType /BaseFont /ABCDEF+Body /FontDescriptor << /Type /FontDescriptor /FontName /ABCDEF+Body /Flags 32 /FontFile2 16 0 R >> >>',
-      extra: [
-        elem('H1', '/Pg 3 0 R /K 0'),
-        elem('Figure', '/Alt (A chart) /Pg 3 0 R /K 1'),
-        elem('Table', '/Pg 3 0 R /K 11 0 R'),
-        '<< /Type /StructElem /S /TR /P 10 0 R /K 12 0 R >>',
-        '<< /Type /StructElem /S /TH /P 11 0 R /Pg 3 0 R /K 2 >>',
-        elem('P', '/Pg 17 0 R /K [0 1 2]'),
-        elem('P', '/Pg 18 0 R /K [0 1 2]'),
-        { dict: '/Type /Metadata /Subtype /XML', stream: XMP_PACKET },
-        { dict: '', stream: '\x00\x01\x00\x00' },
-      ],
-      content:
-        '/H1 << /MCID 0 >> BDC BT /F1 12 Tf (Title) Tj ET EMC /Figure << /MCID 1 >> BDC /Im1 Do EMC /TH << /MCID 2 >> BDC BT /F1 9 Tf (Head) Tj ET EMC',
-    });
 
   const stopTree = (structure: Structure) => {
     structure.truncated = true;

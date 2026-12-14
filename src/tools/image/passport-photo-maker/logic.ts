@@ -138,9 +138,10 @@ export interface Sheet {
   cells: { x: number; y: number }[];
 }
 
+const fit = (room: number, size: number) =>
+  Math.max(0, Math.floor((room - 2 * SHEET_MARGIN + SHEET_GAP) / (size + SHEET_GAP)));
+
 function grid(paper: Paper, photo: { width: number; height: number }) {
-  const fit = (room: number, size: number) =>
-    Math.max(0, Math.floor((room - 2 * SHEET_MARGIN + SHEET_GAP) / (size + SHEET_GAP)));
   return { cols: fit(paper.width, photo.width), rows: fit(paper.height, photo.height) };
 }
 

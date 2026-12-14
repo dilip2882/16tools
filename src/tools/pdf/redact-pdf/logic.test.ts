@@ -130,13 +130,14 @@ describe('boxes', () => {
   });
 });
 
+const hits = (kind: Parameters<typeof searchFor>[0], query: string, text: string) => {
+  const { pattern, accept } = searchFor(kind, query);
+  return [...text.matchAll(pattern)].flatMap((match) =>
+    !accept || accept(text, match.index, match.index + match[0].length) ? [match[0]] : [],
+  );
+};
+
 describe('searchFor', () => {
-  const hits = (kind: Parameters<typeof searchFor>[0], query: string, text: string) => {
-    const { pattern, accept } = searchFor(kind, query);
-    return [...text.matchAll(pattern)].flatMap((match) =>
-      !accept || accept(text, match.index, match.index + match[0].length) ? [match[0]] : [],
-    );
-  };
 
   it('matches typed text literally, whatever its case', () => {
     expect(hits('text', 'jane roe', 'To Jane Roe and JANE ROE.')).toEqual(['Jane Roe', 'JANE ROE']);
@@ -234,9 +235,14 @@ describe('linesOf', () => {
   });
 });
 
+const find = (runs: PlacedRun[], query: string, measure = uniformMeasure) =>
+  findMarks(runs, searchFor('text', query), PAGE, measure);
+
+// Every "i" is a quarter as wide as any other letter.
+const narrow = (text: string) =>
+  Array.from(text).reduce((sum, char) => sum + (char === 'i' ? 0.25 : 1), 0);
+
 describe('findMarks', () => {
-  const find = (runs: PlacedRun[], query: string, measure = uniformMeasure) =>
-    findMarks(runs, searchFor('text', query), PAGE, measure);
 
   it('places a mark over a match inside a run, padded a little', () => {
     // "SSN 123-45-6789 on file": the number is characters 4 to 15, so 140 to 250 points.
@@ -288,9 +294,6 @@ describe('findMarks', () => {
   });
 
   it('uses the measure it is given to place a match in proportional type', () => {
-    // Every "i" is a quarter as wide as any other letter.
-    const narrow = (text: string) =>
-      Array.from(text).reduce((sum, char) => sum + (char === 'i' ? 0.25 : 1), 0);
     const text = 'iiiiSECRET';
     const [uniform] = find([run(text, 0, 100)], 'secret');
     const [measured] = find([run(text, 0, 100)], 'secret', narrow);
@@ -418,8 +421,9 @@ describe('flattening', () => {
   });
 });
 
+const names = (text: string) => [...contentNames(encode(text))].toSorted();
+
 describe('contentNames', () => {
-  const names = (text: string) => [...contentNames(encode(text))].toSorted();
 
   it('reads every name the instructions use', () => {
     expect(names('q /GS0 gs /Im1 Do Q BT /F1 12 Tf (Hi) Tj ET /Fm2 Do')).toEqual([
@@ -481,6 +485,9 @@ const SECRET = 'TOPSECRET 123-45-6789';
 const HIDDEN = 'HIDDEN-IN-A-FORM';
 const PHOTO = 'PHOTOGRAPH-OF-A-PASSPORT';
 
+const text = (line: string) =>
+    `BT /F1 18 Tf 60 700 Td (${line}) Tj ET q 20 0 0 20 60 40 cm /Logo Do Q`;
+
 /**
  * Three pages that share one resources dictionary, as many writers save them.
  * Page 2 is the sensitive one: its text is SECRET, and it alone draws a form
@@ -529,8 +536,6 @@ async function sharedResources(options: { compress?: boolean } = {}): Promise<Ui
       XObject: { Logo: logo, Photo: photo, Fm1: form },
     }),
   );
-  const text = (line: string) =>
-    `BT /F1 18 Tf 60 700 Td (${line}) Tj ET q 20 0 0 20 60 40 cm /Logo Do Q`;
   const bodies = [
     text('Public page one'),
     `${text(SECRET)} /Fm1 Do q 100 0 0 100 60 300 cm /Photo Do Q`,

@@ -30,6 +30,12 @@ import type { Options } from './options';
 import { fields } from './options';
 import { s } from './strings';
 
+const map = (rows: string[]) => ({
+  labels: Uint8Array.from(rows.join('').split('').map(Number)),
+  width: rows[0]!.length,
+  height: rows.length,
+});
+
 /* ------------------------------------------------------------------------ */
 /* Pictures to trace                                                         */
 /* ------------------------------------------------------------------------ */
@@ -397,6 +403,13 @@ describe('codeExcerpt', () => {
 
 const color = ([r, g, b]: Rgb): PaletteColor => ({ r, g, b, hex: hexOf([r, g, b]) });
 
+const rowOf = (labels: Uint8Array, width: number) => [...labels.subarray(0, width)];
+
+const run = (label: number, length: number) => Array.from({ length }, () => label);
+
+const text = (labels: Uint8Array, width: number) =>
+  [...labels].join('').match(new RegExp(`.{${width}}`, 'g'));
+
 describe('classify', () => {
   it('weighs brightness as the eye does', () => {
     expect(luma(255, 255, 255)).toBe(255);
@@ -557,8 +570,6 @@ describe('classify', () => {
       }
       return { labels, rgba, width, height };
     };
-    const rowOf = (labels: Uint8Array, width: number) => [...labels.subarray(0, width)];
-    const run = (label: number, length: number) => Array.from({ length }, () => label);
 
     it('removes the gray band a soft edge leaves between black and white', () => {
       const { labels, rgba, width, height } = strip([...run(1, 8), 3, 3, ...run(2, 8)]);
@@ -608,14 +619,6 @@ describe('classify', () => {
   });
 
   describe('despeckle', () => {
-    const map = (rows: string[]) => ({
-      labels: Uint8Array.from(rows.join('').split('').map(Number)),
-      width: rows[0]!.length,
-      height: rows.length,
-    });
-    const text = (labels: Uint8Array, width: number) =>
-      [...labels].join('').match(new RegExp(`.{${width}}`, 'g'));
-
     it('merges a small blob into what surrounds it', () => {
       const { labels, width, height } = map(['11111', '11211', '11111', '11111']);
       expect(text(despeckle(labels, width, height, 2), width)).toEqual([
@@ -687,12 +690,6 @@ describe('classify', () => {
 /* ------------------------------------------------------------------------ */
 
 describe('traceContours', () => {
-  const map = (rows: string[]) => ({
-    labels: Uint8Array.from(rows.join('').split('').map(Number)),
-    width: rows[0]!.length,
-    height: rows.length,
-  });
-
   it('walks a single pixel clockwise', () => {
     const { segments, loops } = traceContours(Uint8Array.from([1]), 1, 1);
     expect(segments).toHaveLength(1);
@@ -783,13 +780,14 @@ describe('traceContours', () => {
   });
 });
 
+const ring = (labels: Uint8Array, width: number, height: number) =>
+  traceContours(labels, width, height).segments[0]!;
+
 /* ------------------------------------------------------------------------ */
 /* Lines and curves                                                          */
 /* ------------------------------------------------------------------------ */
 
 describe('curves', () => {
-  const ring = (labels: Uint8Array, width: number, height: number) =>
-    traceContours(labels, width, height).segments[0]!;
   const fit = { tolerance: 0.6, smoothing: 0.5, unit: 1, width: 100, height: 100 };
 
   it('keeps the exact corners of a rectangle', () => {
@@ -1034,6 +1032,11 @@ describe('traceImage: holes', () => {
   });
 });
 
+const pointsOf = (subpath: Command[]) =>
+  subpath.flatMap((command) =>
+    command.letter !== 'Z' ? [command.values.slice(-2).join(',')] : [],
+  );
+
 describe('traceImage: color', () => {
   it('draws each color once, the largest area first, with exact colors', () => {
     const result = traceImage(donutOnWhite, DEFAULTS);
@@ -1058,10 +1061,6 @@ describe('traceImage: color', () => {
 
   it('makes neighbors share one edge: the hole in the ground is the ring’s outline, reversed', () => {
     const { groups } = parseSvg(traceImage(donutOnWhite, DEFAULTS).svg);
-    const pointsOf = (subpath: Command[]) =>
-      subpath.flatMap((command) =>
-        command.letter !== 'Z' ? [command.values.slice(-2).join(',')] : [],
-      );
     const groundHole = pointsOf(groups[0]!.paths[0]!.subpaths[1]!);
     const ringOutline = pointsOf(groups[1]!.paths[0]!.subpaths[0]!);
     expect(new Set(groundHole)).toEqual(new Set(ringOutline));
@@ -1277,8 +1276,9 @@ describe('traceImage: despeckle', () => {
   });
 });
 
+const inDisc = (x: number, y: number) => Math.hypot(x - 50, y - 50) < 36;
+
 describe('traceImage: smoothing and detail', () => {
-  const inDisc = (x: number, y: number) => Math.hypot(x - 50, y - 50) < 36;
   const disc = picture(
     100,
     100,
@@ -1368,34 +1368,35 @@ describe('traceImage: smoothing and detail', () => {
   });
 });
 
-describe('traceImage: staying true to the pixels', () => {
-  /** A map of blobby regions, the same every run. */
-  function blobs(width: number, height: number, kinds: number, seed: number) {
-    let state = seed;
-    const random = () => {
-      state = (state * 1664525 + 1013904223) >>> 0;
-      return state / 4294967296;
-    };
-    const centers = Array.from({ length: kinds * 3 }, (_, index) => ({
-      x: random() * width,
-      y: random() * height,
-      kind: index % kinds,
-    }));
-    const palette: Rgb[] = [RED, BLUE, GREEN, WHITE, BLACK, [240, 200, 40]];
-    const kindAt = (x: number, y: number) => {
-      let best = centers[0]!;
-      for (const center of centers) {
-        if (Math.hypot(center.x - x, center.y - y) < Math.hypot(best.x - x, best.y - y)) {
-          best = center;
-        }
+/** A map of blobby regions, the same every run. */
+function blobs(width: number, height: number, kinds: number, seed: number) {
+  let state = seed;
+  const random = () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+  const centers = Array.from({ length: kinds * 3 }, (_, index) => ({
+    x: random() * width,
+    y: random() * height,
+    kind: index % kinds,
+  }));
+  const palette: Rgb[] = [RED, BLUE, GREEN, WHITE, BLACK, [240, 200, 40]];
+  const kindAt = (x: number, y: number) => {
+    let best = centers[0]!;
+    for (const center of centers) {
+      if (Math.hypot(center.x - x, center.y - y) < Math.hypot(best.x - x, best.y - y)) {
+        best = center;
       }
-      return best.kind;
-    };
-    return {
-      image: picture(width, height, (x, y) => solid(palette[kindAt(x + 0.5, y + 0.5)]!)),
-      hexAt: (x: number, y: number) => hexOf(palette[kindAt(x + 0.5, y + 0.5)]!),
-    };
-  }
+    }
+    return best.kind;
+  };
+  return {
+    image: picture(width, height, (x, y) => solid(palette[kindAt(x + 0.5, y + 0.5)]!)),
+    hexAt: (x: number, y: number) => hexOf(palette[kindAt(x + 0.5, y + 0.5)]!),
+  };
+}
+
+describe('traceImage: staying true to the pixels', () => {
 
   it('redraws every pixel exactly at full detail with straight edges', () => {
     for (const seed of [1, 2, 3, 4]) {
@@ -1565,6 +1566,11 @@ describe('traceImage: empty and hostile input', () => {
   }, 20_000);
 });
 
+const shown = (mode: string) =>
+  Object.entries(fields)
+    .filter(([, definition]) => !definition.when || definition.when({ mode }))
+    .map(([key]) => key);
+
 describe('the options', () => {
   it('start from the values the tests call the defaults', () => {
     const starting = Object.fromEntries(
@@ -1574,10 +1580,6 @@ describe('the options', () => {
   });
 
   it('show only the controls of the chosen mode', () => {
-    const shown = (mode: string) =>
-      Object.entries(fields)
-        .filter(([, definition]) => !definition.when || definition.when({ mode }))
-        .map(([key]) => key);
     expect(shown('color')).toEqual([
       'mode',
       'colors',

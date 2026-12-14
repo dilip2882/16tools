@@ -328,6 +328,19 @@ function harness(sentences: string[], complete = true) {
   return { queue, spoken, calls, advance, source, states, last, pending };
 }
 
+// As the Web Speech API defines it: cancel() leaves a paused engine
+// paused, and an utterance spoken then waits for resume().
+const pausedAtLastSpeak = (calls: string[]) => {
+  let paused = false;
+  let atSpeak = false;
+  for (const call of calls) {
+    if (call === 'pause') paused = true;
+    else if (call === 'resume') paused = false;
+    else if (call.startsWith('speak:')) atSpeak = paused;
+  }
+  return atSpeak;
+};
+
 describe('ReadingQueue', () => {
   it('reads sentence after sentence and finishes', () => {
     const h = harness(['One.', 'Two.']);
@@ -548,18 +561,6 @@ describe('ReadingQueue', () => {
   });
 
   it('never speaks into an engine left paused, whatever ends the pause', () => {
-    // As the Web Speech API defines it: cancel() leaves a paused engine
-    // paused, and an utterance spoken then waits for resume().
-    const pausedAtLastSpeak = (calls: string[]) => {
-      let paused = false;
-      let atSpeak = false;
-      for (const call of calls) {
-        if (call === 'pause') paused = true;
-        else if (call === 'resume') paused = false;
-        else if (call.startsWith('speak:')) atSpeak = paused;
-      }
-      return atSpeak;
-    };
     const confirmed = (h: ReturnType<typeof harness>) => {
       h.queue.play();
       h.last().events.onStart();

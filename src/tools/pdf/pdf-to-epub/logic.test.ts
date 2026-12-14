@@ -103,6 +103,13 @@ describe('isPageNumber', () => {
   });
 });
 
+const make = (count: number, repeated: number) =>
+  Array.from({ length: count }, (_, i) =>
+    page(i + 1, [`Distinct body ${word(i)} with plenty of words in it`], {
+      header: i < repeated ? 'Running Title' : undefined,
+    }),
+  );
+
 describe('dropFurniture', () => {
   it('drops repeated headers and page-number footers and keeps the body', () => {
     const pages = [1, 2, 3, 4, 5].map((n) =>
@@ -132,12 +139,6 @@ describe('dropFurniture', () => {
   });
 
   it('needs at least 3 pages and one page in five for a repeated line', () => {
-    const make = (count: number, repeated: number) =>
-      Array.from({ length: count }, (_, i) =>
-        page(i + 1, [`Distinct body ${word(i)} with plenty of words in it`], {
-          header: i < repeated ? 'Running Title' : undefined,
-        }),
-      );
     expect(dropFurniture(make(3, 2)).dropped).toBe(0);
     expect(dropFurniture(make(15, 3)).dropped).toBe(3);
     expect(dropFurniture(make(20, 3)).dropped).toBe(0);
@@ -293,13 +294,14 @@ describe('paragraphs', () => {
   });
 });
 
+const entry = (title: string, pageNumber: number, depth = 0, top: number | null = null) => ({
+  title,
+  page: pageNumber,
+  top,
+  depth,
+});
+
 describe('chapterBookmarks', () => {
-  const entry = (title: string, pageNumber: number, depth = 0, top: number | null = null) => ({
-    title,
-    page: pageNumber,
-    top,
-    depth,
-  });
 
   it('uses the top level when it has at least two entries', () => {
     const chosen = chapterBookmarks([entry('One', 1), entry('One.a', 2, 1), entry('Two', 5)], 10);

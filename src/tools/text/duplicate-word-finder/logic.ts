@@ -27,10 +27,11 @@ function safeEnd(text: string, index: number): number {
     : Math.min(text.length, index);
 }
 
+const squash = (piece: string) => piece.replaceAll(/\s+/gu, ' ');
+
 function context(text: string, found: DoubledWord): string {
   const from = safeStart(text, found.start - CONTEXT);
   const to = safeEnd(text, found.end + CONTEXT);
-  const squash = (piece: string) => piece.replaceAll(/\s+/gu, ' ');
   let before = squash(text.slice(from, found.start));
   let after = squash(text.slice(found.end, to));
   // Drop a word cut in half at either edge.

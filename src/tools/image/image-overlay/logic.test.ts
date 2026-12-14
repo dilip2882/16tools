@@ -21,6 +21,13 @@ const at = (options: Partial<Parameters<typeof planOverlay>[2]> = {}) =>
     DESKTOP,
   );
 
+const centre = (position: string) => {
+  const plan = at({ position: position as never }).top!;
+  return [plan.centerX, plan.centerY];
+};
+
+const lumOf = (c: number[]) => 0.3 * c[0]! + 0.59 * c[1]! + 0.11 * c[2]!;
+
 describe('planOverlay', () => {
   it('keeps the base picture’s size', () => {
     expect(at()).toMatchObject({ width: 1000, height: 500, scale: 1 });
@@ -32,10 +39,6 @@ describe('planOverlay', () => {
   });
 
   it('anchors at each of the nine positions', () => {
-    const centre = (position: string) => {
-      const plan = at({ position: position as never }).top!;
-      return [plan.centerX, plan.centerY];
-    };
     expect(centre('top-left')).toEqual([100, 50]);
     expect(centre('top')).toEqual([500, 50]);
     expect(centre('top-right')).toEqual([900, 50]);
@@ -209,9 +212,10 @@ describe('blendPixel, worked by hand from the W3C compositing formulas', () => {
   });
 });
 
+const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 6));
+
 describe('blendColor, properties', () => {
   const backdrop: [number, number, number] = [0.8, 0.3, 0.1];
-  const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i]!, 6));
 
   it('white is neutral for multiply and black for screen', () => {
     close(blendColor('multiply', backdrop, [1, 1, 1]), backdrop);
@@ -229,12 +233,10 @@ describe('blendColor, properties', () => {
   it('luminosity keeps the backdrop’s hue and takes the source’s brightness', () => {
     const grey = blendColor('luminosity', [0.5, 0.5, 0.5], [0.9, 0.9, 0.9]);
     close(grey, [0.9, 0.9, 0.9]);
-    const lumOf = (c: number[]) => 0.3 * c[0]! + 0.59 * c[1]! + 0.11 * c[2]!;
     expect(lumOf(blendColor('luminosity', backdrop, [0.2, 0.2, 0.2]))).toBeCloseTo(0.2, 6);
   });
 
   it('color on a grey backdrop keeps the grey’s brightness', () => {
-    const lumOf = (c: number[]) => 0.3 * c[0]! + 0.59 * c[1]! + 0.11 * c[2]!;
     expect(lumOf(blendColor('color', [0.4, 0.4, 0.4], [1, 0, 0]))).toBeCloseTo(0.4, 6);
     expect(lumOf(blendColor('hue', backdrop, [0, 0, 1]))).toBeCloseTo(lumOf(backdrop), 6);
   });

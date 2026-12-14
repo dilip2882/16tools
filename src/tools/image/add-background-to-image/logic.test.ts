@@ -154,10 +154,12 @@ describe('countTransparent', () => {
   });
 });
 
+/** A 21 × 1 strip: transparent on the left, opaque from column 10. */
+const strip = () => rgba(Array.from({ length: 21 }, (_, x) => (x < 10 ? 0 : 255)));
+
+const alphas = (data: Uint8ClampedArray) => Array.from(data.filter((_, i) => i % 4 === 3));
+
 describe('featherAlpha', () => {
-  /** A 21 × 1 strip: transparent on the left, opaque from column 10. */
-  const strip = () => rgba(Array.from({ length: 21 }, (_, x) => (x < 10 ? 0 : 255)));
-  const alphas = (data: Uint8ClampedArray) => Array.from(data.filter((_, i) => i % 4 === 3));
 
   it('does nothing when off', () => {
     const data = strip();
@@ -195,22 +197,23 @@ describe('featherAlpha', () => {
   });
 });
 
-describe('feathering, as the page describes it', () => {
-  /** Distance in from a straight cut edge at which alpha is back to 250 of 255. */
-  function fadeWidth(sigma: number): { edge: number; width: number } {
-    const columns = 600;
-    const rows = 3;
-    const cut = 200;
-    const data = new Uint8ClampedArray(columns * rows * 4);
-    for (let index = 0; index < columns * rows; index += 1) {
-      data[index * 4 + 3] = index % columns < cut ? 0 : 255;
-    }
-    featherAlpha(data, columns, rows, sigma);
-    const alpha = (x: number) => data[(columns + x) * 4 + 3]!;
-    let x = cut;
-    while (alpha(x) < 250) x += 1;
-    return { edge: alpha(cut), width: x - cut };
+/** Distance in from a straight cut edge at which alpha is back to 250 of 255. */
+function fadeWidth(sigma: number): { edge: number; width: number } {
+  const columns = 600;
+  const rows = 3;
+  const cut = 200;
+  const data = new Uint8ClampedArray(columns * rows * 4);
+  for (let index = 0; index < columns * rows; index += 1) {
+    data[index * 4 + 3] = index % columns < cut ? 0 : 255;
   }
+  featherAlpha(data, columns, rows, sigma);
+  const alpha = (x: number) => data[(columns + x) * 4 + 3]!;
+  let x = cut;
+  while (alpha(x) < 250) x += 1;
+  return { edge: alpha(cut), width: x - cut };
+}
+
+describe('feathering, as the page describes it', () => {
 
   it('fades the edge over the share of the shorter side the FAQ states', () => {
     const answer = meta.faq?.find((item) => /feathering/.test(item.q))?.a ?? '';

@@ -115,6 +115,16 @@ describe('patterns', () => {
   });
 });
 
+const crossings = (samples: Float32Array) => {
+  let count = 0;
+  for (let n = 1; n < samples.length; n += 1) {
+    if ((samples[n - 1] ?? 0) < 0 !== (samples[n] ?? 0) < 0) count += 1;
+  }
+  return count / (samples.length / 48_000);
+};
+
+const ones = () => new Float32Array(4800).fill(1);
+
 describe('sounds', () => {
   it.each(KITS)('%s kit: every hit is finite, peaks at its level and ends in silence', (kit) => {
     const hits = synthesizeKit(kit, 44_100);
@@ -141,19 +151,11 @@ describe('sounds', () => {
   it('makes a kick whose energy is low and a hat whose energy is high', () => {
     const kick = synthesizeHit('kick', 'analog', 48_000);
     const hat = synthesizeHit('closedHat', 'analog', 48_000);
-    const crossings = (samples: Float32Array) => {
-      let count = 0;
-      for (let n = 1; n < samples.length; n += 1) {
-        if ((samples[n - 1] ?? 0) < 0 !== (samples[n] ?? 0) < 0) count += 1;
-      }
-      return count / (samples.length / 48_000);
-    };
     expect(crossings(kick)).toBeLessThan(400);
     expect(crossings(hat)).toBeGreaterThan(8000);
   });
 
   it('filters: a lowpass passes DC and a highpass blocks it', () => {
-    const ones = () => new Float32Array(4800).fill(1);
     expect(applyFilter(ones(), biquad('lowpass', 1000, 0.707, 48_000)).at(-1)).toBeCloseTo(1, 4);
     expect(applyFilter(ones(), biquad('highpass', 1000, 0.707, 48_000)).at(-1)).toBeCloseTo(0, 4);
   });

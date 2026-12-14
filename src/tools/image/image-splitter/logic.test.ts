@@ -102,6 +102,16 @@ describe('autoSlideCount', () => {
   });
 });
 
+// Limited by width: 3240 / 4000 = 0.81, so 810 tall, centred with 135 px above and below.
+const round = (v: number) => Math.round(v * 1e6) / 1e6;
+
+const near = (rect: { x: number; y: number; width: number; height: number }) => ({
+  x: round(rect.x),
+  y: round(rect.y),
+  width: round(rect.width),
+  height: round(rect.height),
+});
+
 describe('planSlides', () => {
   it('lays an exact 3240 × 1350 panorama on three 4:5 slides with nothing cropped', () => {
     const plan = planSlides({ width: 3240, height: 1350 }, slideOptions());
@@ -146,14 +156,6 @@ describe('planSlides', () => {
       { width: 4000, height: 1000 },
       slideOptions({ slideSize: 'square', count: 'set', slides: 3, fit: 'pad' }),
     );
-    // Limited by width: 3240 / 4000 = 0.81, so 810 tall, centred with 135 px above and below.
-    const round = (v: number) => Math.round(v * 1e6) / 1e6;
-    const near = (rect: { x: number; y: number; width: number; height: number }) => ({
-      x: round(rect.x),
-      y: round(rect.y),
-      width: round(rect.width),
-      height: round(rect.height),
-    });
     expect(near(plan.draw)).toEqual({ x: 0, y: 135, width: 3240, height: 810 });
     expect(near(plan.kept)).toEqual({ x: 0, y: 0, width: 4000, height: 1000 });
     expect(plan.seams[0]).toBeCloseTo(1333.3333, 3);

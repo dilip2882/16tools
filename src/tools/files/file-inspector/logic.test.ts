@@ -7,6 +7,8 @@ import { s } from './strings';
 
 const enc = new TextEncoder();
 
+const text = (value: string, complete = true) => detect(enc.encode(value), undefined, complete);
+
 /** Bytes from a mix of numbers and ASCII strings. */
 function bytes(...parts: (number | string | number[] | Uint8Array)[]): Uint8Array {
   const out: number[] = [];
@@ -138,6 +140,8 @@ describe('detectType: audio and video', () => {
   });
 });
 
+const zipOf = (files: Record<string, Uint8Array>) => zipSync(files, { level: 0 });
+
 describe('detectType: documents, archives and containers', () => {
   it('recognises PDF, PostScript, RTF and OLE files', () => {
     expect(detect(enc.encode('%PDF-1.7\n'))).toBe('pdf');
@@ -147,7 +151,6 @@ describe('detectType: documents, archives and containers', () => {
   });
 
   it('tells ZIP-based formats apart by the names they store', () => {
-    const zipOf = (files: Record<string, Uint8Array>) => zipSync(files, { level: 0 });
     expect(detect(zipOf({ 'a.txt': strToU8('hi') }))).toBe('zip');
     const docx = zipOf({
       '[Content_Types].xml': strToU8('<Types/>'),
@@ -246,8 +249,6 @@ describe('detectType: fonts, programs and data', () => {
 });
 
 describe('detectType: text', () => {
-  const text = (value: string, complete = true) => detect(enc.encode(value), undefined, complete);
-
   it('recognises JSON, XML, SVG, HTML and scripts', () => {
     expect(text('  {"a": [1, 2, "ü"]}\n')).toBe('json');
     expect(text('[1,2')).toBe('text');
@@ -298,12 +299,13 @@ describe('compareExtension', () => {
   });
 });
 
+const facts = (b: Uint8Array, tail = b, size = b.length) => {
+  const type = detectType(b, tail, true);
+  if (!type) throw new Error('not detected');
+  return Object.fromEntries(readFacts(type, b, tail, size).map((f) => [f.label, f.value]));
+};
+
 describe('readFacts', () => {
-  const facts = (b: Uint8Array, tail = b, size = b.length) => {
-    const type = detectType(b, tail, true);
-    if (!type) throw new Error('not detected');
-    return Object.fromEntries(readFacts(type, b, tail, size).map((f) => [f.label, f.value]));
-  };
 
   it('reads PNG dimensions and color type', () => {
     expect(facts(PNG)).toMatchObject({
@@ -449,13 +451,14 @@ describe('readFacts', () => {
   });
 });
 
+const file = (name: string, size: number, lastModified = Date.UTC(2026, 0, 31, 14, 5)) => ({
+  name,
+  size,
+  lastModified,
+  browserType: '',
+});
+
 describe('inspectFile', () => {
-  const file = (name: string, size: number, lastModified = Date.UTC(2026, 0, 31, 14, 5)) => ({
-    name,
-    size,
-    lastModified,
-    browserType: '',
-  });
 
   it('confirms a matching extension with a full report', () => {
     const r = inspectFile(file('photo.PNG', PNG.length), PNG, PNG, { view: 'full' });
@@ -524,8 +527,6 @@ describe('utcDate', () => {
 });
 
 describe('detectType: text that starts like a font signature', () => {
-  const text = (value: string) => detect(enc.encode(value), undefined, true);
-
   it('does not call text that starts with "true" a TrueType font', () => {
     expect(text('true,false,true\nfalse,true,false\n')).toBe('text');
     expect(text('true story: notes from the trip\n')).toBe('text');

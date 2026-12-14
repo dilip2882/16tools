@@ -18,6 +18,8 @@ import { s } from './strings';
 const mono: Measure = (text, font) => Array.from(text).length * (font.startsWith('20px') ? 10 : 7);
 const inputs = (over: Partial<Inputs> = {}): Inputs => ({ ...defaultValues(fields), ...over });
 
+const width: Measure = (value) => graphemes(value).length * 10;
+
 describe('fitText', () => {
   it('leaves a text that fits alone, including exactly at the limit', () => {
     expect(fitText('abcde', 50, TITLE_FONT, mono)).toEqual({
@@ -46,7 +48,6 @@ describe('fitText', () => {
 
   it('never splits an emoji or an accented letter', () => {
     const text = '👩‍👩‍👧'.repeat(7);
-    const width: Measure = (value) => graphemes(value).length * 10;
     const fit = fitText(text, 60, TITLE_FONT, width);
     expect(fit.shown).toBe('👩‍👩‍👧👩‍👩‍👧 ...');
     expect(graphemes('éclair')).toHaveLength(6);

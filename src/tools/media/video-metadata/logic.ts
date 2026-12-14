@@ -155,6 +155,8 @@ export function containerName(kind: ContainerKind): string {
   return CONTAINER_NAMES[kind];
 }
 
+const pad = (n: number, width = 2) => String(n).padStart(width, '0');
+
 /** `h:mm:ss.mmm`, or `m:ss.mmm` under an hour. Rounded to the millisecond. */
 export function formatClock(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return s.notRecorded;
@@ -165,7 +167,6 @@ export function formatClock(seconds: number): string {
   const totalMinutes = Math.floor(totalSeconds / 60);
   const min = totalMinutes % 60;
   const hours = Math.floor(totalMinutes / 60);
-  const pad = (n: number, width = 2) => String(n).padStart(width, '0');
   const tail = `${pad(sec)}.${pad(ms, 3)}`;
   return hours > 0 ? `${hours}:${pad(min)}:${tail}` : `${totalMinutes}:${tail}`;
 }

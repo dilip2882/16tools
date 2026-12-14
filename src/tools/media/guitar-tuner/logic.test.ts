@@ -49,9 +49,10 @@ describe('notes and frequencies', () => {
   });
 });
 
+const labels = (id: keyof typeof TUNINGS) => tuningStrings(id, 440).map((s) => s.label);
+
 describe('tunings', () => {
   it('has the open strings players expect', () => {
-    const labels = (id: keyof typeof TUNINGS) => tuningStrings(id, 440).map((s) => s.label);
     expect(labels('guitar-standard')).toEqual(['E2', 'A2', 'D3', 'G3', 'B3', 'E4']);
     expect(labels('guitar-half-down')).toEqual(['E♭2', 'A♭2', 'D♭3', 'G♭3', 'B♭3', 'E♭4']);
     expect(labels('guitar-drop-d')).toEqual(['D2', 'A2', 'D3', 'G3', 'B3', 'E4']);
@@ -79,6 +80,8 @@ describe('tunings', () => {
     expect(options.toSorted()).toEqual(Object.keys(TUNINGS).toSorted());
   });
 });
+
+const at = (cents: number) => 440 * 2 ** (cents / 1200);
 
 describe('readPitch', () => {
   it('reads a note in chromatic mode against the nearest semitone', () => {
@@ -134,7 +137,6 @@ describe('readPitch', () => {
   });
 
   it('agrees with the number it shows at the in-tune boundary', () => {
-    const at = (cents: number) => 440 * 2 ** (cents / 1200);
     expect(readPitch(at(IN_TUNE_CENTS + 0.4), 'chromatic', 440)?.verdict).toBe('in-tune');
     expect(readPitch(at(IN_TUNE_CENTS + 0.6), 'chromatic', 440)?.verdict).toBe('sharp');
     expect(readPitch(at(-IN_TUNE_CENTS - 0.6), 'chromatic', 440)?.verdict).toBe('flat');

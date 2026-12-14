@@ -43,6 +43,16 @@ function stats(readout: Readout): string[] {
   return section?.kind === 'stats' ? section.stats.map((stat) => stat.value) : [];
 }
 
+const notes = (readout: Readout) =>
+  readout.sections.flatMap((item) => (item.kind === 'note' ? [item.text] : []));
+
+function statsByName(readout: Readout): Record<string, string> {
+  const section = readout.sections.find((item) => item.kind === 'stats');
+  return section?.kind === 'stats'
+    ? Object.fromEntries(section.stats.map((stat) => [stat.label, stat.value]))
+    : {};
+}
+
 describe('labels', () => {
   it('converts points to millimetres and inches', () => {
     expect(pageSizeLabel(595.28, 841.89)).toBe('210 × 297 mm (8.27 × 11.69 in)');
@@ -355,83 +365,21 @@ describe('buildReadout', () => {
   });
 });
 
+const bytesOf = (text: string) => Uint8Array.from(text, (c) => c.charCodeAt(0) & 255);
+
+async function plainPdf(edit?: (doc: PDFDocument) => void): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  doc.addPage();
+  edit?.(doc);
+  return doc.save({ useObjectStreams: false });
+}
+
 /*
  * The reports that were tools of their own: PDF Version Checker, PDF Font Inspector and PDF Color
  * Space Inspector are now this tool opened on their report. Each keeps its tests as they were.
  */
 describe('the Version report', () => {
   const buildReadout = buildVersionReadout;
-
-  const bytesOf = (text: string) => Uint8Array.from(text, (c) => c.charCodeAt(0) & 255);
-
-  function rows(readout: Readout, title: string): Record<string, string> {
-    const section = readout.sections.find(
-      (item): item is Extract<ReadoutSection, { kind: 'rows' }> =>
-        item.kind === 'rows' && item.title === title,
-    );
-    return Object.fromEntries(section?.rows.map((row) => [row.label, row.value]) ?? []);
-  }
-
-  function stats(readout: Readout): Record<string, string> {
-    const section = readout.sections.find((item) => item.kind === 'stats');
-    return section?.kind === 'stats'
-      ? Object.fromEntries(section.stats.map((stat) => [stat.label, stat.value]))
-      : {};
-  }
-
-  const notes = (readout: Readout) =>
-    readout.sections.flatMap((item) => (item.kind === 'note' ? [item.text] : []));
-
-  async function plainPdf(edit?: (doc: PDFDocument) => void): Promise<Uint8Array> {
-    const doc = await PDFDocument.create();
-    doc.addPage();
-    edit?.(doc);
-    return doc.save({ useObjectStreams: false });
-  }
-
-  /** A file with a language, a PDF/A claim and an attachment, marked as encrypted. */
-  async function encryptedPdf(
-    parts: {
-      lang?: boolean;
-      xmp?: boolean;
-      clearXmp?: boolean;
-      info?: Record<string, string>;
-      v?: number;
-      xmpText?: string;
-    } = {},
-  ): Promise<Uint8Array> {
-    const { lang = true, xmp: withXmp = true, clearXmp = false, info, v = 4, xmpText } = parts;
-    const doc = await PDFDocument.create({ updateMetadata: false });
-    doc.addPage();
-    const { context } = doc;
-    if (lang) doc.catalog.set(PDFName.of('Lang'), PDFString.of('en-GB'));
-    const xmp =
-      '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
-      '<rdf:Description xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/" pdfaid:part="2" pdfaid:conformance="B"/>' +
-      '</rdf:RDF></x:xmpmeta>';
-    if (withXmp) {
-      doc.catalog.set(
-        PDFName.of('Metadata'),
-        context.register(context.stream(xmpText ?? xmp, { Type: 'Metadata', Subtype: 'XML' })),
-      );
-    }
-    await doc.attach(new Uint8Array(11), 'data.txt');
-    if (info) {
-      const entries = Object.entries(info).map(([key, value]) => [key, PDFString.of(value)]);
-      context.trailerInfo.Info = context.register(context.obj(Object.fromEntries(entries)));
-    }
-    context.trailerInfo.Encrypt = context.register(
-      context.obj({
-        Filter: 'Standard',
-        V: v,
-        R: v >= 4 ? 4 : 3,
-        Length: 128,
-        P: -3904,
-        ...(clearXmp && { EncryptMetadata: false }),
-      }),
-    );
-    return doc.save({ useObjectStreams: false });
-  }
 
   describe('checkVersion on real files', () => {
     it('says a value an encrypted file does not set is absent, not unreadable', async () => {
@@ -486,7 +434,7 @@ describe('the Version report', () => {
     it('reports a fresh pdf-lib file: 1.7, not encrypted, untagged, not linearized', async () => {
       const readout = await checkVersion(await plainPdf());
       expect(readout.summary).toEqual({ tone: 'info', text: 'This file is PDF 1.7.' });
-      expect(stats(readout)).toEqual({
+      expect(statsByName(readout)).toEqual({
         Version: '1.7',
         Encrypted: 'No',
         Tagged: 'No',
@@ -519,7 +467,7 @@ describe('the Version report', () => {
       const readout = await checkVersion(bytes);
       expect(readout.summary?.text).toBe('This file is PDF 2.0.');
       expect(rows(readout, 'Version')['Catalog override']).toBe('2.0');
-      expect(stats(readout).Tagged).toBe('Yes');
+      expect(statsByName(readout).Tagged).toBe('Yes');
       expect(rows(readout, 'Accessibility')).toEqual({
         Tagged: 'Yes: has a structure tree for screen readers',
         Language: 'ja-JP',
@@ -626,7 +574,7 @@ describe('the Version report', () => {
         'Text for screen readers': 'Allowed',
         'Inserting, rotating and deleting pages': 'Not allowed',
       });
-      expect(stats(readout).Tagged).toBe('Unknown');
+      expect(statsByName(readout).Tagged).toBe('Unknown');
       expect(
         notes(readout).some((text) => text.includes('cannot be read without the password')),
       ).toBe(true);
@@ -705,7 +653,7 @@ describe('the Version report', () => {
           linearization: { declaredLength: 2048, matchesFile: true, pageCount: 12 },
         },
       });
-      expect(stats(good)['Fast web view']).toBe('Yes');
+      expect(statsByName(good)['Fast web view']).toBe('Yes');
       expect(rows(good, 'Fast web view')).toEqual({
         Linearized: 'Yes: the first page can show before the whole file arrives',
         'Pages declared': '12',
@@ -718,7 +666,7 @@ describe('the Version report', () => {
           linearization: { declaredLength: 1000, matchesFile: false, pageCount: null },
         },
       });
-      expect(stats(stale)['Fast web view']).toBe('No');
+      expect(statsByName(stale)['Fast web view']).toBe('No');
       expect(rows(stale, 'Fast web view').Linearized).toContain('changed afterwards');
       const revisions = stale.sections.find(
         (item) => item.kind === 'rows' && item.title === 'Version',
@@ -733,46 +681,43 @@ describe('the Version report', () => {
   });
 });
 
+const font = (extra: Partial<FontFact> = {}): FontFact => ({
+  resourceName: 'F1',
+  baseFont: 'Helvetica',
+  subtype: 'Type1',
+  descendantSubtype: null,
+  encoding: { kind: 'named', name: 'WinAnsiEncoding' },
+  fontFile: null,
+  embedded: false,
+  subset: false,
+  standard14: true,
+  toUnicode: false,
+  pages: [1],
+  ...extra,
+});
+
+function table(readout: Readout): string[][] {
+  const section = readout.sections.find((item) => item.kind === 'table');
+  return section?.kind === 'table' ? section.rows : [];
+}
+
+const inspection = (fonts: FontFact[], truncated = false): PdfInspection => ({
+  header: {
+    version: '1.7',
+    headerOffset: 0,
+    byteLength: 100,
+    linearization: null,
+    revisions: 1,
+    encryption: null,
+  },
+  encrypted: false,
+  version: '1.7',
+  document: null,
+  resources: { fonts, images: [], colorSpaces: [], annotations: [], truncated },
+});
+
 describe('the Fonts report', () => {
   const buildReadout = buildFontsReadout;
-
-  const font = (extra: Partial<FontFact> = {}): FontFact => ({
-    resourceName: 'F1',
-    baseFont: 'Helvetica',
-    subtype: 'Type1',
-    descendantSubtype: null,
-    encoding: { kind: 'named', name: 'WinAnsiEncoding' },
-    fontFile: null,
-    embedded: false,
-    subset: false,
-    standard14: true,
-    toUnicode: false,
-    pages: [1],
-    ...extra,
-  });
-
-  function table(readout: Readout): string[][] {
-    const section = readout.sections.find((item) => item.kind === 'table');
-    return section?.kind === 'table' ? section.rows : [];
-  }
-
-  const notes = (readout: Readout) =>
-    readout.sections.flatMap((item) => (item.kind === 'note' ? [item.text] : []));
-
-  const inspection = (fonts: FontFact[], truncated = false): PdfInspection => ({
-    header: {
-      version: '1.7',
-      headerOffset: 0,
-      byteLength: 100,
-      linearization: null,
-      revisions: 1,
-      encryption: null,
-    },
-    encrypted: false,
-    version: '1.7',
-    document: null,
-    resources: { fonts, images: [], colorSpaces: [], annotations: [], truncated },
-  });
 
   describe('inspectFonts on real files', () => {
     it('lists a standard font drawn on two of three pages', async () => {
@@ -975,93 +920,75 @@ describe('the Fonts report', () => {
   });
 });
 
+const space = (family: string, extra: Partial<ColorSpaceFact> = {}): ColorSpaceFact => ({
+  family,
+  components: null,
+  base: null,
+  profile: null,
+  colors: null,
+  colorants: [],
+  ...extra,
+});
+
+const image = (extra: Partial<ImageFact> = {}): ImageFact => ({
+  width: 100,
+  height: 50,
+  bitsPerComponent: 8,
+  colorSpace: space('DeviceRGB', { components: 3 }),
+  filters: ['DCTDecode'],
+  stencilMask: false,
+  masked: false,
+  storedBytes: 1000,
+  pages: [1],
+  ...extra,
+});
+
+function colorInspection(resources: Partial<NonNullable<PdfInspection['resources']>>): PdfInspection {
+  return {
+    header: {
+      version: '1.7',
+      headerOffset: 0,
+      byteLength: 100,
+      linearization: null,
+      revisions: 1,
+      encryption: null,
+    },
+    encrypted: false,
+    version: '1.7',
+    document: {
+      catalogVersion: null,
+      pageCount: 1,
+      pageSizes: [],
+      tagged: false,
+      structureTree: false,
+      suspectTags: false,
+      language: null,
+      title: null,
+      author: null,
+      creator: null,
+      producer: null,
+      outlineItems: 0,
+      formFields: 0,
+      xfa: false,
+      javascript: false,
+      embeddedFiles: [],
+      outputIntents: [],
+      claims: { pdfa: null, pdfua: null, pdfx: null },
+      hasXmp: false,
+    },
+    resources: {
+      fonts: [],
+      images: [],
+      colorSpaces: [],
+      annotations: [],
+      truncated: false,
+      ...resources,
+    },
+  };
+}
+
 describe('the Color spaces report', () => {
   const buildReadout = buildColorsReadout;
-
-  const space = (family: string, extra: Partial<ColorSpaceFact> = {}): ColorSpaceFact => ({
-    family,
-    components: null,
-    base: null,
-    profile: null,
-    colors: null,
-    colorants: [],
-    ...extra,
-  });
-
-  const image = (extra: Partial<ImageFact> = {}): ImageFact => ({
-    width: 100,
-    height: 50,
-    bitsPerComponent: 8,
-    colorSpace: space('DeviceRGB', { components: 3 }),
-    filters: ['DCTDecode'],
-    stencilMask: false,
-    masked: false,
-    storedBytes: 1000,
-    pages: [1],
-    ...extra,
-  });
-
-  function inspection(resources: Partial<NonNullable<PdfInspection['resources']>>): PdfInspection {
-    return {
-      header: {
-        version: '1.7',
-        headerOffset: 0,
-        byteLength: 100,
-        linearization: null,
-        revisions: 1,
-        encryption: null,
-      },
-      encrypted: false,
-      version: '1.7',
-      document: {
-        catalogVersion: null,
-        pageCount: 1,
-        pageSizes: [],
-        tagged: false,
-        structureTree: false,
-        suspectTags: false,
-        language: null,
-        title: null,
-        author: null,
-        creator: null,
-        producer: null,
-        outlineItems: 0,
-        formFields: 0,
-        xfa: false,
-        javascript: false,
-        embeddedFiles: [],
-        outputIntents: [],
-        claims: { pdfa: null, pdfua: null, pdfx: null },
-        hasXmp: false,
-      },
-      resources: {
-        fonts: [],
-        images: [],
-        colorSpaces: [],
-        annotations: [],
-        truncated: false,
-        ...resources,
-      },
-    };
-  }
-
-  function tables(readout: Readout): Record<string, string[][]> {
-    return Object.fromEntries(
-      readout.sections.flatMap((item) =>
-        item.kind === 'table' && item.title ? [[item.title, item.rows]] : [],
-      ),
-    );
-  }
-
-  function stats(readout: Readout): Record<string, string> {
-    const section = readout.sections.find((item) => item.kind === 'stats');
-    return section?.kind === 'stats'
-      ? Object.fromEntries(section.stats.map((stat) => [stat.label, stat.value]))
-      : {};
-  }
-
-  const notes = (readout: Readout) =>
-    readout.sections.flatMap((item) => (item.kind === 'note' ? [item.text] : []));
 
   describe('colorSpaceLabel', () => {
     it('describes each family in words', () => {
@@ -1105,7 +1032,7 @@ describe('the Color spaces report', () => {
   describe('buildReadout', () => {
     it('counts images by model and notes RGB, mixing and spot inks', () => {
       const readout = buildReadout(
-        inspection({
+        colorInspection({
           images: [
             image(),
             image({ pages: [2, 3], colorSpace: space('ICCBased', { components: 4 }) }),
@@ -1125,7 +1052,7 @@ describe('the Color spaces report', () => {
         }),
       );
       expect(readout.summary?.text).toBe('4 images; color spaces found: RGB, CMYK, Gray, Spot.');
-      expect(stats(readout)).toEqual({ Images: '4', RGB: '1', CMYK: '1', Gray: '1', Spot: '1' });
+      expect(statsByName(readout)).toEqual({ Images: '4', RGB: '1', CMYK: '1', Gray: '1', Spot: '1' });
       expect(tables(readout).Images).toHaveLength(5);
       expect(tables(readout).Images?.[1]).toEqual([
         '2–3',
@@ -1147,7 +1074,7 @@ describe('the Color spaces report', () => {
 
     it('summarises annotations and warns only about ones that should mark the page', () => {
       const readout = buildReadout(
-        inspection({
+        colorInspection({
           annotations: [
             { subtype: 'Link', page: 1, flags: 0, hidden: false, printable: false },
             { subtype: 'Link', page: 2, flags: 4, hidden: false, printable: true },
@@ -1170,7 +1097,7 @@ describe('the Color spaces report', () => {
     });
 
     it('shows the output intent and caps the image table', () => {
-      const result = inspection({
+      const result = colorInspection({
         images: Array.from({ length: 501 }, (_, i) => image({ pages: [i + 1] })),
       });
       result.document?.outputIntents.push({
@@ -1181,7 +1108,7 @@ describe('the Color spaces report', () => {
       const readout = buildReadout(result);
       expect(tables(readout).Images).toHaveLength(500);
       expect(notes(readout)).toContain('The table shows the first 500 of 501 images.');
-      expect(stats(readout).Images).toBe('501');
+      expect(statsByName(readout).Images).toBe('501');
       expect(notes(readout).some((text) => text.startsWith('No output intent'))).toBe(false);
       const intent = readout.sections.find((item) => item.kind === 'rows');
       expect(intent?.kind === 'rows' && intent.rows.map((row) => row.value)).toEqual([
@@ -1192,13 +1119,13 @@ describe('the Color spaces report', () => {
     });
 
     it('explains an encrypted file it cannot read', () => {
-      const readout = buildReadout({ ...inspection({}), resources: null, document: null });
+      const readout = buildReadout({ ...colorInspection({}), resources: null, document: null });
       expect(readout.summary?.tone).toBe('warn');
       expect(readout.summary?.text).toContain('encrypted');
     });
 
     it('says when the walk stopped early', () => {
-      expect(notes(buildReadout(inspection({ truncated: true })))).toContain(
+      expect(notes(buildReadout(colorInspection({ truncated: true })))).toContain(
         'This PDF is very large; the walk through its resources stopped early, so these lists may be incomplete.',
       );
     });
@@ -1247,15 +1174,16 @@ describe('the Color spaces report', () => {
   });
 });
 
+async function samplePdf(pages = 2): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (let index = 0; index < pages; index++) doc.addPage().drawText('Hello', { font });
+  return doc.save();
+}
+
 describe('one PDF, four reports', () => {
   const VIEWS: View[] = ['structure', 'version', 'fonts', 'colors'];
 
-  async function samplePdf(pages = 2): Promise<Uint8Array> {
-    const doc = await PDFDocument.create();
-    const font = await doc.embedFont(StandardFonts.Helvetica);
-    for (let index = 0; index < pages; index++) doc.addPage().drawText('Hello', { font });
-    return doc.save();
-  }
 
   it('offers the four reports and starts on the structure', () => {
     expect(fields.view.options.map((option) => option.value)).toEqual(VIEWS);

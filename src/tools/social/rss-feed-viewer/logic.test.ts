@@ -276,8 +276,9 @@ describe('readFeed: errors', () => {
   });
 });
 
+const latin1 = (text: string) => Uint8Array.from(Array.from(text, (c) => c.charCodeAt(0)));
+
 describe('decodeFeedBytes', () => {
-  const latin1 = (text: string) => Uint8Array.from(Array.from(text, (c) => c.charCodeAt(0)));
 
   it('reads a file in the encoding its XML declaration names', () => {
     const bytes = latin1(

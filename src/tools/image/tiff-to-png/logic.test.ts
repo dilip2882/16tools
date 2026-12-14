@@ -284,6 +284,42 @@ describe('readTiff', () => {
   });
 });
 
+const grey = (bits: number, data: number[], photometric = 1) =>
+  buildTiff([
+    { width: 4, height: 1, bitsPerSample: [bits], photometric, strips: [new Uint8Array(data)] },
+  ]);
+
+const greys = (rgba: number[]) => rgba.filter((_, i) => i % 4 === 0);
+
+const page = (kind: number): FixturePage => ({
+  width: 1,
+  height: 1,
+  bitsPerSample: [8, 8, 8, 8],
+  photometric: 2,
+  extraSamples: [kind],
+  strips: [new Uint8Array([100, 50, 0, 128])],
+});
+
+const map = (bits: number) => {
+  const n = 2 ** bits;
+  const out = Array.from({ length: 3 * n }, () => 0);
+  out[1] = 65535; // index 1: red
+  if (n > 2) {
+    out[n + 2] = 65535; // index 2: green
+    out[2 * n + 3] = 65535; // index 3: blue
+  }
+  return out;
+};
+
+const palettePage = (bits: number, data: number[], width: number): FixturePage => ({
+  width,
+  height: 1,
+  bitsPerSample: [bits],
+  photometric: 3,
+  colorMap: map(bits),
+  strips: [new Uint8Array(data)],
+});
+
 describe('decoding: colour models and depths', () => {
   it('reads 8-bit RGB in either byte order', async () => {
     expect(await rgbaOf(buildTiff([rgbPage()]))).toEqual(RGB_ANSWER);
@@ -305,11 +341,6 @@ describe('decoding: colour models and depths', () => {
   });
 
   it('reads grey at 1, 2, 4, 8 and 16 bits, and WhiteIsZero', async () => {
-    const grey = (bits: number, data: number[], photometric = 1) =>
-      buildTiff([
-        { width: 4, height: 1, bitsPerSample: [bits], photometric, strips: [new Uint8Array(data)] },
-      ]);
-    const greys = (rgba: number[]) => rgba.filter((_, i) => i % 4 === 0);
     expect(greys(await rgbaOf(grey(1, [0b1010_0000])))).toEqual([255, 0, 255, 0]);
     expect(greys(await rgbaOf(grey(1, [0b1010_0000], 0)))).toEqual([0, 255, 0, 255]);
     expect(greys(await rgbaOf(grey(2, [0b00_01_10_11])))).toEqual([0, 85, 170, 255]);
@@ -335,14 +366,6 @@ describe('decoding: colour models and depths', () => {
   });
 
   it('reads RGBA, undoing associated (premultiplied) alpha', async () => {
-    const page = (kind: number): FixturePage => ({
-      width: 1,
-      height: 1,
-      bitsPerSample: [8, 8, 8, 8],
-      photometric: 2,
-      extraSamples: [kind],
-      strips: [new Uint8Array([100, 50, 0, 128])],
-    });
     expect(await rgbaOf(buildTiff([page(2)]))).toEqual([100, 50, 0, 128]);
     expect(await rgbaOf(buildTiff([page(1)]))).toEqual([199, 100, 0, 128]);
     // An extra sample of unspecified meaning is not transparency.
@@ -350,31 +373,13 @@ describe('decoding: colour models and depths', () => {
   });
 
   it('reads palette images at 1, 4 and 8 bits', async () => {
-    const map = (bits: number) => {
-      const n = 2 ** bits;
-      const out = Array.from({ length: 3 * n }, () => 0);
-      out[1] = 65535; // index 1: red
-      if (n > 2) {
-        out[n + 2] = 65535; // index 2: green
-        out[2 * n + 3] = 65535; // index 3: blue
-      }
-      return out;
-    };
-    const page = (bits: number, data: number[], width: number): FixturePage => ({
-      width,
-      height: 1,
-      bitsPerSample: [bits],
-      photometric: 3,
-      colorMap: map(bits),
-      strips: [new Uint8Array(data)],
-    });
-    expect(await rgbaOf(buildTiff([page(8, [0, 1, 2, 3], 4)]))).toEqual([
+    expect(await rgbaOf(buildTiff([palettePage(8, [0, 1, 2, 3], 4)]))).toEqual([
       0, 0, 0, 255, 255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255,
     ]);
-    expect(await rgbaOf(buildTiff([page(4, [0x01, 0x23], 4)]))).toEqual([
+    expect(await rgbaOf(buildTiff([palettePage(4, [0x01, 0x23], 4)]))).toEqual([
       0, 0, 0, 255, 255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255,
     ]);
-    expect(await rgbaOf(buildTiff([page(1, [0b0100_0000], 2)]))).toEqual([
+    expect(await rgbaOf(buildTiff([palettePage(1, [0b0100_0000], 2)]))).toEqual([
       0, 0, 0, 255, 255, 0, 0, 255,
     ]);
   });
@@ -416,9 +421,49 @@ describe('decoding: colour models and depths', () => {
   });
 });
 
+const grid = (width: number, height: number) =>
+  Uint8Array.from({ length: width * height }, (_, i) => i & 255);
+
+const identity = (tile: Uint8Array) => tile;
+
+/** A 20 × 18 grey image in 16 × 16 tiles: the right and bottom tiles hang over the edge. */
+function tiles(encode: (tile: Uint8Array) => Uint8Array, predictor = false): FixturePage {
+  const width = 20;
+  const height = 18;
+  const out: Uint8Array[] = [];
+  for (let ty = 0; ty < 2; ty += 1) {
+    for (let tx = 0; tx < 2; tx += 1) {
+      const tile = new Uint8Array(256);
+      for (let y = 0; y < 16; y += 1) {
+        for (let x = 0; x < 16; x += 1) {
+          const gx = tx * 16 + x;
+          const gy = ty * 16 + y;
+          tile[y * 16 + x] = gx < width && gy < height ? (gy * width + gx) & 255 : 77;
+        }
+      }
+      if (predictor) {
+        for (let y = 0; y < 16; y += 1) {
+          for (let x = 15; x > 0; x -= 1) {
+            tile[y * 16 + x] = ((tile[y * 16 + x] ?? 0) - (tile[y * 16 + x - 1] ?? 0)) & 255;
+          }
+        }
+      }
+      out.push(encode(tile));
+    }
+  }
+  return {
+    width,
+    height,
+    bitsPerSample: [8],
+    photometric: 1,
+    tile: { width: 16, height: 16 },
+    strips: out,
+    compression: encode === identity ? 1 : 5,
+    predictor: predictor ? 2 : undefined,
+  };
+}
+
 describe('decoding: layouts and compression', () => {
-  const grid = (width: number, height: number) =>
-    Uint8Array.from({ length: width * height }, (_, i) => i & 255);
 
   it('reads several strips, the last one short', async () => {
     const tiff = buildTiff([
@@ -435,43 +480,6 @@ describe('decoding: layouts and compression', () => {
     expect(greys).toEqual([...grid(3, 5)]);
   });
 
-  /** A 20 × 18 grey image in 16 × 16 tiles: the right and bottom tiles hang over the edge. */
-  function tiles(encode: (tile: Uint8Array) => Uint8Array, predictor = false): FixturePage {
-    const width = 20;
-    const height = 18;
-    const out: Uint8Array[] = [];
-    for (let ty = 0; ty < 2; ty += 1) {
-      for (let tx = 0; tx < 2; tx += 1) {
-        const tile = new Uint8Array(256);
-        for (let y = 0; y < 16; y += 1) {
-          for (let x = 0; x < 16; x += 1) {
-            const gx = tx * 16 + x;
-            const gy = ty * 16 + y;
-            tile[y * 16 + x] = gx < width && gy < height ? (gy * width + gx) & 255 : 77;
-          }
-        }
-        if (predictor) {
-          for (let y = 0; y < 16; y += 1) {
-            for (let x = 15; x > 0; x -= 1) {
-              tile[y * 16 + x] = ((tile[y * 16 + x] ?? 0) - (tile[y * 16 + x - 1] ?? 0)) & 255;
-            }
-          }
-        }
-        out.push(encode(tile));
-      }
-    }
-    return {
-      width,
-      height,
-      bitsPerSample: [8],
-      photometric: 1,
-      tile: { width: 16, height: 16 },
-      strips: out,
-      compression: encode === identity ? 1 : 5,
-      predictor: predictor ? 2 : undefined,
-    };
-  }
-  const identity = (tile: Uint8Array) => tile;
 
   it('reads tiles, clipping those that hang over the edge', async () => {
     const greys = (await rgbaOf(buildTiff([tiles(identity)]))).filter((_, i) => i % 4 === 0);
@@ -719,9 +727,10 @@ describe('hostile and damaged pages', () => {
   });
 });
 
+const problem = (page: Partial<FixturePage>, maxPixels = BIG) =>
+  pageProblem(readTiff(buildTiff([rgbPage(page)])).pages[0]!, maxPixels);
+
 describe('pageProblem: what cannot be converted, in words', () => {
-  const problem = (page: Partial<FixturePage>, maxPixels = BIG) =>
-    pageProblem(readTiff(buildTiff([rgbPage(page)])).pages[0]!, maxPixels);
 
   it('names compressions it cannot decode', () => {
     expect(problem({ compression: 34661 })).toBe(s.reasonCompression('JBIG'));
@@ -763,16 +772,17 @@ describe('pageProblem: what cannot be converted, in words', () => {
   });
 });
 
+const twoPages = (): Tiff =>
+  readTiff(
+    buildTiff([
+      rgbPage(),
+      rgbPage({ compression: 34661 }),
+      rgbPage(),
+      rgbPage({ photometric: 8 }),
+    ]),
+  );
+
 describe('planPages and summarize', () => {
-  const twoPages = (): Tiff =>
-    readTiff(
-      buildTiff([
-        rgbPage(),
-        rgbPage({ compression: 34661 }),
-        rgbPage(),
-        rgbPage({ photometric: 8 }),
-      ]),
-    );
 
   it('converts the pages it can and names the ones it cannot', () => {
     const plan = planPages(twoPages(), BIG);

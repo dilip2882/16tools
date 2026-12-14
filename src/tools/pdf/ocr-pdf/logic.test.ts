@@ -44,16 +44,17 @@ vi.mock('@/lib/vendor/pdfjs', () => ({
   },
 }));
 
+const chunk = (type: string, data: Buffer) => {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, crc]);
+};
+
 /** A real grey PNG, built here so the tests need no binary fixture. */
 function grayPng(width: number, height: number): Uint8Array {
-  const chunk = (type: string, data: Buffer) => {
-    const length = Buffer.alloc(4);
-    length.writeUInt32BE(data.length);
-    const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(crc32(body));
-    return Buffer.concat([length, body, crc]);
-  };
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
@@ -419,29 +420,30 @@ describe('placeWords', () => {
   });
 });
 
-describe('a searchable file, read back', () => {
-  /**
-   * Builds a scanned page, pretends the recogniser read words at known pixel
-   * places on the page as pdf.js would draw it, writes them, and reads the
-   * result with the site's own text extraction.
-   */
-  async function roundTrip(
-    setup: (page: ReturnType<PDFDocument['getPage']>) => void,
-    view: PageView,
-    lines: OcrLine[],
-  ) {
-    const scan = await scanPdfFromImage(grayPng(40, 50), 612, 792);
-    const source = await PDFDocument.load(scan);
-    setup(source.getPage(0));
-    const original = await source.save();
+/**
+ * Builds a scanned page, pretends the recogniser read words at known pixel
+ * places on the page as pdf.js would draw it, writes them, and reads the
+ * result with the site's own text extraction.
+ */
+async function roundTrip(
+  setup: (page: ReturnType<PDFDocument['getPage']>) => void,
+  view: PageView,
+  lines: OcrLine[],
+) {
+  const scan = await scanPdfFromImage(grayPng(40, 50), 612, 792);
+  const source = await PDFDocument.load(scan);
+  setup(source.getPage(0));
+  const original = await source.save();
 
-    const document = await openPdf(original);
-    const report = await writeInvisibleText(document, 0, placeWords(lines, view));
-    const output = await savePdf(document);
-    const text = await extractPdfText(output.slice());
-    const runs = (text.pages[0]?.runs ?? []).filter((run) => run.text.trim() !== '');
-    return { original, output, report, runs };
-  }
+  const document = await openPdf(original);
+  const report = await writeInvisibleText(document, 0, placeWords(lines, view));
+  const output = await savePdf(document);
+  const text = await extractPdfText(output.slice());
+  const runs = (text.pages[0]?.runs ?? []).filter((run) => run.text.trim() !== '');
+  return { original, output, report, runs };
+}
+
+describe('a searchable file, read back', () => {
 
   const words = [
     line(

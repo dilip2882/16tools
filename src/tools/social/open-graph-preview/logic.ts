@@ -161,13 +161,14 @@ export function prefersLargeImage(card: Card): boolean {
   return Boolean(card.image) && card.card !== 'summary';
 }
 
+const row = (label: string, value: string, from: string): ReadoutRow => ({
+  label,
+  value: value || s.notSet,
+  hint: from || undefined,
+  tone: value ? undefined : 'warn',
+});
+
 export function cardReadout(card: Card): Readout {
-  const row = (label: string, value: string, from: string): ReadoutRow => ({
-    label,
-    value: value || s.notSet,
-    hint: from || undefined,
-    tone: value ? undefined : 'warn',
-  });
   const listed = card.tags.slice(0, TABLE_LIMIT);
   const sections: ReadoutSection[] = [
     {

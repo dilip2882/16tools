@@ -458,12 +458,13 @@ describe('findPhoneNumbers', () => {
   });
 });
 
+const one = (text: string) => {
+  const phone = findPhoneNumbers(text)[0];
+  if (!phone) throw new Error('no phone');
+  return phone;
+};
+
 describe('toE164', () => {
-  const one = (text: string) => {
-    const phone = findPhoneNumbers(text)[0];
-    if (!phone) throw new Error('no phone');
-    return phone;
-  };
 
   it('keeps international numbers as they are', () => {
     expect(toE164(one('+44 20 7946 0958'), '', true)).toBe('+442079460958');
@@ -484,6 +485,9 @@ describe('toE164', () => {
     expect(toE164(one('123 456 789 012 345'), '44', true)).toBeNull();
   });
 });
+
+const runWithCountry = (countryCode: string) =>
+  extractPhoneNumbers('020 7946 0321', { ...phoneBase, format: 'e164', countryCode });
 
 describe('extractPhoneNumbers', () => {
   it('lists the sample as written, once each', () => {
@@ -548,12 +552,10 @@ describe('extractPhoneNumbers', () => {
   });
 
   it('refuses a country code that is not one', () => {
-    const run = (countryCode: string) =>
-      extractPhoneNumbers('020 7946 0321', { ...phoneBase, format: 'e164', countryCode });
-    expect(() => run('UK')).toThrow(ToolError);
-    expect(() => run('4444')).toThrow(s.badCountryCode);
-    expect(() => run('044')).toThrow(s.badCountryCode);
-    expect(run(' 44 ').output).toBe('+442079460321');
+    expect(() => runWithCountry('UK')).toThrow(ToolError);
+    expect(() => runWithCountry('4444')).toThrow(s.badCountryCode);
+    expect(() => runWithCountry('044')).toThrow(s.badCountryCode);
+    expect(runWithCountry(' 44 ').output).toBe('+442079460321');
   });
 
   it('ignores a bad country code when it is not used', () => {
@@ -576,6 +578,11 @@ describe('extractPhoneNumbers', () => {
     expect(performance.now() - started).toBeLessThan(3000);
   });
 });
+
+const shown = (find: Find, overrides: Partial<Options> = {}) =>
+  Object.entries(fields)
+    .filter(([, definition]) => isVisible(definition, { ...defaults, find, ...overrides }))
+    .map(([name]) => name);
 
 describe('one page, six finds', () => {
   const FINDS: Find[] = ['emails', 'urls', 'hashtags', 'mentions', 'numbers', 'phones'];
@@ -601,10 +608,6 @@ describe('one page, six finds', () => {
 
   it('offers every find, and shows each one only its own options', () => {
     expect(fields.find.options.map((option) => option.value)).toEqual(FINDS);
-    const shown = (find: Find, overrides: Partial<Options> = {}) =>
-      Object.entries(fields)
-        .filter(([, definition]) => isVisible(definition, { ...defaults, find, ...overrides }))
-        .map(([name]) => name);
     expect(shown('emails')).toEqual(['find', 'order', 'unique']);
     expect(shown('urls')).toEqual(['find', 'order', 'unique']);
     expect(shown('hashtags')).toEqual(['find', 'tallyOrder', 'counts', 'mergeCase']);

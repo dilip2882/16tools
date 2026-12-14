@@ -597,10 +597,11 @@ describe('planMotion', () => {
   });
 });
 
+// Every grapheme is 10 px wide at size 20, scaled with the size.
+const measure = (text: string, size: number) =>
+  Array.from(new Intl.Segmenter().segment(text)).length * size * 0.5;
+
 describe('planStamp and restingPosition', () => {
-  // Every grapheme is 10 px wide at size 20, scaled with the size.
-  const measure = (text: string, size: number) =>
-    Array.from(new Intl.Segmenter().segment(text)).length * size * 0.5;
   const base = {
     text: 'Hello',
     size: 10,
@@ -885,12 +886,13 @@ const ORANGE_ = [250, 128, 0];
 const MAGENTA_ = [255, 0, 255];
 const WHITE_ = [255, 255, 255];
 
+const fill = (n: number, v: number) => Array.from({ length: n }, () => v);
+
 /**
  * 8 × 6, five frames using every disposal, a local table, a transparent index and interlacing,
  * with delays of 0, 1, 2, 10 and 65535 hundredths.
  */
 function disposalGif(loop: number | null): Uint8Array {
-  const fill = (n: number, v: number) => Array.from({ length: n }, () => v);
   // Interlaced 3 × 5: rows blue, green, blue with a see-through middle, green, blue.
   const f2 = [2, 2, 2, 1, 1, 1, 2, 3, 2, 1, 1, 1, 2, 2, 2];
   const f4 = fill(48, 3);
@@ -929,12 +931,13 @@ function disposalGif(loop: number | null): Uint8Array {
   });
 }
 
+const at = (screen: number[][], x: number, y: number, rgb: number[]) => {
+  screen[y * 8 + x] = rgb;
+};
+
 /** What a viewer shows for each frame of `disposalGif`, worked out by hand, on `hole`. */
 function expectedScreens(hole: number[]): number[][][] {
   const base = () => Array.from({ length: 48 }, () => RED_);
-  const at = (screen: number[][], x: number, y: number, rgb: number[]) => {
-    screen[y * 8 + x] = rgb;
-  };
   const s0 = base();
   const s1 = base();
   for (let y = 1; y <= 2; y += 1) for (let x = 1; x <= 3; x += 1) at(s1, x, y, ORANGE_);
@@ -972,6 +975,22 @@ function worstDifference(actual: number[][], expected: number[][]): number {
   });
   return worst;
 }
+
+const frames = (n: number) =>
+  Array.from({ length: n }, () => ({ x: 0, y: 0, w: 1, h: 1, pixels: [n % 2], delayCs: 4 }));
+
+const gif = (frames: number, width: number, height: number) => ({
+  width,
+  height,
+  capped: false,
+  frames: Array.from({ length: frames }, () => null) as never[],
+});
+
+const make = (n: number) =>
+  handGif({ w: 1, h: 1, global: [RED_, GREEN_, RED_, RED_], loop: 0, frames: frames(n) });
+
+const run = (bytes: Uint8Array, to = 0) =>
+  addTextToGif(bytes, settings({ range: { from: 0, to } }), block(1, 1, MAGENTA_));
 
 describe('review: hand-made GIFs', () => {
   it('composes every disposal, local table, transparency and interlacing as a viewer does', async () => {
@@ -1108,8 +1127,6 @@ describe('review: hand-made GIFs', () => {
 
   it('refuses hostile files in words, before any picture is allocated', async () => {
     const tiny = { x: 0, y: 0, w: 1, h: 1, pixels: [0] };
-    const run = (bytes: Uint8Array) =>
-      addTextToGif(bytes, settings({ range: { from: 0, to: 0 } }), block(1, 1, MAGENTA_));
     const refusals: Uint8Array[] = [
       new TextEncoder().encode('GIF89a\u0001\u0002garbage that is not a screen'),
       // A logical screen of 65535 × 65535 with one tiny frame.
@@ -1143,8 +1160,6 @@ describe('review: hand-made GIFs', () => {
   });
 
   it('survives an LZW stream with no end code, a frame off the screen and a file cut short', async () => {
-    const run = (bytes: Uint8Array, to = 0) =>
-      addTextToGif(bytes, settings({ range: { from: 0, to } }), block(1, 1, MAGENTA_));
     // 600 bytes of literals and no end-of-information code for a 2 × 2 frame.
     const endless = handGif({
       w: 2,
@@ -1195,10 +1210,6 @@ describe('review: hand-made GIFs', () => {
   });
 
   it('takes exactly 1,000 frames and refuses 1,001', async () => {
-    const frames = (n: number) =>
-      Array.from({ length: n }, () => ({ x: 0, y: 0, w: 1, h: 1, pixels: [n % 2], delayCs: 4 }));
-    const make = (n: number) =>
-      handGif({ w: 1, h: 1, global: [RED_, GREEN_, RED_, RED_], loop: 0, frames: frames(n) });
     const ok = await addTextToGif(
       make(1000),
       settings({ range: { from: 0, to: 999 } }),
@@ -1209,12 +1220,6 @@ describe('review: hand-made GIFs', () => {
   });
 
   it('counts the memory budget as frames × screen area, as the FAQ example says', () => {
-    const gif = (frames: number, width: number, height: number) => ({
-      width,
-      height,
-      capped: false,
-      frames: Array.from({ length: frames }, () => null) as never[],
-    });
     expect(() => checkBudget(gif(300, 400, 250))).not.toThrow();
     expect(() => checkBudget(gif(301, 400, 250))).toThrow(ToolError);
     expect(() => checkBudget(gif(3, 4000, 2500))).not.toThrow();

@@ -79,9 +79,10 @@ export function toneSpec(options: Options, sampleRate = Number(options.sampleRat
   return spec;
 }
 
+const tidy = (value: number) => String(Math.round(value * 100) / 100).replace('.', '_');
+
 /** "tone-440hz-sine.wav", "sweep-20-20000hz-log.wav", "binaural-10hz-200hz.wav". */
 export function wavName(options: Options): string {
-  const tidy = (value: number) => String(Math.round(value * 100) / 100).replace('.', '_');
   if (options.mode === 'binaural') {
     return code`binaural-${tidy(options.beat)}hz-on-${tidy(options.carrier)}hz.wav`;
   }

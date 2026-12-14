@@ -179,6 +179,8 @@ function Rows({ rows, side }: { rows: readonly ViewRow[]; side: boolean }) {
   );
 }
 
+const sum = (lines: readonly number[]) => lines.reduce((whole, part) => whole + part, 0);
+
 export function TextPane({
   a,
   b,
@@ -210,7 +212,6 @@ export function TextPane({
   const count = all ? totals : (text?.pages[page - 1] ?? null);
   const identical = count !== null && count.added + count.removed + count.changed === 0;
   const ignoring = values.ignoreCase || values.ignoreWhitespace;
-  const sum = (lines: readonly number[]) => lines.reduce((whole, part) => whole + part, 0);
   const noText = text !== null && sum(text.linesA) + sum(text.linesB) === 0;
   const blankPage =
     text !== null && !all && (text.linesA[page - 1] ?? 0) + (text.linesB[page - 1] ?? 0) === 0;

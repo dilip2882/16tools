@@ -104,8 +104,9 @@ describe('splitFile', () => {
   });
 });
 
+const part = (name: string) => file(name, 'x');
+
 describe('orderParts', () => {
-  const part = (name: string) => file(name, 'x');
 
   it('sorts numbered parts and names the result after them', () => {
     const { parts, name } = orderParts(

@@ -51,6 +51,10 @@ describe('targetBytes', () => {
   });
 });
 
+// Quality 70 is oddly large; the answer must still fit.
+const encode: SizedEncoder = async (_size, quality) =>
+  new Blob([new Uint8Array(quality === 70 ? 90_000 : quality * 500)]);
+
 describe('fitToBytes', () => {
   it('keeps quality 100 at full size when that already fits, in one encode', async () => {
     const model = modelEncoder();
@@ -219,9 +223,6 @@ describe('fitToBytes', () => {
   });
 
   it('still returns a fitting file when the encoder is not monotonic', async () => {
-    // Quality 70 is oddly large; the answer must still fit.
-    const encode: SizedEncoder = async (_size, quality) =>
-      new Blob([new Uint8Array(quality === 70 ? 90_000 : quality * 500)]);
     const result = await fitToBytes(
       { width: 500, height: 500 },
       { maxBytes: 40_000, minQuality: 10, allowResize: false },

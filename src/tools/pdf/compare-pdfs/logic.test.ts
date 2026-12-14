@@ -313,17 +313,18 @@ describe('pageVerdicts and summarize', () => {
   });
 });
 
+const all = (scans: PageScan[]) =>
+  summarize(
+    pageVerdicts(
+      scans.length,
+      scans.length,
+      scans,
+      scans.map(() => NONE),
+      0,
+    ),
+  );
+
 describe('headline', () => {
-  const all = (scans: PageScan[]) =>
-    summarize(
-      pageVerdicts(
-        scans.length,
-        scans.length,
-        scans,
-        scans.map(() => NONE),
-        0,
-      ),
-    );
 
   it('says only that it is working until every page is compared', () => {
     expect(headline(all([scan(3)]), 'working')).toEqual({ tone: 'info', text: 'Comparing…' });
@@ -505,6 +506,12 @@ describe('compareTexts', () => {
   });
 });
 
+const page = (label: string, changed = false) =>
+  [
+    ...Array.from({ length: 6 }, (_, i) => `${label} line ${i + 1}`),
+    changed ? 'new end' : 'end',
+  ].join('\n');
+
 describe('rows on show', () => {
   const body = Array.from({ length: 12 }, (_, i) => `line ${i + 1}`);
   const edited = body.map((line, index) => (index === 5 ? 'line six' : line));
@@ -561,11 +568,6 @@ describe('rows on show', () => {
   });
 
   it('folds each page of the document by itself, and leaves out a page without changes', async () => {
-    const page = (label: string, changed = false) =>
-      [
-        ...Array.from({ length: 6 }, (_, i) => `${label} line ${i + 1}`),
-        changed ? 'new end' : 'end',
-      ].join('\n');
     const result = await compareTexts(
       [page('p1'), page('p2'), page('p3')],
       [page('p1', true), page('p2'), page('p3', true)],
@@ -639,31 +641,32 @@ describe('rows on show', () => {
   });
 });
 
+async function input(format: 'md' | 'txt'): Promise<[ReportInput, TextComparison]> {
+  const text = await compareTexts(
+    ['Agreement\nFee: 48,000\nTerm: 12 months', 'Signatures'],
+    ['Agreement\nFee: 52,500\nTerm: 12 months\nHosting included', 'Signatures'],
+    EXACT,
+  );
+  const verdicts = pageVerdicts(2, 2, [scan(25), scan(0)], text.pages, TOLERANCE.normal);
+  const rows = documentRows(text, false);
+  return [
+    {
+      format,
+      nameA: 'contract-v1.pdf',
+      nameB: 'contract-v2.pdf',
+      verdicts,
+      totals: textTotals(text),
+      sensitivity: 'normal',
+      options: EXACT,
+      scope: 'all',
+      rows,
+      totalRows: rows.length,
+    },
+    text,
+  ];
+}
+
 describe('buildReport', () => {
-  async function input(format: 'md' | 'txt'): Promise<[ReportInput, TextComparison]> {
-    const text = await compareTexts(
-      ['Agreement\nFee: 48,000\nTerm: 12 months', 'Signatures'],
-      ['Agreement\nFee: 52,500\nTerm: 12 months\nHosting included', 'Signatures'],
-      EXACT,
-    );
-    const verdicts = pageVerdicts(2, 2, [scan(25), scan(0)], text.pages, TOLERANCE.normal);
-    const rows = documentRows(text, false);
-    return [
-      {
-        format,
-        nameA: 'contract-v1.pdf',
-        nameB: 'contract-v2.pdf',
-        verdicts,
-        totals: textTotals(text),
-        sensitivity: 'normal',
-        options: EXACT,
-        scope: 'all',
-        rows,
-        totalRows: rows.length,
-      },
-      text,
-    ];
-  }
 
   it('writes a Markdown report with a page table and a diff block a page', async () => {
     const [report, text] = await input('md');

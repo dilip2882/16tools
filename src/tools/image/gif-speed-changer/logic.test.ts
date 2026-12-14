@@ -32,13 +32,14 @@ const PALETTE = [
   [255, 255, 255],
 ];
 
+const fill = (index: number) => new Uint8Array(12).fill(index);
+
 /**
  * A 4 × 3 GIF: a red frame, then a blue frame with a see-through hole, then a green one, with
  * delays 100, 50 and 30 ms and the given loop count (gifenc: 0 forever, -1 none, n repeats).
  */
 function makeGif(repeat = 0, delays = [100, 50, 30]): Uint8Array {
   const encoder = GIFEncoder();
-  const fill = (index: number) => new Uint8Array(12).fill(index);
   encoder.writeFrame(fill(0), 4, 3, { palette: PALETTE, delay: delays[0], repeat });
   const holed = fill(1);
   holed[5] = 3;
@@ -263,9 +264,10 @@ describe('retimeGif', () => {
   });
 });
 
+const pictures = (bytes: Uint8Array) =>
+  [...composeGif(readGif(bytes))].map((frame) => Array.from(frame.rgba));
+
 describe('rebuildGif', () => {
-  const pictures = (bytes: Uint8Array) =>
-    [...composeGif(readGif(bytes))].map((frame) => Array.from(frame.rgba));
 
   it('reverses the pictures exactly, transparency included, and keeps the loop count', async () => {
     const source = makeGif(2);
@@ -330,19 +332,21 @@ describe('rebuildGif', () => {
   });
 });
 
+const gradient = (count: number, transparentEvery = 0) => {
+  const rgba = new Uint8Array(count * 4);
+  for (let p = 0; p < count; p += 1) {
+    rgba.set(
+      [p & 0xff, (p >> 8) & 0xff, 7, transparentEvery && p % transparentEvery === 0 ? 0 : 255],
+      p * 4,
+    );
+  }
+  return rgba;
+};
+
+const fakeQuantize = (_rgba: Uint8Array, colors: number) =>
+  Array.from({ length: colors }, (_, index) => [index, 0, 7]);
+
 describe('indexFrame', () => {
-  const gradient = (count: number, transparentEvery = 0) => {
-    const rgba = new Uint8Array(count * 4);
-    for (let p = 0; p < count; p += 1) {
-      rgba.set(
-        [p & 0xff, (p >> 8) & 0xff, 7, transparentEvery && p % transparentEvery === 0 ? 0 : 255],
-        p * 4,
-      );
-    }
-    return rgba;
-  };
-  const fakeQuantize = (_rgba: Uint8Array, colors: number) =>
-    Array.from({ length: colors }, (_, index) => [index, 0, 7]);
 
   it('keeps up to 256 colours exactly', () => {
     const frame = indexFrame(gradient(256), 16, 16, fakeQuantize);
@@ -378,18 +382,20 @@ describe('indexFrame', () => {
   });
 });
 
+// A 2 × 1 picture with a two-colour global table; each image is two pixels of LZW data.
+const head = (version = '89a') => [
+  ...new TextEncoder().encode(`GIF${version}`),
+  2, 0, 1, 0, 0x80, 0, 0,
+  0, 0, 0, 255, 255, 255,
+];
+
+const control = (cs: number, flags = 0, transparent = 0) => [
+  0x21, 0xf9, 4, flags,
+  cs & 0xff, cs >> 8, transparent, 0,
+];
+
 describe('retimeGif on unusual block layouts', () => {
-  // A 2 × 1 picture with a two-colour global table; each image is two pixels of LZW data.
-  const head = (version = '89a') => [
-    ...new TextEncoder().encode(`GIF${version}`),
-    2, 0, 1, 0, 0x80, 0, 0,
-    0, 0, 0, 255, 255, 255,
-  ];
   const image = [0x2c, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 0x44, 0x01, 0];
-  const control = (cs: number, flags = 0, transparent = 0) => [
-    0x21, 0xf9, 4, flags,
-    cs & 0xff, cs >> 8, transparent, 0,
-  ];
   const netscape = [0x21, 0xff, 11, ...new TextEncoder().encode('NETSCAPE2.0'), 3, 1, 0, 0, 0];
   const comment = [0x21, 0xfe, 3, 65, 66, 67, 0];
   const plainText = [0x21, 0x01, 12, ...Array.from({ length: 12 }, () => 0), 2, 65, 65, 0];

@@ -34,6 +34,8 @@ async function pageContents(data: Uint8Array): Promise<string[]> {
 
 const hex = (text: string) => `<${Buffer.from(text, 'latin1').toString('hex').toUpperCase()}>`;
 
+const chosen = (date: string) => opts({ source: 'chosen', date, format: 'iso' });
+
 describe('stampLine', () => {
   it('prints today in each format, from the local calendar', () => {
     expect(stampLine(opts(), NOW)).toBe('5 December 2026');
@@ -52,7 +54,6 @@ describe('stampLine', () => {
   });
 
   it('reads full-width digits and odd dashes, and keeps century and leap rules', () => {
-    const chosen = (date: string) => opts({ source: 'chosen', date, format: 'iso' });
     expect(stampLine(chosen('２０２６／０３／３１'), NOW)).toBe('2026-03-31');
     expect(stampLine(chosen('2026–3–1'), NOW)).toBe('2026-03-01');
     expect(stampLine(chosen('2000-02-29'), NOW)).toBe('2000-02-29');

@@ -252,11 +252,14 @@ describe('CSV', () => {
   });
 });
 
+const contact = (patch: Partial<ReturnType<typeof emptyContact>>) => ({
+  ...emptyContact(),
+  ...patch,
+});
+
+const phone = (value: string) => [{ value, types: [] }];
+
 describe('mergeDuplicates', () => {
-  const contact = (patch: Partial<ReturnType<typeof emptyContact>>) => ({
-    ...emptyContact(),
-    ...patch,
-  });
 
   it('merges by email (any case) and phone (with or without country code), and through chains', () => {
     const merged = mergeDuplicates([
@@ -287,7 +290,6 @@ describe('mergeDuplicates', () => {
   });
 
   it('keeps apart numbers that differ only in the first digit of a ten-digit number', () => {
-    const phone = (value: string) => [{ value, types: [] }];
     expect(
       mergeDuplicates([
         contact({ fullName: 'New York', phones: phone('(212) 555-0134') }),
@@ -300,7 +302,6 @@ describe('mergeDuplicates', () => {
   });
 
   it('matches a number written with and without its country code', () => {
-    const phone = (value: string) => [{ value, types: [] }];
     const merged = mergeDuplicates([
       contact({ fullName: 'Paris', phones: phone('+33 6 12 34 56 78') }),
       contact({ fullName: 'Paris national', phones: phone('06 12 34 56 78') }),

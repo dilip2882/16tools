@@ -236,6 +236,13 @@ describe('planFor', () => {
   });
 });
 
+const header = (name: string) => {
+  const bytes = new Uint8Array(10 + name.length + 1);
+  bytes.set([0x1f, 0x8b, 8, 0x08]);
+  for (let i = 0; i < name.length; i++) bytes[10 + i] = name.charCodeAt(i);
+  return bytes;
+};
+
 describe('names', () => {
   it('adds the extension of each format', () => {
     expect(compressedName('report.tar', 'gzip')).toBe('report.tar.gz');
@@ -257,12 +264,6 @@ describe('names', () => {
   });
 
   it('keeps only a safe last segment of a stored name', () => {
-    const header = (name: string) => {
-      const bytes = new Uint8Array(10 + name.length + 1);
-      bytes.set([0x1f, 0x8b, 8, 0x08]);
-      for (let i = 0; i < name.length; i++) bytes[10 + i] = name.charCodeAt(i);
-      return bytes;
-    };
     expect(gzipStoredName(header('../../etc/passwd'))).toBe('passwd');
     expect(gzipStoredName(header('C:\\x\\a\u0007b.txt'))).toBe('ab.txt');
     expect(gzipStoredName(header('..'))).toBeNull();

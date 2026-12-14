@@ -344,48 +344,50 @@ describe('buildEncryptedZip', () => {
   });
 });
 
-describe('review: round trips, raw bytes and scale', () => {
-  /** Every local and central header of the archive: method, AES strength and name. */
-  function headers(archive: Buffer) {
-    const found: { kind: 'local' | 'central'; method: number; strength: number }[] = [];
-    const strengthIn = (extra: Buffer) => {
-      for (let offset = 0; offset + 4 <= extra.length;) {
-        const id = extra.readUInt16LE(offset);
-        const size = extra.readUInt16LE(offset + 2);
-        if (id === 0x9901) return extra.readUInt8(offset + 8);
-        offset += 4 + size;
-      }
-      return 0;
-    };
-    let eocd = archive.length - 22;
-    while (eocd >= 0 && archive.readUInt32LE(eocd) !== 0x06054b50) eocd -= 1;
-    const count = archive.readUInt16LE(eocd + 10);
-    let at = archive.readUInt32LE(eocd + 16);
-    for (let index = 0; index < count; index += 1) {
-      const nameLength = archive.readUInt16LE(at + 28);
-      const extraLength = archive.readUInt16LE(at + 30);
-      const local = archive.readUInt32LE(at + 42);
-      found.push({
-        kind: 'central',
-        method: archive.readUInt16LE(at + 10),
-        strength: strengthIn(
-          archive.subarray(at + 46 + nameLength, at + 46 + nameLength + extraLength),
-        ),
-      });
-      const localName = archive.readUInt16LE(local + 26);
-      const localExtra = archive.readUInt16LE(local + 28);
-      expect(archive.readUInt32LE(local)).toBe(0x04034b50);
-      found.push({
-        kind: 'local',
-        method: archive.readUInt16LE(local + 8),
-        strength: strengthIn(
-          archive.subarray(local + 30 + localName, local + 30 + localName + localExtra),
-        ),
-      });
-      at += 46 + nameLength + extraLength + archive.readUInt16LE(at + 32);
-    }
-    return { count, found };
+const strengthIn = (extra: Buffer) => {
+  for (let offset = 0; offset + 4 <= extra.length;) {
+    const id = extra.readUInt16LE(offset);
+    const size = extra.readUInt16LE(offset + 2);
+    if (id === 0x9901) return extra.readUInt8(offset + 8);
+    offset += 4 + size;
   }
+  return 0;
+};
+
+/** Every local and central header of the archive: method, AES strength and name. */
+function headers(archive: Buffer) {
+  const found: { kind: 'local' | 'central'; method: number; strength: number }[] = [];
+  let eocd = archive.length - 22;
+  while (eocd >= 0 && archive.readUInt32LE(eocd) !== 0x06054b50) eocd -= 1;
+  const count = archive.readUInt16LE(eocd + 10);
+  let at = archive.readUInt32LE(eocd + 16);
+  for (let index = 0; index < count; index += 1) {
+    const nameLength = archive.readUInt16LE(at + 28);
+    const extraLength = archive.readUInt16LE(at + 30);
+    const local = archive.readUInt32LE(at + 42);
+    found.push({
+      kind: 'central',
+      method: archive.readUInt16LE(at + 10),
+      strength: strengthIn(
+        archive.subarray(at + 46 + nameLength, at + 46 + nameLength + extraLength),
+      ),
+    });
+    const localName = archive.readUInt16LE(local + 26);
+    const localExtra = archive.readUInt16LE(local + 28);
+    expect(archive.readUInt32LE(local)).toBe(0x04034b50);
+    found.push({
+      kind: 'local',
+      method: archive.readUInt16LE(local + 8),
+      strength: strengthIn(
+        archive.subarray(local + 30 + localName, local + 30 + localName + localExtra),
+      ),
+    });
+    at += 46 + nameLength + extraLength + archive.readUInt16LE(at + 32);
+  }
+  return { count, found };
+}
+
+describe('review: round trips, raw bytes and scale', () => {
 
   it('marks every local and central header as AES-256, in both modes and with no compression', async () => {
     const files = [

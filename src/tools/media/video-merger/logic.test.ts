@@ -450,17 +450,18 @@ describe('reasons in words', () => {
   });
 });
 
+const said = (run: () => unknown) => {
+  try {
+    run();
+  } catch (error) {
+    const worded = wordRefusal(error);
+    if (worded instanceof ToolError) return { message: worded.message, detail: worded.detail };
+    throw error;
+  }
+  throw new Error('expected a refusal');
+};
+
 describe('a refusal, said for a set of clips', () => {
-  const said = (run: () => unknown) => {
-    try {
-      run();
-    } catch (error) {
-      const worded = wordRefusal(error);
-      if (worded instanceof ToolError) return { message: worded.message, detail: worded.detail };
-      throw error;
-    }
-    throw new Error('expected a refusal');
-  };
 
   it('names the clip this browser cannot read', async () => {
     const clips = [await clip({ frames: 30 }), webm()];
@@ -519,22 +520,23 @@ describe('a refusal, said for a set of clips', () => {
   });
 });
 
-describe('a whole join, as the page runs it', () => {
-  async function run(inputs: Uint8Array[], options: Options = DEFAULTS) {
-    const clips = await Promise.all(inputs.map((bytes) => clipOf(bytes)));
-    const plan = planConcat(clips, requestFor(options), NO_CONCAT_CAPABILITIES);
-    const parts = await runConcat(
-      inputs.map((bytes) => bytesSource(bytes)),
-      plan,
-    );
-    const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-    let at = 0;
-    for (const part of parts) {
-      bytes.set(part, at);
-      at += part.length;
-    }
-    return { plan, output: await demux(bytesSource(bytes)) };
+async function run(inputs: Uint8Array[], options: Options = DEFAULTS) {
+  const clips = await Promise.all(inputs.map((bytes) => clipOf(bytes)));
+  const plan = planConcat(clips, requestFor(options), NO_CONCAT_CAPABILITIES);
+  const parts = await runConcat(
+    inputs.map((bytes) => bytesSource(bytes)),
+    plan,
+  );
+  const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const part of parts) {
+    bytes.set(part, at);
+    at += part.length;
   }
+  return { plan, output: await demux(bytesSource(bytes)) };
+}
+
+describe('a whole join, as the page runs it', () => {
 
   it('joins the two clips the browser tests use into one playable file', async () => {
     // The clips `tool.e2e.ts` falls back to where a browser has no encoder.

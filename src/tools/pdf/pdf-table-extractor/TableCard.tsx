@@ -102,6 +102,11 @@ function PositionInput({ value, min, max, outside, onCommit, className, ...rest 
   );
 }
 
+// Typed positions are kept from crossing a guide; tenths, as the fields show them.
+const up = (v: number) => Math.ceil(v * 10) / 10;
+
+const down = (v: number) => Math.floor(v * 10) / 10;
+
 /**
  * One table: a preview of its cells as they will be saved, with buttons to
  * join or split rows, and its edges and column guides as numbers that can be
@@ -131,9 +136,6 @@ export function TableCard({
   const setGrid = (next: Table['grid']) => onChange({ ...table, grid: next });
   // A removed guide takes its buttons with it; focus goes on to the add button.
   const addGuideRef = useRef<HTMLButtonElement>(null);
-  // Typed positions are kept from crossing a guide; tenths, as the fields show them.
-  const up = (v: number) => Math.ceil(v * 10) / 10;
-  const down = (v: number) => Math.floor(v * 10) / 10;
   const edgeRange = (edge: Edge): [number, number] => {
     const first = grid.columns[0] ?? grid.right;
     const last = grid.columns.at(-1) ?? grid.left;

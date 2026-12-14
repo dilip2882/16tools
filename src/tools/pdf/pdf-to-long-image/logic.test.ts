@@ -345,13 +345,14 @@ describe('longReport', () => {
   });
 });
 
+const box = (index: number, width: number, height: number, rotation = 0): PageBox => ({
+  index,
+  width,
+  height,
+  rotation,
+});
+
 describe('planLongImage: known answers worked out by hand (review)', () => {
-  const box = (index: number, width: number, height: number, rotation = 0): PageBox => ({
-    index,
-    width,
-    height,
-    rotation,
-  });
 
   it('stacks mixed sizes and rotations at 1000 px with a 20 px gap: 4563 px in one picture', () => {
     const plan = planLongImage(

@@ -179,6 +179,19 @@ describe('colors', () => {
   });
 });
 
+const close = (
+  line: ReturnType<typeof gradientLine>,
+  fx: number,
+  fy: number,
+  tx: number,
+  ty: number,
+) => {
+  expect(line.from.x).toBeCloseTo(fx, 9);
+  expect(line.from.y).toBeCloseTo(fy, 9);
+  expect(line.to.x).toBeCloseTo(tx, 9);
+  expect(line.to.y).toBeCloseTo(ty, 9);
+};
+
 describe('backdrops', () => {
   it('offers exactly the gallery the options name', () => {
     expect(fields.preset.options.map((option) => option.value)).toEqual(Object.keys(PRESETS));
@@ -223,18 +236,6 @@ describe('backdrops', () => {
 
   it('runs a gradient along the line CSS uses', () => {
     const size = { width: 400, height: 200 };
-    const close = (
-      line: ReturnType<typeof gradientLine>,
-      fx: number,
-      fy: number,
-      tx: number,
-      ty: number,
-    ) => {
-      expect(line.from.x).toBeCloseTo(fx, 9);
-      expect(line.from.y).toBeCloseTo(fy, 9);
-      expect(line.to.x).toBeCloseTo(tx, 9);
-      expect(line.to.y).toBeCloseTo(ty, 9);
-    };
     // 0deg is "to top", 90deg "to right", 180deg "to bottom", 270deg "to left".
     close(gradientLine(0, size), 200, 200, 200, 0);
     close(gradientLine(90, size), 0, 100, 400, 100);

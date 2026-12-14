@@ -194,21 +194,22 @@ describe('file names', () => {
   });
 });
 
+const chunks = (png: Uint8Array) => {
+  const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+  const found: { type: string; data: Uint8Array; crc: number }[] = [];
+  for (let at = 8; at < png.length;) {
+    const length = view.getUint32(at);
+    found.push({
+      type: String.fromCharCode(...png.subarray(at + 4, at + 8)),
+      data: png.subarray(at + 8, at + 8 + length),
+      crc: view.getUint32(at + 8 + length),
+    });
+    at += 12 + length;
+  }
+  return found;
+};
+
 describe('opaquePng', () => {
-  const chunks = (png: Uint8Array) => {
-    const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
-    const found: { type: string; data: Uint8Array; crc: number }[] = [];
-    for (let at = 8; at < png.length;) {
-      const length = view.getUint32(at);
-      found.push({
-        type: String.fromCharCode(...png.subarray(at + 4, at + 8)),
-        data: png.subarray(at + 8, at + 8 + length),
-        crc: view.getUint32(at + 8 + length),
-      });
-      at += 12 + length;
-    }
-    return found;
-  };
 
   it('writes an RGB PNG with no alpha channel, as the App Store requires', async () => {
     // An opaque red pixel and a half-transparent green one, whose alpha is dropped.

@@ -46,6 +46,8 @@ describe('microphoneRequest', () => {
   });
 });
 
+let tick = () => {};
+
 describe('limits', () => {
   it('offers WAV only for recordings the decoder budget can hold', () => {
     expect(canConvertToWav(0)).toBe(false);
@@ -74,7 +76,6 @@ describe('limits', () => {
 
   it('stops a real recorder at the 60-minute cap', async () => {
     let now = 0;
-    let tick = () => {};
     const fake: MediaRecorderLike = {
       state: 'inactive',
       mimeType: 'audio/webm',
@@ -146,6 +147,11 @@ describe('messages', () => {
   });
 });
 
+const source = (file: string) => readFileSync(path.join(import.meta.dirname, file), 'utf8');
+
+const staticImports = (text: string) =>
+  [...text.matchAll(/^import\s[^;]*?from\s+'([^']+)';/gms)].map((match) => match[1]);
+
 describe('MP3 export', () => {
   it('encodes one voice at 128 kbps and a stereo recording at 192', () => {
     expect(MP3_KBPS).toEqual({ mono: 128, stereo: 192 });
@@ -186,9 +192,6 @@ describe('MP3 export', () => {
   });
 
   it('loads the encoder only when an MP3 is asked for, never with the page', () => {
-    const source = (file: string) => readFileSync(path.join(import.meta.dirname, file), 'utf8');
-    const staticImports = (text: string) =>
-      [...text.matchAll(/^import\s[^;]*?from\s+'([^']+)';/gms)].map((match) => match[1]);
     // The component reaches the converter, and the converter the encoder, by import() alone.
     const tool = source('Tool.tsx');
     expect(staticImports(tool)).not.toContain('./mp3');

@@ -87,6 +87,10 @@ describe('targetSize', () => {
   });
 });
 
+const never = () => {
+  throw new Error('not needed');
+};
+
 describe('formats and names', () => {
   it('maps every format choice', () => {
     expect(outputFormat('image/png', 'jpeg')).toEqual({ mime: 'image/jpeg', extension: 'jpg' });
@@ -106,9 +110,6 @@ describe('formats and names', () => {
       extension: 'jpg',
     });
     expect(outputFormat('image/webp', 'same', safari, () => true).mime).toBe('image/png');
-    const never = () => {
-      throw new Error('not needed');
-    };
     expect(outputFormat('image/jpeg', 'same', safari, never).mime).toBe('image/jpeg');
     expect(outputFormat('image/heic', 'same', safari, never).mime).toBe('image/jpeg');
   });

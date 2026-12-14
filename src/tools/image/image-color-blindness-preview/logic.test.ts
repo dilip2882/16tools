@@ -98,8 +98,9 @@ group('labels', () => {
   });
 });
 
+const pixel = (r: number, g: number, b: number, a = 255) => new Uint8ClampedArray([r, g, b, a]);
+
 group('simulateViews', () => {
-  const pixel = (r: number, g: number, b: number, a = 255) => new Uint8ClampedArray([r, g, b, a]);
 
   it('matches the color-vision engine for each view and leaves the input alone', () => {
     const input = pixel(200, 40, 40);

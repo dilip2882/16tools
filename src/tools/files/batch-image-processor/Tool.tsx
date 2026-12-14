@@ -21,10 +21,11 @@ const PREFERRED: readonly Options['format'][] = ['jpeg'];
 const LANES = 4;
 let pool: WorkerClient<ImageWorkerApi>[] | null = null;
 
+const spawn = () => new Worker(new URL('./image.worker.ts', import.meta.url), { type: 'module' });
+
 async function getPool(): Promise<WorkerClient<ImageWorkerApi>[]> {
   if (pool) return pool;
   const { createWorkerClient } = await import('@/lib/worker');
-  const spawn = () => new Worker(new URL('./image.worker.ts', import.meta.url), { type: 'module' });
   pool = Array.from({ length: LANES }, () => createWorkerClient<ImageWorkerApi>(spawn));
   return pool;
 }

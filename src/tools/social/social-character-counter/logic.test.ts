@@ -11,6 +11,15 @@ import {
 } from './logic';
 import { s } from './strings';
 
+// Fifteen characters per distinct one, so the text and the set of distinct characters grow
+// together: checking each against a list of those seen would grow with the square.
+const text = (length: number) => {
+  const distinct = Math.max(1, Math.floor(length / 15));
+  let built = '';
+  for (let i = 0; i < length; i += 1) built += String.fromCodePoint(0x4e00 + (i % distinct));
+  return built;
+};
+
 describe('smsInfo', () => {
   it('fits 160 standard characters in one segment and splits the 161st', () => {
     expect(smsInfo('a'.repeat(160))).toMatchObject({ encoding: 'gsm', segments: 1, leftInLast: 0 });
@@ -58,14 +67,6 @@ describe('smsInfo', () => {
   it(
     'takes time in proportion to a text with thousands of different non-GSM characters',
     () => {
-      // Fifteen characters per distinct one, so the text and the set of distinct characters grow
-      // together: checking each against a list of those seen would grow with the square.
-      const text = (length: number) => {
-        const distinct = Math.max(1, Math.floor(length / 15));
-        let built = '';
-        for (let i = 0; i < length; i += 1) built += String.fromCodePoint(0x4e00 + (i % distinct));
-        return built;
-      };
       const growth = measureGrowth(text, smsInfo, { start: 1_500, max: 75_000 });
       expect(growth.ok, growth.detail).toBe(true);
       const info = smsInfo(text(300_000));

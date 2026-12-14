@@ -52,6 +52,18 @@ function concat(...parts: Uint8Array[]): Uint8Array {
   return new Uint8Array(parts.flatMap((part) => [...part]));
 }
 
+// The first frame is given its own two-color table in place of the shared
+// one. libvips still reads one frame from the first file and two from the second.
+const withLocalTable = (gif: Uint8Array, ...table: number[]) => {
+  const descriptor = gif.indexOf(0x2c);
+  return concat(
+    gif.subarray(0, descriptor + 9),
+    Uint8Array.of(0x80),
+    Uint8Array.from(table),
+    gif.subarray(descriptor + 10),
+  );
+};
+
 describe('isAnimated', () => {
   it('recognises an animated GIF, WebP and PNG, and an AVIF sequence', () => {
     expect(isAnimated(GIF_TWO_FRAMES)).toBe(true);
@@ -95,17 +107,6 @@ describe('isAnimated', () => {
   });
 
   it('steps over a color table that belongs to one GIF frame', () => {
-    // The first frame is given its own two-color table in place of the shared
-    // one. libvips still reads one frame from the first file and two from the second.
-    const withLocalTable = (gif: Uint8Array, ...table: number[]) => {
-      const descriptor = gif.indexOf(0x2c);
-      return concat(
-        gif.subarray(0, descriptor + 9),
-        Uint8Array.of(0x80),
-        Uint8Array.from(table),
-        gif.subarray(descriptor + 10),
-      );
-    };
     // Read as pixel data, this table would end at once and leave an image separator next.
     expect(isAnimated(withLocalTable(GIF_STILL, 0xff, 0x00, 0x2c, 0x00, 0x00, 0x00))).toBe(false);
     // And this one would look like the end of the file, hiding the second frame.
@@ -313,14 +314,15 @@ describe('savedFraction', () => {
   });
 });
 
-describe('where the format choice starts', () => {
-  const start = (preferred: readonly string[], writable: readonly EncodeType[]) => {
-    const writes = (value: string) => {
-      const type = TYPE_OF[value as keyof typeof TYPE_OF];
-      return type === null || writable.includes(type);
-    };
-    return narrowSelect(fields.format, writes, preferred.find(writes)).default;
+const start = (preferred: readonly string[], writable: readonly EncodeType[]) => {
+  const writes = (value: string) => {
+    const type = TYPE_OF[value as keyof typeof TYPE_OF];
+    return type === null || writable.includes(type);
   };
+  return narrowSelect(fields.format, writes, preferred.find(writes)).default;
+};
+
+describe('where the format choice starts', () => {
 
   it('starts on Same as original in every browser', () => {
     expect(start(PREFERRED, ['image/jpeg', 'image/png', 'image/webp'])).toBe('same');

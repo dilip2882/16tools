@@ -150,13 +150,14 @@ export function dragTime(seconds: number, duration: number): number {
   return Math.round(finite(seconds, 0) * grid) / grid;
 }
 
+const pad = (value: number) => String(value).padStart(2, '0');
+
 /** "0:07.5", "1:02.0", "1:02:03.4": a time to the tenth of a second, always with its tenth. */
 export function clockText(totalSeconds: number): string {
   const tenths = Math.round(Math.max(0, finite(totalSeconds, 0)) * 10);
   const hours = Math.floor(tenths / 36_000);
   const minutes = Math.floor((tenths % 36_000) / 600);
   const seconds = Math.floor((tenths % 600) / 10);
-  const pad = (value: number) => String(value).padStart(2, '0');
   const tail = code`${pad(seconds)}.${tenths % 10}`;
   return hours > 0 ? code`${hours}:${pad(minutes)}:${tail}` : code`${minutes}:${tail}`;
 }

@@ -31,15 +31,16 @@ const worker = createWorkerClient<LoudnessWorkerApi>(
   () => new Worker(new URL('./loudness.worker.ts', import.meta.url), { type: 'module' }),
 );
 
+const tone = (frequency: number, gain: number, start: number, end: number) => ({
+  waveform: 'triangle' as const,
+  frequency,
+  gain,
+  start,
+  end,
+});
+
 /** Twelve seconds that change level: a quiet passage, a loud one, then quiet again. */
 function sampleFile(): File {
-  const tone = (frequency: number, gain: number, start: number, end: number) => ({
-    waveform: 'triangle' as const,
-    frequency,
-    gain,
-    start,
-    end,
-  });
   const channel = {
     tones: [tone(220, 0.12, 0, 4), tone(440, 0.5, 4, 8), tone(330, 0.2, 8, 12)],
     noise: { color: 'pink' as const, gain: 0.03 },

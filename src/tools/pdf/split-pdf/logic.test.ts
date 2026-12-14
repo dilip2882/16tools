@@ -253,26 +253,28 @@ describe('splitPdf', () => {
   });
 });
 
+/** A PDF that declares itself encrypted, which is all pdf-lib looks at before refusing it. */
+async function makeEncrypted(): Promise<Uint8Array> {
+  const pdf = await PDFDocument.create();
+  pdf.addPage([100, 100]);
+  pdf.context.trailerInfo.Encrypt = pdf.context.register(
+    pdf.context.obj({ Filter: 'Standard', V: 4, R: 4 }),
+  );
+  return pdf.save();
+}
+
+const refusal = async (data: Uint8Array): Promise<ToolError> => {
+  const failure: unknown = await splitPdf(data, 'a.pdf', ranges('1')).catch((error) => error);
+  expect(failure).toBeInstanceOf(ToolError);
+  return failure as ToolError;
+};
+
 describe('splitPdf and encrypted files', () => {
   beforeEach(() => {
     pdfjs.openPdf.mockReset();
   });
 
-  /** A PDF that declares itself encrypted, which is all pdf-lib looks at before refusing it. */
-  async function makeEncrypted(): Promise<Uint8Array> {
-    const pdf = await PDFDocument.create();
-    pdf.addPage([100, 100]);
-    pdf.context.trailerInfo.Encrypt = pdf.context.register(
-      pdf.context.obj({ Filter: 'Standard', V: 4, R: 4 }),
-    );
-    return pdf.save();
-  }
 
-  const refusal = async (data: Uint8Array): Promise<ToolError> => {
-    const failure: unknown = await splitPdf(data, 'a.pdf', ranges('1')).catch((error) => error);
-    expect(failure).toBeInstanceOf(ToolError);
-    return failure as ToolError;
-  };
 
   it('asks for the password to be removed when the PDF needs one to open', async () => {
     const needsPassword = Object.assign(new Error('No password given'), {
@@ -318,20 +320,42 @@ describe('splitPdf and encrypted files', () => {
   });
 });
 
-describe('splitPdf and what pages point at', () => {
-  /** Page 1 is a contents page that links to every other page. Page 2 has three links of its own. */
-  const makeLinked = () =>
-    makeWired(6, (page) => {
-      for (let n = 2; n <= 6; n += 1) {
-        annotate(page(1), { Subtype: 'Link', Dest: [page(n).ref, 'Fit'] });
-      }
-      annotate(page(2), { Subtype: 'Link', A: { S: 'GoTo', D: [page(4).ref, 'Fit'] } });
-      annotate(page(2), { Subtype: 'Link', A: { S: 'GoTo', D: [page(5).ref, 'XYZ', 0, 100, 0] } });
-      annotate(page(2), {
-        Subtype: 'Link',
-        A: { S: 'URI', URI: PDFString.of('https://example.com/') },
-      });
+/** Page 1 is a contents page that links to every other page. Page 2 has three links of its own. */
+const makeLinked = () =>
+  makeWired(6, (page) => {
+    for (let n = 2; n <= 6; n += 1) {
+      annotate(page(1), { Subtype: 'Link', Dest: [page(n).ref, 'Fit'] });
+    }
+    annotate(page(2), { Subtype: 'Link', A: { S: 'GoTo', D: [page(4).ref, 'Fit'] } });
+    annotate(page(2), { Subtype: 'Link', A: { S: 'GoTo', D: [page(5).ref, 'XYZ', 0, 100, 0] } });
+    annotate(page(2), {
+      Subtype: 'Link',
+      A: { S: 'URI', URI: PDFString.of('https://example.com/') },
     });
+  });
+
+/** Which of a field's children are still there. */
+const kids = (field: PDFDict | undefined) =>
+  field
+    ?.lookup(name('Kids'), PDFArray)
+    .asArray()
+    .map((kid) => (String(kid) === 'null' ? 'gone' : 'here'));
+
+const fieldsOnPage1 = async (data: Uint8Array) => {
+  const result = await inspect(data);
+  const [group, date] = result
+    .annotations(1)
+    .map((widget) => widget.lookup(name('Parent'), PDFDict));
+  return {
+    result,
+    group: String(group?.lookup(name('T'))),
+    groupKids: kids(group),
+    date: String(date?.lookup(name('V'))),
+    dateKids: kids(date),
+  };
+};
+
+describe('splitPdf and what pages point at', () => {
 
   it('leaves nothing of a removed page in the file, even when a kept page links to it', async () => {
     const source = await makeLinked();
@@ -438,25 +462,6 @@ describe('splitPdf and what pages point at', () => {
       );
       pdf.catalog.set(name('AcroForm'), context.obj({ Fields: [group, date] }));
     });
-    /** Which of a field's children are still there. */
-    const kids = (field: PDFDict | undefined) =>
-      field
-        ?.lookup(name('Kids'), PDFArray)
-        .asArray()
-        .map((kid) => (String(kid) === 'null' ? 'gone' : 'here'));
-    const fieldsOnPage1 = async (data: Uint8Array) => {
-      const result = await inspect(data);
-      const [group, date] = result
-        .annotations(1)
-        .map((widget) => widget.lookup(name('Parent'), PDFDict));
-      return {
-        result,
-        group: String(group?.lookup(name('T'))),
-        groupKids: kids(group),
-        date: String(date?.lookup(name('V'))),
-        dateKids: kids(date),
-      };
-    };
 
     const [output] = await splitPdf(source, 'doc.pdf', ranges('1-3', true));
     const kept = await fieldsOnPage1(output!.data);

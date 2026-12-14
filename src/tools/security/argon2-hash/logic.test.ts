@@ -367,6 +367,9 @@ describe('verify', () => {
   });
 });
 
+const fixed = (overrides: Partial<Options>) =>
+  paramsFromOptions({ ...baseOptions, ...overrides }, (count) => new Uint8Array(count));
+
 describe('options', () => {
   it('draws a 16-byte random salt from the given source', () => {
     const counts: number[] = [];
@@ -417,8 +420,6 @@ describe('options', () => {
   });
 
   it('checks every numeric option at its boundaries', () => {
-    const fixed = (overrides: Partial<Options>) =>
-      paramsFromOptions({ ...baseOptions, ...overrides }, (count) => new Uint8Array(count));
     expect(fixed({}).memory).toBe(65536);
     expect(
       fixed({ memory: 262144, iterations: 20, parallelism: 16, hashLength: 128 }),
@@ -506,9 +507,10 @@ describe('encoding and readouts', () => {
   });
 });
 
+const unpadded = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64').replace(/=+$/, '');
+
 describe('hostile and boundary input', () => {
   const encoded = REFERENCE_ENCODED.id;
-  const unpadded = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64').replace(/=+$/, '');
 
   it('refuses whitespace, case changes and odd characters inside an encoded hash', () => {
     for (const bad of [

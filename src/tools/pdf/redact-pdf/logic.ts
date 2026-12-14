@@ -31,9 +31,10 @@ export function summarize(boxes: readonly Pick<RedactBox, 'page'>[]): Summary {
   return { boxes: boxes.length, pages: new Set(boxes.map((box) => box.page)).size };
 }
 
+const near = (p: number, q: number) => Math.abs(p - q) < 0.001;
+
 /** True when two marks are the same rectangle to within a thousandth of the page. */
 function sameMark(a: Mark, b: Mark): boolean {
-  const near = (p: number, q: number) => Math.abs(p - q) < 0.001;
   return near(a.x, b.x) && near(a.y, b.y) && near(a.width, b.width) && near(a.height, b.height);
 }
 

@@ -95,6 +95,11 @@ function thrown(run: () => unknown): Error {
   throw new Error('nothing was thrown');
 }
 
+const at = (position: Caption['position']) => {
+  const l = layoutCaption(caption({ position }), 0, { start: 0, end: 1 }, FRAME, measure);
+  return [l.x, l.y, l.align];
+};
+
 describe('layoutCaption', () => {
   it('sizes the text from the picture’s height and centres a bottom caption in the margin', () => {
     // 10% of 720 = 72 px; "Hello" is 5 × 36 = 180 px wide; a box pads 22 px all round.
@@ -109,10 +114,6 @@ describe('layoutCaption', () => {
 
   it('puts each of the nine positions at its corner, edge or centre', () => {
     const margin = Math.round(720 * 0.04);
-    const at = (position: Caption['position']) => {
-      const l = layoutCaption(caption({ position }), 0, { start: 0, end: 1 }, FRAME, measure);
-      return [l.x, l.y, l.align];
-    };
     expect(at('top-left')).toEqual([margin, margin, 'left']);
     expect(at('top-right')).toEqual([1280 - margin - 224, margin, 'right']);
     expect(at('center')).toEqual([

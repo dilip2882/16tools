@@ -25,17 +25,18 @@ function unreadable(name: string, cause: unknown): ToolError {
 
 interface Rect { x: number; y: number; width: number; height: number }
 
+const span = (box: Rect) => ({
+  left: Math.min(box.x, box.x + box.width),
+  right: Math.max(box.x, box.x + box.width),
+  bottom: Math.min(box.y, box.y + box.height),
+  top: Math.max(box.y, box.y + box.height),
+});
+
 /**
  * What a viewer shows of a page: its crop box, clipped to its media box, as
  * the format defines. Falls back to the media box when the crop box misses it.
  */
 function visibleBox(page: { getMediaBox(): Rect; getCropBox(): Rect }): Size {
-  const span = (box: Rect) => ({
-    left: Math.min(box.x, box.x + box.width),
-    right: Math.max(box.x, box.x + box.width),
-    bottom: Math.min(box.y, box.y + box.height),
-    top: Math.max(box.y, box.y + box.height),
-  });
   const media = span(page.getMediaBox());
   const crop = span(page.getCropBox());
   const width = Math.min(media.right, crop.right) - Math.max(media.left, crop.left);

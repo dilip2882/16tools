@@ -60,13 +60,14 @@ function id3v23(frames: [string, Uint8Array][], flags = 0): Uint8Array {
   return join(ascii('ID3'), Uint8Array.of(3, 0, flags), synchsafe(body.length), body);
 }
 
+const frame = () => {
+  const bytes = new Uint8Array(417);
+  bytes.set([0xff, 0xfb, 0x90, 0x00]);
+  return bytes;
+};
+
 /** MPEG-1 Layer III, 128 kbps, 44.1 kHz, stereo: 417 bytes a frame. */
 function mp3Frames(count: number, first?: Uint8Array): Uint8Array {
-  const frame = () => {
-    const bytes = new Uint8Array(417);
-    bytes.set([0xff, 0xfb, 0x90, 0x00]);
-    return bytes;
-  };
   const frames = Array.from({ length: count }, frame);
   if (first && frames[0]) frames[0].set(first, 4 + 32);
   return join(...frames);
@@ -655,12 +656,13 @@ describe('inspectorReadout', () => {
   });
 });
 
+// Seeded, so a failure can be reproduced.
+const random = (seed: number) => () => {
+  seed = (seed * 1_103_515_245 + 12_345) >>> 0;
+  return seed >>> 24;
+};
+
 describe('readContainer: corrupted and truncated files', () => {
-  // Seeded, so a failure can be reproduced.
-  const random = (seed: number) => () => {
-    seed = (seed * 1_103_515_245 + 12_345) >>> 0;
-    return seed >>> 24;
-  };
 
   it('never throws, hangs or reports NaN for any cut or corruption', async () => {
     const wav = encodeWav([new Float32Array(400)], 8000, { bitDepth: '16' });

@@ -120,21 +120,22 @@ describe('describeSpace', () => {
   });
 });
 
-describe('how much the weak-PIN check removes', () => {
-  function weakShare(length: number, samples: number): number {
-    // A fixed linear congruential sequence keeps the estimate repeatable.
-    let state = 12345;
-    let weak = 0;
-    for (let sample = 0; sample < samples; sample += 1) {
-      let pin = '';
-      for (let index = 0; index < length; index += 1) {
-        state = (state * 1103515245 + 12345) % 2 ** 31;
-        pin += String(Math.floor((state / 2 ** 31) * 10));
-      }
-      if (weakness(pin) !== null) weak += 1;
+function weakShare(length: number, samples: number): number {
+  // A fixed linear congruential sequence keeps the estimate repeatable.
+  let state = 12345;
+  let weak = 0;
+  for (let sample = 0; sample < samples; sample += 1) {
+    let pin = '';
+    for (let index = 0; index < length; index += 1) {
+      state = (state * 1103515245 + 12345) % 2 ** 31;
+      pin += String(Math.floor((state / 2 ** 31) * 10));
     }
-    return weak / samples;
+    if (weakness(pin) !== null) weak += 1;
   }
+  return weak / samples;
+}
+
+describe('how much the weak-PIN check removes', () => {
 
   // 20 runs up or down (with wrap), 10 of one digit, 90 alternating pairs,
   // 180 with three of a kind at one end: 300 in all.

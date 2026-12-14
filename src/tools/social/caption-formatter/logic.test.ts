@@ -9,6 +9,9 @@ const defaults = defaultValues(fields) as Options;
 const opts = (patch: Partial<Options> = {}): Options => ({ ...defaults, ...patch });
 const B = '⠀';
 
+const caption = (count: number) =>
+        `Intro\n\n${Array.from({ length: count }, (_, i) => `#${i.toString(36)}`).join('\n')}`;
+
 describe('formatCaption', () => {
   it('fills empty lines with a Braille blank by default', () => {
     expect(formatCaption('One\n\nTwo\n\n\nThree', opts()).output).toBe(
@@ -95,8 +98,6 @@ describe('formatCaption', () => {
   it(
     'takes time in proportion to a caption ending in a long run of hashtag lines',
     () => {
-      const caption = (count: number) =>
-        `Intro\n\n${Array.from({ length: count }, (_, i) => `#${i.toString(36)}`).join('\n')}`;
       const growth = measureGrowth(caption, (text) => formatCaption(text, opts()), {
         start: 1_000,
         max: 40_000,

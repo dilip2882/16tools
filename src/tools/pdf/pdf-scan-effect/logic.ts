@@ -37,10 +37,11 @@ function softness(percent: number, dpi: number): number {
   return Math.max(MIN_BLUR, (MIN_BLUR + (0.6 * percent) / 100) * (dpi / 150));
 }
 
+const percent = (value: number) =>
+  Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
+
 export function scanSettings(options: Options): ScanSettings {
   const dpi = Number(options.dpi);
-  const percent = (value: number) =>
-    Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
   return {
     dpi,
     gray: options.color === 'gray',

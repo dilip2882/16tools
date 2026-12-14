@@ -234,6 +234,8 @@ export async function decompress(
   };
 }
 
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
 async function feed(
   bytes: Uint8Array,
   push: (slice: Uint8Array, final: boolean) => void,
@@ -244,7 +246,6 @@ async function feed(
     push(new Uint8Array(0), true);
     return;
   }
-  const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   let sinceYield = 0;
   let lastYield = now();
   for (let start = 0; start < bytes.length; start += sliceSize) {

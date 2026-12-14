@@ -202,9 +202,10 @@ describe('typing positions', () => {
   });
 });
 
+const status = () =>
+  [...container.querySelectorAll('[role="status"]')].map((node) => node.textContent).join(' ');
+
 describe('announcing changes', () => {
-  const status = () =>
-    [...container.querySelectorAll('[role="status"]')].map((node) => node.textContent).join(' ');
 
   it('announces the grid after a guide is nudged, removed or added', () => {
     expect(status()).toContain('160, 230, 300');
@@ -230,10 +231,11 @@ describe('keyboard focus', () => {
   });
 });
 
+function show(table: Table) {
+  act(() => root.render(createElement(Host, { start: table, key: 'other' })));
+}
+
 describe('the column limit', () => {
-  function show(table: Table) {
-    act(() => root.render(createElement(Host, { start: table, key: 'other' })));
-  }
 
   it('says when a table was found with more columns than it keeps', () => {
     const columns = Array.from({ length: MAX_COLUMNS }, (_, i) => 60 + i * 5);

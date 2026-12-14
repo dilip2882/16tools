@@ -169,28 +169,30 @@ describe('analyze: by file type', () => {
   });
 });
 
+const file = (fullPath: string, size: number, fail = false): EntryLike => ({
+  isFile: true,
+  isDirectory: false,
+  fullPath,
+  file: (ok, bad) => (fail ? bad(new Error('denied')) : ok({ size })),
+});
+
+const dir = (fullPath: string, children: EntryLike[], batch = 2): EntryLike => ({
+  isFile: false,
+  isDirectory: true,
+  fullPath,
+  createReader: () => {
+    let at = 0;
+    return {
+      readEntries: (ok) => {
+        const next = children.slice(at, at + batch);
+        at += batch;
+        ok(next);
+      },
+    };
+  },
+});
+
 describe('scanEntries', () => {
-  const file = (fullPath: string, size: number, fail = false): EntryLike => ({
-    isFile: true,
-    isDirectory: false,
-    fullPath,
-    file: (ok, bad) => (fail ? bad(new Error('denied')) : ok({ size })),
-  });
-  const dir = (fullPath: string, children: EntryLike[], batch = 2): EntryLike => ({
-    isFile: false,
-    isDirectory: true,
-    fullPath,
-    createReader: () => {
-      let at = 0;
-      return {
-        readEntries: (ok) => {
-          const next = children.slice(at, at + batch);
-          at += batch;
-          ok(next);
-        },
-      };
-    },
-  });
 
   it('walks nested folders in batches and keeps paths', async () => {
     const root = dir('/Top', [

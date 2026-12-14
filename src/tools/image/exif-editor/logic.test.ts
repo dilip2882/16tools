@@ -51,16 +51,20 @@ function exifSegment(dict: piexif.ExifDict): Uint8Array {
 
 interface RawEntry { tag: number; type: number; count: number; value: number[] }
 
+const u16 = (v: number) => [v & 0xff, (v >> 8) & 0xff];
+
+const u32Le = (v: number) => [v & 0xff, (v >> 8) & 0xff, (v >> 16) & 0xff, (v >>> 24) & 0xff];
+
+const u32Short = (v: number) => [v & 0xff, (v >> 8) & 0xff, 0, 0];
+
 /** A little-endian EXIF block from raw IFD0 entries (values given as bytes), for hostile cases. */
 function rawExif(entries: RawEntry[], next = 0): Uint8Array {
   const tiff: number[] = [0x49, 0x49, 42, 0, 8, 0, 0, 0];
-  const u16 = (v: number) => [v & 0xff, (v >> 8) & 0xff];
-  const u32 = (v: number) => [v & 0xff, (v >> 8) & 0xff, (v >> 16) & 0xff, (v >>> 24) & 0xff];
   tiff.push(...u16(entries.length));
   for (const entry of entries) {
-    tiff.push(...u16(entry.tag), ...u16(entry.type), ...u32(entry.count), ...entry.value);
+    tiff.push(...u16(entry.tag), ...u16(entry.type), ...u32Le(entry.count), ...entry.value);
   }
-  tiff.push(...u32(next));
+  tiff.push(...u32Le(next));
   return app1(bytes('Exif\0\0', tiff));
 }
 
@@ -195,6 +199,9 @@ describe('openJpeg', () => {
   });
 });
 
+const edit = (changes: Parameters<typeof writeExif>[1] & { mode: 'edit' }) =>
+  writeExif(jpeg(), changes);
+
 describe('writeExif: editing', () => {
   it('writes every field into a JPEG that had no EXIF, read back independently', async () => {
     const before = jpeg();
@@ -323,13 +330,12 @@ describe('writeExif: editing', () => {
     expect((await openJpeg(kept.bytes)).hasThumbnail).toBe(true);
 
     // IFD1 pointing at 16 bytes that are not a JPEG.
-    const u32 = (v: number) => [v & 0xff, (v >> 8) & 0xff, 0, 0];
     const entries: RawEntry[] = [
-      { tag: 513, type: 4, count: 1, value: u32(8 + 2 + 2 * 12 + 4) },
-      { tag: 514, type: 4, count: 1, value: u32(16) },
+      { tag: 513, type: 4, count: 1, value: u32Short(8 + 2 + 2 * 12 + 4) },
+      { tag: 514, type: 4, count: 1, value: u32Short(16) },
     ];
     const ifd1At = 8 + 2 + 0 * 12 + 4;
-    const tiff: number[] = [0x49, 0x49, 42, 0, 8, 0, 0, 0, 0, 0, ...u32(ifd1At)];
+    const tiff: number[] = [0x49, 0x49, 42, 0, 8, 0, 0, 0, 0, 0, ...u32Short(ifd1At)];
     tiff.push(2, 0);
     for (const e of entries) tiff.push(e.tag & 0xff, e.tag >> 8, e.type, 0, 1, 0, 0, 0, ...e.value);
     tiff.push(0, 0, 0, 0, ...new Uint8Array(16).fill(7));
@@ -400,8 +406,6 @@ describe('writeExif: editing', () => {
   });
 
   it('refuses a bad date, latitude or longitude with the reason', async () => {
-    const edit = (changes: Parameters<typeof writeExif>[1] & { mode: 'edit' }) =>
-      writeExif(jpeg(), changes);
     await expect(edit({ mode: 'edit', changes: { dateTaken: 'last Tuesday' } })).rejects.toThrow(
       s.badDate('last Tuesday'),
     );
@@ -683,11 +687,10 @@ describe('reviewer probes', () => {
   });
 
   it('treats EXIF blocks whose IFDs point back at themselves as damaged, without hanging', async () => {
-    const u32 = (v: number) => [v & 0xff, (v >> 8) & 0xff, (v >> 16) & 0xff, v >>> 24];
     // The Exif pointer leads back to IFD0, and the GPS pointer to itself through IFD0.
     for (const block of [
-      rawExif([{ tag: 34665, type: 4, count: 1, value: u32(8) }]),
-      rawExif([{ tag: 34853, type: 4, count: 1, value: u32(8) }]),
+      rawExif([{ tag: 34665, type: 4, count: 1, value: u32Le(8) }]),
+      rawExif([{ tag: 34853, type: 4, count: 1, value: u32Le(8) }]),
     ]) {
       const started = performance.now();
       const file = jpeg(block);

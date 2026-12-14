@@ -621,26 +621,27 @@ describe('the sample', () => {
   });
 });
 
+/** Rewrites a certificate's validity with the given time types and values, then re-signs it. */
+async function withTimes(
+  key: CryptoKeyPair,
+  notBefore: { type: 0 | 1; value: Date },
+  notAfter: { type: 0 | 1; value: Date },
+): Promise<Uint8Array<ArrayBuffer>> {
+  const { pkijs, asn1js } = await loadPki();
+  const certificate = pkijs.Certificate.fromBER(
+    await makeCertificate({ key, subject: [{ type: 'CN', value: 'times.example' }] }),
+  );
+  certificate.notBefore = new pkijs.Time(notBefore);
+  certificate.notAfter = new pkijs.Time(notAfter);
+  const tbs = new Uint8Array(
+    (certificate as unknown as { encodeTBS(): { toBER(): ArrayBuffer } }).encodeTBS().toBER(),
+  );
+  const signed = await signTbs(tbs, key.privateKey);
+  certificate.signatureValue = new asn1js.BitString({ valueHex: signed.signature });
+  return new Uint8Array(certificate.toSchema(true).toBER());
+}
+
 describe('review probes', () => {
-  /** Rewrites a certificate's validity with the given time types and values, then re-signs it. */
-  async function withTimes(
-    key: CryptoKeyPair,
-    notBefore: { type: 0 | 1; value: Date },
-    notAfter: { type: 0 | 1; value: Date },
-  ): Promise<Uint8Array<ArrayBuffer>> {
-    const { pkijs, asn1js } = await loadPki();
-    const certificate = pkijs.Certificate.fromBER(
-      await makeCertificate({ key, subject: [{ type: 'CN', value: 'times.example' }] }),
-    );
-    certificate.notBefore = new pkijs.Time(notBefore);
-    certificate.notAfter = new pkijs.Time(notAfter);
-    const tbs = new Uint8Array(
-      (certificate as unknown as { encodeTBS(): { toBER(): ArrayBuffer } }).encodeTBS().toBER(),
-    );
-    const signed = await signTbs(tbs, key.privateKey);
-    certificate.signatureValue = new asn1js.BitString({ valueHex: signed.signature });
-    return new Uint8Array(certificate.toSchema(true).toBER());
-  }
 
   it('reads UTCTime up to 2049 and GeneralizedTime from 2050, as node:crypto does', async () => {
     const key = await keyPair(P256);
@@ -758,6 +759,27 @@ describe('review probes', () => {
   });
 });
 
+/** The certificate with its notBefore written as the given time, byte for byte. */
+async function withNotBefore(tagNumber: 23 | 24, text: string): Promise<Uint8Array> {
+  const { asn1js } = await loadPki();
+  const der = await makeCertificate({
+    key: await keyPair(P256),
+    subject: [{ type: 'CN', value: 'offset' }],
+  });
+  interface Node { valueBlock: { value: Node[] }; idBlock: { tagNumber: number } }
+  const certificate = asn1js.fromBER(der).result as unknown as Node;
+  const tbs = certificate.valueBlock.value[0] as Node;
+  const validity = tbs.valueBlock.value.find(
+    (node) =>
+      node.valueBlock.value?.length === 2 && node.valueBlock.value[0]?.idBlock.tagNumber === 23,
+  ) as Node;
+  const Time = tagNumber === 23 ? asn1js.UTCTime : asn1js.GeneralizedTime;
+  validity.valueBlock.value[0] = new Time({
+    valueHex: new TextEncoder().encode(text).buffer,
+  }) as unknown as Node;
+  return new Uint8Array((certificate as unknown as { toBER(): ArrayBuffer }).toBER());
+}
+
 describe('malformed validity times', () => {
   it('refuses a time that is not a real date instead of showing an invented one', async () => {
     const der = await makeCertificate({
@@ -784,26 +806,6 @@ describe('malformed validity times', () => {
     expect(report?.validity.notBefore.toISOString()).toBe('2028-02-29T23:59:59.000Z');
   });
 
-  /** The certificate with its notBefore written as the given time, byte for byte. */
-  async function withNotBefore(tagNumber: 23 | 24, text: string): Promise<Uint8Array> {
-    const { asn1js } = await loadPki();
-    const der = await makeCertificate({
-      key: await keyPair(P256),
-      subject: [{ type: 'CN', value: 'offset' }],
-    });
-    interface Node { valueBlock: { value: Node[] }; idBlock: { tagNumber: number } }
-    const certificate = asn1js.fromBER(der).result as unknown as Node;
-    const tbs = certificate.valueBlock.value[0] as Node;
-    const validity = tbs.valueBlock.value.find(
-      (node) =>
-        node.valueBlock.value?.length === 2 && node.valueBlock.value[0]?.idBlock.tagNumber === 23,
-    ) as Node;
-    const Time = tagNumber === 23 ? asn1js.UTCTime : asn1js.GeneralizedTime;
-    validity.valueBlock.value[0] = new Time({
-      valueHex: new TextEncoder().encode(text).buffer,
-    }) as unknown as Node;
-    return new Uint8Array((certificate as unknown as { toBER(): ArrayBuffer }).toBER());
-  }
 
   it('reads a UTCTime with an offset, and second 60, as the instants they name', async () => {
     // X.680: local time minus the offset is UTC, so +0100 is an hour ahead of UTC.

@@ -45,13 +45,14 @@ export function escapeXml(text: string): string {
   return text.replaceAll(/[&<>"']/g, (character) => ESCAPES[character] ?? character);
 }
 
+const norm = (text: string) =>
+  text
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
 /** Lower case, punctuation and spacing ignored: for telling whether two titles are the same. */
 export function sameWords(a: string, b: string): boolean {
-  const norm = (text: string) =>
-    text
-      .toLowerCase()
-      .replaceAll(/[^\p{L}\p{N}]+/gu, ' ')
-      .trim();
   return norm(a) === norm(b);
 }
 
@@ -105,6 +106,8 @@ const EDGE_DEPTH = 2;
 
 export interface Furniture { pages: PageLines[]; dropped: number }
 
+const keyOf = (edge: 'top' | 'bottom', line: TextLine) => `${edge} ${edgeKey(line.text)}`;
+
 /**
  * Drops page numbers and running headers and footers. The rule, as the option
  * states it: walking in from the top and from the bottom of each page, at most
@@ -119,7 +122,6 @@ export function dropFurniture(pages: readonly PageLines[]): Furniture {
   const withText = pages.filter((page) => page.lines.length > 0).length;
   const threshold = Math.max(3, Math.ceil(withText / 5));
   const counts = new Map<string, number>();
-  const keyOf = (edge: 'top' | 'bottom', line: TextLine) => `${edge} ${edgeKey(line.text)}`;
   for (const page of pages) {
     const seen = new Set<string>();
     const { lines } = page;
@@ -561,6 +563,9 @@ export function pageRanges(pages: readonly number[]): string {
   return parts.join(', ');
 }
 
+const number = (value: unknown) =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null;
+
 /** Where a pdf.js destination array points: its page reference and, if it names one, a height. */
 export function destinationTarget(dest: unknown): { ref: unknown; top: number | null } | null {
   if (!Array.isArray(dest) || dest.length === 0) return null;
@@ -569,8 +574,6 @@ export function destinationTarget(dest: unknown): { ref: unknown; top: number | 
     typeof mode === 'object' && mode !== null && 'name' in mode
       ? String((mode as { name: unknown }).name)
       : '';
-  const number = (value: unknown) =>
-    typeof value === 'number' && Number.isFinite(value) ? value : null;
   let top: number | null = null;
   if (name === 'XYZ') top = number(args[1]);
   else if (name === 'FitH' || name === 'FitBH') top = number(args[0]);

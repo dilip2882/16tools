@@ -93,6 +93,14 @@ export interface WaveformProps {
   position: (() => number) | null;
 }
 
+function capture(event: ReactPointerEvent<HTMLElement>) {
+  try {
+    event.currentTarget.setPointerCapture(event.pointerId);
+  } catch {
+    // A pointer the browser does not track cannot be captured; the drag still works.
+  }
+}
+
 /**
  * The track as a waveform with the ringtone marked on it. It holds no selection of its own: it
  * shows the one it is given and reports every drag and key as a new one.
@@ -203,13 +211,6 @@ export function Waveform({
     return ((event.clientX - box.left) / box.width) * duration;
   }
 
-  function capture(event: ReactPointerEvent<HTMLElement>) {
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    } catch {
-      // A pointer the browser does not track cannot be captured; the drag still works.
-    }
-  }
 
   function begin(next: Drag) {
     drag.current = next;

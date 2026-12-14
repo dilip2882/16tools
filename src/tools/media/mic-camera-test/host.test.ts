@@ -205,19 +205,20 @@ describe('mic-camera-test says in words why it cannot start', () => {
   });
 });
 
+async function mountUnnamed(initialValues: ToolRuntime['initialValues']) {
+  const media = navigator.mediaDevices as unknown as Record<string, unknown>;
+  media.enumerateDevices = () =>
+    Promise.resolve([
+      { kind: 'audioinput', deviceId: 'mic-x', groupId: '', label: '' },
+      { kind: 'videoinput', deviceId: 'cam-x', groupId: '', label: '' },
+    ]);
+  mount(initialValues);
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
+
 describe('mic-camera-test before permission, when the browser hides device names', () => {
-  async function mountUnnamed(initialValues: ToolRuntime['initialValues']) {
-    const media = navigator.mediaDevices as unknown as Record<string, unknown>;
-    media.enumerateDevices = () =>
-      Promise.resolve([
-        { kind: 'audioinput', deviceId: 'mic-x', groupId: '', label: '' },
-        { kind: 'videoinput', deviceId: 'cam-x', groupId: '', label: '' },
-      ]);
-    mount(initialValues);
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-  }
 
   it('says so, naming both devices when both are tested', async () => {
     await mountUnnamed(undefined);

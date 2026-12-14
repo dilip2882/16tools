@@ -137,6 +137,22 @@ export default function ScreenshotStudio() {
   );
 }
 
+async function makeSample(): Promise<Omit<Picture, 'id'>> {
+  const { drawSample, SAMPLE_SIZE } = await import('./sample');
+  const canvas = document.createElement('canvas');
+  canvas.width = SAMPLE_SIZE.width;
+  canvas.height = SAMPLE_SIZE.height;
+  try {
+    const context = canvas.getContext('2d');
+    if (!context) throw new ToolError(s.noDrawing);
+    drawSample(context);
+    const bitmap = await createImageBitmap(canvas);
+    return { bitmap, name: s.sampleName, sample: true, warning: null };
+  } finally {
+    releaseCanvas(canvas);
+  }
+}
+
 function Studio({ fields }: { fields: typeof allFields }) {
   const { values, set } = useFieldValues(fields);
   const { checkFile, warnFile } = useInputLimits();
@@ -231,21 +247,6 @@ function Studio({ fields }: { fields: typeof allFields }) {
     }));
   }
 
-  async function makeSample(): Promise<Omit<Picture, 'id'>> {
-    const { drawSample, SAMPLE_SIZE } = await import('./sample');
-    const canvas = document.createElement('canvas');
-    canvas.width = SAMPLE_SIZE.width;
-    canvas.height = SAMPLE_SIZE.height;
-    try {
-      const context = canvas.getContext('2d');
-      if (!context) throw new ToolError(s.noDrawing);
-      drawSample(context);
-      const bitmap = await createImageBitmap(canvas);
-      return { bitmap, name: s.sampleName, sample: true, warning: null };
-    } finally {
-      releaseCanvas(canvas);
-    }
-  }
 
   // The studio opens with the sample in it, so there is something to style at once. It starts
   // out waiting (`loading` begins true), so nothing is set here before the sample is drawn.
