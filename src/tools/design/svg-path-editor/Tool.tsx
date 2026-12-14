@@ -434,7 +434,8 @@ export default function Tool() {
                       onPointerUp={handlePointerUp}
                       onPointerCancel={handlePointerUp}
                       onLostPointerCapture={handlePointerUp}
-                      onClick={() => setSelectedIndex(null)}
+                      // Handles stop their own pointerdown, so a press anywhere else deselects.
+                      onPointerDown={() => setSelectedIndex(null)}
                     >
                       {values.showGrid ? (
                         <g aria-hidden="true">
@@ -504,7 +505,6 @@ export default function Tool() {
                                 key={`h-${h.commandIndex}-${h.role}`}
                                 className="cursor-grab active:cursor-grabbing"
                                 onPointerDown={(e) => startDrag(e, h.commandIndex, h.role)}
-                                onClick={(e) => e.stopPropagation()}
                               >
                                 <title>{s.dragHandleAria(h.commandIndex, h.role)}</title>
                                 <line
@@ -551,10 +551,6 @@ export default function Tool() {
                                 onPointerDown={(e) => startDrag(e, a.commandIndex, 'end')}
                                 onPointerEnter={() => setHoveredIndex(a.commandIndex)}
                                 onPointerLeave={() => setHoveredIndex(null)}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedIndex(a.commandIndex);
-                                }}
                               >
                                 <title>{s.dragAnchorAria(a.commandIndex, a.type)}</title>
                                 <circle
@@ -829,7 +825,9 @@ export default function Tool() {
                         key={idx}
                         onMouseEnter={() => setHoveredIndex(idx)}
                         onMouseLeave={() => setHoveredIndex(null)}
-                        onClick={() => setSelectedIndex(idx)}
+                        // Pressing a row or focusing any of its controls selects its command.
+                        onPointerDown={() => setSelectedIndex(idx)}
+                        onFocus={() => setSelectedIndex(idx)}
                         className={`rounded-lg border p-2 transition-colors ${
                           isActive
                             ? 'border-accent bg-accent-soft/50'
@@ -845,8 +843,7 @@ export default function Tool() {
                               type="button"
                               title={s.toggleCase}
                               aria-label={s.toggleCase}
-                              onClick={(e) => {
-                                e.stopPropagation();
+                              onClick={() => {
                                 if (!isClose) {
                                   commitCommands(toggleCommandCase(parsed.commands, idx));
                                 }
@@ -865,10 +862,7 @@ export default function Tool() {
                             type="button"
                             aria-label={s.deleteCommand}
                             title={s.deleteCommand}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              deleteCommand(idx);
-                            }}
+                            onClick={() => deleteCommand(idx)}
                             className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-ink-faint hover:bg-sunken hover:text-danger"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden />
@@ -889,10 +883,7 @@ export default function Tool() {
                                     key={pIdx}
                                     type="button"
                                     aria-label={s.coordAria(cmd.type, paramLabel, idx)}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      updateParamValue(idx, pIdx, val ? 0 : 1);
-                                    }}
+                                    onClick={() => updateParamValue(idx, pIdx, val ? 0 : 1)}
                                     className="flex min-h-6 items-center justify-between rounded border border-line bg-sunken px-2 py-1 font-mono text-xs text-ink"
                                   >
                                     <span className="text-[11px] text-ink-faint">{paramLabel}</span>
@@ -905,7 +896,6 @@ export default function Tool() {
                                 <label
                                   key={pIdx}
                                   className="flex min-w-0 items-center gap-1 rounded border border-line bg-sunken px-1.5 py-0.5 focus-within:border-accent"
-                                  onClick={(e) => e.stopPropagation()}
                                 >
                                   <span className="shrink-0 font-mono text-[11px] text-ink-faint">
                                     {paramLabel}

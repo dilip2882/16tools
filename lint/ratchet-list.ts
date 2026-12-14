@@ -3059,7 +3059,6 @@ export const LINT_RATCHET = {
     "src/ui/pdf-stage/PageNav.tsx",
     "src/ui/pdf-stage/PasswordPrompt.tsx",
   ],
-  "jsx-a11y/click-events-have-key-events": ["src/tools/design/svg-path-editor/Tool.tsx"],
   "jsx-a11y/media-has-caption": [
     "src/tools/media/8d-audio-converter/Tool.tsx",
     "src/tools/media/add-text-to-video/Editor.tsx",
@@ -3082,7 +3081,6 @@ export const LINT_RATCHET = {
     "src/tools/media/webcam-recorder/Tool.tsx",
   ],
   "jsx-a11y/no-noninteractive-tabindex": ["src/tools/media/virtual-piano/Tool.tsx"],
-  "jsx-a11y/no-static-element-interactions": ["src/tools/design/svg-path-editor/Tool.tsx"],
   "jsx-a11y/role-has-required-aria-props": ["src/ui/controls.tsx"],
   "promise/no-callback-in-promise": [
     "src/lib/motion-flip.ts",
