@@ -301,7 +301,7 @@ export function findJsonError(text: string): JsonSyntaxError | null {
 }
 
 /** A message with the line and column of the first syntax error. */
-export function describeJsonError(text: string, fallback: unknown = undefined): string {
+export function describeJsonError(text: string, fallback?: unknown): string {
   const found = findJsonError(text);
   if (found) {
     const { line, column } = locate(text, found.position);

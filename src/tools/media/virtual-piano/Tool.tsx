@@ -209,7 +209,7 @@ export default function VirtualPiano() {
       <Pane title={s.controls}>
         <div className="flex flex-col gap-4">
           <div
-            role="group"
+            role="application"
             tabIndex={0}
             aria-label={s.keyboardLabel(label(lowest), label(high))}
             onKeyDown={onKeyDown}

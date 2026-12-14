@@ -2127,8 +2127,6 @@ export const LINT_RATCHET = {
     "src/tools/social/hashtag-formatter/logic.ts",
     "src/tools/text/remove-diacritics/logic.ts",
   ],
-  "eslint/no-self-compare": ["src/lib/vendor/mp3-engine.ts"],
-  "eslint/no-unsafe-optional-chaining": ["src/tools/code/fetch-code-generator/logic.test.ts"],
   "house/no-effect-hooks": [
     "src/tools/data/geojson-viewer/MapCanvas.tsx",
     "src/tools/data/parquet-viewer/Tool.tsx",
@@ -3018,7 +3016,6 @@ export const LINT_RATCHET = {
     "src/tools/text/text-analyzer/options.ts",
     "src/tools/text/word-wrap/options.ts",
   ],
-  "typescript/no-useless-default-assignment": ["src/tools/code/json-formatter/logic.ts"],
   "typescript/prefer-nullish-coalescing": [
     "src/engines/curl-command/emit.ts",
     "src/engines/curl-command/parse.ts",
@@ -3508,7 +3505,6 @@ export const LINT_RATCHET = {
     "src/tools/text/text-repeater/logic.ts",
   ],
   "unicorn/no-thenable": ["src/tools/code/fetch-code-generator/options.ts"],
-  "unicorn/no-useless-length-check": ["src/tools/data/yaml-json-converter/logic.ts"],
   "unicorn/no-useless-spread": ["src/lib/storage.ts", "src/tools/files/docx-viewer/render.ts"],
   "unicorn/prefer-at": [
     "src/engines/timer-clock/index.ts",

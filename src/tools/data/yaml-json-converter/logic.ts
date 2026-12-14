@@ -155,7 +155,7 @@ export async function convert(input: string, options: Options): Promise<Conversi
   } catch (error) {
     throw parseError(error);
   }
-  if (documents.length === 0 || documents.every((document) => document === null)) {
+  if (documents.every((document) => document === null)) {
     throw new ToolError(s.noDocuments);
   }
   const size = measure(documents);

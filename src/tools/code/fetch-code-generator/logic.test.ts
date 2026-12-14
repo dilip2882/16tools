@@ -86,7 +86,7 @@ describe('generateFetch', () => {
     const body = '{"__proto__":{"x":1},"name":"Zoë 👋 it\'s \\"ok\\"\\n","日本":[]}';
     const call = await run(generateFetch(inputs({ body })).code);
     expect(call.init?.body).toBe(JSON.stringify(JSON.parse(body)));
-    expect((call.init?.headers as Record<string, string>)['Authorization']).toBe(
+    expect((call.init?.headers as Record<string, string> | undefined)?.['Authorization']).toBe(
       'Bearer YOUR_TOKEN',
     );
   });

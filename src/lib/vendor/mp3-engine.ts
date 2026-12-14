@@ -135,7 +135,7 @@ export class LameEncoder {
       const source = block[channel]!;
       for (let index = 0; index < length; index += 1) {
         const value = source[index]!;
-        target[index] = value > 1 ? 1 : value < -1 ? -1 : value === value ? value : 0;
+        target[index] = value > 1 ? 1 : value < -1 ? -1 : Number.isNaN(value) ? 0 : value;
       }
     }
     this.keep(this.lame.enc_encode(this.encoder, length));
