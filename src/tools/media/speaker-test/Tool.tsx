@@ -1,11 +1,23 @@
 'use client';
 
 import { ArrowLeftRight, AudioLines, Square, Volume1, Volume2 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { playSynth, probeOutput, type OutputFacts, type Playback } from '@/engines/tone-synth';
 import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
-import { Button, ErrorNotice, FieldsForm, Notice, Pane, ToolLayout, useFieldValues } from '@/ui';
+import {
+  Button,
+  ErrorNotice,
+  FieldsForm,
+  Notice,
+  Pane,
+  ToolLayout,
+  useDocumentEvent,
+  useFieldValues,
+  useInterval,
+  useUnmount,
+  useWindowEvent,
+} from '@/ui';
 import {
   outputLayout,
   speakerAt,
@@ -95,38 +107,30 @@ export default function SpeakerTest() {
   }
 
   // Follow the timeline: the speaker label changes only when the speaker does.
-  useEffect(() => {
-    if (!running) return;
-    const timer = setInterval(() => {
+  useInterval(
+    () => {
+      if (!running) return;
       const t = (performance.now() - running.startedAt) / 1000;
       const now = speakerAt(running.plan.segments, t);
       if (now) setSpeaker(now);
       setSweepHz(sweepFrequencyAt(running.plan, t));
-    }, TICK_MS);
-    return () => clearInterval(timer);
-  }, [running]);
+    },
+    running ? TICK_MS : null,
+  );
 
   // Escape stops; so does hiding or leaving the page.
   const playing = running !== null;
-  useEffect(() => {
-    if (!playing) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') stop();
-    }
-    function onHide() {
-      if (document.visibilityState === 'hidden') stop();
-    }
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('pagehide', stop);
-    document.addEventListener('visibilitychange', onHide);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('pagehide', stop);
-      document.removeEventListener('visibilitychange', onHide);
-    };
-  }, [playing, stop]);
+  useWindowEvent('keydown', (event) => {
+    if (playing && event.key === 'Escape') stop();
+  });
+  useWindowEvent('pagehide', () => {
+    if (playing) stop();
+  });
+  useDocumentEvent('visibilitychange', () => {
+    if (playing && document.visibilityState === 'hidden') stop();
+  });
 
-  useEffect(() => () => playback.current?.stop(), []);
+  useUnmount(() => playback.current?.stop());
 
   const status =
     running && speaker ? speakerWords(speaker, running.plan) : stopped ? s.stopped : s.idle;

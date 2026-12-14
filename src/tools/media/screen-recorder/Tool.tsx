@@ -1,7 +1,7 @@
 'use client';
 
 import { Circle, MonitorUp, Pause, Play, Square, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   browserTypeSupport,
   captureFileName,
@@ -30,7 +30,9 @@ import {
   Readout,
   ToolLayout,
   useFieldValues,
+  useInterval,
   useObjectUrl,
+  useUnmount,
 } from '@/ui';
 import {
   FILE_STEM,
@@ -91,20 +93,17 @@ export default function ScreenRecorder() {
     displayRef.current = null;
   }, []);
 
-  useEffect(() => {
-    return () => {
-      const recorder = recorderRef.current;
-      recorderRef.current = null;
-      recorder?.stop();
-      release();
-    };
-  }, [release]);
+  useUnmount(() => {
+    const recorder = recorderRef.current;
+    recorderRef.current = null;
+    recorder?.stop();
+    release();
+  });
 
-  useEffect(() => {
-    if (phase !== 'recording') return;
-    const timer = setInterval(() => setElapsed(recorderRef.current?.elapsedMs() ?? 0), 250);
-    return () => clearInterval(timer);
-  }, [phase]);
+  useInterval(
+    () => setElapsed(recorderRef.current?.elapsedMs() ?? 0),
+    phase === 'recording' ? 250 : null,
+  );
 
   async function start() {
     // A recording is on its way: the bar that will hold it is fetched now.

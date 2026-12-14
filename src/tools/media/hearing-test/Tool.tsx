@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, Play, RotateCcw, Square, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { playSynth, probeOutput, type Playback } from '@/engines/tone-synth';
 import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
@@ -14,7 +14,10 @@ import {
   Readout,
   ReadoutStatus,
   ToolLayout,
+  useDocumentEvent,
   useFieldValues,
+  useUnmount,
+  useWindowEvent,
 } from '@/ui';
 import {
   HIGH_FROM,
@@ -116,25 +119,17 @@ export default function HearingTest() {
     setMessage(null);
   }
 
-  useEffect(() => {
-    if (!playing) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') stop();
-    }
-    function onHide() {
-      if (document.visibilityState === 'hidden') stop();
-    }
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('pagehide', stop);
-    document.addEventListener('visibilitychange', onHide);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('pagehide', stop);
-      document.removeEventListener('visibilitychange', onHide);
-    };
-  }, [playing, stop]);
+  useWindowEvent('keydown', (event) => {
+    if (playing && event.key === 'Escape') stop();
+  });
+  useWindowEvent('pagehide', () => {
+    if (playing) stop();
+  });
+  useDocumentEvent('visibilitychange', () => {
+    if (playing && document.visibilityState === 'hidden') stop();
+  });
 
-  useEffect(() => () => playback.current?.stop(), []);
+  useUnmount(() => playback.current?.stop());
 
   const status = message ?? s.ready(hz(frequency));
 

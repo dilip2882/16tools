@@ -3,14 +3,13 @@
 import { Hand, RotateCcw } from 'lucide-react';
 import {
   useCallback,
-  useEffect,
   useRef,
   useState,
   type KeyboardEvent,
   type MouseEvent,
 } from 'react';
 import { CalculatorShell } from '@/shells';
-import { Button } from '@/ui';
+import { Button, useUnmount, useWindowEvent } from '@/ui';
 import { NO_TAPS, addTap, hasLapsed, resetMs, tapReadout, tapTime, type TapSeries } from './logic';
 import { fields, type Inputs } from './options';
 import { s } from './strings';
@@ -55,19 +54,16 @@ export default function TapTempo() {
     setSeries(NO_TAPS);
   }, []);
 
-  useEffect(() => {
-    function onKey(event: globalThis.KeyboardEvent) {
-      if (event.key.toLowerCase() !== TAP_KEY) return;
-      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.defaultPrevented || isEditable(event.target)) return;
-      tap(event.timeStamp);
-    }
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      clearTimeout(timer.current);
-    };
-  }, [tap]);
+  useWindowEvent('keydown', (event) => {
+    if (event.key.toLowerCase() !== TAP_KEY) return;
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.defaultPrevented || isEditable(event.target)) return;
+    tap(event.timeStamp);
+  });
+
+  useUnmount(() => {
+    clearTimeout(timer.current);
+  });
 
   // Space and Enter are taken on key down, when the beat is struck, and a held key counts once.
   function onButtonKey(event: KeyboardEvent<HTMLButtonElement>) {

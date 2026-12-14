@@ -1,7 +1,7 @@
 'use client';
 
 import { Download, Play, Square } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { playSynth, renderWav, type Playback } from '@/engines/tone-synth';
 import { downloadBlob } from '@/lib/download';
 import { isAbortError } from '@/lib/errors';
@@ -15,6 +15,7 @@ import {
   Readout,
   ToolLayout,
   useFieldValues,
+  useUnmount,
 } from '@/ui';
 import { dialPlan, dialReadout, wavName } from './logic';
 import { fields } from './options';
@@ -50,13 +51,10 @@ export default function DtmfToneGenerator() {
     set(key, value);
   };
 
-  useEffect(
-    () => () => {
-      playback.current?.stop();
-      job.current?.abort();
-    },
-    [],
-  );
+  useUnmount(() => {
+    playback.current?.stop();
+    job.current?.abort();
+  });
 
   function togglePlay() {
     if (playing) {

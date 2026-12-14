@@ -1,7 +1,7 @@
 'use client';
 
 import { Mic, Square } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   audioConstraints,
   browserTypeSupport,
@@ -16,7 +16,14 @@ import {
 } from '@/engines/media-capture';
 import { isAbortError, ToolError } from '@/lib/errors';
 import { formatDuration } from '@/lib/format';
-import { Button, Card, ErrorNotice, Notice } from '@/ui';
+import {
+  Button,
+  Card,
+  ErrorNotice,
+  Notice,
+  useInterval,
+  useUnmount,
+} from '@/ui';
 import { MAX_RECORDING_BYTES, MAX_RECORDING_MINUTES } from './logic';
 import { s } from './strings';
 
@@ -47,23 +54,19 @@ export function Recorder({
   const recorder = useRef<RecorderController | null>(null);
   const opening = useRef<AbortController | null>(null);
 
-  useEffect(
-    () => () => {
-      opening.current?.abort();
-      const current = recorder.current;
-      recorder.current = null;
-      current?.stop();
-      handle.current?.stop();
-      handle.current = null;
-    },
-    [],
-  );
+  useUnmount(() => {
+    opening.current?.abort();
+    const current = recorder.current;
+    recorder.current = null;
+    current?.stop();
+    handle.current?.stop();
+    handle.current = null;
+  });
 
-  useEffect(() => {
-    if (phase !== 'recording') return;
-    const timer = setInterval(() => setElapsed(recorder.current?.elapsedMs() ?? 0), 250);
-    return () => clearInterval(timer);
-  }, [phase]);
+  useInterval(
+    () => setElapsed(recorder.current?.elapsedMs() ?? 0),
+    phase === 'recording' ? 250 : null,
+  );
 
   async function start() {
     setError(null);

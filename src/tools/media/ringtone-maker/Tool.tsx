@@ -1,7 +1,7 @@
 'use client';
 
 import { AudioLines, Sparkles } from 'lucide-react';
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { useRef, useState, type ComponentType } from 'react';
 import { isAbortError } from '@/lib/errors';
 import {
   Button,
@@ -14,6 +14,7 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import type * as studioModule from './Editor';
 import type { EditorProps, Track } from './Editor';
@@ -44,13 +45,10 @@ export default function RingtoneMaker() {
   const loadAbort = useRef<AbortController | null>(null);
   const count = useRef(0);
 
-  useEffect(
-    () => () => {
-      loadAbort.current?.abort();
-      loadAbort.current = null;
-    },
-    [],
-  );
+  useUnmount(() => {
+    loadAbort.current?.abort();
+    loadAbort.current = null;
+  });
 
   /** Opens whatever `make` decodes, unless another track was asked for meanwhile. */
   async function load(

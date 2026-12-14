@@ -1,7 +1,7 @@
 'use client';
 
 import { FileAudio, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { isAbortError, ToolError } from '@/lib/errors';
 import { createWorkerClient, transfer } from '@/lib/worker';
 import {
@@ -18,6 +18,7 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import { ANALYSIS_RATE, tapTempo } from './estimate';
 import { fields } from './options';
@@ -62,16 +63,13 @@ export default function BpmDetector() {
   const player = useRef<HTMLAudioElement | null>(null);
   const [listening, setListening] = useState(false);
 
-  useEffect(
-    () => () => {
-      job.current?.abort();
-      if (playing.current) {
-        URL.revokeObjectURL(playing.current);
-        playing.current = null;
-      }
-    },
-    [],
-  );
+  useUnmount(() => {
+    job.current?.abort();
+    if (playing.current) {
+      URL.revokeObjectURL(playing.current);
+      playing.current = null;
+    }
+  });
 
   async function analyse(source: File | ((signal: AbortSignal) => Promise<File>)) {
     job.current?.abort();

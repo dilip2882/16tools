@@ -1,7 +1,7 @@
 'use client';
 
 import { FileAudio, Sparkles } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { decodeAudio, probeDuration } from '@/engines/audio-buffer';
 import { synthToWav } from '@/engines/tone-synth';
 import { isAbortError, ToolError } from '@/lib/errors';
@@ -18,6 +18,7 @@ import {
   ToolLayout,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import type { LevelsWorkerApi } from './levels.worker';
 import {
@@ -76,7 +77,7 @@ export default function AudioInspector() {
   const [error, setError] = useState<unknown>(null);
   const job = useRef<AbortController | null>(null);
 
-  useEffect(() => () => job.current?.abort(), []);
+  useUnmount(() => job.current?.abort());
 
   async function inspect(file: File) {
     job.current?.abort();

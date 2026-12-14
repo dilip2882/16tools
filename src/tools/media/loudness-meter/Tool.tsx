@@ -1,7 +1,7 @@
 'use client';
 
 import { FileAudio, Sparkles } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { decodeAudio, probeDuration } from '@/engines/audio-buffer';
 import { synthToWav } from '@/engines/tone-synth';
 import { isAbortError } from '@/lib/errors';
@@ -20,6 +20,7 @@ import {
   useFieldValues,
   useInputLimits,
   useToolRuntime,
+  useUnmount,
 } from '@/ui';
 import type { LoudnessWorkerApi } from './loudness.worker';
 import { CURVE, curvePath, curveY, loudnessReadout, type Loudness } from './logic';
@@ -67,7 +68,7 @@ export default function LoudnessMeter() {
   const [error, setError] = useState<unknown>(null);
   const job = useRef<AbortController | null>(null);
 
-  useEffect(() => () => job.current?.abort(), []);
+  useUnmount(() => job.current?.abort());
 
   async function measure(file: File) {
     job.current?.abort();
