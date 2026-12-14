@@ -74,3 +74,11 @@ export function SearchIcon({ className }: { className: string }) {
     </Icon>
   );
 }
+
+export function MenuIcon({ className }: { className: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </Icon>
+  );
+}

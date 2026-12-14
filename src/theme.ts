@@ -15,13 +15,15 @@ export function resolveTheme(mode: ThemeMode, prefersDark: boolean): Theme {
 }
 
 /**
- * Inline in `<head>`, before the stylesheet: it themes `<html>` before first paint, so a
- * prerendered page never flashes the wrong theme, and it owns the toggle (`[data-theme-toggle]`),
- * so the control costs no JavaScript chunk and works before hydration. It also marks a browser
+ * Inline in `<head>`: it themes `<html>` before first paint, so a prerendered page never flashes
+ * the wrong theme. It also owns two controls, so they cost no JavaScript chunk and work before
+ * hydration: the theme toggle (`[data-theme-toggle]`) and, below 1024 px, the nav toggle
+ * (`[data-nav-toggle]`), which opens the sidebar (`[data-nav]`) as a drawer by setting
+ * `html[data-nav-open]`; the backdrop, a link in it or Escape closes it. And it marks a browser
  * that cannot read the clipboard (`data-nopaste`), which hides the kit's paste buttons.
  * It mirrors `nextTheme` and `resolveTheme`; their tests run it.
  */
-export const THEME_SCRIPT = `(function () {
+export const BOOT_SCRIPT = `(function () {
   var root = document.documentElement;
   var key = ${JSON.stringify(THEME_STORAGE_KEY)};
   var modes = ${JSON.stringify(THEME_MODES)};
@@ -50,14 +52,35 @@ export const THEME_SCRIPT = `(function () {
       apply();
     }
   });
+  function setNav(open) {
+    if (open) root.dataset.navOpen = "";
+    else delete root.dataset.navOpen;
+    var toggles = document.querySelectorAll("[data-nav-toggle]");
+    for (var i = 0; i < toggles.length; i++) toggles[i].setAttribute("aria-expanded", String(open));
+    var first = open && document.querySelector("[data-nav] a");
+    if (first) first.focus();
+  }
   document.addEventListener("click", function (event) {
-    if (!(event.target instanceof Element) || !event.target.closest("[data-theme-toggle]")) return;
-    mode = modes[(modes.indexOf(mode) + 1) % modes.length];
-    try {
-      if (mode === "system") localStorage.removeItem(key);
-      else localStorage.setItem(key, mode);
-    } catch (error) {}
-    apply();
+    var target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    if (target.closest("[data-theme-toggle]")) {
+      mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+      try {
+        if (mode === "system") localStorage.removeItem(key);
+        else localStorage.setItem(key, mode);
+      } catch (error) {}
+      apply();
+    } else if (target.closest("[data-nav-toggle]")) {
+      setNav(!("navOpen" in root.dataset));
+    } else if ("navOpen" in root.dataset && target.closest("[data-nav-backdrop], [data-nav] a")) {
+      setNav(false);
+    }
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || !("navOpen" in root.dataset)) return;
+    setNav(false);
+    var toggle = document.querySelector("[data-nav-toggle]");
+    if (toggle) toggle.focus();
   });
   try {
     if (!navigator.clipboard.read) root.dataset.nopaste = "";

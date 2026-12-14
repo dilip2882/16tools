@@ -1,7 +1,7 @@
 import { m } from "#/i18n/messages";
 
 /**
- * Plain markup: `THEME_SCRIPT` (src/theme.ts) handles the click, and the stylesheet shows the
+ * Plain markup: `BOOT_SCRIPT` (src/theme.ts) handles the click, and the stylesheet shows the
  * icon and label of the mode on `<html data-theme-mode>`, so the control works before hydration.
  * The icons are CSS masks: as JSX they would land in every page's JavaScript.
  */

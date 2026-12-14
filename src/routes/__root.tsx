@@ -4,7 +4,7 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 
 import { AppShell } from "#/components/shell/app-shell";
 import { directionOf, localeFromPathname } from "#/i18n/locales";
-import { THEME_SCRIPT } from "#/theme";
+import { BOOT_SCRIPT } from "#/theme";
 import { NotFoundPage } from "./(site)/404";
 import appCss from "#/styles.css?url";
 
@@ -36,11 +36,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   const { categories, total } = Route.useLoaderData();
 
   return (
-    // THEME_SCRIPT sets the theme attributes on <html> before hydration.
+    // BOOT_SCRIPT sets the theme attributes on <html> before hydration.
     <html lang={locale} dir={directionOf(locale)} suppressHydrationWarning>
       <head>
         {/* Before the stylesheet, so the first paint already has the right theme. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         <HeadContent />
       </head>
       <body className="bg-canvas text-foreground antialiased">

@@ -33,5 +33,6 @@
   "theme__switch": "Switch theme",
   "theme__system": "(now: system)",
   "theme__light": "(now: light)",
-  "theme__dark": "(now: dark)"
+  "theme__dark": "(now: dark)",
+  "nav__menu": "Menu"
 }

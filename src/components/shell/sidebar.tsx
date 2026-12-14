@@ -21,7 +21,10 @@ const leading = "flex w-[18px] shrink-0 justify-center";
 
 export function Sidebar({ categories, total }: SidebarProps) {
   return (
-    <aside className="sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col overflow-y-auto px-2.5 py-3.5 lg:flex">
+    <aside
+      data-nav=""
+      className="sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col overflow-y-auto px-2.5 py-3.5 lg:flex"
+    >
       <Link to="/" className="px-2.5 pb-4 pt-1 text-[16px] font-semibold tracking-tight">
         {SITE.name}
       </Link>

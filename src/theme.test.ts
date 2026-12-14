@@ -2,7 +2,7 @@ import { runInNewContext } from "node:vm";
 
 import { describe, expect, test } from "vite-plus/test";
 
-import { THEME_SCRIPT, THEME_STORAGE_KEY, nextTheme, resolveTheme } from "./theme";
+import { BOOT_SCRIPT, THEME_STORAGE_KEY, nextTheme, resolveTheme } from "./theme";
 
 test("the toggle cycles System → Light → Dark → System", () => {
   expect(nextTheme("system")).toBe("light");
@@ -17,10 +17,19 @@ test("system follows the device; a chosen theme ignores it", () => {
   expect(resolveTheme("dark", false)).toBe("dark");
 });
 
+/** An element that matches the given selectors, for `closest` and `querySelector`. */
 class FakeElement {
-  constructor(private readonly toggle: boolean) {}
+  focused = false;
+  readonly attributes = new Map<string, string>();
+  constructor(private readonly selectors: readonly string[]) {}
   closest(selector: string): FakeElement | null {
-    return selector === "[data-theme-toggle]" && this.toggle ? this : null;
+    return selector.split(",").some((part) => this.selectors.includes(part.trim())) ? this : null;
+  }
+  focus() {
+    this.focused = true;
+  }
+  setAttribute(name: string, value: string) {
+    this.attributes.set(name, value);
   }
 }
 
@@ -29,6 +38,12 @@ function broken(): never {
 }
 
 type Listener = (event: { target?: unknown; key?: string }) => void;
+
+const THEME_TOGGLE = new FakeElement(["[data-theme-toggle]"]);
+const NAV_TOGGLE = new FakeElement(["[data-nav-toggle]"]);
+const NAV_LINK = new FakeElement(["[data-nav] a"]);
+const BACKDROP = new FakeElement(["[data-nav-backdrop]"]);
+const ELSEWHERE = new FakeElement([]);
 
 /** Runs the boot script against a fake page; `storage: false` makes storage throw. */
 function boot(options: { stored?: string | null; prefersDark?: boolean; storage?: boolean }) {
@@ -39,11 +54,21 @@ function boot(options: { stored?: string | null; prefersDark?: boolean; storage?
   const classList = {
     toggle: (name: string, on: boolean) => (on ? classes.add(name) : classes.delete(name)),
   };
-  const clicks: Listener[] = [];
-  runInNewContext(THEME_SCRIPT, {
+  const listeners: Record<string, Listener[]> = {};
+  const elements = [THEME_TOGGLE, NAV_TOGGLE, NAV_LINK, BACKDROP];
+  for (const element of elements) {
+    element.focused = false;
+    element.attributes.clear();
+  }
+  runInNewContext(BOOT_SCRIPT, {
     document: {
       documentElement: { dataset, classList, style: {} },
-      addEventListener: (_type: string, listener: Listener) => clicks.push(listener),
+      addEventListener: (type: string, listener: Listener) => {
+        (listeners[type] ??= []).push(listener);
+      },
+      querySelector: (selector: string) => elements.find((element) => element.closest(selector)),
+      querySelectorAll: (selector: string) =>
+        elements.filter((element) => element.closest(selector)),
     },
     localStorage:
       options.storage === false
@@ -58,13 +83,16 @@ function boot(options: { stored?: string | null; prefersDark?: boolean; storage?
     navigator: { clipboard: { read: () => {} } },
     Element: FakeElement,
   });
-  const click = (onToggle = true) => {
-    for (const listener of clicks) listener({ target: new FakeElement(onToggle) });
+  const click = (target = THEME_TOGGLE) => {
+    for (const listener of listeners.click ?? []) listener({ target });
   };
-  return { dataset, classes, store, click };
+  const press = (key: string) => {
+    for (const listener of listeners.keydown ?? []) listener({ key });
+  };
+  return { dataset, classes, store, click, press };
 }
 
-describe("THEME_SCRIPT", () => {
+describe("BOOT_SCRIPT", () => {
   test("defaults to the device's theme when nothing is stored", () => {
     const page = boot({ prefersDark: true });
     expect(page.dataset).toMatchObject({ theme: "dark", themeMode: "system" });
@@ -103,7 +131,38 @@ describe("THEME_SCRIPT", () => {
 
   test("a click elsewhere changes nothing", () => {
     const page = boot({ stored: "dark" });
-    page.click(false);
+    page.click(ELSEWHERE);
     expect(page.dataset).toMatchObject({ themeMode: "dark" });
+  });
+
+  test("the nav toggle opens the drawer and focuses its first link", () => {
+    const page = boot({});
+    page.click(NAV_TOGGLE);
+    expect(page.dataset).toHaveProperty("navOpen");
+    expect(NAV_TOGGLE.attributes.get("aria-expanded")).toBe("true");
+    expect(NAV_LINK.focused).toBe(true);
+    page.click(NAV_TOGGLE);
+    expect(page.dataset).not.toHaveProperty("navOpen");
+    expect(NAV_TOGGLE.attributes.get("aria-expanded")).toBe("false");
+  });
+
+  test("the backdrop and a link close the drawer; other clicks do not", () => {
+    const page = boot({});
+    page.click(NAV_TOGGLE);
+    page.click(ELSEWHERE);
+    expect(page.dataset).toHaveProperty("navOpen");
+    page.click(BACKDROP);
+    expect(page.dataset).not.toHaveProperty("navOpen");
+    page.click(NAV_TOGGLE);
+    page.click(NAV_LINK);
+    expect(page.dataset).not.toHaveProperty("navOpen");
+  });
+
+  test("Escape closes the drawer and returns focus to the toggle", () => {
+    const page = boot({});
+    page.click(NAV_TOGGLE);
+    page.press("Escape");
+    expect(page.dataset).not.toHaveProperty("navOpen");
+    expect(NAV_TOGGLE.focused).toBe(true);
   });
 });
