@@ -63,7 +63,7 @@ export function parseIpv6(text: string): ParsedIpv6 {
     const right = readGroups(tail);
     // "::" stands for at least one group of zeros.
     if (left.length + right.length > 7) throw new ToolError(s.tooManyGroups);
-    groups = [...left, ...new Array<number>(8 - left.length - right.length).fill(0), ...right];
+    groups = [...left, ...Array.from({ length: 8 - left.length - right.length }, () => 0), ...right];
   } else {
     if (rest.startsWith(':') || rest.endsWith(':')) throw new ToolError(s.strayColon);
     groups = readGroups(rest);

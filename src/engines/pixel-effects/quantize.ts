@@ -182,7 +182,7 @@ function solveHistogram(numBins: number, count: number): Rgb[] {
     boxes.splice(pick, 1, makeBox(order, box.start, split), makeBox(order, split, box.end));
   }
 
-  const palette: Rgb[] = new Array<Rgb>(boxes.length);
+  const palette: Rgb[] = Array.from({ length: boxes.length }, (): Rgb => [0, 0, 0]);
   for (let b = 0; b < boxes.length; b++) {
     const box = boxes[b]!;
     let sr = 0;

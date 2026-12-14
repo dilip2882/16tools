@@ -130,7 +130,7 @@ describe('allocate', () => {
 describe('seededRandom', () => {
   it('stays in range and covers it evenly', () => {
     const random = seededRandom('spread');
-    const counts = new Array<number>(6).fill(0);
+    const counts = Array.from({ length: 6 }, () => 0);
     for (let i = 0; i < 60_000; i += 1) {
       const value = random(6);
       counts[value] = (counts[value] ?? 0) + 1;

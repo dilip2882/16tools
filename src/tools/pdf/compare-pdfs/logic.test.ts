@@ -184,7 +184,7 @@ describe('deltaHistogram and changedPixels', () => {
   });
 
   it('counts with a fractional or negative tolerance as its floor, never below zero', () => {
-    const bins = new Array<number>(256).fill(0);
+    const bins = Array.from({ length: 256 }, () => 0);
     bins[0] = 5;
     bins[1] = 2;
     bins[17] = 3;
@@ -210,7 +210,7 @@ describe('shareText and sizeText', () => {
 });
 
 const scan = (changed: number, mismatch = false): PageScan => {
-  const histogram = new Array<number>(256).fill(0);
+  const histogram = Array.from({ length: 256 }, () => 0);
   histogram[0] = 1000 - changed;
   histogram[200] = changed;
   return { total: 1000, histogram, mismatch };
@@ -254,7 +254,7 @@ describe('pageVerdicts and summarize', () => {
   });
 
   it('follows the tolerance without a new scan', () => {
-    const faint = new Array<number>(256).fill(0);
+    const faint = Array.from({ length: 256 }, () => 0);
     faint[0] = 990;
     faint[9] = 10;
     const scans = [{ total: 1000, histogram: faint, mismatch: false }];

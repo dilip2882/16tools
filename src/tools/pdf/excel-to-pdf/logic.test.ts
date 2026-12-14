@@ -286,7 +286,7 @@ describe('readBook: workbooks', () => {
       0xb1,
       0x1a,
       0xe1,
-      ...new Array(600).fill(0),
+      ...Array.from({ length: 600 }, () => 0),
       ...name,
     ]);
     await expect(readBook(bytes, 'locked.xlsx')).rejects.toThrow(

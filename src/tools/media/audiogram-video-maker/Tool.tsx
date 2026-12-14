@@ -103,7 +103,7 @@ export default function AudiogramVideoMaker() {
 
   const { width, height } = SIZES[values.size];
   const frameRate = Number(values.frameRate);
-  const hasInput = Boolean(audioFile || coverFile);
+  const hasInput = Boolean(audioFile ?? coverFile);
   useEffect(() => {
     if (!hasInput) return;
     let live = true;

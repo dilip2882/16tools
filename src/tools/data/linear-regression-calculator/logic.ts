@@ -174,7 +174,7 @@ export function leastSquares(
   }
   const largest = diagonal.reduce((max, d) => Math.max(max, Math.abs(d)), 0);
   if (!(largest > 0) || diagonal.some((d) => Math.abs(d) <= largest * 1e-10)) return null;
-  const b = new Array<number>(p).fill(0);
+  const b = Array.from({ length: p }, () => 0);
   for (let k = p - 1; k >= 0; k--) {
     let total = q[k] ?? 0;
     for (let j = k + 1; j < p; j++) total -= (r[k]?.[j] ?? 0) * (b[j] ?? 0);
@@ -190,7 +190,7 @@ function expand(centred: Centred): number[] {
   const a1 = 1 / xScale;
   let poly = [b[b.length - 1] ?? 0];
   for (let j = b.length - 2; j >= 0; j--) {
-    const next = new Array<number>(poly.length + 1).fill(0);
+    const next = Array.from({ length: poly.length + 1 }, () => 0);
     poly.forEach((c, i) => {
       next[i] = (next[i] ?? 0) + c * a0;
       next[i + 1] = (next[i + 1] ?? 0) + c * a1;

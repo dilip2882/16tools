@@ -79,7 +79,7 @@ describe('generateCode', () => {
   });
 
   it('spreads digits evenly', () => {
-    const counts = new Array<number>(10).fill(0);
+    const counts = Array.from({ length: 10 }, () => 0);
     for (let n = 0; n < 2000; n += 1) {
       for (const digit of generateCode({ ...BASE, length: 10, grouping: 'none' })) {
         counts[Number(digit)]! += 1;

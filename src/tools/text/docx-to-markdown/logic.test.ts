@@ -164,7 +164,7 @@ describe('convertDocx', () => {
     await expect(convertDocx(new TextEncoder().encode('hello'), 'x.docx', base)).rejects.toThrow(
       s.notDocx,
     );
-    const damaged = new Uint8Array([0x50, 0x4b, 0x03, 0x04, ...new Array<number>(60).fill(7)]);
+    const damaged = new Uint8Array([0x50, 0x4b, 0x03, 0x04, ...Array.from({ length: 60 }, () => 7)]);
     await expect(convertDocx(damaged, 'bad.docx', base)).rejects.toThrow(s.unreadable);
     await expect(convertDocx(new Uint8Array(0), 'zero.docx', base)).rejects.toThrow(s.notDocx);
   });

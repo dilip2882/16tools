@@ -142,7 +142,7 @@ function decodeUtf32(bytes: Uint8Array, littleEndian: boolean, skipBom: boolean)
   let hadInvalid = (bytes.length - offset) % 4 !== 0;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const CHUNK = 4096;
-  const codePoints = new Array<number>(CHUNK);
+  const codePoints = Array.from({ length: CHUNK }, () => 0);
   const chunks: string[] = [];
   let count = 0;
   for (let i = offset; i + 3 < bytes.length; i += 4) {

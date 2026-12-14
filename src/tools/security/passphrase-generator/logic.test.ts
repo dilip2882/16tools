@@ -122,7 +122,7 @@ describe('secureRandomInt', () => {
   });
 
   it('is close to uniform over the word list', () => {
-    const counts = new Array<number>(4).fill(0);
+    const counts = Array.from({ length: 4 }, () => 0);
     for (let i = 0; i < 40_000; i += 1) {
       const index = secureRandomInt(4);
       counts[index] = (counts[index] ?? 0) + 1;

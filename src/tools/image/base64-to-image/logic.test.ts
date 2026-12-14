@@ -128,7 +128,7 @@ describe('decodeImageText', () => {
     const cases: [Uint8Array, string, string][] = [
       [new Uint8Array([0xff, 0xd8, 0xff, 0xdb, 0, 0]), 'jpeg', 'jpg'],
       [
-        new Uint8Array([0x42, 0x4d, ...new Array(12).fill(0), 40, ...new Array(39).fill(0)]),
+        new Uint8Array([0x42, 0x4d, ...Array.from({ length: 12 }, () => 0), 40, ...Array.from({ length: 39 }, () => 0)]),
         'bmp',
         'bmp',
       ],

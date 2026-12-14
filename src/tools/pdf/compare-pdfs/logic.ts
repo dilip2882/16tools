@@ -123,7 +123,7 @@ export function deltaHistogram(
   if (!Number.isInteger(length) || length < 4 || a.length !== length || b.length !== length) {
     throw new ToolError(s.badPixels);
   }
-  const bins = new Array<number>(256).fill(0);
+  const bins = Array.from({ length: 256 }, () => 0);
   for (let i = 0; i < length; i += 4) {
     // Most pixels of two versions of a page are identical; those need no arithmetic.
     if (a[i] === b[i] && a[i + 1] === b[i + 1] && a[i + 2] === b[i + 2] && a[i + 3] === b[i + 3]) {

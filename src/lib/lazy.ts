@@ -13,12 +13,10 @@
 export function lazyLib<T>(load: () => Promise<T>): () => Promise<T> {
   let pending: Promise<T> | null = null;
   return () => {
-    if (!pending) {
-      pending = load().catch((error: unknown) => {
-        pending = null;
-        throw error;
-      });
-    }
+    pending ??= load().catch((error: unknown) => {
+      pending = null;
+      throw error;
+    });
     return pending;
   };
 }

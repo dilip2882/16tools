@@ -67,7 +67,7 @@ export class DecodeOrder<T> {
     // The latest each decode time may be: no later than its own presentation time, and early
     // enough that every later one can still rise above it without passing its own. A later group
     // that reorders more deeply than the first is fitted under these.
-    const highest = new Array<number>(group.length);
+    const highest = Array.from({ length: group.length }, () => 0);
     let next = Infinity;
     for (let j = group.length - 1; j >= 0; j -= 1) {
       next = Math.min(group[j]?.pts ?? Infinity, next - STEP);

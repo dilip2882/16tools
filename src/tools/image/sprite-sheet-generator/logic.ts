@@ -90,7 +90,10 @@ export function maxRects(
         a.index - b.index,
     );
   let free: Rect[] = [{ x: 0, y: 0, w: binWidth, h: Number.POSITIVE_INFINITY }];
-  const placed: { x: number; y: number }[] = new Array<{ x: number; y: number }>(sizes.length);
+  const placed: { x: number; y: number }[] = Array.from({ length: sizes.length }, () => ({
+    x: 0,
+    y: 0,
+  }));
   for (const item of order) {
     let best: Rect | null = null;
     let bestShort = Number.POSITIVE_INFINITY;

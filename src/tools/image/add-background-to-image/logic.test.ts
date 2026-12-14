@@ -144,7 +144,7 @@ describe('countTransparent', () => {
     expect(countTransparent(rgba([255, 0, 128, 255, 254]))).toEqual({ transparent: 3, total: 5 });
   });
   it('finds none in an opaque picture', () => {
-    expect(countTransparent(rgba(new Array(1000).fill(255)))).toEqual({
+    expect(countTransparent(rgba(Array.from({ length: 1000 }, () => 255)))).toEqual({
       transparent: 0,
       total: 1000,
     });
@@ -181,12 +181,12 @@ describe('featherAlpha', () => {
   });
 
   it('keeps an opaque picture opaque', () => {
-    const data = rgba(new Array(64).fill(255));
+    const data = rgba(Array.from({ length: 64 }, () => 255));
     expect(countTransparent(featherAlpha(data, 8, 8, 4)).transparent).toBe(0);
   });
 
   it('never raises the alpha of a half-transparent area', () => {
-    const data = rgba(new Array(25).fill(100));
+    const data = rgba(Array.from({ length: 25 }, () => 100));
     expect(new Set(alphas(featherAlpha(data, 5, 5, 2)))).toEqual(new Set([100]));
   });
 

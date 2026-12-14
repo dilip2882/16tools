@@ -890,7 +890,7 @@ const WHITE_ = [255, 255, 255];
  * with delays of 0, 1, 2, 10 and 65535 hundredths.
  */
 function disposalGif(loop: number | null): Uint8Array {
-  const fill = (n: number, v: number) => new Array<number>(n).fill(v);
+  const fill = (n: number, v: number) => Array.from({ length: n }, () => v);
   // Interlaced 3 × 5: rows blue, green, blue with a see-through middle, green, blue.
   const f2 = [2, 2, 2, 1, 1, 1, 2, 3, 2, 1, 1, 1, 2, 2, 2];
   const f4 = fill(48, 3);
@@ -1157,7 +1157,7 @@ describe('review: hand-made GIFs', () => {
           w: 2,
           h: 2,
           pixels: [],
-          raw: literalLzw(new Array<number>(1600).fill(1), 2).slice(0, 600),
+          raw: literalLzw(Array.from({ length: 1600 }, () => 1), 2).slice(0, 600),
         },
       ],
     });
@@ -1213,7 +1213,7 @@ describe('review: hand-made GIFs', () => {
       width,
       height,
       capped: false,
-      frames: new Array(frames).fill(null) as never[],
+      frames: Array.from({ length: frames }, () => null) as never[],
     });
     expect(() => checkBudget(gif(300, 400, 250))).not.toThrow();
     expect(() => checkBudget(gif(301, 400, 250))).toThrow(ToolError);

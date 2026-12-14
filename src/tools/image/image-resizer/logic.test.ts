@@ -182,7 +182,7 @@ describe('output', () => {
 
 /** The area of `target` that `to` and the borders cover, each pixel exactly once. */
 function coverage(target: Size, to: Rect): number[] {
-  const counts = new Array<number>(target.width * target.height).fill(0);
+  const counts = Array.from({ length: target.width * target.height }, () => 0);
   for (const r of [to, ...borders(target, to)]) {
     for (let y = r.y; y < r.y + r.height; y++) {
       for (let x = r.x; x < r.x + r.width; x++) {

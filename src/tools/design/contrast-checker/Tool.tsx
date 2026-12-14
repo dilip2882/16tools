@@ -15,16 +15,14 @@ let loadingFullParser: Promise<ColorParser> | null = null;
 
 function loadFullColorParser(): Promise<ColorParser> {
   if (cachedFullParser) return Promise.resolve(cachedFullParser);
-  if (!loadingFullParser) {
-    loadingFullParser = loadParseCssColor()
-      .then((parser) => {
-        cachedFullParser = parser;
-        return parser;
-      })
-      .finally(() => {
-        loadingFullParser = null;
-      });
-  }
+  loadingFullParser ??= loadParseCssColor()
+    .then((parser) => {
+      cachedFullParser = parser;
+      return parser;
+    })
+    .finally(() => {
+      loadingFullParser = null;
+    });
   return loadingFullParser;
 }
 

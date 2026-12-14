@@ -192,7 +192,7 @@ export async function runPool<T>(
   work: (index: number, lane: number) => Promise<T>,
   signal?: AbortSignal,
 ): Promise<T[]> {
-  const results = new Array<T>(count);
+  const results: T[] = [];
   let next = 0;
   let failed = false;
   async function lane(id: number) {

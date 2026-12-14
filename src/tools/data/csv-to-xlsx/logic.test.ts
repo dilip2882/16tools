@@ -138,7 +138,7 @@ describe('csvToWorkbooks', () => {
   });
 
   it('refuses a file wider than Excel allows', async () => {
-    const wide = `${new Array(16_385).fill('a').join(',')}\n`;
+    const wide = `${Array.from({ length: 16_385 }, () => 'a').join(',')}\n`;
     await expect(
       csvToWorkbooks([{ name: 'wide.csv', bytes: utf8(wide) }], defaults),
     ).rejects.toThrow('“wide” has 16,385 columns. An Excel sheet holds at most 16,384.');

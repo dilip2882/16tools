@@ -306,7 +306,7 @@ export function bayerMatrix(size = 8): number[][] {
   let m = [[0]];
   while (m.length < size) {
     const n = m.length;
-    const next: number[][] = Array.from({ length: n * 2 }, () => new Array<number>(n * 2).fill(0));
+    const next: number[][] = Array.from({ length: n * 2 }, () => Array.from({ length: n * 2 }, () => 0));
     for (let y = 0; y < n; y++) {
       for (let x = 0; x < n; x++) {
         const v = 4 * (m[y]?.[x] ?? 0);

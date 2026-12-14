@@ -438,7 +438,7 @@ function parse(text: string): XmlParseResult {
 
     element.contentStart = at;
     element.contentEnd = at;
-    if (root === null) root = element;
+    root ??= element;
     stats.elements++;
     stats.attributes += element.attributes.length;
     names.add(name);

@@ -74,7 +74,7 @@ describe('generatePin', () => {
   });
 
   it('is roughly uniform over digits', () => {
-    const counts = new Array<number>(10).fill(0);
+    const counts = Array.from({ length: 10 }, () => 0);
     for (let index = 0; index < 5000; index += 1) {
       for (const digit of generatePin({ ...base, length: 8, avoidWeak: false })) {
         counts[Number(digit)] = (counts[Number(digit)] ?? 0) + 1;

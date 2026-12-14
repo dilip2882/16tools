@@ -102,7 +102,7 @@ describe('generating', () => {
   });
 
   it('draws uniformly, with no modulo bias', () => {
-    const counts = new Array<number>(10).fill(0);
+    const counts = Array.from({ length: 10 }, () => 0);
     for (let i = 0; i < 50_000; i += 1) counts[secureRandomInt(10)]! += 1;
     for (const count of counts) expect(Math.abs(count - 5000)).toBeLessThan(400);
   });

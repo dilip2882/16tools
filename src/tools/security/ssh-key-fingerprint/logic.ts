@@ -177,7 +177,7 @@ function border(label: string): string {
 export function randomart(digest: Uint8Array, title: string, hashName = 'SHA256'): string {
   const top = SYMBOLS.length - 1;
   const field: number[][] = Array.from({ length: FIELD_X }, () =>
-    new Array<number>(FIELD_Y).fill(0),
+    Array.from({ length: FIELD_Y }, () => 0),
   );
   let x = Math.floor(FIELD_X / 2);
   let y = Math.floor(FIELD_Y / 2);

@@ -422,10 +422,8 @@ function PageBody({ state }: { state: PageState }) {
                   key={cellIndex}
                   className="max-w-xs px-3 py-1.5 align-top font-mono text-xs break-words whitespace-pre-wrap"
                 >
-                  {cell === null ? (
+                  {cell ?? (
                     <span className="text-ink-faint italic">{s.nullCell}</span>
-                  ) : (
-                    cell
                   )}
                 </td>
               ))}

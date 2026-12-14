@@ -228,7 +228,7 @@ export default function ComparePdfs() {
 
   const a = slots.a ? opened[slots.a.id] : undefined;
   const b = slots.b ? opened[slots.b.id] : undefined;
-  const any = Boolean(slots.a || slots.b);
+  const any = Boolean(slots.a ?? slots.b);
 
   return (
     <ToolLayout>

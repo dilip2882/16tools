@@ -51,7 +51,7 @@ function frame22(id: string, body: number[]): number[] {
   return [...latin1(id), (n >> 16) & 255, (n >> 8) & 255, n & 255, ...body];
 }
 function tag(version: number, frames: number[][], flags = 0, padding = 16): Uint8Array {
-  const body = [...frames.flat(), ...new Array<number>(padding).fill(0)];
+  const body = [...frames.flat(), ...Array.from({ length: padding }, () => 0)];
   return Uint8Array.from([0x49, 0x44, 0x33, version, 0, flags, ...safe(body.length), ...body]);
 }
 const text23 = (value: string) => [1, ...utf16(value)];
@@ -299,7 +299,7 @@ describe('openMp3', () => {
     v1.set(latin1('Old'), 3);
     // APEv2 footer: preamble, version 2000, size, item count, flags, reserved.
     const ape = [...latin1('APETAGEX'), 0xd0, 0x07, 0, 0, 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-    const apeFooter = [...ape, ...new Array<number>(8).fill(0)];
+    const apeFooter = [...ape, ...Array.from({ length: 8 }, () => 0)];
     const withApe = file(AUDIO, apeFooter, v1);
     const opened = await openMp3(withApe, 'a.mp3');
     expect(opened.endTag).toBe('ape');
@@ -318,7 +318,7 @@ describe('openMp3', () => {
     const v1 = new Uint8Array(128);
     v1.set(latin1('TAG'));
     const lyrics = latin1('LYRICSBEGININD00002110000011LYRICS200');
-    const ape = [...latin1('APETAGEX'), 0xd0, 0x07, ...new Array<number>(22).fill(0)];
+    const ape = [...latin1('APETAGEX'), 0xd0, 0x07, ...Array.from({ length: 22 }, () => 0)];
     const notice = async (...parts: (Uint8Array | number[])[]) =>
       endTagNotice(await openMp3(file(AUDIO, ...parts), 'a.mp3'));
     // Readers look for Lyrics3 just before an ID3v1 tag, which saving removes.
@@ -451,7 +451,7 @@ describe('hostile and damaged files', () => {
 
   it('stops at the frame cap instead of reading endless tiny frames', async () => {
     const tiny = frame23('PCNT', [0, 0, 0, 1]);
-    const frames = new Array<number[]>(MAX_FRAMES + 50).fill(tiny);
+    const frames = Array.from({ length: MAX_FRAMES + 50 }, () => tiny);
     const opened = await openMp3(file(tag(3, frames), AUDIO), 'x');
     expect(opened.kept).toHaveLength(MAX_FRAMES);
     expect(opened.lost).toEqual([{ id: '', reason: { kind: 'too-many' } }]);

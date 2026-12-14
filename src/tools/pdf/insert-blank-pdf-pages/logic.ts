@@ -18,7 +18,7 @@ function wholeIn(value: number, max: number): boolean {
 }
 
 export function planBlankPages(options: Options, pageCount: number): BlankPlan {
-  const slots = new Array<number>(pageCount + 1).fill(0);
+  const slots = Array.from({ length: pageCount + 1 }, () => 0);
   if (options.mode === 'pad') {
     const multiple = Number(options.padTo);
     const remainder = pageCount % multiple;

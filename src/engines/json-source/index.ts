@@ -172,7 +172,7 @@ export class LineIndex {
     const starts = this.lineStarts();
     const start = starts[line - 1] ?? this.text.length;
     const next = starts[line];
-    let end = next === undefined ? this.text.length : next;
+    let end = next ?? this.text.length;
     while (end > start) {
       const c = this.text.charCodeAt(end - 1);
       if (c === 10 || c === 13) end--;

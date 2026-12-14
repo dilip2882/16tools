@@ -24,7 +24,7 @@ describe('uuidV4', () => {
     const random = new Uint8Array(16).fill(0xff);
     expect(uuidV4(random)).toBe('ffffffff-ffff-4fff-bfff-ffffffffffff');
     expect(uuidV4(new Uint8Array(16))).toBe('00000000-0000-4000-8000-000000000000');
-    expect([...random]).toEqual(new Array(16).fill(0xff));
+    expect([...random]).toEqual(Array.from({ length: 16 }, () => 0xff));
   });
 
   it('does not repeat', () => {
@@ -129,7 +129,7 @@ describe('createUuidV7Generator', () => {
       () => AT,
       () => bytes,
     )();
-    expect([...bytes]).toEqual(new Array(10).fill(0xff));
+    expect([...bytes]).toEqual(Array.from({ length: 10 }, () => 0xff));
   });
 });
 

@@ -135,7 +135,7 @@ describe('identify', () => {
       0x02,
       0x09,
       0x00,
-      ...new Array(8).fill(0xff),
+      ...Array.from({ length: 8 }, () => 0xff),
       0x02,
       0x01,
       0x02,

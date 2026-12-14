@@ -52,16 +52,14 @@ let loadingCssParser: Promise<ColorParser> | null = null;
 
 function loadCssParser(): Promise<ColorParser> {
   if (fullCssParser) return Promise.resolve(fullCssParser);
-  if (!loadingCssParser) {
-    loadingCssParser = import('@/engines/css-color')
-      .then((mod) => {
-        fullCssParser = mod.parseCssColor;
-        return mod.parseCssColor;
-      })
-      .finally(() => {
-        loadingCssParser = null;
-      });
-  }
+  loadingCssParser ??= import('@/engines/css-color')
+    .then((mod) => {
+      fullCssParser = mod.parseCssColor;
+      return mod.parseCssColor;
+    })
+    .finally(() => {
+      loadingCssParser = null;
+    });
   return loadingCssParser;
 }
 

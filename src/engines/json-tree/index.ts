@@ -180,7 +180,7 @@ export function parseJson(input: string): ParsedJson {
       const value = readValue(depth);
       if (object.has(key)) {
         duplicateKeys++;
-        if (!firstDuplicate) firstDuplicate = { key, ...locate(text, keyAt) };
+        firstDuplicate ??= { key, ...locate(text, keyAt) };
       }
       object.set(key, value);
       skip();

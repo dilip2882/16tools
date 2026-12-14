@@ -17,7 +17,7 @@ const be32 = (n: number) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255
 const safe = (n: number) => [(n >>> 21) & 127, (n >>> 14) & 127, (n >>> 7) & 127, n & 127];
 
 function png(size = 64): number[] {
-  const out = new Array<number>(size).fill(0);
+  const out = Array.from({ length: size }, () => 0);
   [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].forEach((byte, i) => (out[i] = byte));
   for (let i = 8; i < size; i++) out[i] = (i * 7) & 255;
   return out;
@@ -27,7 +27,7 @@ function png(size = 64): number[] {
 function mp3WithCover(): File {
   const body = [0, ...latin1('image/png'), 0, 3, 0, ...png()];
   const frame = [...latin1('APIC'), ...be32(body.length), 0, 0, ...body];
-  const tagBody = [...frame, ...new Array<number>(16).fill(0)];
+  const tagBody = [...frame, ...Array.from({ length: 16 }, () => 0)];
   const tag = Uint8Array.from([0x49, 0x44, 0x33, 3, 0, 0, ...safe(tagBody.length), ...tagBody]);
   return new File([tag, silentMp3(40)] as BlobPart[], 'song.mp3', { type: 'audio/mpeg' });
 }

@@ -29,7 +29,7 @@ export class ElapsedClock {
   }
 
   resume(now: number): void {
-    if (this.since === null) this.since = now;
+    this.since ??= now;
   }
 
   read(now: number): number {

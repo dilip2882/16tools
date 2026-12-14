@@ -177,14 +177,14 @@ describe('figures and graph', () => {
     expect(historyPoints([-40], 600, 100)).toBe('600.0,50.0');
     const points = historyPoints([-80, 0], 599, 80).split(' ');
     expect(points).toEqual(['598.0,80.0', '599.0,0.0']);
-    const full = historyPoints(new Array<number>(HISTORY_POINTS).fill(-20), 600, 100).split(' ');
+    const full = historyPoints(Array.from({ length: HISTORY_POINTS }, () => -20), 600, 100).split(' ');
     expect(full[0]).toBe('0.0,25.0');
     expect(full).toHaveLength(HISTORY_POINTS);
   });
 
   it('describes the graph in words', () => {
     expect(historySummary([])).toBe('Level history: nothing measured yet.');
-    expect(historySummary(new Array<number>(50).fill(-30).concat([-12, -45]))).toBe(
+    expect(historySummary(Array.from({ length: 50 }, () => -30).concat([-12, -45]))).toBe(
       'Level over the last 5 seconds: lowest −45.0 dBFS, highest −12.0 dBFS, now −45.0 dBFS.',
     );
   });

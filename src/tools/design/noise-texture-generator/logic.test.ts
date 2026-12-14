@@ -21,7 +21,7 @@ describe('seededRandom', () => {
 
   it('is close to uniform', () => {
     const random = seededRandom(7);
-    const buckets = new Array<number>(10).fill(0);
+    const buckets = Array.from({ length: 10 }, () => 0);
     for (let i = 0; i < 100_000; i += 1) {
       const index = Math.floor(random() * 10);
       buckets[index] = (buckets[index] ?? 0) + 1;

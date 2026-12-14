@@ -223,7 +223,7 @@ function render(svg: string, width: number, height: number): (string | null)[] {
       };
     }),
   );
-  const out: (string | null)[] = new Array<string | null>(width * height).fill(null);
+  const out: (string | null)[] = Array.from({ length: width * height }, () => null);
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const px = x + 0.5;
@@ -558,7 +558,7 @@ describe('classify', () => {
       return { labels, rgba, width, height };
     };
     const rowOf = (labels: Uint8Array, width: number) => [...labels.subarray(0, width)];
-    const run = (label: number, length: number) => new Array<number>(length).fill(label);
+    const run = (label: number, length: number) => Array.from({ length }, () => label);
 
     it('removes the gray band a soft edge leaves between black and white', () => {
       const { labels, rgba, width, height } = strip([...run(1, 8), 3, 3, ...run(2, 8)]);

@@ -323,10 +323,10 @@ describe('rebuildGif', () => {
   });
 
   it('refuses frames that would take too much memory', () => {
-    expect(() => checkRebuild({ frames: new Array(1000), width: 400, height: 400 })).toThrow(
+    expect(() => checkRebuild({ frames: Array.from({ length: 1000 }), width: 400, height: 400 })).toThrow(
       'Rebuilding 1,000 frames of 400 × 400 pixels needs more memory than this tool will use. Keep the order as it is to change only the speed, or use a shorter GIF.',
     );
-    expect(() => checkRebuild({ frames: new Array(10), width: 400, height: 400 })).not.toThrow();
+    expect(() => checkRebuild({ frames: Array.from({ length: 10 }), width: 400, height: 400 })).not.toThrow();
   });
 });
 
@@ -392,7 +392,7 @@ describe('retimeGif on unusual block layouts', () => {
   ];
   const netscape = [0x21, 0xff, 11, ...new TextEncoder().encode('NETSCAPE2.0'), 3, 1, 0, 0, 0];
   const comment = [0x21, 0xfe, 3, 65, 66, 67, 0];
-  const plainText = [0x21, 0x01, 12, ...new Array<number>(12).fill(0), 2, 65, 65, 0];
+  const plainText = [0x21, 0x01, 12, ...Array.from({ length: 12 }, () => 0), 2, 65, 65, 0];
   const oddPlaces = [
     ...head(),
     ...comment,
