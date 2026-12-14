@@ -11,6 +11,7 @@
   "palette__empty": "No tools match “{query}”.",
   "shell__on_device": "Everything runs on this device",
   "not_found__title": "Page not found",
+  "not_found__body": "The address may be mistyped, or the page has moved. Every tool is listed on one page.",
   "not_found__browse": "Browse all tools",
   "catalog__all_tools_title": "All tools",
   "catalog__category_title": "{category} tools",
