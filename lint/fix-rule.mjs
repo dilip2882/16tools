@@ -4,6 +4,8 @@
 // unicorn/explicit-length-check turns `if (box.size)` on objects into an always-false `> 0`;
 // unicorn/prefer-at breaks `a[a.length - 1] = v`. Every category is switched off so no default
 // rule's fix rides along (one once changed `[...s].length` to `s.length`).
+// consistent-type-definitions is a "dangerous" fix in oxlint only because an interface has no
+// implicit index signature; types vanish at runtime, so `check-types` catches every such case.
 //
 //   node lint/fix-rule.mjs <rule>
 import { execFileSync, spawnSync } from "node:child_process";
@@ -22,6 +24,7 @@ const SAFE = {
     "typescript",
     "typescript/consistent-type-definitions",
     ["error", "interface"],
+    "--fix-dangerously",
   ],
 };
 
@@ -32,7 +35,7 @@ if (!(rule in SAFE)) {
   process.exit(1);
 }
 const files = LINT_RATCHET[rule] ?? [];
-const [plugin, name, setting] = SAFE[rule];
+const [plugin, name, setting, mode = "--fix"] = SAFE[rule];
 const off = ["correctness", "suspicious", "pedantic", "perf", "style", "restriction", "nursery"];
 const config = join(mkdtempSync(join(tmpdir(), "fix-rule-")), "oxlint.json");
 writeFileSync(
@@ -49,7 +52,14 @@ const binary = join(
   ".bin",
   process.platform === "win32" ? "oxlint.exe" : "oxlint",
 );
-spawnSync(binary, ["-c", config, "--fix", ...files], { cwd: root, stdio: "ignore" });
+// Batches: Windows refuses a command line over 32K characters, and a refused spawn is silent here.
+for (let at = 0; at < files.length; at += 100) {
+  const run = spawnSync(binary, ["-c", config, mode, ...files.slice(at, at + 100)], {
+    cwd: root,
+    stdio: "ignore",
+  });
+  if (run.error) throw run.error;
+}
 
 const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
 const touched = git("diff", "--name-only")
