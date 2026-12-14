@@ -201,6 +201,8 @@ function defaultValue(
       if (kind === 'list') return dv === undefined ? null : present;
       return present[0] ?? null;
     }
+    case 'button':
+    case 'signature':
     default:
       return null;
   }

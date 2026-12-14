@@ -47,6 +47,7 @@ export function gradientValue(options: GradientOptions): string {
       return code`radial-gradient(${options.shape === 'circle' ? 'circle' : 'ellipse'}, ${stops})`;
     case 'conic':
       return code`conic-gradient(from ${angleOf(options)}deg, ${stops})`;
+    case 'linear':
     default:
       return code`linear-gradient(${angleOf(options)}deg, ${stops})`;
   }

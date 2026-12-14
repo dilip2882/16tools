@@ -136,6 +136,13 @@ export function chainOutputShape(
       case 'rotate':
         channels = 2;
         break;
+      case 'filter':
+      case 'gain':
+      case 'limit':
+      case 'pitch':
+      case 'ringMod':
+      case 'saturate':
+        break;
       default:
         break;
     }

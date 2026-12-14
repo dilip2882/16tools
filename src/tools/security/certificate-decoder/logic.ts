@@ -461,6 +461,12 @@ export function keyText(key: KeyDescription): string {
     case 'ec':
       if (key.curve && key.bits) return s.keyEc(key.curve, key.bits);
       return key.curve ? s.keyEcCurve(key.curve) : s.keySizeUnknown(name);
+    case 'dsa':
+    case 'ed25519':
+    case 'ed448':
+    case 'other':
+    case 'x25519':
+    case 'x448':
     default:
       return key.bits ? s.keyNamed(name, key.bits) : name;
   }
@@ -484,6 +490,7 @@ function selfSignedText(certificate: CertificateReport): string {
       return s.selfSignedBadSignature;
     case 'unchecked':
       return s.selfSignedUnchecked(oidLabel(certificate.signatureAlgorithm));
+    case 'no':
     default:
       return s.selfSignedNo;
   }

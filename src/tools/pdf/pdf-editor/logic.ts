@@ -694,6 +694,7 @@ export function kindFor(options: Pick<Options, 'tool' | 'shape'>): Kind | null {
       return options.shape;
     case 'whiteout':
       return 'whiteout';
+    case 'select':
     default:
       return null;
   }
@@ -910,6 +911,8 @@ export function draftDefault(
     case 'rect':
     case 'ellipse':
       return draftBox(kind, { x: 0.35, y: 0.42 }, { x: 0.65, y: 0.58 }, options);
+    case 'arrow':
+    case 'line':
     default:
       return draftSegment(kind, { x: 0.35, y: 0.5 }, { x: 0.65, y: 0.5 }, shown, options);
   }

@@ -58,6 +58,7 @@ export function surfaceText(displaySurface: string | undefined): string {
       return s.surfaceWindow;
     case 'browser':
       return s.surfaceTab;
+    case undefined:
     default:
       return s.surfaceUnknown;
   }
@@ -79,6 +80,8 @@ export function stopMessage(reason: StopReason): string | null {
       return s.stoppedAtSize;
     case 'track-ended':
       return s.stoppedBySharing;
+    case 'error':
+    case 'user':
     default:
       return null;
   }

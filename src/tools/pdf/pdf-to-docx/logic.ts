@@ -221,6 +221,7 @@ export function findImageDraws(
           draws.push({ kind: 'inline', image: list[0], box: unitSquareBox(ctm) });
         }
         break;
+      case undefined:
       default:
         break;
     }

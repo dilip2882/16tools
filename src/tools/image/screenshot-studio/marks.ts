@@ -273,6 +273,8 @@ export function resizeMark(mark: Mark, handle: Handle, to: Point, bounds: Size):
         : { ...mark, to: clampPoint(to, bounds) };
     case 'badge':
       return { ...mark, at: clampPoint(to, bounds) };
+    case 'box':
+    case 'redact':
     default:
       return { ...mark, rect: rectBetween(handlePoint(mark, OPPOSITE[handle]), to, bounds) };
   }
@@ -319,6 +321,8 @@ export function markPlace(mark: Mark): string {
       return s.arrowPlace(mark.to.x, mark.to.y);
     case 'badge':
       return s.pointPlace(mark.at.x, mark.at.y);
+    case 'box':
+    case 'redact':
     default:
       return s.rectPlace(mark.rect.width, mark.rect.height, mark.rect.x, mark.rect.y);
   }

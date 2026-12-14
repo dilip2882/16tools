@@ -132,6 +132,19 @@ export function blendColor(blend: Blend, backdrop: Rgb, source: Rgb): Rgb {
       return setLum(setSat(backdrop, sat(source)), lum(backdrop));
     case 'color':
       return setLum(source, lum(backdrop));
+    case 'color-burn':
+    case 'color-dodge':
+    case 'darken':
+    case 'difference':
+    case 'exclusion':
+    case 'hard-light':
+    case 'lighten':
+    case 'luminosity':
+    case 'multiply':
+    case 'normal':
+    case 'overlay':
+    case 'screen':
+    case 'soft-light':
     default:
       return setLum(backdrop, lum(source));
   }

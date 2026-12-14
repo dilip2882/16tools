@@ -325,6 +325,7 @@ function kindLabel(kind: NodeKind): string {
       return s.kindInstruction;
     case 'document':
       return s.kindDocument;
+    case 'other':
     default:
       return s.kindOther;
   }

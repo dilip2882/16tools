@@ -137,6 +137,7 @@ export function applyCase(text: string, letterCase: Options['letterCase']): stri
         /(^|[\s-])(\p{L})/gu,
         (_, before: string, letter: string) => before + letter.toUpperCase(),
       );
+    case 'sentence':
     default:
       return text.charAt(0).toUpperCase() + text.slice(1);
   }

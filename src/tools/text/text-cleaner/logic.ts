@@ -84,6 +84,10 @@ function reorder(lines: string[], options: Options, random: RandomInt, locale?: 
         .toSorted((a, b) => sign * (a.length - b.length))
         .map((entry) => entry.line);
     }
+    case 'az':
+    case 'natural':
+    case 'natural-desc':
+    case 'za':
     default: {
       if (!TEXT_ORDERS.has(options.order)) return lines;
       const collator = new Intl.Collator(locale, {

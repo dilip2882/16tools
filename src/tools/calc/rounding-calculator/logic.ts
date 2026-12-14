@@ -74,6 +74,13 @@ export function roundToInteger(r: Rational, rule: Rule): bigint {
       return away;
     case 'down':
       return toward;
+    case 'halfUp':
+    case 'halfDown':
+    case 'halfEven':
+    case 'halfOdd':
+    case 'halfCeiling':
+    case 'halfFloor':
+      break;
   }
   const twice = rem * 2n;
   if (twice < r.den) return low;

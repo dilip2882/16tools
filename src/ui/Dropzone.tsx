@@ -31,6 +31,7 @@ function chooseWords(noun: PickerNoun, multiple: boolean): string {
       return multiple ? s.chooseAudioFiles : s.chooseAudioFile;
     case 'video':
       return multiple ? s.chooseVideos : s.chooseVideo;
+    case 'file':
     default:
       return multiple ? s.chooseFiles : s.chooseFile;
   }

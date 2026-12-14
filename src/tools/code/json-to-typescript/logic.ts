@@ -250,6 +250,10 @@ export function jsonToTypeScript(input: string, options: Options): TypesResult {
         const text = node.members.map((member) => typeOf(member, hint, true)).join(' | ');
         return parenthesize ? `(${text})` : text;
       }
+      case 'boolean':
+      case 'null':
+      case 'number':
+      case 'string':
       default:
         return node.k;
     }

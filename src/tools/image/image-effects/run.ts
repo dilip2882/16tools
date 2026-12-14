@@ -18,6 +18,16 @@ export function runEffect(pixels: Pixels, effect: Effect): Pixels {
     case 'pixelate':
     case 'sketch':
       return applyPixelEffect(pixels, effect);
+    case 'blur':
+    case 'colorize':
+    case 'duotone':
+    case 'edges':
+    case 'emboss':
+    case 'gamma':
+    case 'grain':
+    case 'grayscale':
+    case 'look':
+    case 'vignette':
     default:
       applyFilter(pixels, effect);
       return pixels;

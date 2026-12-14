@@ -66,6 +66,10 @@ export function* blockTexts(blocks: readonly Block[]): Generator<string> {
         for (const cell of block.header) yield* runs(cell);
         for (const row of block.rows) for (const cell of row) yield* runs(cell);
         break;
+      case 'image':
+      case 'pageBreak':
+      case 'rule':
+        break;
       default:
         break;
     }

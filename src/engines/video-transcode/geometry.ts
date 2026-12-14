@@ -122,6 +122,7 @@ export function rectToCoded(rect: Rect, width: number, height: number, rotation:
       return { x: width - x1, y: height - y1, width: rect.width, height: rect.height };
     case 270:
       return { x: width - y1, y: x0, width: rect.height, height: rect.width };
+    case 0:
     default:
       return { x: x0, y: y0, width: rect.width, height: rect.height };
   }

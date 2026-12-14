@@ -237,6 +237,8 @@ export function insideShape(shape: Shape, x: number, y: number, width: number, h
     }
     case 'diamond':
       return Math.abs(x) / a + Math.abs(y) / b <= 1;
+    case 'rectangle':
+    case 'spiral':
     default:
       return Math.abs(x) <= a && Math.abs(y) <= b;
   }

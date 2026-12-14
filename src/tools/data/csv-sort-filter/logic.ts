@@ -192,6 +192,12 @@ function test(
       return fold(cell).startsWith(fold(value));
     case 'endsWith':
       return fold(cell).endsWith(fold(value));
+    case 'eq':
+    case 'ne':
+    case 'gt':
+    case 'ge':
+    case 'lt':
+    case 'le':
     default: {
       const x = asNumber(cell);
       const y = asNumber(value);

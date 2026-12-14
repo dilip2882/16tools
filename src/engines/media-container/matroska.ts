@@ -236,6 +236,29 @@ function codecDetails(id: string, priv: Uint8Array | null): CodecDetails {
         null;
       return { string: type === null ? null : `mp4a.40.${type}`, profile: type, level: null };
     }
+    case null:
+    case 'alac':
+    case 'amr':
+    case 'ass':
+    case 'cea608':
+    case 'dolby-vision':
+    case 'dts':
+    case 'h263':
+    case 'mjpeg':
+    case 'mp2':
+    case 'mpeg1':
+    case 'mpeg2':
+    case 'mpeg4':
+    case 'pcm':
+    case 'pgs':
+    case 'prores':
+    case 'srt':
+    case 'theora':
+    case 'timed-text':
+    case 'truehd':
+    case 'ttml':
+    case 'vobsub':
+    case 'webvtt':
     default:
       return none;
   }

@@ -58,6 +58,7 @@ export function gradientGeometry(size: Size, direction: Options['direction']): G
       return { kind: 'linear', x0: 0, y0: h, x1: w, y1: 0 };
     case 'radial':
       return { kind: 'radial', cx: w / 2, cy: h / 2, radius: Math.hypot(w, h) / 2 };
+    case 'down':
     default:
       return { kind: 'linear', x0: 0, y0: 0, x1: 0, y1: h };
   }

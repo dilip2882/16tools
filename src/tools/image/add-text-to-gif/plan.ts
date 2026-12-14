@@ -194,6 +194,7 @@ export function planMotion(
         return Math.floor(startedAt / BLINK_MS) % 2 === 0
           ? { x: rest.x, y: rest.y, opacity: 1 }
           : null;
+      case 'none':
       default:
         return { x: rest.x, y: rest.y, opacity: 1 };
     }

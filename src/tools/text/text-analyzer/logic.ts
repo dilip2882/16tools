@@ -430,6 +430,7 @@ export function analyze(text: string, options: Options): Readout {
       return sentencesReport(text);
     case 'reading':
       return readingReport(text, options);
+    case 'full':
     default:
       return fullReport(text, options);
   }

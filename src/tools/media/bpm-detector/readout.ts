@@ -131,6 +131,7 @@ export function tapMessage(
       return s.tapHalf(text);
     case 'double':
       return s.tapDouble(text);
+    case 'differ':
     default:
       return s.tapDiffers(text);
   }

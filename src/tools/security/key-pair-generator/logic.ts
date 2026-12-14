@@ -44,6 +44,9 @@ function params(algorithm: Algorithm): GenParams {
       return { name: 'ECDSA', namedCurve: 'P-256' };
     case 'ecdsa-p384':
       return { name: 'ECDSA', namedCurve: 'P-384' };
+    case 'rsa-2048':
+    case 'rsa-3072':
+    case 'rsa-4096':
     default:
       // The usage chosen here (signing with SHA-256) does not change the key
       // material: the exported key works for any RSA scheme.

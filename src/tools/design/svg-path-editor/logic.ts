@@ -901,6 +901,16 @@ export function toAbsolute(commands: readonly PathCommand[]): PathCommand[] {
         cy = sy;
         return { type: 'Z', values: [] };
       }
+      case 'a':
+      case 'c':
+      case 'h':
+      case 'l':
+      case 'm':
+      case 'q':
+      case 's':
+      case 't':
+      case 'v':
+      case 'z':
       default:
         return { type: upper, values: [...v] };
     }
@@ -1008,6 +1018,16 @@ function applyCasePattern(
         cy = sy;
         return { type: wantRel ? 'z' : 'Z', values: [] };
       }
+      case 'a':
+      case 'c':
+      case 'h':
+      case 'l':
+      case 'm':
+      case 'q':
+      case 's':
+      case 't':
+      case 'v':
+      case 'z':
       default:
         return cmd;
     }
@@ -1082,6 +1102,17 @@ export function translatePath(
             (v[6] ?? 0) + dy,
           ],
         };
+      case 'Z':
+      case 'a':
+      case 'c':
+      case 'h':
+      case 'l':
+      case 'm':
+      case 'q':
+      case 's':
+      case 't':
+      case 'v':
+      case 'z':
       default:
         return { type: cmd.type, values: [] };
     }
@@ -1141,6 +1172,17 @@ export function scalePath(
             (v[6] ?? 0) * sy,
           ],
         };
+      case 'Z':
+      case 'a':
+      case 'c':
+      case 'h':
+      case 'l':
+      case 'm':
+      case 'q':
+      case 's':
+      case 't':
+      case 'v':
+      case 'z':
       default:
         return { type: cmd.type, values: [] };
     }

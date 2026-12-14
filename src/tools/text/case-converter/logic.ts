@@ -172,6 +172,11 @@ export function convertCase(text: string, style: CaseStyle): string {
       return toDelimitedLines(text, '.', 'lower');
     case 'path':
       return toDelimitedLines(text, '/', 'lower');
+    case 'camel':
+    case 'constant':
+    case 'kebab':
+    case 'pascal':
+    case 'snake':
     default:
       // Identifier styles treat every line as one name, so lists convert cleanly.
       return text

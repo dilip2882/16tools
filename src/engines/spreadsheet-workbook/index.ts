@@ -421,6 +421,8 @@ function cellText(xlsx: Xlsx, cell: CellObject, values: CellValues, date1904: bo
     }
     case 'd':
       return cell.v instanceof Date ? isoFromDate(cell.v) : String(cell.v);
+    case 's':
+    case 'z':
     default:
       return String(cell.v);
   }

@@ -191,6 +191,7 @@ export function wrapInComment(rows: string[], style: Options['comment']): string
       return ['/*', ...rows.map((row) => row.replaceAll('*/', '* /')), '*/'].join('\n');
     case 'html':
       return ['<!--', ...rows.map((row) => row.replaceAll(/--(?=!?>)/g, '- -')), '-->'].join('\n');
+    case 'none':
     default:
       return rows.join('\n');
   }

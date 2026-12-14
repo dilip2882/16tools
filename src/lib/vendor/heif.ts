@@ -91,6 +91,7 @@ function failure(
         () => new ToolError(s.startFailed, { detail: s.startFailedDetail(message.reason) }),
         message.reason,
       );
+    case 'damaged':
     default:
       return new ToolError(s.damaged, { detail: s.damagedDetail(message.reason) });
   }

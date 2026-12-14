@@ -232,6 +232,35 @@ export function codecLabel(codec: CodecInfo): string {
       return profile !== null ? s.codecNumberedProfile(name, profile) : name;
     case 'aac':
       return lookup(AAC_TYPES, profile) ?? name;
+    case 'ac3':
+    case 'alac':
+    case 'amr':
+    case 'ass':
+    case 'cea608':
+    case 'dolby-vision':
+    case 'dts':
+    case 'eac3':
+    case 'flac':
+    case 'h263':
+    case 'mjpeg':
+    case 'mp2':
+    case 'mp3':
+    case 'mpeg1':
+    case 'mpeg2':
+    case 'mpeg4':
+    case 'opus':
+    case 'pcm':
+    case 'pgs':
+    case 'prores':
+    case 'srt':
+    case 'theora':
+    case 'timed-text':
+    case 'truehd':
+    case 'ttml':
+    case 'vobsub':
+    case 'vorbis':
+    case 'vp8':
+    case 'webvtt':
     default:
       return name;
   }

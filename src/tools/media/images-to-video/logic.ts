@@ -145,6 +145,7 @@ export function layersAt(
         { index: next, alpha: 1, x: width - shift },
       ];
     }
+    case 'none':
     default:
       return [{ index, alpha: 1, x: 0 }];
   }

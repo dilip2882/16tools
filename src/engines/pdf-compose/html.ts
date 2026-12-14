@@ -464,6 +464,10 @@ function blockInlines(block: Block): Inline[] {
       });
     case 'table':
       return block.rows.flatMap((row) => row.flat());
+    case 'image':
+    case 'pageBreak':
+    case 'rule':
+      return [];
     default:
       return [];
   }

@@ -137,6 +137,7 @@ export function roleLabel(role: PartRole): string {
       return s.roleCheck;
     case 'type':
       return s.roleType;
+    case 'other':
     default:
       return s.roleOther;
   }

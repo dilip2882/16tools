@@ -18,6 +18,7 @@ export function methodLabel(encryption: EncryptionFacts): string {
       return s.versionRc4(bits);
     case 'none':
       return s.versionNoCipher;
+    case 'unknown':
     default:
       return s.versionUnknownMethod;
   }

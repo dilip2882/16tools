@@ -163,6 +163,8 @@ function FieldControl({
         </fieldset>
       );
     }
+    case 'button':
+    case 'signature':
     default:
       return null;
   }

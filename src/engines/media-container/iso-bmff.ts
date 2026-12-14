@@ -131,6 +131,7 @@ function kindOf(handler: string | null, family: CodecFamily | null): TrackKind {
     case 'sbtl':
     case 'clcp':
       return 'subtitle';
+    case null:
     default:
       if (family === 'timed-text' || family === 'webvtt' || family === 'ttml') return 'subtitle';
       return 'other';

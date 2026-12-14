@@ -315,6 +315,7 @@ export function analyse(text: string, options: Options): Analysis {
       case 'keep':
         cleanLine += char;
         break;
+      case 'strip':
       default:
         break;
     }

@@ -69,6 +69,8 @@ export function stopMessage(reason: StopReason): string | null {
       return s.stoppedAtSize;
     case 'track-ended':
       return s.stoppedByDevice;
+    case 'error':
+    case 'user':
     default:
       return null;
   }

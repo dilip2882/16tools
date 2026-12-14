@@ -397,6 +397,9 @@ function scalarText(value: unknown, kind: LeafKind): string {
     case 'text':
       if (value instanceof Uint8Array) return textDecoder.decode(value);
       break;
+    case 'binary':
+    case 'geo':
+    case 'plain':
     default:
       break;
   }
@@ -441,6 +444,13 @@ function leafJson(value: unknown, kind: LeafKind): string {
     case 'plain':
     case 'geo':
       return anyJson(value, 0);
+    case 'binary':
+    case 'date':
+    case 'int96':
+    case 'interval':
+    case 'text':
+    case 'time':
+    case 'timestamp':
     default:
       return JSON.stringify(scalarText(value, kind));
   }
@@ -542,6 +552,21 @@ export function logicalLabel(element: SchemaElement): string {
         return code`${logical.type}(${logical.unit}, isAdjustedToUTC=${logical.isAdjustedToUTC})`;
       case 'INTEGER':
         return code`INTEGER(${logical.bitWidth}, ${logical.isSigned ? 'signed' : 'unsigned'})`;
+      case 'BSON':
+      case 'DATE':
+      case 'ENUM':
+      case 'FILE':
+      case 'FLOAT16':
+      case 'GEOGRAPHY':
+      case 'GEOMETRY':
+      case 'INTERVAL':
+      case 'JSON':
+      case 'LIST':
+      case 'MAP':
+      case 'NULL':
+      case 'STRING':
+      case 'UUID':
+      case 'VARIANT':
       default:
         return logical.type;
     }

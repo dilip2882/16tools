@@ -112,6 +112,7 @@ function eolLabel(eol: EolStyle): string {
       return s.eolCr;
     case 'mixed':
       return s.eolMixed;
+    case 'none':
     default:
       return s.eolNone;
   }

@@ -149,6 +149,8 @@ export function describeFix(error: JsonSyntaxError): string {
           return s.hHex;
         case 'missingDigits':
           return s.hMissingDigits;
+        case undefined:
+        case 'malformed':
         default:
           return s.hMalformed;
       }

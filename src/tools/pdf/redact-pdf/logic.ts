@@ -107,6 +107,7 @@ export function searchFor(
       // Eight or more digits, with spaces, dots, hyphens, slashes or brackets between them:
       // phone, card, account and reference numbers.
       return { pattern: /\+?\p{Nd}(?:[ .\-/()]{0,2}\p{Nd}){7,}/gu };
+    case 'text':
     default: {
       const text = query.normalize('NFC').trim();
       if (text === '') throw new ToolError(s.enterQuery);

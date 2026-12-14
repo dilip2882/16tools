@@ -11,6 +11,7 @@ function deviceName(source: CaptureSource): string {
       return s.camera;
     case 'camera-and-microphone':
       return s.cameraAndMicrophone;
+    case 'screen':
     default:
       return s.screen;
   }

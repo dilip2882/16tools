@@ -166,6 +166,7 @@ export function formatDate(date: Date, format: Options['dateFormat']): string {
       return code`${two(day)}/${two(month)}/${year}`;
     case 'monthFirst':
       return code`${two(month)}/${two(day)}/${year}`;
+    case 'long':
     default:
       return s.longDate(day, month, year);
   }

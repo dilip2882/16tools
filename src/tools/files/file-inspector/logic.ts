@@ -75,6 +75,7 @@ function summaryText({ detected, ext, verdict }: Identification): string {
       return s.verdictMismatch(detected.name, ext);
     case 'noExtension':
       return s.verdictNoExtension(detected.name);
+    case 'unknown':
     default:
       return s.verdictUnknown;
   }

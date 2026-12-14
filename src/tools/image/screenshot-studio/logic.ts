@@ -176,6 +176,7 @@ export function backdropOf(choice: BackdropChoice): Backdrop {
         [color(choice.from), color(choice.to)],
         [],
       );
+    case 'preset':
     default:
       return Object.hasOwn(PRESETS, choice.preset)
         ? PRESETS[choice.preset as PresetId]

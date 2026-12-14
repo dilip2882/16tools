@@ -132,6 +132,7 @@ export function extensionFor(container: Container | null, kind: RecordingKind): 
       return kind === 'audio' ? code`ogg` : code`ogv`;
     case 'matroska':
       return kind === 'audio' ? code`mka` : code`mkv`;
+    case null:
     default:
       return code`bin`;
   }
@@ -148,6 +149,7 @@ export function blobTypeFor(container: Container | null, kind: RecordingKind): s
       return `${kind}/ogg`;
     case 'matroska':
       return `${kind}/x-matroska`;
+    case null:
     default:
       return 'application/octet-stream';
   }

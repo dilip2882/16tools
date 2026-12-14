@@ -167,6 +167,7 @@ export function clipPathValue(options: Options): string {
       const corners = round > 0 ? code` round ${round}px` : '';
       return code`inset(${sides.map(pct).join(' ')}${corners})`;
     }
+    case 'polygon':
     default:
       return code`polygon(${polygonPoints(options)
         .map(([x, y]) => code`${pct(x)} ${pct(y)}`)
@@ -222,6 +223,7 @@ export function outline(options: Options, width: number, height: number): Outlin
       const radius = Math.min(Math.max(0, options.round), w / 2, h / 2);
       return { kind: 'rect', x: left, y: top, width: w, height: h, radius };
     }
+    case 'polygon':
     default:
       return {
         kind: 'polygon',

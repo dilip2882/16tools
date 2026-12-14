@@ -29,6 +29,7 @@ function offsetToStart(inputs: Inputs): number {
       return -17;
     case 'ivf5':
       return -19;
+    case 'lmp':
     default: {
       const cycle = inputs.cycleLength;
       if (!Number.isFinite(cycle) || cycle < 20 || cycle > 45) throw new ToolError(s.cycleRange);

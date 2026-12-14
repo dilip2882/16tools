@@ -191,6 +191,10 @@ export function applyFormat(
       const table = code`| ${c} | ${c} |\n| --- | --- |\n| ${c} | ${c} |`;
       return insertBlock(edit, table, [2, 2 + c.length]);
     }
+    case 'bold':
+    case 'code':
+    case 'italic':
+    case 'strike':
     default:
       return edit;
   }

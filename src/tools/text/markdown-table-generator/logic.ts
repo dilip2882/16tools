@@ -76,6 +76,7 @@ function delimiterCell(align: Options['align'], width: number): string {
       return `:${dashes(width - 2)}:`;
     case 'right':
       return `${dashes(width - 1)}:`;
+    case 'none':
     default:
       return dashes(width);
   }

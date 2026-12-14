@@ -134,6 +134,10 @@ function verdictOf(status: VatStatus): string {
       return s.verdictBadChecksum;
     case 'badFormat':
       return s.verdictBadFormat;
+    case 'badCharacter':
+    case 'empty':
+    case 'noCountry':
+    case 'unknownCountry':
     default:
       return s.verdictUnknown;
   }

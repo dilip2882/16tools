@@ -57,6 +57,9 @@ function keyParams(type: KeyType): RsaHashedKeyGenParams | EcKeyGenParams | Algo
       return { name: 'ECDSA', namedCurve: 'P-256' };
     case 'ecdsa-p384':
       return { name: 'ECDSA', namedCurve: 'P-384' };
+    case 'rsa-2048':
+    case 'rsa-3072':
+    case 'rsa-4096':
     default:
       return {
         name: 'RSASSA-PKCS1-v1_5',

@@ -60,6 +60,7 @@ export function transform(input: string, options: Options): string {
       if (!Number.isInteger(shift) || shift < 1 || shift > 25) throw new ToolError(s.badShift);
       return caesar(input, options.direction === 'decode' ? -shift : shift);
     }
+    case 'rot13':
     default:
       return caesar(input, 13, options.rotateDigits ? 5 : 0);
   }

@@ -280,6 +280,9 @@ export function readoutText(readout: Readout): string {
           out.push(`${first}: ${rest.join(' / ')}`);
         }
         break;
+      case 'code':
+      case 'note':
+      case 'segments':
       default:
         continue;
     }

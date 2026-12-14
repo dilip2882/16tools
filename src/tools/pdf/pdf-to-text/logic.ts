@@ -27,6 +27,7 @@ export function documentText(pages: readonly PdfTextPage[], options: Options): s
         .join('\n\n')}\n`;
     case 'formfeed':
       return `${texts.join('\n\f')}\n`;
+    case 'blank':
     default:
       return `${texts.filter((text) => text !== '').join('\n\n')}\n`;
   }

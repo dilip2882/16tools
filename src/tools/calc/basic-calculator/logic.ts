@@ -221,6 +221,12 @@ function pressInner(state: CalcState, key: Key): CalcState {
       case 'clearEntry':
       case 'backspace':
         return { ...clean, event: { kind: 'cleared' } };
+      case 'equals':
+      case 'memoryAdd':
+      case 'memorySubtract':
+      case 'negate':
+      case 'operator':
+      case 'percent':
       default:
         return state;
     }

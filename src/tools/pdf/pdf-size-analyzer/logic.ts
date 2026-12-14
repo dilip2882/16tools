@@ -265,6 +265,9 @@ function describeEntry(entry: StreamEntry): string {
       return s.pageContent(entry.pages[0] ?? 0);
     case 'forms':
       return s.formDetail;
+    case 'attachments':
+    case 'metadata':
+    case 'otherStreams':
     default:
       return entry.name ?? '';
   }

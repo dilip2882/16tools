@@ -21,6 +21,8 @@ function shown(field: Field, value: FieldValue | undefined): string {
       const text = String(value ?? '');
       return field.unit && text ? s.withUnit(text, field.unit) : text;
     }
+    case 'color':
+    case 'text':
     default:
       return String(value ?? '').trim();
   }

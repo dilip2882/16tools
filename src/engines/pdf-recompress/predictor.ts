@@ -100,6 +100,7 @@ export function undoPredictor(
         case 4:
           value = raw + paeth(left, up, upLeft);
           break;
+        case undefined:
         default:
           return null;
       }

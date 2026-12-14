@@ -136,6 +136,7 @@ function parserError(error: unknown): ToolError | null {
     case 'EMAXPARTCOUNT':
     case 'EMAXFORWARDEDADDRESSES':
       return new ToolError(s.tooManyParts, { cause: error });
+    case undefined:
     default:
       return null;
   }
