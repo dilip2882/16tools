@@ -33,7 +33,9 @@ Read first. Rewrite at the end of every slice or session.
    - Accessibility: scroll regions are labelled `role="region"` with `tabIndex={0}` (the lint allows that pattern and `<pre>`); left are the native checkbox switch (the rule is wrong there) and media `media-has-caption` (user files have no captions).
    - `house/no-manual-memoization`: done (61 entries removed). The ~91 left are functions the compiler skips, or memos an effect depends on. No new `exhaustive-deps` warnings: a memo that feeds an effect stays.
    - Check a file with `node scripts/compiler-check.mjs <file>` first: the React Compiler silently skips some functions, and a manual memo there still works.
-   - `unicorn/no-array-sort`: done (173 entries, `toSorted`; `02be19c`). Running on DeepSeek V4.1 Flash: no-array-reverse + no-useless-spread, no-new-array + prefer-nullish-coalescing (`||` stays where ''/0/false matter), switch-exhaustiveness-check.
+   - Done on 2026-12-14 (DeepSeek V4.1 Flash, reviewed hunk by hunk): no-array-sort (173, `toSorted`), no-array-reverse + no-useless-spread (49), switch-exhaustiveness-check (64), no-new-array + prefer-nullish-coalescing (44), ten small rules (28).
+   - Kept on purpose: `new Array(n).fill()` where the length grows with input (`Array.from({ length }, fn)` is ~10x slower in V8); `||` where ''/0/false must fall back (64 sites); the copy in `lib/storage.ts` before calling subscribers.
+   - Running: no-misused-spread (`Array.from(str)`), no-array-filter-map (`flatMap`, no iterator helpers), no-conditional-empty-object-spread (key order kept).
 2. **P01 shell:**
    - Task 1b done (theme script `src/theme.ts`, toggle `src/components/site/theme-toggle.tsx`).
    - Task 2a and 2b live: sidebar, panel, top bar, and the Ctrl K palette (`src/components/shell/`; trigger registered from `src/router.tsx`, palette in its own React root). Below 1024 px the sidebar is a drawer run by `BOOT_SCRIPT`.
