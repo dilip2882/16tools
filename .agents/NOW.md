@@ -35,7 +35,7 @@ Read first. Rewrite at the end of every slice or session.
    - Check a file with `node scripts/compiler-check.mjs <file>` first: the React Compiler silently skips some functions, and a manual memo there still works.
    - Done on 2026-12-14 (DeepSeek V4.1 Flash, reviewed hunk by hunk): no-array-sort (173, `toSorted`), no-array-reverse + no-useless-spread (49), switch-exhaustiveness-check (64), no-new-array + prefer-nullish-coalescing (44), ten small rules (28).
    - Kept on purpose: `new Array(n).fill()` where the length grows with input (`Array.from({ length }, fn)` is ~10x slower in V8); `||` where ''/0/false must fall back (64 sites); the copy in `lib/storage.ts` before calling subscribers.
-   - Running: no-misused-spread (`Array.from(str)`), no-array-filter-map (`flatMap`, no iterator helpers), no-conditional-empty-object-spread (key order kept).
+   - 2026-12-15: no-misused-spread (79), no-array-filter-map (60), consistent-type-definitions (1,065, via fix-rule). Running: consistent-function-scoping (two halves), no-conditional-empty-object-spread, seven small rules.
 2. **P01 shell:**
    - Task 1b done (theme script `src/theme.ts`, toggle `src/components/site/theme-toggle.tsx`).
    - Task 2a and 2b live: sidebar, panel, top bar, and the Ctrl K palette (`src/components/shell/`; trigger registered from `src/router.tsx`, palette in its own React root). Below 1024 px the sidebar is a drawer run by `BOOT_SCRIPT`.
@@ -51,7 +51,7 @@ Read first. Rewrite at the end of every slice or session.
 ## Handoff notes
 
 - **Delegation** runs on plain DeepSeek V4.1 Flash ([MODEL-WORKFLOW](agents/MODEL-WORKFLOW.md)): Command Code `deepseek/deepseek-v4.1-flash` ("latest") or OpenCode Go `opencode-go/deepseek-v4.1-flash` (the 1214 snapshot). **Never a Fast/Ultrafast variant** (owner, 2026-12-14). If a session fails to open twice, do the slice yourself. A worktree delegate runs `bun install` first and tests with `NODE_ENV=test` (the machine sets `NODE_ENV=production`). Review a big diff by printing only hunks that are not the mechanical swap.
-- **Never `vp check --fix` on unabsorbed kit files:** autofix changes behaviour. For a rule whose fix is proven neutral, `node lint/fix-rule.mjs <rule>` applies only that rule to its ratchet files (all other categories off), then `--prune` and the full gate. Its header lists the fixers that were tried and rejected.
+- **Never `vp check --fix` on unabsorbed kit files:** autofix changes behaviour. For a rule whose fix is proven neutral, `node lint/fix-rule.mjs <rule>` applies only that rule to its ratchet files (all other categories off), then `--prune` and the full gate. Its header lists the fixers that were tried and rejected. It batches oxlint 100 files at a time: one call with 1,065 paths passed Windows' 32K command-line limit and failed silently, which once made a large rule look unfixable.
 - **After `git cherry-pick -n` plus your own edits, `git add` those edits** before committing: `git commit` takes only what is staged (an edit once went live without being committed).
 - **Commit before cherry-picking** a delegate's commit; a conflicted `lint/ratchet-list.ts` is fixed by re-running `node lint/ratchet.mjs --absorb`, not by checking out a side.
 - **Formatting:** imported kit files are fmt-ignored, to keep upstream diffs readable.
