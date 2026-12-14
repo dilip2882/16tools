@@ -47,7 +47,7 @@ function ensurePagehideListener() {
   if (pagehideBound || typeof window === 'undefined') return;
   pagehideBound = true;
   window.addEventListener('pagehide', () => {
-    for (const reclaim of [...idleReclaimers]) reclaim();
+    for (const reclaim of idleReclaimers) reclaim();
   });
 }
 

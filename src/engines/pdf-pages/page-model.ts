@@ -249,7 +249,7 @@ export function reverseEntries(list: PageList, ids?: Iterable<string>): PageList
   const wanted = ids === undefined ? null : idSet(ids);
   const chosen = list.pages.filter((page) => wanted === null || wanted.has(page.id));
   if (chosen.length < 2) return list;
-  const backwards = [...chosen].reverse();
+  const backwards = chosen.toReversed();
   let next = 0;
   const pages = list.pages.map((page) => {
     if (wanted !== null && !wanted.has(page.id)) return page;

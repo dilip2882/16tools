@@ -806,7 +806,7 @@ export function summarize(file: ParquetFile, fileBytes: number): ParquetSummary 
   });
 
   const schemaRows: string[][] = [];
-  const stack = [...file.tree.children].reverse();
+  const stack = file.tree.children.toReversed();
   while (stack.length) {
     const node = stack.pop();
     if (!node) break;
@@ -816,7 +816,7 @@ export function summarize(file: ParquetFile, fileBytes: number): ParquetSummary 
       logicalLabel(node.element),
       node.element.repetition_type ?? '',
     ]);
-    stack.push(...[...node.children].reverse());
+    stack.push(...node.children.toReversed());
   }
 
   const leafRows = [...leaves].map(([path, leaf]) => [

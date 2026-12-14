@@ -36,7 +36,7 @@ export default function Stopwatch() {
   useRafLoop(() => setNow(performance.now()), running);
 
   const total = elapsed(watch, now);
-  const rows = lapRows(watch.splits).reverse();
+  const rows = lapRows(watch.splits).toReversed();
 
   function toggle() {
     const time = performance.now();

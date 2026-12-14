@@ -30,7 +30,7 @@ export function suggestions(inputs: Inputs): Suggestion[] {
   const cycle = checkedMinutes(inputs.cycle, 60, 120, s.cycleRange) * MINUTE;
   if (inputs.mode === 'wake') {
     const wake = parseTimeOfDay(inputs.wakeAt);
-    return [...CYCLE_COUNTS].reverse().map((cycles) => ({
+    return CYCLE_COUNTS.toReversed().map((cycles) => ({
       cycles,
       sleepMs: cycles * cycle,
       time: wrap(wake - cycles * cycle - fallAsleep),

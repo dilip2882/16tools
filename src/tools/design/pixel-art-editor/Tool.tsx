@@ -413,7 +413,7 @@ export default function PixelArtEditor() {
       });
     });
 
-  const layersTopFirst = present.layers.map((layer, index) => ({ layer, index })).reverse();
+  const layersTopFirst = present.layers.map((layer, index) => ({ layer, index })).toReversed();
   const palette = PALETTES[values.palette];
 
   return (

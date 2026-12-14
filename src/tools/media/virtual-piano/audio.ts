@@ -116,7 +116,7 @@ export function createPianoAudio(volume: number): PianoAudio | null {
       }
     },
     close() {
-      for (const midi of [...sounding.keys()]) stop(midi);
+      for (const midi of sounding.keys()) stop(midi);
       void Promise.resolve(context.close()).catch(() => undefined);
     },
   };

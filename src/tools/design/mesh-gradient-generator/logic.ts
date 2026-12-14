@@ -67,7 +67,7 @@ function layer(point: Point, spread: number): string {
 export function gradientValue(options: Options): string {
   const spread = clamp(options.spread, 1, 400);
   return points(options)
-    .reverse()
+    .toReversed()
     .map((point) => layer(point, spread))
     .join(',\n    ');
 }

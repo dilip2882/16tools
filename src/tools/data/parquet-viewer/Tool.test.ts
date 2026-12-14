@@ -41,7 +41,7 @@ vi.mock('@/lib/worker', () => ({
           inFlight.add(fail);
           signal?.addEventListener('abort', () => {
             fail(abortError());
-            for (const other of [...inFlight]) other(new ToolError('interrupted'));
+            for (const other of inFlight) other(new ToolError('interrupted'));
           });
           call(api).then((value) => {
             inFlight.delete(fail);

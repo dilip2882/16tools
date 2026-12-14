@@ -123,7 +123,7 @@ describe('compare', () => {
       expect(compare(chain[i]!, chain[i + 1]!)).toBe(-1);
       expect(compare(chain[i + 1]!, chain[i]!)).toBe(1);
     }
-    const shuffled = [...chain].reverse().toSorted(compare);
+    const shuffled = chain.toReversed().toSorted(compare);
     expect(shuffled.map(formatVersion)).toEqual(chain.map(formatVersion));
   });
 

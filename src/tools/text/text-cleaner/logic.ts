@@ -73,7 +73,7 @@ function reorder(lines: string[], options: Options, random: RandomInt, locale?: 
     case 'keep':
       return lines;
     case 'reverse':
-      return lines.reverse();
+      return lines.toReversed();
     case 'shuffle':
       return shuffle(lines, random);
     case 'shortest':

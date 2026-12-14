@@ -228,7 +228,7 @@ describe('parseGeoJson: problems', () => {
   });
 
   it('warns about ranges, winding, crs and missing properties', () => {
-    const clockwise = [...square].reverse();
+    const clockwise = square.toReversed();
     expect(messages(fc(feature({ type: 'Point', coordinates: [530000, 180000] })))).toEqual([
       s.outOfRange,
     ]);
@@ -306,7 +306,7 @@ describe('parseGeoJson: problems', () => {
 describe('geometry helpers', () => {
   it('signed area: counterclockwise is positive', () => {
     expect(signedArea(square)).toBe(2);
-    expect(signedArea([...square].reverse())).toBe(-2);
+    expect(signedArea(square.toReversed())).toBe(-2);
   });
 
   it('point in polygon respects holes', () => {

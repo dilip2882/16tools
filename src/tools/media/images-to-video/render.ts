@@ -122,7 +122,7 @@ export async function makeSlideshow(
       onStart: ({ method, seconds }) => context.onStage(method, seconds),
       draw: async (frame, time) => {
         const needed = neededAt(time, images.length, options);
-        for (const index of [...cards.keys()]) if (!needed.includes(index)) release(index);
+        for (const index of cards.keys()) if (!needed.includes(index)) release(index);
         const layers = layersAt(time, images.length, options, plan.width);
         const drawn = await Promise.all(layers.map((layer) => card(layer.index)));
         // Start decoding the next picture while this one is shown.
@@ -137,6 +137,6 @@ export async function makeSlideshow(
       },
     });
   } finally {
-    for (const index of [...cards.keys()]) release(index);
+    for (const index of cards.keys()) release(index);
   }
 }

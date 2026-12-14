@@ -21,8 +21,8 @@ describe('the rendered result', () => {
       render({ sampleRate: 8000, channels: [left, right] }, ops, output).wav,
     );
     expect(decoded?.channels.map((channel) => Array.from(channel))).toEqual([
-      Array.from(left).reverse(),
-      Array.from(right).reverse(),
+      Array.from(left).toReversed(),
+      Array.from(right).toReversed(),
     ]);
   });
 

@@ -447,7 +447,7 @@ describe('pages', () => {
     for (const seed of [1, 2, 3, 99]) {
       expect(tablesOf(page(shuffled(runs, seed)))).toEqual(expected);
     }
-    expect(tablesOf(page([...runs].reverse()))).toEqual(expected);
+    expect(tablesOf(page(runs.toReversed()))).toEqual(expected);
   });
 
   it('leaves out text set at an angle, and counts it', () => {
@@ -1231,7 +1231,7 @@ describe('review: detection against hand-built pages', () => {
       at('Cy', 60, 339),
       ra('85', 260, 339),
     ];
-    const reversed = [...runs].reverse();
+    const reversed = runs.toReversed();
     const shuffled = [
       runs[5]!,
       runs[0]!,

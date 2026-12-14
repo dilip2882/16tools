@@ -123,7 +123,7 @@ export function waveformGeometry(fine: Peaks, options: Options): Geometry {
         [round((index + 1) * step), round(bottom)],
       );
     }
-    geometry.outline = [...tops, ...bottoms.reverse()];
+    geometry.outline = [...tops, ...bottoms.toReversed()];
     return geometry;
   }
 

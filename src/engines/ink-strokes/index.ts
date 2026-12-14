@@ -353,7 +353,7 @@ function pieceOutline(piece: readonly WidePoint[]): Vec[] {
   return [
     ...left,
     ...cap(end, angles[count - 1]!),
-    ...right.reverse(),
+    ...right.toReversed(),
     ...cap(start, angles[0]! + Math.PI),
   ];
 }

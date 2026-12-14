@@ -75,7 +75,7 @@ export async function walkEntries(
   options: WalkOptions,
 ): Promise<FolderScan> {
   const scan: FolderScan = { files: [], folders: [], unreadable: 0, overLimit: false };
-  const stack = [...roots].reverse();
+  const stack = roots.toReversed();
   for (let entry = stack.pop(); entry; entry = stack.pop()) {
     options.signal?.throwIfAborted();
     if (entry.isFile) {

@@ -28,7 +28,7 @@ describe('createZip', () => {
 
   it('starts with the zip signature', async () => {
     const zip = await createZip([{ name: 'a.txt', data: text('a') }]);
-    expect([...zip.slice(0, 4)]).toEqual([0x50, 0x4b, 0x03, 0x04]);
+    expect(zip.slice(0, 4)).toEqual(new Uint8Array([0x50, 0x4b, 0x03, 0x04]));
   });
 
   it('numbers duplicate names instead of overwriting', async () => {

@@ -1194,7 +1194,7 @@ export function stepZoom(percent: number, direction: 1 | -1): number {
   if (direction > 0) {
     return ZOOM_STEPS.find((step) => step > percent + 0.5) ?? ZOOM_STEPS[ZOOM_STEPS.length - 1]!;
   }
-  return [...ZOOM_STEPS].reverse().find((step) => step < percent - 0.5) ?? ZOOM_STEPS[0];
+  return ZOOM_STEPS.toReversed().find((step) => step < percent - 0.5) ?? ZOOM_STEPS[0];
 }
 
 /* ------------------------------------------------------------------------ */

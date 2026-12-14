@@ -407,7 +407,7 @@ function utcText(date: Date): string {
 
 function displayName(certificate: CertificateReport): string {
   // The most specific CN is the last one; a reversed copy keeps to what every browser has.
-  const commonName = [...certificate.subject].reverse().find((field) => field.type === 'CN')?.value;
+  const commonName = certificate.subject.toReversed().find((field) => field.type === 'CN')?.value;
   if (commonName) return commonName;
   const firstSan = certificate.sans?.value?.[0]?.value;
   if (firstSan) return firstSan;

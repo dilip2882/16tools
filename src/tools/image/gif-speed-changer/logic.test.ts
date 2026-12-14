@@ -273,7 +273,7 @@ describe('rebuildGif', () => {
     const gif = readGif(out);
     expect(gif.loopCount).toBe(2);
     expect(gif.frames.map((frame) => frame.delayMs)).toEqual([30, 50, 100]);
-    expect(pictures(out)).toEqual(pictures(source).reverse());
+    expect(pictures(out)).toEqual(pictures(source).toReversed());
     // The hole in the blue frame shows the red frame under it, as a viewer saw it.
     const middle = pictures(out)[1] ?? [];
     expect(middle.slice(20, 24)).toEqual([255, 0, 0, 255]);
@@ -295,7 +295,7 @@ describe('rebuildGif', () => {
     const out = await rebuildGif(source, [1, 0], [10, 10]);
     const gif = readGif(out);
     expect(gif.loopCount).toBeNull();
-    expect(pictures(out)).toEqual(pictures(source).reverse());
+    expect(pictures(out)).toEqual(pictures(source).toReversed());
     expect((pictures(out)[1] ?? []).slice(4, 8)).toEqual([0, 0, 0, 0]);
   });
 
@@ -382,13 +382,13 @@ describe('retimeGif on unusual block layouts', () => {
   // A 2 × 1 picture with a two-colour global table; each image is two pixels of LZW data.
   const head = (version = '89a') => [
     ...new TextEncoder().encode(`GIF${version}`),
-    ...[2, 0, 1, 0, 0x80, 0, 0],
-    ...[0, 0, 0, 255, 255, 255],
+    2, 0, 1, 0, 0x80, 0, 0,
+    0, 0, 0, 255, 255, 255,
   ];
   const image = [0x2c, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 0x44, 0x01, 0];
   const control = (cs: number, flags = 0, transparent = 0) => [
-    ...[0x21, 0xf9, 4, flags],
-    ...[cs & 0xff, cs >> 8, transparent, 0],
+    0x21, 0xf9, 4, flags,
+    cs & 0xff, cs >> 8, transparent, 0,
   ];
   const netscape = [0x21, 0xff, 11, ...new TextEncoder().encode('NETSCAPE2.0'), 3, 1, 0, 0, 0];
   const comment = [0x21, 0xfe, 3, 65, 66, 67, 0];
@@ -419,7 +419,7 @@ describe('retimeGif on unusual block layouts', () => {
     'a full control block, then one cut to 3 bytes': [
       ...head(),
       ...control(5, 1, 1),
-      ...[0x21, 0xf9, 3, 0, 7, 0, 0],
+      0x21, 0xf9, 3, 0, 7, 0, 0,
       ...image,
       ...control(6),
       ...image,
@@ -427,7 +427,7 @@ describe('retimeGif on unusual block layouts', () => {
     ],
     'a control block of 3 bytes': [
       ...head(),
-      ...[0x21, 0xf9, 3, 1, 7, 0, 0],
+      0x21, 0xf9, 3, 1, 7, 0, 0,
       ...image,
       ...control(6),
       ...image,
@@ -435,7 +435,7 @@ describe('retimeGif on unusual block layouts', () => {
     ],
     'a control block split over two sub-blocks': [
       ...head(),
-      ...[0x21, 0xf9, 2, 1, 7, 2, 0, 1, 0],
+      0x21, 0xf9, 2, 1, 7, 2, 0, 1, 0,
       ...image,
       ...control(6),
       ...image,
@@ -443,7 +443,7 @@ describe('retimeGif on unusual block layouts', () => {
     ],
     'a control block longer than 4 bytes': [
       ...head(),
-      ...[0x21, 0xf9, 6, 1, 7, 0, 1, 9, 9, 0],
+      0x21, 0xf9, 6, 1, 7, 0, 1, 9, 9, 0,
       ...image,
       ...control(6),
       ...image,
@@ -463,7 +463,7 @@ describe('retimeGif on unusual block layouts', () => {
       oddPlaces,
     'an application block with no data': [
       ...head(),
-      ...[0x21, 0xff, 0],
+      0x21, 0xff, 0,
       ...control(5),
       ...image,
       ...control(6),
@@ -476,14 +476,14 @@ describe('retimeGif on unusual block layouts', () => {
       ...image,
       ...control(6),
       ...image,
-      ...[0x3b, 1, 2, 0x2c],
+      0x3b, 1, 2, 0x2c,
     ],
     'a local colour table and no image data': [
       ...head(),
       ...control(5),
       ...image,
       ...control(6),
-      ...[0x2c, 0, 0, 0, 0, 2, 0, 1, 0, 0x80, 0, 0, 0, 1, 2, 3, 2, 0],
+      0x2c, 0, 0, 0, 0, 2, 0, 1, 0, 0x80, 0, 0, 0, 1, 2, 3, 2, 0,
       0x3b,
     ],
     'an interlaced frame': [
@@ -491,7 +491,7 @@ describe('retimeGif on unusual block layouts', () => {
       ...control(5),
       ...image,
       ...control(6),
-      ...[0x2c, 0, 0, 0, 0, 2, 0, 1, 0, 0x40, 2, 2, 0x44, 0x01, 0],
+      0x2c, 0, 0, 0, 0, 2, 0, 1, 0, 0x40, 2, 2, 0x44, 0x01, 0,
       0x3b,
     ],
     'GIF87a with no control blocks': [...head('87a'), ...image, ...image, 0x3b],

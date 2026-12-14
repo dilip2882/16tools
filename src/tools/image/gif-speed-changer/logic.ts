@@ -30,7 +30,7 @@ export function openGif(bytes: Uint8Array): GifFile {
 /** The source frame shown at each position of the new animation. */
 export function frameOrder(count: number, order: Order): number[] {
   const forward = Array.from({ length: count }, (_, index) => index);
-  if (order === 'reverse') return forward.reverse();
+  if (order === 'reverse') return forward.toReversed();
   if (order === 'pingpong') {
     // Back down without repeating either end, so the loop has no stutter.
     const back: number[] = [];

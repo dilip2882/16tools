@@ -225,7 +225,7 @@ export function formatName(attributes: readonly NameAttribute[]): string {
     else rdns.push([field]);
   }
   return rdns
-    .reverse()
+    .toReversed()
     .map((rdn) =>
       rdn
         .map(({ type, value, encoded }) => `${type}=${encoded ? value : escapeValue(value)}`)

@@ -50,7 +50,7 @@ export async function scanEntries(
 ): Promise<ScanResult> {
   const entries: Entry[] = [];
   let unreadable = 0;
-  const stack: EntryLike[] = [...roots].reverse();
+  const stack: EntryLike[] = roots.toReversed();
   while (stack.length > 0) {
     options.signal?.throwIfAborted();
     const entry = stack.pop();

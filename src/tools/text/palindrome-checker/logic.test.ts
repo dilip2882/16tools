@@ -167,7 +167,7 @@ describe('longest palindrome', () => {
     for (let i = 0; i < text.length; i += 1) {
       for (let j = i + best.length + 1; j <= text.length; j += 1) {
         const piece = text.slice(i, j);
-        if (piece === [...piece].reverse().join('')) best = piece;
+        if (piece === [...piece].toReversed().join('')) best = piece;
       }
     }
     return best;

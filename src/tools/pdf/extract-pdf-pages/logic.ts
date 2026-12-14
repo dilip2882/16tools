@@ -22,7 +22,7 @@ export function choosePages(options: Options, pageCount: number): number[] {
     );
     if (chosen.length === 0) throw new ToolError(s.removesEverything, { detail: s.keepOne });
   }
-  return options.reverse ? [...chosen].reverse() : chosen;
+  return options.reverse ? chosen.toReversed() : chosen;
 }
 
 /** What goes after the original name: "report-odd-pages.pdf". */

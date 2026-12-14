@@ -61,7 +61,7 @@ function onSign() {
   personSeen = true;
   watching = false;
   for (const type of SIGNS_OF_A_PERSON) document.removeEventListener(type, onSign, true);
-  for (const tell of [...waiting]) tell();
+  for (const tell of waiting) tell();
   waiting.clear();
 }
 

@@ -70,7 +70,7 @@ function rotate(text: string, map: CharMap): string {
       if (LINE_BREAK.test(first)) return cluster;
       return mapChar(first, map) + rest;
     })
-    .reverse()
+    .toReversed()
     .join('');
 }
 

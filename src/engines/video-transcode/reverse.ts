@@ -40,7 +40,7 @@ export function backwardFrames(
   pass: number,
 ): { first: number; last: number; frames: Map<number, { time: number; duration: number }> }[] {
   const out = [];
-  for (const group of pictureGroups(table).reverse()) {
+  for (const group of pictureGroups(table).toReversed()) {
     const frames = new Map<number, { time: number; duration: number }>();
     for (let i = group.first; i <= group.last; i += 1) {
       const t = presentationTime(table, i);

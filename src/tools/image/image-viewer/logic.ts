@@ -54,7 +54,7 @@ export function effectiveScale(zoom: Zoom, size: Size, box: Size): number {
 export function stepZoom(scale: number, direction: 1 | -1): number {
   const epsilon = 1e-6;
   if (direction > 0) return ZOOM_STEPS.find((step) => step > scale + epsilon) ?? MAX_ZOOM;
-  return [...ZOOM_STEPS].reverse().find((step) => step < scale - epsilon) ?? MIN_ZOOM;
+  return ZOOM_STEPS.toReversed().find((step) => step < scale - epsilon) ?? MIN_ZOOM;
 }
 
 /** The scale as a whole percentage, at least 1. */

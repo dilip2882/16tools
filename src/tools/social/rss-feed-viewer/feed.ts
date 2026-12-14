@@ -153,7 +153,7 @@ export function htmlToText(html: string): string {
 /** The text content of an element: its text and CDATA, and that of every descendant. */
 export function textOf(element: XmlElement): string {
   let out = '';
-  const stack: XmlNode[] = [...element.children].reverse();
+  const stack: XmlNode[] = element.children.toReversed();
   while (stack.length > 0) {
     const node = stack.pop();
     if (!node) break;

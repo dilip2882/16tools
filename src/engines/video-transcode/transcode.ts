@@ -822,7 +822,7 @@ async function encodeAudioWith(
       if (!layout.backward) return ahead;
       const from = Math.max(0, Math.round((layout.backward.from - plan.start) * rate));
       const to = Math.min(c.length, Math.round((layout.backward.to - plan.start) * rate));
-      const back = c.slice(from, Math.max(from, to)).reverse();
+      const back = c.slice(from, Math.max(from, to)).toReversed();
       const out = new Float32Array(ahead.length + back.length);
       out.set(ahead);
       out.set(back, ahead.length);

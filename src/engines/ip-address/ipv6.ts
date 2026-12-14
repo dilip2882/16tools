@@ -140,6 +140,6 @@ export function formatIpv6(value: bigint, { mixed = true }: { mixed?: boolean } 
 
 /** The ip6.arpa name a PTR record for this address lives under: one label per nibble, reversed. */
 export function ipv6ReverseName(value: bigint): string {
-  const nibbles = value.toString(16).padStart(32, '0').split('').reverse();
+  const nibbles = value.toString(16).padStart(32, '0').split('').toReversed();
   return `${nibbles.join('.')}.ip6.arpa`;
 }

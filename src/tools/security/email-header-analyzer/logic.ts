@@ -289,7 +289,7 @@ export function inspectHeaders(text: string, partial = false): Readout {
   if (headers.length === 0) throw new ToolError(s.noHeaders);
 
   // Received lines are added at the top as a message travels, so the last is the first hop.
-  const hops = all(headers, 'received').map(parseReceived).reverse();
+  const hops = all(headers, 'received').map(parseReceived).toReversed();
   const sent = parseMailDate(first(headers, 'date') ?? '');
   const notes: ReadoutSection[] = [];
 

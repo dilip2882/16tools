@@ -165,7 +165,7 @@ describe('joinParts', () => {
   it('rebuilds the original from split output, verifying it', async () => {
     const data = pattern(10_000);
     const split = await splitFile(file('data.bin', data), options({ size: 3 }));
-    const files = split.reverse().map((o) => new File([o.blob], o.name));
+    const files = split.toReversed().map((o) => new File([o.blob], o.name));
     const out = await joinParts(files);
     expect(out).toHaveLength(1);
     expect(out[0]!.name).toBe('data.bin');

@@ -57,7 +57,7 @@ export function graphemes(text: string, useSegmenter = true): string[] {
 
 /** Characters reversed, keeping each grapheme cluster intact. */
 export function reverseCharacters(text: string, useSegmenter = true): string {
-  return graphemes(text, useSegmenter).reverse().join('');
+  return graphemes(text, useSegmenter).toReversed().join('');
 }
 
 /**

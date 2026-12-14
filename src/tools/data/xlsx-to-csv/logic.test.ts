@@ -169,7 +169,7 @@ describe('workbookToCsv', () => {
     const files = await workbookToCsv(bytes, 'one.xlsx', { ...defaults, encoding: 'utf8bom' });
     expect(files).toHaveLength(1);
     expect(files[0]?.name).toBe('one.csv');
-    expect([...files[0]!.bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    expect(files[0]!.bytes.slice(0, 3)).toEqual(new Uint8Array([0xef, 0xbb, 0xbf]));
   });
 
   it('writes raw values when asked', async () => {

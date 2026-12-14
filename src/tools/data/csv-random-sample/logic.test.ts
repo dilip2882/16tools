@@ -48,7 +48,7 @@ describe('sampleCsv', () => {
     expect(new Set(drawn).size).toBe(2000);
     expect(drawn.every((cell) => Number(cell) >= 0 && Number(cell) < 50_000)).toBe(true);
     // Kept in table order by default.
-    expect(drawn.map(Number)).toEqual([...drawn.map(Number)].toSorted((a, b) => a - b));
+    expect(drawn.map(Number)).toEqual(drawn.map(Number).toSorted((a, b) => a - b));
   });
 
   it('stratifies in proportion to each group', async () => {

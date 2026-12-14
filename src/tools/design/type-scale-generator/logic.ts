@@ -37,7 +37,7 @@ export function buildTypeScale(inputs: Inputs): TypeStep[] {
     above: inputs.above,
   });
   // Largest first: the order a reader meets headings and body text.
-  return steps.reverse().map(({ step, px }) => ({
+  return steps.toReversed().map(({ step, px }) => ({
     step,
     name: stepName(prefix, step),
     px,

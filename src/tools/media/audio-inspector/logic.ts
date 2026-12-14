@@ -71,7 +71,7 @@ export function waveformPath(peaks: Peaks, width: number, height: number): strin
     top.push(code`${x(index)},${Math.round((high - gap) * 10) / 10}`);
     bottom.push(code`${x(index)},${Math.round((low + gap) * 10) / 10}`);
   }
-  return code`M${top.join('L')}L${bottom.reverse().join('L')}Z`;
+  return code`M${top.join('L')}L${bottom.toReversed().join('L')}Z`;
 }
 
 const TAG_LABELS: Record<TagId, string> = {

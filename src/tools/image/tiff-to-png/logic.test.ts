@@ -124,15 +124,15 @@ function rgbJpeg(blocks: [number, number, number][]): Uint8Array {
   }
   const width = blocks.length * 8;
   return new Uint8Array([
-    ...[0xff, 0xd8],
-    ...[0xff, 0xdb, 0, 67, 0, ...new Array<number>(64).fill(1)],
-    ...[0xff, 0xc0, 0, 17, 8, 0, 8, width >> 8, width & 0xff, 3],
-    ...[0x52, 0x11, 0, 0x47, 0x11, 0, 0x42, 0x11, 0],
-    ...[0xff, 0xc4, 0, 22, 0x00, 0, 3, ...new Array<number>(14).fill(0), 0, 10, 11],
-    ...[0xff, 0xc4, 0, 20, 0x10, 1, ...new Array<number>(15).fill(0), 0],
-    ...[0xff, 0xda, 0, 12, 3, 0x52, 0, 0x47, 0, 0x42, 0, 0, 63, 0],
+    0xff, 0xd8,
+    0xff, 0xdb, 0, 67, 0, ...new Array<number>(64).fill(1),
+    0xff, 0xc0, 0, 17, 8, 0, 8, width >> 8, width & 0xff, 3,
+    0x52, 0x11, 0, 0x47, 0x11, 0, 0x42, 0x11, 0,
+    0xff, 0xc4, 0, 22, 0x00, 0, 3, ...new Array<number>(14).fill(0), 0, 10, 11,
+    0xff, 0xc4, 0, 20, 0x10, 1, ...new Array<number>(15).fill(0), 0,
+    0xff, 0xda, 0, 12, 3, 0x52, 0, 0x47, 0, 0x42, 0, 0, 63, 0,
     ...scan,
-    ...[0xff, 0xd9],
+    0xff, 0xd9,
   ]);
 }
 

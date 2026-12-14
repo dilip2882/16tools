@@ -480,7 +480,7 @@ describe('crc32', () => {
 describe('names and dates', () => {
   it('has a full code page 437 table', () => {
     const all = decodeCp437(new Uint8Array(256).map((_, i) => i));
-    expect([...all.slice(128)]).toHaveLength(128);
+    expect(all.slice(128)).toHaveLength(128);
     expect(decodeCp437(new Uint8Array([0x80, 0x81, 0xe1, 0xff, 0x41]))).toBe('Çüß A');
     expect(decodeName(new Uint8Array([0x8e]), false)).toBe('Ä');
     expect(decodeName(enc.encode('日本'), true)).toBe('日本');

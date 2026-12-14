@@ -203,7 +203,7 @@ export function neutralise(
   let blockedLinks = 0;
   let removedStyles = 0;
   const reserved = pageFonts();
-  for (const element of [...root.querySelectorAll('*')]) {
+  for (const element of root.querySelectorAll('*')) {
     const tag = element.localName.toLowerCase();
     if (REMOVED.has(tag)) {
       element.remove();

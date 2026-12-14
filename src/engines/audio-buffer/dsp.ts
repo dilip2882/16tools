@@ -125,7 +125,7 @@ export function normalize(
 
 /** Every channel back to front. */
 export function reverse(audio: AudioData): AudioData {
-  return mapChannels(audio, (channel) => channel.slice().reverse());
+  return mapChannels(audio, (channel) => channel.toReversed());
 }
 
 /** One channel holding the average of all of them. */

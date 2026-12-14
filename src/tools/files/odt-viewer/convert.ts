@@ -148,7 +148,7 @@ export class StyleSheet {
       chain.push(entry.look);
       current = entry.parent;
     }
-    const look = chain.reverse().reduce<TextLook>((sum, next) => ({ ...sum, ...next }), {});
+    const look = chain.toReversed().reduce<TextLook>((sum, next) => ({ ...sum, ...next }), {});
     this.resolved.set(key, look);
     return look;
   }

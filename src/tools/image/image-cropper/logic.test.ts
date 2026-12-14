@@ -544,8 +544,8 @@ const turnGrid = (g: Grid): Grid =>
   );
 function orientGrid(g: Grid, o: Orientation): Grid {
   let out = g;
-  if (o.flipH) out = out.map((row) => [...row].reverse());
-  if (o.flipV) out = [...out].reverse();
+  if (o.flipH) out = out.map((row) => row.toReversed());
+  if (o.flipV) out = out.toReversed();
   for (let turn = 0; turn < o.quarters; turn += 1) out = turnGrid(out);
   return out;
 }
@@ -663,7 +663,7 @@ describe('turning and mirroring', () => {
         // And what is seen really is the mirror image of what was seen.
         const after = cutGrid(orientGrid(picture, next), moved);
         const mirrored =
-          axis === 'h' ? before.map((row) => [...row].reverse()) : [...before].reverse();
+          axis === 'h' ? before.map((row) => row.toReversed()) : before.toReversed();
         expect(after).toEqual(mirrored);
       }
     }

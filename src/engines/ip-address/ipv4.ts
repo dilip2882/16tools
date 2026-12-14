@@ -48,7 +48,7 @@ export function formatIpv4Binary(value: number): string {
 
 /** The in-addr.arpa name a PTR record for this address lives under. */
 export function ipv4ReverseName(value: number): string {
-  return `${octets(value).reverse().join('.')}.in-addr.arpa`;
+  return `${octets(value).toReversed().join('.')}.in-addr.arpa`;
 }
 
 /** Number of addresses in a block of this prefix length. */
