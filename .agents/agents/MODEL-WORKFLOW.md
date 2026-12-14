@@ -21,8 +21,7 @@ The main session is the **coordinator**: it fixes requirements, writes briefs, i
 
 - The `opencode/*-free` models share one workspace free limit; spread work across providers.
 - Command Code ids **without** `:free` (except `deepseek/deepseek-v4.1-flash`) draw on a paid limit: do not use them.
-- **Never a Fast variant (owner, 2026-12-14):** not `deepseek-v4.1-flash-fast`, `-ultrafast` or `deepseek-v4-flash-fast`. Plain DeepSeek V4.1 Flash only.
-- Command Code labels `deepseek/deepseek-v4.1-flash` "(latest)": an alias with no dated snapshot in its catalog. OpenCode Go names the 1214 snapshot. Use OpenCode Go when the snapshot must be pinned.
+- **DeepSeek means V4.1 Flash 1214 only (owner, 2026-12-14):** OpenCode Go `opencode-go/deepseek-v4.1-flash` or Command Code `deepseek/deepseek-v4.1-flash` (labelled "(latest)", the same V4.1 Flash). Never `-fast`, `-ultrafast`, `v4-flash-fast`, V4 Flash or V4 Pro. Free models (`*-free`, `:free`) are also fine.
 
 ## Roles
 
