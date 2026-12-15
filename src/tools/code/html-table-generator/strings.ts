@@ -24,6 +24,7 @@ export const s = defineStrings('code/html-table-generator', {
   inline: 'Inline styles',
   inlineHelp: 'Put the styles on each element, for email and editors that remove <style> blocks.',
   previewTitle: 'Preview',
+  previewTable: 'Table preview',
   previewLabel: (rows: number, columns: number) =>
     `Preview of a table with ${pluralize(rows, 'row')} and ${pluralize(columns, 'column')}`,
   html: 'HTML',

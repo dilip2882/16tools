@@ -60,7 +60,7 @@ function Keyboard({ held, seen }: { held: ReadonlySet<string>; seen: ReadonlySet
     // Focusable so the diagram can be scrolled by keyboard on narrow screens.
     <div
       role="region"
-      aria-label={s.keyboard}
+      aria-label={s.keyboardDiagram}
       tabIndex={0}
       className="overflow-x-auto rounded-md pb-1"
     >

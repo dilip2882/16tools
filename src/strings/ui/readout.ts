@@ -9,6 +9,8 @@ export const s = defineStrings('ui/readout', {
   copiedValue: (value: string) => `Copied ${value}`,
   copyTable: 'Copy table',
   copyTableNamed: (title: string) => `Copy table: ${title}`,
+  /** The scroll box of a titled table: not the bare title, which the result pane may also use. */
+  tableRegionNamed: (title: string) => `${title} table`,
   saveCsv: 'Save CSV',
   saveCsvNamed: (title: string) => `Save CSV: ${title}`,
   tableCopied: (rows: number) =>

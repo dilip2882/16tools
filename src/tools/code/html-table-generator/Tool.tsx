@@ -63,7 +63,7 @@ function Preview({ values }: { values: Options }) {
     // Focusable so a wide table can be scrolled from the keyboard.
     <div
       role="region"
-      aria-label={s.previewTitle}
+      aria-label={s.previewTable}
       tabIndex={0}
       className="w-full overflow-x-auto rounded-md border border-line bg-surface p-4"
     >

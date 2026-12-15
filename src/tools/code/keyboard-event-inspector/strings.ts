@@ -9,6 +9,7 @@ export const s = defineStrings('code/keyboard-event-inspector', {
   includeKeyup: 'Log key releases too',
   lastEvent: 'Last event',
   keyboard: 'Keyboard',
+  keyboardDiagram: 'Keyboard diagram',
   log: 'Event log',
   clearLog: 'Clear log',
   nothingYet: 'No key pressed yet',

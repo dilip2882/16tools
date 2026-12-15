@@ -626,7 +626,7 @@ export default function CashFlowForecastTool() {
                 <div
                   tabIndex={0}
                   role="region"
-                  aria-label={s.schedulePane}
+                  aria-label={s.scheduleTable}
                   className="border-border-soft overflow-x-auto rounded-lg border"
                 >
                   <table className="w-full min-w-[440px] border-collapse text-xs">

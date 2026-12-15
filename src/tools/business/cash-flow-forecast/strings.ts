@@ -29,6 +29,7 @@ export const s = defineStrings('business/cash-flow-forecast', {
   settingsPane: 'Setup & cash lines',
   chartPane: 'Balance & monthly net',
   schedulePane: 'Ledger',
+  scheduleTable: 'Ledger table',
 
   startingCashLabel: 'Starting cash',
   inflowsHeading: 'Cash inflows',

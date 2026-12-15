@@ -80,17 +80,16 @@ export function ToolPage({ data }: { data: ToolPageData }) {
         </div>
       </header>
 
+      {/* No accessible name: some tools name an inner panel after themselves, and two regions
+          with one name are ambiguous. The h2 still heads it in the outline. */}
       <section
-        aria-labelledby="tool-heading"
         data-tool
         ref={(node) => {
           if (node !== null) recordVisit(saved);
         }}
       >
         {/* Panels inside the tool use h3: this keeps the outline h1 → h2 → h3. */}
-        <h2 id="tool-heading" className="sr-only">
-          {tool.title}
-        </h2>
+        <h2 className="sr-only">{tool.title}</h2>
         <ToolHost host={tool.host} runtime={runtime} />
       </section>
 

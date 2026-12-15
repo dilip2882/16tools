@@ -39,6 +39,7 @@ export const s = defineStrings('calc/printable-calendar', {
   sampleEvents:
     '01-01 New Year’s Day\n02-14 Valentine’s Day\n2026-03-14 Team offsite\n2026-03-20 Spring equinox\n2026-03-27 Rent due\n2026-04-05 Easter Sunday\n05-01 Mum’s birthday\n07-04 Barbecue at Sam’s\n2026-08-17 Holiday starts\n10-31 Halloween\n12-25 Christmas Day\n12-31 New Year’s Eve',
   preview: 'Preview',
+  sheet: 'Calendar sheet',
   print: 'Print or save as PDF',
   printHint:
     'Opens your browser’s print dialog with only the calendar on the page. Choose “Save as PDF” as the printer to keep a PDF. If the paper does not turn to the orientation you chose, set it in the dialog too.',

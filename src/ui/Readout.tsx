@@ -217,7 +217,7 @@ function Section({ section, marksChanges }: { section: ReadoutSection; marksChan
           <div
             tabIndex={0}
             role="region"
-            aria-label={section.title ?? s.table}
+            aria-label={section.title ? s.tableRegionNamed(section.title) : s.table}
             // On paper the whole table is printed: no scroll box, no row cut off.
             className="max-h-[28rem] scrollbar-slim overflow-auto rounded-md border border-line print:max-h-none print:overflow-visible"
           >
