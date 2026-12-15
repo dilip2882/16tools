@@ -14,6 +14,7 @@ import {
 } from './logic';
 import { s } from './strings';
 import { isString } from '@/lib/guards';
+import type { JsonValue } from '@/lib/json-value';
 
 /* ------------------------------------------------------------------------ */
 /* Fixtures: JPEG structure built by hand, EXIF blocks by hand or piexifjs. */
@@ -71,7 +72,7 @@ function rawExif(entries: RawEntry[], next = 0): Uint8Array {
 
 async function readBack(
   file: Uint8Array,
-): Promise<Record<string, unknown> | undefined> {
+): Promise<Record<string, JsonValue> | undefined> {
   return exifr.parse(file, {
     tiff: true,
     exif: true,

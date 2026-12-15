@@ -13,7 +13,7 @@ import {
 import meta from './meta';
 import { s } from './strings';
 
-function message(run: () => unknown): string {
+function message(run: () => void): string {
   try {
     run();
   } catch (error) {

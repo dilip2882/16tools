@@ -252,7 +252,7 @@ function table(readout: Readout, title: string): string[][] {
   return section?.kind === 'table' ? section.rows : [];
 }
 
-function error(run: () => unknown): ToolError {
+function error(run: () => void): ToolError {
   try {
     run();
   } catch (error) {

@@ -18,7 +18,7 @@ const base: Options = {
 const run = (input: string, options: Partial<Options> = {}) =>
   formatAmounts(input, { ...base, ...options });
 
-const message = (fn: () => unknown) => {
+const message = (fn: () => void) => {
   try {
     fn();
   } catch (error) {

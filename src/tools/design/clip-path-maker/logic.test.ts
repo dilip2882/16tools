@@ -15,7 +15,7 @@ import { fields, type Options } from './options';
 const base: Options = defaultValues(fields);
 const at = (patch: Partial<Options>): Options => ({ ...base, ...patch });
 
-function messageOf(run: () => unknown): string {
+function messageOf(run: () => void): string {
   try {
     run();
   } catch (error) {

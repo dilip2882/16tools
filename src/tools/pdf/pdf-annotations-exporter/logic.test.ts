@@ -18,7 +18,20 @@ import {
 
 vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
-const raw = (fields: Record<string, unknown>) => ({
+interface RawAnnotationFields {
+  id?: string;
+  overlaidText?: string;
+  contentsObj?: { str: string };
+  titleObj?: { str: string };
+  modificationDate?: string;
+  creationDate?: string;
+  inReplyTo?: string;
+  replyType?: string;
+  subtype?: string;
+  rect?: number[];
+}
+
+const raw = (fields: RawAnnotationFields) => ({
   subtype: 'Highlight',
   rect: [100, 600, 300, 620],
   ...fields,

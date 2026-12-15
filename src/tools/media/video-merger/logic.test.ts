@@ -450,7 +450,7 @@ describe('reasons in words', () => {
   });
 });
 
-const said = (run: () => unknown) => {
+const said = (run: () => void) => {
   try {
     run();
   } catch (error) {

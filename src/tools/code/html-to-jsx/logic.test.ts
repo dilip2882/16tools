@@ -19,7 +19,7 @@ async function parses(code: string): Promise<void> {
   await formatScriptWithPrettier(`const x = (\n${code}\n);`, 'javascript', { indent: 2 });
 }
 
-function failure(run: () => unknown): ToolError {
+function failure(run: () => void): ToolError {
   try {
     run();
   } catch (error) {

@@ -13,7 +13,7 @@ import { s } from './strings';
 const options: Options = { name: 'Icon', language: 'tsx', sizeProp: true, colorProp: true };
 const plain: Options = { ...options, language: 'jsx', sizeProp: false, colorProp: false };
 
-function message(run: () => unknown): string {
+function message(run: () => void): string {
   try {
     run();
   } catch (error) {

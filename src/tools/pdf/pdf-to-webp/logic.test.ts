@@ -9,7 +9,7 @@ import {
   webpQuality,
 } from './logic';
 
-function refusal(run: () => unknown): ToolError {
+function refusal(run: () => void): ToolError {
   try {
     run();
   } catch (error) {

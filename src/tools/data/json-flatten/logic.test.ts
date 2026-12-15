@@ -12,7 +12,7 @@ const compact = (output: string) => stringifyJson(parseJson(output).value);
 const dot: PathStyle = { notation: 'dot', separator: '.', arrays: true };
 const bracket: PathStyle = { notation: 'bracket' };
 
-function errorOf(fn: () => unknown): ToolError {
+function errorOf(fn: () => void): ToolError {
   try {
     fn();
   } catch (error) {

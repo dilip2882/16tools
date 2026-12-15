@@ -4,7 +4,7 @@ import type { Readout } from '@/lib/readout';
 import { averages, calculate, MAX_VALUES, parseNumbers } from './logic';
 import { MAX_CHARS } from './options';
 
-function thrown(run: () => unknown): ToolError {
+function thrown(run: () => void): ToolError {
   try {
     run();
   } catch (error) {

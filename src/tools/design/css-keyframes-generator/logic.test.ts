@@ -20,7 +20,7 @@ import { s } from './strings';
 
 const defaults = defaultValues(fields);
 
-function message(run: () => unknown): string {
+function message(run: () => void): string {
   try {
     run();
   } catch (error) {

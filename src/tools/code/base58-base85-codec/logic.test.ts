@@ -26,7 +26,7 @@ const hex = (text: string) =>
   Uint8Array.from((text.match(/../g) ?? []).map((pair) => Number.parseInt(pair, 16)));
 const ascii = (text: string) => new TextEncoder().encode(text);
 
-function failure(run: () => unknown): ToolError {
+function failure(run: () => void): ToolError {
   try {
     run();
   } catch (error) {

@@ -40,9 +40,10 @@ const entry = (name: string, content: string | Uint8Array<ArrayBuffer>): EntryIn
   blob: new Blob([content]),
 });
 
-async function messageOf(run: () => unknown): Promise<string> {
+async function messageOf<Result>(run: () => Result | Promise<Result>): Promise<string> {
   try {
-    await run();
+    const outcome = run();
+    if (outcome instanceof Promise) await outcome;
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
     if (!(error instanceof ToolError)) throw error;

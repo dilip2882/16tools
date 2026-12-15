@@ -4,7 +4,7 @@ import { ToolError } from '@/lib/errors';
 import { calculate, formatDecimal, formatMixed, fractionReadout } from './logic';
 import { s } from './strings';
 
-function errorOf(run: () => unknown): ToolError {
+function errorOf(run: () => void): ToolError {
   try {
     run();
   } catch (error) {

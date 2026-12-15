@@ -7,7 +7,8 @@ import {
   uniqueHeaders,
   type CsvJsonOptions,
 } from './logic';
-import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
+import { isBoolean, isNumber, isObject, isRecord, isString } from '@/lib/guards';
+import type { JsonValue } from '@/lib/json-value';
 
 const toJson: CsvJsonOptions = {
   direction: 'csv-to-json',
@@ -24,7 +25,7 @@ const toCsv: CsvJsonOptions = {
   escapeFormulas: true,
 };
 
-async function parse(csv: string, options: Partial<CsvJsonOptions> = {}): Promise<unknown> {
+async function parse(csv: string, options: Partial<CsvJsonOptions> = {}): Promise<JsonValue> {
   return JSON.parse((await csvToJson(csv, { ...toJson, ...options })).output);
 }
 
@@ -144,8 +145,10 @@ describe('csvToJson', () => {
     const result = await csvToJson('__proto__,b\nx,y', toJson);
     expect(result.output).toBe('[\n  {\n    "__proto__": "x",\n    "b": "y"\n  }\n]');
     expect(result.summary).toBe('1 row and 2 columns converted, comma-separated.');
-    const [record]: Record<string, unknown>[] = JSON.parse(result.output);
-    expect(Object.entries(record ?? {})).toEqual([
+    const parsed: JsonValue[] = JSON.parse(result.output);
+    const [record] = parsed;
+    if (!isRecord(record)) throw new Error('expected a record');
+    expect(Object.entries(record)).toEqual([
       ['__proto__', 'x'],
       ['b', 'y'],
     ]);

@@ -12,7 +12,7 @@ import {
 } from './logic';
 import { s } from './strings';
 
-function errorOf(run: () => unknown): string {
+function errorOf(run: () => void): string {
   try {
     run();
   } catch (error) {

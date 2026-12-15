@@ -32,7 +32,7 @@ const options = (patch: Partial<Options> = {}): Options => ({
 });
 
 const mm = (pt: number) => Math.round(pointsToMm(pt) * 1000) / 1000;
-const message = (run: () => unknown) => {
+const message = (run: () => void) => {
   try {
     run();
   } catch (error) {

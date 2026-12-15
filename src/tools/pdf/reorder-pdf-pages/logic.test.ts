@@ -26,7 +26,7 @@ const file = (pages: number): PageList => addSource(emptyPages(), 'a', pages);
 const order = (list: PageList): number[] =>
   reorderPlan(list, 'a.pdf').files[0]?.pages.map((page) => page.pageIndex + 1) ?? [];
 
-function refusal(run: () => unknown): ToolError {
+function refusal(run: () => void): ToolError {
   try {
     run();
   } catch (error) {

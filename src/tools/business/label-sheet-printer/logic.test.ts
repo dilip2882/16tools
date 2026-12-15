@@ -25,9 +25,10 @@ const fixed: Measure = (text, size) => Array.from(text).length * size * 0.5;
 const loadFont = async (file: string) =>
   new Uint8Array(await readFile(`node_modules/pdfjs-dist/standard_fonts/${file}`));
 
-async function errorOf(run: () => unknown): Promise<string> {
+async function errorOf<Result>(run: () => Result | Promise<Result>): Promise<string> {
   try {
-    await run();
+    const outcome = run();
+    if (outcome instanceof Promise) await outcome;
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
     if (!(error instanceof Error)) throw error;

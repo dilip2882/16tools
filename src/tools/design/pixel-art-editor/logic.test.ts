@@ -50,7 +50,7 @@ function grid(pixels: Int32Array, width: number): string[] {
   return rows;
 }
 
-function messageOf(run: () => unknown): string {
+function messageOf(run: () => void): string {
   try {
     run();
   } catch (error) {

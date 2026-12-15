@@ -4,6 +4,7 @@ import {
   NO_CAPABILITIES,
   type Capabilities,
   type SourceFacts,
+  type VideoTrackFacts,
 } from '@/engines/video-transcode';
 import { graphemes, type Measure } from '@/engines/image-text-layer';
 import { ToolError } from '@/lib/errors';
@@ -60,7 +61,7 @@ const CHROMIUM: Capabilities = {
   encodeAudio: { aac: { codec: 'mp4a.40.2', sampleRate: 48000, channels: 2 } },
 };
 
-function facts(video: object = {}): SourceFacts {
+function facts(video: Partial<VideoTrackFacts> = {}): SourceFacts {
   return {
     container: 'mp4',
     demuxed: true,
@@ -86,7 +87,7 @@ function facts(video: object = {}): SourceFacts {
   };
 }
 
-function thrown(run: () => unknown): Error {
+function thrown(run: () => void): Error {
   try {
     run();
   } catch (error) {

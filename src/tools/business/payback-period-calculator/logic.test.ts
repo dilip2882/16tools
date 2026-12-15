@@ -19,7 +19,7 @@ const varied = (flows: string, extra: Partial<Inputs> = {}): Inputs => ({
   ...extra,
 });
 
-function message(run: () => unknown): string {
+function message(run: () => void): string {
   try {
     run();
   } catch (error) {

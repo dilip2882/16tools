@@ -23,7 +23,7 @@ function whole(source: ChunkSource): Uint8Array {
   return out;
 }
 
-function message(run: () => unknown): string {
+function message(run: () => void): string {
   try {
     run();
   } catch (error) {

@@ -15,7 +15,7 @@ type JsonValue =
   | JsonValue[]
   | { [key: string]: JsonValue };
 
-function schema(input: JsonValue, options: Partial<Options> = {}): Record<string, unknown> {
+function schema(input: JsonValue, options: Partial<Options> = {}): Record<string, JsonValue> {
   const text = isString(input) ? input : JSON.stringify(input);
   return JSON.parse(generateSchema(text, { ...base, ...options }).output);
 }
@@ -152,7 +152,7 @@ describe('generateSchema', () => {
     ).output;
     expect(output).toContain('"__proto__": {');
     const parsed: {
-      properties: Record<string, unknown>;
+      properties: Record<string, JsonValue>;
       required: string[];
     } = JSON.parse(output);
     expect(Object.keys(parsed.properties)).toEqual(['__proto__', 'constructor', '名前']);

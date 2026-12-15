@@ -13,7 +13,7 @@ import {
 import type { AngleUnit } from './options';
 import { s } from './strings';
 
-async function errorOf(run: () => Promise<unknown>): Promise<ToolError> {
+async function errorOf<Result>(run: () => Promise<Result>): Promise<ToolError> {
   try {
     await run();
   } catch (error) {

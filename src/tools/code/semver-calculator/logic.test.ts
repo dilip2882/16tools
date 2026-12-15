@@ -23,7 +23,7 @@ const inc = (version: string, type: ReleaseType, preid = '') =>
 const sat = (version: string, range: string) => satisfies(P(version), parseRange(range));
 const means = (range: string) => formatRange(parseRange(range));
 
-function message(fn: () => unknown): string {
+function message(fn: () => void): string {
   try {
     fn();
   } catch (error) {

@@ -715,11 +715,12 @@ describe('review: hostile and boundary input', () => {
   });
 });
 
-const caught = (run: () => void): unknown => {
-  let error = null;
+const caught = (run: () => void): Error | null => {
+  let error: Error | null = null;
   try {
     run();
   } catch (caughtError) {
+    if (!(caughtError instanceof Error)) throw caughtError;
     error = caughtError;
   }
   return error;

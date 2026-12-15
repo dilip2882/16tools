@@ -21,7 +21,7 @@ const zero: Inputs = {
   otherDebts: 0,
 };
 
-const message = (run: () => unknown) => {
+const message = (run: () => void) => {
   try {
     run();
   } catch (error) {

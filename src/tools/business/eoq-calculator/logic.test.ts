@@ -15,7 +15,7 @@ const base: Inputs = {
   serviceLevel: '95',
 };
 
-const message = (run: () => unknown) => {
+const message = (run: () => void) => {
   try {
     run();
   } catch (error) {

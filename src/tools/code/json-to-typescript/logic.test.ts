@@ -15,7 +15,7 @@ function run(json: string, options: Partial<Options> = {}): string {
   return jsonToTypeScript(json, { ...base, ...options }).output;
 }
 
-function caught(fn: () => unknown): ToolError {
+function caught(fn: () => void): ToolError {
   try {
     fn();
   } catch (error) {

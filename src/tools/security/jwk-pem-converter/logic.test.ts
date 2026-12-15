@@ -111,7 +111,12 @@ describe('JWK to PEM matches OpenSSL byte for byte', () => {
   });
 });
 
-const sorted = (value: object) => Object.fromEntries(Object.entries(value).toSorted(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+type Jwk = ReturnType<typeof jwkOf>;
+
+const sorted = (value: Jwk) =>
+  Object.fromEntries(
+    Object.entries(value).toSorted(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+  );
 
 describe('PEM to JWK matches OpenSSL', () => {
   for (const [name, pair] of Object.entries(KEYS)) {
@@ -149,7 +154,7 @@ describe('PEM to JWK matches OpenSSL', () => {
   it('writes the public part only, and a JWK Set for several blocks', async () => {
     const text = `${pem(KEYS['P-256']!.privateKey, 'pkcs8')}\n${pem(KEYS.x25519!.privateKey, 'pkcs8')}`;
     const result = await convert(text, { ...PKCS8, publicOnly: true });
-    const parsed: { keys: object[] } = JSON.parse(result.output);
+    const parsed: { keys: Jwk[] } = JSON.parse(result.output);
     expect(parsed.keys.map(sorted)).toEqual([
       sorted(jwkOf(KEYS['P-256']!.publicKey)),
       sorted(jwkOf(KEYS.x25519!.publicKey)),

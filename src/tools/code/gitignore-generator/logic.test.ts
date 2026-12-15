@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultValues } from '@/lib/fields';
+import { defaultValues, type FieldValue } from '@/lib/fields';
 import { buildGitignore, filterTemplates } from './logic';
 import { fields } from './options';
 import { TEMPLATES } from './templates';
@@ -122,7 +122,7 @@ describe('catalogue', () => {
 
   it('has a field for every template plus custom', () => {
     expect(Object.keys(fields)).toHaveLength(TEMPLATES.length + 1);
-    const defaults: Record<string, unknown> = defaultValues(fields);
+    const defaults: Record<string, FieldValue> = defaultValues(fields);
     expect(TEMPLATES.filter((template) => defaults[template.id] === true).map((t) => t.id)).toEqual(
       ['node', 'vscode', 'macos', 'env'],
     );

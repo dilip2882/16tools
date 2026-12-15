@@ -26,8 +26,14 @@ async function bytesOf(blob: Blob): Promise<Buffer> {
   return Buffer.from(await blob.arrayBuffer());
 }
 
+interface StoredMeta {
+  kind: string;
+  name: string;
+  type: string;
+}
+
 /** A .enc file written with node:crypto alone, from the documented layout. */
-function nodeEncFile(password: string, meta: object, content: Buffer): Buffer {
+function nodeEncFile(password: string, meta: StoredMeta, content: Buffer): Buffer {
   const salt = Buffer.alloc(16, 3);
   const prefix = Buffer.alloc(8, 5);
   const key = pbkdf2Sync(password, salt, 1000, 32, 'sha256');

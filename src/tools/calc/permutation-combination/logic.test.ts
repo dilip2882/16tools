@@ -13,7 +13,7 @@ import {
 import { fields, type Inputs } from './options';
 import { s } from './strings';
 
-function errorOf(run: () => unknown): ToolError {
+function errorOf(run: () => void): ToolError {
   try {
     run();
   } catch (error) {

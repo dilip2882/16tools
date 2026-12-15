@@ -69,7 +69,7 @@ function texts(sections: ReadoutSection[]): string[] {
   return sections.flatMap((section) => (section.kind === 'note' ? [section.text] : []));
 }
 
-function thrown(run: () => unknown): Error {
+function thrown(run: () => void): Error {
   try {
     run();
   } catch (error) {

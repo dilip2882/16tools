@@ -14,7 +14,7 @@ import { s } from './strings';
 
 const base: Options = defaultValues(fields);
 
-function errorOf(run: () => unknown): string {
+function errorOf(run: () => void): string {
   try {
     run();
   } catch (error) {

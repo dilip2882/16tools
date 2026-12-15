@@ -2,6 +2,7 @@ import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 import { ToolError } from '@/lib/errors';
 import { isRecord } from '@/lib/guards';
+import type { JsonValue } from '@/lib/json-value';
 import {
   composeToDockerRun,
   convert,
@@ -12,7 +13,7 @@ import {
 import { s } from './strings';
 import { scalar } from './yaml';
 
-function failure(run: () => unknown): ToolError {
+function failure(run: () => void): ToolError {
   try {
     run();
   } catch (error) {
@@ -39,9 +40,11 @@ function parseCompose(text: string) {
   if (!isRecord(doc) || !isRecord(doc.services)) {
     throw new Error('expected a compose document');
   }
-  const services: Record<string, Record<string, unknown>> = {};
+  const services: Record<string, Record<string, JsonValue>> = {};
   for (const [name, service] of Object.entries(doc.services)) {
-    if (!isRecord(service)) throw new Error('expected a service mapping');
+    if (!isRecord<Record<string, JsonValue>>(service)) {
+      throw new Error('expected a service mapping');
+    }
     services[name] = service;
   }
   return { services, volumes: doc.volumes, networks: doc.networks };

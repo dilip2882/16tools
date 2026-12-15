@@ -25,7 +25,7 @@ const fixed: Measure = (text, size) => Array.from(text).length * size * 0.5;
 const loadFont = async (file: string) =>
   new Uint8Array(await readFile(`node_modules/pdfjs-dist/standard_fonts/${file}`));
 
-function errorOf(run: () => unknown): string {
+function errorOf(run: () => void): string {
   try {
     run();
   } catch (error) {

@@ -38,7 +38,7 @@ const NODE_NAME: Record<AlgorithmId, string> = {
 const nodeHex = (algorithm: AlgorithmId, data: Uint8Array | string) =>
   createHash(NODE_NAME[algorithm]).update(data).digest('hex');
 
-async function messageOf(promise: Promise<unknown> | (() => unknown)): Promise<string> {
+async function messageOf(promise: Promise<unknown> | (() => void)): Promise<string> {
   try {
     await (isFunction(promise) ? promise() : promise);
   } catch (error) {

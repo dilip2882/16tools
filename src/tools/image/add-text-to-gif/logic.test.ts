@@ -174,9 +174,9 @@ function decodeAll(bytes: Uint8Array) {
   return { gif, frames: [...composeGif(gif)] };
 }
 
-async function expectToolError(run: () => unknown, message: string) {
+async function expectToolError(run: () => void, message: string) {
   try {
-    await run();
+    run();
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
     if (!(error instanceof ToolError)) throw error;

@@ -155,7 +155,7 @@ describe('diffJson', () => {
       const unchanged = { branch: 'same', depth, items: Array.from({ length: 10 }, (_, i) => i) };
       return [unchanged, { nested: buildTree(depth - 1, leafValue) }, unchanged];
     };
-    const makeTree = (depth: number, leafValue: string): unknown => buildTree(depth, leafValue);
+    const makeTree = (depth: number, leafValue: string): TreeValue => buildTree(depth, leafValue);
     const a = parseJson(JSON.stringify(makeTree(40, 'before'))).value;
     const b = parseJson(JSON.stringify(makeTree(40, 'after'))).value;
     const result = diffJson(a, b, 'match');

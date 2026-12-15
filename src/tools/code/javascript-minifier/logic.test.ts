@@ -25,8 +25,8 @@ async function failure(promise: Promise<unknown>): Promise<ToolError> {
 }
 
 /** Runs code and returns what it hands to report(), to prove behaviour is kept. */
-function run(source: string): unknown {
-  let seen: unknown;
+function run(source: string): string | number | undefined {
+  let seen: string | number | undefined;
   // Test-only: runs our own fixture, in a separate context, before and after minifying.
   runInNewContext(source, {
     Math,

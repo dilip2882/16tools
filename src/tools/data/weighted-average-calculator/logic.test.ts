@@ -5,7 +5,7 @@ import { calculate, MAX_ITEMS, parseItems, ROWS_SHOWN, weightedAverage, type Ite
 import { MAX_CHARS } from './options';
 import { s } from './strings';
 
-function thrown(run: () => unknown): ToolError {
+function thrown(run: () => void): ToolError {
   try {
     run();
   } catch (error) {

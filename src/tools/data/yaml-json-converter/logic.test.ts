@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ToolError } from '@/lib/errors';
+import type { JsonValue } from '@/lib/json-value';
 import { MAX_HEIGHT, MAX_VALUES, convert, measure } from './logic';
 import type { Options } from './options';
 import { s } from './strings';
@@ -8,7 +9,7 @@ const toJson: Options = { to: 'json', indent: '2', yamlStyle: 'clean', sortKeys:
 const toYaml: Options = { ...toJson, to: 'yaml' };
 const keep: Options = { ...toYaml, yamlStyle: 'keep' };
 
-async function json(input: string, options: Partial<Options> = {}): Promise<unknown> {
+async function json(input: string, options: Partial<Options> = {}): Promise<JsonValue> {
   return JSON.parse((await convert(input, { ...toJson, ...options })).output);
 }
 

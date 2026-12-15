@@ -14,7 +14,17 @@ function inputs(overrides: Partial<Inputs>): Inputs {
   return { ...base, ...overrides };
 }
 
-interface Call { url: string; init: Record<string, unknown> | undefined; logged: unknown[] }
+interface FetchInit {
+  method?: string;
+  headers?: Record<string, string>;
+  body?: string;
+}
+
+interface Call {
+  url: string;
+  init: FetchInit | undefined;
+  logged: unknown[];
+}
 
 /**
  * Runs the generated code against a stand-in fetch and reports what it was
@@ -30,7 +40,7 @@ async function run(source: string, status = 200): Promise<Call> {
       log: (value: Parameters<typeof console.log>[0]) => call.logged.push(value),
       error: () => undefined,
     },
-    fetch: async (url: string, init?: Record<string, unknown>) => {
+    fetch: async (url: string, init?: FetchInit) => {
       call.url = url;
       call.init = init;
       return {

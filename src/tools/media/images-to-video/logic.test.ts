@@ -25,7 +25,7 @@ import { s } from './strings';
 const base: Options = defaultValues(fields);
 const opts = (over: Partial<Options> = {}): Options => ({ ...base, ...over });
 
-function thrown(run: () => unknown): string {
+function thrown(run: () => void): string {
   try {
     run();
   } catch (error) {

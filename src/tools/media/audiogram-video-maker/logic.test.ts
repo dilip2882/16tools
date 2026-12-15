@@ -29,7 +29,7 @@ function must<T>(value: T | undefined, what: string): T {
   return value;
 }
 
-function thrown(run: () => unknown): string {
+function thrown(run: () => void): string {
   try {
     run();
   } catch (error) {

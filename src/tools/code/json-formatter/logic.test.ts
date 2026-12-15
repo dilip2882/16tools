@@ -10,7 +10,7 @@ const sorted = { indent: 'min', sortKeys: true } as const;
 const TOO_DEEP = 'This document is nested too deeply to format.';
 const STACK_OVERFLOW = 'Maximum call stack size exceeded';
 
-function detailOf(run: () => unknown): string {
+function detailOf(run: () => void): string {
   try {
     run();
   } catch (error) {
@@ -62,14 +62,19 @@ function withFailingReviver<T>(run: () => T): T {
 }
 
 /** Runs with one JSON method failing, and hands back what was thrown or returned. */
-function withFailing(method: 'parse' | 'stringify', error: Error, run: () => unknown): unknown {
+function withFailing<Result>(
+  method: 'parse' | 'stringify',
+  error: Error,
+  run: () => Result,
+): Result | Error {
   vi.spyOn(JSON, method).mockImplementation(() => {
     throw error;
   });
   try {
     return run();
-  } catch (error) {
-    return error;
+  } catch (error_) {
+    if (!(error_ instanceof Error)) throw error_;
+    return error_;
   } finally {
     vi.restoreAllMocks();
   }

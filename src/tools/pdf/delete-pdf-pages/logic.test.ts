@@ -26,7 +26,7 @@ const markTyped = (list: PageList, typed: string): PageList =>
 const kept = (list: PageList): number[] =>
   deletionPlan(list, 'a.pdf').files[0]?.pages.map((page) => page.pageIndex) ?? [];
 
-function refusal(run: () => unknown): ToolError {
+function refusal(run: () => void): ToolError {
   try {
     run();
   } catch (error) {

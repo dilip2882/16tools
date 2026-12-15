@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ToolError } from '@/lib/errors';
 import { isNumber } from '@/lib/guards';
+import type { Value } from './schema';
 import {
   MAX_ROWS,
   TEMPLATES,
@@ -19,7 +20,7 @@ const base: Options = { template: 'users', rows: 10, format: 'json', name: 'reco
 async function records(
   schema: string,
   options: Partial<Options> = {},
-): Promise<Record<string, unknown>[]> {
+): Promise<Record<string, Value>[]> {
   return JSON.parse((await generateMock(schema, { ...base, ...options })).output);
 }
 
@@ -205,7 +206,7 @@ describe('generated values', () => {
   it('uses the template while the schema is empty, and says so', async () => {
     for (const template of ['users', 'orders', 'products', 'addresses'] as const) {
       const result = await generateMock('  ', { ...base, template });
-      const rows: Record<string, unknown>[] = JSON.parse(result.output);
+      const rows: Record<string, Value>[] = JSON.parse(result.output);
       expect(Object.keys(rows[0] ?? {})).toEqual(
         parseSchema(TEMPLATES[template]).map((c) => c.name),
       );

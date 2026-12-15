@@ -6,7 +6,7 @@ import { fields, type Inputs } from './options';
 
 const base: Inputs = defaultValues(fields);
 
-function message(run: () => unknown): string {
+function message(run: () => void): string {
   try {
     run();
   } catch (error) {

@@ -23,7 +23,7 @@ async function failure(promise: Promise<unknown>): Promise<ToolError> {
   throw new Error('expected a ToolError');
 }
 
-function caught(run: () => unknown): ToolError {
+function caught(run: () => void): ToolError {
   try {
     run();
   } catch (error) {

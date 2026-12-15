@@ -8,7 +8,7 @@ const nginx: Options = { ...apache, target: 'nginx' };
 const netlify: Options = { ...apache, target: 'netlify' };
 const vercel: Options = { ...apache, target: 'vercel' };
 
-function failure(run: () => unknown): ToolError {
+function failure(run: () => void): ToolError {
   try {
     run();
   } catch (error) {

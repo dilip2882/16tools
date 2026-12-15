@@ -1,4 +1,4 @@
-import { generateKeyPairSync, X509Certificate } from 'node:crypto';
+import { generateKeyPairSync, type KeyObject, X509Certificate } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { bytesToBase64 } from '@/engines/base64';
 import { isString } from '@/lib/guards';
@@ -25,9 +25,15 @@ const ec = generateKeyPairSync('ec', { namedCurve: 'P-384' });
 const ed = generateKeyPairSync('ed25519');
 const dsa = generateKeyPairSync('dsa', { modulusLength: 2048, divisorLength: 256 });
 
-const pem = (key: { export(options: object): string | Buffer }, options: object) =>
+interface KeyExportSettings {
+  type: 'spki' | 'pkcs8' | 'pkcs1' | 'sec1';
+  cipher?: string;
+  passphrase?: string;
+}
+
+const pem = (key: KeyObject, options: KeyExportSettings) =>
   String(key.export({ format: 'pem', ...options }));
-const der = (key: { export(options: object): string | Buffer }, options: object) => {
+const der = (key: KeyObject, options: KeyExportSettings) => {
   const exported = key.export({ format: 'der', ...options });
   if (isString(exported)) throw new Error('expected DER bytes');
   return new Uint8Array(exported);

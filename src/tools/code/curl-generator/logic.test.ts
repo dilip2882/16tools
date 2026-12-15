@@ -10,7 +10,7 @@ function options(changes: Partial<CurlGeneratorOptions>): CurlGeneratorOptions {
   return { ...defaults, ...changes };
 }
 
-function messageOf(run: () => unknown): string {
+function messageOf(run: () => void): string {
   try {
     run();
   } catch (error) {

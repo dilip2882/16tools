@@ -35,7 +35,7 @@ function notes(readout: Readout): string[] {
   return readout.sections.flatMap((part) => (part.kind === 'note' ? [part.text] : []));
 }
 
-async function errorOf(promise: Promise<unknown> | (() => unknown)) {
+async function errorOf(promise: Promise<unknown> | (() => void)) {
   try {
     if (isFunction(promise)) promise();
     else await promise;

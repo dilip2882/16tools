@@ -18,7 +18,7 @@ const even = (patch: Partial<Options>) => splitBill({ ...base, mode: 'even', ...
 const items = (text: string, patch: Partial<Options> = {}) =>
   splitBill({ ...base, mode: 'items', items: text, ...patch });
 
-const fails = (fn: () => unknown, message: string) => {
+const fails = (fn: () => void, message: string) => {
   expect(fn).toThrow(ToolError);
   expect(fn).toThrow(message);
 };

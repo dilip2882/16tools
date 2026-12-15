@@ -10,6 +10,8 @@ import {
   planTransform,
   smallestWithRatio,
   qualityFor,
+  type Fill,
+  type TransformPlan,
 } from './logic';
 import { fields, type Options } from './options';
 
@@ -403,7 +405,7 @@ describe('the ratio controls say what they do', () => {
 
 describe('crop mode matches the results before padding was added', () => {
   // Values computed with the code on the base branch, before the pad choice existed.
-  const cases: [Size, Partial<Options>, object, object | null, object][] = [
+  const cases: [Size, Partial<Options>, Omit<TransformPlan, 'picture'>, Fill, Fill][] = [
     [
       { width: 80, height: 40 },
       { rotate: '90', ratio: '1:1', padding: 5 },

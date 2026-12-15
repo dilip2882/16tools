@@ -16,7 +16,7 @@ function same(n: number): DiffRow {
   return { kind: 'same', left: n, right: n, leftText: `l${n}`, rightText: `l${n}` };
 }
 
-function caught(fn: () => unknown): ToolError {
+function caught(fn: () => void): ToolError {
   try {
     fn();
   } catch (error) {

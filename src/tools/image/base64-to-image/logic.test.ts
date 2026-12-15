@@ -29,7 +29,7 @@ function gifHeader(width: number, height: number): Uint8Array {
 }
 
 const b64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64');
-const message = (run: () => unknown) => {
+const message = (run: () => void) => {
   try {
     run();
   } catch (error) {
