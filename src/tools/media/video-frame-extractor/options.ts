@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const many = (values: Record<string, unknown>) => values.mode !== 'single';
+const many = (values: Record<string, FieldValue>) => values.mode !== 'single';
 
 /** The tool's options. Kept here, free of React, so a preset route can be checked against them. */
 export const fields = {

@@ -1,5 +1,6 @@
 import { quoteShell, splitCommand } from '@/engines/curl-command';
 import { ToolError } from '@/lib/errors';
+import type { JsonValue } from '@/lib/json-value';
 import { lazyLib } from '@/lib/lazy';
 import { code } from '@/lib/strings';
 import { s } from './strings';
@@ -9,7 +10,7 @@ const loadYaml = lazyLib(() => import('js-yaml'));
 
 export const MAX_YAML_DEPTH = 100;
 
-type Record_ = Record<string, unknown>;
+type Record_ = Record<string, JsonValue>;
 
 
 function text(value: unknown): string | undefined {

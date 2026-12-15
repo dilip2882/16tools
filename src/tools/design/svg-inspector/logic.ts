@@ -10,9 +10,10 @@ import {
 import { ToolError } from '@/lib/errors';
 import { formatBytes, formatNumber } from '@/lib/format';
 import type { Readout, ReadoutRow, ReadoutSection, Tone } from '@/lib/readout';
+import type { JsonValue } from '@/lib/json-value';
 import { byteLength } from '@/lib/text';
 import { s } from './strings';
-import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
+import { isBoolean, isNumber, isObject, isRecord, isString } from '@/lib/guards';
 
 export type Severity = 'danger' | 'warn' | 'info';
 
@@ -84,7 +85,7 @@ const MAX_TAG_ROWS = 60;
 const MAX_FINDING_ROWS = 100;
 
 /** fast-xml-parser's ordered output: one key per node, attributes under ':@'. */
-type XmlNode = Record<string, unknown>;
+type XmlNode = Record<string, JsonValue>;
 
 
 function localName(name: string): string {
@@ -329,7 +330,11 @@ export async function analyzeSvg(text: string): Promise<SvgReport> {
 
       const children = node[key];
       if (Array.isArray(children) && children.length > 0) {
-        stack.push({ nodes: children, depth: depth + 1 });
+        const nodes: XmlNode[] = [];
+        for (const child of children) {
+          if (isRecord<XmlNode>(child)) nodes.push(child);
+        }
+        stack.push({ nodes, depth: depth + 1 });
       }
     }
   }

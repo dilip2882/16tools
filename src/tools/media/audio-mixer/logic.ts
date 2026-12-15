@@ -232,7 +232,7 @@ function budgetError(cause: unknown): ToolError {
   });
 }
 
-export function trackError(cause: unknown): unknown {
+export function trackError<T>(cause: T): T | ToolError {
   if (cause instanceof ToolError && cause.message === decoderBudgetMessage()) {
     return budgetError(cause);
   }

@@ -1,12 +1,13 @@
 import { decodeText } from '@/engines/base64';
 import { ToolError } from '@/lib/errors';
+import type { JsonValue } from '@/lib/json-value';
 import type { Readout, ReadoutRow } from '@/lib/readout';
 import { s } from './strings';
 import { isFiniteNumber, isNumber, isRecord, isString } from '@/lib/guards';
 
 export interface DecodedJwt {
-  header: Record<string, unknown>;
-  payload: Record<string, unknown>;
+  header: Record<string, JsonValue>;
+  payload: Record<string, JsonValue>;
   signature: string;
   /** Number of bytes in the decoded signature, or null if it is not valid Base64URL. */
   signatureBytes: number | null;
@@ -14,7 +15,7 @@ export interface DecodedJwt {
 
 const BASE64URL = /^[A-Za-z0-9_-]*={0,2}$/;
 
-function decodeSegment(segment: string, name: string): Record<string, unknown> {
+function decodeSegment(segment: string, name: string): Record<string, JsonValue> {
   if (!BASE64URL.test(segment) || segment.length === 0) {
     throw new ToolError(s.theIsNotValidBase64url(name), {
       detail: s.aJwtSectionMay,
@@ -29,7 +30,7 @@ function decodeSegment(segment: string, name: string): Record<string, unknown> {
     throw new ToolError(s.theCouldNotBeDecoded(name), { cause: error });
   }
   if (text === null) throw new ToolError(s.theCouldNotBeDecoded(name));
-  let value: unknown;
+  let value: JsonValue;
   try {
     value = JSON.parse(text);
   } catch (error) {
@@ -38,7 +39,7 @@ function decodeSegment(segment: string, name: string): Record<string, unknown> {
       cause: error,
     });
   }
-  if (!isRecord(value)) throw new ToolError(s.theIsNotAJson(name));
+  if (!isRecord<Record<string, JsonValue>>(value)) throw new ToolError(s.theIsNotAJson(name));
   return value;
 }
 
@@ -124,7 +125,7 @@ function unreadable(name: 'exp' | 'nbf', value: unknown): string {
     : s.claimNotNumericDate(name);
 }
 
-export function validity(payload: Record<string, unknown>, nowMs: number): Validity {
+export function validity(payload: Record<string, JsonValue>, nowMs: number): Validity {
   const { exp, nbf } = payload;
   if (isTimestamp(exp) && exp * 1000 <= nowMs) {
     return { tone: 'danger', text: s.expired(relativeTime(exp * 1000, nowMs)) };

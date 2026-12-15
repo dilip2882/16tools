@@ -1,5 +1,6 @@
 import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
+import type { JsonValue } from '@/lib/json-value';
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import { s } from './strings';
@@ -70,17 +71,17 @@ const GEOMETRY_TYPES = new Set([
   'GeometryCollection',
 ]);
 
-type Json = unknown;
+type Json = JsonValue | undefined;
 
-function isObject(value: Json): value is Record<string, Json> {
+function isObject(value: Json): value is Record<string, JsonValue> {
   return isRecord(value);
 }
 
-function own(object: Record<string, Json>, key: string): Json {
+function own(object: Record<string, JsonValue>, key: string): Json {
   return Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined;
 }
 
-function has(object: Record<string, Json>, key: string): boolean {
+function has(object: Record<string, JsonValue>, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(object, key);
 }
 

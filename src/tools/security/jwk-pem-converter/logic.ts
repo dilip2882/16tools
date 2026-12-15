@@ -1,7 +1,8 @@
 import { base64ToBytes, bytesToBase64 } from '@/engines/base64';
 import { ToolError } from '@/lib/errors';
+import type { JsonValue } from '@/lib/json-value';
 import { code } from '@/lib/strings';
-import { isObject } from '@/lib/guards';
+import { isRecord } from '@/lib/guards';
 import {
   bitString,
   children,
@@ -64,17 +65,27 @@ const b64url = (bytes: Uint8Array) => bytesToBase64(bytes, true);
 // ---------------------------------------------------------------------------
 // JWK in
 
-function member(jwk: Record<string, unknown>, name: string, required: true): Uint8Array;
-function member(
-  jwk: Record<string, unknown>,
-  name: string,
-  required: false,
-): Uint8Array | undefined;
-function member(
-  jwk: Record<string, unknown>,
-  name: string,
-  required: boolean,
-): Uint8Array | undefined {
+type JwkMember = 'n' | 'e' | 'd' | 'p' | 'q' | 'dp' | 'dq' | 'qi' | 'x' | 'y';
+
+interface Jwk {
+  kty?: JsonValue;
+  n?: JsonValue;
+  e?: JsonValue;
+  d?: JsonValue;
+  p?: JsonValue;
+  q?: JsonValue;
+  dp?: JsonValue;
+  dq?: JsonValue;
+  qi?: JsonValue;
+  crv?: JsonValue;
+  x?: JsonValue;
+  y?: JsonValue;
+  keys?: JsonValue;
+}
+
+function member(jwk: Jwk, name: JwkMember, required: true): Uint8Array;
+function member(jwk: Jwk, name: JwkMember, required: false): Uint8Array | undefined;
+function member(jwk: Jwk, name: JwkMember, required: boolean): Uint8Array | undefined {
   const value = Object.hasOwn(jwk, name) ? jwk[name] : undefined;
   if (value === undefined) {
     if (required) throw new ToolError(s.missingMember(name));
@@ -95,12 +106,12 @@ function fixed(bytes: Uint8Array | undefined, size: number, name: string): Uint8
   return out;
 }
 
-function isJwk(value: unknown): value is Record<string, unknown> {
-  return isObject(value) && !Array.isArray(value);
+function isJwk(value: JsonValue): value is Record<string, JsonValue> & Jwk {
+  return isRecord(value);
 }
 
-export function keyFromJwk(value: Record<string, unknown>): Key {
-  if (!isObject(value) || Array.isArray(value)) throw new ToolError(s.notAJwk);
+export function keyFromJwk(value: Jwk): Key {
+  if (!isRecord(value)) throw new ToolError(s.notAJwk);
   const jwk = value;
   const kty = Object.hasOwn(jwk, 'kty') ? jwk.kty : undefined;
   if (kty === 'RSA') {
@@ -138,7 +149,7 @@ export function keyFromJwk(value: Record<string, unknown>): Key {
 
 /** Every key in a JWK or a JWK Set. */
 export function keysFromJson(text: string): Key[] {
-  let value: unknown;
+  let value: JsonValue;
   try {
     value = JSON.parse(text);
   } catch {
@@ -148,7 +159,10 @@ export function keysFromJson(text: string): Key[] {
   if (Object.hasOwn(value, 'keys')) {
     const keys = value.keys;
     if (!Array.isArray(keys) || keys.length === 0) throw new ToolError(s.emptySet);
-    return keys.map(keyFromJwk);
+    return keys.map((key) => {
+      if (!isJwk(key)) throw new ToolError(s.notAJwk);
+      return keyFromJwk(key);
+    });
   }
   return [keyFromJwk(value)];
 }

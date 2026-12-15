@@ -7,6 +7,7 @@ import {
   type TableToWrite,
 } from '@/engines/table-formats';
 import { ToolError } from '@/lib/errors';
+import type { JsonValue } from '@/lib/json-value';
 import type { Options } from './options';
 import { s } from './strings';
 
@@ -20,7 +21,7 @@ function toWrite(table: HtmlTable, options: Options): TableToWrite {
   return { headers: table.rows[0] ?? [], rows: table.rows.slice(1) };
 }
 
-function jsonValue(table: HtmlTable, options: Options): unknown {
+function jsonValue(table: HtmlTable, options: Options): JsonValue {
   const written = toWrite(table, options);
   if (options.jsonShape === 'arrays') return JSON.parse(writeJson(written, 'arrays', 0));
   const width = table.rows[0]?.length ?? 0;

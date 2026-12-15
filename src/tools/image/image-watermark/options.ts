@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const isText = (v: Record<string, unknown>) => v.stamp === 'text';
+const isText = (v: Record<string, FieldValue>) => v.stamp === 'text';
 
 export const fields = {
   stamp: field.segmented(s.stamp, { text: s.textStamp, logo: s.logoStamp }, 'text'),

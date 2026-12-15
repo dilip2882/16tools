@@ -1,4 +1,4 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { MAX_SIDE, MIN_SIDE, SIZES, type FixedSizeId, type SizeId } from './logic';
 import { s } from './strings';
 
@@ -24,8 +24,8 @@ const sizeOptions: Record<SizeId, string> = {
   custom: s.customSize,
 };
 
-const isCustom = (v: Record<string, unknown>) => v.size === 'custom';
-const isGradient = (v: Record<string, unknown>) => v.background === 'gradient';
+const isCustom = (v: Record<string, FieldValue>) => v.size === 'custom';
+const isGradient = (v: Record<string, FieldValue>) => v.background === 'gradient';
 
 export const fields = {
   size: field.select(s.size, sizeOptions, 'instagram-square'),

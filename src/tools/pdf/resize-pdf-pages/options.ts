@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const isCustom = (values: Record<string, unknown>) => values.size === 'custom';
+const isCustom = (values: Record<string, FieldValue>) => values.size === 'custom';
 
 /** The tool's options. Kept here, free of React, so a preset route can be checked against them. */
 export const fields = {

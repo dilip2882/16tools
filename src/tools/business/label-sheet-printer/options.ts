@@ -1,11 +1,11 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
 export const MAX_COPIES = 100;
 export const MAX_SKIP = 199;
 
-const custom = (values: Record<string, unknown>) => values.sheet === 'custom';
-const csv = (values: Record<string, unknown>) => values.source === 'csv';
+const custom = (values: Record<string, FieldValue>) => values.sheet === 'custom';
+const csv = (values: Record<string, FieldValue>) => values.source === 'csv';
 
 export const fields = {
   sheet: field.select(

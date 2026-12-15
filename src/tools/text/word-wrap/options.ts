@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const wrapping = (v: Record<string, unknown>) => v.mode === 'wrap';
+const wrapping = (v: Record<string, FieldValue>) => v.mode === 'wrap';
 
 export const fields = {
   mode: field.segmented(s.mode, { wrap: s.wrap, unwrap: s.unwrap }, 'wrap'),

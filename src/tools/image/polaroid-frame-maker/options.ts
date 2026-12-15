@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const hasCaption = (v: Record<string, unknown>) => String(v.caption ?? '').trim() !== '';
+const hasCaption = (v: Record<string, FieldValue>) => String(v.caption ?? '').trim() !== '';
 
 export const MAX_CAPTION = 80;
 

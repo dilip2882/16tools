@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-type Values = Readonly<Record<string, unknown>>;
+type Values = Readonly<Record<string, FieldValue>>;
 const is =
   (...types: string[]) =>
   (values: Values) =>

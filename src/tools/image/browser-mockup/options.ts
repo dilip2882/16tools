@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-type FrameValue = Readonly<Record<string, unknown>>;
+type FrameValue = Readonly<Record<string, FieldValue>>;
 const isWindow = (values: FrameValue) =>
   values.frame === 'browser' || values.frame === 'mac' || values.frame === 'windows';
 const isDevice = (values: FrameValue) => values.frame === 'phone' || values.frame === 'laptop';

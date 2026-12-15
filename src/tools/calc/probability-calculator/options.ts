@@ -1,11 +1,11 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
 /** A distribution over 100,000 trials is summed in a few milliseconds. */
 export const MAX_TRIALS = 100_000;
 
-const events = { when: (v: Record<string, unknown>) => v.mode === 'events' };
-const binomial = { when: (v: Record<string, unknown>) => v.mode === 'binomial' };
+const events = { when: (v: Record<string, FieldValue>) => v.mode === 'events' };
+const binomial = { when: (v: Record<string, FieldValue>) => v.mode === 'binomial' };
 
 export const fields = {
   mode: field.segmented(s.mode, { events: s.modeEvents, binomial: s.modeBinomial }, 'events'),

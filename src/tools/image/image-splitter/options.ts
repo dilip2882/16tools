@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const slides = (v: Record<string, unknown>) => v.mode === 'slides';
+const slides = (v: Record<string, FieldValue>) => v.mode === 'slides';
 
 export const fields = {
   mode: field.segmented(s.mode, { grid: s.grid, slides: s.slidesMode }, 'grid'),

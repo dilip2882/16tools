@@ -185,10 +185,11 @@ export interface Invoice {
   digits: number;
 }
 
-function prefixed(cause: unknown, wrap: (message: string) => string): unknown {
-  return cause instanceof ToolError
-    ? new ToolError(wrap(cause.message), { detail: cause.detail, cause })
-    : cause;
+function prefixed(cause: unknown, wrap: (message: string) => string): ToolError {
+  if (cause instanceof ToolError) {
+    return new ToolError(wrap(cause.message), { detail: cause.detail, cause });
+  }
+  throw cause;
 }
 
 /** Reads the options and the timesheet into an invoice. `now` decides an empty issue date. */

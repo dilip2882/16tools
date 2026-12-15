@@ -2,10 +2,11 @@ import type * as JsYaml from 'js-yaml';
 import type { Document as YamlDocument } from 'js-yaml';
 import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
+import type { JsonValue } from '@/lib/json-value';
 import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
-import { isNumber, isObject, isString } from '@/lib/guards';
+import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
 
 /** Most values the data may hold once aliases are expanded. */
 export const MAX_VALUES = 1_000_000;
@@ -17,13 +18,13 @@ const loadYaml = lazyLib(() => import('js-yaml'));
 
 export interface ConversionResult { output: string; summary: string; warnings: string[] }
 
-type Container = Record<string, unknown> | unknown[];
+type Container = Record<string, JsonValue> | JsonValue[];
 
 function isContainer(value: unknown): value is Container {
-  return typeof value === 'object' && value !== null;
+  return isObject(value);
 }
 
-function children(value: Container): unknown[] {
+function children(value: Container): JsonValue[] {
   return Array.isArray(value) ? value : Object.values(value);
 }
 
@@ -101,10 +102,13 @@ function compareKeys(a: string, b: string): number {
 }
 
 /** A copy with every mapping's keys in code-point order. Keys such as __proto__ stay plain keys. */
-function sortedCopy(value: unknown): unknown {
-  if (!isContainer(value)) return value;
+function sortedCopy(value: unknown): JsonValue {
+  if (!isContainer(value)) {
+    if (value === null || isString(value) || isNumber(value) || isBoolean(value)) return value;
+    return null;
+  }
   if (Array.isArray(value)) return value.map(sortedCopy);
-  const out: Record<string, unknown> = Object.create(null);
+  const out: Record<string, JsonValue> = Object.create(null);
   for (const key of Object.keys(value).toSorted(compareKeys)) {
     Object.defineProperty(out, key, {
       value: sortedCopy(value[key]),

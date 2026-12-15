@@ -1,8 +1,8 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const isAuto = (values: Record<string, unknown>) => values.mode === 'auto';
-const isAmounts = (values: Record<string, unknown>) => values.mode === 'amounts';
+const isAuto = (values: Record<string, FieldValue>) => values.mode === 'auto';
+const isAmounts = (values: Record<string, FieldValue>) => values.mode === 'amounts';
 
 /** The tool's options. Kept here, free of React, so a preset route can be checked against them. */
 export const fields = {

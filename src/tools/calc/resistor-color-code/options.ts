@@ -1,4 +1,4 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
 const digits = {
@@ -14,7 +14,7 @@ const digits = {
   white: s.digitOption(s.white, 9),
 } as const;
 
-const decoding = (values: Record<string, unknown>) => values.mode === 'decode';
+const decoding = (values: Record<string, FieldValue>) => values.mode === 'decode';
 
 export const fields = {
   mode: field.segmented(s.mode, { decode: s.decode, encode: s.encode }, 'decode'),

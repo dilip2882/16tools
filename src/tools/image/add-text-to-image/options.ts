@@ -1,8 +1,8 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const onImage = (v: Record<string, unknown>) => v.layout === 'overlay';
-const inBar = (v: Record<string, unknown>) => v.layout !== 'overlay';
+const onImage = (v: Record<string, FieldValue>) => v.layout === 'overlay';
+const inBar = (v: Record<string, FieldValue>) => v.layout !== 'overlay';
 
 export const fields = {
   layout: field.segmented(

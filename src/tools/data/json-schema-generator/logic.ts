@@ -1,8 +1,9 @@
 import { ToolError } from '@/lib/errors';
+import type { JsonValue } from '@/lib/json-value';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
-import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
+import { isBoolean, isNumber, isRecord, isString } from '@/lib/guards';
 
 export const MAX_DEPTH = 256;
 export const DRAFT = code`https://json-schema.org/draft/2020-12/schema`;
@@ -74,19 +75,6 @@ function detectFormat(value: string): string | null {
   return FORMATS.find((format) => format.test(value))?.name ?? null;
 }
 
-type JsonValue =
-  | null
-  | undefined
-  | boolean
-  | number
-  | string
-  | JsonValue[]
-  | { [key: string]: JsonValue };
-
-function isJsonObject(value: JsonValue): value is Record<string, JsonValue> {
-  return isObject(value) && !Array.isArray(value);
-}
-
 function typeOf(value: JsonValue): TypeName {
   if (value === null) return 'null';
   if (Array.isArray(value)) return 'array';
@@ -135,7 +123,7 @@ function infer(value: JsonValue, depth: number, options: Options): Shape {
       shape.items = shape.items === null ? itemShape : merge(shape.items, itemShape);
     }
   }
-  if (isJsonObject(value)) {
+  if (isRecord<Record<string, JsonValue>>(value)) {
     const properties = new Map<string, Shape>();
     const seen = new Map<string, number>();
     for (const [key, child] of Object.entries(value)) {
@@ -148,8 +136,8 @@ function infer(value: JsonValue, depth: number, options: Options): Shape {
 }
 
 /** A plain record that keeps keys such as __proto__ as ordinary keys. */
-function record(entries: [string, unknown][]): Record<string, unknown> {
-  const out: Record<string, unknown> = Object.create(null);
+function record(entries: [string, JsonValue][]): Record<string, JsonValue> {
+  const out: Record<string, JsonValue> = Object.create(null);
   for (const [key, value] of entries) {
     Object.defineProperty(out, key, {
       value,
@@ -163,11 +151,13 @@ function record(entries: [string, unknown][]): Record<string, unknown> {
 
 interface Counts { properties: number; objects: number }
 
-function emit(shape: Shape, options: Options, counts: Counts): Record<string, unknown> {
+function emit(shape: Shape, options: Options, counts: Counts): Record<string, JsonValue> {
   const types = new Set(shape.types);
   if (types.has('number')) types.delete('integer');
   const ordered = TYPE_ORDER.filter((type) => types.has(type));
-  const entries: [string, unknown][] = [['type', ordered.length === 1 ? ordered[0] : ordered]];
+  const entries: [string, JsonValue][] = [
+    ['type', ordered.length === 1 ? (ordered[0] ?? 'null') : ordered],
+  ];
   if (types.has('string') && isString(shape.format)) {
     entries.push(['format', shape.format]);
   }

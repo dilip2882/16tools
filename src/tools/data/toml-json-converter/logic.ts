@@ -1,9 +1,13 @@
+import type { TomlValue } from 'smol-toml';
 import { parseJsonSource } from '@/engines/json-source';
 import { ToolError } from '@/lib/errors';
+import type { JsonValue } from '@/lib/json-value';
 import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
-import { isBigInt, isBoolean, isNumber, isObject, isRecord, isString } from '@/lib/guards';
+import { isBigInt, isBoolean, isNumber, isRecord, isString } from '@/lib/guards';
+
+type JsonTextValue = TomlValue | null | JsonTextValue[] | { [key: string]: JsonTextValue };
 
 export interface Conversion { output: string; summary: string; warnings: string[] }
 
@@ -18,7 +22,7 @@ interface Counts { keys: number; nonFinite: number; dates: number }
  * JSON text for a parsed TOML value. Written by hand because JSON.stringify cannot write the
  * BigInt that holds a 64-bit TOML integer, and would turn nan and inf into null.
  */
-export function toJsonText(value: unknown, indent: string, counts: Counts, depth = 0): string {
+export function toJsonText(value: JsonTextValue, indent: string, counts: Counts, depth = 0): string {
   if (depth > MAX_DEPTH) throw new ToolError(s.tooDeep);
   const pad = indent.repeat(depth + 1);
   const close = indent.repeat(depth);
@@ -41,7 +45,7 @@ export function toJsonText(value: unknown, indent: string, counts: Counts, depth
     const items = value.map((item) => pad + toJsonText(item, indent, counts, depth + 1));
     return `[${newline}${items.join(`,${newline}`)}${newline}${close}]`;
   }
-  if (isObject(value)) {
+  if (isRecord<Record<string, JsonTextValue>>(value)) {
     const entries = Object.entries(value);
     if (entries.length === 0) return '{}';
     counts.keys += entries.length;
@@ -72,7 +76,7 @@ const INDENT: Record<Options['indent'], string> = { '2': '  ', '4': '    ', min:
 
 async function tomlToJson(input: string, options: Options): Promise<Conversion> {
   const { parse } = await loadToml();
-  let value: unknown;
+  let value: TomlValue;
   try {
     value = parse(input, { integersAsBigInt: 'asNeeded' });
   } catch (error) {
@@ -91,17 +95,17 @@ async function tomlToJson(input: string, options: Options): Promise<Conversion> 
 }
 
 /** A copy without nulls, which TOML cannot hold, counting what was removed and the keys kept. */
-export function withoutNulls(value: unknown, counts: { nulls: number; keys: number }): unknown {
+export function withoutNulls(value: JsonValue, counts: { nulls: number; keys: number }): JsonValue {
   if (Array.isArray(value)) {
-    const kept: unknown[] = [];
+    const kept: JsonValue[] = [];
     for (const item of value) {
       if (item === null) counts.nulls++;
       else kept.push(withoutNulls(item, counts));
     }
     return kept.slice();
   }
-  if (isObject(value)) {
-    const out = Object.create(null) as Record<string, unknown>;
+  if (isRecord<Record<string, JsonValue>>(value)) {
+    const out: Record<string, JsonValue> = Object.create(null);
     for (const [key, item] of Object.entries(value)) {
       if (item === null) {
         counts.nulls++;
@@ -122,7 +126,7 @@ async function jsonToToml(input: string): Promise<Conversion> {
       detail: s.jsonPosition(parsed.error.at.line, parsed.error.at.column),
     });
   }
-  if (!isRecord(parsed.value)) {
+  if (!isRecord<Record<string, JsonValue>>(parsed.value)) {
     throw new ToolError(s.notATable, { detail: s.notATableDetail });
   }
   if (parsed.stats.maxDepth > MAX_DEPTH) throw new ToolError(s.tooDeep);

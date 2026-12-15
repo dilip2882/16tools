@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const forUsernames = { when: (values: Record<string, unknown>) => values.kind === 'username' };
+const forUsernames = { when: (values: Record<string, FieldValue>) => values.kind === 'username' };
 
 export const fields = {
   kind: field.segmented(

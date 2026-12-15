@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const custom = (values: Record<string, unknown>) => values.channel === 'custom';
+const custom = (values: Record<string, FieldValue>) => values.channel === 'custom';
 
 export const fields = {
   url: field.text(s.url, 'https://example.com/spring-sale', {

@@ -70,8 +70,11 @@ export async function formatMarkdown(input: string, options: Options): Promise<F
 
   try {
     if (options.headings === 'atx') {
-      const parse = markdown.parsers.markdown.parse as (text: string, options: object) => unknown;
-      const tree = (await parse(source, {})) as MdNode;
+      const parse = markdown.parsers.markdown.parse as (
+        text: string,
+        options: object,
+      ) => MdNode | Promise<MdNode>;
+      const tree = await parse(source, {});
       const edits: Edit[] = [];
       collectSetext(tree, source, edits);
       edits.sort((a, b) => b.start - a.start);

@@ -57,7 +57,33 @@ export function readInput(pattern: string, flags: string): ReadInput {
 
 // The parser's tree, typed loosely: the library's own types miss some node kinds.
 interface Loc { start: { offset: number }; end: { offset: number } }
-interface RawNode { type: string; loc?: Loc; [key: string]: unknown }
+interface RawNode {
+  type: string;
+  loc?: Loc;
+  value?: string | number | null;
+  kind?: string;
+  symbol?: string;
+  codePoint?: number | null;
+  escaped?: boolean;
+  name?: string;
+  number?: number;
+  reference?: string | number;
+  expressions?: RawNode[];
+  expression?: RawNode | RawNode[] | null;
+  left?: RawNode | null;
+  right?: RawNode | null;
+  assertion?: RawNode | null;
+  quantifier?: RawNode;
+  capturing?: boolean;
+  negative?: boolean;
+  binary?: boolean;
+  greedy?: boolean;
+  canonicalName?: string;
+  canonicalValue?: string;
+  from?: RawNode;
+  to?: RawNode;
+  body?: RawNode;
+}
 type CharNode = RawNode & {
   type: 'Char';
   value: string;
@@ -537,7 +563,8 @@ function quantifierOf(value: unknown) {
   const q = rawNodeOf(value);
   if (!q) return { text: '', min: 0, max: null, greedy: true };
   const greedy = q.greedy !== false;
-  switch (q.kind) {
+  const kind = q.kind ?? '';
+  switch (kind) {
     case '*':
       return { text: s.zeroOrMore(greedy), min: 0, max: null, greedy };
     case '+':
@@ -618,8 +645,9 @@ function explainNode(node: RawNode, ctx: Context): Token[] {
         inner ? explainNode(inner, ctx) : [],
       );
     }
-    case 'Assertion':
-      switch (node.kind) {
+    case 'Assertion': {
+      const kind = node.kind ?? '';
+      switch (kind) {
         case '^':
           return one(ctx.multiline ? s.lineStart : s.textStart);
         case '$':
@@ -634,12 +662,13 @@ function explainNode(node: RawNode, ctx: Context): Token[] {
           const children = inner
             ? explainNode(inner, ctx)
             : [{ source: '', text: s.emptyLookaround, children: [] }];
-          const words = LOOKAROUND[node.kind];
+          const words = LOOKAROUND[kind];
           return one(node.negative === true ? words[1] : words[0], children);
         }
         default:
           return one(s.unknownPart(String(node.kind)));
       }
+    }
     default:
       return one(s.unknownPart(node.type));
   }
@@ -736,8 +765,9 @@ function diagramOf(node: RawNode, ctx: Context): DiagramNode {
         label: plainOptional ? '' : s.loopTimes(min, max, greedy),
       };
     }
-    case 'Assertion':
-      switch (node.kind) {
+    case 'Assertion': {
+      const kind = node.kind ?? '';
+      switch (kind) {
         case '^':
           return box(ctx.multiline ? s.boxLineStart : s.boxStart, 'assert');
         case '$':
@@ -749,7 +779,7 @@ function diagramOf(node: RawNode, ctx: Context): DiagramNode {
         case 'Lookahead':
         case 'Lookbehind': {
           const inner = rawNodeOf(node.assertion);
-          const words = LOOKAROUND[node.kind];
+          const words = LOOKAROUND[kind];
           return {
             kind: 'frame',
             item: inner ? diagramOf(inner, ctx) : box(s.boxNothing, 'assert'),
@@ -760,6 +790,7 @@ function diagramOf(node: RawNode, ctx: Context): DiagramNode {
         default:
           return box(sourceOf(node, ctx), 'assert');
       }
+    }
     default:
       return box(sourceOf(node, ctx) || node.type, 'assert');
   }

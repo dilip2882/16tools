@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const shortensPauses = (values: Record<string, unknown>) => values.scope === 'all';
+const shortensPauses = (values: Record<string, FieldValue>) => values.scope === 'all';
 
 export const fields = {
   scope: field.segmented(s.scope, { all: s.scopeAll, edges: s.scopeEdges }, 'all'),

@@ -1,11 +1,11 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
 export const MAX_PEOPLE = 500;
 export const MAX_ITEMS_LENGTH = 10_000;
 
-const byItem = (values: Record<string, unknown>) => values.mode === 'items';
-const evenly = (values: Record<string, unknown>) => values.mode !== 'items';
+const byItem = (values: Record<string, FieldValue>) => values.mode === 'items';
+const evenly = (values: Record<string, FieldValue>) => values.mode !== 'items';
 
 export const fields = {
   mode: field.segmented(s.splitLabel, { even: s.evenly, items: s.byItem }, 'even'),

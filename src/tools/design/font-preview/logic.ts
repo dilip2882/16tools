@@ -1,5 +1,6 @@
 import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
+import type { JsonValue } from '@/lib/json-value';
 import type { Readout, ReadoutRow } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import { s } from './strings';
@@ -109,8 +110,8 @@ function pickName(record: unknown): string | null {
   return clean.length > MAX_NAME_LENGTH ? `${clean.slice(0, MAX_NAME_LENGTH)}…` : clean;
 }
 
-function read(object: unknown, key: string): unknown {
-  if (!isObject(object)) return undefined;
+function read(object: unknown, key: string): JsonValue | undefined {
+  if (!isObject<Record<string, JsonValue>>(object)) return undefined;
   try {
     return Reflect.get(object, key);
   } catch {
@@ -164,9 +165,10 @@ export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
   const axes: FontAxis[] = [];
   if (isObject(rawAxes)) {
     for (const [tag, axis] of Object.entries(rawAxes)) {
+      const name = read(axis, 'name');
       axes.push({
         tag,
-        name: isString(read(axis, 'name')) ? String(read(axis, 'name')) : tag,
+        name: isString(name) ? name : tag,
         min: finite(read(axis, 'min')),
         default: finite(read(axis, 'default')),
         max: finite(read(axis, 'max')),

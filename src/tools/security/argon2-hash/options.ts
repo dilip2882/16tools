@@ -1,4 +1,4 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import {
   MAX_HASH_LENGTH,
   MAX_ITERATIONS,
@@ -8,7 +8,7 @@ import {
 } from './limits';
 import { s } from './strings';
 
-const hashing = (values: Readonly<Record<string, unknown>>) => values.mode === 'hash';
+const hashing = (values: Readonly<Record<string, FieldValue>>) => values.mode === 'hash';
 
 /** The tool's options. Kept here, free of React, so a preset route can be checked against them. */
 export const fields = {

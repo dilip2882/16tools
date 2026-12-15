@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const optimizing = (values: Record<string, unknown>) => values.method === 'optimize';
+const optimizing = (values: Record<string, FieldValue>) => values.method === 'optimize';
 
 export const fields = {
   method: field.segmented(

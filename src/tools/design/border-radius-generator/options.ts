@@ -1,8 +1,8 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
 const radius = { min: 0, max: 200, step: 1 };
-const elliptical = { when: (values: Record<string, unknown>) => values.elliptical === true };
+const elliptical = { when: (values: Record<string, FieldValue>) => values.elliptical === true };
 const box = { min: 80, max: 320, step: 4, unit: s.px };
 
 /** The controls. Kept here, free of React, so a preset route can be checked against them. */

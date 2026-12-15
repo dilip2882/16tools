@@ -58,11 +58,11 @@ export interface ReadResult {
 type ObjectStore = PDFPageProxy['objs'];
 
 /** An object from a pdf.js store, waiting for it to arrive, but not forever. */
-function resolveObject(store: ObjectStore, id: string, signal: AbortSignal): Promise<unknown> {
+function resolveObject<T>(store: ObjectStore, id: string, signal: AbortSignal): Promise<T | null> {
   if (signal.aborted) return Promise.resolve(null);
-  return new Promise((resolve) => {
+  return new Promise<T | null>((resolve) => {
     let settled = false;
-    const done = (value: unknown) => {
+    const done = (value: T | null) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
@@ -100,6 +100,13 @@ async function openWithFontNames(data: Uint8Array): Promise<PDFDocumentProxy> {
 }
 
 
+interface FontData {
+  name?: string;
+  bold?: boolean;
+  italic?: boolean;
+  black?: boolean;
+}
+
 type PdfInfo = Awaited<ReturnType<PDFDocumentProxy['getMetadata']>>['info'];
 
 function titleOf(info: PdfInfo): string | null {
@@ -118,7 +125,7 @@ async function styleOf(
 ): Promise<Style> {
   const known = cache.get(fontName);
   if (known) return known;
-  const font = await resolveObject(page.commonObjs, fontName, signal);
+  const font = await resolveObject<FontData>(page.commonObjs, fontName, signal);
   signal.throwIfAborted();
   const record = isObject(font) ? font : {};
   const style = fontStyle(isString(record.name) ? record.name : undefined, {
@@ -263,7 +270,7 @@ export async function readPdf(
             const raw =
               draw.kind === 'inline'
                 ? draw.image
-                : await resolveObject(
+                : await resolveObject<RawImage>(
                     draw.id.startsWith('g_') ? page.commonObjs : page.objs,
                     draw.id,
                     signal,

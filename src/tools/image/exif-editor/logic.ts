@@ -1,5 +1,6 @@
 import type piexifModule from 'piexifjs';
 import { ToolError } from '@/lib/errors';
+import type { JsonValue } from '@/lib/json-value';
 import { s } from './strings';
 import { isNumber, isString } from '@/lib/guards';
 
@@ -272,7 +273,7 @@ function walkTiff(tiff: Uint8Array): RawTag[] | null {
 
 type Piexif = typeof piexifModule;
 type ExifDict = piexifModule.ExifDict;
-type IfdDict = Record<number, unknown>;
+type IfdDict = Record<number, JsonValue>;
 
 let piexifLoaded: Promise<Piexif> | null = null;
 

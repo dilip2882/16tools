@@ -232,7 +232,7 @@ export function describeJoin(
  * file; what it refused is said here for a set of clips, naming the clip. Anything else is passed
  * on as it is.
  */
-export function wordRefusal(cause: unknown): unknown {
+export function wordRefusal<T>(cause: T): T | ToolError {
   if (!(cause instanceof ConcatRefusal)) return cause;
   const { problem } = cause;
   const say = (message: string, detail?: string) => {

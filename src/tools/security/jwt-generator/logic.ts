@@ -1,9 +1,10 @@
 import { base64ToBytes, bytesToBase64 } from '@/engines/base64';
 import { ToolError } from '@/lib/errors';
+import type { JsonValue } from '@/lib/json-value';
 import { code } from '@/lib/strings';
 import { MAX_PAYLOAD_CHARS, type Options } from './options';
 import { s } from './strings';
-import { isNumber } from '@/lib/guards';
+import { isNumber, isRecord } from '@/lib/guards';
 
 export type Alg = Options['alg'];
 
@@ -14,8 +15,8 @@ export interface KeyMaterial { key: CryptoKey | Uint8Array<ArrayBuffer>; info: K
 
 export interface Signed {
   token: string;
-  header: Record<string, unknown>;
-  payload: Record<string, unknown>;
+  header: Record<string, JsonValue>;
+  payload: Record<string, JsonValue>;
   /** The throwaway key, when the token was signed with one. */
   generated: KeyInfo | null;
   /** A remark about the key the person supplied, such as a short secret. */
@@ -130,22 +131,18 @@ async function ownKey(
   }
 }
 
-function isJsonObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 /** Parses the claims and applies the time claims the options ask for. */
-export function buildPayload(options: Options, nowSeconds: number): Record<string, unknown> {
+export function buildPayload(options: Options, nowSeconds: number): Record<string, JsonValue> {
   if (options.payload.length > MAX_PAYLOAD_CHARS) {
     throw new ToolError(s.payloadTooLarge(MAX_PAYLOAD_CHARS / 1024));
   }
-  let parsed: unknown;
+  let parsed: JsonValue;
   try {
     parsed = JSON.parse(options.payload.trim() || '{}');
   } catch (error) {
     throw new ToolError(s.badJson(error instanceof Error ? error.message : String(error)));
   }
-  if (!isJsonObject(parsed)) {
+  if (!isRecord<Record<string, JsonValue>>(parsed)) {
     throw new ToolError(s.notObject);
   }
   const payload = parsed;
@@ -169,7 +166,7 @@ export async function signJwt(
 ): Promise<Signed> {
   cryptoAvailable();
   const payload = buildPayload(options, nowSeconds);
-  const header: Record<string, unknown> = {};
+  const header: Record<string, JsonValue> = {};
   header.alg = options.alg;
   header.typ = 'JWT';
   const kid = options.kid.trim();

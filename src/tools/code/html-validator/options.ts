@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const pageOnly = { when: (values: Record<string, unknown>) => values.scope === 'page' };
+const pageOnly = { when: (values: Record<string, FieldValue>) => values.scope === 'page' };
 
 export const fields = {
   scope: field.segmented(s.scope, { page: s.scopePage, fragment: s.scopeFragment }, 'page', {

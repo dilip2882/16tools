@@ -18,7 +18,7 @@ export {
   type RunContext,
 } from './readout';
 
-interface Hasher { update(data: Uint8Array): unknown; digest(): Uint8Array }
+interface Hasher { update(data: Uint8Array): Hasher; digest(): Uint8Array }
 
 const CREATORS: Record<AlgorithmId, () => Hasher> = {
   md5: () => md5.create(),

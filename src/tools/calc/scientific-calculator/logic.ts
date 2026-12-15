@@ -162,7 +162,7 @@ class Evaluator {
   }
 
   private call(name: string, ...args: Value[]): Value {
-    const fn = (this.math as unknown as Record<string, (...values: Value[]) => unknown>)[name];
+    const fn = (this.math as unknown as Record<string, (...values: Value[]) => Value>)[name];
     if (!fn) throw new ToolError(s.unknownName(name));
     return this.settle(fn(...args));
   }

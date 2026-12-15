@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const atLeast = (n: number) => (values: Record<string, unknown>) => Number(values.count) >= n;
+const atLeast = (n: number) => (values: Record<string, FieldValue>) => Number(values.count) >= n;
 
 /** The controls. Kept here, free of React, so a preset route can be checked against them. */
 export const fields = {

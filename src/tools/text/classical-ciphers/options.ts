@@ -1,4 +1,4 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
 /** Multipliers with an inverse modulo 26: the only ones an affine cipher can use. */
@@ -17,7 +17,7 @@ const MULTIPLIERS = {
   '25': '25',
 };
 
-const isCaesar = (v: Record<string, unknown>) => v.cipher === 'caesar';
+const isCaesar = (v: Record<string, FieldValue>) => v.cipher === 'caesar';
 
 /** The tool's options. Kept here, free of React, so a preset route can be checked against them. */
 export const fields = {

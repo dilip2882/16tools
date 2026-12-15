@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const timed = (values: Record<string, unknown>) =>
+const timed = (values: Record<string, FieldValue>) =>
   values.report === 'full' || values.report === 'reading';
 
 export const fields = {

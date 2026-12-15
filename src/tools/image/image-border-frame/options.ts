@@ -1,7 +1,7 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
-const hasShadow = (v: Record<string, unknown>) => Number(v.shadow) > 0;
+const hasShadow = (v: Record<string, FieldValue>) => Number(v.shadow) > 0;
 
 export const fields = {
   border: field.slider(

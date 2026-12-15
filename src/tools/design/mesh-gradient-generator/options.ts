@@ -1,9 +1,9 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
 const percent = { min: 0, max: 100, step: 1, unit: '%' };
 const from = (n: number) => ({
-  when: (values: Record<string, unknown>) => Number(values.count) >= n,
+  when: (values: Record<string, FieldValue>) => Number(values.count) >= n,
 });
 
 /** The controls. Kept here, free of React, so a preset route can be checked against them. */

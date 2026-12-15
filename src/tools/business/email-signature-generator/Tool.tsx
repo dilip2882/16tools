@@ -51,7 +51,11 @@ function render(node: SigNode | string, key: number): ReactNode {
       </span>
     );
   }
-  const props: Record<string, unknown> = {};
+  const props: {
+    key?: number;
+    style?: CSSProperties;
+    [attribute: string]: string | number | CSSProperties | undefined;
+  } = {};
   props.key = key;
   props.style = style;
   for (const [name, value] of Object.entries(node.attrs ?? {})) {

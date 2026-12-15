@@ -1,8 +1,9 @@
 import { parseXml, type XmlElement } from '@/engines/xml-markup';
 import { ToolError } from '@/lib/errors';
+import type { JsonValue } from '@/lib/json-value';
 import type { Options, OutputFormat, PrecisionChoice } from './options';
 import { s } from './strings';
-import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
+import { isBoolean, isNumber, isRecord, isString } from '@/lib/guards';
 
 export type SourceFormat = 'gpx' | 'kml' | 'geojson';
 
@@ -19,7 +20,7 @@ export type GeoGeometry =
 
 export interface GeoFeature {
   type: 'Feature';
-  properties: Record<string, unknown>;
+  properties: Record<string, JsonValue>;
   geometry: GeoGeometry;
   /** Parallel timestamps (ISO strings) for track points when imported from GPX/KML. */
   coordTimes?: string[] | string[][];
@@ -59,11 +60,10 @@ export interface ConversionResult {
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
-type InputValue = null | undefined | boolean | number | string | InputValue[] | InputMap;
-interface InputMap { [key: string]: InputValue }
+type InputMap = Record<string, JsonValue>;
 
-function isInputMap(value: InputValue): value is InputMap {
-  return isObject(value) && !Array.isArray(value);
+function isInputMap(value: JsonValue | undefined): value is InputMap {
+  return isRecord(value);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -172,7 +172,7 @@ export function detectSourceFormat(text: string): SourceFormat | null {
 /* Parsers                                                                   */
 /* ------------------------------------------------------------------------ */
 
-function parsePositionTuple(raw: InputValue): Position | null {
+function parsePositionTuple(raw: JsonValue | undefined): Position | null {
   if (!Array.isArray(raw) || raw.length < 2) return null;
   const lon = Number(raw[0]);
   const lat = Number(raw[1]);
@@ -185,7 +185,7 @@ function parsePositionTuple(raw: InputValue): Position | null {
   return [lon, lat];
 }
 
-function parseGeoJsonGeometry(raw: InputValue): GeoGeometry[] {
+function parseGeoJsonGeometry(raw: JsonValue | undefined): GeoGeometry[] {
   if (!isInputMap(raw) || !isString(raw.type)) return [];
   const type = raw.type;
   if (type === 'GeometryCollection') {
@@ -235,7 +235,7 @@ function parseGeoJsonGeometry(raw: InputValue): GeoGeometry[] {
 }
 
 function parseGeoJson(text: string): GeoFeatureCollection {
-  let parsed: InputValue;
+  let parsed: JsonValue;
   try {
     parsed = JSON.parse(text);
   } catch {
@@ -246,7 +246,7 @@ function parseGeoJson(text: string): GeoFeatureCollection {
   }
 
   const features: GeoFeature[] = [];
-  const pushFeature = (rawFeature: InputValue) => {
+  const pushFeature = (rawFeature: JsonValue) => {
     if (!isInputMap(rawFeature)) return;
     const props: InputMap = isInputMap(rawFeature.properties) ? { ...rawFeature.properties } : {};
     const geoms = parseGeoJsonGeometry(rawFeature.geometry);
@@ -276,7 +276,7 @@ function parseGeoJson(text: string): GeoFeatureCollection {
   return { type: 'FeatureCollection', features };
 }
 
-function readGpxPoint(node: InputValue): { pos: Position; time?: string } | null {
+function readGpxPoint(node: JsonValue): { pos: Position; time?: string } | null {
   if (!isInputMap(node)) return null;
   const lat = Number(node['@_lat']);
   const lon = Number(node['@_lon']);
@@ -288,7 +288,7 @@ function readGpxPoint(node: InputValue): { pos: Position; time?: string } | null
   return { pos, time };
 }
 
-function textProp(value: InputValue): string | undefined {
+function textProp(value: JsonValue | undefined): string | undefined {
   if (isString(value)) {
     const trimmed = value.trim();
     return trimmed || undefined;
@@ -319,7 +319,7 @@ function stripXmlPrefix(name: string): string {
   return colon >= 0 ? name.slice(colon + 1) : name;
 }
 
-function xmlElementToValue(element: XmlElement): InputValue {
+function xmlElementToValue(element: XmlElement): JsonValue {
   const obj: InputMap = Object.create(null);
   const hasAttrs = element.attributes.length > 0;
   for (const attr of element.attributes) {
@@ -336,7 +336,8 @@ function xmlElementToValue(element: XmlElement): InputValue {
       const value = xmlElementToValue(child);
       if (Object.prototype.hasOwnProperty.call(obj, key)) {
         const existing = obj[key];
-        if (Array.isArray(existing)) existing.push(value);
+        if (existing === undefined) obj[key] = [value];
+        else if (Array.isArray(existing)) existing.push(value);
         else obj[key] = [existing, value];
       } else {
         obj[key] = value;
@@ -424,7 +425,8 @@ function parseGpx(text: string): GeoFeatureCollection {
     }
 
     if (segments.length === 1) {
-      if (anyTime) properties.coordTimes = segTimes[0];
+      const times = segTimes[0];
+      if (anyTime && times) properties.coordTimes = times;
       features.push({
         type: 'Feature',
         properties,
@@ -469,7 +471,7 @@ function parseGpx(text: string): GeoFeatureCollection {
   return { type: 'FeatureCollection', features };
 }
 
-function parseKmlCoordinates(raw: InputValue): Position[] {
+function parseKmlCoordinates(raw: JsonValue | undefined): Position[] {
   const str = textProp(raw);
   if (!str) return [];
   const positions: Position[] = [];
@@ -556,7 +558,7 @@ function extractKmlGeometries(node: InputMap): GeoGeometry[] {
   return geoms;
 }
 
-function collectKmlPlacemarks(node: InputValue, out: GeoFeature[]): void {
+function collectKmlPlacemarks(node: JsonValue, out: GeoFeature[]): void {
   if (!isInputMap(node)) return;
 
   for (const pm of asArray(node.Placemark)) {
@@ -605,13 +607,13 @@ function parseKml(text: string): GeoFeatureCollection {
 /* Serializers                                                               */
 /* ------------------------------------------------------------------------ */
 
-function featureName(props: Record<string, unknown>, fallback: string): string {
+function featureName(props: Record<string, JsonValue>, fallback: string): string {
   const candidate = props.name ?? props.title ?? props.label;
   if (isString(candidate) && candidate.trim()) return candidate.trim();
   return fallback;
 }
 
-function featureDesc(props: Record<string, unknown>): string | undefined {
+function featureDesc(props: Record<string, JsonValue>): string | undefined {
   const candidate = props.desc ?? props.description;
   if (isString(candidate) && candidate.trim()) return candidate.trim();
   return undefined;
@@ -824,12 +826,16 @@ function serializeKml(collection: GeoFeatureCollection, pretty: boolean): string
     if (desc) pm.push(`${indent(3)}<description>${escapeXml(desc)}</description>`);
 
     const extraEntries = Object.entries(feature.properties).filter(
-      ([k, v]) =>
-        k !== 'name' &&
-        k !== 'desc' &&
-        k !== 'description' &&
-        k !== 'coordTimes' &&
-        (isString(v) || isNumber(v) || isBoolean(v)),
+      (entry): entry is [string, string | number | boolean] => {
+        const [k, v] = entry;
+        return (
+          k !== 'name' &&
+          k !== 'desc' &&
+          k !== 'description' &&
+          k !== 'coordTimes' &&
+          (isString(v) || isNumber(v) || isBoolean(v))
+        );
+      },
     );
     if (extraEntries.length > 0) {
       pm.push(`${indent(3)}<ExtendedData>`);

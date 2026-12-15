@@ -67,6 +67,7 @@ interface Progress { fraction: number | null; label: string }
 interface Result { readout: ReadoutData; output: Blob; name: string }
 type Report = (progress: Progress) => void;
 type Reply<K extends keyof OcrPdfWorkerApi> = Awaited<ReturnType<OcrPdfWorkerApi[K]>>;
+type OcrPage = Awaited<ReturnType<OcrWorker['recognize']>>['data'];
 
 function unwrap<T extends object>(reply: T | Refusal): T {
   if ('refused' in reply) {
@@ -129,7 +130,7 @@ async function recognise(
   image: Uint8Array,
   pageNumber: number,
   signal: AbortSignal,
-): Promise<unknown> {
+): Promise<OcrPage> {
   const stop = () => stopEngine(ocr, pending);
   signal.addEventListener('abort', stop, { once: true });
   try {

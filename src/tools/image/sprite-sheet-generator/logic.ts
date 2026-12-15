@@ -1,4 +1,5 @@
 import { ToolError } from '@/lib/errors';
+import type { JsonValue } from '@/lib/json-value';
 import { baseName, uniqueNames } from '@/lib/files';
 import { code } from '@/lib/strings';
 import { MAX_PADDING, type Options } from './options';
@@ -297,7 +298,7 @@ export function spriteCss(sheet: Sheet, classes: readonly string[], prefix: stri
 export function spriteJson(sheet: Sheet, fileNames: readonly string[], prefix: string): string {
   const keys = uniqueNames([...fileNames]);
   // File names come from the person: a file called __proto__ must stay an ordinary key.
-  const frames: Record<string, unknown> = Object.create(null);
+  const frames: Record<string, JsonValue> = Object.create(null);
   sheet.frames.forEach((frame, index) => {
     Object.defineProperty(frames, keys[index] ?? String(index), {
       value: {

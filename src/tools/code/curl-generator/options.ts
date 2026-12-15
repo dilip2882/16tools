@@ -1,4 +1,4 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 
@@ -12,7 +12,7 @@ const METHODS = {
   OPTIONS: 'OPTIONS',
 };
 
-const hasBody = (values: Readonly<Record<string, unknown>>) =>
+const hasBody = (values: Readonly<Record<string, FieldValue>>) =>
   values.method !== 'GET' && values.method !== 'HEAD';
 
 export const fields = {

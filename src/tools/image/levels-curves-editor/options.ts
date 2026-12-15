@@ -1,11 +1,11 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
 /** The channels a person can adjust. `rgb` applies to all three, after each one's own settings. */
 export type Channel = 'rgb' | 'red' | 'green' | 'blue';
 
 const shownFor = (channel: Channel) => ({
-  when: (v: Record<string, unknown>) => v.channel === channel,
+  when: (v: Record<string, FieldValue>) => v.channel === channel,
 });
 
 const level = (label: string, value: number, channel: Channel, min = 0, max = 255) =>

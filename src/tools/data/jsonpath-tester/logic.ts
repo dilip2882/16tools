@@ -1,9 +1,10 @@
 import { parseJsonSource } from '@/engines/json-source';
 import { ToolError } from '@/lib/errors';
+import type { JsonValue } from '@/lib/json-value';
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
-import { isObject, isString } from '@/lib/guards';
+import { isObject, isRecord, isString } from '@/lib/guards';
 
 export type { Options };
 
@@ -19,7 +20,7 @@ export interface Match {
   path: string;
   /** JSON Pointer (RFC 6901), e.g. `/store/book/0`. */
   pointer: string;
-  value: unknown;
+  value: JsonValue | undefined;
 }
 
 function columnAt(text: string, index: number): number {
@@ -109,11 +110,18 @@ export function quoteName(name: string): string {
 const INDEX = /^(0|[1-9]\d*)$/;
 
 
-function own(container: unknown, key: string): unknown {
-  if (isObject(container) && Object.hasOwn(container, key)) {
-    return container[key];
+function isJsonObject(value: JsonValue | undefined): value is Record<string, JsonValue> {
+  return isRecord(value);
+}
+
+function own(container: JsonValue | undefined, key: string): JsonValue | undefined {
+  if (!isObject(container) || !Object.hasOwn(container, key)) return undefined;
+  if (Array.isArray(container)) {
+    if (key === 'length') return container.length;
+    const index = Number(key);
+    return Number.isInteger(index) ? container[index] : undefined;
   }
-  return undefined;
+  return isJsonObject(container) ? container[key] : undefined;
 }
 
 export interface DescribeLocation { path: string; arrayLength: boolean }
@@ -124,11 +132,11 @@ export interface DescribeLocation { path: string; arrayLength: boolean }
  * told apart. Also says whether the path read `length` off an array.
  */
 export function describeLocation(
-  root: unknown,
+  root: JsonValue | undefined,
   pointer: string,
 ): DescribeLocation {
   let path = '$';
-  let current: unknown = root;
+  let current: JsonValue | undefined = root;
   let arrayLength = false;
   for (const segment of pointerSegments(pointer)) {
     if (Array.isArray(current) && INDEX.test(segment)) {
@@ -146,8 +154,8 @@ export function describeLocation(
 }
 
 type Frame =
-  | { kind: 'array'; items: unknown[]; i: number; depth: number }
-  | { kind: 'object'; target: Record<string, unknown>; keys: string[]; i: number; depth: number };
+  | { kind: 'array'; items: JsonValue[]; i: number; depth: number }
+  | { kind: 'object'; target: Record<string, JsonValue>; keys: string[]; i: number; depth: number };
 
 export interface WriteJson { text: string; complete: boolean }
 
@@ -157,7 +165,7 @@ export interface WriteJson { text: string; complete: boolean }
  * the size of the whole document costs no more than the limit.
  */
 export function writeJson(
-  value: unknown,
+  value: JsonValue | undefined,
   indent: string,
   limit: number,
 ): WriteJson {
@@ -165,14 +173,15 @@ export function writeJson(
   const stack: Frame[] = [];
   const newline = (depth: number) => (indent ? `\n${indent.repeat(depth)}` : '');
   const colon = indent ? ': ' : ':';
-  const open = (item: unknown, depth: number) => {
+  const open = (item: JsonValue | undefined, depth: number) => {
     if (Array.isArray(item)) {
-      if (item.length === 0) out += '[]';
+      const items = item;
+      if (items.length === 0) out += '[]';
       else {
         out += '[';
-        stack.push({ kind: 'array', items: item, i: 0, depth });
+        stack.push({ kind: 'array', items, i: 0, depth });
       }
-    } else if (isObject(item)) {
+    } else if (isJsonObject(item)) {
       const target = item;
       const keys = Object.keys(target);
       if (keys.length === 0) out += '{}';
@@ -209,12 +218,12 @@ export function writeJson(
 }
 
 /** One line of a value for the table: compact, cut short with an ellipsis. */
-export function previewValue(value: unknown, limit = PREVIEW_CHARS): string {
+export function previewValue(value: JsonValue | undefined, limit = PREVIEW_CHARS): string {
   const { text, complete } = writeJson(value, '', limit);
   return complete ? text : `${text.slice(0, limit)}…`;
 }
 
-interface RawResult { path: string; pointer: string; value: unknown }
+interface RawResult { path: string; pointer: string; value: JsonValue | undefined }
 
 function isRawResult(value: unknown): value is RawResult {
   return (
@@ -227,7 +236,7 @@ function isRawResult(value: unknown): value is RawResult {
 
 /** Runs a checked path over a parsed document. Script evaluation is always off. */
 export async function selectMatches(
-  root: unknown,
+  root: JsonValue | undefined,
   path: string,
 ): Promise<{ matches: Match[]; arrayLength: boolean }> {
   // The library returns nothing at all for a falsy root; only `$` can match one.
