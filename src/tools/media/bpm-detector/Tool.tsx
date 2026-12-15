@@ -31,11 +31,23 @@ const worker = createWorkerClient<RhythmWorkerApi>(
   () => new Worker(new URL('./rhythm.worker.ts', import.meta.url), { type: 'module' }),
 );
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
+function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
+  return view.buffer instanceof ArrayBuffer
+    ? view.buffer
+    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
+}
+
 async function sampleFile(signal: AbortSignal): Promise<File> {
   const { synthToWav } = await import('@/engines/tone-synth');
   signal.throwIfAborted();
   const bytes = synthToWav(sampleGroove(), { bitDepth: '16' });
-  return new File([bytes as Uint8Array<ArrayBuffer>], s.sampleName, { type: 'audio/wav' });
+  return new File([arrayBufferView(bytes)], s.sampleName, { type: 'audio/wav' });
 }
 
 interface Analysed { name: string; rhythm: Rhythm }
@@ -97,7 +109,7 @@ export default function BpmDetector() {
       });
       signal.throwIfAborted();
       setBusy(s.analysing);
-      const buffers = audio.channels.map((channel) => channel.buffer as ArrayBuffer);
+      const buffers = audio.channels.map(transferableBuffer);
       const rhythm = await worker.run((api) => api.analyseRhythm(transfer(audio, buffers)), signal);
       setAnalysed({ name: chosen.name, rhythm });
     } catch (error) {

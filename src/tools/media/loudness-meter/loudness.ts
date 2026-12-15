@@ -304,7 +304,8 @@ export function truePeak(channels: readonly Float32Array[], sampleRate: number):
       let local = 0;
       for (let i = 0; i < stop - first; i += 1) {
         const index = first + i;
-        const value = index >= 0 && index < frames ? (channel[index] as number) : 0;
+        const sample = index >= 0 && index < frames ? channel[index] : undefined;
+        const value = sample ?? 0;
         buffer[i] = value;
         const magnitude = value < 0 ? -value : value;
         if (magnitude > local) local = magnitude;
@@ -315,7 +316,7 @@ export function truePeak(channels: readonly Float32Array[], sampleRate: number):
           const base = p * span;
           let sum = 0;
           for (let j = 0; j < span; j += 1) {
-            sum += (coef[base + j] as number) * (buffer[n + j] as number);
+            sum += (coef[base + j] ?? 0) * (buffer[n + j] ?? 0);
           }
           const magnitude = sum < 0 ? -sum : sum;
           if (magnitude > best) best = magnitude;

@@ -30,7 +30,8 @@ function paintRedaction(context: Context2D, rect: Rect, scene: Scene, makeCanvas
   const grid = redactionGrid(rect, scene.redact === 'blur' ? metrics.block * 1.5 : metrics.block);
   const small = makeCanvas(grid.columns, grid.rows);
   try {
-    const shrink = small.getContext('2d') as Context2D | null;
+    const shrink =
+      small instanceof HTMLCanvasElement ? small.getContext('2d') : small.getContext('2d');
     if (!shrink) {
       // No second canvas to average on: cover the area, never leave it readable.
       context.fillStyle = SOLID_COVER;

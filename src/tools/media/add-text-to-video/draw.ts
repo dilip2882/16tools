@@ -2,7 +2,7 @@
  * Drawing a caption's image (browser only). The same image is drawn on the preview and handed to
  * the encoder, so the preview shows the captions exactly as they will be saved.
  */
-import { drawTextLines, type FontFamily } from '@/engines/image-text-layer';
+import { drawTextLines } from '@/engines/image-text-layer';
 import { context2d, createCanvas, type CanvasLike } from '@/lib/files';
 import type { Caption, CaptionLayout } from './logic';
 
@@ -19,7 +19,7 @@ export function drawCaption(caption: Caption, layout: CaptionLayout): CanvasLike
   // The base direction of each line: right-to-left text keeps its punctuation where it belongs.
   context.direction = layout.direction;
   const style: Parameters<typeof drawTextLines>[6] = {
-    family: caption.font as FontFamily,
+    family: caption.font,
     bold: caption.bold,
     color: caption.color,
   };

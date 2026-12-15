@@ -26,6 +26,7 @@ function drawMaster(source: ImageBitmap, side: number, content: number, fit: Opt
   // Shrinking a large photo in one step aliases in some browsers, so halve it first.
   let current: Drawable = source;
   let currentSize: Size = source;
+  let owned: CanvasLike | null = null;
   const target = Math.max(rect.width, rect.height);
   const steps = downscaleSteps(Math.max(source.width, source.height), Math.ceil(target));
   for (const step of steps.slice(0, -1)) {
@@ -37,8 +38,9 @@ function drawMaster(source: ImageBitmap, side: number, content: number, fit: Opt
     const nextContext = context2d(next);
     smooth(nextContext);
     nextContext.drawImage(current, 0, 0, next.width, next.height);
-    if (current !== source) releaseCanvas(current as CanvasLike);
+    if (owned) releaseCanvas(owned);
     current = next;
+    owned = next;
     currentSize = { width: next.width, height: next.height };
   }
   context.save();
@@ -47,7 +49,7 @@ function drawMaster(source: ImageBitmap, side: number, content: number, fit: Opt
   context.clip();
   context.drawImage(current, rect.x, rect.y, rect.width, rect.height);
   context.restore();
-  if (current !== source) releaseCanvas(current as CanvasLike);
+  if (owned) releaseCanvas(owned);
   return canvas;
 }
 
@@ -87,7 +89,7 @@ async function encodeIcon(canvas: CanvasLike, image: IconImage): Promise<Blob> {
   if (!image.opaque || image.shape !== 'square') return encodeCanvas(canvas, { type: 'image/png' });
   const pixels = context2d(canvas).getImageData(0, 0, canvas.width, canvas.height);
   const png = await opaquePng(pixels.data, canvas.width, canvas.height);
-  return new Blob([png.buffer as ArrayBuffer], { type: 'image/png' });
+  return new Blob([png.buffer], { type: 'image/png' });
 }
 
 /** Draws and encodes every image of the plan, from one master per content share. */

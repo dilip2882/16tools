@@ -15,7 +15,6 @@ import {
   useFieldValues,
   useInputLimits,
   useStoredState,
-  type FieldsFormProps,
 } from '@/ui';
 import { orderVoices, pickVoice, splitSentences, type Segment, type VoiceInfo } from './logic';
 import { fields, type Options } from './options';
@@ -256,12 +255,7 @@ export default function TextToSpeech() {
               {onlyOnline ? s.onlyOnline : s.noVoices}
             </Notice>
           ) : null}
-          <FieldsForm
-            fields={fields}
-            values={values}
-            onChange={set as FieldsFormProps<typeof fields>['onChange']}
-            layout="grid"
-          />
+          <FieldsForm fields={fields} values={values} onChange={set} layout="grid" />
           <div className="flex flex-wrap items-center gap-2">
             {phase === 'idle' ? (
               <Button

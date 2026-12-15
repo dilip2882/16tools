@@ -4,7 +4,17 @@ import { defineStrings } from '@/lib/strings';
 const CODEC = { avc: 'H.264', vp9: 'VP9', vp8: 'VP8' } as const;
 type Codec = keyof typeof CODEC;
 
-interface FamilyNames extends Record<string, string> {}
+const FAMILY_NAMES = {
+  avc: 'H.264',
+  hevc: 'HEVC',
+  av1: 'AV1',
+  vp9: 'VP9',
+  vp8: 'VP8',
+} as const;
+
+function isFamilyName(value: string): value is keyof typeof FAMILY_NAMES {
+  return Object.hasOwn(FAMILY_NAMES, value);
+}
 
 export const s = defineStrings('media/video-converter', {
   format: 'Convert to',
@@ -43,9 +53,7 @@ export const s = defineStrings('media/video-converter', {
     `${container} · ${codec} · ${length}`,
   unknownCodec: 'codec unknown',
   codecName: (family: string, raw: string) =>
-    (
-      ({ avc: 'H.264', hevc: 'HEVC', av1: 'AV1', vp9: 'VP9', vp8: 'VP8' }) as FamilyNames
-    )[family] ?? raw,
+    isFamilyName(family) ? FAMILY_NAMES[family] : raw,
   // Readout
   output: 'Output',
   outputValue: (container: 'mp4' | 'webm', codec: Codec, sound: string | null) =>

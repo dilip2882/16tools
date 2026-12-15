@@ -3,8 +3,8 @@ import {
   estimateBytes,
   frameCount,
   videoBitrate,
-  type Quality,
 } from '@/engines/video-render';
+
 import { ToolError } from '@/lib/errors';
 import { extensionOf } from '@/lib/files';
 import { formatBytes, formatDuration, formatNumber } from '@/lib/format';
@@ -140,14 +140,19 @@ export function parseCaptions(input: string): Cue[] {
     const first = i;
     const block: string[] = [];
     while (i < lines.length && !blank(lines[i])) {
-      block.push(lines[i] as string);
+      const line = lines[i];
+      // The index is below the length, so the line is always there.
+      if (line === undefined) break;
+      block.push(line);
       i += 1;
     }
     const head = (block[0] ?? '').trim();
     if (/^(NOTE|STYLE|REGION)(\s|$)/.test(head)) continue;
     const at = (block[0] ?? '').includes('-->') ? 0 : (block[1] ?? '').includes('-->') ? 1 : -1;
     if (at < 0) throw new ToolError(s.noTimeLine(first + 1));
-    const line = block[at] as string;
+    const line = block[at];
+    // `at` was chosen because block[at] holds the time line, so it is always defined.
+    if (line === undefined) continue;
     const lineNumber = first + at + 1;
     const [left = '', right = ''] = line.split('-->');
     const start = parseCueTime(left);
@@ -179,14 +184,19 @@ export function captionTrack(cues: readonly Cue[]): (time: number) => string | n
     let last = -1;
     while (low <= high) {
       const middle = (low + high) >> 1;
-      if ((cues[middle] as Cue).start <= time) {
+      const cue = cues[middle];
+      // The index lies between 0 and the last cue, so the cue is always there.
+      if (cue === undefined) break;
+      if (cue.start <= time) {
         last = middle;
         low = middle + 1;
       } else high = middle - 1;
     }
     const showing: string[] = [];
     for (let k = last; k >= 0; k -= 1) {
-      const cue = cues[k] as Cue;
+      const cue = cues[k];
+      // k is between 0 and the last matching cue, so the cue is always there.
+      if (cue === undefined) break;
       if (time - cue.start > longest) break;
       if (cue.end > time) showing.unshift(cue.text);
     }
@@ -245,8 +255,11 @@ export function wrapText(
   if (lines.length <= maxLines) return lines;
   const kept = lines.slice(0, Math.max(0, maxLines));
   if (kept.length === 0) return kept;
-  let last = `${kept.at(-1) as string}…`;
-  const parts = graphemes(kept.at(-1) as string);
+  const tail = kept.at(-1);
+  // kept has at least one line, so its last line is always there.
+  if (tail === undefined) return kept;
+  let last = `${tail}…`;
+  const parts = graphemes(tail);
   while (parts.length > 0 && measure(last) > maxWidth) {
     parts.pop();
     last = `${parts.join('').trimEnd()}…`;
@@ -449,7 +462,7 @@ export function planAudiogram(seconds: number, options: Options): AudiogramPlan 
     frames: frameCount(seconds, frameRate),
     estimatedBytes: estimateBytes({
       seconds,
-      videoBitrate: videoBitrate(width, height, frameRate, options.quality as Quality),
+      videoBitrate: videoBitrate(width, height, frameRate, options.quality),
       audioBitrate: audioBitrate(2),
     }),
   };

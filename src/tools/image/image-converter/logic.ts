@@ -51,7 +51,8 @@ export function outputFileName(inputName: string, format: Format): string {
 
 function joinLabels(labels: readonly string[]): string {
   if (labels.length <= 1) return labels[0] ?? '';
-  return s.and(labels.slice(0, -1).join(', '), labels.at(-1) as string);
+  const last = labels.at(-1);
+  return last === undefined ? '' : s.and(labels.slice(0, -1).join(', '), last);
 }
 
 /** "JPEG", "JPEG and PNG", "JPEG, PNG and WebP". */
@@ -71,8 +72,8 @@ export function unwritable(supported: readonly EncodeType[]): EncodeType[] {
 
 /** The format a page starts on: the preset's, when it names a known one, or the default. */
 export function startingFormat(preset: unknown): Format {
-  const known = fields.format.options.some((option) => option.value === preset);
-  return known ? (preset as Format) : fields.format.default;
+  const known = fields.format.options.find((option) => option.value === preset);
+  return known ? known.value : fields.format.default;
 }
 
 /**

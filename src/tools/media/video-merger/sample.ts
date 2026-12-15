@@ -62,6 +62,12 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 function makeCanvas(): { canvas: CanvasLike; context: Context } | null {
   if ((typeof OffscreenCanvas !== 'undefined' && isFunction(OffscreenCanvas))) {
     const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
@@ -194,7 +200,7 @@ export async function makeSampleClips(signal?: AbortSignal): Promise<File[]> {
     const files: File[] = [];
     for (const [index, clip] of clips.entries()) {
       const bytes = await clipFromEncoded(clip);
-      files.push(new File([bytes as BlobPart], s.sampleFileName(index + 1), { type: 'video/mp4' }));
+      files.push(new File([arrayBufferView(bytes)], s.sampleFileName(index + 1), { type: 'video/mp4' }));
     }
     return files;
   }

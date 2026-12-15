@@ -3,7 +3,7 @@
 import { Square, Wand2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isAbortError } from '@/lib/errors';
-import type { FieldValue } from '@/lib/fields';
+import type { FieldValues } from '@/lib/fields';
 import { bytesToBlob, readBytes } from '@/lib/files';
 import { formatBytes } from '@/lib/format';
 import { createWorkerClient, workerCallback } from '@/lib/worker';
@@ -124,8 +124,8 @@ export default function GifResizerOptimizerEditor({ initialFile }: { initialFile
     await take([await sampleGif()]);
   }
 
-  function change(key: string, value: FieldValue) {
-    (set as (key: string, value: FieldValue) => void)(key, value);
+  function change<K extends keyof typeof fields>(key: K, value: FieldValues<typeof fields>[K]) {
+    set(key, value);
     // A result describes the settings it was made with.
     if (job.status === 'done' || job.status === 'error') setJob({ status: 'idle' });
   }

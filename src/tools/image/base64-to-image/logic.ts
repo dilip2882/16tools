@@ -133,11 +133,18 @@ function textStart(bytes: Uint8Array): string | null {
   }
 }
 
+function isImageFormat(value: string): value is ImageFormat {
+  return Object.hasOwn(MIME_OF, value);
+}
+
 /** The format a declared media type names, or null when it names none this tool knows. */
 export function formatOfType(type: string): ImageFormat | null {
   const alias = ALIASES[type];
   if (alias) return alias;
-  return (Object.keys(MIME_OF) as ImageFormat[]).find((format) => MIME_OF[format] === type) ?? null;
+  for (const format of Object.keys(MIME_OF)) {
+    if (isImageFormat(format) && MIME_OF[format] === type) return format;
+  }
+  return null;
 }
 
 /** Markup is read this far at most to find its first element. */

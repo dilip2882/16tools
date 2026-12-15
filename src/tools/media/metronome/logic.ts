@@ -11,10 +11,14 @@ import { s } from './strings';
 
 export interface Signature { beats: number; unit: number; label: string }
 
+function isSignatureKey(key: string): key is SignatureKey {
+  return Object.hasOwn(SIGNATURES, key);
+}
+
 export function parseSignature(key: string): Signature {
-  if (!Object.hasOwn(SIGNATURES, key)) throw new ToolError(s.badSignature);
+  if (!isSignatureKey(key)) throw new ToolError(s.badSignature);
   const [beats, unit] = key.split('-').map(Number);
-  return { beats: beats ?? 4, unit: unit ?? 4, label: SIGNATURES[key as SignatureKey] };
+  return { beats: beats ?? 4, unit: unit ?? 4, label: SIGNATURES[key] };
 }
 
 export function checkBpm(bpm: number): void {

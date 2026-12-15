@@ -168,9 +168,21 @@ export function readFrames(
   return { frames, unreadable: 0, truncated: false };
 }
 
+function checkedVersion(value: number): Id3Version {
+  switch (value) {
+    case 2:
+    case 3:
+    case 4:
+      return value;
+    default:
+      // The caller reads the tag only after checking its version is 2 to 4.
+      throw new RangeError('unsupported ID3 version');
+  }
+}
+
 /** Parses the tag whose header is given, from the tag's own bytes (header included). */
 export function parseTag(tagBytes: Uint8Array, header: TagHeader): ParsedTag {
-  const version = header.version as Id3Version;
+  const version = checkedVersion(header.version);
   let body = tagBytes.subarray(10, 10 + header.size);
   if (version !== 4 && header.flags & 0x80) body = resync(body);
   if (version === 2 && header.flags & 0x40) {

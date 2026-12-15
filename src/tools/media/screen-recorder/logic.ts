@@ -36,10 +36,7 @@ export function displayRequest(
 export function shouldRetryWithoutAudio(error: unknown, askedForAudio: boolean): boolean {
   if (!askedForAudio) return false;
   const cause = error instanceof Error && error.cause !== undefined ? error.cause : error;
-  const name =
-    isObject(cause) && 'name' in cause
-      ? String((cause as { name: unknown }).name)
-      : '';
+  const name = isObject(cause) && 'name' in cause ? String(cause.name) : '';
   return name === 'TypeError' || name === 'NotSupportedError' || name === 'OverconstrainedError';
 }
 

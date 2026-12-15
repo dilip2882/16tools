@@ -18,15 +18,22 @@ const INCHES: Record<'a4' | 'letter', Size> = {
   letter: { width: 8.5, height: 11 },
 };
 
+const PAGE_LAYOUT: Record<Options['page'], { paper: 'a4' | 'letter'; landscape: boolean }> = {
+  'a4-portrait': { paper: 'a4', landscape: false },
+  'a4-landscape': { paper: 'a4', landscape: true },
+  'letter-portrait': { paper: 'letter', landscape: false },
+  'letter-landscape': { paper: 'letter', landscape: true },
+};
+
 /** The page in pixels to draw on and in PDF points (1/72 inch) to print at. */
 export function pageSpec(page: Options['page']): PageSpec {
-  const [paper, orientation] = page.split('-') as ['a4' | 'letter', 'portrait' | 'landscape'];
+  const { paper, landscape } = PAGE_LAYOUT[page];
   const inches = INCHES[paper];
   const portrait = {
     px: { width: Math.round(inches.width * DPI), height: Math.round(inches.height * DPI) },
     pt: { width: inches.width * 72, height: inches.height * 72 },
   };
-  if (orientation === 'portrait') return portrait;
+  if (!landscape) return portrait;
   return {
     px: { width: portrait.px.height, height: portrait.px.width },
     pt: { width: portrait.pt.height, height: portrait.pt.width },

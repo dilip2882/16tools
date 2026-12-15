@@ -132,7 +132,10 @@ export async function makeSlideshow(
         frame.fillRect(0, 0, plan.width, plan.height);
         layers.forEach((layer, i) => {
           frame.globalAlpha = layer.alpha;
-          frame.drawImage(drawn[i] as HTMLCanvasElement, layer.x, 0);
+          const image = drawn[i];
+          // Promise.all returns one canvas for each layer, so it is always there.
+          if (!image) return;
+          frame.drawImage(image, layer.x, 0);
         });
       },
     });

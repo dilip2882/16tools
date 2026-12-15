@@ -1,5 +1,6 @@
 export interface Size { width: number; height: number }
 export type Rotation = 0 | 90 | 180 | 270;
+const ROTATIONS: readonly Rotation[] = [0, 90, 180, 270];
 /** 'fit' shrinks the picture to the viewer (never enlarging it); a number is a scale, 1 = 100%. */
 export type Zoom = 'fit' | number;
 
@@ -36,7 +37,9 @@ export function turnedSize(size: Size, rotation: Rotation): Size {
 
 /** Adds a quarter turn, keeping the result in 0 to 270. */
 export function rotate(rotation: Rotation, by: 90 | -90): Rotation {
-  return ((rotation + by + 360) % 360) as Rotation;
+  const next = ROTATIONS[(rotation / 90 + by / 90 + 4) % 4];
+  // The index is modulo 4, so the lookup is always in range.
+  return next ?? rotation;
 }
 
 /** The scale that fits `size` inside `box`, at most 1 so small pictures stay sharp. */

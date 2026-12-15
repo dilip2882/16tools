@@ -20,6 +20,18 @@ const worker = createWorkerClient<GifWorkerApi>(
  */
 const DECODE = { allowReduced: true } as const;
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
+function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
+  return view.buffer instanceof ArrayBuffer
+    ? view.buffer
+    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
+}
+
 const describe = oneAtATime(async (file: File): Promise<string> => {
   const image = await decodeImage(file, DECODE);
   image.close();
@@ -71,7 +83,7 @@ export default function GifMaker() {
             api.encode(
               transfer(
                 frames,
-                frames.map((frame) => frame.rgba.buffer as ArrayBuffer),
+                frames.map((frame) => transferableBuffer(frame.rgba)),
               ),
               gifOptions(options, gifSize),
               workerCallback((fraction: number) => progress(0.4 + 0.6 * fraction, s.encoding)),
@@ -80,7 +92,7 @@ export default function GifMaker() {
         );
         return {
           name: 'animation.gif',
-          blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/gif' }),
+          blob: new Blob([arrayBufferView(bytes)], { type: 'image/gif' }),
         };
       }}
     />

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { contextClock, type AudioClock } from '@/engines/tone-synth';
 import { cx } from '@/lib/cx';
 import { ToolError } from '@/lib/errors';
+import type { FieldValues } from '@/lib/fields';
 import { formatBytes, formatDuration } from '@/lib/format';
 import { createWorkerClient } from '@/lib/worker';
 import {
@@ -16,7 +17,6 @@ import {
   ProgressBar,
   ToolLayout,
   useFieldValues,
-  type FieldsFormProps,
 } from '@/ui';
 import type { ClickWorkerApi } from './click.worker';
 import {
@@ -35,11 +35,37 @@ import {
   type Cursor,
 } from './logic';
 import { fields, fileFields, playFields } from './options';
+import type { Options } from './options';
 import { s } from './strings';
+import { isBoolean, isFiniteNumber, isString } from '@/lib/guards';
 
 const worker = createWorkerClient<ClickWorkerApi>(
   () => new Worker(new URL('./click.worker.ts', import.meta.url), { type: 'module' }),
 );
+
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
+const SIGNATURE_KEYS: ReadonlySet<string> = new Set(
+  playFields.signature.options.map((option) => option.value),
+);
+const RATES: ReadonlySet<string> = new Set(
+  fileFields.sampleRate.options.map((option) => option.value),
+);
+
+type PlayValue = FieldValues<typeof playFields>[keyof typeof playFields];
+type FileValue = FieldValues<typeof fileFields>[keyof typeof fileFields];
+
+function isSignature(value: PlayValue): value is Options['signature'] {
+  return isString(value) && SIGNATURE_KEYS.has(value);
+}
+
+function isSampleRate(value: FileValue): value is Options['sampleRate'] {
+  return isString(value) && RATES.has(value);
+}
 
 /** How often the scheduler wakes, and how far ahead of the audio clock it books clicks. */
 const TICK_MS = 25;
@@ -51,10 +77,7 @@ const START_DELAY_SECONDS = 0.1;
 type AudioContextClass = new () => AudioContext;
 
 function audioContextClass(): AudioContextClass | undefined {
-  const scope = globalThis as typeof globalThis & {
-    AudioContext?: AudioContextClass;
-    webkitAudioContext?: AudioContextClass;
-  };
+  const scope: typeof globalThis & { webkitAudioContext?: AudioContextClass } = globalThis;
   return scope.AudioContext ?? scope.webkitAudioContext;
 }
 
@@ -279,6 +302,40 @@ export default function Metronome() {
     }
   }
 
+  function changePlay(
+    key: keyof typeof playFields,
+    value: FieldValues<typeof playFields>[keyof typeof playFields],
+  ) {
+    switch (key) {
+      case 'bpm':
+        if (isFiniteNumber(value)) set('bpm', value);
+        return;
+      case 'signature':
+        if (isSignature(value)) set('signature', value);
+        return;
+      case 'accent':
+        if (isBoolean(value)) set('accent', value);
+        return;
+      case 'volume':
+        if (isFiniteNumber(value)) set('volume', value);
+        return;
+    }
+  }
+
+  function changeFile(
+    key: keyof typeof fileFields,
+    value: FieldValues<typeof fileFields>[keyof typeof fileFields],
+  ) {
+    switch (key) {
+      case 'bars':
+        if (isFiniteNumber(value)) set('bars', value);
+        return;
+      case 'sampleRate':
+        if (isSampleRate(value)) set('sampleRate', value);
+        return;
+    }
+  }
+
   async function makeFile() {
     setError(null);
     setMade(null);
@@ -304,7 +361,7 @@ export default function Metronome() {
       const wav = await worker.run((api) => api.wav(request), controller.signal);
       if (controller.signal.aborted) return;
       setMade({
-        blob: new Blob([wav as Uint8Array<ArrayBuffer>], { type: 'audio/wav' }),
+        blob: new Blob([arrayBufferView(wav)], { type: 'audio/wav' }),
         name: trackName(request.bpm, request.signature),
         seconds: trackSeconds(request.bpm, signature.beats, request.bars),
         key: fileKey,
@@ -355,7 +412,7 @@ export default function Metronome() {
           <FieldsForm
             fields={playFields}
             values={values}
-            onChange={set as FieldsFormProps<typeof playFields>['onChange']}
+            onChange={changePlay}
             layout="grid"
           />
           <div className="flex flex-wrap items-center gap-2">
@@ -381,7 +438,7 @@ export default function Metronome() {
           <FieldsForm
             fields={fileFields}
             values={values}
-            onChange={set as FieldsFormProps<typeof fileFields>['onChange']}
+            onChange={changeFile}
             layout="grid"
           />
           <div className="flex flex-wrap items-center gap-2">

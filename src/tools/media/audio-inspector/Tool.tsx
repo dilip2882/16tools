@@ -38,6 +38,18 @@ const worker = createWorkerClient<LevelsWorkerApi>(
 
 const MAX_DECODE_BYTES = 512 * 1024 * 1024;
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
+function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
+  return view.buffer instanceof ArrayBuffer
+    ? view.buffer
+    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
+}
+
 interface Inspection {
   name: string;
   size: number;
@@ -60,7 +72,7 @@ function sampleFile(): File {
     },
     { bitDepth: '16' },
   );
-  return new File([bytes as Uint8Array<ArrayBuffer>], s.sampleName, { type: 'audio/wav' });
+  return new File([arrayBufferView(bytes)], s.sampleName, { type: 'audio/wav' });
 }
 
 /*
@@ -101,7 +113,7 @@ export default function AudioInspector() {
           signal,
         });
         setBusy(s.measuring);
-        const buffers = audio.channels.map((channel) => channel.buffer as ArrayBuffer);
+        const buffers = audio.channels.map(transferableBuffer);
         const levels = await worker.run(
           (api) => api.measureLevels(transfer(audio, buffers)),
           signal,

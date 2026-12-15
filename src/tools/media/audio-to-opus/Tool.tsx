@@ -19,6 +19,12 @@ const worker = createWorkerClient<OpusWorkerApi>(
   () => new Worker(new URL('./opus.worker.ts', import.meta.url), { type: 'module' }),
 );
 
+function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
+  return view.buffer instanceof ArrayBuffer
+    ? view.buffer
+    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
+}
+
 /** Enough of a file's start to read its sample rate from the headers. */
 const SNIFF_BYTES = 1024 * 1024;
 
@@ -85,7 +91,7 @@ export default function AudioToOpus() {
           const audio = await decodeAudio(file, { expectedSeconds, signal });
           signal.throwIfAborted();
           const from = kilohertz(audio.sampleRate);
-          const buffers = audio.channels.map((channel) => channel.buffer as ArrayBuffer);
+          const buffers = audio.channels.map(transferableBuffer);
           const result = await worker.run(
             (api) =>
               api.encode(

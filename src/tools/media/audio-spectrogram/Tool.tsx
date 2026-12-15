@@ -39,6 +39,12 @@ const worker = createWorkerClient<SpectrogramWorkerApi>(
   () => new Worker(new URL('./spectrogram.worker.ts', import.meta.url), { type: 'module' }),
 );
 
+function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
+  return view.buffer instanceof ArrayBuffer
+    ? view.buffer
+    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
+}
+
 interface Loaded { name: string; analysis: Analysis }
 
 /*
@@ -94,7 +100,7 @@ export default function AudioSpectrogram() {
       const audio = await read(signal);
       signal.throwIfAborted();
       setBusy(s.analysing);
-      const buffers = audio.channels.map((channel) => channel.buffer as ArrayBuffer);
+      const buffers = audio.channels.map(transferableBuffer);
       const analysis = await worker.run((api) => api.analyse(transfer(audio, buffers)), signal);
       setLoaded({ name, analysis });
     } catch (error) {

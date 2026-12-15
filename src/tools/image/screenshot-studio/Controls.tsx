@@ -4,7 +4,7 @@ import { Check } from 'lucide-react';
 import { cx } from '@/lib/cx';
 import type { FieldState } from '@/ui';
 import { buttonClass, ColorInput, Pane, Segmented, Select, Slider, Toggle } from '@/ui';
-import { backdropCss, PRESETS, type PresetId } from './logic';
+import { backdropCss, PRESETS } from './logic';
 import type { fields as allFields } from './options';
 import { s } from './strings';
 
@@ -50,7 +50,7 @@ export function Controls({ fields, values, set, dimensions, lossy }: ControlsPro
                       'flex h-11 press-small items-center justify-center rounded-md border border-field shadow-lift',
                       active && 'ring-2 ring-accent ring-offset-2 ring-offset-surface',
                     )}
-                    style={{ background: backdropCss(PRESETS[option.value as PresetId]) }}
+                    style={{ background: backdropCss(PRESETS[option.value]) }}
                   >
                     {/* The chosen one carries a tick on a plate of its own, legible on any swatch. */}
                     {active ? (

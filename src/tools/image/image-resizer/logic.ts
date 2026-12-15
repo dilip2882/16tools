@@ -67,15 +67,20 @@ export function targetSize(source: Size, options: ResizeOptions): Size {
   }
 }
 
-interface SaveableTable extends Record<string, { mime: EncodeType; extension: string }> {}
+type SaveableType = 'image/jpeg' | 'image/png' | 'image/webp';
+interface SaveableInfo { mime: EncodeType; extension: string }
 
-const SAVEABLE: SaveableTable = {
+const SAVEABLE: Record<SaveableType, SaveableInfo> = {
   'image/jpeg': { mime: 'image/jpeg', extension: 'jpg' },
   'image/png': { mime: 'image/png', extension: 'png' },
   'image/webp': { mime: 'image/webp', extension: 'webp' },
 };
-const PNG = SAVEABLE['image/png'] as { mime: EncodeType; extension: string };
-const JPEG = SAVEABLE['image/jpeg'] as { mime: EncodeType; extension: string };
+const PNG = SAVEABLE['image/png'];
+const JPEG = SAVEABLE['image/jpeg'];
+
+function isSaveableType(value: string): value is SaveableType {
+  return Object.hasOwn(SAVEABLE, value);
+}
 
 /** The format each choice writes ("Same as original" is not one), for narrowing the choice. */
 export const TYPE_OF: Readonly<Record<OutputFormat, EncodeType | null>> = {
@@ -172,9 +177,10 @@ export function outputFormat(
   transparent: () => boolean = () => true,
 ): { mime: EncodeType; extension: string } {
   if (format !== 'same') {
-    return SAVEABLE[`image/${format}`] as { mime: EncodeType; extension: string };
+    return SAVEABLE[`image/${format}`];
   }
-  const kept = SAVEABLE[inputType.toLowerCase()];
+  const key = inputType.toLowerCase();
+  const kept = isSaveableType(key) ? SAVEABLE[key] : undefined;
   if (!kept) return PNG;
   if (writable.includes(kept.mime)) return kept;
   return transparent() ? PNG : JPEG;

@@ -51,6 +51,12 @@ import { s } from './strings';
 type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Picture = ImageBitmap | CanvasLike;
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 function tilePath(context: Context, size: number, tile: NonNullable<IconLayout['tile']>) {
   context.beginPath();
   if (tile.shape === 'circle') {
@@ -175,7 +181,7 @@ async function buildIco(values: Options, source: ImageBitmap | null): Promise<Bl
     const blob = await renderPng(size, values, source);
     images.push({ width: size, height: size, png: new Uint8Array(await blob.arrayBuffer()) });
   }
-  return new Blob([writeIco(images) as Uint8Array<ArrayBuffer>], { type: 'image/x-icon' });
+  return new Blob([arrayBufferView(writeIco(images))], { type: 'image/x-icon' });
 }
 
 async function buildPackage(values: Options, source: ImageBitmap | null): Promise<Blob> {

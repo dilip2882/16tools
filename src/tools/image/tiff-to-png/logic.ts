@@ -566,13 +566,17 @@ async function viaUtif(
   if (page.compression === CCITT_T4) {
     // utif guesses from the first line whether lines carry a 1D/2D tag bit, and keeps the guess
     // between files. The T4Options tag says it; set it for this strip.
-    const g3 = (UTIF.decode as unknown as { _decodeG3?: { allow2D?: boolean | null } })._decodeG3;
+    // SAFETY: utif keeps its T.4 decoder state on its decode function as an undocumented field.
+    const g3 = (
+      UTIF.decode as typeof UTIF.decode & { _decodeG3?: { allow2D?: boolean | null } }
+    )._decodeG3;
     if (g3) g3.allow2D = (page.t4Options & 1) === 1;
   }
   // The JPEG data of an RGB page holds RGB. libtiff writes it with no marker saying so, and utif's
   // decoder then guesses YCbCr and converts the colours. Its colour-transform switch is the field
   // `B` (-1: guess, 0: never); set it for this page only.
-  const holder = UTIF as unknown as { JpegDecoder: new () => { B: number } };
+  // SAFETY: utif exposes its JPEG decoder class only as an undocumented field.
+  const holder = UTIF as typeof UTIF & { JpegDecoder: new () => { B: number } };
   const Decoder = holder.JpegDecoder;
   if (page.compression === JPEG && page.photometric === 2) {
     holder.JpegDecoder = class extends Decoder {

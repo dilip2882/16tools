@@ -44,6 +44,12 @@ type Job =
   | { status: 'done'; blob: Blob; name: string }
   | { status: 'error'; error: unknown };
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 export default function GifSpeedChanger() {
   const { values, set } = useFieldValues(fields);
   const { checkFile } = useInputLimits();
@@ -144,7 +150,7 @@ export default function GifSpeedChanger() {
       );
       update({
         status: 'done',
-        blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/gif' }),
+        blob: new Blob([arrayBufferView(bytes)], { type: 'image/gif' }),
         name: outputName(file.name, options.speed, options.order),
       });
     } catch (error) {

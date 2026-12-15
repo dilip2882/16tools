@@ -53,6 +53,12 @@ type Job =
   | { status: 'done'; blob: Blob; name: string; sheets: number }
   | { status: 'error'; error: unknown };
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 /** Draws one slice (or the whole picture, small) on a white sheet and returns it as JPEG bytes. */
 async function renderSlice(
   image: DecodedImage,
@@ -225,7 +231,7 @@ export default function PosterSplitter() {
       );
       update({
         status: 'done',
-        blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }),
+        blob: new Blob([arrayBufferView(bytes)], { type: 'application/pdf' }),
         name: outputName(file.name, plan),
         sheets: plan.tiles.length,
       });

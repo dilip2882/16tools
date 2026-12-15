@@ -64,12 +64,14 @@ export function withAlpha(hex: string, alpha: number): string {
 }
 
 /** Relative luminance as WCAG defines it: 0 for black, 1 for white. */
+function linearChannel(channel: number): number {
+  const c = channel / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
 export function luminance(hex: string): number {
-  const [r, g, b] = hexToRgb(hex).map((channel) => {
-    const c = channel / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const [r, g, b] = hexToRgb(hex);
+  return 0.2126 * linearChannel(r) + 0.7152 * linearChannel(g) + 0.0722 * linearChannel(b);
 }
 
 export const INK_DARK = '#16181d';
@@ -167,6 +169,10 @@ export interface BackdropChoice {
   angle: number;
 }
 
+function isPresetId(value: string): value is PresetId {
+  return Object.hasOwn(PRESETS, value);
+}
+
 const color = (value: string) => (isHexString(value) ? value.toLowerCase() : INK_LIGHT);
 
 /** The backdrop the options describe. A value that is not a color falls back to white. */
@@ -184,9 +190,7 @@ export function backdropOf(choice: BackdropChoice): Backdrop {
       );
     case 'preset':
     default:
-      return Object.hasOwn(PRESETS, choice.preset)
-        ? PRESETS[choice.preset as PresetId]
-        : PRESETS.lagoon;
+      return isPresetId(choice.preset) ? PRESETS[choice.preset] : PRESETS.lagoon;
   }
 }
 
@@ -280,9 +284,13 @@ export function growToAspect(size: Size, ratio: number | null): Size {
   return { width: size.width, height: Math.max(size.height, Math.round(size.width / ratio)) };
 }
 
+function isAspectId(value: string): value is AspectId {
+  return Object.hasOwn(ASPECTS, value);
+}
+
 /** Width over height for an aspect choice, or null for one that follows the screenshot. */
 export function aspectRatio(aspect: string): number | null {
-  const terms = Object.hasOwn(ASPECTS, aspect) ? ASPECTS[aspect as AspectId] : null;
+  const terms = isAspectId(aspect) ? ASPECTS[aspect] : null;
   return terms ? terms[0] / terms[1] : null;
 }
 

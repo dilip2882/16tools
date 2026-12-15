@@ -346,7 +346,7 @@ export function mpegFrame(bytes: Uint8Array, at: number): MpegFrame | null {
     return null;
   }
   const version = versionBits === 3 ? '1' : versionBits === 2 ? '2' : '2.5';
-  const layer = (4 - layerBits) as 1 | 2 | 3;
+  const layer = layerBits === 1 ? 3 : layerBits === 2 ? 2 : 1;
   const bitrate = (BITRATES[`${version === '1' ? 1 : 2}-${layer}`]?.[bitrateIndex] ?? 0) * 1000;
   const sampleRate = (MPEG_RATES[rateIndex] ?? 0) / (version === '1' ? 1 : version === '2' ? 2 : 4);
   const padding = (b2 >> 1) & 1;

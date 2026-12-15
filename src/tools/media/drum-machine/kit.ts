@@ -266,9 +266,14 @@ export function synthesizeHit(instrument: Instrument, kit: Kit, sampleRate: numb
 }
 
 export function synthesizeKit(kit: Kit, sampleRate: number): Record<Instrument, Float32Array> {
-  const hits = {} as Record<Instrument, Float32Array>;
-  for (const instrument of INSTRUMENTS) {
-    hits[instrument] = synthesizeHit(instrument, kit, sampleRate);
-  }
-  return hits;
+  return {
+    kick: synthesizeHit('kick', kit, sampleRate),
+    snare: synthesizeHit('snare', kit, sampleRate),
+    clap: synthesizeHit('clap', kit, sampleRate),
+    closedHat: synthesizeHit('closedHat', kit, sampleRate),
+    openHat: synthesizeHit('openHat', kit, sampleRate),
+    lowTom: synthesizeHit('lowTom', kit, sampleRate),
+    highTom: synthesizeHit('highTom', kit, sampleRate),
+    rim: synthesizeHit('rim', kit, sampleRate),
+  };
 }

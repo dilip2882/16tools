@@ -35,7 +35,7 @@ export interface Preview {
 type ContextClass = new () => AudioContext;
 
 function contextClass(): ContextClass | undefined {
-  const scope = globalThis as typeof globalThis & { webkitAudioContext?: ContextClass };
+  const scope: typeof globalThis & { webkitAudioContext?: ContextClass } = globalThis;
   return scope.AudioContext ?? scope.webkitAudioContext;
 }
 

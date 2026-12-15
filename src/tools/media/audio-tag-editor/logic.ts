@@ -140,17 +140,17 @@ export const EMPTY_FIELDS: TagFields = {
 };
 
 /** Frame ids the form edits, per field, in ID3v2.2 / 2.3 / 2.4. */
-const FORM_TEXT: Record<Exclude<keyof TagFields, 'comment'>, string[]> = {
-  title: ['TT2', 'TIT2'],
-  artist: ['TP1', 'TPE1'],
-  album: ['TAL', 'TALB'],
-  albumArtist: ['TP2', 'TPE2'],
-  year: ['TYE', 'TYER', 'TDRC'],
-  track: ['TRK', 'TRCK'],
-  disc: ['TPA', 'TPOS'],
-  genre: ['TCO', 'TCON'],
-  composer: ['TCM', 'TCOM'],
-};
+const FORM_TEXT: readonly (readonly [Exclude<keyof TagFields, 'comment'>, string[]])[] = [
+  ['title', ['TT2', 'TIT2']],
+  ['artist', ['TP1', 'TPE1']],
+  ['album', ['TAL', 'TALB']],
+  ['albumArtist', ['TP2', 'TPE2']],
+  ['year', ['TYE', 'TYER', 'TDRC']],
+  ['track', ['TRK', 'TRCK']],
+  ['disc', ['TPA', 'TPOS']],
+  ['genre', ['TCO', 'TCON']],
+  ['composer', ['TCM', 'TCOM']],
+];
 
 /**
  * ID3v2.4 frames with no equivalent in ID3v2.3, kept as they are under their
@@ -352,7 +352,7 @@ export async function openMp3(file: Blob, name: string): Promise<OpenedMp3> {
   let commentDescription = '';
 
   if (tag) {
-    for (const [key, ids] of Object.entries(FORM_TEXT) as [keyof typeof FORM_TEXT, string[]][]) {
+    for (const [key, ids] of FORM_TEXT) {
       const { value, frame } = textOf(tag, ids);
       fields[key] = value;
       // Every frame of a form id is replaced by the form's value; one that could

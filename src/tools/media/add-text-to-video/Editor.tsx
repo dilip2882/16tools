@@ -3,7 +3,7 @@
 import { Eye, Pause, Play, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatTimecode } from '@/engines/audio-buffer';
-import { canvasMeasure, type FontFamily } from '@/engines/image-text-layer';
+import { canvasMeasure } from '@/engines/image-text-layer';
 import type { OpenedVideo } from '@/engines/video-frames';
 import {
   inspectVideo,
@@ -71,7 +71,7 @@ interface Drawn {
 }
 
 const measureFor = (caption: Caption) =>
-  canvasMeasure({ family: caption.font as FontFamily, bold: caption.bold });
+  canvasMeasure({ family: caption.font, bold: caption.bold });
 
 function drawAll(captions: readonly Caption[], layouts: readonly CaptionLayout[]) {
   const images = new Map<number, CanvasLike>();
@@ -241,9 +241,9 @@ export default function AddTextEditor({
   const working = job.status === 'working';
   const ready = Boolean(placed && !placed.error && placed.layouts.length > 0);
 
-  function change(index: number, key: keyof Caption, value: Caption[keyof Caption]) {
+  function change<K extends keyof Caption>(index: number, key: K, value: Caption[K]) {
     if (index === 0) {
-      setFirst(key, value as never);
+      setFirst(key, value);
       return;
     }
     setMore((list) =>

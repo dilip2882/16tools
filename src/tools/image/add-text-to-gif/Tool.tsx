@@ -81,6 +81,12 @@ type Job =
 
 interface FrameImage { index: number; background: string; rgba: Uint8ClampedArray }
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 function attempt<T>(
   compute: () => T,
 ): { value: T; error?: undefined } | { value?: undefined; error: unknown } {
@@ -290,7 +296,7 @@ export default function AddTextToGif() {
       controller.current = null;
       setJob({
         status: 'done',
-        blob: new Blob([result.bytes as Uint8Array<ArrayBuffer>], { type: 'image/gif' }),
+        blob: new Blob([arrayBufferView(result.bytes)], { type: 'image/gif' }),
         report: result.report,
         name: outputName(source.name),
         before: source.size,

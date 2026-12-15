@@ -16,6 +16,7 @@ import {
 } from '@/engines/video-transcode';
 import { isAbortError } from '@/lib/errors';
 import { defaultValues } from '@/lib/fields';
+import { isFiniteNumber, isString } from '@/lib/guards';
 import {
   Button,
   DownloadButton,
@@ -69,6 +70,12 @@ type Job =
 
 /** Darkens everything outside the rectangle; the colour is a fixed shade, not a theme token. */
 const OUTSIDE_SHADE = '0 0 0 9999px rgb(0 0 0 / 0.55)';
+
+const RATIOS: ReadonlySet<string> = new Set(fields.ratio.options.map((option) => option.value));
+
+function isRatio(value: Options[keyof Options]): value is Options['ratio'] {
+  return isString(value) && RATIOS.has(value);
+}
 
 export default function CropVideoEditor({ initialFile }: { initialFile: File }) {
   const { values, set, patch } = useFieldValues(fields);
@@ -139,12 +146,14 @@ export default function CropVideoEditor({ initialFile }: { initialFile: File }) 
       return;
     }
     if (key === 'ratio') {
-      const ratio = value as Options['ratio'];
-      patch(ratio === 'free' ? { ratio } : { ratio, ...startingRect(shown, ratio) });
+      if (!isRatio(value)) return;
+      patch(value === 'free' ? { ratio: value } : { ratio: value, ...startingRect(shown, value) });
       return;
     }
-    const next = { ...typed, [key]: value as number };
-    patch(typedRect(next, key as 'x' | 'y' | 'width' | 'height', values.ratio));
+    if (key !== 'x' && key !== 'y' && key !== 'width' && key !== 'height') return;
+    if (!isFiniteNumber(value)) return;
+    const next: Rect = { ...typed, [key]: value };
+    patch(typedRect(next, key, values.ratio));
   }
 
   function take(files: File[]) {

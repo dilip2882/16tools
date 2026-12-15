@@ -113,6 +113,7 @@ async function readImage(file: File, { signal, progress }: RecognitionJob): Prom
     // Bytes, which the engine's types know by their Node name, are passed to
     // its worker at once. It would first have to read a Blob, and being stopped
     // during that read makes it throw where nothing can catch it.
+    // SAFETY: tesseract.js types the bytes only by the Node name Buffer, but accepts them as-is.
     const { data } = await worker.recognize(image as Buffer);
     signal.throwIfAborted();
     return { text: data.text, confidence: data.confidence };

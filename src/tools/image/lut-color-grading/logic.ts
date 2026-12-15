@@ -11,6 +11,7 @@ export const MAX_1D_SIZE = 65_536;
 export const LOOK_SIZE = 33;
 
 export type Triple = [number, number, number];
+const CHANNELS = [0, 1, 2] as const;
 
 /** The input range a table covers, per channel. Inputs outside it are clamped to its edge. */
 export interface Domain { min: Triple; max: Triple }
@@ -49,6 +50,11 @@ function parseNumbers(tokens: readonly string[], count: number, line: number): n
     throw new ToolError(s.badNumber(line, count));
   }
   return numbers;
+}
+
+function parseTriple(tokens: readonly string[], line: number): Triple {
+  const [a, b, c] = parseNumbers(tokens, 3, line);
+  return [a ?? 0, b ?? 0, c ?? 0];
 }
 
 function parseSize(token: string | undefined, max: number, line: number): number {
@@ -117,13 +123,13 @@ export function parseCube(text: string): Lut {
           lut.size1d = parseSize(args[0], MAX_1D_SIZE, line);
           break;
         case 'DOMAIN_MIN': {
-          const min = parseNumbers(args, 3, line) as Triple;
+          const min = parseTriple(args, line);
           lut.domain1d = { ...lut.domain1d, min };
           lut.domain3d = { ...lut.domain3d, min };
           break;
         }
         case 'DOMAIN_MAX': {
-          const max = parseNumbers(args, 3, line) as Triple;
+          const max = parseTriple(args, line);
           lut.domain1d = { ...lut.domain1d, max };
           lut.domain3d = { ...lut.domain3d, max };
           break;
@@ -240,8 +246,8 @@ export function channelTables(lut: Lut): [Float32Array, Float32Array, Float32Arr
     new Float32Array(256),
     new Float32Array(256),
   ];
-  for (let channel = 0; channel < 3; channel++) {
-    const out = tables[channel] as Float32Array;
+  for (const channel of CHANNELS) {
+    const out = tables[channel];
     for (let v = 0; v < 256; v++) {
       let x = v / 255;
       if (lut.table1d) {

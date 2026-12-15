@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '@/lib/cx';
 import { ToolError } from '@/lib/errors';
+import type { FieldValues } from '@/lib/fields';
 import { formatBytes, formatDuration } from '@/lib/format';
 import { createWorkerClient } from '@/lib/worker';
 import {
@@ -15,7 +16,6 @@ import {
   ProgressBar,
   ToolLayout,
   useFieldValues,
-  type FieldsFormProps,
 } from '@/ui';
 import {
   INSTRUMENTS,
@@ -39,13 +39,36 @@ import {
   type Tempo,
 } from './logic';
 import { fields, fileFields, playFields } from './options';
+import type { Options } from './options';
 import type { RenderWorkerApi } from './render.worker';
 import { s } from './strings';
-import { isFunction } from '@/lib/guards';
+import { isBoolean, isFiniteNumber, isFunction, isString } from '@/lib/guards';
 
 const worker = createWorkerClient<RenderWorkerApi>(
   () => new Worker(new URL('./render.worker.ts', import.meta.url), { type: 'module' }),
 );
+
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
+const KITS: ReadonlySet<string> = new Set(playFields.kit.options.map((option) => option.value));
+const RATES: ReadonlySet<string> = new Set(
+  fileFields.sampleRate.options.map((option) => option.value),
+);
+
+type PlayValue = FieldValues<typeof playFields>[keyof typeof playFields];
+type FileValue = FieldValues<typeof fileFields>[keyof typeof fileFields];
+
+function isKit(value: PlayValue): value is Options['kit'] {
+  return isString(value) && KITS.has(value);
+}
+
+function isSampleRate(value: FileValue): value is Options['sampleRate'] {
+  return isString(value) && RATES.has(value);
+}
 
 /** How often the scheduler wakes, and how far ahead of the audio clock it books hits. */
 const TICK_MS = 25;
@@ -58,10 +81,7 @@ const CHOKE_SECONDS = 0.004;
 type AudioContextClass = new () => AudioContext;
 
 function audioContextClass(): AudioContextClass | undefined {
-  const scope = globalThis as typeof globalThis & {
-    AudioContext?: AudioContextClass;
-    webkitAudioContext?: AudioContextClass;
-  };
+  const scope: typeof globalThis & { webkitAudioContext?: AudioContextClass } = globalThis;
   return scope.AudioContext ?? scope.webkitAudioContext;
 }
 
@@ -107,14 +127,22 @@ const PRESET_NAMES: Record<(typeof PRESETS)[number], () => string> = {
 
 function buffersFor(context: AudioContext, kit: Kit): Record<Instrument, AudioBuffer> {
   const hits = synthesizeKit(kit, context.sampleRate);
-  const out = {} as Record<Instrument, AudioBuffer>;
-  for (const instrument of INSTRUMENTS) {
+  const bufferFor = (instrument: Instrument) => {
     const samples = hits[instrument];
     const buffer = context.createBuffer(1, samples.length, context.sampleRate);
     buffer.getChannelData(0).set(samples);
-    out[instrument] = buffer;
-  }
-  return out;
+    return buffer;
+  };
+  return {
+    kick: bufferFor('kick'),
+    snare: bufferFor('snare'),
+    clap: bufferFor('clap'),
+    closedHat: bufferFor('closedHat'),
+    openHat: bufferFor('openHat'),
+    lowTom: bufferFor('lowTom'),
+    highTom: bufferFor('highTom'),
+    rim: bufferFor('rim'),
+  };
 }
 
 /** Plays one hit at `time`, panned where the browser can, choking the open hat for a closed one. */
@@ -365,6 +393,43 @@ export default function DrumMachine() {
     };
   }
 
+  function changePlay(
+    key: keyof typeof playFields,
+    value: FieldValues<typeof playFields>[keyof typeof playFields],
+  ) {
+    switch (key) {
+      case 'kit':
+        if (isKit(value)) set('kit', value);
+        return;
+      case 'bpm':
+        if (isFiniteNumber(value)) set('bpm', value);
+        return;
+      case 'swing':
+        if (isFiniteNumber(value)) set('swing', value);
+        return;
+      case 'volume':
+        if (isFiniteNumber(value)) set('volume', value);
+        return;
+    }
+  }
+
+  function changeFile(
+    key: keyof typeof fileFields,
+    value: FieldValues<typeof fileFields>[keyof typeof fileFields],
+  ) {
+    switch (key) {
+      case 'bars':
+        if (isFiniteNumber(value)) set('bars', value);
+        return;
+      case 'loop':
+        if (isBoolean(value)) set('loop', value);
+        return;
+      case 'sampleRate':
+        if (isSampleRate(value)) set('sampleRate', value);
+        return;
+    }
+  }
+
   const fileKey = JSON.stringify(request());
   const file = made?.key === fileKey ? made : null;
 
@@ -386,7 +451,7 @@ export default function DrumMachine() {
       const result = await worker.run((api) => api.wav(job), controller.signal);
       if (controller.signal.aborted) return;
       setMade({
-        blob: new Blob([result.wav as Uint8Array<ArrayBuffer>], { type: 'audio/wav' }),
+        blob: new Blob([arrayBufferView(result.wav)], { type: 'audio/wav' }),
         name: fileName(job.bpm, job.bars),
         seconds: result.seconds,
         limited: result.limited,
@@ -489,7 +554,7 @@ export default function DrumMachine() {
           <FieldsForm
             fields={playFields}
             values={values}
-            onChange={set as FieldsFormProps<typeof playFields>['onChange']}
+            onChange={changePlay}
             layout="grid"
           />
         </div>
@@ -499,7 +564,7 @@ export default function DrumMachine() {
           <FieldsForm
             fields={fileFields}
             values={values}
-            onChange={set as FieldsFormProps<typeof fileFields>['onChange']}
+            onChange={changeFile}
             layout="grid"
           />
           <div className="flex flex-wrap items-center gap-2">

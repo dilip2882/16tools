@@ -39,9 +39,12 @@ export function timeText(seconds: number): string {
 export function moveItem<T>(items: readonly T[], index: number, delta: -1 | 1): readonly T[] {
   const to = index + delta;
   if (index < 0 || index >= items.length || to < 0 || to >= items.length) return items;
+  const item = items[index];
+  // `index` is within the list, so the item is always there.
+  if (item === undefined) return items;
   const next = [...items];
-  const [item] = next.splice(index, 1);
-  next.splice(to, 0, item as T);
+  next.splice(index, 1);
+  next.splice(to, 0, item);
   return next;
 }
 

@@ -20,7 +20,7 @@ const PINK_ROWS = 16;
 /** Brown noise is integrated white noise; leaking below this frequency keeps it from drifting. */
 const BROWN_CORNER_HZ = 20;
 
-export const SAMPLE_RATES = [44100, 48000] as const;
+export const SAMPLE_RATES: readonly number[] = [44100, 48000];
 
 /**
  * A fast generator for audio noise (not for secrets): xorshift32, seeded from
@@ -122,7 +122,7 @@ export function checkRequest({ seconds, sampleRate, volume }: ExportRequest): vo
   if (!Number.isInteger(seconds) || seconds < 1 || seconds > MAX_EXPORT_SECONDS) {
     throw new ToolError(s.badLength(MAX_EXPORT_SECONDS));
   }
-  if (!(SAMPLE_RATES as readonly number[]).includes(sampleRate)) throw new ToolError(s.badRate);
+  if (!SAMPLE_RATES.includes(sampleRate)) throw new ToolError(s.badRate);
   if (!Number.isFinite(volume) || volume < 0 || volume > 100) throw new ToolError(s.badVolume);
 }
 

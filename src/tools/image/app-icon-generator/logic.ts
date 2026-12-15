@@ -270,7 +270,7 @@ export async function opaquePng(
   rgba: Uint8ClampedArray,
   width: number,
   height: number,
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   if (!(width >= 1 && height >= 1) || rgba.length !== width * height * 4) {
     throw new ToolError(s.encodeFailed);
   }

@@ -172,7 +172,7 @@ export function onShow(layouts: readonly CaptionLayout[], time: number): Caption
  * work out the size of the picture it will be drawn on, and never looks at the image.
  */
 export function planningRequest(): JobRequest {
-  const image = {} as ImageBitmap;
+  const image: ImageBitmap = { width: 0, height: 0, close: () => undefined };
   return makeRequest({
     audio: 'keep',
     overlays: [{ start: 0, end: 1, x: 0, y: 0, width: 1, height: 1, image }],

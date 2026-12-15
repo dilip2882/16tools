@@ -18,6 +18,7 @@ import { zipFiles } from '@/lib/download';
 import { isAbortError, ToolError } from '@/lib/errors';
 import { canvasToBlob, releaseCanvas } from '@/lib/files';
 import { formatBytes } from '@/lib/format';
+import { isString } from '@/lib/guards';
 import { code } from '@/lib/strings';
 import {
   Button,
@@ -55,6 +56,14 @@ import { s } from './strings';
 
 type Phase = 'off' | 'starting' | 'live';
 interface Photo { id: number; name: string; blob: Blob; width: number; height: number }
+
+const RESOLUTIONS: ReadonlySet<string> = new Set(
+  fields.resolution.options.map((option) => option.value),
+);
+
+function isResolution(value: Options[keyof Options]): value is Options['resolution'] {
+  return isString(value) && RESOLUTIONS.has(value);
+}
 
 function PhotoCard({
   photo,
@@ -286,8 +295,8 @@ export default function WebcamPhoto() {
           layout="row"
           onChange={(key, value) => {
             set(key, value);
-            if (key === 'resolution' && live) {
-              void turnOn({ resolution: value as Options['resolution'] }, deviceId, facing);
+            if (key === 'resolution' && live && isResolution(value)) {
+              void turnOn({ resolution: value }, deviceId, facing);
             }
           }}
         />

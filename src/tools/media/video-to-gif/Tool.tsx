@@ -48,6 +48,18 @@ const worker = createWorkerClient<GifWorkerApi>(
   () => new Worker(new URL('./gif.worker.ts', import.meta.url), { type: 'module' }),
 );
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
+function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
+  return view.buffer instanceof ArrayBuffer
+    ? view.buffer
+    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
+}
+
 type Job =
   | { status: 'idle' }
   | { status: 'working'; progress: number; label: string }
@@ -209,7 +221,7 @@ export default function VideoToGif() {
           api.encode(
             transfer(
               frames,
-              frames.map((frame) => frame.rgba.buffer as ArrayBuffer),
+              frames.map((frame) => transferableBuffer(frame.rgba)),
             ),
             plan.encoder,
             // Progress comes over its own channel and can arrive after the result: once this run
@@ -224,7 +236,7 @@ export default function VideoToGif() {
       run.signal.throwIfAborted();
       if (!isCurrent()) return;
       controller.current = null;
-      const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/gif' });
+      const blob = new Blob([arrayBufferView(bytes)], { type: 'image/gif' });
       setJob({ status: 'done', blob, plan, name: gifName(file.name) });
     } catch (error) {
       if (controller.current === run) {

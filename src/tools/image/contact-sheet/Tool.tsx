@@ -26,6 +26,12 @@ const PDF_QUALITY = 88;
  */
 const DECODE = { allowReduced: true } as const;
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 const describe = oneAtATime(async (file: File) => {
   const image = await decodeImage(file, DECODE);
   image.close();
@@ -117,7 +123,7 @@ export default function ContactSheet() {
         const bytes = await pdf.save();
         return {
           name: sheetName('pdf', 0, 1),
-          blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }),
+          blob: new Blob([arrayBufferView(bytes)], { type: 'application/pdf' }),
         };
       }}
     />

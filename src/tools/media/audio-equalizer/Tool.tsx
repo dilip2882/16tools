@@ -8,6 +8,12 @@ import { s } from './strings';
 
 let workerClient: WorkerClient<EqWorkerApi> | null = null;
 
+function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
+  return view.buffer instanceof ArrayBuffer
+    ? view.buffer
+    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
+}
+
 async function getWorker() {
   const workerLib = await import('@/lib/worker');
   workerClient ??= workerLib.createWorkerClient<EqWorkerApi>(
@@ -50,7 +56,7 @@ export default function AudioEqualizer() {
         signal.throwIfAborted();
         const audio = await decodeAudio(file, { expectedSeconds, signal });
         progress(null, s.working);
-        const buffers = audio.channels.map((channel) => channel.buffer as ArrayBuffer);
+        const buffers = audio.channels.map(transferableBuffer);
         const wav = await worker.run(
           (api) => api.render(transfer(audio, buffers), bands, options.headroom, options.bitDepth),
           signal,

@@ -13,7 +13,7 @@ export const OPUS_RATE = 48_000;
  * rate where the file needs samples at 48 kHz, which would shift the audio by a few milliseconds
  * (4.3 ms at 16 kHz). At 48 kHz the two units are the same, whatever the encoder.
  */
-export const OPUS_INPUT_RATES = [48_000] as const;
+export const OPUS_INPUT_RATES: readonly number[] = [48_000];
 
 /**
  * Silence added after the audio so the encoder hands back every real sample (it holds a few
@@ -23,7 +23,7 @@ export const FLUSH_SECONDS = 0.02;
 
 /** The rate to encode at: the audio's own when Opus takes it and the browser can, else 48 kHz. */
 export function encodeRate(decodedRate: number, supported: readonly number[]): number {
-  const usable = (OPUS_INPUT_RATES as readonly number[]).includes(decodedRate);
+  const usable = OPUS_INPUT_RATES.includes(decodedRate);
   return usable && supported.includes(decodedRate) ? decodedRate : OPUS_RATE;
 }
 

@@ -1,6 +1,5 @@
 import type piexifModule from 'piexifjs';
 import { ToolError } from '@/lib/errors';
-import { code } from '@/lib/strings';
 import { s } from './strings';
 import { isNumber, isString } from '@/lib/guards';
 
@@ -93,13 +92,13 @@ const LAT = 2;
 const LON_REF = 3;
 const LON = 4;
 
-const ZEROTH_TAGS: Record<Exclude<TextField, 'dateTaken'>, number> = {
-  make: MAKE,
-  model: MODEL,
-  artist: ARTIST,
-  copyright: COPYRIGHT,
-  description: DESCRIPTION,
-};
+const ZEROTH_TAGS: readonly (readonly [TextField, number])[] = [
+  ['make', MAKE],
+  ['model', MODEL],
+  ['artist', ARTIST],
+  ['copyright', COPYRIGHT],
+  ['description', DESCRIPTION],
+];
 
 /** Each field's name, as the form labels it. */
 export const LABELS: Record<TextField, string> = {
@@ -218,8 +217,8 @@ const TYPE_SIZE: Readonly<TypeSizes> = {
 type IfdName = '0th' | 'Exif' | 'GPS' | 'Interop' | '1st';
 
 /** The IFDs a pointer tag leads to, by the names piexifjs gives them. */
-const EXIF_IFD = code`Exif` as IfdName;
-const INTEROP_IFD = code`Interop` as IfdName;
+const EXIF_IFD: IfdName = 'Exif';
+const INTEROP_IFD: IfdName = 'Interop';
 interface RawTag { ifd: IfdName; tag: number }
 
 /**
@@ -398,7 +397,8 @@ function fromDms(value: unknown, ref: unknown, negative: string): number | null 
   for (let i = 0; i < Math.min(3, value.length); i += 1) {
     const part: unknown = value[i];
     if (!Array.isArray(part)) return null;
-    const [num, den] = part as unknown[];
+    const num: unknown = part[0];
+    const den: unknown = part[1];
     if (!isNumber(num) || !isNumber(den) || den === 0) return null;
     total += num / den / 60 ** i;
   }
@@ -485,7 +485,7 @@ export async function openJpeg(bytes: Uint8Array): Promise<JpegInfo> {
   const zeroth: IfdDict = dict['0th'] ?? {};
   const exif: IfdDict = dict.Exif ?? {};
   const gps: IfdDict = dict.GPS ?? {};
-  for (const [field, tag] of Object.entries(ZEROTH_TAGS) as [TextField, number][]) {
+  for (const [field, tag] of ZEROTH_TAGS) {
     if (tag in zeroth) {
       info.present[field] = true;
       info.fields[field] = readText(zeroth[tag]);
@@ -525,7 +525,7 @@ function checkedText(field: TextField, text: string): string {
 function applyChanges(dict: ExifDict, changes: Changes): void {
   const zeroth: IfdDict = (dict['0th'] ??= {});
   const exif: IfdDict = (dict.Exif ??= {});
-  for (const [field, tag] of Object.entries(ZEROTH_TAGS) as [TextField, number][]) {
+  for (const [field, tag] of ZEROTH_TAGS) {
     const change = changes[field];
     if (change === undefined) continue;
     const text = change === null ? '' : checkedText(field, change);

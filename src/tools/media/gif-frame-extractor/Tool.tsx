@@ -22,6 +22,12 @@ const worker = createWorkerClient<FramesWorkerApi>(
   () => new Worker(new URL('./frames.worker.ts', import.meta.url), { type: 'module' }),
 );
 
+function clampedView(view: Uint8ClampedArray): Uint8ClampedArray<ArrayBuffer> {
+  return view.buffer instanceof ArrayBuffer
+    ? new Uint8ClampedArray(view.buffer, view.byteOffset, view.byteLength)
+    : view.slice();
+}
+
 const describe = oneAtATime(async (file: File): Promise<string | undefined> => {
   try {
     return summarize(readGif(await readBytes(file), { maxFrames: MAX_FRAMES }));
@@ -35,7 +41,7 @@ async function toPng(frame: DecodedFrame): Promise<Blob> {
   const canvas = createCanvas(frame.width, frame.height);
   try {
     const pixels = new ImageData(
-      frame.rgba as Uint8ClampedArray<ArrayBuffer>,
+      clampedView(frame.rgba),
       frame.width,
       frame.height,
     );
@@ -68,7 +74,7 @@ export default function GifFrameExtractor() {
         await worker.run(
           (api) =>
             api.extract(
-              transfer(bytes, [bytes.buffer as ArrayBuffer]),
+              transfer(bytes, [bytes.buffer]),
               range,
               raw,
               workerCallback(async (frame: DecodedFrame) => {

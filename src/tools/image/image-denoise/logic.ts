@@ -7,6 +7,7 @@ export const SUFFIX = code`denoised`;
 
 export const MIN_RADIUS = 1;
 export const MAX_RADIUS = 5;
+const CHANNELS = [0, 1, 2] as const;
 
 const clampInt = (v: number, min: number, max: number) =>
   Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : min;
@@ -41,9 +42,9 @@ export function medianFilter(pixels: Pixels, radiusValue: number, progress?: Pro
     const col = cx(x);
     for (let dy = -r; dy <= r; dy++) {
       const i = (cy(y + dy) * width + col) * 4;
-      for (let c = 0; c < 3; c++) {
+      for (const c of CHANNELS) {
         const v = data[i + c] ?? 0;
-        const h = hist[c as 0 | 1 | 2];
+        const h = hist[c];
         h[v] = (h[v] ?? 0) + delta;
         if (v < (med[c] ?? 0)) lt[c] = (lt[c] ?? 0) + delta;
       }
@@ -51,8 +52,8 @@ export function medianFilter(pixels: Pixels, radiusValue: number, progress?: Pro
   };
 
   for (let y = 0; y < height; y++) {
-    for (let c = 0; c < 3; c++) {
-      hist[c as 0 | 1 | 2].fill(0);
+    for (const c of CHANNELS) {
+      hist[c].fill(0);
       med[c] = 0;
       lt[c] = 0;
     }
@@ -63,8 +64,8 @@ export function medianFilter(pixels: Pixels, radiusValue: number, progress?: Pro
         column(x + r, y, 1);
       }
       const i = (y * width + x) * 4;
-      for (let c = 0; c < 3; c++) {
-        const h = hist[c as 0 | 1 | 2];
+      for (const c of CHANNELS) {
+        const h = hist[c];
         let m = med[c] ?? 0;
         let below = lt[c] ?? 0;
         // Fewer than k + 1 values may sit below the median, and at least k + 1 at or below it.

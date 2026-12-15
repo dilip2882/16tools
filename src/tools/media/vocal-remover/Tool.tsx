@@ -15,6 +15,12 @@ const worker = createWorkerClient<VocalWorkerApi>(
   () => new Worker(new URL('./vocal.worker.ts', import.meta.url), { type: 'module' }),
 );
 
+function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
+  return view.buffer instanceof ArrayBuffer
+    ? view.buffer
+    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
+}
+
 export default function VocalRemover() {
   return (
     <FileConverterShell
@@ -35,7 +41,7 @@ export default function VocalRemover() {
         if (audio.channels.length < 2) throw new ToolError(s.oneChannel);
         progress(null, s.working);
         const { bitDepth, ...remove } = options;
-        const buffers = audio.channels.map((channel) => channel.buffer as ArrayBuffer);
+        const buffers = audio.channels.map(transferableBuffer);
         const wav = await worker.run(
           (api) => api.render(transfer(audio, buffers), remove, bitDepth),
           signal,

@@ -100,7 +100,7 @@ export default function ImageCompressor() {
           });
           let canvas = null;
           try {
-            const type = FORMATS[target].mime as EncodeType;
+            const type = FORMATS[target].mime;
             const size = fitLongestSide(image.reducedFrom ?? image, options.maxSide);
             assertDecodedCovers(image, size);
             canvas = renderToCanvas(image.bitmap, {

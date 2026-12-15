@@ -25,6 +25,12 @@ const worker = createWorkerClient<NoiseWorkerApi>(
   () => new Worker(new URL('./noise.worker.ts', import.meta.url), { type: 'module' }),
 );
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 /** Ramps that keep starts, stops and changes free of clicks. */
 const FADE_SECONDS = 0.05;
 const TIMER_FADE_SECONDS = 3;
@@ -32,10 +38,7 @@ const TIMER_FADE_SECONDS = 3;
 type AudioContextClass = new () => AudioContext;
 
 function audioContextClass(): AudioContextClass | undefined {
-  const scope = globalThis as typeof globalThis & {
-    AudioContext?: AudioContextClass;
-    webkitAudioContext?: AudioContextClass;
-  };
+  const scope: typeof globalThis & { webkitAudioContext?: AudioContextClass } = globalThis;
   return scope.AudioContext ?? scope.webkitAudioContext;
 }
 
@@ -308,7 +311,7 @@ export default function NoiseGenerator() {
       const wav = await worker.run((api) => api.wav(request), controller.signal);
       if (controller.signal.aborted) return;
       setFile({
-        blob: new Blob([wav as Uint8Array<ArrayBuffer>], { type: 'audio/wav' }),
+        blob: new Blob([arrayBufferView(wav)], { type: 'audio/wav' }),
         name: exportName(request.color, request.seconds),
         key: fileKey,
       });

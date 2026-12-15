@@ -3,7 +3,6 @@ import {
   estimateBytes,
   frameCount,
   videoBitrate,
-  type Quality,
 } from '@/engines/video-render';
 import { ToolError } from '@/lib/errors';
 import { extensionOf } from '@/lib/files';
@@ -93,7 +92,9 @@ export function moveItem<T>(items: readonly T[], from: number, to: number): T[] 
   if (from < 0 || from >= list.length) return list;
   const target = Math.max(0, Math.min(list.length - 1, to));
   const [moved] = list.splice(from, 1);
-  list.splice(target, 0, moved as T);
+  // `from` is within the list, so splice returns the moved item.
+  if (moved === undefined) return list;
+  list.splice(target, 0, moved);
   return list;
 }
 
@@ -221,7 +222,7 @@ export function planSlideshow(count: number, options: Options, withMusic: boolea
   if (seconds > MAX_SECONDS + 1e-9) throw new ToolError(s.tooLong(MAX_SECONDS / 60));
   const { width, height } = SIZES[options.size];
   const frameRate = Number(options.frameRate);
-  const video = videoBitrate(width, height, frameRate, options.quality as Quality);
+  const video = videoBitrate(width, height, frameRate, options.quality);
   return {
     width,
     height,

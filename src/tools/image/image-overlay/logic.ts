@@ -1,5 +1,5 @@
 import { fitScale } from '@/engines/image-canvas';
-import { anchorOf, rotatedBounds, type Position } from '@/engines/image-text-layer';
+import { anchorOf, rotatedBounds } from '@/engines/image-text-layer';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 
@@ -45,7 +45,7 @@ export function planOverlay(
   const topHeight = (topWidth * top.height) / top.width;
   const rotation = clamp(options.rotation, -180, 180, 0);
   const bounds = rotatedBounds({ width: topWidth, height: topHeight }, rotation);
-  const anchor = anchorOf(options.position as Position);
+  const anchor = anchorOf(options.position);
   const left = anchor.x * (base.width - bounds.width);
   const upper = anchor.y * (base.height - bounds.height);
   const centerX =
@@ -97,19 +97,23 @@ function hardLight(cb: number, cs: number): number {
 
 const lum = ([r, g, b]: Rgb) => 0.3 * r + 0.59 * g + 0.11 * b;
 
+function mapColor(color: Rgb, map: (channel: number, index: 0 | 1 | 2) => number): Rgb {
+  return [map(color[0], 0), map(color[1], 1), map(color[2], 2)];
+}
+
 function clipColor(color: Rgb): Rgb {
   const l = lum(color);
   const n = Math.min(...color);
   const x = Math.max(...color);
   let out = color;
-  if (n < 0) out = out.map((c) => l + ((c - l) * l) / (l - n)) as Rgb;
-  if (x > 1) out = out.map((c) => l + ((c - l) * (1 - l)) / (x - l)) as Rgb;
+  if (n < 0) out = mapColor(out, (c) => l + ((c - l) * l) / (l - n));
+  if (x > 1) out = mapColor(out, (c) => l + ((c - l) * (1 - l)) / (x - l));
   return out;
 }
 
 function setLum(color: Rgb, l: number): Rgb {
   const d = l - lum(color);
-  return clipColor(color.map((c) => c + d) as Rgb);
+  return clipColor(mapColor(color, (c) => c + d));
 }
 
 const sat = (color: Rgb) => Math.max(...color) - Math.min(...color);
@@ -118,13 +122,13 @@ function setSat(color: Rgb, s: number): Rgb {
   const max = Math.max(...color);
   const min = Math.min(...color);
   if (max === min) return [0, 0, 0];
-  return color.map((c) => ((c - min) * s) / (max - min)) as Rgb;
+  return mapColor(color, (c) => ((c - min) * s) / (max - min));
 }
 
 /** The blend function B(Cb, Cs) of a mode, for one pixel's colour. */
 export function blendColor(blend: Blend, backdrop: Rgb, source: Rgb): Rgb {
   const separable = SEPARABLE[blend];
-  if (separable) return backdrop.map((cb, i) => separable(cb, source[i] ?? 0)) as Rgb;
+  if (separable) return mapColor(backdrop, (cb, i) => separable(cb, source[i]));
   switch (blend) {
     case 'hue':
       return setLum(setSat(source, sat(backdrop)), lum(backdrop));

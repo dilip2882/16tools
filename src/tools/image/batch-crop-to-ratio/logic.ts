@@ -9,14 +9,20 @@ export interface Rect { x: number; y: number; width: number; height: number }
 
 /** Width divided by height for the chosen ratio. */
 export function ratioOf(options: Pick<Options, 'ratio' | 'ratioWidth' | 'ratioHeight'>): number {
-  const [w, h] =
-    options.ratio === 'custom'
-      ? [options.ratioWidth, options.ratioHeight]
-      : options.ratio.split(':').map(Number);
-  if (!(Number.isFinite(w) && Number.isFinite(h) && (w as number) > 0 && (h as number) > 0)) {
+  let w: number;
+  let h: number;
+  if (options.ratio === 'custom') {
+    w = options.ratioWidth;
+    h = options.ratioHeight;
+  } else {
+    const parts = options.ratio.split(':').map(Number);
+    w = parts[0] ?? Number.NaN;
+    h = parts[1] ?? Number.NaN;
+  }
+  if (!(Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0)) {
     throw new ToolError(s.badRatio);
   }
-  return (w as number) / (h as number);
+  return w / h;
 }
 
 /**

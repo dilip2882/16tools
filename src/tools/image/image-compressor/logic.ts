@@ -61,7 +61,7 @@ export function sameFormatNote(
   const target = sameAsOriginal(source, writable);
   if (target === source) return undefined;
   const from = FORMAT_LABEL[source];
-  const to = ENCODE_INFO[FORMATS[target].mime as EncodeType].label;
+  const to = ENCODE_INFO[FORMATS[target].mime].label;
   return SOMETIMES_WRITTEN.has(source)
     ? s.sameBecomesHere(from, to)
     : s.sameBecomesEverywhere(from, to);
@@ -79,7 +79,7 @@ export interface CompressOptions {
 
 export const FORMATS: Record<
   CompressFormat,
-  { mime: string; extension: string; lossy: boolean; alpha: boolean }
+  { mime: EncodeType; extension: string; lossy: boolean; alpha: boolean }
 > = {
   webp: { mime: 'image/webp', extension: 'webp', lossy: true, alpha: true },
   jpeg: { mime: 'image/jpeg', extension: 'jpg', lossy: true, alpha: false },

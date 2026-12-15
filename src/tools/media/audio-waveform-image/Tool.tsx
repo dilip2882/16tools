@@ -31,6 +31,12 @@ const worker = createWorkerClient<WaveformWorkerApi>(
   () => new Worker(new URL('./waveform.worker.ts', import.meta.url), { type: 'module' }),
 );
 
+function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
+  return view.buffer instanceof ArrayBuffer
+    ? view.buffer
+    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
+}
+
 interface Loaded { name: string; peaks: FilePeaks }
 
 /*
@@ -100,7 +106,7 @@ export default function AudioWaveformImage() {
       const audio = await decodeAudio(file, { expectedSeconds, signal });
       signal.throwIfAborted();
       setBusy(s.measuring);
-      const buffers = audio.channels.map((channel) => channel.buffer as ArrayBuffer);
+      const buffers = audio.channels.map(transferableBuffer);
       const peaks = await worker.run((api) => api.measureFile(transfer(audio, buffers)), signal);
       signal.throwIfAborted();
       setLoaded({ name: file.name, peaks });
@@ -136,7 +142,7 @@ export default function AudioWaveformImage() {
       const { sampleAudio } = await import('./sample');
       signal.throwIfAborted();
       const audio = sampleAudio();
-      const buffers = audio.channels.map((channel) => channel.buffer as ArrayBuffer);
+      const buffers = audio.channels.map(transferableBuffer);
       const peaks = await worker.run((api) => api.measureFile(transfer(audio, buffers)), signal);
       signal.throwIfAborted();
       setLoaded({ name: s.sampleName, peaks });

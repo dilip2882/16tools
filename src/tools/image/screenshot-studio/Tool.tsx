@@ -320,7 +320,7 @@ function Studio({ fields }: { fields: typeof allFields }) {
   const dimensions = s.dimensions(formatNumber(plan.width, 0), formatNumber(plan.height, 0));
   const chosen = marks.find((mark) => mark.id === selected) ?? null;
   const hiding = chosen ? chosen.kind === 'redact' : tool === 'redact';
-  const barStyle: BarStyle = layout.bar ? (values.bar as BarStyle) : 'none';
+  const barStyle: BarStyle = layout.bar ? values.bar : 'none';
 
   function change(next: Marks, how: 'record' | 'amend') {
     setHistory((current) => (how === 'record' ? record(current, next) : amend(current, next)));

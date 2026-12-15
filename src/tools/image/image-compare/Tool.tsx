@@ -52,6 +52,12 @@ type DiffState =
 
 interface PixelCache { first: File; second: File; a: Uint8ClampedArray; b: Uint8ClampedArray }
 
+function clampedView(view: Uint8ClampedArray): Uint8ClampedArray<ArrayBuffer> {
+  return view.buffer instanceof ArrayBuffer
+    ? new Uint8ClampedArray(view.buffer, view.byteOffset, view.byteLength)
+    : view.slice();
+}
+
 /** RGBA of `file` drawn at `width` × `height`. */
 async function pixelsOf(file: File, width: number, height: number, signal: AbortSignal) {
   const image = await decodeImage(file, { signal });
@@ -249,7 +255,7 @@ export default function ImageCompare() {
     canvas.width = width;
     canvas.height = height;
     context2d(canvas).putImageData(
-      new ImageData(map as Uint8ClampedArray<ArrayBuffer>, width, height),
+      new ImageData(clampedView(map), width, height),
       0,
       0,
     );

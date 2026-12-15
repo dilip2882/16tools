@@ -5,8 +5,10 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } 
 import { decodeBitmap, encodeCanvas, releaseCanvas, renderToCanvas } from '@/engines/image-canvas';
 import { cx } from '@/lib/cx';
 import { isAbortError } from '@/lib/errors';
+import { startingValues } from '@/lib/fields';
 import { assertCanvasTrustworthy, context2d, createCanvas, type CanvasLike } from '@/lib/files';
 import { formatBytes, formatNumber } from '@/lib/format';
+import { isRecord } from '@/lib/guards';
 import { createWorkerClient, transfer } from '@/lib/worker';
 import {
   Button,
@@ -249,9 +251,10 @@ export function Workbench({ request, dropzone, onSample }: WorkbenchProps) {
   const key = JSON.stringify(values);
   useEffect(() => {
     if (!picture || !pictureAbort.current) return;
+    const parsed: unknown = JSON.parse(key);
     wanted.current = {
       picture,
-      values: JSON.parse(key) as Options,
+      values: startingValues(fields, isRecord(parsed) ? parsed : null),
       signal: pictureAbort.current.signal,
     };
     void pump();

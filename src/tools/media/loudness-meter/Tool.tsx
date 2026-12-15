@@ -31,6 +31,18 @@ const worker = createWorkerClient<LoudnessWorkerApi>(
   () => new Worker(new URL('./loudness.worker.ts', import.meta.url), { type: 'module' }),
 );
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
+function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
+  return view.buffer instanceof ArrayBuffer
+    ? view.buffer
+    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
+}
+
 const tone = (frequency: number, gain: number, start: number, end: number) => ({
   waveform: 'triangle' as const,
   frequency,
@@ -49,7 +61,7 @@ function sampleFile(): File {
     { sampleRate: 48_000, seconds: 12, channels: [channel, channel], ramp: 0.05, seed: 7 },
     { bitDepth: '16' },
   );
-  return new File([bytes as Uint8Array<ArrayBuffer>], s.sampleName, { type: 'audio/wav' });
+  return new File([arrayBufferView(bytes)], s.sampleName, { type: 'audio/wav' });
 }
 
 interface Measured { name: string; result: Loudness }
@@ -86,7 +98,7 @@ export default function LoudnessMeter() {
       });
       signal.throwIfAborted();
       setBusy(s.measuring);
-      const buffers = audio.channels.map((channel) => channel.buffer as ArrayBuffer);
+      const buffers = audio.channels.map(transferableBuffer);
       const result = await worker.run(
         (api) => api.measureLoudness(transfer(audio, buffers)),
         signal,

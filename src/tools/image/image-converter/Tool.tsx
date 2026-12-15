@@ -27,7 +27,8 @@ const FORMAT_TYPE: Readonly<Record<Options['format'], EncodeType | null>> = {
 
 function joinLabels(labels: readonly string[]): string {
   if (labels.length <= 1) return labels[0] ?? '';
-  return s.and(labels.slice(0, -1).join(', '), labels.at(-1) as string);
+  const last = labels.at(-1);
+  return last === undefined ? '' : s.and(labels.slice(0, -1).join(', '), last);
 }
 
 function listFormats(types: readonly EncodeType[]): string {
@@ -81,6 +82,12 @@ async function getGifWorker() {
 }
 
 /** Decodes the first frame upright, reads its pixels and has the worker write the GIF. */
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 async function toGif(file: File, options: Options, { signal, progress }: FileJobContext) {
   // The GIF writer (gif.ts and the encoder engine, about 3.5 KB gzip) loads with the first GIF:
   // most conversions never need it, and the worker has its own copy.
@@ -99,7 +106,7 @@ async function toGif(file: File, options: Options, { signal, progress }: FileJob
   ]);
   await checkGifSource(file);
   const image = await decodeImage(file, { signal });
-  let rgba: Uint8ClampedArray;
+  let rgba: Uint8ClampedArray<ArrayBuffer>;
   try {
     checkGifSize(image.width, image.height);
     const canvas = renderToCanvas(image.bitmap);
@@ -116,7 +123,7 @@ async function toGif(file: File, options: Options, { signal, progress }: FileJob
   const { width, height } = image;
   return worker.run(
     (api) =>
-      api.encode(transfer(rgba, [rgba.buffer as ArrayBuffer]), width, height, {
+      api.encode(transfer(rgba, [rgba.buffer]), width, height, {
         colors: options.colors,
         dither: options.dither,
       }),
@@ -175,7 +182,7 @@ export default function ImageConverter() {
           const name = outputFileName(file.name, options.format);
           if (options.format === 'gif') {
             const { bytes, report } = await toGif(file, options, context);
-            const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/gif' });
+            const blob = new Blob([arrayBufferView(bytes)], { type: 'image/gif' });
             record(file, gifNotes(file.name, report, file.size, blob.size));
             return { name, blob };
           }

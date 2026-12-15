@@ -63,7 +63,7 @@ interface DeviceSource {
 }
 
 async function readDevices(): Promise<Devices> {
-  const media = (navigator as { mediaDevices?: DeviceSource }).mediaDevices;
+  const media: DeviceSource | undefined = navigator.mediaDevices;
   if (!isFunction(media?.enumerateDevices)) return NO_DEVICES;
   try {
     const infos = await media.enumerateDevices();
@@ -93,10 +93,10 @@ interface ActiveChime { context: AudioContext; timer: ReturnType<typeof setTimeo
 function startTestSound(
   onEnd: (context: AudioContext) => void,
 ): { chime: ActiveChime } | { error: ToolError } {
-  const scope = window as unknown as {
+  const scope: Window & typeof globalThis & {
     AudioContext?: AudioContextClass;
     webkitAudioContext?: AudioContextClass;
-  };
+  } = window;
   const Context = scope.AudioContext ?? scope.webkitAudioContext;
   if (!Context) return { error: new ToolError(s.noSound) };
   let context: AudioContext;
@@ -239,7 +239,7 @@ export default function MicCameraTest() {
     // Listed on arrival, unnamed until permission: whether the browser sees a
     // device at all is the first thing to check.
     take();
-    const media = navigator.mediaDevices as MediaDevices | undefined;
+    const media: MediaDevices | undefined = navigator.mediaDevices;
     media?.addEventListener?.('devicechange', take);
     return () => {
       active = false;
@@ -315,9 +315,8 @@ export default function MicCameraTest() {
       meterRef.current = createLevelMeter(handle.stream);
       setHasMeter(meterRef.current !== null);
       const track = handle.stream.getAudioTracks()[0];
-      setMicReport(
-        describeMicrophone(track?.label ?? '', (track?.getSettings() ?? {}) as TrackSettings),
-      );
+      const settings: TrackSettings = track?.getSettings() ?? {};
+      setMicReport(describeMicrophone(track?.label ?? '', settings));
       track?.addEventListener('ended', () => {
         if (micRef.current !== handle) return;
         micOff();
@@ -341,17 +340,11 @@ export default function MicCameraTest() {
     const video = videoRef.current;
     const frame =
       video && video.videoWidth > 0 ? { width: video.videoWidth, height: video.videoHeight } : null;
-    const capabilities =
-      track && isFunction(track.getCapabilities)
-        ? (track.getCapabilities() as TrackCapabilities)
-        : null;
+    const settings: TrackSettings = track?.getSettings() ?? {};
+    const capabilities: TrackCapabilities | null =
+      track && isFunction(track.getCapabilities) ? track.getCapabilities() : null;
     setCamReport(
-      describeCamera(
-        track?.label ?? '',
-        (track?.getSettings() ?? {}) as TrackSettings,
-        frame,
-        capabilities,
-      ),
+      describeCamera(track?.label ?? '', settings, frame, capabilities),
     );
   }
 

@@ -13,6 +13,12 @@ const PALETTE: Palette = [
   [52, 104, 176],
 ];
 
+function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  return bytes.buffer instanceof ArrayBuffer
+    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    : bytes.slice();
+}
+
 /**
  * A sample to try the tool with: a ball bouncing across a see-through background, every frame
  * written whole, as many simple GIF makers write them.
@@ -43,7 +49,7 @@ export async function sampleGif(): Promise<File> {
     };
   });
   const bytes = await encodeIndexedAnimation(frames, { plays: 0 });
-  return new File([bytes as Uint8Array<ArrayBuffer>], code`bouncing-ball.gif`, {
+  return new File([arrayBufferView(bytes)], code`bouncing-ball.gif`, {
     type: 'image/gif',
   });
 }

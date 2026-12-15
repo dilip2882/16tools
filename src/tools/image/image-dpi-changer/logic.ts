@@ -125,7 +125,7 @@ const JFIF_UNITS: UnitTable = { 0: 'none', 1: 'inch', 2: 'cm' };
 const EXIF_UNITS: UnitTable = { 1: 'none', 2: 'inch', 3: 'cm' };
 const PHYS_UNITS: UnitTable = { 0: 'none', 1: 'metre' };
 // JFIF unit 0 is the one that says nothing about physical size.
-const NO_UNIT = { unit: JFIF_UNITS[0] as DensityUnit };
+const NO_UNIT = { unit: 'none' } as const;
 
 function readJfif(bytes: Uint8Array, seg: Segment): Density {
   return {

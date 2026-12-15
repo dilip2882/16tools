@@ -25,6 +25,7 @@ export const HANDLES: readonly Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw'
  */
 export interface Orientation { quarters: 0 | 1 | 2 | 3; flipH: boolean; flipV: boolean }
 export const UPRIGHT: Orientation = { quarters: 0, flipH: false, flipV: false };
+const QUARTER_TURNS: readonly Orientation['quarters'][] = [0, 1, 2, 3];
 
 type Aspect = Pick<Options, 'aspect' | 'swapped'>;
 type Driver = 'width' | 'height';
@@ -62,7 +63,9 @@ export function checkPicture(size: Size): Size {
 /** The two sides of the locked shape, turned on its side when `swapped`; null while free. */
 export function aspectTerms(options: Aspect): [number, number] | null {
   if (options.aspect === 'free') return null;
-  const [w, h] = options.aspect.split(':').map(Number) as [number, number];
+  const parts = options.aspect.split(':').map(Number);
+  const w = parts[0] ?? Number.NaN;
+  const h = parts[1] ?? Number.NaN;
   return options.swapped && w !== h ? [h, w] : [w, h];
 }
 
@@ -201,8 +204,8 @@ function between(
   let dirX = pullX === 0 ? prefer.x : pullX > 0 ? 1 : -1;
   let dirY = pullY === 0 ? prefer.y : pullY > 0 ? 1 : -1;
   // A corner on the picture's edge has room on one side only.
-  if (dirX > 0 ? anchor.x >= W : anchor.x <= 0) dirX = -dirX as 1 | -1;
-  if (dirY > 0 ? anchor.y >= H : anchor.y <= 0) dirY = -dirY as 1 | -1;
+  if (dirX > 0 ? anchor.x >= W : anchor.x <= 0) dirX = dirX > 0 ? -1 : 1;
+  if (dirY > 0 ? anchor.y >= H : anchor.y <= 0) dirY = dirY > 0 ? -1 : 1;
   const roomX = dirX > 0 ? W - anchor.x : anchor.x;
   const roomY = dirY > 0 ? H - anchor.y : anchor.y;
   const byWidth = Math.abs(pullX) >= Math.abs(pullY) * ratio;
@@ -355,10 +358,10 @@ export function orientedSize(source: Size, orientation: Orientation): Size {
 
 /** One more quarter turn, clockwise (1) or anticlockwise (-1). */
 export function turnOrientation(orientation: Orientation, turn: 1 | -1): Orientation {
-  return {
-    ...orientation,
-    quarters: ((orientation.quarters + turn + 4) % 4) as Orientation['quarters'],
-  };
+  const quarters = QUARTER_TURNS[(orientation.quarters + turn + 4) % 4];
+  // The index is modulo 4, so the lookup is always in range.
+  if (quarters === undefined) return orientation;
+  return { ...orientation, quarters };
 }
 
 /**
