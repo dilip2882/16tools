@@ -40,6 +40,7 @@ import {
 } from './logic';
 import { fields } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 const worker = createWorkerClient<FormWorkerApi>(
   () => new Worker(new URL('./form.worker.ts', import.meta.url), { type: 'module' }),
@@ -61,7 +62,7 @@ function FieldControl({
   const disabled = field.flags.includes('readOnly');
   const hint = disabled ? s.readOnlyHint(fieldHint(field)) : fieldHint(field);
   const problem = valueProblem(field, value) ?? undefined;
-  const text = typeof value === 'string' ? value : '';
+  const text = isString(value) ? value : '';
 
   switch (field.kind) {
     case 'text':

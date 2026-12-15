@@ -3,6 +3,7 @@ import { formatDuration, formatFixed } from '@/lib/format';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /** Exponential time weighting, as sound level meters define Fast and Slow. */
 export const TIME_CONSTANT_MS: Record<Options['response'], number> = { fast: 125, slow: 1000 };
@@ -195,7 +196,7 @@ export function processingKept(settings: ProcessingSettings): string[] {
   if (settings.autoGainControl === true) kept.push(s.autoGain);
   if (settings.noiseSuppression === true) kept.push(s.noiseSuppression);
   const echo = settings.echoCancellation;
-  if (echo === true || (typeof echo === 'string' && echo !== '')) kept.push(s.echoCancellation);
+  if (echo === true || (isString(echo) && echo !== '')) kept.push(s.echoCancellation);
   return kept;
 }
 

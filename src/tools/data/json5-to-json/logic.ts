@@ -2,6 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 /** Deepest nesting accepted. JSON.stringify recurses, and Safari's stack is the smallest. */
 export const MAX_DEPTH = 500;
@@ -29,7 +30,7 @@ export function survey(root: unknown): Survey {
     if (!item) break;
     values += 1;
     const { value, depth } = item;
-    if (typeof value === 'number') {
+    if (isNumber(value)) {
       if (!Number.isFinite(value)) nonFinite += 1;
       else if (Number.isInteger(value) && !Number.isSafeInteger(value)) unsafe += 1;
     }
@@ -72,8 +73,8 @@ export async function json5ToJson(input: string, options: Options): Promise<Json
       columnNumber?: unknown;
       message?: unknown;
     };
-    const detail = typeof message === 'string' ? message.replace(/^JSON5: /, '') : undefined;
-    if (typeof lineNumber === 'number' && typeof columnNumber === 'number') {
+    const detail = isString(message) ? message.replace(/^JSON5: /, '') : undefined;
+    if (isNumber(lineNumber) && isNumber(columnNumber)) {
       throw new ToolError(s.invalidAt(lineNumber, columnNumber), { detail, cause: error });
     }
     throw new ToolError(s.invalid, { detail, cause: error });

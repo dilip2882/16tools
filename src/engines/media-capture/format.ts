@@ -8,6 +8,7 @@
  * so a file is never named for a container it is not in.
  */
 import { code } from '@/lib/strings';
+import { isFunction } from '@/lib/guards';
 
 export type RecordingKind = 'audio' | 'video';
 export type Container = 'webm' | 'mp4' | 'ogg' | 'matroska';
@@ -80,7 +81,7 @@ export function pickRecordingFormat(
 export function browserTypeSupport(): (type: string) => boolean {
   const Recorder = (globalThis as { MediaRecorder?: { isTypeSupported?: (t: string) => boolean } })
     .MediaRecorder;
-  if (typeof Recorder?.isTypeSupported !== 'function') return () => false;
+  if (!isFunction(Recorder?.isTypeSupported)) return () => false;
   return (type) => Recorder.isTypeSupported?.(type) === true;
 }
 

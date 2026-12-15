@@ -11,6 +11,7 @@ import type { Options as PrettierFormatOptions } from 'prettier';
 import { ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import { s } from './strings';
+import { isNumber } from '@/lib/guards';
 
 export type PrettierLanguage = 'css' | 'html';
 
@@ -106,7 +107,7 @@ export async function formatWithPrettier(
     const line = syntax.loc?.start?.line;
     const column = syntax.loc?.start?.column;
     const message = language === 'css' ? s.cssInvalid : s.htmlInvalid;
-    if (typeof line === 'number' && typeof column === 'number') {
+    if (isNumber(line) && isNumber(column)) {
       throw new ToolError(message, {
         detail: s.atLineColumn(line, column, reasonOf(syntax)),
         cause: error,
@@ -172,7 +173,7 @@ export async function formatScriptWithPrettier(
     const line = syntax.loc?.start?.line;
     const column = syntax.loc?.start?.column;
     const message = language === 'typescript' ? s.typescriptInvalid : s.javascriptInvalid;
-    if (typeof line === 'number' && typeof column === 'number') {
+    if (isNumber(line) && isNumber(column)) {
       throw new ToolError(message, {
         detail: s.atLineColumn(line, column, reasonOf(syntax)),
         cause: error,

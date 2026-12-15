@@ -11,6 +11,7 @@ import {
 } from './containers';
 import { s } from './strings';
 import { readOrientation } from './tiff';
+import { isBoolean, isFiniteNumber, isNumber, isObject, isString } from '@/lib/guards';
 
 export type TagGroup = 'ifd0' | 'exif' | 'gps' | 'ifd1' | 'xmp' | 'iptc' | 'png' | 'jpeg';
 /** One field as stored in the file. `value` is null when it cannot be shown as text. */
@@ -40,14 +41,14 @@ const GROUPS: TagGroup[] = ['ifd0', 'exif', 'gps', 'ifd1', 'xmp', 'iptc'];
 
 function show(value: unknown): string | null {
   if (value === null || value === undefined) return null;
-  if (typeof value === 'string') return value.slice(0, MAX_VALUE_CHARS).replace(/\0+$/, '');
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (isString(value)) return value.slice(0, MAX_VALUE_CHARS).replace(/\0+$/, '');
+  if (isNumber(value) || isBoolean(value)) return String(value);
   if (value instanceof Uint8Array || value instanceof ArrayBuffer) return null;
   if (Array.isArray(value)) {
     const parts = value.map(show);
     return parts.every((p) => p !== null) ? parts.join(', ').slice(0, MAX_VALUE_CHARS) : null;
   }
-  if (typeof value === 'object') {
+  if (isObject(value)) {
     try {
       return JSON.stringify(value).slice(0, MAX_VALUE_CHARS);
     } catch {
@@ -59,8 +60,8 @@ function show(value: unknown): string | null {
 
 function toDegrees(value: unknown, ref: unknown): number | null {
   let degrees: number | null = null;
-  if (typeof value === 'number') degrees = value;
-  else if (Array.isArray(value) && value.length > 0 && value.every((v) => typeof v === 'number')) {
+  if (isNumber(value)) degrees = value;
+  else if (Array.isArray(value) && value.length > 0 && value.every(isNumber)) {
     const [d = 0, m = 0, sec = 0] = value;
     degrees = d + m / 60 + sec / 3600;
   }
@@ -194,7 +195,7 @@ export async function readMetadata(bytes: Uint8Array): Promise<PhotoMetadata> {
   const tags: Tag[] = [];
   for (const group of GROUPS) {
     const section = output[group];
-    if (!section || typeof section !== 'object') continue;
+    if (!isObject(section)) continue;
     for (const [name, value] of Object.entries(section)) {
       tags.push({ group, name, value: show(value) });
     }
@@ -204,16 +205,16 @@ export async function readMetadata(bytes: Uint8Array): Promise<PhotoMetadata> {
 
   const gpsSection = output.gps ?? {};
   const latitude =
-    typeof gpsSection.latitude === 'number'
+    isNumber(gpsSection.latitude)
       ? gpsSection.latitude
       : toDegrees(gpsSection.GPSLatitude, gpsSection.GPSLatitudeRef);
   const longitude =
-    typeof gpsSection.longitude === 'number'
+    isNumber(gpsSection.longitude)
       ? gpsSection.longitude
       : toDegrees(gpsSection.GPSLongitude, gpsSection.GPSLongitudeRef);
   const altitudeRaw = gpsSection.GPSAltitude;
   const altitude =
-    typeof altitudeRaw === 'number' && Number.isFinite(altitudeRaw)
+    isFiniteNumber(altitudeRaw)
       ? gpsSection.GPSAltitudeRef === 1
         ? -altitudeRaw
         : altitudeRaw
@@ -251,7 +252,7 @@ export async function readMetadata(bytes: Uint8Array): Promise<PhotoMetadata> {
       copyright: find(tags, ['Copyright', 'rights', 'CopyrightNotice']),
       owner: find(tags, ['OwnerName', 'CameraOwnerName']),
     },
-    orientation: typeof orientation === 'number' ? orientation : null,
+    orientation: isNumber(orientation) ? orientation : null,
     hasThumbnail:
       blocks.some((b) => b.kind === 'thumbnail') ||
       Boolean(ifd1 && Object.keys(ifd1).some((k) => /Thumbnail|JPEGInterchange/.test(k))),

@@ -6,6 +6,7 @@ import { useElementEffect } from '@/ui';
 import { background, buildCss, previewAnimation, radiusValue } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 function BlobPreview({ values }: { values: Options }) {
   const blob = useRef<HTMLDivElement>(null);
@@ -16,7 +17,7 @@ function BlobPreview({ values }: { values: Options }) {
   useElementEffect(
     blob,
     (element) => {
-      if (!values.animate || typeof element.animate !== 'function') return;
+      if (!values.animate || !isFunction(element.animate)) return;
       // People who ask for less motion get the still shape; the copied CSS does the same.
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       const animation = element.animate(JSON.parse(frames) as Keyframe[], {

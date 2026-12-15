@@ -9,6 +9,7 @@ import {
   type DiagramNode,
 } from './railroad';
 import { s } from './strings';
+import { isNumber, isObject, isString } from '@/lib/guards';
 
 /** One explained part of the pattern: the text it was written as, what it means, its parts. */
 export interface Token { source: string; text: string; children: Token[] }
@@ -75,12 +76,9 @@ interface Context {
   dotAll: boolean;
 }
 
-function isObjectValue(value: unknown): value is object {
-  return typeof value === 'object' && value !== null;
-}
 
 function isRawNode(value: unknown): value is RawNode {
-  return isObjectValue(value) && 'type' in value && typeof value.type === 'string';
+  return isObject(value) && 'type' in value && isString(value.type);
 }
 
 function rawNodeOf(value: unknown): RawNode | null {
@@ -98,8 +96,8 @@ function listOf(value: unknown): unknown[] {
 function isCharNode(value: RawNode): value is CharNode {
   return (
     value.type === 'Char' &&
-    typeof value.value === 'string' &&
-    typeof value.kind === 'string'
+    isString(value.value) &&
+    isString(value.kind)
   );
 }
 
@@ -212,14 +210,14 @@ function restoreTyped(root: RawNode | null, ctx: Context): void {
   const stack: unknown[] = [root];
   while (stack.length > 0) {
     const next = stack.pop();
-    if (!isObjectValue(next)) continue;
+    if (!isObject(next)) continue;
     const raw = rawNodeOf(next);
     if (raw?.type === 'Char' && raw.kind === 'unicode' && !sourceOf(raw, ctx).startsWith('\\')) {
       raw.kind = 'simple';
       raw.value = raw.symbol;
     }
     for (const [key, value] of Object.entries(next)) {
-      if (key !== 'loc' && value && typeof value === 'object') stack.push(value);
+      if (key !== 'loc' && isObject(value)) stack.push(value);
     }
   }
 }
@@ -235,7 +233,7 @@ function codeOf(node: CharNode): number | null {
     return parseInt(OCTAL.exec(digits)?.[0] ?? '0', 8);
   }
   if (node.kind === 'meta') return null;
-  return typeof node.codePoint === 'number' ? node.codePoint : null;
+  return isNumber(node.codePoint) ? node.codePoint : null;
 }
 
 interface Groups { count: number; names: Map<string, number> }
@@ -246,17 +244,17 @@ function groupsOf(root: RawNode | null): Groups {
   const stack: unknown[] = [root];
   while (stack.length > 0) {
     const next = stack.pop();
-    if (!isObjectValue(next)) continue;
+    if (!isObject(next)) continue;
     const raw = rawNodeOf(next);
     if (raw?.type === 'Group' && raw.capturing === true) {
       const number = Number(raw.number);
       count = Math.max(count, number);
-      if (typeof raw.name === 'string' && (names.get(raw.name) ?? Infinity) > number) {
+      if (isString(raw.name) && (names.get(raw.name) ?? Infinity) > number) {
         names.set(raw.name, number);
       }
     }
     for (const [key, value] of Object.entries(next)) {
-      if (key !== 'loc' && value && typeof value === 'object') stack.push(value);
+      if (key !== 'loc' && isObject(value)) stack.push(value);
     }
   }
   return { count, names };
@@ -525,9 +523,9 @@ function humanize(name: string): string {
 function explainProperty(node: RawNode): string {
   const negative = node.negative === true;
   const rawName = node.canonicalName ?? node.name ?? '';
-  const name = typeof rawName === 'string' ? rawName : '';
+  const name = isString(rawName) ? rawName : '';
   const rawValue = node.canonicalValue ?? node.value ?? '';
-  const value = typeof rawValue === 'string' ? rawValue : '';
+  const value = isString(rawValue) ? rawValue : '';
   if (node.binary === true) return s.propertyBinary(name, negative);
   if (name === 'General_Category') return s.propertyCategory(humanize(value), negative);
   if (name === 'Script') return s.propertyScript(humanize(value), negative);
@@ -547,8 +545,8 @@ function quantifierOf(value: unknown) {
     case '?':
       return { text: s.optional(greedy), min: 0, max: 1, greedy };
     default: {
-      const min = typeof q.from === 'number' ? q.from : 0;
-      const max = typeof q.to === 'number' ? q.to : null;
+      const min = isNumber(q.from) ? q.from : 0;
+      const max = isNumber(q.to) ? q.to : null;
       if (max === min) return { text: s.exactly(min), min, max, greedy };
       if (max === null) return { text: s.atLeast(min, greedy), min, max, greedy };
       return { text: s.between(min, max, greedy), min, max, greedy };
@@ -603,7 +601,7 @@ function explainNode(node: RawNode, ctx: Context): Token[] {
       if (node.capturing !== true) return one(s.nonCapturingGroup, children);
       const number = Number(node.number);
       return one(
-        typeof node.name === 'string' ? s.namedGroup(number, node.name) : s.group(number),
+        isString(node.name) ? s.namedGroup(number, node.name) : s.group(number),
         children,
       );
     }
@@ -716,7 +714,7 @@ function diagramOf(node: RawNode, ctx: Context): DiagramNode {
         kind: 'frame',
         item,
         label:
-          typeof node.name === 'string'
+          isString(node.name)
             ? s.frameNamedGroup(number, node.name)
             : s.frameGroup(number),
         tone: 'group',
@@ -783,11 +781,11 @@ function hasGroupNamed(root: RawNode | null, name: string): boolean {
   const stack: unknown[] = [root];
   while (stack.length > 0) {
     const next = stack.pop();
-    if (!isObjectValue(next)) continue;
+    if (!isObject(next)) continue;
     const raw = rawNodeOf(next);
     if (raw?.type === 'Group' && raw.name === name) return true;
     for (const [key, value] of Object.entries(next)) {
-      if (key !== 'loc' && value && typeof value === 'object') stack.push(value);
+      if (key !== 'loc' && isObject(value)) stack.push(value);
     }
   }
   return false;
@@ -798,13 +796,13 @@ function highestGroup(root: RawNode | null): number {
   const stack: unknown[] = [root];
   while (stack.length > 0) {
     const next = stack.pop();
-    if (!isObjectValue(next)) continue;
+    if (!isObject(next)) continue;
     const raw = rawNodeOf(next);
     if (raw?.type === 'Group' && raw.capturing === true) {
       highest = Math.max(highest, Number(raw.number));
     }
     for (const [key, value] of Object.entries(next)) {
-      if (key !== 'loc' && value && typeof value === 'object') stack.push(value);
+      if (key !== 'loc' && isObject(value)) stack.push(value);
     }
   }
   return highest;

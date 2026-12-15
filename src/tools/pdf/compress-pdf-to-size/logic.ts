@@ -10,6 +10,7 @@ import type { Readout, ReadoutRow, ReadoutSection } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import { MAX_TARGET_KB } from './options';
 import { s } from './strings';
+import { isNumber } from '@/lib/guards';
 
 /*
  * The search for a target size, as pure logic. Whatever makes a file (the
@@ -93,7 +94,7 @@ export interface Search<T> {
 
 /** The target in bytes. Refuses what no file could be measured against. */
 export function targetBytes(targetKb: number): number {
-  if (typeof targetKb !== 'number' || !Number.isFinite(targetKb) || targetKb <= 0) {
+  if (!isNumber(targetKb) || !Number.isFinite(targetKb) || targetKb <= 0) {
     throw new ToolError(s.targetInvalid);
   }
   if (targetKb > MAX_TARGET_KB) throw new ToolError(s.targetTooLarge);

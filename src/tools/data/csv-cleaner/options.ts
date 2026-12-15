@@ -1,7 +1,8 @@
 import { field, type Fields, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
-const hasText = (value: unknown) => typeof value === 'string' && value.trim() !== '';
+const hasText = (value: unknown) => isString(value) && value.trim() !== '';
 
 export const fields = {
   trim: field.toggle(s.trim, true),

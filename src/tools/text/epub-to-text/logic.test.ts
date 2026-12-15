@@ -13,6 +13,7 @@ import {
 } from './logic';
 import { decodeEntities, tokens } from './markup';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 const CONTAINER = `<?xml version="1.0"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
@@ -61,7 +62,7 @@ const CHAPTER_TWO = page(`
 function epub(files: Record<string, string | Uint8Array>): Uint8Array {
   const entries = new Map<string, Uint8Array>([ ["mimetype", strToU8('application/epub+zip')] ]);
   for (const [name, content] of Object.entries(files)) {
-    entries.set(name, typeof content === 'string' ? strToU8(content) : content);
+    entries.set(name, isString(content) ? strToU8(content) : content);
   }
   return zipSync(Object.fromEntries(entries));
 }

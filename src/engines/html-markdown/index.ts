@@ -14,6 +14,7 @@ import { code } from '@/lib/strings';
 import { tidyPastedHtml } from './office';
 import { s } from './strings';
 import { pipeTable } from './table';
+import { isFunction } from '@/lib/guards';
 
 export { tidyPastedHtml, unwrapRedirect } from './office';
 
@@ -75,7 +76,7 @@ export function nestingDepth(html: string): number {
 }
 
 function parseDocument(html: string): Document {
-  if (typeof DOMParser !== 'function') throw new ToolError(s.noParser);
+  if ((typeof DOMParser === 'undefined' || !isFunction(DOMParser))) throw new ToolError(s.noParser);
   return new DOMParser().parseFromString(html, 'text/html');
 }
 

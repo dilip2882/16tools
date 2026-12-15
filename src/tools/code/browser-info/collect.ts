@@ -1,5 +1,6 @@
 import { code } from '@/lib/strings';
 import { CODECS, type FeatureId, type ParsedAgent, type Snapshot } from './logic';
+import { isFunction, isNumber, isObject, isString } from '@/lib/guards';
 
 /*
  * Reads what this browser reports about itself. Every probe checks that an API exists before
@@ -9,7 +10,7 @@ import { CODECS, type FeatureId, type ParsedAgent, type Snapshot } from './logic
 const LOSE_CONTEXT = code`WEBGL_lose_context`;
 
 function media(query: string): boolean {
-  return typeof matchMedia === 'function' && matchMedia(query).matches;
+  return (typeof matchMedia !== 'undefined' && isFunction(matchMedia)) && matchMedia(query).matches;
 }
 
 function canvasEncodes(type: string): boolean {
@@ -37,7 +38,7 @@ function probeGl(): GlInfo {
     if (gl) {
       info.webgl = true;
       const renderer: unknown = gl.getParameter(gl.RENDERER);
-      if (typeof renderer === 'string' && renderer) info.gpu = renderer;
+      if (isString(renderer) && renderer) info.gpu = renderer;
       gl.getExtension(LOSE_CONTEXT)?.loseContext();
     }
   } catch {
@@ -59,41 +60,40 @@ function probeStable() {
   const gl = probeGl();
   const features: Record<FeatureId, boolean> = {
     serviceWorker: 'serviceWorker' in nav,
-    worker: typeof Worker === 'function',
-    wasm: typeof WebAssembly === 'object',
+    worker: (typeof Worker !== 'undefined' && isFunction(Worker)),
+    wasm: typeof WebAssembly !== 'undefined' && (WebAssembly === null || isObject(WebAssembly)),
     sharedMemory:
-      typeof SharedArrayBuffer === 'function' && globalThis.crossOriginIsolated === true,
+      (typeof SharedArrayBuffer !== 'undefined' && isFunction(SharedArrayBuffer)) && globalThis.crossOriginIsolated === true,
     webgl: gl.webgl,
     webgl2: gl.webgl2,
     webgpu: 'gpu' in nav,
-    offscreen: typeof OffscreenCanvas === 'function',
-    indexedDb: typeof indexedDB === 'object' && indexedDB !== null,
-    clipboard: typeof nav.clipboard?.writeText === 'function',
-    share: typeof nav.share === 'function',
-    webrtc: typeof globalThis.RTCPeerConnection === 'function',
-    notifications: typeof globalThis.Notification === 'function',
+    offscreen: (typeof OffscreenCanvas !== 'undefined' && isFunction(OffscreenCanvas)),
+    indexedDb: typeof indexedDB !== 'undefined' && isObject(indexedDB),
+    clipboard: isFunction(nav.clipboard?.writeText),
+    share: isFunction(nav.share),
+    webrtc: isFunction(globalThis.RTCPeerConnection),
+    notifications: isFunction(globalThis.Notification),
     geolocation: 'geolocation' in nav,
     bluetooth: 'bluetooth' in nav,
     usb: 'usb' in nav,
     serial: 'serial' in nav,
     filePicker:
-      typeof Object.getOwnPropertyDescriptor(globalThis, 'showOpenFilePicker')?.value ===
-      'function',
-    compression: typeof globalThis.CompressionStream === 'function',
+      isFunction(Object.getOwnPropertyDescriptor(globalThis, 'showOpenFilePicker')?.value),
+    compression: isFunction(globalThis.CompressionStream),
     wakeLock: 'wakeLock' in nav,
-    vibrate: typeof nav.vibrate === 'function',
-    webauthn: typeof globalThis.PublicKeyCredential === 'function',
-    payment: typeof globalThis.PaymentRequest === 'function',
-    segmenter: 'Segmenter' in Intl && typeof Intl.Segmenter === 'function',
+    vibrate: isFunction(nav.vibrate),
+    webauthn: isFunction(globalThis.PublicKeyCredential),
+    payment: isFunction(globalThis.PaymentRequest),
+    segmenter: 'Segmenter' in Intl && isFunction(Intl.Segmenter),
     viewTransitions:
-      'startViewTransition' in document && typeof document.startViewTransition === 'function',
+      'startViewTransition' in document && isFunction(document.startViewTransition),
     webpEncode: canvasEncodes('image/webp'),
     avifEncode: canvasEncodes('image/avif'),
   };
 
   const codecs: Snapshot['codecs'] = {};
   const video = document.createElement('video');
-  const recorder = typeof MediaRecorder === 'function' ? MediaRecorder : null;
+  const recorder = (typeof MediaRecorder !== 'undefined' && isFunction(MediaRecorder)) ? MediaRecorder : null;
   for (const id of Object.keys(CODECS).filter(
     (key): key is keyof typeof CODECS => Object.hasOwn(CODECS, key),
   )) {
@@ -120,7 +120,7 @@ function probeStable() {
 }
 
 function pointerKind(): Snapshot['pointer'] {
-  if (typeof matchMedia !== 'function') return null;
+  if ((typeof matchMedia === 'undefined' || !isFunction(matchMedia))) return null;
   if (media('(pointer: fine)')) return 'fine';
   if (media('(pointer: coarse)')) return 'coarse';
   if (media('(pointer: none)')) return 'none';
@@ -131,7 +131,7 @@ export function collect(now = new Date()): Snapshot {
   const nav = navigator;
   const { features, codecs, gpu } = probeStable();
   const resolved = Intl.DateTimeFormat().resolvedOptions();
-  const hoverKnown = typeof matchMedia === 'function';
+  const hoverKnown = (typeof matchMedia !== 'undefined' && isFunction(matchMedia));
   return {
     screen: {
       width: screen.width,
@@ -161,9 +161,9 @@ export function collect(now = new Date()): Snapshot {
       dateStyle: 'full',
       timeStyle: 'short',
     }).format(now),
-    cores: typeof nav.hardwareConcurrency === 'number' ? nav.hardwareConcurrency : null,
+    cores: isNumber(nav.hardwareConcurrency) ? nav.hardwareConcurrency : null,
     memoryGb:
-      'deviceMemory' in nav && typeof nav.deviceMemory === 'number' ? nav.deviceMemory : null,
+      'deviceMemory' in nav && isNumber(nav.deviceMemory) ? nav.deviceMemory : null,
     touchPoints: nav.maxTouchPoints ?? 0,
     gpu,
     cookies: nav.cookieEnabled,

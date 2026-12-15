@@ -2,6 +2,7 @@ import { createCanvas, releaseCanvas, type CanvasLike } from '@/lib/files';
 import { code } from '@/lib/strings';
 import { lidRow, type Circle, type FramePlan, type Rect } from './layout';
 import { fitText } from './text';
+import { isNumber } from '@/lib/guards';
 
 export type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
@@ -58,7 +59,7 @@ interface Corners { tl: number; tr: number; br: number; bl: number }
 export function traceRoundRect(context: Context2D, rect: Rect, radius: number | Corners): void {
   const limit = Math.max(0, Math.min(rect.width, rect.height) / 2);
   const r =
-    typeof radius === 'number' ? { tl: radius, tr: radius, br: radius, bl: radius } : radius;
+    isNumber(radius) ? { tl: radius, tr: radius, br: radius, bl: radius } : radius;
   const tl = Math.min(limit, Math.max(0, r.tl));
   const tr = Math.min(limit, Math.max(0, r.tr));
   const br = Math.min(limit, Math.max(0, r.br));

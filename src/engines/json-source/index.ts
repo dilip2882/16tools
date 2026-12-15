@@ -1,3 +1,4 @@
+import { isNumber } from '@/lib/guards';
 /**
  * JSON source engine: a strict RFC 8259 parser that keeps track of where
  * everything is.
@@ -234,7 +235,7 @@ export function excerptAt(
 
 /** Appends a key or index to a JSON path in the `$.a.b[0]` notation. */
 export function childPath(parent: string, key: string | number): string {
-  if (typeof key === 'number') return `${parent}[${key}]`;
+  if (isNumber(key)) return `${parent}[${key}]`;
   return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key)
     ? `${parent}.${key}`
     : `${parent}[${JSON.stringify(key)}]`;

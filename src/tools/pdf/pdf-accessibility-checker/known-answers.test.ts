@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { inspectAccessibility } from '@/engines/pdf-inspect';
 import meta from './meta';
 import { buildReadout, runChecks, type CheckId, type Finding, type Status } from './logic';
+import { isString } from '@/lib/guards';
 
 const latin1 = (text: string) => Uint8Array.from(text, (c) => c.charCodeAt(0) & 255);
 
@@ -43,7 +44,7 @@ function encryptedObjectStreamPdf(): Uint8Array {
   };
   for (const [num, body] of plain) {
     offsets.set(num, offset);
-    if (typeof body === 'string') {
+    if (isString(body)) {
       push(latin1(`${num} 0 obj\n${body}\nendobj\n`));
     } else {
       push(latin1(`${num} 0 obj\n<< ${body.dict} /Length ${body.data.length} >>\nstream\n`));
@@ -92,10 +93,10 @@ function pdf(objects: Obj[], trailer = ''): Uint8Array {
   };
   objects.forEach((object, index) => {
     offsets.push(offset);
-    if (typeof object === 'string') {
+    if (isString(object)) {
       add(latin1(`${index + 1} 0 obj\n${object}\nendobj\n`));
     } else {
-      const data = typeof object.stream === 'string' ? latin1(object.stream) : object.stream;
+      const data = isString(object.stream) ? latin1(object.stream) : object.stream;
       add(latin1(`${index + 1} 0 obj\n<< ${object.dict} /Length ${data.length} >>\nstream\n`));
       add(data);
       add(latin1('\nendstream\nendobj\n'));

@@ -28,6 +28,7 @@
  */
 import { ToolError, throwIfAborted } from '@/lib/errors';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /** The engine's messages, so a tool's tests can assert the words a person sees. */
 export const messages = s;
@@ -251,7 +252,7 @@ function decodeMeta(bytes: Uint8Array): Meta {
   }
   if (!isMetaEnvelope(parsed)) throw new ToolError(s.badMetadata);
   if (parsed.kind === 'text') return { kind: 'text' };
-  if (parsed.kind === 'file' && typeof parsed.name === 'string' && typeof parsed.type === 'string') {
+  if (parsed.kind === 'file' && isString(parsed.name) && isString(parsed.type)) {
     return { kind: 'file', name: parsed.name, type: parsed.type };
   }
   throw new ToolError(s.badMetadata);

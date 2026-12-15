@@ -11,6 +11,7 @@
  */
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
+import { isNumber } from '@/lib/guards';
 
 export type Delimiter = 'auto' | 'comma' | 'semicolon' | 'tab' | 'pipe';
 export type DelimiterName = Exclude<Delimiter, 'auto'>;
@@ -126,7 +127,7 @@ export async function csvToJson(csv: string, options: CsvReadOptions): Promise<C
   const fatal = parsed.errors.find((error) => error.type === 'Quotes');
   if (fatal) {
     throw new ToolError(s.quotingProblem, {
-      detail: s.quotingDetail(fatal.message, typeof fatal.row === 'number' ? fatal.row + 1 : null),
+      detail: s.quotingDetail(fatal.message, isNumber(fatal.row) ? fatal.row + 1 : null),
     });
   }
 

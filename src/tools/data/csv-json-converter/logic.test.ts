@@ -7,6 +7,7 @@ import {
   uniqueHeaders,
   type CsvJsonOptions,
 } from './logic';
+import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
 
 const toJson: CsvJsonOptions = {
   direction: 'csv-to-json',
@@ -244,8 +245,8 @@ describe('csvToJson', () => {
 
 const cell = (item: unknown): string => {
   if (item === null || item === undefined) return '';
-  if (typeof item === 'object') return JSON.stringify(item);
-  if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') {
+  if (isObject(item)) return JSON.stringify(item);
+  if (isString(item) || isNumber(item) || isBoolean(item)) {
     return String(item);
   }
   return '';

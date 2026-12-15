@@ -7,6 +7,7 @@
  */
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
+import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
 
 export interface El {
   readonly name: string;
@@ -91,7 +92,7 @@ function toElements(nodes: unknown, part: string): El[] {
     const frame = stack.pop() as { nodes: unknown[]; parent: El; depth: number };
     if (frame.depth > MAX_XML_DEPTH) throw new ToolError(s.xmlTooDeep(part));
     for (const node of frame.nodes) {
-      if (!node || typeof node !== 'object') continue;
+      if (!isObject(node)) continue;
       const record = node as OrderedNode;
       for (const key of Object.keys(record)) {
         if (key === ':@') continue;
@@ -99,7 +100,7 @@ function toElements(nodes: unknown, part: string): El[] {
         if (key === '#text') {
           const text = value ?? '';
           frame.parent.text += decodeEntities(
-            typeof text === 'string' || typeof text === 'number' || typeof text === 'boolean'
+            isString(text) || isNumber(text) || isBoolean(text)
               ? String(text)
               : '',
           );
@@ -107,11 +108,11 @@ function toElements(nodes: unknown, part: string): El[] {
         }
         const attrs: Record<string, string> = Object.create(null) as Record<string, string>;
         const rawAttrs = record[':@'];
-        if (rawAttrs && typeof rawAttrs === 'object') {
+        if (isObject(rawAttrs)) {
           for (const [name, attr] of Object.entries(rawAttrs as Record<string, unknown>)) {
             const text = attr ?? '';
             attrs[name] = decodeEntities(
-              typeof text === 'string' || typeof text === 'number' || typeof text === 'boolean'
+              isString(text) || isNumber(text) || isBoolean(text)
                 ? String(text)
                 : '',
             );

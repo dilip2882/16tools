@@ -1,5 +1,6 @@
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 /** pdf.js image kinds (its `ImageKind`): how decoded pixels are packed. */
 export const IMAGE_KIND = { gray1bpp: 1, rgb24: 2, rgba32: 3 } as const;
@@ -43,7 +44,7 @@ export function findImageOps(
     const args = argsArray[i];
     const first = Array.isArray(args) ? args[0] : undefined;
     if (fn === ops.paintImageXObject || fn === ops.paintImageXObjectRepeat) {
-      if (typeof first === 'string' && !seen.has(first)) {
+      if (isString(first) && !seen.has(first)) {
         seen.add(first);
         refs.push({ kind: 'object', id: first });
       }
@@ -60,8 +61,8 @@ export function isDecodedImage(value: unknown): value is DecodedImage {
   const width = value.width;
   const height = value.height;
   return (
-    typeof width === 'number' &&
-    typeof height === 'number' &&
+    isNumber(width) &&
+    isNumber(height) &&
     Number.isInteger(width) &&
     Number.isInteger(height) &&
     width > 0 &&

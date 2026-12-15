@@ -1,5 +1,6 @@
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
+import { isNumber } from '@/lib/guards';
 
 /*
  * Semantic Versioning 2.0.0, with npm's range syntax and npm's rules for bumping and for
@@ -104,7 +105,7 @@ function compareNumbers(a: number, b: number): number {
 }
 
 function isNumericId(id: Identifier): boolean {
-  return typeof id === 'number' || DIGITS.test(id);
+  return isNumber(id) || DIGITS.test(id);
 }
 
 /** Digits with no leading zeros order by length first, then character by character. */
@@ -210,9 +211,9 @@ function stepPrerelease(current: Identifier[], preid: string): Identifier[] {
   } else {
     next = [...current];
     let i = next.length - 1;
-    while (i >= 0 && typeof next[i] !== 'number') i--;
+    while (i >= 0 && !isNumber(next[i])) i--;
     const part = i >= 0 ? next[i] : undefined;
-    if (typeof part === 'number') next[i] = bumpNumber(part, s.partPrerelease);
+    if (isNumber(part)) next[i] = bumpNumber(part, s.partPrerelease);
     else next.push(0);
   }
   if (preid) {
@@ -223,7 +224,7 @@ function stepPrerelease(current: Identifier[], preid: string): Identifier[] {
       next[0] !== undefined &&
       firstId !== undefined &&
       compareIdentifiers(next[0], firstId) === 0 &&
-      typeof next[1] === 'number';
+      isNumber(next[1]);
     if (!sameLabel) next = [...ids, 0];
   }
   return next;

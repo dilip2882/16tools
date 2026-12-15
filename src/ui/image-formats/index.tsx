@@ -16,6 +16,7 @@ import {
 } from '@/lib/files';
 import { s } from '@/strings/ui/image-formats';
 import { Notice, useToolRuntime } from '@/ui';
+import { isString } from '@/lib/guards';
 
 /**
  * The formats this browser writes, or null for the moment before the first probe answers (and
@@ -81,7 +82,7 @@ export function useWritableFormat<F extends Fields>(
       const type = typeOf[option.value];
       if (type && !writable.includes(type)) unwritable.push(type);
     }
-    const askedType = typeof asked === 'string' ? typeOf[asked] : null;
+    const askedType = isString(asked) ? typeOf[asked] : null;
     const used = narrowed.options.find((option) => option.value === narrowed.default);
     const replaced =
       askedType && !writable.includes(askedType) && used

@@ -3,6 +3,7 @@ import { ToolError } from '@/lib/errors';
 import type { Tone } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /** A parsed amount: an exact decimal string for the formatter, and its value as a number. */
 export interface Amount { decimal: string; value: number }
@@ -95,7 +96,7 @@ function currencyCode(raw: string): string {
   if (code === '') throw new ToolError(s.enterCurrency);
   if (!/^[A-Z]{3}$/.test(code)) throw new ToolError(s.badCurrency(raw.trim()));
   const supported =
-    typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('currency') : null;
+    isFunction(Intl.supportedValuesOf) ? Intl.supportedValuesOf('currency') : null;
   if (supported && !supported.includes(code)) throw new ToolError(s.unknownCurrency(code));
   return code;
 }

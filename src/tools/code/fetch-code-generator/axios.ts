@@ -16,6 +16,7 @@ import { code } from '@/lib/strings';
 import type { Generated } from './logic';
 import type { Inputs } from './options';
 import { s } from './strings';
+import { isObject } from '@/lib/guards';
 
 const LIST = ', ';
 const CONTENT_TYPE = code`Content-Type`;
@@ -45,7 +46,7 @@ function dataExpression(body: RequestBody, headers: Header[], notes: string[]): 
     return jsString(body.text);
   }
   // Axios serialises an object or array itself and labels it as JSON.
-  if (typeof body.value === 'object' && body.value !== null && !hasUnsafeIntegers(body.raw)) {
+  if (isObject(body.value) && !hasUnsafeIntegers(body.raw)) {
     return jsonToJs(body.raw);
   }
   if (!hasType) headers.push({ name: CONTENT_TYPE, value: code`application/json` });

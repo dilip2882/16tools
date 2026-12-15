@@ -11,6 +11,7 @@ import {
 import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 export const SEPARATORS: Record<Options['separator'], string> = {
   dot: '.',
@@ -30,7 +31,7 @@ export function writePath(segments: readonly PathSegment[], style: PathStyle): s
   if (style.notation === 'dot') return segments.map(String).join(style.separator);
   let path = '';
   for (const segment of segments) {
-    if (typeof segment === 'number') path += `[${segment}]`;
+    if (isNumber(segment)) path += `[${segment}]`;
     else if (IDENTIFIER.test(segment)) path += path ? `.${segment}` : segment;
     else path += `[${JSON.stringify(segment)}]`;
   }
@@ -123,7 +124,7 @@ export function flatten(root: JsonValue, style: PathStyle): FlattenResult {
         empty = false;
         if (
           style.notation === 'dot' &&
-          typeof key === 'string' &&
+          isString(key) &&
           (key.includes(style.separator) || INDEX.test(key))
         ) {
           ambiguous++;
@@ -160,10 +161,10 @@ const put = (
 
 const get = (container: JsonValue[] | JsonObject, segment: PathSegment, key: string) => {
   if (isJsonArray(container)) {
-    if (typeof segment !== 'number') return conflict(key);
+    if (!isNumber(segment)) return conflict(key);
     return segment in container ? container[segment] : undefined;
   }
-  if (typeof segment === 'number') return conflict(key);
+  if (isNumber(segment)) return conflict(key);
   return container.get(segment);
 };
 
@@ -181,14 +182,14 @@ export function unflatten(flat: JsonValue, style: PathStyle): UnflattenResult {
     const segments = readPath(key, style);
     if (!segments) throw new ToolError(s.badPath(key), { detail: s.badPathDetail });
     if (segments.length > MAX_DEPTH) throw new ToolError(s.tooDeep(key));
-    if (segments.some((segment) => typeof segment === 'number' && segment > maxIndex)) {
+    if (segments.some((segment) => isNumber(segment) && segment > maxIndex)) {
       throw new ToolError(s.hugeIndex(key), { detail: s.hugeIndexDetail });
     }
     parsed.push([key, segments, value]);
   }
   const first = parsed[0]?.[1][0];
   const make = (segment: PathSegment | undefined): JsonValue[] | JsonObject => {
-    if (typeof segment !== 'number') return new Map();
+    if (!isNumber(segment)) return new Map();
     const array: JsonValue[] = [];
     arrays.push(array);
     return array;

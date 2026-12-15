@@ -4,6 +4,7 @@ import { inspectFile, identify } from './logic';
 import { readFacts, utcDate } from './metadata';
 import { compareExtension, detectType, TYPES } from './signatures';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 const enc = new TextEncoder();
 
@@ -13,8 +14,8 @@ const text = (value: string, complete = true) => detect(enc.encode(value), undef
 function bytes(...parts: (number | string | number[] | Uint8Array)[]): Uint8Array {
   const out: number[] = [];
   for (const part of parts) {
-    if (typeof part === 'number') out.push(part);
-    else if (typeof part === 'string') for (const ch of part) out.push(ch.charCodeAt(0));
+    if (isNumber(part)) out.push(part);
+    else if (isString(part)) for (const ch of part) out.push(ch.charCodeAt(0));
     else out.push(...part);
   }
   return new Uint8Array(out);

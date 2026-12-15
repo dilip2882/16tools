@@ -9,6 +9,7 @@ import type { PDFDocument, PDFField, PDFFont, PDFObject, PDFRef } from 'pdf-lib'
 import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isBoolean, isString } from '@/lib/guards';
 
 export type FormFieldKind =
   'text' | 'checkbox' | 'radio' | 'dropdown' | 'list' | 'button' | 'signature';
@@ -318,7 +319,7 @@ function setValue(lib: PdfLib, field: PDFField, fill: FieldFill): void {
   const { name, value } = fill;
   const wrong = () => new ToolError(s.wrongValue(name));
   if (field instanceof lib.PDFTextField) {
-    if (typeof value !== 'string' && value !== null) throw wrong();
+    if (!isString(value) && value !== null) throw wrong();
     let text = value ?? '';
     if (!field.isMultiline()) text = text.replaceAll(/\r\n|[\r\n]/g, ' ');
     const max = field.getMaxLength();
@@ -326,16 +327,16 @@ function setValue(lib: PdfLib, field: PDFField, fill: FieldFill): void {
     if (max !== undefined && text.length > max) throw new ToolError(s.tooLong(name, max));
     field.setText(text === '' ? undefined : text);
   } else if (field instanceof lib.PDFCheckBox) {
-    if (typeof value !== 'boolean') throw wrong();
+    if (!isBoolean(value)) throw wrong();
     if (value) field.check();
     else field.uncheck();
   } else if (field instanceof lib.PDFRadioGroup) {
-    if (typeof value !== 'string' && value !== null) throw wrong();
+    if (!isString(value) && value !== null) throw wrong();
     if (value === null || value === '') field.clear();
     else if (!field.getOptions().includes(value)) throw new ToolError(s.notAnOption(name, value));
     else field.select(value);
   } else if (field instanceof lib.PDFDropdown) {
-    if (typeof value !== 'string' && value !== null) throw wrong();
+    if (!isString(value) && value !== null) throw wrong();
     if (value === null || value === '') field.clear();
     else if (!field.isEditable() && !field.getOptions().includes(value)) {
       throw new ToolError(s.notAnOption(name, value));

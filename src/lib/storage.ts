@@ -1,3 +1,12 @@
+import {
+  isBigInt,
+  isBoolean,
+  isFunction,
+  isNumber,
+  isObject,
+  isString,
+  isSymbol,
+} from '@/lib/guards';
 /**
  * Small JSON stores on top of localStorage that React can subscribe to.
  * Reads are tolerant: missing, blocked or corrupt storage yields the fallback.
@@ -125,7 +134,7 @@ export function createStore<T>(
     get: () => (typeof window === 'undefined' ? fallback : read()),
     set(next) {
       if (typeof window === 'undefined') return false;
-      const value = typeof next === 'function' ? (next as (current: T) => T)(read()) : next;
+      const value = isFunction(next) ? (next as (current: T) => T)(read()) : next;
       const raw = JSON.stringify(value);
       cachedValue = value;
       let saved = true;
@@ -182,8 +191,18 @@ function fits(value: unknown, model: unknown): boolean {
   if (model === null || model === undefined) return true;
   if (value === null) return false;
   if (Array.isArray(model)) return Array.isArray(value);
-  if (typeof model !== typeof value) return false;
-  if (typeof model !== 'object' || Array.isArray(value)) return typeof model !== 'object';
+  if (
+    isString(model) !== isString(value) ||
+    isNumber(model) !== isNumber(value) ||
+    isBoolean(model) !== isBoolean(value) ||
+    isBigInt(model) !== isBigInt(value) ||
+    isSymbol(model) !== isSymbol(value) ||
+    isFunction(model) !== isFunction(value) ||
+    isObject(model) !== isObject(value)
+  ) {
+    return false;
+  }
+  if (!isObject(model) || Array.isArray(value)) return !isObject(model);
   const object = value as Record<string, unknown>;
   return Object.entries(model as Record<string, unknown>).every(
     ([key, item]) => (Object.hasOwn(object, key) || item === undefined) && fits(object[key], item),

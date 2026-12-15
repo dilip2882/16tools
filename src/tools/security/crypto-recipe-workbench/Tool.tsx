@@ -80,6 +80,7 @@ import {
 import { fields } from './options';
 import type { RecipeWorkerApi } from './recipe.worker';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 /*
  * The steps are a list the person builds, which no shell's fixed fields can
@@ -817,7 +818,7 @@ function ParamControl({
     return (
       <Select
         label={param.label}
-        value={typeof value === 'string' ? value : param.default}
+        value={isString(value) ? value : param.default}
         onChange={onChange}
         options={param.options}
         hint={param.help}
@@ -828,7 +829,7 @@ function ParamControl({
     return (
       <NumberInput
         label={param.label}
-        value={typeof value === 'number' ? value : param.default}
+        value={isNumber(value) ? value : param.default}
         onChange={onChange}
         min={param.min}
         max={param.max}
@@ -843,7 +844,7 @@ function ParamControl({
     <div className="flex items-end gap-1">
       <TextInput
         label={param.label}
-        value={typeof value === 'string' ? value : ''}
+        value={isString(value) ? value : ''}
         onChange={onChange}
         mono={param.mono}
         hint={param.help}

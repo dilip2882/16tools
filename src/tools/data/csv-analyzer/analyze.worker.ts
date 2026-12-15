@@ -1,12 +1,13 @@
 import { exposeWorker } from '@/lib/worker';
 import { createAnalyzer } from './logic';
 import type { Options } from './options';
+import { isString } from '@/lib/guards';
 
 const analyze = createAnalyzer();
 
 const api = {
   async analyze(input: string | Blob, options: Options) {
-    return analyze(typeof input === 'string' ? input : await input.text(), options);
+    return analyze(isString(input) ? input : await input.text(), options);
   },
 };
 

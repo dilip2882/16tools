@@ -44,6 +44,7 @@ import {
 } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /*
  * A custom layout on the media-capture engine: the microphone and the camera
@@ -63,7 +64,7 @@ interface DeviceSource {
 
 async function readDevices(): Promise<Devices> {
   const media = (navigator as { mediaDevices?: DeviceSource }).mediaDevices;
-  if (typeof media?.enumerateDevices !== 'function') return NO_DEVICES;
+  if (!isFunction(media?.enumerateDevices)) return NO_DEVICES;
   try {
     const infos = await media.enumerateDevices();
     return { ...sortDevices(infos), speakers: sortSpeakers(infos) };
@@ -341,7 +342,7 @@ export default function MicCameraTest() {
     const frame =
       video && video.videoWidth > 0 ? { width: video.videoWidth, height: video.videoHeight } : null;
     const capabilities =
-      track && typeof track.getCapabilities === 'function'
+      track && isFunction(track.getCapabilities)
         ? (track.getCapabilities() as TrackCapabilities)
         : null;
     setCamReport(

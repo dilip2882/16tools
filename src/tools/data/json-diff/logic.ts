@@ -16,6 +16,7 @@ import { formatNumber } from '@/lib/format';
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
+import { isBoolean, isString } from '@/lib/guards';
 
 export type ChangeKind = 'added' | 'removed' | 'changed';
 
@@ -48,8 +49,8 @@ function createKeyCache(): (value: JsonValue) => string {
   const cache = new WeakMap<object, string>();
   const keyOf = (value: JsonValue): string => {
     if (value === null) return 'null';
-    if (typeof value === 'boolean') return value ? 'true' : 'false';
-    if (typeof value === 'string') return JSON.stringify(value);
+    if (isBoolean(value)) return value ? 'true' : 'false';
+    if (isString(value)) return JSON.stringify(value);
     const cached = cache.get(value);
     if (cached !== undefined) return cached;
     let result: string;

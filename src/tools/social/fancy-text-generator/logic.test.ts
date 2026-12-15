@@ -18,7 +18,7 @@ describe('stylesIn', () => {
 
   it('gives every non-empty group a label and every style a name', () => {
     for (const group of GROUPS) expect(stylesIn(group).length).toBeGreaterThan(0);
-    for (const style of STYLE_IDS) expect(typeof s[style]).toBe('string');
+    for (const style of STYLE_IDS) expect(s[style]).toBeTypeOf('string');
   });
 
   it('builds the groups the style routes open on', () => {

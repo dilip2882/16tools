@@ -9,6 +9,7 @@ import type { Readout } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
+import { isObject } from '@/lib/guards';
 
 /** Recordings live in memory, so they are capped. Either cap stops cleanly and keeps the recording. */
 export const MAX_RECORDING_MS = 60 * 60_000;
@@ -36,7 +37,7 @@ export function shouldRetryWithoutAudio(error: unknown, askedForAudio: boolean):
   if (!askedForAudio) return false;
   const cause = error instanceof Error && error.cause !== undefined ? error.cause : error;
   const name =
-    cause && typeof cause === 'object' && 'name' in cause
+    isObject(cause) && 'name' in cause
       ? String((cause as { name: unknown }).name)
       : '';
   return name === 'TypeError' || name === 'NotSupportedError' || name === 'OverconstrainedError';

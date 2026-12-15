@@ -2,6 +2,7 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import type { Inputs } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /** Each code and the specification that defines it. The words for each live in strings.ts. */
 const CODES: readonly [number, string][] = [
@@ -81,7 +82,7 @@ export interface StatusCode {
 function word(prefix: 'n' | 'm' | 'u' | 'c', status: number): string {
   const key = code`${prefix}${status}`;
   const found = Object.entries(s).find(([entry]) => entry === key);
-  return typeof found?.[1] === 'string' ? found[1] : '';
+  return isString(found?.[1]) ? found[1] : '';
 }
 
 /** Every code, read from the strings table each time so a change of language applies. */

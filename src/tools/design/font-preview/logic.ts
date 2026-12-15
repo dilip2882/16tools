@@ -3,6 +3,7 @@ import { formatNumber } from '@/lib/format';
 import type { Readout, ReadoutRow } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isFiniteNumber, isNumber, isObject, isString } from '@/lib/guards';
 
 export type FontFormat = 'ttf' | 'otf' | 'woff' | 'woff2';
 
@@ -90,17 +91,17 @@ export function detectFormat(bytes: Uint8Array): FontFormat {
 }
 
 const finite = (value: unknown): number =>
-  typeof value === 'number' && Number.isFinite(value) ? value : 0;
+  isFiniteNumber(value) ? value : 0;
 
 /** The English entry of a name record, or the first entry in any language. */
 function pickName(record: unknown): string | null {
-  if (record === null || typeof record !== 'object') return null;
+  if (!isObject(record)) return null;
   const entries = record as Record<string, unknown>;
   const english = entries.en;
   const value =
-    typeof english === 'string'
+    isString(english)
       ? english
-      : Object.values(entries).find((entry): entry is string => typeof entry === 'string');
+      : Object.values(entries).find((entry): entry is string => isString(entry));
   if (value === undefined) return null;
   const clean = value.replaceAll('\0', '').trim();
   if (!clean) return null;
@@ -108,7 +109,7 @@ function pickName(record: unknown): string | null {
 }
 
 function read(object: unknown, key: string): unknown {
-  if (object === null || typeof object !== 'object') return undefined;
+  if (!isObject(object)) return undefined;
   try {
     return Reflect.get(object, key);
   } catch {
@@ -155,16 +156,16 @@ export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
 
   const rawFeatures = read(font, 'availableFeatures');
   const features = Array.isArray(rawFeatures)
-    ? [...new Set(rawFeatures.filter((tag): tag is string => typeof tag === 'string'))].toSorted()
+    ? [...new Set(rawFeatures.filter((tag): tag is string => isString(tag)))].toSorted()
     : [];
 
   const rawAxes = read(font, 'variationAxes');
   const axes: FontAxis[] = [];
-  if (rawAxes && typeof rawAxes === 'object') {
+  if (isObject(rawAxes)) {
     for (const [tag, axis] of Object.entries(rawAxes as Record<string, unknown>)) {
       axes.push({
         tag,
-        name: typeof read(axis, 'name') === 'string' ? String(read(axis, 'name')) : tag,
+        name: isString(read(axis, 'name')) ? String(read(axis, 'name')) : tag,
         min: finite(read(axis, 'min')),
         default: finite(read(axis, 'default')),
         max: finite(read(axis, 'max')),
@@ -175,7 +176,7 @@ export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
   const os2 = read(font, 'OS/2');
   const osNumber = (key: string) => {
     const value = read(os2, key);
-    return typeof value === 'number' && Number.isFinite(value) ? value : null;
+    return isFiniteNumber(value) ? value : null;
   };
 
   return {
@@ -204,8 +205,8 @@ export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
 
 /** fontkit decodes fsType either as a number or as an object of named flags. */
 function fsTypeBits(value: unknown): number | null {
-  if (typeof value === 'number') return value;
-  if (value === null || typeof value !== 'object') return null;
+  if (isNumber(value)) return value;
+  if (!isObject(value)) return null;
   const flag = (key: string) => read(value, key) === true;
   return (
     (flag('noEmbedding') ? 0x2 : 0) |

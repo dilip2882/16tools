@@ -11,6 +11,7 @@ import { ToolError } from '@/lib/errors';
 import type { Readout, ReadoutRow, ReadoutSection } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /** The file extension each format is saved with. */
 export const EXTENSION: Readonly<Record<ImageFormat, string>> = {
@@ -172,8 +173,8 @@ function recognise(bytes: Uint8Array): SniffResult | null {
 export function decodeImageText(text: string): Decoded | null {
   if (!text.trim()) return null;
   const { payload, declared } = unwrap(text);
-  const percentEncoded = typeof payload !== 'string';
-  const bytes = typeof payload === 'string' ? base64ToBytes(payload) : new Uint8Array(payload);
+  const percentEncoded = !isString(payload);
+  const bytes = isString(payload) ? base64ToBytes(payload) : new Uint8Array(payload);
   if (bytes.length === 0) throw new ToolError(s.empty, { detail: s.emptyDetail });
   const sniffed = recognise(bytes);
   if (!sniffed) {

@@ -10,6 +10,7 @@ import { buildSignature, toHtml, toPlainText, type SigNode } from './logic';
 import type { Options } from './options';
 import { fields } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 const REACT_ATTRIBUTES = new Map<string, string>([
   ["cellpadding", 'cellPadding'],
@@ -27,7 +28,7 @@ function cssObject(style: Readonly<Record<string, string>> | undefined): CSSProp
 
 /** Renders the signature tree as React elements; text is escaped by React. */
 function render(node: SigNode | string, key: number): ReactNode {
-  if (typeof node === 'string') return node;
+  if (isString(node)) return node;
   const style = cssObject(node.style);
   if (node.tag === 'img') {
     // Images are hosted elsewhere and this page loads nothing from other sites,

@@ -4,6 +4,7 @@ import { parseJsonSource } from '@/engines/json-source';
 import { parseTable, type DelimiterChoice } from '@/engines/csv-table';
 import { MAX_CELLS } from './html';
 import { s } from './strings';
+import { isBoolean, isNumber, isRecord, isString } from '@/lib/guards';
 
 /** Column alignment as a Markdown separator row writes it; null when none is given. */
 export type Alignment = 'left' | 'center' | 'right' | null;
@@ -113,13 +114,11 @@ export const MAX_JSON_DEPTH = 500;
 
 function cellFromJson(value: unknown): string {
   if (value === null || value === undefined) return '';
-  if (typeof value === 'string') return value;
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (isString(value)) return value;
+  if (isNumber(value) || isBoolean(value)) return String(value);
   return JSON.stringify(value);
 }
 
-const isObject = (item: unknown): item is Record<string, unknown> =>
-  typeof item === 'object' && item !== null && !Array.isArray(item);
 
 /**
  * An array of objects (the keys, in the order first seen, become the header row) or an array of
@@ -137,9 +136,9 @@ export function readJson(text: string): ReadTable {
   if (value.length === 0) throw new ToolError(s.empty);
 
   value.forEach((item, index) => {
-    if (!isObject(item) && !Array.isArray(item)) throw new ToolError(s.jsonBadRow(index + 1));
+    if (!isRecord(item) && !Array.isArray(item)) throw new ToolError(s.jsonBadRow(index + 1));
   });
-  const objects = value.filter(isObject);
+  const objects = value.filter(isRecord);
   if (objects.length > 0 && objects.length !== value.length) {
     throw new ToolError(s.jsonMixedRows);
   }

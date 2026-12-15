@@ -24,6 +24,7 @@ import {
   type ResultBarStatus,
 } from '@/ui';
 import type { FileHeadline } from './FileConverterShell';
+import { isObject, isString } from '@/lib/guards';
 
 export type QueueItemStatus = 'idle' | 'working' | 'done' | 'error';
 
@@ -270,10 +271,10 @@ export default function FileConverterQueue({
           allOutputs,
         )
       : null;
-  const toldHeadline = typeof told === 'string' ? told : told?.headline;
+  const toldHeadline = isString(told) ? told : told?.headline;
   const headline = toldHeadline || ownHeadline;
   // A tool that words only the headline keeps the shell's account of the sizes.
-  const toldDetail = typeof told === 'object' ? told?.detail : undefined;
+  const toldDetail = isObject(told) ? told.detail : undefined;
   const detail = toldHeadline && toldDetail !== undefined ? toldDetail : ownDetail;
 
   return (

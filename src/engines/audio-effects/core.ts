@@ -1,6 +1,7 @@
 import type { AudioData } from '@/engines/audio-buffer';
 import { throwIfAborted, ToolError } from '@/lib/errors';
 import { s } from './strings';
+import { isNumber } from '@/lib/guards';
 
 /** Frames processed between two looks at the abort signal and two progress reports. */
 export const BLOCK = 32_768;
@@ -33,7 +34,7 @@ export function ticker(context: RunContext | undefined, total: number): (done: n
 
 /** Throws the given message unless `value` is a number from `min` to `max` (NaN is refused). */
 export function inRange(value: unknown, min: number, max: number, message: string): number {
-  if (typeof value !== 'number' || !(value >= min && value <= max)) throw new ToolError(message);
+  if (!isNumber(value) || !(value >= min && value <= max)) throw new ToolError(message);
   return value;
 }
 

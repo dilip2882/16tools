@@ -5,6 +5,7 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /** Rows listed in the table; the count above it is always the full one. */
 export const MAX_ROWS = 250;
@@ -234,11 +235,11 @@ export function evaluateXPath(xml: string, options: Options): Evaluation {
   if (defaultPrefix && !NCNAME.test(defaultPrefix)) {
     throw new ToolError(s.badPrefix(defaultPrefix));
   }
-  if (typeof DOMParser !== 'function' || typeof XMLSerializer !== 'function') {
+  if ((typeof DOMParser === 'undefined' || !isFunction(DOMParser)) || (typeof XMLSerializer === 'undefined' || !isFunction(XMLSerializer))) {
     throw new ToolError(s.noXPath);
   }
   const doc = parseDocument(xml);
-  if (typeof doc.evaluate !== 'function') throw new ToolError(s.noXPath);
+  if (!isFunction(doc.evaluate)) throw new ToolError(s.noXPath);
 
   const { map, defaultNamespace, conflicts } = collectNamespaces(doc);
   if (defaultPrefix && defaultNamespace && !map.has(defaultPrefix)) {

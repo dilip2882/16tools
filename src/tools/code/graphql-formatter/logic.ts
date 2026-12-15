@@ -3,6 +3,7 @@ import { ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
+import { isNumber, isObject, isString } from '@/lib/guards';
 
 const loadGraphql = lazyLib(async () => {
   const [graphql, { validateSDL }] = await Promise.all([
@@ -44,8 +45,8 @@ function readError(error: unknown): ToolError | undefined {
   if (isStackOverflow(error)) {
     return new ToolError(s.tooDeep, { detail: s.tooDeepDetail, cause: error });
   }
-  if (typeof error !== 'object' || error === null) return undefined;
-  if (!('message' in error) || typeof error.message !== 'string') return undefined;
+  if (!isObject(error)) return undefined;
+  if (!('message' in error) || !isString(error.message)) return undefined;
   if (!('locations' in error) || !Array.isArray(error.locations)) return undefined;
   const message = error.message;
   if (/more than \d+ tokens/.test(message)) {
@@ -54,12 +55,11 @@ function readError(error: unknown): ToolError | undefined {
   const location: unknown = error.locations[0];
   const reason = reasonOf(message);
   const position =
-    typeof location === 'object' &&
-    location !== null &&
+    isObject(location) &&
     'line' in location &&
-    typeof location.line === 'number' &&
+    isNumber(location.line) &&
     'column' in location &&
-    typeof location.column === 'number'
+    isNumber(location.column)
       ? { line: location.line, column: location.column }
       : null;
   return new ToolError(s.invalid, {

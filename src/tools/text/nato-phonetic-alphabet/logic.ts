@@ -2,6 +2,7 @@ import type { Tone } from '@/lib/readout';
 import type { Options } from './options';
 import { DECODE, keyOf, LETTERS, PLAIN_DIGITS, RADIO_DIGITS } from './alphabet';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 export interface Translation { output: string; notice?: { tone: Tone; text: string } }
 
@@ -17,7 +18,7 @@ function characters(word: string): string[] {
   if (/^[\x00-\x7F]*$/.test(word)) return word.split('');
   if (segmenter === undefined) {
     segmenter =
-      typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+      typeof Intl !== 'undefined' && isFunction(Intl.Segmenter)
         ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
         : null;
   }

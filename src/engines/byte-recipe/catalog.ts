@@ -8,6 +8,7 @@ import { bytesToHex, randomBytes } from '@/engines/secure-random';
 import { ToolError } from '@/lib/errors';
 import { formatBytes, formatNumber } from '@/lib/format';
 import { s } from './strings';
+import { isBoolean, isFunction, isNumber, isRecord, isString } from '@/lib/guards';
 
 export type OperationCategory =
   | 'encode'
@@ -144,7 +145,7 @@ const PASSWORD_CHARS = 1024;
 
 function text(values: ParamValues, name: string): string {
   const value = values[name];
-  return typeof value === 'string' ? value : '';
+  return isString(value) ? value : '';
 }
 
 /** A ToolError's message and detail as one sentence pair. */
@@ -701,7 +702,7 @@ export function randomParamHex(
   const param = operation.params.find((candidate) => candidate.name === name);
   if (!param || param.kind !== 'text' || param.randomBytes === undefined) return null;
   const count =
-    typeof param.randomBytes === 'function' ? param.randomBytes(values) : param.randomBytes;
+    isFunction(param.randomBytes) ? param.randomBytes(values) : param.randomBytes;
   return bytesToHex(randomBytes(count));
 }
 
@@ -712,7 +713,7 @@ export function hasSecrets(steps: readonly RecipeStep[]): boolean {
       (param) =>
         param.kind === 'text' &&
         param.secret === true &&
-        typeof step.params[param.name] === 'string' &&
+        isString(step.params[param.name]) &&
         step.params[param.name] !== '',
     ),
   );
@@ -744,14 +745,14 @@ export function paramProblem(param: ParamSpec, value: ParamValue | undefined): s
       : s.paramChoice(param.label);
   }
   if (param.kind === 'integer') {
-    return typeof value === 'number' &&
+    return isNumber(value) &&
       Number.isInteger(value) &&
       value >= param.min &&
       value <= param.max
       ? null
       : s.paramRange(param.label, formatNumber(param.min, 0), formatNumber(param.max, 0));
   }
-  if (typeof value !== 'string') return s.paramChoice(param.label);
+  if (!isString(value)) return s.paramChoice(param.label);
   return value.length > param.maxLength
     ? s.paramLength(param.label, formatNumber(param.maxLength, 0))
     : null;
@@ -786,13 +787,10 @@ export function recipeToJson(steps: readonly RecipeStep[]): string {
   );
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function readParam(param: ParamSpec, value: unknown, step: number): ParamValue {
   if (param.kind === 'choice') {
-    if (typeof value !== 'string' || !param.options.some((option) => option.value === value)) {
+    if (!isString(value) || !param.options.some((option) => option.value === value)) {
       const choices = param.options.map((option) => option.value).join(', ');
       throw new ToolError(s.paramNotChoice(step, param.name, choices));
     }
@@ -800,7 +798,7 @@ function readParam(param: ParamSpec, value: unknown, step: number): ParamValue {
   }
   if (param.kind === 'integer') {
     if (
-      typeof value !== 'number' ||
+      !isNumber(value) ||
       !Number.isInteger(value) ||
       value < param.min ||
       value > param.max
@@ -809,7 +807,7 @@ function readParam(param: ParamSpec, value: unknown, step: number): ParamValue {
     }
     return value;
   }
-  if (typeof value !== 'string') throw new ToolError(s.paramNotString(step, param.name));
+  if (!isString(value)) throw new ToolError(s.paramNotString(step, param.name));
   if (value.length > param.maxLength) {
     throw new ToolError(s.paramTooLong(step, param.name, param.maxLength));
   }
@@ -819,7 +817,7 @@ function readParam(param: ParamSpec, value: unknown, step: number): ParamValue {
 /** Checks one step read from JSON. `index` is 0-based; messages count from 1. */
 export function readStep(raw: unknown, index: number): RecipeStep {
   const number = index + 1;
-  if (!isRecord(raw) || typeof raw.op !== 'string') throw new ToolError(s.stepNotObject(number));
+  if (!isRecord(raw) || !isString(raw.op)) throw new ToolError(s.stepNotObject(number));
   for (const key of Object.keys(raw)) {
     if (key !== 'op' && key !== 'params' && key !== 'enabled') {
       throw new ToolError(s.unknownField(number, key));
@@ -827,7 +825,7 @@ export function readStep(raw: unknown, index: number): RecipeStep {
   }
   const operation = getOperation(raw.op);
   if (!operation) throw new ToolError(s.unknownOp(number, raw.op.slice(0, 80)));
-  if (raw.enabled !== undefined && typeof raw.enabled !== 'boolean') {
+  if (raw.enabled !== undefined && !isBoolean(raw.enabled)) {
     throw new ToolError(s.enabledNotBoolean(number));
   }
   const given = raw.params === undefined ? {} : raw.params;

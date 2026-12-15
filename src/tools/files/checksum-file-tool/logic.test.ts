@@ -21,6 +21,7 @@ import {
   type HashFile,
 } from './logic';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 const NODE_NAME: Record<AlgorithmId, string> = {
   md5: 'md5',
@@ -35,7 +36,7 @@ const nodeHex = (algorithm: AlgorithmId, data: Uint8Array | string) =>
 
 async function messageOf(promise: Promise<unknown> | (() => unknown)): Promise<string> {
   try {
-    await (typeof promise === 'function' ? promise() : promise);
+    await (isFunction(promise) ? promise() : promise);
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
     return (error as Error).message;

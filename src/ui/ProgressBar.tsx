@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { cx } from '@/lib/cx';
+import { isFiniteNumber } from '@/lib/guards';
 
 export interface ProgressBarProps {
   /** 0 to 1. Omit (or pass null) for an indeterminate bar. */
@@ -23,7 +24,7 @@ export interface ProgressBarProps {
  */
 export function ProgressBar({ value, label, className }: ProgressBarProps) {
   const given =
-    typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : null;
+    isFiniteNumber(value) ? Math.min(1, Math.max(0, value)) : null;
   const [peak, setPeak] = useState(given);
   let shown = given;
   if (given === null) {

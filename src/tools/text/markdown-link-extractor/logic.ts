@@ -5,6 +5,7 @@ import { formatNumber } from '@/lib/format';
 import type { Readout, ReadoutSection, ReadoutStat } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
+import { isObject, isString } from '@/lib/guards';
 
 export type LinkKind = 'inline' | 'reference' | 'autolink' | 'image' | 'reference-image';
 
@@ -50,7 +51,7 @@ function plainText(tokens: Token[] | undefined): string {
     else if ('tokens' in token && Array.isArray(token.tokens) && token.tokens.length > 0) {
       out += plainText(token.tokens);
     }
-    else if ('text' in token && typeof token.text === 'string') out += token.text;
+    else if ('text' in token && isString(token.text)) out += token.text;
   }
   return out;
 }
@@ -69,7 +70,7 @@ function classify(token: Token): FoundLink | null {
   const raw: string = token.raw;
   const image = token.type === 'image';
   const target = String(token.href ?? '');
-  const title = typeof token.title === 'string' ? token.title : '';
+  const title = isString(token.title) ? token.title : '';
   const text = image ? String(token.text ?? '') : plainText(token.tokens);
   if (!image && (('autolink' in token && token.autolink === true) || !raw.startsWith('['))) {
     return { kind: 'autolink', text, target, title, label: '' };
@@ -87,9 +88,9 @@ function isToken(value: unknown): value is Token {
     typeof value === 'object' &&
     value !== null &&
     'type' in value &&
-    typeof value.type === 'string' &&
+    isString(value.type) &&
     'raw' in value &&
-    typeof value.raw === 'string'
+    isString(value.raw)
   );
 }
 
@@ -99,7 +100,7 @@ function walk(tokens: Token[], links: FoundLink[], definitions: Definition[]): v
       definitions.push({
         label: normaliseLabel(String(token.tag ?? '')),
         target: String(token.href ?? ''),
-        title: typeof token.title === 'string' ? token.title : '',
+        title: isString(token.title) ? token.title : '',
         uses: 0,
       });
       continue;
@@ -119,7 +120,7 @@ function walk(tokens: Token[], links: FoundLink[], definitions: Definition[]): v
       for (const cell of cells) {
         if (
           cell &&
-          typeof cell === 'object' &&
+          isObject(cell) &&
           'tokens' in cell &&
           Array.isArray(cell.tokens)
         ) {

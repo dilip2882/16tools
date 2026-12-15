@@ -13,6 +13,7 @@ import {
   type Options,
 } from './logic';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 const STORE = s.sample;
 
@@ -34,7 +35,7 @@ function notes(readout: Readout): string[] {
 
 async function errorOf(promise: Promise<unknown> | (() => unknown)) {
   try {
-    if (typeof promise === 'function') promise();
+    if (isFunction(promise)) promise();
     else await promise;
   } catch (error) {
     return error as Error & { detail?: string };

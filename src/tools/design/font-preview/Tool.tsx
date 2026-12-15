@@ -32,6 +32,7 @@ import {
   type FontReport,
 } from './logic';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 const worker = createWorkerClient<FontWorkerApi>(
   () => new Worker(new URL('./font.worker.ts', import.meta.url), { type: 'module' }),
@@ -53,7 +54,7 @@ async function registerFace(
   family: string,
   bytes: Uint8Array<ArrayBuffer>,
 ): Promise<FontFace | null> {
-  if (typeof FontFace !== 'function' || typeof document === 'undefined' || !document.fonts) {
+  if ((typeof FontFace === 'undefined' || !isFunction(FontFace)) || typeof document === 'undefined' || !document.fonts) {
     return null;
   }
   try {

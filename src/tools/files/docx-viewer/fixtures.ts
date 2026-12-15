@@ -4,6 +4,7 @@
  */
 import { strToU8, zipSync } from 'fflate';
 import { code } from '@/lib/strings';
+import { isString } from '@/lib/guards';
 
 const MAIN = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const RELS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -74,7 +75,7 @@ export function docxParts(spec: DocxSpec) {
     )],
   ]);
   for (const [name, content] of Object.entries(spec.parts ?? {})) {
-    files.set(name, typeof content === 'string' ? strToU8(content) : content);
+    files.set(name, isString(content) ? strToU8(content) : content);
   }
   return Object.fromEntries(files);
 }

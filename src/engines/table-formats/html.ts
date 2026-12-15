@@ -1,6 +1,7 @@
 import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /** Most cells a table may have once its merged cells are expanded. */
 export const MAX_CELLS = 2_000_000;
@@ -224,7 +225,7 @@ function readTable(
 }
 
 function defaultParse(html: string): Document {
-  if (typeof DOMParser !== 'function') throw new ToolError(s.noDomParser);
+  if ((typeof DOMParser === 'undefined' || !isFunction(DOMParser))) throw new ToolError(s.noDomParser);
   // A parsed document is inert: its scripts do not run and its images are not fetched.
   return new DOMParser().parseFromString(html, 'text/html');
 }

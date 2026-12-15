@@ -2,6 +2,7 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import type { Inputs } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 type Direction = 'request' | 'response' | 'both';
 
@@ -153,7 +154,7 @@ export interface HeaderEntry {
 function purposeOf(name: string): string {
   const key = code`p${name.replaceAll('-', '')}`;
   const found = Object.entries(s).find(([entry]) => entry === key);
-  return typeof found?.[1] === 'string' ? found[1] : '';
+  return isString(found?.[1]) ? found[1] : '';
 }
 
 /** Every header, sorted by name, read from the strings table each time so a change of language applies. */

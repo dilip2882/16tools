@@ -14,6 +14,7 @@ import type { Readout, ReadoutSection } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
+import { isFiniteNumber, isObject, isString } from '@/lib/guards';
 
 /** Pages are drawn for the recogniser at this resolution when they fit the budget below. */
 export const TARGET_DPI = 300;
@@ -147,17 +148,11 @@ export function pageView(view: readonly number[], rotate: number, drawnWidth: nu
   return { box, rotation, scale: drawnWidth / viewSize(box, rotation).width };
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
 
 function list(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value);
-}
 
 function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
   return bytes.buffer instanceof ArrayBuffer
@@ -220,7 +215,7 @@ export function readRecognition(data: unknown, image: ImageSize): OcrLine[] {
         const words: OcrWord[] = [];
         for (const word of list(line.words)) {
           if (count >= MAX_WORDS_PER_PAGE) break;
-          if (!isObject(word) || typeof word.text !== 'string') continue;
+          if (!isObject(word) || !isString(word.text)) continue;
           // Bidirectional marks and zero-width characters say nothing a search needs.
           const text = cleanStampText(word.text.replaceAll(/\p{Cf}/gu, ''));
           const box = readBox(word.bbox, image);

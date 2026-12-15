@@ -2,6 +2,7 @@ import type { ImageCodec, RgbaImage } from '@/engines/pdf-recompress';
 import { ToolError } from '@/lib/errors';
 import { assertCanvasTrustworthy, releaseCanvas } from '@/lib/files';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /*
  * The browser's own JPEG decoder and encoder, for use inside the worker. An
@@ -12,9 +13,9 @@ import { s } from './strings';
 /** Whether this worker can decode and encode images (OffscreenCanvas and createImageBitmap). */
 export function canvasCodecAvailable(): boolean {
   return (
-    typeof OffscreenCanvas === 'function' &&
-    typeof createImageBitmap === 'function' &&
-    typeof OffscreenCanvas.prototype.convertToBlob === 'function'
+    (typeof OffscreenCanvas !== 'undefined' && isFunction(OffscreenCanvas)) &&
+    (typeof createImageBitmap !== 'undefined' && isFunction(createImageBitmap)) &&
+    isFunction(OffscreenCanvas.prototype.convertToBlob)
   );
 }
 

@@ -12,6 +12,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
+import { isBoolean, isString } from '@/lib/guards';
 
 export type Dialect = Options['dialect'];
 
@@ -85,8 +86,8 @@ export function quoteString(text: string, dialect: Dialect): string {
 
 function kindOf(value: JsonValue): ColumnKind | null {
   if (value === null) return null;
-  if (typeof value === 'boolean') return 'boolean';
-  if (typeof value === 'string') return 'text';
+  if (isBoolean(value)) return 'boolean';
+  if (isString(value)) return 'text';
   if (value instanceof JsonNumber) {
     if (!/^-?\d+$/.test(value.raw)) return 'decimal';
     const n = BigInt(value.raw);
@@ -109,11 +110,11 @@ function widen(a: ColumnKind | undefined, b: ColumnKind): ColumnKind {
 function literal(value: JsonValue | undefined, kind: ColumnKind, dialect: Dialect): string {
   if (value === undefined || value === null) return code`NULL`;
   if (kind === 'text' || kind === 'json') {
-    if (typeof value === 'string') return quoteString(value, dialect);
+    if (isString(value)) return quoteString(value, dialect);
     if (value instanceof JsonNumber) return quoteString(value.raw, dialect);
     return quoteString(stringifyJson(value), dialect);
   }
-  if (typeof value === 'boolean') {
+  if (isBoolean(value)) {
     if (dialect === 'sqlite' || dialect === 'sqlserver') return value ? '1' : '0';
     return value ? code`TRUE` : code`FALSE`;
   }

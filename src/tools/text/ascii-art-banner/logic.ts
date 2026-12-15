@@ -4,6 +4,7 @@ import { charCount } from '@/lib/text';
 import { FONTS, type FontId } from './fonts';
 import type { Options } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /** Most characters drawn at once; a banner is a heading, not a document. */
 export const MAX_CHARS = 500;
@@ -72,7 +73,7 @@ export function loadFont(id: FontId): Promise<BannerFont> {
  */
 export function glyphHasInk(rows: unknown, hardBlank: string): boolean {
   if (!Array.isArray(rows)) return false;
-  return rows.some((row) => typeof row === 'string' && row.split(hardBlank).join('').trim() !== '');
+  return rows.some((row) => isString(row) && row.split(hardBlank).join('').trim() !== '');
 }
 
 const HORIZONTAL = {

@@ -6,6 +6,7 @@ import { inspectExecutable, parseExecutable } from './logic';
 import meta from './meta';
 import { parsePe } from './pe';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /** A byte buffer with positioned little- or big-endian writes, for building test files by hand. */
 class Image {
@@ -449,7 +450,7 @@ describe('PE', () => {
     for (let at = 0x640; at + 8 <= 0xa00; at += 8) view.setBigUint64(at, 0x7ffffff0n, true);
     const pe = parsePe(bytes);
     expect(pe.imports.length).toBeGreaterThan(2);
-    expect(pe.imports.every((item) => typeof item.name === 'string')).toBe(true);
+    expect(pe.imports.every((item) => isString(item.name))).toBe(true);
   });
 
   it('rejects DOS programs, Mach-O files and other data with plain messages', () => {

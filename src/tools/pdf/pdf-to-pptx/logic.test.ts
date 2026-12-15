@@ -21,6 +21,7 @@ import {
 } from './logic';
 import { deckParts, openDeck, writeDeck, xmlText, type DeckSlide } from './package';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 const chunk = (type: string, data: Buffer) => {
   const length = Buffer.alloc(4);
@@ -331,7 +332,7 @@ describe('the presentation package', () => {
       expect(names).toContain(name);
     }
     for (const [name, value] of parts) {
-      if (typeof value === 'string') {
+      if (isString(value)) {
         expect(XMLValidator.validate(value), name).toBe(true);
       }
     }
@@ -352,7 +353,7 @@ describe('the presentation package', () => {
   it('points every relationship at a part that exists', () => {
     const parts = deckParts(spec);
     for (const [name, value] of parts) {
-      if (!name.endsWith('.rels') || typeof value !== 'string') continue;
+      if (!name.endsWith('.rels') || !isString(value)) continue;
       const folder = name.replace(/_rels\/[^/]*\.rels$/, '');
       for (const [, target] of value.matchAll(/Target="([^"]+)"/g)) {
         const resolved = new URL(target ?? '', `https://package/${folder}`).pathname.slice(1);

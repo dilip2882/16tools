@@ -18,6 +18,7 @@ import {
   type SemVer,
 } from './semver';
 import { s } from './strings';
+import { isNumber } from '@/lib/guards';
 
 export const MAX_TEST_VERSIONS = 1000;
 
@@ -175,7 +176,7 @@ export function parseReadout(text: string): Readout {
     ...pre.map((id) => [
       String(id),
       s.prereleaseIds,
-      typeof id === 'number' || /^\d+$/.test(id) ? s.numeric : s.alphanumeric,
+      isNumber(id) || /^\d+$/.test(id) ? s.numeric : s.alphanumeric,
     ]),
     ...version.build.map((id) => [
       id,

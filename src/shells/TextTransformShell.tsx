@@ -34,6 +34,7 @@ import {
   useToolRuntime,
   useToolTextTarget,
 } from '@/ui';
+import { isFunction, isString } from '@/lib/guards';
 
 export type TextTransformOutput =
   | string
@@ -160,7 +161,7 @@ export function TextTransformShell<F extends Fields = NoFields>({
     async (current, signal) => {
       if (!current.text && !runOnEmpty) return { output: '' };
       const result = await transform(current.text, current.values, signal);
-      return typeof result === 'string' ? { output: result } : result;
+      return isString(result) ? { output: result } : result;
     },
     delayMs,
   );
@@ -229,14 +230,14 @@ export function TextTransformShell<F extends Fields = NoFields>({
   }
 
   const filename =
-    typeof output.filename === 'function'
+    isFunction(output.filename)
       ? output.filename(values)
       : (output.filename ?? 'output.txt');
   const inputLabel = input.label ?? s.inputLabel;
   const outputLabel = output.label ?? s.outputLabel;
   const accept = input.accept ?? runtime?.files?.accept;
   const headline =
-    typeof output.headline === 'function' ? output.headline(values) : (output.headline ?? s.done);
+    isFunction(output.headline) ? output.headline(values) : (output.headline ?? s.done);
 
   // Text and files given to the page rather than to the input come here too:
   // pasted outside a field, dropped beside the panes, or handed over from the

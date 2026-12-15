@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import { cx } from '@/lib/cx';
+import { isNumber, isString } from '@/lib/guards';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -58,7 +59,7 @@ export function Button({
   return (
     <button type={type} className={buttonClass(variant, size, className)} {...rest}>
       {icon ? <span className="-ml-0.5 flex [&>svg]:size-4">{icon}</span> : null}
-      {typeof children === 'string' || typeof children === 'number' ? (
+      {isString(children) || isNumber(children) ? (
         <span>{children}</span>
       ) : (
         children

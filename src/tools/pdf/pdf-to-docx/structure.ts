@@ -6,6 +6,7 @@
  * predictable for everything else.
  */
 import { bodySize, headingLevels, type TextBlock, type TextRun } from '@/engines/pdf-text';
+import { isString } from '@/lib/guards';
 
 /** A run from the PDF's text layer, with the style its font name or flags give. */
 export type StyledRun = TextRun & { bold: boolean; italic: boolean };
@@ -125,7 +126,7 @@ export function fontStyle(
 ): FontStyle {
   let bold = known.bold === true || known.black === true;
   let italic = known.italic === true;
-  if (typeof name === 'string' && name !== '') {
+  if (isString(name) && name !== '') {
     const bare = name.replace(SUBSET_PREFIX, '');
     const words = bare
       .replaceAll(/([a-z])([A-Z])/g, '$1 $2')
@@ -167,7 +168,7 @@ function finite(value: number): boolean {
 export function usableRuns(runs: readonly StyledRun[]): StyledRun[] {
   const usable: StyledRun[] = [];
   for (const run of runs) {
-    if (typeof run.text !== 'string') continue;
+    if (!isString(run.text)) continue;
     const text = cleanText(run.text);
     if (text.trim() === '') continue;
     if (!finite(run.x) || !finite(run.y) || !finite(run.size)) continue;

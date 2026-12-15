@@ -3,6 +3,7 @@ import { ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
+import { isBigInt, isBoolean, isNumber, isObject, isRecord, isString } from '@/lib/guards';
 
 export interface Conversion { output: string; summary: string; warnings: string[] }
 
@@ -23,13 +24,13 @@ export function toJsonText(value: unknown, indent: string, counts: Counts, depth
   const close = indent.repeat(depth);
   const newline = indent === '' ? '' : '\n';
   const colon = indent === '' ? ':' : ': ';
-  if (typeof value === 'bigint') return value.toString();
-  if (typeof value === 'number') {
+  if (isBigInt(value)) return value.toString();
+  if (isNumber(value)) {
     if (Number.isFinite(value)) return JSON.stringify(value);
     counts.nonFinite++;
     return JSON.stringify(Number.isNaN(value) ? 'nan' : value > 0 ? 'inf' : '-inf');
   }
-  if (typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
+  if (isString(value) || isBoolean(value)) return JSON.stringify(value);
   if (value instanceof Date) {
     counts.dates++;
     // The TOML library keeps the form the date was written in; it adds milliseconds that were not.
@@ -40,7 +41,7 @@ export function toJsonText(value: unknown, indent: string, counts: Counts, depth
     const items = value.map((item) => pad + toJsonText(item, indent, counts, depth + 1));
     return `[${newline}${items.join(`,${newline}`)}${newline}${close}]`;
   }
-  if (value !== null && typeof value === 'object') {
+  if (isObject(value)) {
     const entries = Object.entries(value);
     if (entries.length === 0) return '{}';
     counts.keys += entries.length;
@@ -56,8 +57,8 @@ export function toJsonText(value: unknown, indent: string, counts: Counts, depth
 function isTomlError(error: unknown): error is Error & { line: number; column: number } {
   return (
     error instanceof Error &&
-    typeof (error as { line?: unknown }).line === 'number' &&
-    typeof (error as { column?: unknown }).column === 'number'
+    isNumber((error as { line?: unknown }).line) &&
+    isNumber((error as { column?: unknown }).column)
   );
 }
 
@@ -99,7 +100,7 @@ export function withoutNulls(value: unknown, counts: { nulls: number; keys: numb
     }
     return kept.slice();
   }
-  if (value !== null && typeof value === 'object') {
+  if (isObject(value)) {
     const out = Object.create(null) as Record<string, unknown>;
     for (const [key, item] of Object.entries(value)) {
       if (item === null) {
@@ -121,7 +122,7 @@ async function jsonToToml(input: string): Promise<Conversion> {
       detail: s.jsonPosition(parsed.error.at.line, parsed.error.at.column),
     });
   }
-  if (parsed.value === null || typeof parsed.value !== 'object' || Array.isArray(parsed.value)) {
+  if (!isRecord(parsed.value)) {
     throw new ToolError(s.notATable, { detail: s.notATableDetail });
   }
   if (parsed.stats.maxDepth > MAX_DEPTH) throw new ToolError(s.tooDeep);

@@ -25,6 +25,7 @@ import { analyze, type Entry } from './logic';
 import { fields } from './options';
 import { entriesFromFiles, scanEntries, type EntryLike } from './scan';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 function isEntryLike(entry: FileSystemEntry): entry is FileSystemEntry & EntryLike {
   return entry.isFile || entry.isDirectory;
@@ -133,7 +134,7 @@ export default function FolderSizeAnalyzer() {
     const items = [...event.dataTransfer.items].filter((item) => item.kind === 'file');
     // Entries must be taken during the event; the data transfer is emptied after it.
     const roots = items.flatMap((item) => {
-      const entry = typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null;
+      const entry = isFunction(item.webkitGetAsEntry) ? item.webkitGetAsEntry() : null;
       return entry !== null ? [entry] : [];
     });
     if (roots.length > 0) void takeEntries(asEntryLikes(roots));

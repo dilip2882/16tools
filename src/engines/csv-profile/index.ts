@@ -11,6 +11,7 @@ import { uniqueHeaders } from '@/engines/csv';
 import { ToolError } from '@/lib/errors';
 import { charCount } from '@/lib/text';
 import { s } from './strings';
+import { isNumber } from '@/lib/guards';
 
 export type { Delimiter, DelimiterName };
 
@@ -57,7 +58,7 @@ export async function parseTable(
   const fatal = parsed.errors.find((error) => error.type === 'Quotes');
   if (fatal) {
     throw new ToolError(s.quotingProblem, {
-      detail: s.quotingDetail(fatal.message, typeof fatal.row === 'number' ? fatal.row + 1 : null),
+      detail: s.quotingDetail(fatal.message, isNumber(fatal.row) ? fatal.row + 1 : null),
     });
   }
   const all = parsed.data;

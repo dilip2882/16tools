@@ -29,6 +29,7 @@ import type { Color } from './inline';
 import { layoutDocument, MAX_PAGES, type LaidOutPage, type OutlineEntry } from './layout';
 import type { Block, ImageBlock, Inline, PageSetup } from './model';
 import { s } from './strings';
+import { isFunction, isNumber, isObject } from '@/lib/guards';
 
 export const MAX_CHARACTERS = 2_000_000;
 export const MAX_IMAGES = 500;
@@ -167,12 +168,12 @@ export function openFont(fontkit: FontkitModule, bytes: Uint8Array): FontkitFont
   } catch (error) {
     throw new ToolError(s.badFont, { cause: error });
   }
-  if (!font || typeof font !== 'object' || 'fonts' in font) throw new ToolError(s.fontCollection);
+  if (!font || !isObject(font) || 'fonts' in font) throw new ToolError(s.fontCollection);
   const candidate = font as Partial<FontkitFont>;
   if (
-    typeof candidate.unitsPerEm !== 'number' ||
-    typeof candidate.hasGlyphForCodePoint !== 'function' ||
-    typeof candidate.glyphForCodePoint !== 'function'
+    !isNumber(candidate.unitsPerEm) ||
+    !isFunction(candidate.hasGlyphForCodePoint) ||
+    !isFunction(candidate.glyphForCodePoint)
   ) {
     throw new ToolError(s.badFont);
   }
@@ -183,7 +184,7 @@ export function openFont(fontkit: FontkitModule, bytes: Uint8Array): FontkitFont
   } catch (error) {
     throw new ToolError(s.badFont, { cause: error });
   }
-  return font as FontkitFont;
+  return candidate as FontkitFont;
 }
 
 /** Character widths read from the fonts, cached per character. */

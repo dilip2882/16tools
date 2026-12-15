@@ -21,6 +21,7 @@ import {
 import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
 
 export type AttributeStyle = 'prefix' | 'group' | 'drop';
 
@@ -251,8 +252,8 @@ function escapeAttribute(text: string, state: WriteState): string {
 }
 
 function scalarText(value: unknown): string {
-  if (typeof value === 'string') return value;
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (isString(value)) return value;
+  if (isNumber(value) || isBoolean(value)) return String(value);
   return '';
 }
 
@@ -263,7 +264,7 @@ function elementName(key: string, state: WriteState): string {
 }
 
 function isScalar(value: unknown): boolean {
-  return value === null || typeof value !== 'object';
+  return !isObject(value);
 }
 
 function writeElement(name: string, value: unknown, depth: number, state: WriteState): void {

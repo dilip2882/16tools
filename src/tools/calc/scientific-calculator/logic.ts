@@ -4,6 +4,7 @@ import { isToolError, ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import type { AngleUnit } from './options';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 export const MAX_LENGTH = 300;
 /** Significant digits shown, as on a desk calculator: enough to hide binary noise. */
@@ -142,7 +143,7 @@ class Evaluator {
   ) {}
 
   private isReal(value: Value): value is number {
-    return typeof value === 'number';
+    return isNumber(value);
   }
 
   /** A real number, or the error given when the value has an imaginary part. */
@@ -155,7 +156,7 @@ class Evaluator {
   private degreesOnly = () => new ToolError(s.complexDegrees, { detail: s.complexDegreesDetail });
 
   private settle(result: unknown): Value {
-    if (typeof result === 'number') return result;
+    if (isNumber(result)) return result;
     if (this.math.isComplex(result)) return result;
     throw new ToolError(s.notAllowed, { detail: s.notAllowedDetail });
   }
@@ -169,7 +170,7 @@ class Evaluator {
   evaluate(node: Node): Value {
     switch (node.type) {
       case 'ConstantNode':
-        if (typeof node.value !== 'number') {
+        if (!isNumber(node.value)) {
           throw new ToolError(s.notAllowed, { detail: s.notAllowedDetail });
         }
         return node.value;
@@ -180,12 +181,12 @@ class Evaluator {
         return this.symbol(node.name ?? '');
       case 'OperatorNode':
         return this.operator(
-          typeof node.fn === 'string' ? node.fn : '',
+          isString(node.fn) ? node.fn : '',
           (node.args ?? []).map((arg) => this.evaluate(arg)),
         );
       case 'FunctionNode': {
         const fn = node.fn;
-        if (!fn || typeof fn !== 'object' || fn.type !== 'SymbolNode' || !fn.name) {
+        if (!fn || isString(fn) || fn.type !== 'SymbolNode' || !fn.name) {
           throw new ToolError(s.notAllowed, { detail: s.notAllowedDetail });
         }
         const name = fn.name;
@@ -278,7 +279,7 @@ class Evaluator {
 }
 
 function toAnswer(value: Value): Answer {
-  return typeof value === 'number' ? { re: value, im: 0 } : { re: value.re, im: value.im };
+  return isNumber(value) ? { re: value, im: 0 } : { re: value.re, im: value.im };
 }
 
 /** Parts that are only rounding noise next to the other part are dropped: sqrt(-4) is 2i. */
@@ -310,7 +311,7 @@ export async function evaluateExpression(
   } catch (error) {
     const position = error instanceof Error && 'char' in error ? error.char : undefined;
     throw new ToolError(s.syntax, {
-      detail: typeof position === 'number' ? s.syntaxAt(position) : undefined,
+      detail: isNumber(position) ? s.syntaxAt(position) : undefined,
     });
   }
   let value: Value;

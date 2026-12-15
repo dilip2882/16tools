@@ -4,6 +4,7 @@ import { ToolError } from '@/lib/errors';
 import { loadPki } from './load';
 import { OID_NAMES, isOid, oidLabel } from './oids';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /**
  * One field of a distinguished name. `type` is a short name (CN, O, OU, L,
@@ -154,7 +155,7 @@ function attributeValue(field: AttributeTypeAndValue) {
     toBER?: () => ArrayBuffer;
   };
   const text = asn1.valueBlock?.value;
-  if (typeof text === 'string') return { value: text };
+  if (isString(text)) return { value: text };
   const der = asn1.toBER ? new Uint8Array(asn1.toBER()) : new Uint8Array(0);
   return { value: `#${toHex(der, '')}`, encoded: true };
 }

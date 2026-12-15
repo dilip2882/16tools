@@ -6,6 +6,7 @@ import { lazyLib } from '@/lib/lazy';
 import { loadPki } from './load';
 import { formatName, readName } from './names';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /**
  * One subject alternative name. `value` is what the certificate holds: host
@@ -264,7 +265,7 @@ export async function readGeneralNames(names: readonly GeneralName[]): Promise<S
         const text = inner?.valueBlock?.value;
         entries.push({
           kind: 'otherName',
-          value: typeof text === 'string' ? `${type} ${text}` : `${type} #${asn1Hex(inner)}`,
+          value: isString(text) ? `${type} ${text}` : `${type} #${asn1Hex(inner)}`,
         });
         break;
       }

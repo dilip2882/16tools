@@ -2,6 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 const ELEMENT = 1;
 const TEXT = 3;
@@ -78,7 +79,7 @@ const HTML_SPACE = /[ \t\n\f\r]+/g;
 export type ParseHtml = (html: string) => Document;
 
 export function parseWithDomParser(html: string): Document {
-  if (typeof DOMParser !== 'function') throw new ToolError(s.noParser);
+  if ((typeof DOMParser === 'undefined' || !isFunction(DOMParser))) throw new ToolError(s.noParser);
   // A parsed document has no browsing context: scripts do not run and nothing is fetched.
   return new DOMParser().parseFromString(html, 'text/html');
 }

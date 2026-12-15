@@ -4,6 +4,7 @@ import { ToolError } from '@/lib/errors';
 import { fromOklch, toOklchParts } from './oklch';
 import type { Srgba } from './srgb';
 import { s } from './strings';
+import { isNumber } from '@/lib/guards';
 
 const clamp01 = (value: number) => (value > 0 ? (value < 1 ? value : 1) : 0);
 
@@ -29,7 +30,7 @@ export function parseCssColor(input: string): Srgba {
     if (filled[key] === undefined) filled[key] = 0;
   }
   if (/\/\s*none\s*\)$/i.test(text)) filled.alpha = 0;
-  const alpha = clamp01(typeof filled.alpha === 'number' ? filled.alpha : 1);
+  const alpha = clamp01(isNumber(filled.alpha) ? filled.alpha : 1);
   const rgb = toRgb(filled);
   const outside = [rgb.r, rgb.g, rgb.b].some((v) => !(v >= -1e-6 && v <= 1 + 1e-6));
   if (outside && filled.mode !== 'rgb' && filled.mode !== 'hsl' && filled.mode !== 'hwb') {

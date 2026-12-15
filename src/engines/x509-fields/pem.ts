@@ -1,6 +1,7 @@
 import { base64ToBytes, bytesToBase64 } from '@/engines/base64';
 import { ToolError, isToolError } from '@/lib/errors';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /** One decoded PEM block: the label from its BEGIN line ('' when it has none) and its bytes. */
 export interface PemBlock { label: string; der: Uint8Array<ArrayBuffer> }
@@ -78,7 +79,7 @@ function looksLikeDer(bytes: Uint8Array): boolean {
  * Base64 of DER, or raw DER bytes. Text is never guessed further than that.
  */
 export function readArmoured(input: string | Uint8Array): ArmouredInput {
-  if (typeof input !== 'string') {
+  if (!isString(input)) {
     if (input.length === 0) throw new ToolError(s.empty);
     if (looksLikeDer(input)) {
       return { format: 'der', blocks: [{ label: '', der: Uint8Array.from(input) }] };

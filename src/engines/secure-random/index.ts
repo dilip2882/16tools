@@ -7,6 +7,7 @@
  */
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /** Returns a uniformly random integer in [0, maxExclusive). */
 export type RandomInt = (maxExclusive: number) => number;
@@ -19,7 +20,7 @@ const QUOTA = 65_536;
 
 function source(): Crypto {
   const candidate: Crypto | undefined = globalThis.crypto;
-  if (!candidate || typeof candidate.getRandomValues !== 'function') {
+  if (!candidate || !isFunction(candidate.getRandomValues)) {
     throw new ToolError(s.noGenerator);
   }
   return candidate;

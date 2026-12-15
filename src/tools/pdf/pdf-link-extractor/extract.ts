@@ -6,21 +6,22 @@ import {
   MAX_LINKS,
   type FoundLink,
 } from './logic';
+import { isNumber, isObject, isString } from '@/lib/guards';
 
 export interface Extracted { pageCount: number; links: FoundLink[]; truncated: boolean }
 
 /** One-based page number of a destination, or null when it leads nowhere. */
 async function pageOfDestination(pdf: PDFDocumentProxy, dest: unknown): Promise<number | null> {
   try {
-    const explicit = typeof dest === 'string' ? await pdf.getDestination(dest) : dest;
+    const explicit = isString(dest) ? await pdf.getDestination(dest) : dest;
     if (!Array.isArray(explicit) || explicit.length === 0) return null;
     const target: unknown = explicit[0];
-    if (typeof target === 'number') {
+    if (isNumber(target)) {
       return Number.isInteger(target) && target >= 0 && target < pdf.numPages ? target + 1 : null;
     }
-    if (target && typeof target === 'object' && 'num' in target && 'gen' in target) {
+    if (isObject(target) && 'num' in target && 'gen' in target) {
       const { num, gen } = target;
-      if (typeof num !== 'number' || typeof gen !== 'number') return null;
+      if (!isNumber(num) || !isNumber(gen)) return null;
       return (await pdf.getPageIndex({ num, gen })) + 1;
     }
     return null;

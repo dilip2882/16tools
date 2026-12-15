@@ -1,3 +1,4 @@
+import { isString } from '@/lib/guards';
 /**
  * Cue text is kept in one small markup every format can express: plain characters, line
  * breaks, and `<i>`, `<b>`, `<u>` (always balanced). Colours, fonts, positions and karaoke
@@ -51,7 +52,7 @@ const ENTITIES = new Map<string, string>([
 
 function decodeEntities(text: string): string {
   return text.replaceAll(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]+));/gi, (whole, dec, hex, name) => {
-    if (typeof name === 'string') return ENTITIES.get(name.toLowerCase()) ?? whole;
+    if (isString(name)) return ENTITIES.get(name.toLowerCase()) ?? whole;
     const code = dec ? Number(dec) : Number.parseInt(String(hex), 16);
     return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff)
       ? String.fromCodePoint(code)

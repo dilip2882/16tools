@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bytesToBase64 } from '@/engines/base64';
 import { certificateTime, fingerprintReadout, MAX_KEYS, parseKeys, readKeyBlob } from './logic';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 // Keys made with OpenSSH's ssh-keygen; the expected values are what `ssh-keygen -l`,
 // `ssh-keygen -l -E md5` and `ssh-keygen -lv` printed for them.
@@ -44,7 +45,7 @@ const RSA_ART = [
 
 /** SSH wire encoding helpers for building keys the tests cannot get from ssh-keygen. */
 function wireString(value: string | Uint8Array): Uint8Array {
-  const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : value;
+  const bytes = isString(value) ? new TextEncoder().encode(value) : value;
   const out = new Uint8Array(4 + bytes.length);
   new DataView(out.buffer).setUint32(0, bytes.length);
   out.set(bytes, 4);

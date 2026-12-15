@@ -6,6 +6,7 @@ import type { PDFObject } from 'pdf-lib';
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /** What the reader found on one page, before any option is applied. */
 export type FoundLink =
@@ -139,11 +140,11 @@ export type AnnotationTarget = { uri: string } | { dest: unknown } | { action: s
 /** What a pdf.js annotation links to, or null when it is not a link. */
 export function annotationTarget(annotation: LinkAnnotation): AnnotationTarget | null {
   if (annotation.subtype !== 'Link') return null;
-  const uri = typeof annotation.unsafeUrl === 'string' ? annotation.unsafeUrl : annotation.url;
-  if (typeof uri === 'string' && uri.trim() !== '') return { uri: uri.trim() };
+  const uri = isString(annotation.unsafeUrl) ? annotation.unsafeUrl : annotation.url;
+  if (isString(uri) && uri.trim() !== '') return { uri: uri.trim() };
   if (annotation.dest !== undefined && annotation.dest !== null) return { dest: annotation.dest };
-  if (typeof annotation.action === 'string') return { action: annotation.action };
-  if (annotation.attachment && typeof annotation.attachment.filename === 'string') {
+  if (isString(annotation.action)) return { action: annotation.action };
+  if (annotation.attachment && isString(annotation.attachment.filename)) {
     return { action: annotation.attachment.filename };
   }
   // pdf.js reports no target for a link that runs a script, resets a form or

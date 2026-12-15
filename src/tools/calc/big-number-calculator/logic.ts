@@ -4,6 +4,7 @@ import { ToolError } from '@/lib/errors';
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Inputs, Operation } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /** Most significant digits an input may have. */
 export const MAX_DIGITS = 10_000;
@@ -34,7 +35,7 @@ export class BigDecimal {
   }
 
   static from(value: BigDecimal | string): BigDecimal {
-    return typeof value === 'string' ? parseRaw(value) : value;
+    return isString(value) ? parseRaw(value) : value;
   }
 
   isZero(): boolean {

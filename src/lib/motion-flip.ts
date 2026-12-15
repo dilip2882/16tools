@@ -8,6 +8,7 @@
 
 import { motionAllowed, type Box } from './motion';
 import { code } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /** Durations in milliseconds: the `--motion-*` time tokens. */
 export const DURATION = { instant: 80, quick: 120, short: 180, long: 260, linger: 600 } as const;
@@ -54,7 +55,7 @@ export function playFrom(
   from: Box,
   options: { duration?: number; resize?: boolean } = {},
 ): Animation | null {
-  if (!motionAllowed() || typeof element.animate !== 'function') return null;
+  if (!motionAllowed() || !isFunction(element.animate)) return null;
   settle(element);
   const to = element.getBoundingClientRect();
   const dx = from.left - to.left;
@@ -80,7 +81,7 @@ export function playFrom(
  * from where it had got to, so a second change never makes a row jump.
  */
 export function slideBy(element: Element, dx: number, dy: number): Animation | null {
-  if (!motionAllowed() || typeof element.animate !== 'function') return null;
+  if (!motionAllowed() || !isFunction(element.animate)) return null;
   let x = dx;
   let y = dy;
   // Only measure when an unfinished slide is still in flight; otherwise layout
@@ -108,7 +109,7 @@ export function slideBy(element: Element, dx: number, dy: number): Animation | n
  * cannot be made is simply not shown.
  */
 export function fadeAway(node: Element, box: Box, options: { shrink?: boolean } = {}): void {
-  if (!motionAllowed() || typeof node.animate !== 'function') return;
+  if (!motionAllowed() || !isFunction(node.animate)) return;
   const ghost = node.cloneNode(true) as HTMLElement;
   // The copy is decoration on something that has already happened. Whatever
   // goes wrong in making it, the action that asked for it carries on.
@@ -207,7 +208,7 @@ export function followRows(list: HTMLElement): void {
     // a phone is turned, a window is resized. What is remembered is brought up
     // to date whenever the list changes size, so a change that follows is
     // never played from places the rows have since left.
-    if (typeof ResizeObserver === 'function') {
+    if ((typeof ResizeObserver !== 'undefined' && isFunction(ResizeObserver))) {
       const watching = entry;
       watching.observer = new ResizeObserver(() => {
         if (!list.isConnected) {
@@ -270,7 +271,7 @@ export function followRows(list: HTMLElement): void {
     for (const op of ops) {
       if (op.kind === 'slide') {
         if (
-          typeof op.node.animate === 'function' &&
+          isFunction(op.node.animate) &&
           (Math.abs(op.dx) >= 0.5 || Math.abs(op.dy) >= 0.5)
         ) {
           play(

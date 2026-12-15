@@ -4,6 +4,7 @@ import { MAX_CANVAS_SIDE, maxCanvasPixels, releaseCanvas } from '@/lib/files';
 import { exposeWorker, transfer } from '@/lib/worker';
 import { convertPresentation, type Conversion } from './logic';
 import type { Options } from './options';
+import { isFunction } from '@/lib/guards';
 
 const MIME: Partial<Record<ImageFormat, string>> = {
   gif: 'image/gif',
@@ -30,9 +31,9 @@ async function toPng(bytes: Uint8Array, format: ImageFormat): Promise<Uint8Array
   const mime = MIME[format];
   if (
     !mime ||
-    typeof createImageBitmap !== 'function' ||
-    typeof OffscreenCanvas !== 'function' ||
-    typeof OffscreenCanvas.prototype.convertToBlob !== 'function'
+    (typeof createImageBitmap === 'undefined' || !isFunction(createImageBitmap)) ||
+    (typeof OffscreenCanvas === 'undefined' || !isFunction(OffscreenCanvas)) ||
+    !isFunction(OffscreenCanvas.prototype.convertToBlob)
   ) {
     return null;
   }

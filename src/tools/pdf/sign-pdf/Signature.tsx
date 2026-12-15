@@ -52,6 +52,7 @@ import {
 } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /** What the signing desk asks of this panel: the signature as it stands, as a picture. */
 export interface SignatureHandle {
@@ -254,7 +255,7 @@ export function SignaturePanel({
     if (!stroke || event.pointerId !== stroke.id) return;
     const native = event.nativeEvent;
     const coalesced =
-      typeof native.getCoalescedEvents === 'function' ? native.getCoalescedEvents() : [];
+      isFunction(native.getCoalescedEvents) ? native.getCoalescedEvents() : [];
     for (const each of coalesced.length > 0 ? coalesced : [native]) take(stroke, each);
     schedulePaint();
   }

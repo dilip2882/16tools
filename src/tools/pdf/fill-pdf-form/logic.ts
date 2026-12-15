@@ -2,6 +2,7 @@ import type { FieldFill, FormField, FormFieldValue, PdfForm } from '@/engines/pd
 import { formatPageList } from '@/engines/pdf-inspect';
 import { withSuffix } from '@/lib/files';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /** Values by field name. A Map, so a field called "__proto__" is an ordinary key. */
 export type Edits = ReadonlyMap<string, FormFieldValue>;
@@ -39,7 +40,7 @@ export function changedFills(form: PdfForm, edits: Edits): FieldFill[] {
 
 /** Why a value cannot be saved, or null. */
 export function valueProblem(field: FormField, value: FormFieldValue | undefined): string | null {
-  if (field.kind === 'text' && typeof value === 'string' && field.maxLength !== null) {
+  if (field.kind === 'text' && isString(value) && field.maxLength !== null) {
     // Counted in UTF-16 units, as readers and the engine count.
     if (value.length > field.maxLength) return s.tooLong(field.maxLength);
   }
@@ -56,7 +57,7 @@ function isEmpty(value: FormFieldValue | undefined): boolean {
     value === undefined ||
     value === null ||
     value === false ||
-    (typeof value === 'string' && value.trim() === '') ||
+    (isString(value) && value.trim() === '') ||
     (Array.isArray(value) && value.length === 0)
   );
 }

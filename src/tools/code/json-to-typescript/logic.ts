@@ -2,6 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
+import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
 
 /**
  * Infers TypeScript declarations from a JSON sample.
@@ -95,14 +96,14 @@ export function infer(value: unknown, depth = 0): Shape {
     throw new ToolError(s.tooDeep, { detail: s.tooDeepDetail(MAX_DEPTH) });
   }
   if (value === null) return { k: 'null' };
-  if (typeof value === 'string') return { k: 'string' };
-  if (typeof value === 'number') return { k: 'number' };
-  if (typeof value === 'boolean') return { k: 'boolean' };
+  if (isString(value)) return { k: 'string' };
+  if (isNumber(value)) return { k: 'number' };
+  if (isBoolean(value)) return { k: 'boolean' };
   if (Array.isArray(value)) {
     return { k: 'array', of: mergeAll(value.map((item: unknown) => infer(item, depth + 1))) };
   }
   const fields = new Map<string, Field>();
-  if (typeof value === 'object' && value !== null) {
+  if (isObject(value)) {
     for (const [key, item] of Object.entries(value)) {
       fields.set(key, { shape: infer(item, depth + 1), count: 1 });
     }

@@ -1,6 +1,7 @@
 /** Saving results to disk. Everything is a local Blob; nothing is uploaded. */
 import { fileNameOf, type OutputFile, uniqueNames } from './files';
 import { code } from './strings';
+import { isFunction, isObject } from '@/lib/guards';
 
 /** Triggers a browser download for a Blob. */
 export function downloadBlob(blob: Blob, filename: string): void {
@@ -70,7 +71,7 @@ export async function zipFiles(
     archive.add(entry);
     if (failure) throw failure;
 
-    if (typeof file.blob.stream === 'function') {
+    if (isFunction(file.blob.stream)) {
       const reader = file.blob.stream().getReader();
       let finished = false;
       try {
@@ -152,7 +153,7 @@ type SavePicker = (options: { suggestedName: string }) => Promise<SaveFileHandle
 function savePicker(): SavePicker | null {
   if (typeof window === 'undefined') return null;
   const picker = (window as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
-  return typeof picker === 'function' ? picker.bind(window) : null;
+  return isFunction(picker) ? picker.bind(window) : null;
 }
 
 /** Whether this browser has a "save as" dialog a page can open (Chromium on desktop). */
@@ -177,11 +178,11 @@ export async function saveAs(
     handle = await picker({ suggestedName: fileNameOf(filename) });
   } catch (error) {
     // Read by name: a DOMException is not always an Error to `instanceof`.
-    const name = typeof error === 'object' && error !== null && 'name' in error ? error.name : '';
+    const name = isObject(error) && 'name' in error ? error.name : '';
     return name === 'AbortError' ? 'cancelled' : 'failed';
   }
   try {
-    const blob = typeof content === 'function' ? await content() : content;
+    const blob = isFunction(content) ? await content() : content;
     const writable = await handle.createWritable();
     try {
       await writable.write(blob);
@@ -192,7 +193,7 @@ export async function saveAs(
     }
     return 'saved';
   } catch (error) {
-    const name = typeof error === 'object' && error !== null && 'name' in error ? error.name : '';
+    const name = isObject(error) && 'name' in error ? error.name : '';
     return name === 'AbortError' ? 'cancelled' : 'failed';
   }
 }

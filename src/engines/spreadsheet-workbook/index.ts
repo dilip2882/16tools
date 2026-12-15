@@ -15,6 +15,7 @@ import { ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 export type WorkbookFormat = 'xlsx' | 'ods' | 'xls';
 
@@ -393,7 +394,7 @@ function isoFromDate(date: Date): string {
 }
 
 function isDateFormat(xlsx: Xlsx, format: unknown): boolean {
-  if (typeof format !== 'string' || format === 'General') return false;
+  if (!isString(format) || format === 'General') return false;
   const ssf = xlsx.SSF as { is_date: (format: string) => boolean };
   return ssf.is_date(format);
 }
@@ -402,7 +403,7 @@ function cellText(xlsx: Xlsx, cell: CellObject, values: CellValues, date1904: bo
   if (cell.v === undefined || cell.v === null) return '';
   if (cell.t === 'e') return cell.w ?? '#ERROR';
   if (values === 'shown') {
-    if (typeof cell.w === 'string') return cell.w;
+    if (isString(cell.w)) return cell.w;
     try {
       return xlsx.utils.format_cell(cell);
     } catch {
@@ -603,7 +604,7 @@ export async function writeWorkbook(sheets: readonly WriteSheet[]): Promise<Uint
       }
       for (let c = 0; c < row.length; c++) {
         const value = row[c];
-        if (typeof value === 'string' && value.length > EXCEL_MAX_CELL_TEXT) {
+        if (isString(value) && value.length > EXCEL_MAX_CELL_TEXT) {
           throw new ToolError(s.cellTooLong(sheet.safeName, cellName(r, c)));
         }
       }

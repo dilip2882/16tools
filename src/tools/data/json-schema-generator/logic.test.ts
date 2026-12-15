@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { DRAFT, FORMATS, MAX_DEPTH, generateSchema } from './logic';
 import type { Options } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 const base: Options = { samples: false, required: true, noExtra: false, formats: true };
 
 function schema(input: unknown, options: Partial<Options> = {}): Record<string, unknown> {
-  const text = typeof input === 'string' ? input : JSON.stringify(input);
+  const text = isString(input) ? input : JSON.stringify(input);
   return JSON.parse(generateSchema(text, { ...base, ...options }).output) as Record<
     string,
     unknown

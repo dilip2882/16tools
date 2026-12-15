@@ -5,6 +5,7 @@ import { MAX_COMMENT } from './limits';
 import { armor, fingerprint, privateKeyFile, publicLine, type SshKey } from './openssh';
 import type { Options } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 export type Algorithm = Options['algorithm'];
 export type Format = Options['format'];
@@ -95,7 +96,7 @@ export async function generateKeyMaterial(
 
 function member(jwk: JsonWebKey, name: keyof JsonWebKey): Uint8Array {
   const value = jwk[name];
-  if (typeof value !== 'string') throw new Error(`The exported key has no ${name}.`);
+  if (!isString(value)) throw new Error(`The exported key has no ${name}.`);
   return base64ToBytes(value);
 }
 
@@ -151,7 +152,7 @@ export function cleanJwk(jwk: JsonWebKey, kid: string, withPrivate: boolean): st
   const out: Record<string, unknown> = {};
   out.kid = kid;
   const names = withPrivate ? [...PUBLIC_MEMBERS, ...PRIVATE_MEMBERS] : PUBLIC_MEMBERS;
-  for (const name of names) if (typeof record[name] === 'string') out[name] = record[name];
+  for (const name of names) if (isString(record[name])) out[name] = record[name];
   return `${JSON.stringify(out, null, 2)}\n`;
 }
 

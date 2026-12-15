@@ -3,6 +3,7 @@ import { ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isBoolean, isNumber, isObject, isRecord, isString } from '@/lib/guards';
 
 const loadYaml = lazyLib(() => import('js-yaml'));
 
@@ -10,13 +11,10 @@ export const MAX_YAML_DEPTH = 100;
 
 type Record_ = Record<string, unknown>;
 
-function isRecord(value: unknown): value is Record_ {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function text(value: unknown): string | undefined {
-  if (typeof value === 'string') return value;
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (isString(value)) return value;
+  if (isNumber(value) || isBoolean(value)) return String(value);
   return undefined;
 }
 
@@ -277,11 +275,11 @@ export async function composeToDockerRun(
     const mark = error instanceof Error && 'mark' in error ? error.mark : undefined;
     const reason = error instanceof Error && 'reason' in error ? error.reason : undefined;
     const line =
-      mark && typeof mark === 'object' && 'line' in mark && typeof mark.line === 'number'
+      mark && isObject(mark) && 'line' in mark && isNumber(mark.line)
         ? mark.line
         : undefined;
     const detail =
-      line !== undefined && typeof reason === 'string'
+      line !== undefined && isString(reason)
         ? s.atLine(line + 1, reason)
         : undefined;
     throw new ToolError(s.notYaml, { detail, cause: error });

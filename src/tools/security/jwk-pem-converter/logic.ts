@@ -22,6 +22,7 @@ import {
 } from './der';
 import type { Options } from './options';
 import { s } from './strings';
+import { isObject, isRecord, isString } from '@/lib/guards';
 
 export interface RsaKey {
   kty: 'RSA';
@@ -78,7 +79,7 @@ function member(
     if (required) throw new ToolError(s.missingMember(name));
     return undefined;
   }
-  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]+$/.test(value)) {
+  if (!isString(value) || !/^[A-Za-z0-9_-]+$/.test(value)) {
     throw new ToolError(s.badMember(name));
   }
   return base64ToBytes(value);
@@ -94,7 +95,7 @@ function fixed(bytes: Uint8Array | undefined, size: number, name: string): Uint8
 }
 
 export function keyFromJwk(value: unknown): Key {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     throw new ToolError(s.notAJwk);
   }
   const jwk = value as Record<string, unknown>;
@@ -128,7 +129,7 @@ export function keyFromJwk(value: unknown): Key {
     return d ? { kty, crv: curve.crv, x, d } : { kty, crv: curve.crv, x };
   }
   if (kty === 'oct') throw new ToolError(s.symmetric);
-  if (typeof kty !== 'string') throw new ToolError(s.notAJwk);
+  if (!isString(kty)) throw new ToolError(s.notAJwk);
   throw new ToolError(s.unknownKty(kty));
 }
 
@@ -140,7 +141,7 @@ export function keysFromJson(text: string): Key[] {
   } catch {
     throw new ToolError(s.badJson);
   }
-  if (typeof value === 'object' && value !== null && Object.hasOwn(value, 'keys')) {
+  if (isObject(value) && Object.hasOwn(value, 'keys')) {
     const keys = (value as { keys: unknown }).keys;
     if (!Array.isArray(keys) || keys.length === 0) throw new ToolError(s.emptySet);
     return keys.map(keyFromJwk);

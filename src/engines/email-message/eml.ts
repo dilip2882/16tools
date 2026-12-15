@@ -6,6 +6,7 @@ import { normaliseType, safeFileNames } from './names';
 import { detectEmailFile, leadingJunk, lineEnd } from './sniff';
 import { s } from './strings';
 import type { EmailAddress, EmailFile, EmailHeader, EmailMessage } from './types';
+import { isString } from '@/lib/guards';
 
 /** Largest single message read, in bytes. */
 export const MAX_MESSAGE_BYTES = 100 * 1024 * 1024;
@@ -185,7 +186,7 @@ export async function readEml(input: Uint8Array): Promise<EmailMessage> {
     const type = normaliseType(attachment.mimeType);
     const content = attachment.content;
     const bytes =
-      typeof content === 'string'
+      isString(content)
         ? new TextEncoder().encode(content)
         : content instanceof ArrayBuffer
           ? new Uint8Array(content)

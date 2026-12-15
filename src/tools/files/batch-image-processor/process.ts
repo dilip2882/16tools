@@ -13,6 +13,7 @@ import {
   targetSize,
   type PipelineOptions,
 } from './logic';
+import { isFunction } from '@/lib/guards';
 
 /*
  * One image through the pipeline: decode, scale, encode. `writable` is what this browser's canvas
@@ -67,8 +68,8 @@ export async function processImage(
 export function canDrawOffMainThread(): boolean {
   try {
     return (
-      typeof OffscreenCanvas === 'function' &&
-      typeof createImageBitmap === 'function' &&
+      (typeof OffscreenCanvas !== 'undefined' && isFunction(OffscreenCanvas)) &&
+      (typeof createImageBitmap !== 'undefined' && isFunction(createImageBitmap)) &&
       new OffscreenCanvas(1, 1).getContext('2d') !== null
     );
   } catch {

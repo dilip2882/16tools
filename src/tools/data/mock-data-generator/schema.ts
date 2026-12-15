@@ -2,6 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 import type words from './words.json';
+import { isRecord, isString } from '@/lib/guards';
 
 /*
  * The word lists in words.json were written for this tool. Names are common given names and
@@ -320,13 +321,13 @@ export function parseSchema(text: string): Column[] {
         detail: error instanceof Error ? error.message : undefined,
       });
     }
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    if (!isRecord(parsed)) {
       throw new ToolError(s.badJsonSchema);
     }
     let line = 0;
     for (const [name, value] of Object.entries(parsed)) {
       line++;
-      if (typeof value !== 'string') throw new ToolError(s.badJsonSchema);
+      if (!isString(value)) throw new ToolError(s.badJsonSchema);
       const match = /^\s*([A-Za-z][A-Za-z0-9]*)\s*(?:\((.*)\))?\s*(\?)?\s*$/.exec(value);
       if (!match) throw new ToolError(s.badLine(line));
       columns.push(column(name.trim(), match[1] ?? '', match[2], match[3] === '?', line));

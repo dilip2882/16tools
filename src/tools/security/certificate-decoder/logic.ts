@@ -19,6 +19,7 @@ import {
 import { ToolError } from '@/lib/errors';
 import type { Readout, ReadoutRow, ReadoutSection, Tone } from '@/lib/readout';
 import { s } from './strings';
+import { isNumber } from '@/lib/guards';
 
 /** More certificates than any chain or bundle a person pastes; the readout stays readable. */
 export const MAX_CERTIFICATES = 50;
@@ -325,7 +326,7 @@ async function report(
       return {
         ca: constraints.cA,
         pathLength:
-          typeof path === 'number' ? path : path ? Number(path.valueBlock.valueDec) : null,
+          isNumber(path) ? path : path ? Number(path.valueBlock.valueDec) : null,
       };
     }),
     subjectKeyId: await decodeExtension(find('2.5.29.14'), (bytes) => decodeOctets(pki, bytes)),

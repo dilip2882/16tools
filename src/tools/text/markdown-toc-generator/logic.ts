@@ -2,6 +2,7 @@ import type { Token } from 'marked';
 import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 export interface Heading {
   level: number;
@@ -77,7 +78,7 @@ function plainText(tokens: Token[]): string {
         break;
       default:
         if ('tokens' in token && Array.isArray(token.tokens)) out += plainText(token.tokens);
-        else if ('text' in token && typeof token.text === 'string') {
+        else if ('text' in token && isString(token.text)) {
           out += decodeEntities(token.text);
         }
     }
@@ -90,9 +91,9 @@ function isToken(value: unknown): value is Token {
     typeof value === 'object' &&
     value !== null &&
     'type' in value &&
-    typeof value.type === 'string' &&
+    isString(value.type) &&
     'raw' in value &&
-    typeof value.raw === 'string'
+    isString(value.raw)
   );
 }
 
@@ -100,7 +101,7 @@ function collect(tokens: Token[], topLevel: boolean, slug: (t: string) => string
   for (const token of tokens) {
     if (token.type === 'heading') {
       const text = plainText(token.tokens ?? []).trim();
-      const level = typeof token.depth === 'number' ? token.depth : 1;
+      const level = isNumber(token.depth) ? token.depth : 1;
       out.push({ level, text, slug: slug(text), topLevel });
     } else if (token.type === 'list' && Array.isArray(token.items)) {
       for (const item of token.items.filter(isToken)) {

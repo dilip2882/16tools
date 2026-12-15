@@ -18,6 +18,7 @@ import { code } from '@/lib/strings';
 import type { PDFDocumentProxy } from '@/lib/vendor/pdfjs';
 import { createRenderQueue, type RenderJob } from './render-queue';
 import { canvasBytes, createLedger, memoryCeiling, thumbnailSize } from './thumbnail-budget';
+import { isFunction } from '@/lib/guards';
 
 export interface PageSize { width: number; height: number }
 
@@ -191,7 +192,7 @@ export function createThumbnails(options: {
     else window.removeEventListener('scroll', onScroll, { capture: true });
   };
 
-  const supported = typeof IntersectionObserver === 'function';
+  const supported = (typeof IntersectionObserver !== 'undefined' && isFunction(IntersectionObserver));
   const nearObserver = supported
     ? new IntersectionObserver(
         (entries) => {

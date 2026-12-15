@@ -30,6 +30,7 @@ import {
   type PageView,
   type RunSummary,
 } from './logic';
+import { isNumber } from '@/lib/guards';
 
 // The site loads pdf.js from its own vendor folder in a browser worker; these
 // tests read files back with the build of the same package that runs in Node.
@@ -111,7 +112,7 @@ const LETTER: PageView = { box: { x: 0, y: 0, width: 612, height: 792 }, rotatio
 function close(word: InvisibleWord | undefined, expected: Partial<InvisibleWord>) {
   expect(word).toBeDefined();
   for (const [key, value] of Object.entries(expected)) {
-    if (typeof value === 'number') expect(word?.[key as keyof InvisibleWord]).toBeCloseTo(value, 6);
+    if (isNumber(value)) expect(word?.[key as keyof InvisibleWord]).toBeCloseTo(value, 6);
     else expect(word?.[key as keyof InvisibleWord]).toBe(value);
   }
 }

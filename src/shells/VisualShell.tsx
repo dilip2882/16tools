@@ -34,6 +34,7 @@ import {
   useToolRuntime,
   type SaveAlternative,
 } from '@/ui';
+import { isFunction } from '@/lib/guards';
 
 const VisualSourceControl = lazy(() => import('./VisualSourceControl'));
 
@@ -269,7 +270,7 @@ export function VisualShell<F extends Fields>({
 
   function baseName(): string {
     const name =
-      typeof canvas?.filename === 'function' ? canvas.filename(values) : canvas?.filename;
+      isFunction(canvas?.filename) ? canvas.filename(values) : canvas?.filename;
     return name ?? 'image';
   }
 
@@ -301,7 +302,7 @@ export function VisualShell<F extends Fields>({
   const snippets = code ? code(values) : [];
   const extraExports = exports ? exports(values) : [];
   const alt =
-    typeof canvas?.alt === 'function' ? canvas.alt(values) : (canvas?.alt ?? s.defaultAlt);
+    isFunction(canvas?.alt) ? canvas.alt(values) : (canvas?.alt ?? s.defaultAlt);
   const hasImage = Boolean(canvas) && !waitingForSource && !failure;
   // With no canvas, the first snippet is the result: the bar is its way out.
   const mainSnippet = canvas ? undefined : snippets[0];

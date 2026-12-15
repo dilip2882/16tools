@@ -33,6 +33,7 @@ import {
 import { folderTree } from './logic';
 import { fields } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 function isEntryLike(entry: FileSystemEntry): entry is FileSystemEntry & EntryLike {
   return entry.isFile || entry.isDirectory;
@@ -149,7 +150,7 @@ export default function FolderTreeGenerator() {
     // Entries must be taken during the event: the browser empties the transfer afterwards.
     const roots = [...event.dataTransfer.items].flatMap((item) => {
       if (item.kind !== 'file') return [];
-      const entry = typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null;
+      const entry = isFunction(item.webkitGetAsEntry) ? item.webkitGetAsEntry() : null;
       return entry !== null ? [entry] : [];
     });
     if (roots.length > 0) void takeEntries(asEntryLikes(roots));

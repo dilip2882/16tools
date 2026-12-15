@@ -4,6 +4,7 @@ import { MAX_RATE, MIN_RATE, type AudioData } from './dsp';
 import { sniffSampleRate } from './sniff';
 import { s } from './strings';
 import { decodeWav } from './wav';
+import { isFunction, isObject } from '@/lib/guards';
 
 /** The rate used when a file's own rate cannot be read from its headers. */
 export const FALLBACK_RATE = 48_000;
@@ -81,7 +82,7 @@ function resetSharedContext(rate: number): void {
 }
 
 function isInvalidStateError(error: unknown): boolean {
-  if (!error || typeof error !== 'object') return false;
+  if (!isObject(error)) return false;
   return 'name' in error && (error as { name?: unknown }).name === 'InvalidStateError';
 }
 
@@ -93,7 +94,7 @@ function decodeWith(context: BaseAudioContext, data: ArrayBuffer): Promise<Audio
   return new Promise((resolve, reject) => {
     const result = context.decodeAudioData(data, resolve, reject) as
       Promise<AudioBuffer> | undefined;
-    if (result && typeof result.then === 'function') result.then(resolve, reject);
+    if (result && isFunction(result.then)) result.then(resolve, reject);
   });
 }
 
@@ -203,7 +204,7 @@ export function probeDuration(
       media.onerror = null;
       media.removeAttribute('src');
       try {
-        if (typeof media.load === 'function') media.load();
+        if (isFunction(media.load)) media.load();
       } catch {
         // Synthetic media mocks may omit load().
       }

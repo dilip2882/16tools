@@ -10,6 +10,7 @@ import { fitSize, frameTransform, shownSize } from './geometry';
 import { SampleReader } from './mux';
 import { presentationTime } from './timeline';
 import { release } from './transcode';
+import { isFunction } from '@/lib/guards';
 
 /** How long the decoder may take over one frame before the clip goes without a still. */
 const POSTER_MS = 4000;
@@ -26,7 +27,7 @@ export async function clipPoster(
   const track = demuxed.video;
   const video = demuxed.facts.video;
   if (!track || !video || track.table.count === 0 || !track.table.sync[0]) return null;
-  if (typeof VideoDecoder !== 'function' || typeof OffscreenCanvas !== 'function') return null;
+  if ((typeof VideoDecoder === 'undefined' || !isFunction(VideoDecoder)) || (typeof OffscreenCanvas === 'undefined' || !isFunction(OffscreenCanvas))) return null;
   const config: VideoDecoderConfig = {
     codec: track.codec,
     codedWidth: video.width,

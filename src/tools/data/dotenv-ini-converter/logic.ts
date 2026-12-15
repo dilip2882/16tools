@@ -4,6 +4,7 @@ import { formatNumber } from '@/lib/format';
 import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
+import { isBoolean, isNumber, isString } from '@/lib/guards';
 
 /** Deepest nesting accepted from JSON or YAML. Configuration is rarely more than a few levels. */
 export const MAX_DEPTH = 64;
@@ -268,7 +269,7 @@ function normalize(root: unknown) {
     leaves += 1;
     if (value === undefined) return null;
     if (value instanceof Date) return value.toISOString();
-    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    if (isString(value) || isNumber(value) || isBoolean(value)) {
       return value;
     }
     return null;
@@ -315,8 +316,8 @@ async function parseYaml(text: string): Promise<Parsed> {
   } catch (error) {
     const mark = (error as { mark?: { line?: number; column?: number } } | null)?.mark;
     const reason = (error as { reason?: unknown } | null)?.reason;
-    const detail = typeof reason === 'string' ? reason : undefined;
-    if (mark && typeof mark.line === 'number' && typeof mark.column === 'number') {
+    const detail = isString(reason) ? reason : undefined;
+    if (mark && isNumber(mark.line) && isNumber(mark.column)) {
       throw new ToolError(s.invalidYamlAt(mark.line + 1, mark.column + 1), { detail });
     }
     throw new ToolError(s.invalidYaml, { detail });
@@ -450,7 +451,7 @@ export async function convertConfig(input: string, options: Options): Promise<Co
     if (options.types) {
       for (const key of Object.keys(parsed.data)) {
         const raw = parsed.data[key];
-        put(parsed.data, key, typeValue(typeof raw === 'string' ? raw : ''));
+        put(parsed.data, key, typeValue(isString(raw) ? raw : ''));
       }
     }
   } else if (format === 'ini') parsed = parseIni(input, options.types);

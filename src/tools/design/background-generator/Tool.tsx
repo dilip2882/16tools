@@ -19,6 +19,7 @@ import {
 } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 const KIND_NAMES = { gradient: s.gradient, mesh: s.mesh, noise: s.noise, pattern: s.pattern };
 const NOISE_TILE = 256;
@@ -41,7 +42,7 @@ function fillWithTile(
 ) {
   const pattern = context.createPattern(tile, 'repeat');
   if (!pattern) return;
-  if (angle % 360 !== 0 && typeof pattern.setTransform === 'function') {
+  if (angle % 360 !== 0 && isFunction(pattern.setTransform)) {
     pattern.setTransform(new DOMMatrix().rotate(angle));
   }
   context.fillStyle = pattern;

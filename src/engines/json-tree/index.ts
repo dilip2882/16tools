@@ -17,6 +17,7 @@
 import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
 import { s } from './strings';
+import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
 
 /** A JSON number, kept as the exact text it was written with. */
 export class JsonNumber {
@@ -241,8 +242,8 @@ export function stringifyJson(value: JsonValue, indent = ''): string {
   const colon = indent ? ': ' : ':';
   const write = (node: JsonValue, pad: string) => {
     if (node === null) parts.push('null');
-    else if (typeof node === 'boolean') parts.push(node ? 'true' : 'false');
-    else if (typeof node === 'string') parts.push(JSON.stringify(node));
+    else if (isBoolean(node)) parts.push(node ? 'true' : 'false');
+    else if (isString(node)) parts.push(JSON.stringify(node));
     else if (node instanceof JsonNumber) parts.push(node.raw);
     else if (Array.isArray(node)) {
       if (node.length === 0) return void parts.push('[]');
@@ -295,18 +296,22 @@ export function canonicalNumber(raw: string): string {
 
 /** A key that identifies the value regardless of key order or how numbers are written. */
 export function canonicalKey(value: JsonValue): string {
-  if (value === null || typeof value === 'boolean') return String(value);
-  if (typeof value === 'string') return JSON.stringify(value);
+  if (value === null || isBoolean(value)) return String(value);
+  if (isString(value)) return JSON.stringify(value);
   if (value instanceof JsonNumber) return `#${canonicalNumber(value.raw)}`;
   if (Array.isArray(value)) return `[${value.map(canonicalKey).join(',')}]`;
   const keys = [...value.keys()].toSorted(compareCodeUnits);
   return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalKey(value.get(key) ?? null)}`).join(',')}}`;
 }
 
+function isObjectValue(value: JsonValue): value is JsonNumber | JsonValue[] | JsonObject {
+  return isObject(value);
+}
+
 /** True when two values are the same JSON data: key order and number spelling do not matter. */
 export function jsonEqual(a: JsonValue, b: JsonValue): boolean {
   if (a === b) return true;
-  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false;
+  if (!isObjectValue(a) || !isObjectValue(b)) return false;
   if (a instanceof JsonNumber || b instanceof JsonNumber) {
     return (
       a instanceof JsonNumber &&
@@ -340,7 +345,7 @@ const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 export function formatPath(segments: readonly PathSegment[]): string {
   let path = '$';
   for (const segment of segments) {
-    if (typeof segment === 'number') path += `[${segment}]`;
+    if (isNumber(segment)) path += `[${segment}]`;
     else if (IDENTIFIER.test(segment)) path += `.${segment}`;
     else path += `[${JSON.stringify(segment)}]`;
   }
@@ -352,8 +357,8 @@ export function jsonType(
   value: JsonValue,
 ): 'null' | 'boolean' | 'string' | 'number' | 'array' | 'object' {
   if (value === null) return 'null';
-  if (typeof value === 'boolean') return 'boolean';
-  if (typeof value === 'string') return 'string';
+  if (isBoolean(value)) return 'boolean';
+  if (isString(value)) return 'string';
   if (value instanceof JsonNumber) return 'number';
   return Array.isArray(value) ? 'array' : 'object';
 }

@@ -1,3 +1,4 @@
+import { isString } from '@/lib/guards';
 /**
  * A small YAML writer for the shapes a Compose file needs: mappings kept in
  * insertion order (Maps, so a key named __proto__ is an ordinary key), block
@@ -16,7 +17,7 @@ const AMBIGUOUS =
   /^(?:y|n|yes|no|on|off|true|false|null|~|[-+]?(?:\d[\d_]*(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?|0x[0-9a-f]+|0o[0-7]+|\.inf|-\.inf|\.nan)$/i;
 
 export function scalar(value: Scalar): string {
-  if (typeof value !== 'string') return String(value);
+  if (!isString(value)) return String(value);
   // A colon is safe inside a plain scalar, except at the end or after a leading digit,
   // where YAML 1.1 reads "8080:80" as a base-60 number.
   const colonRisk = value.includes(':') && (/^[\d+-]/.test(value) || value.endsWith(':'));

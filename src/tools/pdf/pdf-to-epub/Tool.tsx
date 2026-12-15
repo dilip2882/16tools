@@ -27,6 +27,7 @@ import { pageRanges, requireText } from './logic';
 import { fields } from './options';
 import { readPdfBook, type PdfBook } from './read';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 const worker = createWorkerClient<EpubWorkerApi>(
   () => new Worker(new URL('./epub.worker.ts', import.meta.url), { type: 'module' }),
@@ -50,9 +51,9 @@ interface Busy { label: string; value: number | null }
 
 function randomUuid(): string {
   const webCrypto = globalThis.crypto;
-  if (typeof webCrypto?.randomUUID === 'function') return webCrypto.randomUUID();
+  if (isFunction(webCrypto?.randomUUID)) return webCrypto.randomUUID();
   const bytes = new Uint8Array(16);
-  if (typeof webCrypto?.getRandomValues === 'function') {
+  if (isFunction(webCrypto?.getRandomValues)) {
     webCrypto.getRandomValues(bytes);
   } else {
     for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);

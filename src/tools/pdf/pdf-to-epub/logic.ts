@@ -7,6 +7,7 @@ import { groupBlocks, headingLevels, type TextLine } from '@/engines/pdf-text';
 import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
+import { isFiniteNumber, isObject } from '@/lib/guards';
 
 /** Most pages the tool reads. Stated in the FAQ. */
 export const MAX_PAGES = 5000;
@@ -563,13 +564,13 @@ export function pageRanges(pages: readonly number[]): string {
 }
 
 const number = (value: unknown) =>
-  typeof value === 'number' && Number.isFinite(value) ? value : null;
+  isFiniteNumber(value) ? value : null;
 
 /** Where a pdf.js destination array points: its page reference and, if it names one, a height. */
 export function destinationTarget(dest: unknown): { ref: unknown; top: number | null } | null {
   if (!Array.isArray(dest) || dest.length === 0) return null;
   const [ref, mode, ...args] = dest;
-  const name = typeof mode === 'object' && mode !== null && 'name' in mode ? String(mode.name) : '';
+  const name = isObject(mode) && 'name' in mode ? String(mode.name) : '';
   let top: number | null = null;
   if (name === 'XYZ') top = number(args[1]);
   else if (name === 'FitH' || name === 'FitBH') top = number(args[0]);

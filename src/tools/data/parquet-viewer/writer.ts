@@ -1,3 +1,4 @@
+import { isString } from '@/lib/guards';
 /**
  * A small Parquet writer: enough of the format to build the sample file and the test fixtures.
  *
@@ -178,7 +179,7 @@ function writeValue(out: Bytes, field: TField) {
       out.zigzag(field[2]);
       return;
     case 'bin': {
-      const bytes = typeof field[2] === 'string' ? utf8.encode(field[2]) : field[2];
+      const bytes = isString(field[2]) ? utf8.encode(field[2]) : field[2];
       out.varint(BigInt(bytes.length));
       out.raw(bytes);
       return;
@@ -449,7 +450,7 @@ function plain(spec: LeafSpec, values: unknown[]): Uint8Array {
       break;
     case 'BYTE_ARRAY':
       for (const value of values) {
-        const bytes = typeof value === 'string' ? utf8.encode(value) : (value as Uint8Array);
+        const bytes = isString(value) ? utf8.encode(value) : (value as Uint8Array);
         const size = new Uint8Array(4);
         new DataView(size.buffer).setUint32(0, bytes.length, true);
         out.raw(size);

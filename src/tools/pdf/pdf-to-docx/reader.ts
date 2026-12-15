@@ -43,6 +43,7 @@ import {
   type StyledRun,
 } from './logic';
 import { s } from './strings';
+import { isObject, isString } from '@/lib/guards';
 
 const OBJECT_WAIT_MS = 15_000;
 const JPEG_QUALITY = 0.85;
@@ -98,14 +99,11 @@ async function openWithFontNames(data: Uint8Array): Promise<PDFDocumentProxy> {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object';
-}
 
 function titleOf(info: unknown): string | null {
-  if (!isRecord(info)) return null;
+  if (!isObject(info)) return null;
   const title = info.Title;
-  return typeof title === 'string' && title.trim() !== '' ? title.trim() : null;
+  return isString(title) && title.trim() !== '' ? title.trim() : null;
 }
 
 interface Style { bold: boolean; italic: boolean }
@@ -120,7 +118,7 @@ async function styleOf(
   if (known) return known;
   const font = await resolveObject(page.commonObjs, fontName, signal);
   signal.throwIfAborted();
-  const record = isRecord(font) ? font : {};
+  const record = isObject(font) ? font : {};
   const style = fontStyle(record.name, {
     bold: record.bold,
     italic: record.italic,
@@ -222,7 +220,7 @@ export async function readPdf(
             typeof item === 'object' &&
             item !== null &&
             'str' in item &&
-            typeof item.str === 'string',
+            isString(item.str),
         );
         // A page whose text runs sideways or upside down is turned to read level.
         const turns = textQuarterTurns(items);
@@ -235,7 +233,7 @@ export async function readPdf(
           const item = items[index];
           if (!run || !item) continue;
           const style =
-            typeof item.fontName === 'string'
+            isString(item.fontName)
               ? await styleOf(page, item.fontName, styles, signal)
               : { bold: false, italic: false };
           runs.push({ ...run, ...style });

@@ -17,6 +17,7 @@ import {
 } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 const defaults = defaultValues(fields) as Options;
 const at = (y: number, m: number, d: number, h = 0, min = 0) =>
@@ -32,7 +33,7 @@ function rename(
   now = at(2026, 12, 5, 8, 7),
 ) {
   const sources =
-    typeof names[0] === 'string' ? files(...(names as string[])) : (names as SourceFile[]);
+    isString(names[0]) ? files(...(names as string[])) : (names as SourceFile[]);
   return planRenames(sources, { ...defaults, ...options }, now);
 }
 

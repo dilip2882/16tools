@@ -1,4 +1,5 @@
 import type { Options } from './options';
+import { isFunction } from '@/lib/guards';
 
 const CR = 13;
 const LF = 10;
@@ -8,7 +9,7 @@ let segmenter: Intl.Segmenter | null | undefined;
 function graphemeSegmenter(): Intl.Segmenter | null {
   if (segmenter === undefined) {
     segmenter =
-      typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+      typeof Intl !== 'undefined' && isFunction(Intl.Segmenter)
         ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
         : null;
   }

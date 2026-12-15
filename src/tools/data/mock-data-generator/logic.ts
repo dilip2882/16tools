@@ -11,6 +11,7 @@ import {
   type ValueKind,
 } from './schema';
 import { s } from './strings';
+import { isBoolean, isNumber } from '@/lib/guards';
 
 export { parseSchema, generateRows, seeded, TYPE_NAMES } from './schema';
 
@@ -96,8 +97,8 @@ const quoteSqlName = (name: string) => `"${name.replaceAll('"', '""')}"`;
 
 function sqlValue(value: Value): string {
   if (value === null) return 'NULL';
-  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
-  if (typeof value === 'number') return String(value);
+  if (isBoolean(value)) return value ? 'TRUE' : 'FALSE';
+  if (isNumber(value)) return String(value);
   return `'${value.replaceAll('\'', "''")}'`;
 }
 

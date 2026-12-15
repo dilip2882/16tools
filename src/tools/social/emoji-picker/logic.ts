@@ -2,6 +2,7 @@ import type { Readout, ReadoutRow } from '@/lib/readout';
 import { singular } from '@/lib/search';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isFunction, isString } from '@/lib/guards';
 
 /** One entry of `unicode-emoji-json/data-by-emoji.json`, keyed by the emoji itself. */
 export interface EmojiRecord {
@@ -124,7 +125,7 @@ export function buildCatalog(data: EmojiData): Catalog {
   const byBare = new Map<string, Emoji>();
 
   for (const [char, record] of Object.entries(data)) {
-    if (typeof record?.name !== 'string' || typeof record.group !== 'string' || !char) continue;
+    if (!isString(record?.name) || !isString(record.group) || !char) continue;
     const key = groupKey(record.group);
     let group = byKey.get(key);
     if (!group) {
@@ -136,7 +137,7 @@ export function buildCatalog(data: EmojiData): Catalog {
     const entry: Emoji = {
       char,
       name: record.name,
-      slug: typeof record.slug === 'string' ? record.slug : '',
+      slug: isString(record.slug) ? record.slug : '',
       group: key,
       version: String(record.emoji_version ?? ''),
       toneVersion: tones
@@ -228,7 +229,7 @@ function scoreWord(
 }
 
 function graphemeSegments(text: string): Iterable<string> {
-  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+  if (typeof Intl !== 'undefined' && isFunction(Intl.Segmenter)) {
     const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
     return Array.from(segmenter.segment(text), ({ segment }) => segment);
   }

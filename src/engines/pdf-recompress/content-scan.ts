@@ -1,3 +1,4 @@
+import { isNumber, isObject } from '@/lib/guards';
 /**
  * A deliberately small reader of PDF content streams: it follows only the
  * operators that place images (q, Q, cm, Do), so it can say how large each
@@ -189,7 +190,7 @@ function run<R, K>(
         break;
       case 'cm': {
         const values = operands.slice(-6);
-        if (values.length !== 6 || !values.every((v) => typeof v === 'number')) {
+        if (values.length !== 6 || !values.every((v) => isNumber(v))) {
           throw new Unreliable();
         }
         ctm = multiply(values as unknown as Matrix, ctm);
@@ -197,7 +198,7 @@ function run<R, K>(
       }
       case 'Do': {
         const last = operands.at(-1);
-        if (!last || typeof last !== 'object') throw new Unreliable();
+        if (!isObject(last)) throw new Unreliable();
         const target = host.xobject(last.name, resources);
         if (target?.kind === 'image') {
           const size = drawnSize(ctm);

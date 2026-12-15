@@ -13,10 +13,8 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { openPdf } from '@/lib/vendor/pdfjs';
 import { s } from './strings';
+import { isObject, isString } from '@/lib/guards';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
 
 /** Most pages the tool reads. Stated in the FAQ. */
 export const MAX_PAGES = 5000;
@@ -39,8 +37,8 @@ export async function readPdfPages(data: Uint8Array, events: ReaderEvents): Prom
     let language: string | null = null;
     try {
       const info: unknown = (await pdf.getMetadata()).info;
-      const declared = isRecord(info) ? info[code`Language`] : undefined;
-      if (typeof declared === 'string' && declared.trim() !== '') language = declared.trim();
+      const declared = isObject(info) ? info[code`Language`] : undefined;
+      if (isString(declared) && declared.trim() !== '') language = declared.trim();
     } catch {
       // A damaged information dictionary should not cost the text.
     }

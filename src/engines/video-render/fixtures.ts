@@ -1,3 +1,4 @@
+import { isFunction } from '@/lib/guards';
 /**
  * For browser tests: opens a video file in a `<video>` on the page under test and reads what a
  * person would see. Pass it to `page.evaluate`; it uses nothing from outside itself.
@@ -74,7 +75,7 @@ export async function probeVideoInPage(input: {
     // hands a canvas the first frame): where it can tell when a frame near the target is shown,
     // wait for that, for at most two seconds.
     const shown = new Promise<void>((resolve) => {
-      if (typeof video.requestVideoFrameCallback !== 'function') return resolve();
+      if (!isFunction(video.requestVideoFrameCallback)) return resolve();
       const timer = setTimeout(resolve, 2000);
       const check = (_: number, frame: VideoFrameCallbackMetadata) => {
         if (Math.abs(frame.mediaTime - target) <= 0.25) {

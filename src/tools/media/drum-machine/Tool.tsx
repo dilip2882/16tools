@@ -41,6 +41,7 @@ import {
 import { fields, fileFields, playFields } from './options';
 import type { RenderWorkerApi } from './render.worker';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 const worker = createWorkerClient<RenderWorkerApi>(
   () => new Worker(new URL('./render.worker.ts', import.meta.url), { type: 'module' }),
@@ -124,7 +125,7 @@ function trigger(output: Output, instrument: Instrument, time: number) {
   const gain = context.createGain();
   source.connect(gain);
   let last: AudioNode = gain;
-  if (typeof context.createStereoPanner === 'function') {
+  if (isFunction(context.createStereoPanner)) {
     const panner = context.createStereoPanner();
     panner.pan.value = PAN[instrument];
     gain.connect(panner);

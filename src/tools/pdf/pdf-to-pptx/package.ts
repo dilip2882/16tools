@@ -7,6 +7,7 @@
  */
 import { code } from '@/lib/strings';
 import { PICTURE_TYPES, type Placement, type PictureFormat, type SlideSize } from './logic';
+import { isString } from '@/lib/guards';
 
 export interface DeckSlide {
   picture: Uint8Array;
@@ -305,8 +306,8 @@ export async function openDeck(options: {
   let added = 0;
 
   const write = ([name, value]: PartList[number]) => {
-    const data = typeof value === 'string' ? strToU8(value) : value;
-    const one = zipSync({ [name]: [data, { level: typeof value === 'string' ? 6 : 0, mtime }] });
+    const data = isString(value) ? strToU8(value) : value;
+    const one = zipSync({ [name]: [data, { level: isString(value) ? 6 : 0, mtime }] });
     const view = new DataView(one.buffer, one.byteOffset, one.byteLength);
     // One entry and no comment: the end record is the last 22 bytes.
     const end = one.byteLength - 22;

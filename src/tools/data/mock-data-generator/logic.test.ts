@@ -146,7 +146,7 @@ describe('generated values', () => {
       expect(row.sentence).toMatch(/^[A-Z][a-z ]+\.$/);
       expect(row.date).toMatch(/^202[0-5]-\d{2}-\d{2}$/);
       expect(row.datetime).toMatch(/^202[0-5]-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
-      expect(typeof row.boolean).toBe('boolean');
+      expect(row.boolean).toBeTypeOf('boolean');
       expect(Number.isInteger(row.integer)).toBe(true);
       expect(row.words).toMatch(/^[a-z]+ [a-z]+ [a-z]+$/);
       expect(row.fullName).toBe(`${String(row.firstName)} ${String(row.lastName)}`);

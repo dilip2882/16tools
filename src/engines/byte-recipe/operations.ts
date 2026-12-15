@@ -30,6 +30,7 @@ import {
 } from './catalog';
 import type { CompressionFormat } from './compression';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 export type OperationRunner = (
   input: Uint8Array,
@@ -42,12 +43,12 @@ export type OperationRunner = (
 
 function text(values: ParamValues, name: string): string {
   const value = values[name];
-  return typeof value === 'string' ? value : '';
+  return isString(value) ? value : '';
 }
 
 function integer(values: ParamValues, name: string): number {
   const value = values[name];
-  return typeof value === 'number' ? value : Number.NaN;
+  return isNumber(value) ? value : Number.NaN;
 }
 
 /** Bytes as an ArrayBuffer-backed array, which Web Crypto's types ask for. */

@@ -1,3 +1,4 @@
+import { isFunction } from '@/lib/guards';
 /**
  * Decides which thumbnails are drawn next. Pages arrive in batches as they
  * scroll into view; the newest batch goes first (it is what is on screen now),
@@ -38,7 +39,7 @@ export function createRenderQueue<K>(options: {
   start: (key: K) => RenderJob;
 }): RenderQueue<K> {
   const limit = (): number => {
-    if (typeof options.concurrency !== 'function') {
+    if (!isFunction(options.concurrency)) {
       return Math.max(1, Math.trunc(options.concurrency) || 1);
     }
     const asked = Math.trunc(options.concurrency());

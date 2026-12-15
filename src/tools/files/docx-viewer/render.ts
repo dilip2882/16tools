@@ -10,6 +10,7 @@ import {
   type Relationship,
 } from './logic';
 import type { Options } from './options';
+import { isFunction, isString } from '@/lib/guards';
 
 /** What the renderer did with the parts of a document that point elsewhere. */
 export interface RenderReport {
@@ -41,10 +42,10 @@ const BLANK_PICTURE =
 function neverMissing(parsed: ParsedDocument): void {
   for (const key of ['loadDocumentImage', 'loadNumberingImage'] as const) {
     const original = parsed[key];
-    if (typeof original !== 'function') continue;
+    if (!isFunction(original)) continue;
     parsed[key] = async (...args: unknown[]) => {
       const found = await original.apply(parsed, args).catch(() => null);
-      return typeof found === 'string' && isPicture(found) ? found : BLANK_PICTURE;
+      return isString(found) && isPicture(found) ? found : BLANK_PICTURE;
     };
   }
 }
@@ -113,7 +114,7 @@ function trimSizes(style: CSSStyleDeclaration): void {
 /** Parses CSS into rules without applying it anywhere. */
 function parseRules(css: string): CSSRuleList | null {
   try {
-    if (typeof CSSStyleSheet === 'function' && 'replaceSync' in CSSStyleSheet.prototype) {
+    if ((typeof CSSStyleSheet !== 'undefined' && isFunction(CSSStyleSheet)) && 'replaceSync' in CSSStyleSheet.prototype) {
       const sheet = new CSSStyleSheet();
       sheet.replaceSync(css);
       return sheet.cssRules;
@@ -131,7 +132,7 @@ function parseRules(css: string): CSSRuleList | null {
 /** The families the page's own text is drawn in, which a document's fonts may not replace. */
 function pageFonts(): Set<string> {
   const families = new Set<string>();
-  if (typeof getComputedStyle !== 'function') return families;
+  if ((typeof getComputedStyle === 'undefined' || !isFunction(getComputedStyle))) return families;
   const root = getComputedStyle(document.documentElement);
   for (const value of [
     getComputedStyle(document.body).fontFamily,
@@ -285,7 +286,7 @@ export function neutralise(
 /** Yields so the browser paints the latest progress before a long synchronous step. */
 function paint(): Promise<void> {
   return new Promise((resolve) => {
-    if (typeof requestAnimationFrame === 'function') {
+    if ((typeof requestAnimationFrame !== 'undefined' && isFunction(requestAnimationFrame))) {
       requestAnimationFrame(() => setTimeout(resolve, 0));
     } else {
       setTimeout(resolve, 0);

@@ -14,6 +14,7 @@ import { audioBitrate, containerOfType, type Container } from './plan';
 import { s } from './strings';
 import type { DrawFrame } from './types';
 import { setWebmDuration } from './webm-duration';
+import { isFunction } from '@/lib/guards';
 
 export interface RecordJob {
   mimeType: string;
@@ -32,9 +33,9 @@ export interface RecordJob {
 export interface Recorded { blob: Blob; container: Container; durationWritten: boolean }
 
 function audioContextClass(): typeof AudioContext | null {
-  if (typeof AudioContext === 'function') return AudioContext;
+  if ((typeof AudioContext !== 'undefined' && isFunction(AudioContext))) return AudioContext;
   const legacy = (globalThis as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  return typeof legacy === 'function' ? legacy : null;
+  return isFunction(legacy) ? legacy : null;
 }
 
 function wait(ms: number, signal?: AbortSignal): Promise<void> {

@@ -2,6 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
+import { isBoolean, isNumber, isString } from '@/lib/guards';
 
 export const MAX_DEPTH = 256;
 export const DRAFT = code`https://json-schema.org/draft/2020-12/schema`;
@@ -76,9 +77,9 @@ function detectFormat(value: string): string | null {
 function typeOf(value: unknown): TypeName {
   if (value === null) return 'null';
   if (Array.isArray(value)) return 'array';
-  if (typeof value === 'number') return Number.isInteger(value) ? 'integer' : 'number';
-  if (typeof value === 'string') return 'string';
-  if (typeof value === 'boolean') return 'boolean';
+  if (isNumber(value)) return Number.isInteger(value) ? 'integer' : 'number';
+  if (isString(value)) return 'string';
+  if (isBoolean(value)) return 'boolean';
   return 'object';
 }
 
@@ -153,7 +154,7 @@ function emit(shape: Shape, options: Options, counts: Counts): Record<string, un
   if (types.has('number')) types.delete('integer');
   const ordered = TYPE_ORDER.filter((type) => types.has(type));
   const entries: [string, unknown][] = [['type', ordered.length === 1 ? ordered[0] : ordered]];
-  if (types.has('string') && typeof shape.format === 'string') {
+  if (types.has('string') && isString(shape.format)) {
     entries.push(['format', shape.format]);
   }
   if (shape.object) {

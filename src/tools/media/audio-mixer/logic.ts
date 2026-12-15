@@ -16,6 +16,7 @@ import {
 } from '@/engines/audio-buffer';
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
+import { isFiniteNumber } from '@/lib/guards';
 
 export const MAX_TRACKS = 8;
 export const MAX_OFFSET_SECONDS = 600;
@@ -117,19 +118,17 @@ export interface MixReport {
   clippedSamples: number;
 }
 
-const isNumber = (value: number): boolean =>
-  typeof value === 'number' && Number.isFinite(value);
 
 function checkSettings(name: string, settings: TrackSettings): void {
   const { offset, gainDb, fadeIn, fadeOut } = settings;
-  if (!isNumber(offset) || Math.abs(offset) > MAX_OFFSET_SECONDS) {
+  if (!isFiniteNumber(offset) || Math.abs(offset) > MAX_OFFSET_SECONDS) {
     throw new ToolError(s.badOffset(name, MAX_OFFSET_SECONDS));
   }
-  if (!isNumber(gainDb) || gainDb < MIN_GAIN_DB || gainDb > MAX_GAIN_DB) {
+  if (!isFiniteNumber(gainDb) || gainDb < MIN_GAIN_DB || gainDb > MAX_GAIN_DB) {
     throw new ToolError(s.badGain(name, MIN_GAIN_DB, MAX_GAIN_DB));
   }
   for (const seconds of [fadeIn, fadeOut]) {
-    if (!isNumber(seconds) || seconds < 0 || seconds > MAX_FADE_SECONDS) {
+    if (!isFiniteNumber(seconds) || seconds < 0 || seconds > MAX_FADE_SECONDS) {
       throw new ToolError(s.badFade(name, MAX_FADE_SECONDS));
     }
   }

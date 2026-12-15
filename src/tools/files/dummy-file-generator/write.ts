@@ -1,6 +1,7 @@
 import { ToolError, abortError, isAbortError } from '@/lib/errors';
 import { CHUNK_BYTES, type ChunkSource } from './logic';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /**
  * Writing the content out, in the browser. Two ways: as a Blob that is then
@@ -57,7 +58,7 @@ declare global {
 
 function picker(): SavePicker | null {
   const candidate = globalThis.showSaveFilePicker;
-  return typeof candidate === 'function' ? candidate.bind(globalThis) : null;
+  return isFunction(candidate) ? candidate.bind(globalThis) : null;
 }
 
 /** Whether this browser can write a file to disk as it is made. */

@@ -2,6 +2,7 @@ import { formatNumber } from '@/lib/format';
 import type { Readout, ReadoutRow } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /** One compared character: its comparison key and where it sits in the original text. */
 export interface Unit { key: string; start: number; end: number }
@@ -21,7 +22,7 @@ let segmenter: Intl.Segmenter | null | undefined;
 function graphemeSegmenter(): Intl.Segmenter | null {
   if (segmenter === undefined) {
     segmenter =
-      typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+      typeof Intl !== 'undefined' && isFunction(Intl.Segmenter)
         ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
         : null;
   }

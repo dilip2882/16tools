@@ -2,6 +2,7 @@ import { clipFromEncoded, type EncodedClip } from '@/engines/video-transcode';
 import { ToolError } from '@/lib/errors';
 import { releaseCanvas, type CanvasLike } from '@/lib/files';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /*
  * Two short clips to try a join with, made on the device: drawn on a canvas and encoded by the
@@ -62,7 +63,7 @@ function toBase64(bytes: Uint8Array): string {
 }
 
 function makeCanvas(): { canvas: CanvasLike; context: Context } | null {
-  if (typeof OffscreenCanvas === 'function') {
+  if ((typeof OffscreenCanvas !== 'undefined' && isFunction(OffscreenCanvas))) {
     const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
     const context = canvas.getContext('2d');
     if (context) return { canvas, context };
@@ -184,7 +185,7 @@ async function encode(codec: string, signal?: AbortSignal): Promise<EncodedClip[
  * video encoder to make them with.
  */
 export async function makeSampleClips(signal?: AbortSignal): Promise<File[]> {
-  if (typeof VideoEncoder !== 'function' || typeof VideoFrame !== 'function') {
+  if ((typeof VideoEncoder === 'undefined' || !isFunction(VideoEncoder)) || (typeof VideoFrame === 'undefined' || !isFunction(VideoFrame))) {
     throw new ToolError(s.sampleNeedsEncoder);
   }
   for (const codec of CODECS) {

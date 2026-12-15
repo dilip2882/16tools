@@ -6,6 +6,7 @@
  * through layout to master). For tests and for samples built in code.
  */
 import { code } from '@/lib/strings';
+import { isString } from '@/lib/guards';
 
 export interface SlideSpec {
   /** The children of the slide's `p:spTree`, after its group properties. */
@@ -172,7 +173,7 @@ export async function buildPptx(spec: DeckSpec): Promise<Uint8Array> {
   const { zipSync, strToU8 } = await import('fflate');
   const files: Record<string, Uint8Array> = {};
   for (const [name, value] of Object.entries(deckParts(spec))) {
-    files[name] = typeof value === 'string' ? strToU8(value) : value;
+    files[name] = isString(value) ? strToU8(value) : value;
   }
   return zipSync(files, { level: 6 });
 }

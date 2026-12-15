@@ -1,6 +1,7 @@
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /**
  * A signature is built once as a small tree of elements with inline styles,
@@ -327,7 +328,7 @@ function styleText(style: Readonly<Record<string, string>>): string {
 
 /** The signature as an HTML fragment with inline styles, every value escaped. */
 export function toHtml(node: SigNode | string): string {
-  if (typeof node === 'string') return escapeHtml(node);
+  if (isString(node)) return escapeHtml(node);
   const attributes = Object.entries(node.attrs ?? {}).map(
     ([key, value]) => code` ${key}="${escapeHtml(value)}"`,
   );
@@ -343,7 +344,7 @@ export function toHtml(node: SigNode | string): string {
 export function toPlainText(node: SigNode | string): string {
   const out: string[] = [];
   const walk = (current: SigNode | string) => {
-    if (typeof current === 'string') {
+    if (isString(current)) {
       out.push(current);
       return;
     }

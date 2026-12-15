@@ -3,6 +3,7 @@ import { formatNumber } from '@/lib/format';
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isFiniteNumber, isNumber, isRecord, isString } from '@/lib/guards';
 
 /*
  * GeoJSON (RFC 7946) in, three things out: the features reduced to what a map
@@ -72,7 +73,7 @@ const GEOMETRY_TYPES = new Set([
 type Json = unknown;
 
 function isObject(value: Json): value is Record<string, Json> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return isRecord(value);
 }
 
 function own(object: Record<string, Json>, key: string): Json {
@@ -109,7 +110,7 @@ function readPosition(value: Json, path: string, issues: Collector, state: Geome
     return null;
   }
   for (const n of value) {
-    if (typeof n !== 'number' || !Number.isFinite(n)) {
+    if (!isNumber(n) || !Number.isFinite(n)) {
       issues.add('error', path, s.badPosition);
       return null;
     }
@@ -199,8 +200,8 @@ function readGeometry(
     return null;
   }
   const type = own(value, 'type');
-  if (typeof type !== 'string' || !GEOMETRY_TYPES.has(type)) {
-    issues.add('error', path, s.unknownGeometry(typeof type === 'string' ? type : ''));
+  if (!isString(type) || !GEOMETRY_TYPES.has(type)) {
+    issues.add('error', path, s.unknownGeometry(isString(type) ? type : ''));
     return null;
   }
   if (has(value, 'crs')) issues.add('warning', path, s.crsMember);
@@ -275,7 +276,7 @@ function readGeometry(
 }
 
 function describeValue(value: Json): string {
-  const text = typeof value === 'string' ? value : JSON.stringify(value);
+  const text = isString(value) ? value : JSON.stringify(value);
   const chars = Array.from(text ?? '');
   return chars.length > MAX_VALUE_CHARS
     ? `${chars.slice(0, MAX_VALUE_CHARS).join('')}…`
@@ -331,7 +332,7 @@ function readFeature(
   let id: string | null = null;
   if (has(value, 'id')) {
     const raw = own(value, 'id');
-    if (typeof raw === 'string' || (typeof raw === 'number' && Number.isFinite(raw))) {
+    if (isString(raw) || (isFiniteNumber(raw))) {
       id = String(raw);
     } else {
       issues.add('error', code`${path}.id`, s.badId);
@@ -388,7 +389,7 @@ export function parseGeoJson(text: string): Parsed {
   }
   if (!isObject(root)) throw new ToolError(s.notObject);
   const rootType = own(root, 'type');
-  if (typeof rootType !== 'string') throw new ToolError(s.noType);
+  if (!isString(rootType)) throw new ToolError(s.noType);
 
   const issues = new Collector();
   const keys = new Set<string>();

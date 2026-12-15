@@ -2,6 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { MAX_TERMS, MAX_TERM_LENGTH } from './limits';
 import type { Options } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 export type Kind = 'email' | 'card' | 'ip' | 'phone' | 'term';
 export interface Match { start: number; end: number; kind: Kind }
@@ -367,7 +368,7 @@ export function describeCounts(counts: Record<Kind, number>): string {
     counts.card && s.countCards(counts.card),
     counts.ip && s.countIps(counts.ip),
     counts.term && s.countTerms(counts.term),
-  ].filter((p): p is string => typeof p === 'string');
+  ].filter((p): p is string => isString(p));
   return pieces.length === 0 ? s.nothingFound : s.redacted(pieces.join(s.listJoin));
 }
 

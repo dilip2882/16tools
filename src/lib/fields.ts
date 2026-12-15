@@ -1,3 +1,4 @@
+import { isBoolean, isNumber, isString } from '@/lib/guards';
 /**
  * Declarative option fields.
  *
@@ -141,7 +142,7 @@ export const field = {
 };
 
 function rawText(raw: unknown): string {
-  return typeof raw === 'string' || typeof raw === 'number' || typeof raw === 'boolean'
+  return isString(raw) || isNumber(raw) || isBoolean(raw)
     ? String(raw)
     : '';
 }
@@ -156,12 +157,12 @@ export function defaultValues<F extends Fields>(fields: F): FieldValues<F> {
 export function coerceValue(definition: Field, raw: unknown): FieldValue {
   switch (definition.kind) {
     case 'toggle':
-      if (typeof raw === 'boolean') return raw;
+      if (isBoolean(raw)) return raw;
       if (raw === '1' || raw === 'true') return true;
       if (raw === '0' || raw === 'false') return false;
       return definition.default;
     case 'number': {
-      const parsed = typeof raw === 'number' ? raw : Number.parseFloat(rawText(raw));
+      const parsed = isNumber(raw) ? raw : Number.parseFloat(rawText(raw));
       if (!Number.isFinite(parsed)) return definition.default;
       let value = parsed;
       if (definition.min !== undefined) value = Math.max(definition.min, value);
@@ -179,7 +180,7 @@ export function coerceValue(definition: Field, raw: unknown): FieldValue {
       return /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : definition.default;
     }
     case 'text': {
-      const value = typeof raw === 'string' ? raw : definition.default;
+      const value = isString(raw) ? raw : definition.default;
       return definition.maxLength ? value.slice(0, definition.maxLength) : value;
     }
   }
@@ -238,7 +239,7 @@ export function serializeValues<F extends Fields>(
   for (const key of Object.keys(fields)) {
     const value = (values as Record<string, FieldValue>)[key];
     if (value === undefined || value === (base as Record<string, FieldValue>)[key]) continue;
-    params.set(key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
+    params.set(key, isBoolean(value) ? (value ? '1' : '0') : String(value));
   }
   return params;
 }

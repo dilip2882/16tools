@@ -152,7 +152,7 @@ describe('isAnimated', () => {
   it('copes with a file cut off at any point', () => {
     for (const file of [GIF_TWO_FRAMES, WEBP_TWO_FRAMES, PNG_THREE_FRAMES, AVIF_SEQUENCE_HEAD]) {
       for (let length = 0; length < file.length; length += 1) {
-        expect(typeof isAnimated(file.subarray(0, length))).toBe('boolean');
+        expect(isAnimated(file.subarray(0, length))).toBeTypeOf('boolean');
       }
     }
   });

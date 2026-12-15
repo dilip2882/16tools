@@ -29,6 +29,7 @@ import {
 import { MAX_TEXT_BYTES, resolveLimits } from './limits';
 import { DESCRIPTION_LENGTH } from './page-copy';
 import { toolId, toolPath } from './tool-path';
+import { isBoolean, isNumber, isRecord, isString } from '@/lib/guards';
 
 export type ToolCategoryId = CategoryId;
 
@@ -485,7 +486,7 @@ function flagProblems(flags: ToolFlags, copy: string): string[] {
   for (const [key, value] of Object.entries(flags)) {
     if (!(TOOL_FLAGS as readonly string[]).includes(key)) {
       problems.push(`flags.${key} is not a flag. Known flags: ${TOOL_FLAGS.join(', ')}`);
-    } else if (typeof value !== 'boolean') {
+    } else if (!isBoolean(value)) {
       problems.push(`flags.${key} must be true or false`);
     }
   }
@@ -633,16 +634,16 @@ export function validateToolMeta(
       problems.push('a preset must not declare flags: it runs its host, so it has the host’s');
     }
     const { of, values } = meta.preset;
-    if (typeof of !== 'string' || !TOOL_ID.test(of)) {
+    if (!isString(of) || !TOOL_ID.test(of)) {
       problems.push(`preset.of "${String(of)}" must look like "category/slug"`);
     } else if (of === self) {
       problems.push('preset.of must not be the tool itself');
     }
-    if (typeof values !== 'object' || values === null || Array.isArray(values)) {
+    if (!isRecord(values)) {
       problems.push('preset.values must be an object of field values');
     } else {
       for (const [key, value] of Object.entries(values)) {
-        if (!['string', 'number', 'boolean'].includes(typeof value)) {
+        if (!isString(value) && !isNumber(value) && !isBoolean(value)) {
           problems.push(`preset.values.${key} must be a string, a number or a boolean`);
         }
       }
@@ -658,9 +659,9 @@ export function validateToolMeta(
 export function fieldValueProblem(definition: Field, value: unknown): string | null {
   switch (definition.kind) {
     case 'toggle':
-      return typeof value === 'boolean' ? null : 'must be true or false';
+      return isBoolean(value) ? null : 'must be true or false';
     case 'number':
-      if (typeof value !== 'number' || !Number.isFinite(value)) return 'must be a number';
+      if (!isNumber(value) || !Number.isFinite(value)) return 'must be a number';
       if (definition.min !== undefined && value < definition.min) {
         return `must be at least ${definition.min}`;
       }
@@ -670,16 +671,16 @@ export function fieldValueProblem(definition: Field, value: unknown): string | n
       return null;
     case 'select': {
       const choices = definition.options.map((option) => option.value);
-      return typeof value === 'string' && choices.includes(value)
+      return isString(value) && choices.includes(value)
         ? null
         : `must be one of: ${choices.join(', ')}`;
     }
     case 'color':
-      return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
+      return isString(value) && /^#[0-9a-f]{6}$/i.test(value)
         ? null
         : 'must be a color written as #rrggbb';
     case 'text':
-      if (typeof value !== 'string') return 'must be text';
+      if (!isString(value)) return 'must be text';
       return definition.maxLength && value.length > definition.maxLength
         ? `must be at most ${definition.maxLength} characters`
         : null;
@@ -842,7 +843,7 @@ export function validatePreset(
   const ceilings = resolveLimits(host.meta.limits, host.meta.accepts);
   for (const [key, value] of Object.entries(meta.limits ?? {})) {
     const ceiling = ceilings[key as keyof ToolLimits];
-    if (typeof ceiling === 'number' && typeof value === 'number' && value > ceiling) {
+    if (isNumber(ceiling) && isNumber(value) && value > ceiling) {
       problems.push(`limits.${key} is above its host's (${of} allows ${ceiling})`);
     }
   }

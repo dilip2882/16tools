@@ -1,5 +1,6 @@
 import { abortError, isToolError, ToolError } from '@/lib/errors';
 import { s } from './strings';
+import { isFunction, isObject, isString } from '@/lib/guards';
 
 export type CaptureSource = 'microphone' | 'camera' | 'camera-and-microphone' | 'screen';
 
@@ -18,9 +19,9 @@ function deviceName(source: CaptureSource): string {
 }
 
 function errorName(error: unknown): string {
-  if (error && typeof error === 'object' && 'name' in error) {
+  if (isObject(error) && 'name' in error) {
     const { name } = error as { name: unknown };
-    if (typeof name === 'string') return name;
+    if (isString(name)) return name;
   }
   return '';
 }
@@ -138,12 +139,12 @@ export async function openStream(
   let stream: MediaStream;
   try {
     if (request.source === 'screen') {
-      if (typeof devices?.getDisplayMedia !== 'function') {
+      if (!isFunction(devices?.getDisplayMedia)) {
         throw new ToolError(s.noScreenCapture, { detail: s.noScreenCaptureHint });
       }
       stream = await devices.getDisplayMedia(request.options);
     } else {
-      if (typeof devices?.getUserMedia !== 'function') {
+      if (!isFunction(devices?.getUserMedia)) {
         throw new ToolError(s.noMediaDevices, { detail: s.noMediaDevicesHint });
       }
       stream = await devices.getUserMedia(request.constraints);
@@ -217,7 +218,7 @@ interface EnumeratingDevices {
 export async function listDevices(
   mediaDevices: EnumeratingDevices | undefined = defaultDevices() as EnumeratingDevices,
 ): Promise<DeviceList> {
-  if (typeof mediaDevices?.enumerateDevices !== 'function') return sortDevices([]);
+  if (!isFunction(mediaDevices?.enumerateDevices)) return sortDevices([]);
   try {
     return sortDevices(await mediaDevices.enumerateDevices());
   } catch {
@@ -230,7 +231,7 @@ export function watchDevices(
   onChange: (devices: DeviceList) => void,
   mediaDevices: EnumeratingDevices | undefined = defaultDevices() as EnumeratingDevices,
 ): () => void {
-  if (typeof mediaDevices?.addEventListener !== 'function') return () => {};
+  if (!isFunction(mediaDevices?.addEventListener)) return () => {};
   let active = true;
   const listener = () => {
     void listDevices(mediaDevices).then((list) => {

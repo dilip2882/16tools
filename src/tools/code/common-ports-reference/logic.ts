@@ -1,6 +1,7 @@
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Inputs } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 export type Transport = 'tcp' | 'udp' | 'both';
 
@@ -138,7 +139,7 @@ export interface Port { port: number; transport: Transport; name: string; descri
 function word(prefix: 'n' | 'd', port: number): string {
   const key = prefix + String(port);
   const found = Object.entries(s).find(([name]) => name === key);
-  return typeof found?.[1] === 'string' ? found[1] : '';
+  return isString(found?.[1]) ? found[1] : '';
 }
 
 /** Every port, read from the strings table each time so a change of language applies. */

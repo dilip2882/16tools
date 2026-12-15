@@ -8,6 +8,7 @@ import {
   type RecordingKind,
 } from './format';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /**
  * Time that runs only while recording: pausing stops it, resuming carries on
@@ -308,7 +309,7 @@ export function createRecorder(stream: MediaStream, options: RecorderOptions): R
   };
 
   let pauseSupported =
-    typeof recorder.pause === 'function' && typeof recorder.resume === 'function';
+    isFunction(recorder.pause) && isFunction(recorder.resume);
   const recorderState = (): MediaRecorderLike['state'] => recorder.state;
 
   return {
@@ -345,7 +346,7 @@ export function createRecorder(stream: MediaStream, options: RecorderOptions): R
       changed();
     },
     pause() {
-      if (!pauseSupported || state !== 'recording' || typeof recorder.pause !== 'function') {
+      if (!pauseSupported || state !== 'recording' || !isFunction(recorder.pause)) {
         return false;
       }
       if (recorderState() !== 'recording') return false;
@@ -369,7 +370,7 @@ export function createRecorder(stream: MediaStream, options: RecorderOptions): R
       return true;
     },
     resume() {
-      if (state !== 'paused' || typeof recorder.resume !== 'function') return false;
+      if (state !== 'paused' || !isFunction(recorder.resume)) return false;
       const current = recorderState();
       if (current !== 'paused') {
         if (current === 'recording') {

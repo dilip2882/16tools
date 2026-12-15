@@ -1,3 +1,4 @@
+import { isFunction } from '@/lib/guards';
 /** One piece of the text, spoken as one utterance: its place in the text and its words. */
 export interface Segment { start: number; end: number; text: string }
 
@@ -11,7 +12,7 @@ type SentenceSegmenter = (text: string) => Iterable<{ index: number; segment: st
 
 /** The platform's sentence splitter, when it has one (every current browser does). */
 export function platformSegmenter(locale?: string): SentenceSegmenter | undefined {
-  if (typeof Intl === 'undefined' || typeof Intl.Segmenter !== 'function') return undefined;
+  if (typeof Intl === 'undefined' || !isFunction(Intl.Segmenter)) return undefined;
   const segmenter = new Intl.Segmenter(locale, { granularity: 'sentence' });
   return (text) => segmenter.segment(text);
 }

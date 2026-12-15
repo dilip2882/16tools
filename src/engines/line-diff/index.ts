@@ -12,6 +12,7 @@
 import { ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 export interface LineDiffOptions {
   /** Treat upper and lower case as the same. */
@@ -78,7 +79,7 @@ let segmenter: Intl.Segmenter | null | undefined;
 function getSegmenter(): Intl.Segmenter | null {
   if (segmenter === undefined) {
     segmenter =
-      typeof Intl.Segmenter === 'function'
+      isFunction(Intl.Segmenter)
         ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
         : null;
   }
@@ -93,7 +94,7 @@ export function graphemes(text: string): string[] {
 }
 
 function nowMs(): number {
-  return typeof performance !== 'undefined' && typeof performance.now === 'function'
+  return typeof performance !== 'undefined' && isFunction(performance.now)
     ? performance.now()
     : Date.now();
 }

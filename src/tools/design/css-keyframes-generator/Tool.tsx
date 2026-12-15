@@ -30,9 +30,10 @@ import {
 } from './logic';
 import { fields } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 function prefersReducedMotion(): boolean {
-  return typeof window.matchMedia === 'function'
+  return isFunction(window.matchMedia)
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;
 }
@@ -65,7 +66,7 @@ export default function CssKeyframesGenerator() {
     box,
     (element) => {
       if (!animation || (reduced && plays === 0)) return;
-      if (typeof element.animate !== 'function') {
+      if (!isFunction(element.animate)) {
         setCannotAnimate(true);
         return;
       }

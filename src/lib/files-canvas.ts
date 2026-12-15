@@ -1,6 +1,7 @@
 /** Canvas decode, readback trust probe, encode and smooth downscaling helpers. */
 import { ToolError } from './errors';
 import { s } from '@/strings/files';
+import { isFunction, isNumber, isObject } from '@/lib/guards';
 
 let supportsFromImage: boolean | null = null;
 let orientedBitmapImpl: typeof globalThis.createImageBitmap | undefined;
@@ -27,10 +28,9 @@ export async function createOrientedBitmap(blob: Blob): Promise<ImageBitmap> {
   } catch (error) {
     const isTypeError =
       error instanceof TypeError ||
-      (typeof error === 'object' &&
-        error !== null &&
+      (isObject(error) &&
         (error as { name?: unknown }).name === 'TypeError');
-    if (supportsFromImage === null && isTypeError && typeof impl === 'function') {
+    if (supportsFromImage === null && isTypeError && isFunction(impl)) {
       if (orientedBitmapImpl === impl) supportsFromImage = false;
       return await globalThis.createImageBitmap(blob);
     }
@@ -271,7 +271,7 @@ export function drawableSize(source: CanvasImageSource): PixelSize | null {
     return { width: source.displayWidth, height: source.displayHeight };
   }
   const { width, height } = source as { width: unknown; height: unknown };
-  return typeof width === 'number' && typeof height === 'number' ? { width, height } : null;
+  return isNumber(width) && isNumber(height) ? { width, height } : null;
 }
 
 export interface StepDown { image: CanvasImageSource; release: () => void }

@@ -10,6 +10,7 @@ import type { Readout } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import type { Inputs } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 export interface Environment {
   nowMs: number;
@@ -140,7 +141,7 @@ export function calculate(inputs: Inputs, env: Environment = browserEnvironment(
   const offset = showUtc ? 0 : env.offsetAt(ms);
   const f = machineFormats(ms, offset);
   const zoneName = showUtc ? s.utc : (env.zoneName ?? s.local);
-  if (typeof Intl.DateTimeFormat !== 'function') throw new ToolError(s.noIntl);
+  if (!isFunction(Intl.DateTimeFormat)) throw new ToolError(s.noIntl);
   const locale = inputs.locale === 'browser' ? undefined : inputs.locale;
   const styles = [
     ['full', s.full],

@@ -26,6 +26,7 @@ import type { Options } from './options';
 
 export { codeExcerpt, planWorkSize, svgName, WORK_SIDE, type Size, type WorkSize } from './plan';
 import { s } from './strings';
+import { isFiniteNumber } from '@/lib/guards';
 
 /** The most pixels `traceImage` takes: a guard, since the page never sends more than 2.4 MP. */
 export const MAX_TRACE_PIXELS = 4_194_304;
@@ -77,7 +78,7 @@ export interface TraceResult {
 
 /** A setting as a number within its range; anything that is not a number takes the fallback. */
 function setting(value: unknown, min: number, max: number, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value) ? clamp(value, min, max) : fallback;
+  return isFiniteNumber(value) ? clamp(value, min, max) : fallback;
 }
 
 function classify(input: TraceInput, options: Options, unit: number): Classified {

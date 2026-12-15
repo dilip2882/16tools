@@ -11,6 +11,7 @@ import { abortError, ToolError } from '@/lib/errors';
 import { baseName, extensionOf, uniqueNames } from '@/lib/files';
 import type { SplitOptions } from './options';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 export type { SplitOptions };
 
@@ -194,12 +195,12 @@ export async function splitCsv(
   const { default: Papa } = await import('papaparse');
   context.signal?.throwIfAborted();
   const head =
-    typeof source === 'string'
+    isString(source)
       ? source.slice(0, HEAD_BYTES)
       : await source.slice(0, HEAD_BYTES).text();
   const { delimiter, newline } = sniff(head, options.delimiter);
   const splitter = new Splitter(options, delimiter, newline);
-  const size = typeof source === 'string' ? source.length : source.size;
+  const size = isString(source) ? source.length : source.size;
   const chunkSize = context.chunkSize ?? CHUNK_BYTES;
   let read = 0;
 
@@ -221,7 +222,7 @@ export async function splitCsv(
         if (context.signal?.aborted) return fail(abortError(), parser);
         const quotes = results.errors.find((error) => error.code === 'MissingQuotes');
         if (quotes) {
-          const row = typeof quotes.row === 'number' ? quotes.row : 0;
+          const row = isNumber(quotes.row) ? quotes.row : 0;
           return fail(new ToolError(s.quotingProblem(splitter.total + row + 1)), parser);
         }
         try {

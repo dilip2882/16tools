@@ -1,3 +1,4 @@
+import { isFunction } from '@/lib/guards';
 /** Splitting text into words, characters, sentences, paragraphs and lines. */
 
 export interface Span { start: number; end: number }
@@ -15,7 +16,7 @@ type Granularity = 'word' | 'grapheme' | 'sentence';
 const built = new Map<Granularity, Intl.Segmenter>();
 
 export function hasSegmenter(): boolean {
-  return typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function';
+  return typeof Intl !== 'undefined' && isFunction(Intl.Segmenter);
 }
 
 /** Building a segmenter costs far more than using one, so each is kept. */

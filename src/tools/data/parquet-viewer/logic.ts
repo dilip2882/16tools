@@ -15,6 +15,7 @@ import { lazyLib } from '@/lib/lazy';
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isBigInt, isBoolean, isNumber, isObject, isString } from '@/lib/guards';
 
 const loadHyparquet = lazyLib(() => import('hyparquet'));
 const loadFflate = lazyLib(() => import('fflate'));
@@ -362,8 +363,8 @@ export function numberText(value: number): string {
 }
 
 function asBigInt(value: unknown): bigint | null {
-  if (typeof value === 'bigint') return value;
-  if (typeof value === 'number' && Number.isInteger(value)) return BigInt(value);
+  if (isBigInt(value)) return value;
+  if (isNumber(value) && Number.isInteger(value)) return BigInt(value);
   if (value instanceof Uint8Array) return signedBigInt(value);
   return null;
 }
@@ -376,7 +377,7 @@ function scalarText(value: unknown, kind: LeafKind): string {
       break;
     }
     case 'date':
-      if (typeof value === 'number') return formatDays(value);
+      if (isNumber(value)) return formatDays(value);
       break;
     case 'timestamp':
     case 'time': {
@@ -389,7 +390,7 @@ function scalarText(value: unknown, kind: LeafKind): string {
       break;
     }
     case 'int96':
-      if (typeof value === 'bigint') return formatTimestamp(value, 'NANOS', false);
+      if (isBigInt(value)) return formatTimestamp(value, 'NANOS', false);
       break;
     case 'interval':
       if (value instanceof Uint8Array) return formatInterval(value);
@@ -403,10 +404,10 @@ function scalarText(value: unknown, kind: LeafKind): string {
     default:
       break;
   }
-  if (typeof value === 'string') return value;
-  if (typeof value === 'boolean') return value ? 'true' : 'false';
-  if (typeof value === 'bigint') return value.toString();
-  if (typeof value === 'number') return numberText(value);
+  if (isString(value)) return value;
+  if (isBoolean(value)) return value ? 'true' : 'false';
+  if (isBigInt(value)) return value.toString();
+  if (isNumber(value)) return numberText(value);
   if (value instanceof Uint8Array) return bytesToBase64(value);
   return anyJson(value, 0);
 }
@@ -415,12 +416,12 @@ function scalarText(value: unknown, kind: LeafKind): string {
 function anyJson(value: unknown, depth: number): string {
   if (depth > MAX_DEPTH) throw new ToolError(s.tooComplex);
   if (value === null || value === undefined) return 'null';
-  if (typeof value === 'boolean') return value ? 'true' : 'false';
-  if (typeof value === 'bigint') return value.toString();
-  if (typeof value === 'number') {
+  if (isBoolean(value)) return value ? 'true' : 'false';
+  if (isBigInt(value)) return value.toString();
+  if (isNumber(value)) {
     return Number.isFinite(value) ? numberText(value) : JSON.stringify(numberText(value));
   }
-  if (typeof value === 'string') return JSON.stringify(value);
+  if (isString(value)) return JSON.stringify(value);
   if (value instanceof Uint8Array) return JSON.stringify(bytesToBase64(value));
   if (value instanceof Date) {
     return JSON.stringify(Number.isNaN(value.getTime()) ? null : value.toISOString());
@@ -428,7 +429,7 @@ function anyJson(value: unknown, depth: number): string {
   if (Array.isArray(value)) {
     return code`[${value.map((item) => anyJson(item, depth + 1)).join(',')}]`;
   }
-  if (typeof value === 'object') {
+  if (isObject(value)) {
     return code`{${Object.entries(value)
       .map(([key, item]) => code`${JSON.stringify(key)}:${anyJson(item, depth + 1)}`)
       .join(',')}}`;
@@ -478,7 +479,7 @@ export function isMapLike(node: SchemaTree): boolean {
 }
 
 function member(record: unknown, name: string): unknown {
-  return record !== null && typeof record === 'object' && Object.hasOwn(record, name)
+  return isObject(record) && Object.hasOwn(record, name)
     ? (record as Record<string, unknown>)[name]
     : null;
 }
@@ -501,7 +502,7 @@ function elementJson(value: unknown, node: SchemaTree, depth: number, unwrap: bo
   const only = children[0];
   if (unwrap && children.length === 1 && only) return nodeJson(value, only, depth + 1);
   if (isListLike(node) && only) return nodeJson(value, only, depth + 1, true);
-  if (isMapLike(node) && only && typeof value === 'object') {
+  if (isMapLike(node) && only && isObject(value)) {
     const valueNode = only.children.find((child) => child.element.name === 'value');
     return code`{${Object.entries(value)
       .map(

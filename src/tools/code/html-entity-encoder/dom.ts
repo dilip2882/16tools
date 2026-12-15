@@ -1,6 +1,7 @@
 import { ToolError } from '@/lib/errors';
 import type { NamedResolver } from './logic';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /**
  * Resolves named references with the browser's own HTML parser, which knows every name HTML
@@ -8,7 +9,7 @@ import { s } from './strings';
  * no script and loads nothing, and every token is only letters and digits after the "&".
  */
 export const domResolver: NamedResolver = (tokens) => {
-  if (typeof DOMParser !== 'function') {
+  if ((typeof DOMParser === 'undefined' || !isFunction(DOMParser))) {
     throw new ToolError(s.noDomParser, { detail: s.noDomParserDetail });
   }
   const html = tokens.map((token) => `<p>${token}</p>`).join('');

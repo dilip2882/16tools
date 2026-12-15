@@ -50,6 +50,7 @@ import {
 } from './logic';
 import { fields } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /** Sharper than this buys nothing on screen and costs memory on phones. */
 const MOST_DEVICE_PIXELS = 3;
@@ -169,7 +170,7 @@ export default function SignatureGenerator() {
     if (!stroke || event.pointerId !== stroke.id) return;
     const native = event.nativeEvent;
     const coalesced =
-      typeof native.getCoalescedEvents === 'function' ? native.getCoalescedEvents() : [];
+      isFunction(native.getCoalescedEvents) ? native.getCoalescedEvents() : [];
     for (const each of coalesced.length > 0 ? coalesced : [native]) take(stroke, each);
     schedulePaint();
   }

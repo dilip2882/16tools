@@ -37,6 +37,7 @@ import type {
   VideoPlan,
 } from './types';
 import { Watchdog, type Clock } from './watchdog';
+import { isNumber } from '@/lib/guards';
 
 /** Most chunks waiting in a decoder or encoder before the next is fed: phones run out of frames. */
 export const MAX_QUEUE = 4;
@@ -67,8 +68,8 @@ export interface QueueCodec {
 }
 
 function queueSizeOf(codec: QueueCodec): number {
-  if (typeof codec.encodeQueueSize === 'number') return codec.encodeQueueSize;
-  if (typeof codec.decodeQueueSize === 'number') return codec.decodeQueueSize;
+  if (isNumber(codec.encodeQueueSize)) return codec.encodeQueueSize;
+  if (isNumber(codec.decodeQueueSize)) return codec.decodeQueueSize;
   return 0;
 }
 

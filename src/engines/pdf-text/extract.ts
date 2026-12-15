@@ -1,5 +1,6 @@
 import { openPdf } from '@/lib/vendor/pdfjs';
 import { toRuns, type TextRun } from './layout';
+import { isObject, isString } from '@/lib/guards';
 
 export interface PdfTextPage {
   /** One-based. */
@@ -20,9 +21,9 @@ export interface ExtractOptions {
 }
 
 function titleOf(info: unknown): string | null {
-  if (typeof info !== 'object' || info === null) return null;
+  if (!isObject(info)) return null;
   const title = (info as Record<string, unknown>).Title;
-  return typeof title === 'string' && title.trim() !== '' ? title.trim() : null;
+  return isString(title) && title.trim() !== '' ? title.trim() : null;
 }
 
 /**

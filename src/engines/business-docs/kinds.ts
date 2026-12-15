@@ -1,3 +1,4 @@
+import { isString } from '@/lib/guards';
 /** Every document this engine models. The ids are stable: tools and saved drafts store them. */
 export const DOCUMENT_KINDS = [
   'invoice',
@@ -109,5 +110,5 @@ export function profileOf(kind: DocumentKind): KindProfile {
 }
 
 export function isDocumentKind(value: unknown): value is DocumentKind {
-  return typeof value === 'string' && (DOCUMENT_KINDS as readonly string[]).includes(value);
+  return isString(value) && (DOCUMENT_KINDS as readonly string[]).includes(value);
 }

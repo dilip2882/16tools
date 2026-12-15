@@ -5,6 +5,7 @@ import { formatNumber } from '@/lib/format';
 import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 /** Most values the data may hold once aliases are expanded. */
 export const MAX_VALUES = 1_000_000;
@@ -31,9 +32,9 @@ interface Measure { size: number; height: number; nonFinite: number; unsafe: num
 const leaf = (value: unknown): Measure => ({
   size: 1,
   height: 1,
-  nonFinite: typeof value === 'number' && !Number.isFinite(value) ? 1 : 0,
+  nonFinite: isNumber(value) && !Number.isFinite(value) ? 1 : 0,
   unsafe:
-    typeof value === 'number' && Number.isInteger(value) && !Number.isSafeInteger(value) ? 1 : 0,
+    isNumber(value) && Number.isInteger(value) && !Number.isSafeInteger(value) ? 1 : 0,
 });
 
 /**
@@ -119,8 +120,8 @@ function parseError(error: unknown): ToolError {
   if (error instanceof ToolError) return error;
   const mark = (error as { mark?: { line?: number; column?: number } } | null)?.mark;
   const reason = (error as { reason?: unknown } | null)?.reason;
-  const detail = typeof reason === 'string' ? reason : undefined;
-  if (mark && typeof mark.line === 'number' && typeof mark.column === 'number') {
+  const detail = isString(reason) ? reason : undefined;
+  if (mark && isNumber(mark.line) && isNumber(mark.column)) {
     return new ToolError(s.invalidAt(mark.line + 1, mark.column + 1), { detail, cause: error });
   }
   return new ToolError(s.invalid, { detail, cause: error });

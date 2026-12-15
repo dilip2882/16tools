@@ -9,6 +9,7 @@ import { distinct, scanReadout, scanSizes } from './logic';
 import { fields } from './options';
 import type { ScanWorkerApi } from './scan.worker';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 const worker = createWorkerClient<ScanWorkerApi>(
   () => new Worker(new URL('./scan.worker.ts', import.meta.url), { type: 'module' }),
@@ -27,9 +28,9 @@ interface DetectorClass {
  * picture also goes through the bundled decoder when this finds nothing.
  */
 function isDetectorClass(value: unknown): value is DetectorClass {
-  if (typeof value !== 'function') return false;
+  if (!isFunction(value)) return false;
   if (
-    typeof Object.getOwnPropertyDescriptor(value, 'getSupportedFormats')?.value !== 'function'
+    !isFunction(Object.getOwnPropertyDescriptor(value, 'getSupportedFormats')?.value)
   ) {
     return false;
   }
@@ -37,7 +38,7 @@ function isDetectorClass(value: unknown): value is DetectorClass {
   return (
     typeof prototype === 'object' &&
     prototype !== null &&
-    typeof Object.getOwnPropertyDescriptor(prototype, 'detect')?.value === 'function'
+    isFunction(Object.getOwnPropertyDescriptor(prototype, 'detect')?.value)
   );
 }
 

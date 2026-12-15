@@ -28,6 +28,7 @@ import {
 } from './logic';
 import { fields } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /** Size of the unit square in SVG units, and the room left and right of it. */
 const UNIT = 200;
@@ -139,7 +140,7 @@ export default function CubicBezierEditor() {
     ];
     for (const [dot, easing] of pairs) {
       if (!dot) continue;
-      if (typeof dot.animate !== 'function') {
+      if (!isFunction(dot.animate)) {
         setCannotAnimate(true);
         return;
       }

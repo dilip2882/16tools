@@ -1,3 +1,4 @@
+import { isFunction } from '@/lib/guards';
 /**
  * Proves in a test that code scales linearly, without depending on how fast the machine is.
  *
@@ -77,7 +78,7 @@ function now(): number {
   // process-wide count includes the other test workers' threads, so prefer this thread's own.
   if (typeof process === 'undefined' || process.platform === 'win32') return performance.now();
   const usage =
-    typeof process.threadCpuUsage === 'function' ? process.threadCpuUsage() : process.cpuUsage();
+    isFunction(process.threadCpuUsage) ? process.threadCpuUsage() : process.cpuUsage();
   return (usage.user + usage.system) / 1000;
 }
 

@@ -9,6 +9,7 @@ import { formatFixed, formatNumber } from '@/lib/format';
 import type { Readout, ReadoutRow } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
+import { isFiniteNumber, isString } from '@/lib/guards';
 
 /** The microphone request: call processing on or off, the chosen device or the default. */
 export function microphoneRequest(
@@ -93,11 +94,11 @@ interface Range { max?: number }
 export interface TrackCapabilities { width?: Range; height?: Range; frameRate?: Range }
 
 const isNumber = (value: number | undefined): value is number =>
-  typeof value === 'number' && Number.isFinite(value) && value > 0;
+  isFiniteNumber(value) && value > 0;
 
 function onOff(value: boolean | string | undefined): string {
   if (value === undefined) return s.notReported;
-  return value === true || (typeof value === 'string' && value !== '') ? s.on : s.off;
+  return value === true || (isString(value) && value !== '') ? s.on : s.off;
 }
 
 function channelsText(count: number | undefined): string {

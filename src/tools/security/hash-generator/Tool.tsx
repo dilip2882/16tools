@@ -8,6 +8,7 @@ import type { HashWorkerApi } from './hash.worker';
 import { createRunCache, hashReadout, type Digests } from './readout';
 import { s } from './strings';
 import { fields } from './options';
+import { isString } from '@/lib/guards';
 
 const worker = createWorkerClient<HashWorkerApi>(
   () => new Worker(new URL('./hash.worker.ts', import.meta.url), { type: 'module' }),
@@ -23,12 +24,12 @@ const hashes = createRunCache<File | string, { digests: Digests; size: number }>
   async (input, { signal, progress }) => ({
     digests: await worker.run(
       (api) =>
-        typeof input === 'string'
+        isString(input)
           ? api.hashText(input)
           : api.hashFile(input, workerCallback(progress)),
       signal,
     ),
-    size: typeof input === 'string' ? byteLength(input) : input.size,
+    size: isString(input) ? byteLength(input) : input.size,
   }),
 );
 

@@ -2,6 +2,7 @@ import { decodeText } from '@/engines/base64';
 import { ToolError } from '@/lib/errors';
 import type { Readout, ReadoutRow } from '@/lib/readout';
 import { s } from './strings';
+import { isFiniteNumber, isNumber, isRecord, isString } from '@/lib/guards';
 
 export interface DecodedJwt {
   header: Record<string, unknown>;
@@ -41,9 +42,6 @@ function decodeSegment(segment: string, name: string): Record<string, unknown> {
   return value;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 export function decodeJwt(token: string): DecodedJwt {
   const compact = token
@@ -108,7 +106,7 @@ export function relativeTime(targetMs: number, nowMs: number): string {
 }
 
 function isTimestamp<T>(value: T): value is number & T {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0 && value < 1e11;
+  return isFiniteNumber(value) && value > 0 && value < 1e11;
 }
 
 function formatDate(seconds: number): string {
@@ -121,7 +119,7 @@ export interface Validity { tone: 'ok' | 'warn' | 'danger'; text: string }
 function unreadable(name: 'exp' | 'nbf', value: unknown): string {
   // From 1e11 up, a count of seconds is past the year 5000, while a count of
   // milliseconds is a date since 1973: the usual result of passing Date.now().
-  return typeof value === 'number' && value >= 1e11 && value < 1e14
+  return isNumber(value) && value >= 1e11 && value < 1e14
     ? s.claimInMilliseconds(name)
     : s.claimNotNumericDate(name);
 }
@@ -160,7 +158,7 @@ export function validity(payload: Record<string, unknown>, nowMs: number): Valid
 /** Builds the full readout for a token. `nowMs` is injectable for tests. */
 export function inspectJwt(token: string, nowMs: number = Date.now()): Readout {
   const decoded = decodeJwt(token);
-  const algorithm = typeof decoded.header.alg === 'string' ? decoded.header.alg : 'unknown';
+  const algorithm = isString(decoded.header.alg) ? decoded.header.alg : 'unknown';
   const state = validity(decoded.payload, nowMs);
 
   const claims: ReadoutRow[] = [];
@@ -177,9 +175,9 @@ export function inspectJwt(token: string, nowMs: number = Date.now()): Readout {
     } else {
       claims.push({
         label,
-        value: typeof value === 'string' ? value : JSON.stringify(value),
+        value: isString(value) ? value : JSON.stringify(value),
         mono: true,
-        copy: typeof value === 'string' && value.length > 12,
+        copy: isString(value) && value.length > 12,
       });
     }
   }
@@ -199,10 +197,10 @@ export function inspectJwt(token: string, nowMs: number = Date.now()): Readout {
             mono: true,
             tone: unsigned ? 'danger' : 'neutral',
           },
-          ...(typeof decoded.header.typ === 'string'
+          ...(isString(decoded.header.typ)
             ? [{ label: s.typeLabel, value: decoded.header.typ, mono: true }]
             : []),
-          ...(typeof decoded.header.kid === 'string'
+          ...(isString(decoded.header.kid)
             ? [{ label: s.keyId, value: decoded.header.kid, mono: true, copy: true }]
             : []),
           {

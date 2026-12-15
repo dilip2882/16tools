@@ -2,6 +2,7 @@ import { encodeQr, layoutQr, type ErrorCorrection, type QrMatrix } from '@/engin
 import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 export type Security = 'WPA' | 'WEP' | 'nopass';
 
@@ -92,7 +93,7 @@ export function cardLayout(modules: number): CardLayout {
 
 /** Characters as people see them, so a line break never splits an emoji or an accent. */
 function graphemes(text: string): string[] {
-  if (typeof Intl.Segmenter === 'function') {
+  if (isFunction(Intl.Segmenter)) {
     return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map(
       (part) => part.segment,
     );

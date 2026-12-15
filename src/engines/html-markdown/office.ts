@@ -9,6 +9,7 @@
 import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 const BOLD = /font-weight\s*:\s*(?:bold|bolder|[6-9]00)\b/i;
 const NOT_BOLD = /font-weight\s*:\s*(?:normal|lighter|[1-5]00)\b/i;
@@ -22,7 +23,7 @@ const HEADINGS = code`h1,h2,h3,h4,h5,h6`;
 const PRESERVE_SPACES = code`pre,code`;
 
 function parse(html: string): Document {
-  if (typeof DOMParser !== 'function') throw new ToolError(s.noParser);
+  if ((typeof DOMParser === 'undefined' || !isFunction(DOMParser))) throw new ToolError(s.noParser);
   return new DOMParser().parseFromString(html, 'text/html');
 }
 

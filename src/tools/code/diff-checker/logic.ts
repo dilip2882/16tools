@@ -2,6 +2,7 @@ import { diffLines, type DiffRow } from '@/engines/line-diff';
 import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
+import { isRecord } from '@/lib/guards';
 
 export interface SkipRow { kind: 'skip'; count: number }
 export type ViewRow = DiffRow | SkipRow;
@@ -26,11 +27,6 @@ type Side = 'original' | 'changed';
 
 function tooDeep(side: Side): ToolError {
   return new ToolError(side === 'original' ? s.originalTooDeep : s.changedTooDeep);
-}
-
-/** JSON text with sorted keys and two-space indentation, built without an intermediate object. */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function canonical(value: unknown, depth: number, side: Side, indent: string): string {

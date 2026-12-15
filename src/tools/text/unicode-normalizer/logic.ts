@@ -2,6 +2,7 @@ import { formatNumber } from '@/lib/format';
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 export type Form = Options['form'];
 
@@ -30,7 +31,7 @@ const CLUSTER =
   /[\u1100-\u115F\uA960-\uA97C][\u1160-\u11FF\uD7B0-\uD7FF]*|[\uAC00-\uD7A3][\u11A8-\u11FF]*|[\s\S]\p{M}*/gu;
 
 function clusters(text: string): string[] {
-  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+  if (typeof Intl !== 'undefined' && isFunction(Intl.Segmenter)) {
     const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
     return Array.from(segmenter.segment(text), (part) => part.segment);
   }

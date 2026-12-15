@@ -25,6 +25,7 @@ import { fields } from './options';
 import { findTempo, sampleGroove, tapMessage, tempoReadout, type Rhythm } from './readout';
 import type { RhythmWorkerApi } from './rhythm.worker';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 const worker = createWorkerClient<RhythmWorkerApi>(
   () => new Worker(new URL('./rhythm.worker.ts', import.meta.url), { type: 'module' }),
@@ -81,7 +82,7 @@ export default function BpmDetector() {
     setListening(false);
     setBusy(s.decoding);
     try {
-      const chosen = typeof source === 'function' ? await source(signal) : source;
+      const chosen = isFunction(source) ? await source(signal) : source;
       signal.throwIfAborted();
       setFile(chosen);
       if (playing.current) URL.revokeObjectURL(playing.current);

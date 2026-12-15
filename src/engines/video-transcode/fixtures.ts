@@ -5,6 +5,7 @@
  */
 import { writeVideoFile } from './write';
 import type { DecoderConfigMeta } from './mux';
+import { isFunction } from '@/lib/guards';
 
 /** What `encodeClipInPage` hands back across the page boundary: plain data, bytes as Base64. */
 export interface EncodedClip {
@@ -37,7 +38,7 @@ export async function encodeClipInPage(options: {
   rate: number;
 }): Promise<EncodedClip | null> {
   const { width, height, frames, rate } = options;
-  if (typeof VideoEncoder !== 'function' || typeof OffscreenCanvas !== 'function') return null;
+  if ((typeof VideoEncoder === 'undefined' || !isFunction(VideoEncoder)) || (typeof OffscreenCanvas === 'undefined' || !isFunction(OffscreenCanvas))) return null;
   for (const codec of ['avc1.42001f', 'avc1.4d001f', 'avc1.64001f', 'vp09.00.10.08']) {
     const avc = codec.startsWith('avc1');
     const config: VideoEncoderConfig = {

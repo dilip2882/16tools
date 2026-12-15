@@ -3,6 +3,7 @@ import { ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
+import { isNumber } from '@/lib/guards';
 
 const loadSucrase = lazyLib(() => import('sucrase'));
 // The parser alone, for the few questions the transform does not answer (see findProblems).
@@ -96,7 +97,7 @@ function checkJsxOptions(options: Options): void {
 
 function syntaxError(source: string, error: Error & { pos?: unknown }, options: Options) {
   const reason = error.message.replace(/\s*\(\d+:\d+\)\s*$/, '');
-  if (typeof error.pos !== 'number') {
+  if (!isNumber(error.pos)) {
     return new ToolError(s.syntaxError, { detail: reason, cause: error });
   }
   const { line, column } = lineColumnAt(source, error.pos);

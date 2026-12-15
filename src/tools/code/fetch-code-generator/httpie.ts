@@ -11,6 +11,7 @@ import { code } from '@/lib/strings';
 import type { Generated } from './logic';
 import type { Inputs } from './options';
 import { s } from './strings';
+import { isRecord, isString } from '@/lib/guards';
 
 const CONTENT_TYPE = code`Content-Type`;
 /**
@@ -62,17 +63,17 @@ function bodyArguments(body: RequestBody): Body {
     contentType: code`application/json`,
     note: s.httpieRawJson,
   });
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return rawJson();
+  if (!isRecord(value)) return rawJson();
   const flat =
     Object.keys(value).length > 0 &&
     !hasUnsafeIntegers(body.raw) &&
     Object.entries(value).every(
-      ([key, item]) => PLAIN_KEY.test(key) && (typeof item !== 'string' || plainValue(item)),
+      ([key, item]) => PLAIN_KEY.test(key) && (!isString(item) || plainValue(item)),
     );
   if (!flat) return rawJson();
   // key=value sends a string; key:=json sends any other JSON value as written.
   const items = Object.entries(value).map(([key, item]) =>
-    typeof item === 'string' ? code`${key}=${item}` : code`${key}:=${JSON.stringify(item)}`,
+    isString(item) ? code`${key}=${item}` : code`${key}:=${JSON.stringify(item)}`,
   );
   return { flags: [], items };
 }

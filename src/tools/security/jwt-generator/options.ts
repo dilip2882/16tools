@@ -1,5 +1,6 @@
 import { field, type Fields, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 export const SAMPLE_PAYLOAD = JSON.stringify(
   { sub: s.sampleSubject, name: s.sampleName, role: s.sampleRole },
@@ -9,7 +10,7 @@ export const SAMPLE_PAYLOAD = JSON.stringify(
 
 export const MAX_PAYLOAD_CHARS = 64 * 1024;
 
-const isHmac = (alg: unknown) => typeof alg === 'string' && alg.startsWith('HS');
+const isHmac = (alg: unknown) => isString(alg) && alg.startsWith('HS');
 
 export const fields = {
   alg: field.select(

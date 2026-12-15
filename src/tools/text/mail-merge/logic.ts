@@ -4,6 +4,7 @@ import { uniqueNames } from '@/lib/files';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /** A piece of a template: literal text, or a placeholder bound to a column (or the row number). */
 export type Part = string | { column: number | 'row'; fallback: string | null };
@@ -80,7 +81,7 @@ export function fill(
   let text = '';
   let blanks = 0;
   for (const part of parts) {
-    if (typeof part === 'string') {
+    if (isString(part)) {
       text += part;
       continue;
     }

@@ -27,6 +27,7 @@ import {
   type SaturateParams,
 } from './params';
 import { s } from './strings';
+import { isObject } from '@/lib/guards';
 
 /** One step of an effect chain, as plain data that can be sent to a worker or saved. */
 export type EffectStep =
@@ -68,7 +69,7 @@ export function checkChain(chain: EffectChain, sampleRate: number): void {
   if (!Array.isArray(chain) || chain.length > MAX_STEPS) throw new ToolError(s.tooLongChain);
   for (const step of chain) {
     const params: unknown = step?.params;
-    if (typeof params !== 'object' || params === null) throw new ToolError(s.badEffect);
+    if (!isObject(params)) throw new ToolError(s.badEffect);
     switch (step.effect) {
       case 'filter':
         checkFilter(step.params, sampleRate);

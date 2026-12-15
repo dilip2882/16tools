@@ -36,6 +36,7 @@ import {
 import { fields } from './options';
 import type { RenameWorkerApi } from './rename.worker';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /*
  * The point of this tool is to see every new name before committing to it,
@@ -72,7 +73,7 @@ declare global {
 function directoryPicker(): DirectoryPicker | null {
   if (typeof window === 'undefined') return null;
   const picker = globalThis.showDirectoryPicker;
-  return typeof picker === 'function' ? picker.bind(window) : null;
+  return isFunction(picker) ? picker.bind(window) : null;
 }
 
 type Source = SourceFile & { file: Blob; handle: FileHandle | null };
@@ -267,7 +268,7 @@ export default function BatchFileRename() {
     // Keyed by exact name: on a case-sensitive folder "A.txt" and "a.txt" are two files.
     const handles = new Map<string, FileHandle>();
     for (const source of sources) if (source.handle) handles.set(source.name, source.handle);
-    if (![...handles.values()].every((handle) => typeof handle.move === 'function')) {
+    if (![...handles.values()].every((handle) => isFunction(handle.move))) {
       setFailure(new ToolError(s.cannotMove));
       return;
     }

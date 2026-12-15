@@ -5,6 +5,7 @@ import {
   type MarkdownOptions,
 } from '@/engines/markdown';
 import { code } from '@/lib/strings';
+import { isString } from '@/lib/guards';
 
 /** Text with a selection, as a textarea holds it: [start, end) in UTF-16 units. */
 export interface Edit { text: string; start: number; end: number }
@@ -103,7 +104,7 @@ function toggleLinePrefix(
     const all = content.length > 0 && content.every((line) => test.test(line));
     if (all) {
       return lines.map((line) =>
-        line.replace(test, (_match, indent?: string) => (typeof indent === 'string' ? indent : '')),
+        line.replace(test, (_match, indent?: string) => (isString(indent) ? indent : '')),
       );
     }
     let index = 0;

@@ -1,4 +1,5 @@
 import type { BrowserReport } from './logic';
+import { isFunction } from '@/lib/guards';
 
 /** How long the browser gets to say whether it can open the file. */
 const PROBE_TIMEOUT_MS = 6000;
@@ -13,7 +14,7 @@ export async function probeInBrowser(
   type: string | null,
   signal: AbortSignal,
 ): Promise<BrowserReport> {
-  if (typeof document === 'undefined' || typeof URL.createObjectURL !== 'function') {
+  if (typeof document === 'undefined' || !isFunction(URL.createObjectURL)) {
     return { playback: { status: 'unavailable' }, codecSupport: null };
   }
   const video = document.createElement('video');

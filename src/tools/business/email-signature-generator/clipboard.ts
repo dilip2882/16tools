@@ -1,3 +1,4 @@
+import { isFunction } from '@/lib/guards';
 /**
  * Copies HTML as formatted text, so that pasting into a mail client's
  * signature box keeps the layout. The shared clipboard helpers copy plain text
@@ -8,7 +9,7 @@ export async function copyFormatted(html: string, plain: string): Promise<boolea
   // Firefox require, and it works in every current browser.
   if (copyThroughEvent(html, plain)) return true;
   try {
-    if (typeof ClipboardItem === 'function' && typeof navigator.clipboard?.write === 'function') {
+    if ((typeof ClipboardItem !== 'undefined' && isFunction(ClipboardItem)) && isFunction(navigator.clipboard?.write)) {
       await navigator.clipboard.write([
         new ClipboardItem({
           'text/html': new Blob([html], { type: 'text/html' }),

@@ -8,6 +8,7 @@ import { Button, IconButton, type ButtonSize, type ButtonVariant } from './Butto
 import { DrawnCheck } from './marks';
 import { toast } from './toast';
 import { s } from '@/strings/ui/actions';
+import { isFunction, isString } from '@/lib/guards';
 
 /** The fuller name, if it holds the words on the button: what is seen must be in what is announced. */
 function nameWith(label: string, what: string | undefined): string | undefined {
@@ -49,7 +50,7 @@ export function CopyButton({
   }, [copied]);
 
   async function onClick() {
-    const value = typeof text === 'function' ? text() : text;
+    const value = isFunction(text) ? text() : text;
     if (await copyText(value)) {
       setCopied(true);
       toast(s.copied, { tone: 'ok' });
@@ -116,8 +117,8 @@ export function DownloadButton({
 }: DownloadButtonProps) {
   async function onClick() {
     try {
-      const value = typeof content === 'function' ? await content() : content;
-      if (typeof value === 'string') downloadText(value, filename, type);
+      const value = isFunction(content) ? await content() : content;
+      if (isString(value)) downloadText(value, filename, type);
       else downloadBlob(value, filename);
     } catch {
       toast(s.downloadFailed, { tone: 'danger' });

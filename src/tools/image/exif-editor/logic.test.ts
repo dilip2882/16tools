@@ -13,6 +13,7 @@ import {
   type JpegInfo,
 } from './logic';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /* ------------------------------------------------------------------------ */
 /* Fixtures: JPEG structure built by hand, EXIF blocks by hand or piexifjs. */
@@ -21,7 +22,7 @@ import { s } from './strings';
 const bytes = (...parts: (number[] | Uint8Array | string)[]): Uint8Array<ArrayBuffer> => {
   const flat: number[] = [];
   for (const part of parts) {
-    if (typeof part === 'string') for (const ch of part) flat.push(ch.charCodeAt(0) & 0xff);
+    if (isString(part)) for (const ch of part) flat.push(ch.charCodeAt(0) & 0xff);
     else flat.push(...part);
   }
   return new Uint8Array(flat);

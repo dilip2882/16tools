@@ -20,6 +20,7 @@ import {
 import { orderVoices, pickVoice, splitSentences, type Segment, type VoiceInfo } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 type Phase = 'idle' | 'speaking' | 'paused';
 
@@ -29,7 +30,7 @@ const VOICE_POLL_MS = 250;
 
 function synthesis(): SpeechSynthesis | undefined {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return undefined;
-  if (typeof SpeechSynthesisUtterance !== 'function') return undefined;
+  if ((typeof SpeechSynthesisUtterance === 'undefined' || !isFunction(SpeechSynthesisUtterance))) return undefined;
   return window.speechSynthesis;
 }
 

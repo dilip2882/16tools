@@ -62,6 +62,7 @@ import { useMounted, useStoredState } from './hooks';
 import { Spinner } from './primitives';
 import { ProgressBar } from './ProgressBar';
 import { toast } from './toast';
+import { isFunction, isString } from '@/lib/guards';
 
 /**
  * Where a run stands.
@@ -743,7 +744,7 @@ export function ResultBar({
   async function saveAlternative(alternative: SaveAlternative) {
     try {
       const made = await alternative.content();
-      if (typeof made === 'string') {
+      if (isString(made)) {
         downloadText(made, alternativeName(alternative), alternative.mime);
       } else downloadBlob(made, alternativeName(alternative));
     } catch (error) {
@@ -774,7 +775,7 @@ export function ResultBar({
     if (text || readout) {
       const value = text
         ? text.value
-        : typeof readout?.summary === 'function'
+        : isFunction(readout?.summary)
           ? readout.summary()
           : (readout?.summary ?? '');
       void copyText(value).then((ok) =>
@@ -790,7 +791,7 @@ export function ResultBar({
     let failure: unknown;
     const picture = async () => {
       try {
-        return await (typeof source === 'function' ? source() : source);
+        return await (isFunction(source) ? source() : source);
       } catch (error) {
         failure = error;
         throw error;
@@ -826,7 +827,7 @@ export function ResultBar({
   function readyToShare(): ShareData | null {
     if (text) return { text: text.value };
     if (readout) {
-      return { text: typeof readout.summary === 'function' ? readout.summary() : readout.summary };
+      return { text: isFunction(readout.summary) ? readout.summary() : readout.summary };
     }
     if (image) {
       const made = prepared && prepared.version === image.version ? prepared.blob : null;

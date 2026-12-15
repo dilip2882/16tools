@@ -1,4 +1,5 @@
 import { s } from '@/strings/errors';
+import { isString } from '@/lib/guards';
 
 /**
  * An error whose message is written for the person using the tool.
@@ -64,7 +65,7 @@ export function describeError(error: unknown): ErrorDescription {
   }
   return {
     message: s.unexpected,
-    detail: typeof error === 'string' ? error : undefined,
+    detail: isString(error) ? error : undefined,
     expected: false,
   };
 }

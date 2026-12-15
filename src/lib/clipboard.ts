@@ -1,3 +1,4 @@
+import { isFunction } from '@/lib/guards';
 /** Clipboard helpers that fail soft: each resolves to whether it worked. */
 
 export async function copyText(text: string): Promise<boolean> {
@@ -31,7 +32,7 @@ export function canCopyImage(): boolean {
   return (
     typeof ClipboardItem !== 'undefined' &&
     typeof navigator !== 'undefined' &&
-    typeof navigator.clipboard?.write === 'function'
+    isFunction(navigator.clipboard?.write)
   );
 }
 
@@ -51,7 +52,7 @@ export async function copyImage(
   if (!canCopyImage()) return false;
   let png: Promise<Blob>;
   try {
-    png = Promise.resolve(typeof source === 'function' ? source() : source).then(toPng);
+    png = Promise.resolve(isFunction(source) ? source() : source).then(toPng);
   } catch {
     return false;
   }

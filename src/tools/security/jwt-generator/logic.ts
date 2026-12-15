@@ -3,6 +3,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { MAX_PAYLOAD_CHARS, type Options } from './options';
 import { s } from './strings';
+import { isNumber, isRecord } from '@/lib/guards';
 
 export type Alg = Options['alg'];
 
@@ -139,7 +140,7 @@ export function buildPayload(options: Options, nowSeconds: number): Record<strin
   } catch (error) {
     throw new ToolError(s.badJson(error instanceof Error ? error.message : String(error)));
   }
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+  if (!isRecord(parsed)) {
     throw new ToolError(s.notObject);
   }
   const payload = parsed as Record<string, unknown>;
@@ -148,7 +149,7 @@ export function buildPayload(options: Options, nowSeconds: number): Record<strin
   for (const claim of ['iat', 'exp', 'nbf']) {
     if (
       claim in payload &&
-      (typeof payload[claim] !== 'number' || !Number.isFinite(payload[claim]))
+      (!isNumber(payload[claim]) || !Number.isFinite(payload[claim]))
     ) {
       throw new ToolError(s.badClaim(claim));
     }

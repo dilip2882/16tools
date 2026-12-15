@@ -5,6 +5,7 @@ import { code } from '@/lib/strings';
 import { openPdf } from '@/lib/vendor/pdfjs';
 import type { Options } from './options';
 import { s } from './strings';
+import { isFiniteNumber, isNumber, isObject, isString } from '@/lib/guards';
 
 export interface Annotation {
   /** pdf.js's id for the annotation ("12R"), used to attach replies. */
@@ -82,7 +83,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
  * is not a PDF date comes back trimmed, as the file gave it.
  */
 export function formatPdfDate(raw: unknown): string | null {
-  if (typeof raw !== 'string') return null;
+  if (!isString(raw)) return null;
   const text = raw.trim().slice(0, 64);
   if (text === '') return null;
   const match = PDF_DATE.exec(text);
@@ -102,15 +103,12 @@ export function formatPdfDate(raw: unknown): string | null {
   return out;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
 
 function textOf(value: unknown): string | null {
-  if (typeof value === 'string') return value;
-  if (isRecord(value) && 'str' in value) {
+  if (isString(value)) return value;
+  if (isObject(value) && 'str' in value) {
     const str = value.str;
-    if (typeof str === 'string') return str;
+    if (isString(str)) return str;
   }
   return null;
 }
@@ -144,13 +142,13 @@ export function cleanHighlighted(value: unknown): string | null {
 
 function isArrayLike(value: unknown): value is ArrayLike<unknown> {
   if (typeof value !== 'object' || value === null || !('length' in value)) return false;
-  return typeof value.length === 'number';
+  return isNumber(value.length);
 }
 
 function numberAt(list: unknown, index: number): number {
   if (!isArrayLike(list)) return 0;
   const value = list[index];
-  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+  return isFiniteNumber(value) ? value : 0;
 }
 
 /**
@@ -159,26 +157,26 @@ function numberAt(list: unknown, index: number): number {
  * show their parent's text), grouped replies and shapes nobody commented on.
  */
 export function toAnnotation(raw: unknown, page: number): Annotation | null {
-  if (!isRecord(raw)) return null;
+  if (!isObject(raw)) return null;
   const record = raw;
-  const subtype = typeof record.subtype === 'string' ? record.subtype : '';
+  const subtype = isString(record.subtype) ? record.subtype : '';
   if (!TEXT_MARKUP.has(subtype) && !NOTES.has(subtype) && !SHAPES.has(subtype)) return null;
   // A grouped annotation is part of its parent, not a separate comment.
-  if (typeof record.inReplyTo === 'string' && record.replyType === 'Group') return null;
+  if (isString(record.inReplyTo) && record.replyType === 'Group') return null;
   const comment = cleanComment(record.contentsObj ?? record.contents);
   const highlighted = TEXT_MARKUP.has(subtype) ? cleanHighlighted(record.overlaidText) : null;
   if (SHAPES.has(subtype) && comment === null) return null;
   const rect = record.rect;
   const author = cleanHighlighted(record.titleObj ?? record.title);
   return {
-    id: typeof record.id === 'string' ? record.id : null,
+    id: isString(record.id) ? record.id : null,
     page,
     subtype,
     author,
     date: formatPdfDate(record.modificationDate) ?? formatPdfDate(record.creationDate),
     highlighted,
     comment,
-    replyTo: typeof record.inReplyTo === 'string' ? record.inReplyTo : null,
+    replyTo: isString(record.inReplyTo) ? record.inReplyTo : null,
     top: Math.max(numberAt(rect, 1), numberAt(rect, 3)),
     left: Math.min(numberAt(rect, 0), numberAt(rect, 2)),
   };

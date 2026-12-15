@@ -44,6 +44,7 @@ import {
 import { fields } from './options';
 import { readPdfPages } from './read';
 import { s } from './strings';
+import { isFunction, isNumber, isObject } from '@/lib/guards';
 
 /** How long to wait for a browser to list its voices before saying it has none. */
 const VOICE_WAIT_MS = 3000;
@@ -53,7 +54,7 @@ const PAGE_RENDER_MS = 200;
 const timers: Timers = {
   set: (run, ms) => window.setTimeout(run, ms),
   clear: (handle) => {
-    if (typeof handle === 'number') window.clearTimeout(handle);
+    if (isNumber(handle)) window.clearTimeout(handle);
   },
 };
 
@@ -61,9 +62,8 @@ function speechAvailable(): boolean {
   return (
     typeof window !== 'undefined' &&
     'speechSynthesis' in window &&
-    typeof window.speechSynthesis === 'object' &&
-    window.speechSynthesis !== null &&
-    typeof window.SpeechSynthesisUtterance === 'function'
+    isObject(window.speechSynthesis) &&
+    isFunction(window.SpeechSynthesisUtterance)
   );
 }
 

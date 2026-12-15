@@ -3,6 +3,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import type { SplitOptions } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 export type { SplitOptions };
 
@@ -41,7 +42,7 @@ let graphemes: Intl.Segmenter | null | undefined;
  */
 export function splitByWidths(text: string, widths: readonly number[]): string[] {
   graphemes ??=
-    typeof Intl.Segmenter === 'function'
+    isFunction(Intl.Segmenter)
       ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
       : null;
   const chars = graphemes ? Array.from(graphemes.segment(text), (part) => part.segment) : Array.from(text);

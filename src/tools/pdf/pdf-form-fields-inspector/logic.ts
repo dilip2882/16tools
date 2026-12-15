@@ -9,6 +9,7 @@ import type {
 import { formatPageList } from '@/engines/pdf-inspect';
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import { s } from './strings';
+import { isBoolean } from '@/lib/guards';
 
 export const KIND_LABELS: Record<FormFieldKind, string> = {
   text: s.kindText,
@@ -42,7 +43,7 @@ const FLAG_LABELS: Record<FormFlag, string> = {
 /** A value as a person reads it in the table. */
 export function describeValue(value: FormFieldValue, kind: FormFieldKind): string {
   if (value === null) return s.none;
-  if (typeof value === 'boolean') return value ? s.checked : s.unchecked;
+  if (isBoolean(value)) return value ? s.checked : s.unchecked;
   if (Array.isArray(value)) return value.length === 0 ? s.empty : value.join(', ');
   if (value === '' && kind === 'text') return s.empty;
   return value;

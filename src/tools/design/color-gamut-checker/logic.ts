@@ -7,6 +7,7 @@ import type { Readout, ReadoutRow } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
+import { isNumber } from '@/lib/guards';
 
 /** The three RGB spaces checked, smallest first. culori names them rgb, p3 and rec2020. */
 export type Gamut = 'rgb' | 'p3' | 'rec2020';
@@ -49,7 +50,7 @@ export function readColor(input: string): Color {
     if (filled[key] === undefined) filled[key] = 0;
   }
   const channels = Object.entries(filled).filter(([key]) => key !== 'mode');
-  if (channels.some(([, value]) => typeof value === 'number' && !Number.isFinite(value))) {
+  if (channels.some(([, value]) => isNumber(value) && !Number.isFinite(value))) {
     throw new ToolError(s.notAColor(text), { detail: s.examples });
   }
   // CSS clamps the channels of rgb(), hsl() and hwb() when it parses them, so
@@ -62,7 +63,7 @@ export function readColor(input: string): Color {
     };
     for (const key of ranged[filled.mode] ?? []) {
       const value = filled[key];
-      if (typeof value === 'number') filled[key] = Math.min(1, Math.max(0, value));
+      if (isNumber(value)) filled[key] = Math.min(1, Math.max(0, value));
     }
   }
   return filled;
@@ -162,7 +163,7 @@ export function check(label: string, text: string, method: Options['method']): C
     srgbShift: shift(color, 'rgb', srgb),
     p3: p3Css(p3),
     p3Shift: shift(color, 'p3', p3),
-    translucent: typeof color.alpha === 'number' && color.alpha < 1,
+    translucent: isNumber(color.alpha) && color.alpha < 1,
   };
 }
 

@@ -1,5 +1,6 @@
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /** What this browser offers a page for capture. Hardware is not known until a stream is asked for. */
 export interface CaptureSupport {
@@ -34,11 +35,11 @@ export function detectCapture(env: CaptureEnvironment = browserEnvironment()): C
     // Older engines lack the flag; treat its absence as secure and let the
     // missing APIs speak for themselves.
     secure: env.isSecureContext !== false,
-    userMedia: typeof devices?.getUserMedia === 'function',
-    screen: typeof devices?.getDisplayMedia === 'function',
-    recording: typeof env.MediaRecorder === 'function',
+    userMedia: isFunction(devices?.getUserMedia),
+    screen: isFunction(devices?.getDisplayMedia),
+    recording: isFunction(env.MediaRecorder),
     webAudio:
-      typeof env.AudioContext === 'function' || typeof env.webkitAudioContext === 'function',
+      isFunction(env.AudioContext) || isFunction(env.webkitAudioContext),
   };
 }
 

@@ -1,3 +1,4 @@
+import { isFiniteNumber, isObject, isString } from '@/lib/guards';
 /**
  * Where things sit on a page as a reader sees it. pdf.js reports text and
  * paths in the PDF's own user space: y grows upwards, the origin is wherever
@@ -96,16 +97,13 @@ export interface RuleLimits {
 
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
-function finite(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value);
-}
 
 function asMatrix(value: unknown): Matrix | null {
   if (!Array.isArray(value) && !ArrayBuffer.isView(value)) return null;
   const list = value as ArrayLike<unknown>;
   if (list.length < 6) return null;
   const m = [list[0], list[1], list[2], list[3], list[4], list[5]];
-  return m.every(finite) ? (m as unknown as Matrix) : null;
+  return m.every(isFiniteNumber) ? (m as unknown as Matrix) : null;
 }
 
 /** `first` applied after `second`, as pdf.js's `Util.transform(first, second)`. */
@@ -138,9 +136,9 @@ const DESCENT = 0.2;
 export function placeRuns(items: readonly unknown[], view: Matrix): PlacedRun[] {
   const runs: PlacedRun[] = [];
   for (const item of items) {
-    if (typeof item !== 'object' || item === null) continue;
+    if (!isObject(item)) continue;
     const record = item as Record<string, unknown>;
-    if (typeof record.str !== 'string') continue;
+    if (!isString(record.str)) continue;
     const own = asMatrix(record.transform);
     if (!own) continue;
     const m = multiply(view, own);
@@ -152,7 +150,7 @@ export function placeRuns(items: readonly unknown[], view: Matrix): PlacedRun[] 
     // The glyphs' up direction; for upright text on a page shown normally it points to -y.
     const vx = m[2] / size;
     const vy = m[3] / size;
-    const width = finite(record.width) ? Math.abs(record.width) : 0;
+    const width = isFiniteNumber(record.width) ? Math.abs(record.width) : 0;
     const [ox, oy] = [m[4], m[5]];
     const xs: number[] = [];
     const ys: number[] = [];
@@ -197,7 +195,7 @@ function readPath(data: ArrayLike<unknown>): Subpath[] {
   let current: Subpath | null = null;
   const number = (index: number): number => {
     const value = data[index];
-    return finite(value) ? value : Number.NaN;
+    return isFiniteNumber(value) ? value : Number.NaN;
   };
   for (let i = 0; i < data.length;) {
     const code = data[i++];
@@ -381,11 +379,11 @@ export function findRules(
     } else if (fn === ops.paintFormXObjectEnd || fn === ops.endGroup) {
       state = stack.pop() ?? state;
     } else if (fn === ops.setLineWidth) {
-      if (finite(list[0]) && list[0] >= 0) state = { ...state, lineWidth: list[0] };
+      if (isFiniteNumber(list[0]) && list[0] >= 0) state = { ...state, lineWidth: list[0] };
     } else if (fn === ops.setGState) {
       const entries = Array.isArray(list[0]) ? (list[0] as unknown[]) : [];
       for (const entry of entries) {
-        if (Array.isArray(entry) && entry[0] === 'LW' && finite(entry[1]) && entry[1] >= 0) {
+        if (Array.isArray(entry) && entry[0] === 'LW' && isFiniteNumber(entry[1]) && entry[1] >= 0) {
           state = { ...state, lineWidth: entry[1] };
         }
       }
@@ -393,7 +391,7 @@ export function findRules(
       images += 1;
     } else if (fn === ops.constructPath) {
       const paint = list[0];
-      if (!finite(paint) || (!stroking.has(paint) && !filling.has(paint))) continue;
+      if (!isFiniteNumber(paint) || (!stroking.has(paint) && !filling.has(paint))) continue;
       const holder = list[1];
       const data = Array.isArray(holder) ? (holder[0] as unknown) : null;
       if (!Array.isArray(data) && !ArrayBuffer.isView(data)) continue;

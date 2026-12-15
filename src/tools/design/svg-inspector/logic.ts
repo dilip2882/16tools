@@ -12,6 +12,7 @@ import { formatBytes, formatNumber } from '@/lib/format';
 import type { Readout, ReadoutRow, ReadoutSection, Tone } from '@/lib/readout';
 import { byteLength } from '@/lib/text';
 import { s } from './strings';
+import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
 
 export type Severity = 'danger' | 'warn' | 'info';
 
@@ -140,7 +141,7 @@ function textOf(children: unknown): string {
   let out = '';
   for (const child of children as XmlNode[]) {
     const text = child['#text'];
-    if (typeof text === 'string' || typeof text === 'number') out += String(text);
+    if (isString(text) || isNumber(text)) out += String(text);
     const cdata = child['#cdata'];
     if (cdata !== undefined) out += textOf(cdata);
   }
@@ -162,11 +163,11 @@ function nodeName(node: XmlNode): { key: string; name: string } | undefined {
 
 function attributesOf(node: XmlNode): [string, string][] {
   const attrs = node[':@'];
-  if (!attrs || typeof attrs !== 'object') return [];
+  if (!isObject(attrs)) return [];
   return Object.entries(attrs as Record<string, unknown>).map(([name, value]) => [
     unguard(name),
     decodeXmlEntities(
-      typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
+      isString(value) || isNumber(value) || isBoolean(value)
         ? String(value)
         : '',
     ),

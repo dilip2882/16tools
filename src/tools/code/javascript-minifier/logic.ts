@@ -6,6 +6,7 @@ import { code } from '@/lib/strings';
 import { byteLength } from '@/lib/text';
 import type { Options } from './options';
 import { s } from './strings';
+import { isNumber, isObject, isString } from '@/lib/guards';
 
 export type { Options };
 
@@ -60,24 +61,21 @@ export async function minifyJavaScript(
     result = await terser.minify({ [SOURCE_NAME]: source }, terserOptions(options));
   } catch (error) {
     const reason =
-      typeof error === 'object' &&
-      error !== null &&
+      isObject(error) &&
       'message' in error &&
-      typeof error.message === 'string'
+      isString(error.message)
         ? error.message
         : '';
     const line =
-      typeof error === 'object' &&
-      error !== null &&
+      isObject(error) &&
       'line' in error &&
-      typeof error.line === 'number'
+      isNumber(error.line)
         ? error.line
         : undefined;
     const col =
-      typeof error === 'object' &&
-      error !== null &&
+      isObject(error) &&
       'col' in error &&
-      typeof error.col === 'number'
+      isNumber(error.col)
         ? error.col
         : undefined;
     if (line !== undefined && col !== undefined) {
@@ -92,7 +90,7 @@ export async function minifyJavaScript(
   const minified = result.code ?? '';
   const summary = savingsSummary(byteLength(source), byteLength(minified));
   if (options.sourceMap === 'file') {
-    const map = typeof result.map === 'string' ? result.map : JSON.stringify(result.map ?? {});
+    const map = isString(result.map) ? result.map : JSON.stringify(result.map ?? {});
     return { output: map, summary, note: s.mapNote(MAP_NAME) };
   }
   return { output: minified, summary };

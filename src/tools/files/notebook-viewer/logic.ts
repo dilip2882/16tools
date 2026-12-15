@@ -3,6 +3,7 @@ import { ToolError } from '@/lib/errors';
 import type { Readout } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 /**
  * A Jupyter notebook (nbformat 4, and the older 3) read into plain data: the
@@ -48,9 +49,9 @@ function own(object: Obj, key: string): Json | undefined {
 
 /** nbformat stores multi-line strings either whole or as a list of lines. */
 export function joinText(value: Json | undefined): string {
-  if (typeof value === 'string') return value;
+  if (isString(value)) return value;
   if (Array.isArray(value)) {
-    return value.map((line) => (typeof line === 'string' ? line : '')).join('');
+    return value.map((line) => (isString(line) ? line : '')).join('');
   }
   return '';
 }
@@ -179,7 +180,7 @@ function readCell(raw: Json, v3: boolean): Cell | null {
     return {
       kind: 'code',
       source,
-      count: typeof count === 'number' ? count : null,
+      count: isNumber(count) ? count : null,
       outputs: Array.isArray(outputs)
         ? outputs
             .map((item) => readOutput(item, v3))
@@ -235,13 +236,13 @@ export function parseNotebook(text: string): Notebook {
   const kernelLanguage = isObj(kernelspec) ? own(kernelspec, 'language') : undefined;
   const metaLanguage = own(meta, 'language');
   const language =
-    (typeof languageName === 'string' ? languageName : null) ??
-    (typeof kernelLanguage === 'string' ? kernelLanguage : null) ??
-    (typeof metaLanguage === 'string' ? metaLanguage : null);
+    (isString(languageName) ? languageName : null) ??
+    (isString(kernelLanguage) ? kernelLanguage : null) ??
+    (isString(metaLanguage) ? metaLanguage : null);
   const kernelName = isObj(kernelspec) ? own(kernelspec, 'display_name') : undefined;
-  const kernel = typeof kernelName === 'string' ? kernelName : null;
+  const kernel = isString(kernelName) ? kernelName : null;
   const fileExtension = isObj(languageInfo) ? own(languageInfo, 'file_extension') : undefined;
-  const declaredExtension = typeof fileExtension === 'string' ? fileExtension : null;
+  const declaredExtension = isString(fileExtension) ? fileExtension : null;
   const extension =
     declaredExtension && /^\.[A-Za-z0-9+_-]{1,10}$/.test(declaredExtension)
       ? declaredExtension
@@ -249,8 +250,8 @@ export function parseNotebook(text: string): Notebook {
 
   return {
     format:
-      typeof major === 'number'
-        ? typeof minor === 'number'
+      isNumber(major)
+        ? isNumber(minor)
           ? `${major}.${minor}`
           : `${major}`
         : '?',

@@ -1,3 +1,4 @@
+import { isString } from '@/lib/guards';
 /**
  * Ids and paths of tools. Kept in a module with no imports of its own, so that
  * client components can build a link to a tool without also downloading the
@@ -12,5 +13,5 @@ export function toolId(tool: ToolRef): string {
 
 /** Site path for a tool id or a tool. Always ends in a slash. */
 export function toolPath(tool: string | ToolRef): string {
-  return `/${typeof tool === 'string' ? tool : toolId(tool)}/`;
+  return `/${isString(tool) ? tool : toolId(tool)}/`;
 }

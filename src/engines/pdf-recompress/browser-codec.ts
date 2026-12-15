@@ -6,13 +6,14 @@
  */
 import { canvasToBlob, context2d, createCanvas, releaseCanvas, type CanvasLike } from '@/lib/files';
 import type { ImageCodec, RgbaImage } from './images';
+import { isFunction } from '@/lib/guards';
 
 /** Whether this context, a worker included, can decode and encode JPEG with the browser. */
 export function browserCodecAvailable(): boolean {
   return (
-    typeof createImageBitmap === 'function' &&
-    typeof OffscreenCanvas === 'function' &&
-    typeof OffscreenCanvas.prototype.convertToBlob === 'function'
+    (typeof createImageBitmap !== 'undefined' && isFunction(createImageBitmap)) &&
+    (typeof OffscreenCanvas !== 'undefined' && isFunction(OffscreenCanvas)) &&
+    isFunction(OffscreenCanvas.prototype.convertToBlob)
   );
 }
 

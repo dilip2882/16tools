@@ -1,6 +1,7 @@
 import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 export interface Size { width: number; height: number }
 export interface Point { x: number; y: number }
@@ -50,7 +51,7 @@ let segmenter: Intl.Segmenter | null | undefined;
 /** User-perceived characters, so an emoji or an accented letter is never split in two. */
 export function graphemes(text: string): string[] {
   if (segmenter === undefined) {
-    segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
+    segmenter = isFunction(Intl.Segmenter) ? new Intl.Segmenter() : null;
   }
   if (!segmenter) return Array.from(text);
   return Array.from(segmenter.segment(text), (part) => part.segment);

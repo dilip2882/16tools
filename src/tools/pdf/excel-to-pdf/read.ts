@@ -10,6 +10,7 @@ import { formatNumber } from '@/lib/format';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
+import { isBoolean, isNumber, isString } from '@/lib/guards';
 
 /** Most rows printed at once, over every sheet chosen. */
 export const MAX_ROWS = 50_000;
@@ -401,17 +402,17 @@ export function cellText(
   isDate: (format: string) => boolean = () => false,
 ): string {
   if (!cell || cell.t === 'z') return '';
-  if (typeof cell.w === 'string') {
+  if (isString(cell.w)) {
     const shown = cell.t === 'n' ? cell.w.trim() : cell.w;
     // The library formats a negative serial under a date format as nothing: the value is
     // printed rather than the cell lost. Other empty text is a format hiding the value (;;;).
-    const lostDate = typeof cell.v === 'number' && typeof cell.z === 'string' && isDate(cell.z);
+    const lostDate = isNumber(cell.v) && isString(cell.z) && isDate(cell.z);
     if (shown !== '' || !lostDate) return shown;
   }
   const value = cell.v;
   if (value === undefined || value === null) return '';
   if (value instanceof Date) return value.toISOString().slice(0, 10);
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+  if (isString(value) || isNumber(value) || isBoolean(value)) {
     return String(value);
   }
   return '';

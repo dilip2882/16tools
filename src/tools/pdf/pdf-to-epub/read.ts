@@ -14,6 +14,7 @@ import { code } from '@/lib/strings';
 import { openPdf, type PDFDocumentProxy } from '@/lib/vendor/pdfjs';
 import { MAX_PAGES, destinationTarget, type OutlineEntry, type PageLines } from './logic';
 import { s } from './strings';
+import { isNumber, isObject, isString } from '@/lib/guards';
 
 export interface PdfBook {
   pageCount: number;
@@ -27,14 +28,11 @@ export interface PdfBook {
 const MAX_BOOKMARKS = 5000;
 const MAX_DEPTH = 3;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
 
 function infoText(info: unknown, key: string): string | null {
-  if (!isRecord(info)) return null;
+  if (!isObject(info)) return null;
   const value = info[key];
-  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
+  return isString(value) && value.trim() !== '' ? value.trim() : null;
 }
 
 async function readOutline(pdf: PDFDocumentProxy, signal?: AbortSignal): Promise<OutlineEntry[]> {
@@ -50,19 +48,19 @@ async function readOutline(pdf: PDFDocumentProxy, signal?: AbortSignal): Promise
     for (const node of nodes) {
       if (entries.length >= MAX_BOOKMARKS) return;
       signal?.throwIfAborted();
-      if (typeof node !== 'object' || node === null) continue;
+      if (!isObject(node)) continue;
       try {
         const dest =
-          typeof node.dest === 'string' ? await pdf.getDestination(node.dest) : node.dest;
+          isString(node.dest) ? await pdf.getDestination(node.dest) : node.dest;
         const target = destinationTarget(dest);
-        if (target && typeof node.title === 'string') {
+        if (target && isString(node.title)) {
           const ref = target.ref;
           let page = NaN;
-          if (typeof ref === 'number') page = ref + 1;
-          else if (ref && typeof ref === 'object' && 'num' in ref && 'gen' in ref) {
+          if (isNumber(ref)) page = ref + 1;
+          else if (isObject(ref) && 'num' in ref && 'gen' in ref) {
             const { num, gen } = ref;
             const index =
-              typeof num === 'number' && typeof gen === 'number'
+              isNumber(num) && isNumber(gen)
                 ? await pdf.getPageIndex({ num, gen })
                 : NaN;
             page = index + 1;

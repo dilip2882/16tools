@@ -1,6 +1,7 @@
 import { throwIfAborted, ToolError } from '@/lib/errors';
 import { readBytes, uniqueNames } from '@/lib/files';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 export type ZipLevel = 'store' | 'normal' | 'max';
 export interface ZipEntry { name: string; data: Uint8Array }
@@ -196,7 +197,7 @@ export async function createZipFromFiles(
     checkFailure();
 
     const step = store ? STORE_CHUNK_BYTES : DEFLATE_CHUNK_BYTES;
-    if (typeof file.stream === 'function') {
+    if (isFunction(file.stream)) {
       const reader = file.stream().getReader();
       let finished = false;
       let bytesSinceYield = 0;

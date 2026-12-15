@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '@/lib/cx';
 import { s } from '@/strings/ui/file-name';
+import { isFunction } from '@/lib/guards';
 
 /** How much of the end of a name always stays in view: the extension and a little before it. */
 const TAIL = 9;
@@ -42,7 +43,7 @@ export function FileName({ name, className }: { name: string; className?: string
       setCut(wasCut.current);
     };
     measure();
-    if (typeof ResizeObserver !== 'function') return;
+    if ((typeof ResizeObserver === 'undefined' || !isFunction(ResizeObserver))) return;
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();

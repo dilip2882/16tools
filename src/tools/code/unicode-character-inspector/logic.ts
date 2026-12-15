@@ -5,6 +5,7 @@ import { code, currentLocale } from '@/lib/strings';
 import { asciiLookalike } from './lookalikes';
 import type { Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 export type { Options };
 
@@ -140,7 +141,7 @@ export type Segmenter = (text: string) => string[] | undefined;
 
 /** Grapheme clusters by the browser's own rules, or undefined where it has none. */
 export const browserSegmenter: Segmenter = (text) => {
-  if (typeof Intl.Segmenter !== 'function') return undefined;
+  if (!isFunction(Intl.Segmenter)) return undefined;
   const segmenter = new Intl.Segmenter(currentLocale(), { granularity: 'grapheme' });
   return Array.from(segmenter.segment(text), (part) => part.segment);
 };

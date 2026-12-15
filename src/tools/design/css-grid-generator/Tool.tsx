@@ -34,6 +34,7 @@ import {
 } from './logic';
 import { fields } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 interface Cell { row: number; column: number }
 type Brush = 'paint' | 'erase';
@@ -198,7 +199,7 @@ export default function CssGridGenerator() {
     const current = activeDrag.current;
     if (!current || current.pointer !== event.pointerId) return;
     const hit =
-      typeof document.elementFromPoint === 'function'
+      isFunction(document.elementFromPoint)
         ? cellFromElement(document.elementFromPoint(event.clientX, event.clientY))
         : null;
     if (!hit) return;

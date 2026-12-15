@@ -5,6 +5,7 @@ import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { STOP_WORDS } from './stop-words';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 export interface WordCount { word: string; count: number }
 
@@ -82,7 +83,7 @@ export function countWords(text: string, options: CountOptions): Counted {
 
 /** Counts word-like segments with Intl.Segmenter, so any script is split correctly. */
 function countText(text: string, options: CountOptions): Map<string, WordCount> {
-  if (typeof Intl === 'undefined' || typeof Intl.Segmenter !== 'function') {
+  if (typeof Intl === 'undefined' || !isFunction(Intl.Segmenter)) {
     throw new ToolError(s.noSegmenter);
   }
   const segmenter = new Intl.Segmenter(undefined, { granularity: 'word' });

@@ -3,6 +3,7 @@ import { ToolError } from '@/lib/errors';
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import type { Options } from './options';
 import { s } from './strings';
+import { isObject, isString } from '@/lib/guards';
 
 export type { Options };
 
@@ -108,7 +109,7 @@ export function quoteName(name: string): string {
 const INDEX = /^(0|[1-9]\d*)$/;
 
 function own(container: unknown, key: string): unknown {
-  if (container !== null && typeof container === 'object' && Object.hasOwn(container, key)) {
+  if (isObject(container) && Object.hasOwn(container, key)) {
     return (container as Record<string, unknown>)[key];
   }
   return undefined;
@@ -133,7 +134,7 @@ export function describeLocation(
       path += `[${segment}]`;
     } else {
       // A string has no members in JSON; whatever the engine read off one is not in the document.
-      if (typeof current === 'string' || (Array.isArray(current) && segment === 'length')) {
+      if (isString(current) || (Array.isArray(current) && segment === 'length')) {
         arrayLength = true;
       }
       path += `[${quoteName(segment)}]`;
@@ -170,7 +171,7 @@ export function writeJson(
         out += '[';
         stack.push({ kind: 'array', items: item, i: 0, depth });
       }
-    } else if (item !== null && typeof item === 'object') {
+    } else if (isObject(item)) {
       const target = item as Record<string, unknown>;
       const keys = Object.keys(target);
       if (keys.length === 0) out += '{}';

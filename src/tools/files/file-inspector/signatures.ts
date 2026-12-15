@@ -1,5 +1,6 @@
 /* eslint-disable toolbox/no-hardcoded-strings -- signature bytes, extensions and MIME types are identifiers matched against files, not prose. Format names come from strings.ts. */
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 /**
  * Identifies a file from its leading bytes (and, for ZIP files, from the
@@ -162,7 +163,7 @@ function at(bytes: Uint8Array, offset: number, pattern: string | readonly number
   const length = pattern.length;
   if (offset + length > bytes.length) return false;
   for (let i = 0; i < length; i++) {
-    const want = typeof pattern === 'string' ? pattern.charCodeAt(i) : pattern[i];
+    const want = isString(pattern) ? pattern.charCodeAt(i) : pattern[i];
     if (bytes[offset + i] !== want) return false;
   }
   return true;

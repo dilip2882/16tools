@@ -3,6 +3,7 @@ import { lazyLib } from '@/lib/lazy';
 import type { Readout, ReadoutSection, Tone } from '@/lib/readout';
 import { charCount } from '@/lib/text';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 /** The checker analyses at most this many characters; it ignores the rest. */
 export const MAX_ANALYSED = 256;
@@ -85,12 +86,12 @@ export async function checkPassword(password: string, known: string[] = []): Pro
     sequence: result.sequence.map((match) => ({
       pattern: String(match.pattern),
       token: match.token,
-      dictionaryName: typeof match.dictionaryName === 'string' ? match.dictionaryName : undefined,
-      matchedWord: typeof match.matchedWord === 'string' ? match.matchedWord : undefined,
-      rank: typeof match.rank === 'number' ? match.rank : undefined,
+      dictionaryName: isString(match.dictionaryName) ? match.dictionaryName : undefined,
+      matchedWord: isString(match.matchedWord) ? match.matchedWord : undefined,
+      rank: isNumber(match.rank) ? match.rank : undefined,
       reversed: match.reversed === true,
       l33t: match.l33t === true,
-      regexName: typeof match.regexName === 'string' ? match.regexName : undefined,
+      regexName: isString(match.regexName) ? match.regexName : undefined,
     })),
     length: charCount(password),
     // The checker counts UTF-16 code units, not characters.

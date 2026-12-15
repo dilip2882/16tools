@@ -16,6 +16,7 @@ import {
 } from './codecs';
 import { probeSize } from './plan';
 import type { Capabilities, JobRequest, SourceFacts } from './types';
+import { isFunction } from '@/lib/guards';
 
 /** How long one proof may take before the encoder counts as not working. */
 export const PROOF_SECONDS = 6;
@@ -178,7 +179,7 @@ export async function proveVideoEncoder(
   config: VideoEncoderConfig,
   seconds = PROOF_SECONDS,
 ): Promise<boolean> {
-  if (typeof VideoEncoder !== 'function' || typeof VideoDecoder !== 'function') return false;
+  if ((typeof VideoEncoder === 'undefined' || !isFunction(VideoEncoder)) || (typeof VideoDecoder === 'undefined' || !isFunction(VideoDecoder))) return false;
   const key = JSON.stringify([
     proofCodec(config.codec),
     config.hardwareAcceleration ?? 'no-preference',
@@ -212,7 +213,7 @@ async function videoEncoder(
   deadline: number,
   onFailedTest: () => void,
 ): Promise<{ codec: string; hardware: boolean } | null> {
-  if (typeof VideoEncoder !== 'function') return null;
+  if ((typeof VideoEncoder === 'undefined' || !isFunction(VideoEncoder))) return null;
   const base: VideoEncoderConfig = {
     codec,
     width,
@@ -240,7 +241,7 @@ async function audioEncoder(
   rates: number[],
   channels: number,
 ): Promise<{ codec: string; sampleRate: number; channels: number } | null> {
-  if (typeof AudioEncoder !== 'function') return null;
+  if ((typeof AudioEncoder === 'undefined' || !isFunction(AudioEncoder))) return null;
   for (const count of channels > 2 ? [channels, 2] : [channels]) {
     for (const sampleRate of rates) {
       const config: AudioEncoderConfig = {
@@ -266,7 +267,7 @@ export async function probeCapabilities(
   request: JobRequest,
   playsInElement = false,
 ): Promise<Capabilities> {
-  const webCodecs = typeof VideoEncoder === 'function' && typeof VideoDecoder === 'function';
+  const webCodecs = (typeof VideoEncoder !== 'undefined' && isFunction(VideoEncoder)) && (typeof VideoDecoder !== 'undefined' && isFunction(VideoDecoder));
   const caps: Capabilities = {
     webCodecs,
     decodeVideo: false,
@@ -330,7 +331,7 @@ export async function probeCapabilities(
 
   const audio = facts.audio;
   if (audio) {
-    if (facts.demuxed && audio.codec && typeof AudioDecoder === 'function') {
+    if (facts.demuxed && audio.codec && (typeof AudioDecoder !== 'undefined' && isFunction(AudioDecoder))) {
       caps.decodeAudio = await supported(() =>
         AudioDecoder.isConfigSupported({
           codec: audio.codec,

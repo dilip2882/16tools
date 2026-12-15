@@ -6,6 +6,7 @@
  */
 import { bytesToBase64 } from '@/engines/base64';
 import { code } from '@/lib/strings';
+import { isString } from '@/lib/guards';
 
 const encoder = new TextEncoder();
 
@@ -27,7 +28,7 @@ export function uint32(value: number): Uint8Array {
 
 /** An SSH "string": a 32-bit big-endian length, then the bytes. */
 export function sshString(value: Uint8Array | string): Uint8Array {
-  const bytes = typeof value === 'string' ? encoder.encode(value) : value;
+  const bytes = isString(value) ? encoder.encode(value) : value;
   return concat([uint32(bytes.length), bytes]);
 }
 

@@ -12,6 +12,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import type { BarcodeFormat, Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /** Longest text accepted for Code 128 and Code 39; wider codes stop fitting a label or a canvas. */
 export const MAX_TEXT_LENGTH = 80;
@@ -27,7 +28,7 @@ export const FORMAT_NAMES: Record<BarcodeFormat, string> = {
 function unwrapEncoder(
   mod: JsBarcodeEncoderConstructor | { default: JsBarcodeEncoderConstructor },
 ): JsBarcodeEncoderConstructor {
-  return typeof mod === 'function' ? mod : mod.default;
+  return isFunction(mod) ? mod : mod.default;
 }
 
 /** Direct jsbarcode encoder constructors for the 5 formats this tool supports. */

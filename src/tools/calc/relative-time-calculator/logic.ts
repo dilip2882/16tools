@@ -4,6 +4,7 @@ import { ToolError } from '@/lib/errors';
 import type { Readout } from '@/lib/readout';
 import { LANGUAGES, type Inputs } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 export type Unit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year';
 
@@ -53,7 +54,7 @@ export function phrase(
   unit: Unit,
   options: { locale?: string; numeric: Inputs['numeric']; style: Inputs['style'] },
 ): string {
-  if (typeof Intl.RelativeTimeFormat !== 'function') throw new ToolError(s.noRelativeTime);
+  if (!isFunction(Intl.RelativeTimeFormat)) throw new ToolError(s.noRelativeTime);
   return new Intl.RelativeTimeFormat(options.locale, {
     numeric: options.numeric,
     style: options.style,

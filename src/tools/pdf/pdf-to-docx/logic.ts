@@ -8,6 +8,7 @@ import { baseName, replaceExtension } from '@/lib/files';
 import { code } from '@/lib/strings';
 import { cleanText, pageList, type DocumentModel, type ParagraphBlock } from './structure';
 import { s } from './strings';
+import { isNumber, isObject, isString } from '@/lib/guards';
 
 export {
   buildDocument,
@@ -56,13 +57,10 @@ export function compose(outer: Matrix, inner: Matrix): Matrix {
   ];
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object';
-}
 
 function isArrayLike(value: unknown): value is ArrayLike<unknown> {
-  if (!isRecord(value) || !('length' in value)) return false;
-  return typeof value.length === 'number';
+  if (!isObject(value) || !('length' in value)) return false;
+  return isNumber(value.length);
 }
 
 function asMatrix(value: unknown): Matrix | null {
@@ -70,7 +68,7 @@ function asMatrix(value: unknown): Matrix | null {
   const numbers: number[] = [];
   for (let index = 0; index < 6; index += 1) {
     const item = value[index];
-    if (typeof item !== 'number' || !Number.isFinite(item)) return null;
+    if (!isNumber(item) || !Number.isFinite(item)) return null;
     numbers.push(item);
   }
   const [a, b, c, d, e, f] = numbers;
@@ -108,10 +106,10 @@ export function unitSquareBox(m: Matrix): Box {
 export function textQuarterTurns(items: readonly unknown[]): number {
   const weights = [0, 0, 0, 0];
   for (const item of items) {
-    if (!isRecord(item)) continue;
+    if (!isObject(item)) continue;
     const str = item.str;
     const matrix = asMatrix(item.transform);
-    if (typeof str !== 'string' || !matrix) continue;
+    if (!isString(str) || !matrix) continue;
     const angle = Math.atan2(matrix[1], matrix[0]) / (Math.PI / 2);
     const turns = Math.round(angle);
     if (Math.abs(angle - turns) > 0.05) continue;
@@ -152,7 +150,7 @@ export function transformBox(m: Matrix, box: Box): Box {
 /** Text items with their transforms turned by `m`; anything else as it was. */
 export function transformItems<T>(items: readonly T[], m: Matrix): T[] {
   return items.map((item) => {
-    if (!isRecord(item)) return item;
+    if (!isObject(item)) return item;
     const matrix = asMatrix(item.transform);
     return matrix ? { ...item, transform: [...compose(m, matrix)] } : item;
   });
@@ -219,11 +217,11 @@ export function findImageDraws(
         break;
       case ops.beginGroup: {
         const group = list[0];
-        push(isRecord(group) ? asMatrix(group.matrix) : null);
+        push(isObject(group) ? asMatrix(group.matrix) : null);
         break;
       }
       case ops.paintImageXObject:
-        if (typeof list[0] === 'string') {
+        if (isString(list[0])) {
           draws.push({ kind: 'object', id: list[0], box: unitSquareBox(ctm) });
         }
         break;
@@ -268,11 +266,11 @@ export interface RawImage {
 }
 
 export function isRawImage(value: unknown): value is RawImage {
-  if (!isRecord(value)) return false;
+  if (!isObject(value)) return false;
   const image = value;
   return (
-    typeof image.width === 'number' &&
-    typeof image.height === 'number' &&
+    isNumber(image.width) &&
+    isNumber(image.height) &&
     Number.isInteger(image.width) &&
     Number.isInteger(image.height) &&
     image.width > 0 &&

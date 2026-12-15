@@ -6,6 +6,7 @@
  */
 import type { WavBitDepth } from '@/engines/audio-buffer';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /** The quietest level reported, in dBFS. Digital silence reads as this rather than minus infinity. */
 export const SILENCE_DB = -100;
@@ -100,10 +101,10 @@ function isContextSuspended(context: AudioContext): boolean {
 }
 
 function gestureEventTarget(): EventTarget | null {
-  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  if (typeof window !== 'undefined' && isFunction(window.addEventListener)) {
     return window;
   }
-  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  if (typeof document !== 'undefined' && isFunction(document.addEventListener)) {
     return document;
   }
   return null;
@@ -208,9 +209,9 @@ function openAnalyserGraph(stream: MediaStream, fftSize: number): AnalyserGraph 
     analyser.fftSize = fftSize;
     source.connect(analyser);
     if (
-      typeof context.createGain === 'function' &&
+      isFunction(context.createGain) &&
       context.destination &&
-      typeof analyser.connect === 'function'
+      isFunction(analyser.connect)
     ) {
       silentGain = context.createGain();
       silentGain.gain.value = 0;
@@ -265,7 +266,7 @@ export function createLevelMeter(stream: MediaStream): LevelMeter | null {
   const bytes = new Uint8Array(analyser.fftSize);
   return {
     read() {
-      if (typeof analyser.getFloatTimeDomainData === 'function') {
+      if (isFunction(analyser.getFloatTimeDomainData)) {
         analyser.getFloatTimeDomainData(samples);
       } else {
         analyser.getByteTimeDomainData(bytes);
@@ -321,7 +322,7 @@ export function createAudioTap(stream: MediaStream, { size = 2048 } = {}): Audio
     sampleRate: context.sampleRate,
     size,
     read() {
-      if (typeof analyser.getFloatTimeDomainData === 'function') {
+      if (isFunction(analyser.getFloatTimeDomainData)) {
         analyser.getFloatTimeDomainData(samples);
       } else {
         analyser.getByteTimeDomainData(bytes);

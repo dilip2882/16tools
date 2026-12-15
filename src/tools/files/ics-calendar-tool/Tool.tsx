@@ -54,6 +54,7 @@ import {
   TIMEZONE_LABELS,
 } from './options';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 function keysOf<T extends string>(record: Record<T, string>): T[] {
   return Object.keys(record).filter((key): key is T => Object.hasOwn(record, key));
@@ -348,7 +349,7 @@ export default function IcsCalendarTool() {
   function updateDraft<K extends keyof BuilderDraft>(key: K, value: BuilderDraft[K]) {
     setDraft((prev) => {
       const next = { ...prev, [key]: value };
-      if (key === 'startDate' && typeof value === 'string' && next.endDate < value) {
+      if (key === 'startDate' && isString(value) && next.endDate < value) {
         next.endDate = value;
       }
       return next;

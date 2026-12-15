@@ -5,6 +5,7 @@ import { formatBytes } from '@/lib/format';
 import { MAX_DEPTH, decodeBencode } from './bencode';
 import { MAX_LISTED_FILES, inspectTorrent, magnetLink, parseTorrent } from './logic';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 type Plain = number | string | Uint8Array | Plain[] | { [key: string]: Plain };
 
@@ -22,8 +23,8 @@ function concat(parts: Uint8Array[]): Uint8Array {
 
 /** An independent encoder, so the tests do not trust the decoder to check itself. */
 function bencode(value: Plain): Uint8Array {
-  if (typeof value === 'number') return enc.encode(`i${value}e`);
-  if (typeof value === 'string') {
+  if (isNumber(value)) return enc.encode(`i${value}e`);
+  if (isString(value)) {
     const bytes = enc.encode(value);
     return concat([enc.encode(`${bytes.length}:`), bytes]);
   }

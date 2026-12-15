@@ -5,6 +5,7 @@
  * stored or sent anywhere.
  */
 import { code } from './strings';
+import { isFunction } from '@/lib/guards';
 
 interface Reported { userAgent?: string; platform?: string; maxTouchPoints?: number }
 
@@ -42,7 +43,7 @@ export function hasCommandKey(): boolean {
  * ask about the keyboard itself.
  */
 export function likelyHasKeyboard(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  if (typeof window === 'undefined' || !isFunction(window.matchMedia)) return false;
   return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 }
 

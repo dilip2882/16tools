@@ -2,6 +2,7 @@ import type piexifModule from 'piexifjs';
 import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 /**
  * EXIF editing for JPEG files. The file is split into its segments here; only the EXIF segment
@@ -305,8 +306,8 @@ function fromBinary(text: string): Uint8Array<ArrayBuffer> {
 
 /** An EXIF text value: UTF-8 if it is valid UTF-8 (as phones write it), else Latin-1. */
 function readText(value: unknown): string {
-  if (typeof value === 'number') return String(value);
-  if (typeof value !== 'string') return '';
+  if (isNumber(value)) return String(value);
+  if (!isString(value)) return '';
   let text: string;
   try {
     text = new TextDecoder('utf-8', { fatal: true }).decode(fromBinary(value));
@@ -398,10 +399,10 @@ function fromDms(value: unknown, ref: unknown, negative: string): number | null 
     const part: unknown = value[i];
     if (!Array.isArray(part)) return null;
     const [num, den] = part as unknown[];
-    if (typeof num !== 'number' || typeof den !== 'number' || den === 0) return null;
+    if (!isNumber(num) || !isNumber(den) || den === 0) return null;
     total += num / den / 60 ** i;
   }
-  const sign = typeof ref === 'string' && ref.toUpperCase().startsWith(negative) ? -1 : 1;
+  const sign = isString(ref) && ref.toUpperCase().startsWith(negative) ? -1 : 1;
   return sign * total;
 }
 
@@ -504,8 +505,8 @@ export async function openJpeg(bytes: Uint8Array): Promise<JpegInfo> {
     }
   }
   const orientation = zeroth[ORIENTATION];
-  info.orientation = typeof orientation === 'number' ? orientation : null;
-  info.hasThumbnail = typeof dict.thumbnail === 'string' && dict.thumbnail.length > 0;
+  info.orientation = isNumber(orientation) ? orientation : null;
+  info.hasThumbnail = isString(dict.thumbnail) && dict.thumbnail.length > 0;
   return info;
 }
 
@@ -632,7 +633,7 @@ export async function writeExif(bytes: Uint8Array, options: WriteOptions): Promi
     if (options.keepOrientation && first) {
       const loaded = await loadBlock(bytes, first);
       const orientation = loaded?.dict['0th']?.[ORIENTATION];
-      if (typeof orientation === 'number' && orientation !== 1) {
+      if (isNumber(orientation) && orientation !== 1) {
         keep = segment(fromBinary(piexif.dump({ '0th': { [ORIENTATION]: orientation } })));
       }
     }
@@ -675,7 +676,7 @@ export function countChanges(changes: Changes): CountChanges {
     if (change === undefined) continue;
     const blank =
       change === null ||
-      (typeof change === 'string'
+      (isString(change)
         ? change.trim() === ''
         : change.latitude.trim() === '' && change.longitude.trim() === '');
     if (blank) removed += 1;

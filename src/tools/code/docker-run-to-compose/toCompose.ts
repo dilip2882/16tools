@@ -3,6 +3,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 import { toYaml, type YamlMap, type YamlValue } from './yaml';
+import { isString } from '@/lib/guards';
 
 type Service = YamlMap;
 
@@ -88,7 +89,7 @@ const mount: Handler = (context, value) => {
   const source = entry.get(code`source`);
   if (
     entry.get(code`type`) === code`volume` &&
-    typeof source === 'string' &&
+    isString(source) &&
     isNamedVolume(source)
   ) {
     map(context.volumes, source).set(code`name`, source);
@@ -364,7 +365,7 @@ export function dockerRunToCompose(command: string): DockerRunToCompose {
 
   const containerName = service.get(code`container_name`);
   const name = serviceName(
-    typeof containerName === 'string' ? containerName : undefined,
+    isString(containerName) ? containerName : undefined,
     image,
   );
   const root: YamlMap = new Map();

@@ -5,6 +5,7 @@ import { code } from '@/lib/strings';
 import { charCount } from '@/lib/text';
 import type { Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 export const MIN_PASSWORD_CHARS = 8;
 
@@ -119,7 +120,7 @@ export async function buildEncryptedZip(
   signal?: AbortSignal,
 ): Promise<Blob> {
   checkPassword(options.password);
-  if (typeof globalThis.crypto?.subtle?.deriveBits !== 'function') {
+  if (!isFunction(globalThis.crypto?.subtle?.deriveBits)) {
     throw new ToolError(s.noWebCrypto);
   }
   const zip = await loadZip();

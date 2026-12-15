@@ -1,3 +1,4 @@
+import { isFiniteNumber, isObject, isString } from '@/lib/guards';
 /**
  * Rebuilding readable text from positioned runs. A PDF has no words, lines or
  * paragraphs: only strings drawn at coordinates. Everything here is a
@@ -28,9 +29,6 @@ export interface TextLine { text: string; x: number; y: number; size: number }
 
 export interface TextBlock { text: string; size: number; lines: TextLine[] }
 
-function isNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value);
-}
 
 /**
  * Text content items from pdf.js (`page.getTextContent().items`) as runs.
@@ -40,18 +38,18 @@ function isNumber(value: unknown): value is number {
 export function toRuns(items: readonly unknown[]): TextRun[] {
   const runs: TextRun[] = [];
   for (const item of items) {
-    if (typeof item !== 'object' || item === null) continue;
+    if (!isObject(item)) continue;
     const record = item as Record<string, unknown>;
-    if (typeof record.str !== 'string') continue;
+    if (!isString(record.str)) continue;
     const transform = Array.isArray(record.transform) ? (record.transform as unknown[]) : [];
     const [a, b, c, d, e, f] = transform;
-    const ok = [a, b, c, d, e, f].every(isNumber);
+    const ok = [a, b, c, d, e, f].every(isFiniteNumber);
     const scaleX = ok ? Math.hypot(a as number, b as number) : 0;
     runs.push({
       text: record.str,
       x: ok ? (e as number) : 0,
       y: ok ? (f as number) : 0,
-      width: isNumber(record.width) ? Math.abs(record.width) : 0,
+      width: isFiniteNumber(record.width) ? Math.abs(record.width) : 0,
       size: ok ? Math.hypot(c as number, d as number) : 0,
       eol: record.hasEOL === true,
       rtl: record.dir === 'rtl',

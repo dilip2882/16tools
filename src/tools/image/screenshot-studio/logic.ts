@@ -14,6 +14,7 @@ import { ToolError } from '@/lib/errors';
 import { clamp } from '@/lib/format';
 import { code } from '@/lib/strings';
 import { s } from './strings';
+import { isString } from '@/lib/guards';
 
 export interface Size { width: number; height: number }
 export interface Point { x: number; y: number }
@@ -46,7 +47,7 @@ const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const isHexString = (value: string): boolean => HEX_COLOR.test(value);
 
 export function isHexColor(value: unknown): value is string {
-  return typeof value === 'string' && isHexString(value);
+  return isString(value) && isHexString(value);
 }
 
 /** `#rrggbb` as three channels, 0 to 255. Anything else reads as black. */

@@ -1,4 +1,5 @@
 import { FONT_FAMILY, type Chart } from './logic';
+import { isFunction } from '@/lib/guards';
 
 /** Draws a laid-out chart onto a canvas the size of the chart. */
 export function drawChart(context: CanvasRenderingContext2D, chart: Chart): void {
@@ -8,7 +9,7 @@ export function drawChart(context: CanvasRenderingContext2D, chart: Chart): void
       case 'rect':
         context.fillStyle = shape.fill;
         context.beginPath();
-        if (shape.radius && typeof context.roundRect === 'function') {
+        if (shape.radius && isFunction(context.roundRect)) {
           context.roundRect(shape.x, shape.y, shape.width, shape.height, shape.radius);
         } else {
           context.rect(shape.x, shape.y, shape.width, shape.height);

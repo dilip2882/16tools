@@ -12,6 +12,7 @@ import { inflateCapped } from './inflate';
 import { readJpegInfo } from './jpeg-info';
 import { encodedLength, undoPredictor, type PredictorParams } from './predictor';
 import { downscale, fromRgba, toRgba, type Raster } from './resample';
+import { isString } from '@/lib/guards';
 
 type Fflate = typeof FflateModule;
 
@@ -624,7 +625,7 @@ export async function recompressImage(
   settings: ImageSettings,
 ): Promise<ImageOutcome> {
   const plan = classifyImage(lib, context, found.ref, maskUses, settings.maxDecodePixels);
-  if (typeof plan === 'string') return { status: 'skipped', reason: plan };
+  if (isString(plan)) return { status: 'skipped', reason: plan };
   const target = targetSize(plan.width, plan.height, found.sizes, settings.dpi);
   if (target.width * target.height > settings.maxEncodePixels) {
     return { status: 'skipped', reason: 'too-large' };

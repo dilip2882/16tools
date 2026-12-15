@@ -1,13 +1,14 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { compareFiles, comparisonReadout, diffBytes, hexBytes, hexOffset } from './logic';
+import { isString } from '@/lib/guards';
 
 const enc = new TextEncoder();
 const blob = (data: Uint8Array<ArrayBuffer> | string) =>
-  new Blob([typeof data === 'string' ? enc.encode(data) : data]);
+  new Blob([isString(data) ? enc.encode(data) : data]);
 const sha = (data: Uint8Array | string) =>
   createHash('sha256')
-    .update(typeof data === 'string' ? enc.encode(data) : data)
+    .update(isString(data) ? enc.encode(data) : data)
     .digest('hex');
 
 describe('diffBytes', () => {

@@ -18,6 +18,7 @@
  * error.
  */
 import { fileNameOf, mimeFromName, type OutputFile } from './files';
+import { isFunction, isObject } from '@/lib/guards';
 
 /** How a share ended. `blocked`: the browser wanted a fresh tap or click first. */
 export type ShareOutcome = 'shared' | 'dismissed' | 'blocked' | 'unsupported' | 'failed';
@@ -33,7 +34,7 @@ function shareApi(): ShareApi | null {
 
 /** Whether this browser has a share sheet for text and links. */
 export function canShare(): boolean {
-  return typeof shareApi()?.share === 'function';
+  return isFunction(shareApi()?.share);
 }
 
 /**
@@ -43,8 +44,8 @@ export function canShare(): boolean {
  */
 export function canShareFiles(files: readonly File[]): boolean {
   const api = shareApi();
-  if (files.length === 0 || typeof api?.share !== 'function') return false;
-  if (typeof api.canShare !== 'function') return false;
+  if (files.length === 0 || !isFunction(api?.share)) return false;
+  if (!isFunction(api.canShare)) return false;
   try {
     return api.canShare({ files: [...files] }) === true;
   } catch {
@@ -55,12 +56,12 @@ export function canShareFiles(files: readonly File[]): boolean {
 /** Opens the share sheet and reports how it ended. Never throws. */
 export async function share(data: ShareData): Promise<ShareOutcome> {
   const api = shareApi();
-  if (typeof api?.share !== 'function') return 'unsupported';
+  if (!isFunction(api?.share)) return 'unsupported';
   try {
     await api.share(data);
     return 'shared';
   } catch (error) {
-    const name = typeof error === 'object' && error !== null && 'name' in error ? error.name : '';
+    const name = isObject(error) && 'name' in error ? error.name : '';
     if (name === 'AbortError') return 'dismissed';
     if (name === 'NotAllowedError') return 'blocked';
     return 'failed';

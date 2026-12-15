@@ -5,6 +5,7 @@
  */
 import { code } from '@/lib/strings';
 import { FONTS, sha256Hex, type Signals } from './logic';
+import { isBoolean, isNumber } from '@/lib/guards';
 
 type NavigatorExtras = Navigator & {
   deviceMemory?: number;
@@ -95,14 +96,14 @@ export async function collectSignals(): Promise<Signals> {
     },
     pixelRatio: window.devicePixelRatio || 1,
     colorDepth: screen.colorDepth,
-    cores: typeof nav.hardwareConcurrency === 'number' ? nav.hardwareConcurrency : null,
-    memory: typeof nav.deviceMemory === 'number' ? nav.deviceMemory : null,
+    cores: isNumber(nav.hardwareConcurrency) ? nav.hardwareConcurrency : null,
+    memory: isNumber(nav.deviceMemory) ? nav.deviceMemory : null,
     touchPoints: nav.maxTouchPoints ?? 0,
     doNotTrack: nav.doNotTrack === '1',
-    gpc: typeof nav.globalPrivacyControl === 'boolean' ? nav.globalPrivacyControl : null,
+    gpc: isBoolean(nav.globalPrivacyControl) ? nav.globalPrivacyControl : null,
     darkScheme: media('(prefers-color-scheme: dark)'),
     reducedMotion: media('(prefers-reduced-motion: reduce)'),
-    pdfViewer: typeof nav.pdfViewerEnabled === 'boolean' ? nav.pdfViewerEnabled : null,
+    pdfViewer: isBoolean(nav.pdfViewerEnabled) ? nav.pdfViewerEnabled : null,
     canvas: await canvasSignal().catch(() => null),
     webgl: attempt(webglSignal, null),
     fonts: attempt(fontSignal, []),

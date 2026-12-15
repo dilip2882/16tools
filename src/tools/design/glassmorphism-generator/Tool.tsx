@@ -14,9 +14,10 @@ import {
 } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 function supportsBackdrop(): boolean {
-  if (typeof CSS === 'undefined' || typeof CSS.supports !== 'function') return false;
+  if (typeof CSS === 'undefined' || !isFunction(CSS.supports)) return false;
   return (
     CSS.supports('backdrop-filter', 'blur(1px)') ||
     CSS.supports('-webkit-backdrop-filter', 'blur(1px)')

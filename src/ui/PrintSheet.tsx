@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { InputLine } from '@/lib/summary';
 import { s } from '@/strings/ui/print';
 import { useToolRuntime } from './tool-runtime';
+import { isFunction } from '@/lib/guards';
 
 /*
  * What only paper shows. A printed tool page is the result and not the page
@@ -18,7 +19,7 @@ import { useToolRuntime } from './tool-runtime';
 
 /** Opens the browser's print dialog for the page as it stands. */
 export function printPage(): void {
-  if (typeof window !== 'undefined' && typeof window.print === 'function') window.print();
+  if (typeof window !== 'undefined' && isFunction(window.print)) window.print();
 }
 
 /** The values a result was worked out from, as a short list. Shown on paper only. */

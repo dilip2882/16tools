@@ -1,14 +1,12 @@
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
+import { isBigInt, isBoolean, isFunction, isNumber, isObject, isString, isSymbol } from '@/lib/guards';
 
 export type JsonIndent = '2' | '4' | 'tab' | 'min';
 export interface JsonOptions { indent: JsonIndent; sortKeys: boolean }
 
-function isFunction(value: unknown): value is (...args: unknown[]) => unknown {
-  return typeof value === 'function';
-}
 
-function jsonFunction(key: string): ((...args: unknown[]) => unknown) | null {
+function jsonFunction(key: string): Function | null {
   const value: unknown = Object.getOwnPropertyDescriptor(JSON, key)?.value;
   return isFunction(value) ? value : null;
 }
@@ -41,8 +39,8 @@ export function parseJsonLossless(text: string): ParsedJson {
   let exactNumbers = true;
   try {
     const value: unknown = JSON.parse(text, (_key, item, context?: { source?: string }) => {
-      if (typeof item !== 'number') return item;
-      if (typeof context?.source === 'string') return raw(context.source);
+      if (!isNumber(item)) return item;
+      if (isString(context?.source)) return raw(context.source);
       exactNumbers = false;
       return item;
     });
@@ -188,7 +186,7 @@ export function scanJson(text: string, options: { numbers?: boolean } = {}): Jso
     // Escapes are resolved before comparing: one name can be written with or without them.
     const parsedName: unknown = source.includes('\\') ? JSON.parse(source) : undefined;
     const name =
-      typeof parsedName === 'string' ? parsedName : source.slice(1, -1);
+      isString(parsedName) ? parsedName : source.slice(1, -1);
     if (!names.has(name)) names.add(name);
     else if (duplicateKeys) duplicateKeys.count += 1;
     else duplicateKeys = { count: 1, position: start, source };
@@ -350,8 +348,14 @@ export function describeValue(value: unknown): string {
   if (Array.isArray(value)) return s.anArrayOf(value.length);
   if (isPlainObject(value)) return s.anObjectWith(Object.keys(value).length);
   if (value === null) return 'null';
-  if (typeof value === 'object') return s.aNumber;
-  return s.aValueOfType(typeof value);
+  if (isObject(value)) return s.aNumber;
+  if (isString(value)) return s.aValueOfType('string');
+  if (isNumber(value)) return s.aValueOfType('number');
+  if (isBoolean(value)) return s.aValueOfType('boolean');
+  if (isBigInt(value)) return s.aValueOfType('bigint');
+  if (isSymbol(value)) return s.aValueOfType('symbol');
+  if (isFunction(value)) return s.aValueOfType('function');
+  return s.aValueOfType('undefined');
 }
 
 /**

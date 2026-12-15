@@ -28,6 +28,7 @@ import {
 } from './logic';
 import type { Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /** Sound decoded at the rate both sound encoders take, so it is never resampled again. */
 const SOUND_RATE = 48000;
@@ -104,7 +105,7 @@ const font = (weight: number, size: number) => code`${weight} ${size}px ${FONT_F
 
 function roundedBox(context: CanvasRenderingContext2D, box: Box, radius: number) {
   context.beginPath();
-  if (typeof context.roundRect === 'function') {
+  if (isFunction(context.roundRect)) {
     context.roundRect(box.x, box.y, box.width, box.height, radius);
   } else {
     context.rect(box.x, box.y, box.width, box.height);

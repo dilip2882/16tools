@@ -9,6 +9,7 @@ import { Button, Card, ErrorNotice, useUnmount } from '@/ui';
 import { measureMorse, morseTimeline, playableMorse, translate, unitSeconds } from './logic';
 import { fields, type Options } from './options';
 import { s } from './strings';
+import { isFunction } from '@/lib/guards';
 
 /*
  * The shell owns the input, so the Morse to play is captured from each
@@ -27,7 +28,7 @@ const WATCH_MS = 100;
 type AudioContextConstructor = new () => AudioContext;
 
 function isAudioContextConstructor(value: unknown): value is AudioContextConstructor {
-  if (typeof value !== 'function') return false;
+  if (!isFunction(value)) return false;
   const prototype: unknown = Object.getOwnPropertyDescriptor(value, 'prototype')?.value;
   return (
     typeof prototype === 'object' &&
@@ -39,7 +40,7 @@ function isAudioContextConstructor(value: unknown): value is AudioContextConstru
 }
 
 function audioContextClass(): AudioContextConstructor | null {
-  if (typeof AudioContext === 'function') return AudioContext;
+  if ((typeof AudioContext !== 'undefined' && isFunction(AudioContext))) return AudioContext;
   const fallback: unknown = Object.getOwnPropertyDescriptor(
     globalThis,
     'webkitAudioContext',

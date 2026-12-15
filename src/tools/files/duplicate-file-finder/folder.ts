@@ -1,3 +1,4 @@
+import { isFunction } from '@/lib/guards';
 /*
  * Reading a dropped folder. Browsers hand a dropped folder to the page only as
  * a directory entry, which has to be walked; `dataTransfer.files` holds a
@@ -15,7 +16,7 @@ export function droppedDirectories(data: DataTransfer | null): FileSystemEntry[]
   const entries: FileSystemEntry[] = [];
   let folder = false;
   for (const item of data.items) {
-    if (item.kind !== 'file' || typeof item.webkitGetAsEntry !== 'function') continue;
+    if (item.kind !== 'file' || !isFunction(item.webkitGetAsEntry)) continue;
     const entry = item.webkitGetAsEntry();
     if (!entry) continue;
     if (entry.isDirectory) folder = true;

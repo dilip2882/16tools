@@ -3,6 +3,7 @@ import { isDocumentKind, type DocumentKind } from './kinds';
 import type { TaxMode } from './totals';
 import { MAX_LINES } from './totals';
 import { s } from './strings';
+import { isNumber, isRecord, isString } from '@/lib/guards';
 
 /** One line of a document, every value as typed. */
 export interface LineDraft {
@@ -131,7 +132,7 @@ export function serializeDraft(file: DraftFile): string {
 
 function text(source: unknown, key: string): string {
   if (source === undefined || source === null) return '';
-  if (typeof source !== 'string') throw new ToolError(s.draftUnreadable);
+  if (!isString(source)) throw new ToolError(s.draftUnreadable);
   if (source.length > MAX_FIELD_CHARS) throw new ToolError(s.draftTooBig(key, MAX_FIELD_CHARS));
   return source;
 }
@@ -142,9 +143,6 @@ function field(record: object, key: string): unknown {
     : undefined;
 }
 
-function isRecord(value: unknown): value is object {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 /**
  * Reads a saved draft back. Only the known fields are taken, each checked to
@@ -160,7 +158,7 @@ export function parseDraft(json: string): DraftFile {
   }
   if (!isRecord(raw) || field(raw, 'format') !== FORMAT) throw new ToolError(s.draftUnreadable);
   const version = field(raw, 'version');
-  if (typeof version !== 'number') throw new ToolError(s.draftUnreadable);
+  if (!isNumber(version)) throw new ToolError(s.draftUnreadable);
   if (version > VERSION) throw new ToolError(s.draftNewer);
 
   const kind = field(raw, 'kind');
@@ -168,10 +166,10 @@ export function parseDraft(json: string): DraftFile {
   const currency = field(raw, 'currency');
   const body = field(raw, 'draft');
   if (!isDocumentKind(kind) || !isRecord(body)) throw new ToolError(s.draftUnreadable);
-  if (typeof taxMode !== 'string' || !(TAX_MODES as readonly string[]).includes(taxMode)) {
+  if (!isString(taxMode) || !(TAX_MODES as readonly string[]).includes(taxMode)) {
     throw new ToolError(s.draftUnreadable);
   }
-  if (typeof currency !== 'string' || currency.length > 8) throw new ToolError(s.draftUnreadable);
+  if (!isString(currency) || currency.length > 8) throw new ToolError(s.draftUnreadable);
 
   const draft = emptyDraft();
   for (const key of TEXT_KEYS) draft[key] = text(field(body, key), key);

@@ -1,6 +1,7 @@
 import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
+import { isNumber, isString } from '@/lib/guards';
 
 export interface ReplaceResult { output: string; count: number }
 
@@ -13,7 +14,7 @@ function isGroups(value: unknown): value is Record<string, string | undefined> {
   return (
     typeof value === 'object' &&
     value !== null &&
-    Object.values(value).every((item) => item === undefined || typeof item === 'string')
+    Object.values(value).every((item) => item === undefined || isString(item))
   );
 }
 
@@ -126,12 +127,12 @@ export function findAndReplace(text: string, options: Options): ReplaceResult {
     const groups = isGroups(last) ? last : undefined;
     const hasGroups = groups !== undefined;
     const tail = hasGroups ? 3 : 2;
-    const match = typeof args[0] === 'string' ? args[0] : '';
+    const match = isString(args[0]) ? args[0] : '';
     const offsetValue = args[args.length - tail];
-    const offset = typeof offsetValue === 'number' ? offsetValue : 0;
+    const offset = isNumber(offsetValue) ? offsetValue : 0;
     const captures = args
       .slice(1, args.length - tail)
-      .map((item) => (typeof item === 'string' ? item : undefined));
+      .map((item) => (isString(item) ? item : undefined));
 
     // A match may not continue a word on either side: "cat" is not found in "concat" or "cats".
     if (
