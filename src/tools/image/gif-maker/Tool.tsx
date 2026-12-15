@@ -1,6 +1,6 @@
 'use client';
 
-import { arrayBufferView } from '@/lib/bytes';
+import { arrayBufferView, transferableBuffer } from '@/lib/bytes';
 import { decodeImage, oneAtATime, releaseCanvas, renderToCanvas } from '@/engines/image-canvas';
 import type { GifFrame } from '@/engines/gif-encode';
 import { assertCanvasTrustworthy, context2d } from '@/lib/files';
@@ -20,12 +20,6 @@ const worker = createWorkerClient<GifWorkerApi>(
  * Android) still has more than enough pixels: such a decode is accepted, and the real size shown.
  */
 const DECODE = { allowReduced: true } as const;
-
-function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
-  return view.buffer instanceof ArrayBuffer
-    ? view.buffer
-    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
-}
 
 const describe = oneAtATime(async (file: File): Promise<string> => {
   const image = await decodeImage(file, DECODE);

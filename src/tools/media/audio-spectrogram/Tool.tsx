@@ -1,5 +1,6 @@
 'use client';
 
+import { transferableBuffer } from '@/lib/bytes';
 import { AudioWaveform, Download, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AudioData } from '@/engines/audio-buffer';
@@ -38,12 +39,6 @@ import {
 const worker = createWorkerClient<SpectrogramWorkerApi>(
   () => new Worker(new URL('./spectrogram.worker.ts', import.meta.url), { type: 'module' }),
 );
-
-function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
-  return view.buffer instanceof ArrayBuffer
-    ? view.buffer
-    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
-}
 
 interface Loaded { name: string; analysis: Analysis }
 

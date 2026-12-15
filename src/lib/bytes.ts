@@ -7,3 +7,13 @@ export function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
     ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
     : bytes.slice();
 }
+
+/**
+ * The ArrayBuffer behind a view, for a postMessage transfer list. A view over a
+ * SharedArrayBuffer gets its own copy of just its bytes; otherwise the whole buffer is returned.
+ */
+export function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
+  return view.buffer instanceof ArrayBuffer
+    ? view.buffer
+    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
+}

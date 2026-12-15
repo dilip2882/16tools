@@ -1,5 +1,6 @@
 'use client';
 
+import { transferableBuffer } from '@/lib/bytes';
 import { AudioLines, Download, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { downloadBlob } from '@/lib/download';
@@ -30,12 +31,6 @@ import type { WaveformWorkerApi } from './waveform.worker';
 const worker = createWorkerClient<WaveformWorkerApi>(
   () => new Worker(new URL('./waveform.worker.ts', import.meta.url), { type: 'module' }),
 );
-
-function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
-  return view.buffer instanceof ArrayBuffer
-    ? view.buffer
-    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
-}
 
 interface Loaded { name: string; peaks: FilePeaks }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { arrayBufferView } from '@/lib/bytes';
+import { arrayBufferView, transferableBuffer } from '@/lib/bytes';
 import { FileAudio, Sparkles } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { decodeAudio, probeDuration } from '@/engines/audio-buffer';
@@ -38,12 +38,6 @@ const worker = createWorkerClient<LevelsWorkerApi>(
 );
 
 const MAX_DECODE_BYTES = 512 * 1024 * 1024;
-
-function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
-  return view.buffer instanceof ArrayBuffer
-    ? view.buffer
-    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
-}
 
 interface Inspection {
   name: string;

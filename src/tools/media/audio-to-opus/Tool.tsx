@@ -1,5 +1,6 @@
 'use client';
 
+import { transferableBuffer } from '@/lib/bytes';
 import { useEffect, useState } from 'react';
 import { decodeAudio, probeDuration, sniffSampleRate } from '@/engines/audio-buffer';
 import { ToolError } from '@/lib/errors';
@@ -18,12 +19,6 @@ import { opusRates } from './support';
 const worker = createWorkerClient<OpusWorkerApi>(
   () => new Worker(new URL('./opus.worker.ts', import.meta.url), { type: 'module' }),
 );
-
-function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
-  return view.buffer instanceof ArrayBuffer
-    ? view.buffer
-    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
-}
 
 /** Enough of a file's start to read its sample rate from the headers. */
 const SNIFF_BYTES = 1024 * 1024;

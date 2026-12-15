@@ -1,5 +1,6 @@
 'use client';
 
+import { transferableBuffer } from '@/lib/bytes';
 import type { WorkerClient } from '@/lib/worker';
 import { FileConverterShell } from '@/shells';
 import type { EqWorkerApi } from './eq.worker';
@@ -7,12 +8,6 @@ import { fields } from './options';
 import { s } from './strings';
 
 let workerClient: WorkerClient<EqWorkerApi> | null = null;
-
-function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
-  return view.buffer instanceof ArrayBuffer
-    ? view.buffer
-    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
-}
 
 async function getWorker() {
   const workerLib = await import('@/lib/worker');

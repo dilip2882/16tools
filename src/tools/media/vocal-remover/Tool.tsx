@@ -1,5 +1,6 @@
 'use client';
 
+import { transferableBuffer } from '@/lib/bytes';
 import { decodeAudio, probeDuration } from '@/engines/audio-buffer';
 import { ToolError } from '@/lib/errors';
 import { bytesToBlob } from '@/lib/files';
@@ -14,12 +15,6 @@ import type { VocalWorkerApi } from './vocal.worker';
 const worker = createWorkerClient<VocalWorkerApi>(
   () => new Worker(new URL('./vocal.worker.ts', import.meta.url), { type: 'module' }),
 );
-
-function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
-  return view.buffer instanceof ArrayBuffer
-    ? view.buffer
-    : new Uint8Array(view.buffer, view.byteOffset, view.byteLength).slice().buffer;
-}
 
 export default function VocalRemover() {
   return (
