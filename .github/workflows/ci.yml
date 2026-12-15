@@ -54,3 +54,7 @@ jobs:
 
       - name: Build, prerender and dry-run the Worker
         run: vp run deploy:check
+
+      # Chrome is preinstalled on GitHub's Ubuntu runners; playwright-core downloads nothing.
+      - name: Layout and accessibility in Chrome
+        run: vp run check:browser

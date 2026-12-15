@@ -44,20 +44,21 @@
 
 ## Commands
 
-| Command                | What it does                                                           |
-| ---------------------- | ---------------------------------------------------------------------- |
-| `bun install`          | Install; `prepare` links `.agents/skills/*` into `.claude/skills/`     |
-| `bun run dev`          | Dev server on http://localhost:3000                                    |
-| `bun run build`        | Build and prerender every catalogue page to `dist/client/`             |
-| `bun run preview`      | Serve `dist/client` with Wrangler exactly as Cloudflare will           |
-| `vp check`             | Format + lint + type-aware lint (the gate; `--fix` to format)          |
-| `bun run check-types`  | `tsc --noEmit`                                                         |
-| `bun run lint:ratchet` | Fail when a file listed in `lint/ratchet-list.ts` now passes its rule  |
-| `bun run test`         | Vitest via `vp test`                                                   |
-| `bun run i18n:check`   | Every locale has every message key, none empty                         |
-| `bun run i18n:compile` | Recompile Paraglide messages (Vite and `check-types` do it if missing) |
-| `bun run deploy:check` | Build + `wrangler deploy --dry-run`                                    |
-| `bun run deploy`       | Build + deploy (owner only, when asked)                                |
+| Command                 | What it does                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------- |
+| `bun install`           | Install; `prepare` links `.agents/skills/*` into `.claude/skills/`                     |
+| `bun run dev`           | Dev server on http://localhost:3000                                                    |
+| `bun run build`         | Build and prerender every catalogue page to `dist/client/`                             |
+| `bun run preview`       | Serve `dist/client` with Wrangler exactly as Cloudflare will                           |
+| `vp check`              | Format + lint + type-aware lint (the gate; `--fix` to format)                          |
+| `bun run check-types`   | `tsc --noEmit`                                                                         |
+| `bun run lint:ratchet`  | Fail when a file listed in `lint/ratchet-list.ts` now passes its rule                  |
+| `bun run test`          | Vitest via `vp test`                                                                   |
+| `bun run i18n:check`    | Every locale has every message key, none empty                                         |
+| `bun run i18n:compile`  | Recompile Paraglide messages (Vite and `check-types` do it if missing)                 |
+| `bun run check:browser` | After a build: every page at 390 px in Chrome (overflow, page errors), axe on the rest |
+| `bun run deploy:check`  | Build + `wrangler deploy --dry-run`                                                    |
+| `bun run deploy`        | Build + deploy (owner only, when asked)                                                |
 
 ## House rules
 
