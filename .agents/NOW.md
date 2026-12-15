@@ -2,6 +2,19 @@
 
 Read first. Rewrite at the end of every slice or session.
 
+## Resume here (stopped 2026-12-15; owner: "save all so when I tell start again all do it")
+
+1. **P03 page structure is the next work** ([spec](prds/platform/P03-pages/README.md), [plan](prds/platform/P03-pages/PLAN.md)). Owner verdict: home is basic and tool pages look bad. It is about structure, layout and scroll, not theme (the quiet look stays). Wanted: OpenJellyKit-like structure (hero, drop-anything file entry, category grid, popular tools, tool page with how-it-works, FAQ accordion, sticky related rail, favourites and recent, footer), the sidebar kept, and scrolling that feels like Canva and the Play Store.
+   - First, re-run the scroll research delegate (it was cancelled at stop): Canva, Play Store and Material 3, Figma Community, Notion, Linear, Vercel templates, Raycast, App Store web. It writes `.agents/research/2026-12-15-scroll-and-layout-patterns.md` ending in a "Recommendation for 16tools" section.
+   - Then Task 0: build `prds/platform/P03-pages/mockup.html` (home and tool page, 1440 and 390 px, light and dark) and show it with html_preview / html_render for approval before any code.
+2. **Ratchet slices to re-run** (cancelled or failed at stop; nothing of theirs was applied):
+   - no-unknown-returns, no-unsafe-dictionary-type and `Record<string, unknown>` in non-test `src/tools` files; replace local `JsonValue` copies with `src/lib/json-value.ts`.
+   - no-overzealous-destructuring (65 entries): failed on the free model's usage limit. Use OpenCode Go `opencode-go/deepseek-v4.1-flash` or Command Code `deepseek/deepseek-v4.1-flash`.
+   - Then no-shape-in-symbol-names (176), no-control-regex (54), no-module-mocking (44) and the small rules.
+3. **Live and pushed:** everything up to `f5d0b76`. Last deploy `42011a95` (code at `f93a289`; later commits are tests and docs only). Ratchet: 1,008 entries, from about 3,320 at the start of 2026-12-15.
+4. **Owner decisions pending:** P03 mockup approval; GitHub deploy secrets; Kaspersky exclusion; which shared-JS budget is the rule (`dependencies.md` says about 110 KB, the gate 128,000 B, tool pages are about 114 KB); keep `allowInTypeGuards` on no-runtime-typeof.
+5. **Review rule learnt:** to satisfy no-unknown-parameters, delegates drop `: unknown` from `.catch((error) => …)`, which makes the rejection `any`. Restore it.
+
 ## Now
 
 **2026-12-14: all 845 OpenJellyKit tools are imported and on `main`** (repo `dilip2882/16tools`): pdf 91, image 118, media 80, code 83, data 64, text 75, design 57, calc 89, security 43, business 64, social 48, files 33. None has `flags.network`.
