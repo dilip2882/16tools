@@ -1,9 +1,8 @@
 import { PDFDocument } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { countPages, duplicatePages, MAX_OUTPUT_PAGES, planDuplicates } from './logic';
 import type { Options } from './options';
 
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const options = (overrides: Partial<Options> = {}): Options => ({
   pages: '1',

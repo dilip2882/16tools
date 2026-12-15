@@ -1,9 +1,8 @@
 import { PDFDocument } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { bookletOrder, bookletPdf, countPages, planBooklet, sheetSize } from './logic';
 import type { Options } from './options';
 
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const defaults: Options = { sheet: 'a4', binding: 'left', gutter: 0 };
 const A4 = { width: 595.28, height: 841.89 };

@@ -1,5 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   addSource,
   emptyPages,
@@ -15,7 +15,6 @@ import { ToolError } from '@/lib/errors';
 import { countMarked, deletionNote, deletionPlan } from './logic';
 
 // pdf.js needs a browser for its worker; only encrypted files reach it.
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const file = (pages: number): PageList => addSource(emptyPages(), 'a', pages);
 

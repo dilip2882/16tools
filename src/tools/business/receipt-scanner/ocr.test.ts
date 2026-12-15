@@ -1,6 +1,6 @@
+// @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from 'vitest';
-import type * as ImageCanvas from '@/engines/image-canvas';
-import type * as Files from '@/lib/files';
+import { readReceipt } from './ocr';
 
 /*
  * The photo is drawn on a canvas before it is read. A phone (Safari above all) counts
@@ -8,36 +8,27 @@ import type * as Files from '@/lib/files';
  * a row can exhaust it: each canvas must be freed as soon as its picture is encoded.
  */
 
-const canvases: { width: number; height: number }[] = [];
+const canvases: HTMLCanvasElement[] = [];
+let failEncode = false;
 
-vi.mock('@/lib/files', async (importOriginal) => ({
-  ...(await importOriginal<typeof Files>()),
-  renderScaled: vi.fn(
-    (_source: Parameters<typeof Files.renderScaled>[0], width: number, height: number) => {
-      const canvas = { width, height };
-      canvases.push(canvas);
-      return canvas;
-    },
-  ),
+const deps = {
+  decodeBitmap: vi.fn(async () => ({ width: 4000, height: 3000, close: vi.fn() })),
+  renderScaled: (_source: CanvasImageSource, width: number, height: number) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    canvases.push(canvas);
+    return canvas;
+  },
   canvasToBlob: vi.fn(async () => {
     if (failEncode) throw new Error('encode failed');
     return new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' });
   }),
-}));
-
-vi.mock('@/engines/image-canvas', async (importOriginal) => ({
-  ...(await importOriginal<typeof ImageCanvas>()),
-  decodeBitmap: vi.fn(async () => ({ width: 4000, height: 3000, close: vi.fn() })),
-}));
-
-vi.mock('@/lib/vendor/tesseract', () => ({
   createOcrWorker: vi.fn(async () => ({
     recognize: vi.fn(async () => ({ data: { text: 'TOTAL 1.00', confidence: 90 } })),
-    terminate: vi.fn(async () => undefined),
+    terminate: vi.fn(async () => ({ jobId: '' })),
   })),
-}));
-
-let failEncode = false;
+};
 
 beforeEach(() => {
   canvases.length = 0;
@@ -47,20 +38,20 @@ beforeEach(() => {
 const photo = () => new File([new Uint8Array([0])], 'r.jpg', { type: 'image/jpeg' });
 
 it('frees the canvas the photo was drawn on once it is encoded', async () => {
-  const { readReceipt } = await import('./ocr');
-  const result = await readReceipt(photo(), new AbortController().signal, () => undefined);
+  const result = await readReceipt(photo(), new AbortController().signal, () => undefined, deps);
   expect(result.text).toBe('TOTAL 1.00');
   expect(canvases).toHaveLength(1);
   // releaseCanvas (src/lib/files-canvas.ts) frees a canvas by shrinking it to 0 × 0.
-  expect(canvases[0]).toEqual({ width: 0, height: 0 });
+  expect(canvases[0]?.width).toBe(0);
+  expect(canvases[0]?.height).toBe(0);
 });
 
 it('frees the canvas when encoding fails too', async () => {
   failEncode = true;
-  const { readReceipt } = await import('./ocr');
   await expect(
-    readReceipt(photo(), new AbortController().signal, () => undefined),
+    readReceipt(photo(), new AbortController().signal, () => undefined, deps),
   ).rejects.toThrow();
   // releaseCanvas (src/lib/files-canvas.ts) frees a canvas by shrinking it to 0 × 0.
-  expect(canvases[0]).toEqual({ width: 0, height: 0 });
+  expect(canvases[0]?.width).toBe(0);
+  expect(canvases[0]?.height).toBe(0);
 });

@@ -1,5 +1,5 @@
 import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFString } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   EMPTY_VALUES,
   MAX_FIELD_LENGTH,
@@ -15,7 +15,6 @@ import {
   type InfoValues,
 } from './logic';
 
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const keep = { removeXmp: false };
 

@@ -4,15 +4,34 @@ import { createOcrWorker, type OcrWorker } from '@/lib/vendor/tesseract';
 import { recognitionError, recognitionSize } from './logic';
 import { s } from './strings';
 
+export interface OcrWorkerLike {
+  recognize(
+    image: Parameters<OcrWorker['recognize']>[0],
+  ): Promise<{ data: { text: string; confidence: number } }>;
+  terminate(): Promise<{ jobId: string }>;
+}
+
+export interface ReceiptDeps {
+  decodeBitmap?: (
+    file: File,
+    options?: { signal?: AbortSignal },
+  ) => Promise<{ width: number; height: number; close: () => void }>;
+  renderScaled?: typeof renderScaled;
+  canvasToBlob?: typeof canvasToBlob;
+  createOcrWorker?: (options?: {
+    onProgress?: (fraction: number, label: string) => void;
+  }) => Promise<OcrWorkerLike>;
+}
+
 /*
  * The engine takes a moment to start, so one instance is kept for the visit
  * and reused for every receipt. Its progress goes to whichever read is current.
  */
-let engine: Promise<OcrWorker> | null = null;
+let engine: Promise<OcrWorkerLike> | null = null;
 let report: (fraction: number, label: string) => void = () => undefined;
 
-function getEngine(): Promise<OcrWorker> {
-  engine ??= createOcrWorker({ onProgress: (fraction, label) => report(fraction, label) }).catch(
+function getEngine(makeWorker: NonNullable<ReceiptDeps['createOcrWorker']>): Promise<OcrWorkerLike> {
+  engine ??= makeWorker({ onProgress: (fraction, label) => report(fraction, label) }).catch(
     (error: unknown) => {
       engine = null;
       throw error;
@@ -29,15 +48,23 @@ export interface Recognition { text: string; confidence: number }
  * the photo upright as the camera recorded it, opens every format it can, and
  * the picture is scaled down to a size a phone can hold.
  */
-async function drawForEngine(file: File, signal: AbortSignal): Promise<Uint8Array> {
-  const bitmap = await decodeBitmap(file, { signal });
+async function drawForEngine(
+  file: File,
+  signal: AbortSignal,
+  deps: ReceiptDeps,
+): Promise<Uint8Array> {
+  const bitmap = await (deps.decodeBitmap ?? decodeBitmap)(file, { signal });
   try {
     signal.throwIfAborted();
     const size = recognitionSize(bitmap);
     // White behind transparent areas, like the paper.
-    const canvas = renderScaled(bitmap, size.width, size.height, { background: '#ffffff' });
+    const canvas = (deps.renderScaled ?? renderScaled)(bitmap, size.width, size.height, {
+      background: '#ffffff',
+    });
     try {
-      return await readBytes(await canvasToBlob(canvas, 'image/png'));
+      return await readBytes(
+        await (deps.canvasToBlob ?? canvasToBlob)(canvas, 'image/png'),
+      );
     } finally {
       // A phone counts a canvas against its budget until it is collected; free it now, so
       // that a queue of photos does not run out of canvas memory.
@@ -52,14 +79,15 @@ export async function readReceipt(
   file: File,
   signal: AbortSignal,
   progress: Progress,
+  deps: ReceiptDeps = {},
 ): Promise<Recognition> {
   progress(null, s.preparingPhoto);
-  const image = await drawForEngine(file, signal);
+  const image = await drawForEngine(file, signal, deps);
   signal.throwIfAborted();
 
   report = (fraction, label) => progress(fraction, label);
   progress(null, s.loadingEngine);
-  const worker = await getEngine();
+  const worker = await getEngine(deps.createOcrWorker ?? createOcrWorker);
   signal.throwIfAborted();
 
   // The engine cannot drop a picture part-way, so stopping a read stops the

@@ -1,5 +1,8 @@
-import type * as Graphql from 'graphql';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as graphql from 'graphql';
+import { validateSDL } from 'graphql/validation/validate.js';
+import * as prettier from 'prettier/standalone';
+import * as graphqlPlugin from 'prettier/plugins/graphql';
+import { describe, expect, it } from 'vitest';
 import { isToolError, type ToolError } from '@/lib/errors';
 import { formatGraphql, MAX_TOKENS } from './logic';
 import type { Options } from './options';
@@ -192,41 +195,31 @@ describe('errors', () => {
 });
 
 describe('when the parser runs out of stack in Firefox', () => {
-  afterEach(() => {
-    vi.doUnmock('graphql');
-    vi.resetModules();
-  });
-
   it('says the document is nested too deeply', async () => {
-    vi.resetModules();
-    vi.doMock('graphql', async (importOriginal) => ({
-      ...(await importOriginal<typeof Graphql>()),
-      parse: () => {
-        // What SpiderMonkey throws where V8 and JavaScriptCore throw a RangeError.
-        const recursion = new Error('too much recursion');
-        recursion.name = 'InternalError';
-        throw recursion;
-      },
-    }));
-    const { formatGraphql: isolated } = await import('./logic');
-    const error: unknown = await isolated('{ a }', { indent: '2' }).catch((error) => error);
+    const error: unknown = await formatGraphql('{ a }', { indent: '2' }, {
+      graphql: async () => ({
+        ...graphql,
+        validateSDL,
+        parse: () => {
+          // What SpiderMonkey throws where V8 and JavaScriptCore throw a RangeError.
+          const recursion = new Error('too much recursion');
+          recursion.name = 'InternalError';
+          throw recursion;
+        },
+      }),
+    }).catch((error) => error);
     expect(isToolError(error) && error.message).toBe(s.tooDeep);
   });
 });
 
 describe('when the comment-preserving printer fails', () => {
-  afterEach(() => {
-    vi.doUnmock('prettier/standalone');
-    vi.resetModules();
-  });
-
   it('prints with the library and says what was lost', async () => {
-    vi.resetModules();
-    vi.doMock('prettier/standalone', () => ({
-      format: () => Promise.reject(new Error('printer failed')),
-    }));
-    const { formatGraphql: isolated } = await import('./logic');
-    const result = await isolated('# c\n{ a }', { indent: '4' });
+    const result = await formatGraphql('# c\n{ a }', { indent: '4' }, {
+      prettier: async () => ({
+        prettier: { ...prettier, format: () => Promise.reject(new Error('printer failed')) },
+        plugin: graphqlPlugin,
+      }),
+    });
     expect(result.output).toBe('{\n  a\n}\n');
     expect(result.warnings).toEqual([s.printerFallback]);
   });

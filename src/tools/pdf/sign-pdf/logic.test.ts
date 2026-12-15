@@ -9,7 +9,7 @@ import {
   StandardFonts,
   type PDFPage,
 } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ToolError } from '@/lib/errors';
 import {
   checkImageFile,
@@ -38,7 +38,6 @@ import {
 } from './logic';
 
 // The page engine asks the reader about encrypted files only; nothing here is encrypted.
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const chunk = (type: string, data: Buffer) => {
   const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);

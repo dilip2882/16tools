@@ -1,8 +1,7 @@
 import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFStream, PDFString } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { findMetadata, removeMetadata, summarize } from './logic';
 
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const TITLE = 'Rapport annuel: Ünïcødé 中文 العربية 🎉';
 

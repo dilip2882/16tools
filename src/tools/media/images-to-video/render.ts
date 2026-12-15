@@ -22,6 +22,12 @@ export interface SlideshowContext {
   onProgress: (fraction: number) => void;
 }
 
+export interface SlideshowEngines {
+  decodeBitmap?: typeof decodeBitmap;
+  fitSoundtrack?: typeof fitSoundtrack;
+  renderVideo?: typeof renderVideo;
+}
+
 /** One picture drawn at the frame's size, background and fit applied. */
 async function drawCard(
   file: File,
@@ -29,11 +35,12 @@ async function drawCard(
   height: number,
   options: Options,
   signal: AbortSignal,
+  decode: typeof decodeBitmap = decodeBitmap,
 ): Promise<HTMLCanvasElement> {
   signal.throwIfAborted();
   let bitmap: ImageBitmap;
   try {
-    bitmap = await decodeBitmap(file, { signal });
+    bitmap = await decode(file, { signal });
   } catch (error) {
     if (isAbortError(error) || signal.aborted) throw error;
     // The HEIF engine's first download, attempted offline: say so, with Try again.
@@ -66,8 +73,12 @@ export async function makeSlideshow(
   music: File | null,
   options: Options,
   context: SlideshowContext,
+  engines: SlideshowEngines = {},
 ): Promise<RenderResult> {
   const { signal } = context;
+  const decode = engines.decodeBitmap ?? decodeBitmap;
+  const fit = engines.fitSoundtrack ?? fitSoundtrack;
+  const render = engines.renderVideo ?? renderVideo;
   const plan = planSlideshow(images.length, options, Boolean(music));
   let sound = null;
   if (music) {
@@ -79,7 +90,7 @@ export async function makeSlideshow(
     const decoded = await decodeAudio(music, { signal, expectedSeconds: hinted });
     signal.throwIfAborted();
     checkMusicLength((decoded.channels[0]?.length ?? 0) / decoded.sampleRate);
-    sound = fitSoundtrack(decoded, plan.seconds, {
+    sound = fit(decoded, plan.seconds, {
       mode: options.musicFit,
       fadeOut: FADE_OUT_SECONDS,
     });
@@ -91,7 +102,7 @@ export async function makeSlideshow(
     if (!found) {
       const file = images[index];
       if (!file) throw new RangeError('image');
-      found = drawCard(file, plan.width, plan.height, options, signal);
+      found = drawCard(file, plan.width, plan.height, options, signal, decode);
       cards.set(index, found);
     }
     return found;
@@ -108,7 +119,7 @@ export async function makeSlideshow(
   };
 
   try {
-    return await renderVideo({
+    return await render({
       width: plan.width,
       height: plan.height,
       frameRate: plan.frameRate,

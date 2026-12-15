@@ -69,6 +69,12 @@ function readError(cause: unknown): ToolError | undefined {
 }
 
 type Graphql = Awaited<ReturnType<typeof loadGraphql>>;
+type PrettierLibrary = Awaited<ReturnType<typeof loadPrettier>>;
+
+export interface GraphqlLoaders {
+  graphql?: () => Promise<Graphql>;
+  prettier?: () => Promise<PrettierLibrary>;
+}
 
 /**
  * Checks the schema definitions of a document on their own: unknown types and
@@ -120,8 +126,12 @@ function summarise(document: DocumentNode, graphql: Graphql): string {
   return s.valid(parts.join(', '));
 }
 
-async function pretty(source: string, options: Options): Promise<string> {
-  const { prettier, plugin } = await loadPrettier();
+async function pretty(
+  source: string,
+  options: Options,
+  loadPrinter: () => Promise<PrettierLibrary>,
+): Promise<string> {
+  const { prettier, plugin } = await loadPrinter();
   return prettier.format(source, {
     parser: 'graphql',
     plugins: [plugin],
@@ -136,9 +146,13 @@ async function pretty(source: string, options: Options): Promise<string> {
  * and prints it formatted (keeping # comments and descriptions) or compact.
  * Throws a ToolError with the line and column of a syntax error.
  */
-export async function formatGraphql(source: string, options: Options): Promise<GraphqlResult> {
+export async function formatGraphql(
+  source: string,
+  options: Options,
+  loaders: GraphqlLoaders = {},
+): Promise<GraphqlResult> {
   if (source.trim() === '') return { output: '', summary: '', warnings: [] };
-  const graphql = await loadGraphql();
+  const graphql = await (loaders.graphql ?? loadGraphql)();
   let document: DocumentNode;
   try {
     document = graphql.parse(source, { maxLexicalTokens: MAX_TOKENS });
@@ -170,7 +184,7 @@ export async function formatGraphql(source: string, options: Options): Promise<G
     if (/#/.test(source) && output.length < source.length) warnings.push(s.commentsDropped);
   } else {
     try {
-      output = await pretty(source, options);
+      output = await pretty(source, options, loaders.prettier ?? loadPrettier);
     } catch {
       // The library's own printer: every construct it parsed, without # comments.
       try {

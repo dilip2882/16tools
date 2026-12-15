@@ -1,10 +1,9 @@
 import { PDFArray, PDFDocument, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { batesLabel, batesNumber, countPages, outputName, planBates } from './logic';
 import meta from './meta';
 import type { Options } from './options';
 
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const defaults: Options = {
   prefix: 'CASE-',

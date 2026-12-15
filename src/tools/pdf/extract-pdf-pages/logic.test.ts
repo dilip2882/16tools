@@ -1,11 +1,10 @@
 import { PDFDocument } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ToolError } from '@/lib/errors';
 import { choosePages, countPages, extractPages, fileSuffix } from './logic';
 import type { Options } from './options';
 
 // pdf.js needs a browser for its worker; only encrypted files reach it.
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const options = (overrides: Partial<Options> = {}): Options => ({
   mode: 'keep',

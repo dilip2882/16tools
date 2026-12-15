@@ -1,5 +1,5 @@
 import { PDFArray, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   addPageNumbers,
   countPages,
@@ -10,7 +10,6 @@ import {
 } from './logic';
 import type { Options } from './options';
 
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const defaults: Options = {
   template: '{n}',

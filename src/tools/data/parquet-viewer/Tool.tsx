@@ -33,10 +33,10 @@ import { s } from './strings';
  * without stopping the preview.
  */
 
-const reader = createWorkerClient<ParquetWorkerApi>(
+const defaultReader = createWorkerClient<ParquetWorkerApi>(
   () => new Worker(new URL('./parquet.worker.ts', import.meta.url), { type: 'module' }),
 );
-const exporter = createWorkerClient<ParquetWorkerApi>(
+const defaultExporter = createWorkerClient<ParquetWorkerApi>(
   () => new Worker(new URL('./parquet.worker.ts', import.meta.url), { type: 'module' }),
 );
 
@@ -55,7 +55,19 @@ type ExportState =
 
 let nextId = 0;
 
-export default function ParquetViewer() {
+export interface ParquetWorker {
+  run<R>(call: (api: ParquetWorkerApi) => Promise<R>, signal?: AbortSignal): Promise<R>;
+}
+
+export interface ParquetViewerProps {
+  reader?: ParquetWorker;
+  exporter?: ParquetWorker;
+}
+
+export default function ParquetViewer({
+  reader = defaultReader,
+  exporter = defaultExporter,
+}: ParquetViewerProps) {
   const runtime = useToolRuntime();
   const { checkFile, warnFile } = useInputLimits();
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -171,7 +183,7 @@ export default function ParquetViewer() {
       controller.abort();
       if (pageJob.current === controller) pageJob.current = null;
     };
-  }, [opened, pageKey, start, size]);
+  }, [opened, pageKey, start, size, reader]);
 
   async function runExport() {
     if (!opened) return;

@@ -5,8 +5,6 @@ import { defaultValues } from '@/lib/fields';
 import { pagesToStamp, watermarkPdf, watermarkStamp } from './logic';
 import { fields, type Options } from './options';
 
-const pdfjs = vi.hoisted(() => ({ openPdf: vi.fn() }));
-vi.mock('@/lib/vendor/pdfjs', () => pdfjs);
 
 const defaults = defaultValues(fields);
 const opts = (changes: Partial<Options> = {}): Options => ({ ...defaults, ...changes });

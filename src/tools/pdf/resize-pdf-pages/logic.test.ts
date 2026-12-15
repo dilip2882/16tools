@@ -1,9 +1,8 @@
 import { PDFDocument, PDFName, degrees } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { orientPaper, paperSize, planPage, resizePdf } from './logic';
 import type { Options } from './options';
 
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const options = (overrides: Partial<Options> = {}): Options => ({
   size: 'a4',

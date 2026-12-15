@@ -10,7 +10,7 @@ import {
   StandardFonts,
   type PDFPage,
 } from 'pdf-lib';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { Mark, Size } from '@/engines/page-marks';
 import type { RasterText } from '@/engines/pdf-stamp';
 import { ToolError } from '@/lib/errors';
@@ -83,7 +83,6 @@ import {
 import { fields, type Options } from './options';
 
 // The page engine asks the reader about encrypted files only; nothing here is encrypted.
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const PAGE: Size = { width: 600, height: 800 };
 const options: Options = defaultValues(fields);

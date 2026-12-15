@@ -1,5 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   addSource,
   describePdf,
@@ -21,7 +21,6 @@ import { ToolError } from '@/lib/errors';
 import { organizerPlan, partCount, planNote } from './logic';
 
 // pdf.js needs a browser for its worker; only encrypted files reach it.
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const NAMES = new Map([
   ['a', 'Report.pdf'],

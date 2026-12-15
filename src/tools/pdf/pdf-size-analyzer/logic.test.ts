@@ -1,9 +1,8 @@
 import { deflateSync } from 'node:zlib';
 import { PDFDocument, PDFName } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { CATEGORIES, analyzeSize, formatPages, sizeReadout, type SizeAnalysis } from './logic';
 
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 /** Filler bytes. Stored sizes are taken from what is written, so they need not be random. */
 function noise(length: number, seed = 7): Uint8Array {

@@ -1,29 +1,35 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as ImageCanvas from '@/engines/image-canvas';
 import type * as VideoRender from '@/engines/video-render';
 import { defaultValues } from '@/lib/fields';
 import { fields, type Options } from './options';
-
-const decodeBitmapMock = vi.fn();
-const renderVideoMock = vi.fn();
-
-vi.mock('@/engines/image-canvas', () => ({
-  decodeBitmap: (...args: unknown[]) => decodeBitmapMock(...args),
-}));
-
-vi.mock('@/engines/video-render', async (importOriginal) => {
-  const actual = await importOriginal<typeof VideoRender>();
-  return {
-    ...actual,
-    fitSoundtrack: vi.fn(),
-    renderVideo: (...args: unknown[]) => renderVideoMock(...args),
-  };
-});
-
 import { makeSlideshow } from './render';
+
+const decodeBitmapMock = vi.fn<typeof ImageCanvas.decodeBitmap>();
+const renderVideoMock = vi.fn<typeof VideoRender.renderVideo>();
 
 const base: Options = defaultValues(fields);
 const file = () => new File([new Uint8Array(4)], 'slide.jpg', { type: 'image/jpeg' });
+const result: VideoRender.RenderResult = {
+  blob: new Blob(),
+  report: {
+    method: 'encode',
+    container: 'mp4',
+    mimeType: 'video/mp4',
+    extension: 'mp4',
+    videoCodec: 'avc',
+    audioCodec: null,
+    sound: false,
+    width: 1920,
+    height: 1080,
+    frameRate: 30,
+    frames: 1,
+    seconds: 1 / 30,
+    bytes: 0,
+    notes: [],
+  },
+};
 const fakeFrame = (): CanvasRenderingContext2D => {
   const frame: Pick<
     CanvasRenderingContext2D,
@@ -37,6 +43,7 @@ const fakeFrame = (): CanvasRenderingContext2D => {
   // SAFETY: test double for a canvas context; only the drawing calls the render makes are used.
   return frame as CanvasRenderingContext2D;
 };
+const engines = { decodeBitmap: decodeBitmapMock, renderVideo: renderVideoMock };
 
 beforeEach(() => {
   decodeBitmapMock.mockReset();
@@ -52,19 +59,17 @@ describe('makeSlideshow cancellation', () => {
       controller.abort(abortError);
       throw abortError;
     });
-    renderVideoMock.mockImplementation(
-      async (opts: { draw: (ctx: CanvasRenderingContext2D, time: number) => Promise<void> }) => {
-        await opts.draw(fakeFrame(), 0);
-        return { blob: new Blob(), extension: 'mp4', mime: 'video/mp4', method: 'encode' };
-      },
-    );
+    renderVideoMock.mockImplementation(async (request) => {
+      await request.draw(fakeFrame(), 0, 0);
+      return result;
+    });
 
     await expect(
       makeSlideshow([file()], null, base, {
         signal: controller.signal,
         onStage: vi.fn(),
         onProgress: vi.fn(),
-      }),
+      }, engines),
     ).rejects.toMatchObject({ name: 'AbortError' });
     expect(decodeBitmapMock).toHaveBeenCalledTimes(1);
     expect(decodeBitmapMock).toHaveBeenCalledWith(expect.any(File), { signal: controller.signal });
@@ -78,19 +83,17 @@ describe('makeSlideshow cancellation', () => {
       // SAFETY: test double for a decoded bitmap; only width, height and close are read.
       return { width: 100, height: 100, close: (): void => { close(); } } as ImageBitmap;
     });
-    renderVideoMock.mockImplementation(
-      async (opts: { draw: (ctx: CanvasRenderingContext2D, time: number) => Promise<void> }) => {
-        await opts.draw(fakeFrame(), 0);
-        return { blob: new Blob(), extension: 'mp4', mime: 'video/mp4', method: 'encode' };
-      },
-    );
+    renderVideoMock.mockImplementation(async (request) => {
+      await request.draw(fakeFrame(), 0, 0);
+      return result;
+    });
 
     await expect(
       makeSlideshow([file()], null, base, {
         signal: controller.signal,
         onStage: vi.fn(),
         onProgress: vi.fn(),
-      }),
+      }, engines),
     ).rejects.toMatchObject({ name: 'AbortError' });
     expect(close).toHaveBeenCalledTimes(1);
   });
@@ -98,19 +101,17 @@ describe('makeSlideshow cancellation', () => {
   it('does not call decodeBitmap when already aborted before drawCard runs', async () => {
     const controller = new AbortController();
     controller.abort(new DOMException('Aborted', 'AbortError'));
-    renderVideoMock.mockImplementation(
-      async (opts: { draw: (ctx: CanvasRenderingContext2D, time: number) => Promise<void> }) => {
-        await opts.draw(fakeFrame(), 0);
-        return { blob: new Blob(), extension: 'mp4', mime: 'video/mp4', method: 'encode' };
-      },
-    );
+    renderVideoMock.mockImplementation(async (request) => {
+      await request.draw(fakeFrame(), 0, 0);
+      return result;
+    });
 
     await expect(
       makeSlideshow([file()], null, base, {
         signal: controller.signal,
         onStage: vi.fn(),
         onProgress: vi.fn(),
-      }),
+      }, engines),
     ).rejects.toMatchObject({ name: 'AbortError' });
     expect(decodeBitmapMock).not.toHaveBeenCalled();
   });

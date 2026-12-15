@@ -1,11 +1,9 @@
 import { PDFDocument, PDFRawStream, decodePDFRawStream, degrees } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { defaultValues } from '@/lib/fields';
 import { pagesToStamp, stampDate, stampLine } from './logic';
 import { fields, type Options } from './options';
 
-const pdfjs = vi.hoisted(() => ({ openPdf: vi.fn() }));
-vi.mock('@/lib/vendor/pdfjs', () => pdfjs);
 
 const defaults = defaultValues(fields);
 const opts = (changes: Partial<Options> = {}): Options => ({ ...defaults, ...changes });

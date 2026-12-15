@@ -1,6 +1,6 @@
 import { deflateSync } from 'node:zlib';
 import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFString } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   countAttachments,
   extractAttachments,
@@ -9,7 +9,6 @@ import {
   type Attachment,
 } from './logic';
 
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const text = (value: string) => new TextEncoder().encode(value);
 const read = (attachment: Attachment) => new TextDecoder().decode(attachment.bytes);

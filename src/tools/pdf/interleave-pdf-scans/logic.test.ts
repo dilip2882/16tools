@@ -1,8 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { countPages, interleaveScans, weaveOrder } from './logic';
 
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 /** Page n is n * 10 points wide; `height` tells the two files apart. */
 async function makePdf(pageCount: number, height: number): Promise<Uint8Array> {

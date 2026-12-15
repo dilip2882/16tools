@@ -1,9 +1,7 @@
 import { PDFDocument, degrees } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { countPages, pagesToRotate, rotatePdf } from './logic';
 import type { Options } from './options';
-
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const options = (overrides: Partial<Options> = {}): Options => ({
   angle: '90',

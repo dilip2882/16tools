@@ -60,11 +60,15 @@ export async function readCover(
   file: File,
   side: number,
   signal?: AbortSignal,
+  decode: (
+    file: File,
+    options?: { signal?: AbortSignal },
+  ) => Promise<Pick<ImageBitmap, 'width' | 'height' | 'close'>> = decodeBitmap,
 ): Promise<HTMLCanvasElement> {
   signal?.throwIfAborted();
-  let bitmap: ImageBitmap;
+  let bitmap: Pick<ImageBitmap, 'width' | 'height' | 'close'>;
   try {
-    bitmap = await decodeBitmap(file, { signal });
+    bitmap = await decode(file, { signal });
   } catch (error) {
     if (isAbortError(error) || signal?.aborted) throw error;
     // The HEIF engine's first download, attempted offline: say so, with Try again.

@@ -9,7 +9,7 @@ import {
   PDFString,
   StandardFonts,
 } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { PlacedRun } from '@/engines/pdf-text';
 import { ToolError } from '@/lib/errors';
 import {
@@ -36,7 +36,6 @@ import {
 import { contentNames, plainName, Unverifiable } from './prune';
 
 // The page engine asks the reader about encrypted files only; nothing here is encrypted.
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const encode = (text: string) => new TextEncoder().encode(text);
 
