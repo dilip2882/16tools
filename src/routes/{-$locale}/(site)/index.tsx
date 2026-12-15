@@ -9,11 +9,16 @@ import { m } from "#/i18n/messages";
 export const Route = createFileRoute("/{-$locale}/(site)/")({
   loader: async () => (await import("#/catalog/home")).homeData(),
   head: async ({ params }) => {
-    const { publicSeo } = await import("#/seo/site");
+    const locale = routeLocale(params.locale);
+    const [{ publicSeo }, { websiteJsonLd }] = await Promise.all([
+      import("#/seo/site"),
+      import("#/seo/json-ld"),
+    ]);
     return publicSeo({
       canonicalPath: "/",
       locale: params.locale,
-      title: m.home__title({}, { locale: routeLocale(params.locale) }),
+      title: m.home__title({}, { locale }),
+      scripts: [websiteJsonLd(m.site__description({}, { locale }), locale)],
     });
   },
   component: Home,

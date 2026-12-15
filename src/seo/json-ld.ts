@@ -33,16 +33,59 @@ interface FaqNode {
   }[];
 }
 
+interface WebSiteNode {
+  "@type": "WebSite";
+  "@id": string;
+  name: string;
+  url: string;
+  description: string;
+  inLanguage: string;
+  potentialAction: {
+    "@type": "SearchAction";
+    target: { "@type": "EntryPoint"; urlTemplate: string };
+    "query-input": "required name=search_term_string";
+  };
+}
+
+interface CollectionPageNode {
+  "@type": "CollectionPage";
+  "@id": string;
+  name: string;
+  description: string;
+  url: string;
+  isPartOf: { "@id": string };
+  mainEntity: {
+    "@type": "ItemList";
+    numberOfItems: number;
+    itemListElement: { "@type": "ListItem"; position: number; url: string; name: string }[];
+  };
+}
+
+interface ListingItem {
+  name: string;
+  path: `/${string}`;
+}
+
 interface StructuredData {
   "@context": "https://schema.org";
-  "@graph": (WebApplicationNode | BreadcrumbNode | FaqNode)[];
+  "@graph": (WebApplicationNode | BreadcrumbNode | FaqNode | WebSiteNode | CollectionPageNode)[];
 }
+
+/** A page that lists other pages: its name, address and copy, and the pages in the order shown. */
+export interface Listing {
+  name: string;
+  description: string;
+  path: `/${string}`;
+  items: readonly ListingItem[];
+}
+
+const WEBSITE_ID = `${SITE.origin}/#website`;
 
 /** `<` is escaped so text from a tool's copy can never close the script element early. */
 function scriptTag(data: StructuredData): TanStackStartSeoScriptTag {
   return {
     type: "application/ld+json",
-    children: JSON.stringify(data).replaceAll("<", String.raw`<`),
+    children: JSON.stringify(data).replaceAll("<", String.raw`\u003c`),
   };
 }
 
@@ -89,4 +132,58 @@ export function toolJsonLd(
     });
   }
   return scriptTag({ "@context": "https://schema.org", "@graph": graph });
+}
+
+/** The home page: the site itself, with the all-tools search as its search action. */
+export function websiteJsonLd(description: string, locale: string): TanStackStartSeoScriptTag {
+  return scriptTag({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": WEBSITE_ID,
+        name: SITE.name,
+        url: `${SITE.origin}/`,
+        description,
+        inLanguage: locale,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: { "@type": "EntryPoint", urlTemplate: `${SITE.origin}/tools/?q={search_term_string}` },
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  });
+}
+
+/** A category (its tools) or the all-tools page (the categories): a collection, and where it sits. */
+export function listingJsonLd(
+  listing: Listing,
+  crumbs: readonly Crumb[],
+): TanStackStartSeoScriptTag {
+  const url = `${SITE.origin}${listing.path}`;
+  return scriptTag({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#page`,
+        name: listing.name,
+        description: listing.description,
+        url,
+        isPartOf: { "@id": WEBSITE_ID },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: listing.items.length,
+          itemListElement: listing.items.map((item, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: `${SITE.origin}${item.path}`,
+            name: item.name,
+          })),
+        },
+      },
+      breadcrumb(crumbs),
+    ],
+  });
 }

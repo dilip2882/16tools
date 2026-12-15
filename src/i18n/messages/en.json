@@ -14,6 +14,7 @@
   "not_found__body": "The address may be mistyped, or the page has moved. Every tool is listed on one page.",
   "not_found__browse": "Browse all tools",
   "catalog__all_tools_title": "All tools",
+  "catalog__all_tools_description": "Every free tool on 16tools in one list: {count} tools for PDFs, images, video, audio, data, code and text, grouped by category. All of them run in your browser.",
   "catalog__category_title": "{category} tools",
   "catalog__see_all": "See all",
   "catalog__search_placeholder": "Search by name, description or keyword",

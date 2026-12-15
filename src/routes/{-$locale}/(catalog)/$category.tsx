@@ -4,7 +4,7 @@ import { HomePage } from "#/components/catalog/home-page";
 import { CategoryChips } from "#/components/catalog/category-chips";
 import { CategoryIcon } from "#/components/catalog/category-icons";
 import { ToolCard } from "#/components/catalog/tool-card";
-import { BASE_LOCALE, isLocale } from "#/i18n/locales";
+import { BASE_LOCALE, isLocale, routeLocale } from "#/i18n/locales";
 import { m } from "#/i18n/messages";
 
 export const Route = createFileRoute("/{-$locale}/(catalog)/$category")({
@@ -29,19 +29,41 @@ export const Route = createFileRoute("/{-$locale}/(catalog)/$category")({
   },
   head: async ({ loaderData, params }) => {
     if (!loaderData) return {};
-    const { publicSeo } = await import("#/seo/site");
+    const [{ publicSeo }, { listingJsonLd, websiteJsonLd }] = await Promise.all([
+      import("#/seo/site"),
+      import("#/seo/json-ld"),
+    ]);
     if (loaderData.kind === "home") {
+      const locale = loaderData.locale;
       return publicSeo({
         canonicalPath: "/",
-        locale: loaderData.locale,
-        title: m.home__title({}, { locale: loaderData.locale }),
+        locale,
+        title: m.home__title({}, { locale }),
+        scripts: [websiteJsonLd(m.site__description({}, { locale }), locale)],
       });
     }
+    const { category, tools } = loaderData;
+    const locale = routeLocale(params.locale);
+    const path = `/${category.id}/` as const;
     return publicSeo({
-      canonicalPath: `/${loaderData.category.id}/`,
+      canonicalPath: path,
       locale: params.locale,
-      title: loaderData.category.pageTitle,
-      description: loaderData.category.description,
+      title: category.pageTitle,
+      description: category.description,
+      scripts: [
+        listingJsonLd(
+          {
+            name: category.pageTitle,
+            description: category.description,
+            path,
+            items: tools.map((tool) => ({ name: tool.title, path: `/tools/${tool.slug}/` as const })),
+          },
+          [
+            { name: m.nav__home({}, { locale }), path: "/" },
+            { name: category.name, path },
+          ],
+        ),
+      ],
     });
   },
   component: CategoryPage,

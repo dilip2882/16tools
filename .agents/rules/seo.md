@@ -15,6 +15,11 @@ Every indexable page's `head` is `publicSeo({ canonicalPath, locale: params.loca
 - Internal links: the category page and 3–6 related tools.
 - In the sitemap (automatic: Start builds `sitemap.xml` from the prerendered pages). `/404` is excluded and `noindex`.
 
+## Site-wide (in place)
+
+- Home: `websiteJsonLd` (WebSite with a SearchAction on `/tools/?q=`). Category pages: `listingJsonLd` (CollectionPage listing their tools, plus a BreadcrumbList). `/tools/` lists the category pages, not all 845 tools, to keep its HTML small.
+- Every page shares `og:image` `/og.png` (1200×630) and `summary_large_image`. Icons, the manifest and `og.png` live in `public/` and are written by `node scripts/make-brand-images.mjs`; rerun it after changing the mark.
+
 ## Never
 
 - Copy another site's copy ([catalog](catalog.md#original-copy)).

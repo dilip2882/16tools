@@ -14,8 +14,17 @@ import { SITE } from "#/site";
 const SEO_SITE = {
   applicationName: SITE.name,
   baseUrl: SITE.origin,
+  defaultImages: [
+    {
+      url: "/og.png",
+      width: 1200,
+      height: 630,
+      type: "image/png",
+      alt: "16tools: free tools that run in your browser",
+    },
+  ],
   defaultTitle: SITE.name,
-  defaultTwitterCard: "summary",
+  defaultTwitterCard: "summary_large_image",
   siteName: SITE.name,
   titleTemplate: `%s · ${SITE.name}`,
   trailingSlash: "always",
