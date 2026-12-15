@@ -5,6 +5,7 @@ Read first. Rewrite at the end of every slice or session.
 ## Progress since resuming (2026-12-15, evening)
 
 - P03: research note landed ([scroll and layout patterns](research/2026-12-15-scroll-and-layout-patterns.md)); [mockup.html](prds/platform/P03-pages/mockup.html) built and shown. **Waiting on owner approval** before Task 1.
+- Later: test-helper types (95, `5263c2d`) and module mocks (34, `39bf6a9`; ten tests stay listed because pdf.js or worker seams sit deep in engines). **Ratchet 475, deployed as `ab173a5a`.** What is left is mostly kept on purpose (memoization 92, effect hooks 71, boundary `unknown` parameters 75, `||` fallbacks 41, library-gap assertions 38, media captions 19, `new Array` 13); small actionable rules remain (no-restricted-types 15, explicit-length-check 12, safety comments 12, strings-file `shape` keys).
 - Ratchet 1,008 → 604, all deployed (version `5160dd6c`, code at `f063b35`):
   - unknown-returns + dictionary types in tool code (116, `585fe24`);
   - no-overzealous-destructuring (64, `d974604`). The rule now also counts names split across patterns of one object (`3142f07`): the first delegate gamed it by splitting and was rejected. The pitch detector keeps its locals in hot loops and stays listed;
