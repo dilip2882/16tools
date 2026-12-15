@@ -15,7 +15,7 @@ export const Route = createFileRoute("/(site)/404")({
 
 export function NotFoundPage() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+    <main data-not-found className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
       <h1 className="text-[21px] font-semibold tracking-[-0.015em] text-foreground">
         {m.not_found__title()}
       </h1>
