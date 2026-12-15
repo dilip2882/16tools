@@ -2,29 +2,21 @@
 
 Read first. Rewrite at the end of every slice or session.
 
-## Progress since resuming (2026-12-15, evening)
+## Progress (2026-12-16)
 
-- P03: research note landed ([scroll and layout patterns](research/2026-12-15-scroll-and-layout-patterns.md)); [mockup.html](prds/platform/P03-pages/mockup.html) built and shown. **Waiting on owner approval** before Task 1.
-- Later: test-helper types (95, `5263c2d`) and module mocks (34, `39bf6a9`; ten tests stay listed because pdf.js or worker seams sit deep in engines). **Ratchet 475, deployed as `ab173a5a`.** What is left is mostly kept on purpose (memoization 92, effect hooks 71, boundary `unknown` parameters 75, `||` fallbacks 41, library-gap assertions 38, media captions 19, `new Array` 13); small actionable rules remain (no-restricted-types 15, explicit-length-check 12, safety comments 12, strings-file `shape` keys).
-- Ratchet 1,008 → 604, all deployed (version `5160dd6c`, code at `f063b35`):
-  - unknown-returns + dictionary types in tool code (116, `585fe24`);
-  - no-overzealous-destructuring (64, `d974604`). The rule now also counts names split across patterns of one object (`3142f07`): the first delegate gamed it by splitting and was rejected. The pitch detector keeps its locals in hot loops and stays listed;
-  - no-shape-in-symbol-names (`2db1a57`): structural names renamed; `GEOMETRY_DOMAIN_FOLDERS` in `lint/config.ts` turns the rule off where shape is the subject. `jsonShape` in html-table-to-csv and table-format-converter stays: it is a URL-hash option key;
-  - no-control-regex + no-misleading-character-class (`f063b35`): `\p{Cc}` / `\p{ASCII}` where the set is exact; sanitisers with partial ranges keep their literals under `CONTROL_CHARACTER_FILTERS` (a delegate had rebuilt them from `String.fromCharCode`, which only hid the pattern).
-- Review traps added: delegates satisfy a lint rule by obfuscation (split destructures, char-code-built regexes). Reject and rebrief; tighten the rule when it can be gamed. Option keys of tools that persist to the URL hash are public: never rename them.
+- **P03 Tasks 1–7 are live** (last deploy `5c96636b`, code at `1d4ef2b`):
+  - sticky top bar, footer, home shelves, category cards, tool page with rail and FAQ (`2805dd0`);
+  - SEO: favicon set, web manifest, `og.png` share card, WebSite / CollectionPage JSON-LD, the JSON-LD `<` escape fixed (it replaced `<` with itself), `/tools/` restyled and cut from 1.14 MB to 0.81 MB (`03b1624`);
+  - Favorites and Recent: star on tool pages, home shelves, sidebar list; the store keeps each tool's card copy so home ships no catalogue map (`8a06aa3`, `a268b66`);
+  - drop any file on home: BOOT_SCRIPT capture, lazy launcher, inbox hand-off to the tool (`1d4ef2b`).
+- Shared JS: tool page 117.7 KB, home 119.4 KB, category 120.3 KB (gate 128,000 B).
+- Review traps from this batch: a delegate put all 845 tool summaries in home loader data (HTML 186 → 386 KB) — store what the client needs instead; another queried the DOM at BOOT_SCRIPT run time, when `<body>` does not exist yet and the script never reruns on client navigation — check at event time. Delegates still add `'use client'` and single quotes; strip them.
 
-## Resume here (stopped 2026-12-15; owner: "save all so when I tell start again all do it")
+## Resume here
 
-1. **P03 page structure is the next work** ([spec](prds/platform/P03-pages/README.md), [plan](prds/platform/P03-pages/PLAN.md)). Owner verdict: home is basic and tool pages look bad. It is about structure, layout and scroll, not theme (the quiet look stays). Wanted: OpenJellyKit-like structure (hero, drop-anything file entry, category grid, popular tools, tool page with how-it-works, FAQ accordion, sticky related rail, favourites and recent, footer), the sidebar kept, and scrolling that feels like Canva and the Play Store.
-   - First, re-run the scroll research delegate (it was cancelled at stop): Canva, Play Store and Material 3, Figma Community, Notion, Linear, Vercel templates, Raycast, App Store web. It writes `.agents/research/2026-12-15-scroll-and-layout-patterns.md` ending in a "Recommendation for 16tools" section.
-   - Then Task 0: build `prds/platform/P03-pages/mockup.html` (home and tool page, 1440 and 390 px, light and dark) and show it with html_preview / html_render for approval before any code.
-2. **Ratchet slices to re-run** (cancelled or failed at stop; nothing of theirs was applied):
-   - no-unknown-returns, no-unsafe-dictionary-type and `Record<string, unknown>` in non-test `src/tools` files; replace local `JsonValue` copies with `src/lib/json-value.ts`.
-   - no-overzealous-destructuring (65 entries): failed on the free model's usage limit. Use OpenCode Go `opencode-go/deepseek-v4.1-flash` or Command Code `deepseek/deepseek-v4.1-flash`.
-   - Then no-shape-in-symbol-names (176), no-control-regex (54), no-module-mocking (44) and the small rules.
-3. **Live and pushed:** everything up to `f5d0b76`. Last deploy `42011a95` (code at `f93a289`; later commits are tests and docs only). Ratchet: 1,008 entries, from about 3,320 at the start of 2026-12-15.
-4. **Owner decisions pending:** P03 mockup approval; GitHub deploy secrets; Kaspersky exclusion; which shared-JS budget is the rule (`dependencies.md` says about 110 KB, the gate 128,000 B, tool pages are about 114 KB); keep `allowInTypeGuards` on no-runtime-typeof.
-5. **Review rule learnt:** to satisfy no-unknown-parameters, delegates drop `: unknown` from `.catch((error) => …)`, which makes the rejection `any`. Restore it.
+1. **P03 leftovers** ([plan](prds/platform/P03-pages/PLAN.md)): top-bar "Open a file" button (hands off to the launcher); footer links (licences, source, how it works); prerender test for tool-page content and FAQ answers; home search filtering in place; move the drop / favourites Playwright checks into the repo; Checkpoint C review at 1440 / 1024 / 390 px.
+2. **Keep improving:** tool-page UI per category, responsiveness at 1024 px, `/tools/` hydration payload (drop `host` from loader data), small ratchet rules (no-restricted-types 15, explicit-length-check 12, safety comments 12, strings-file shape keys).
+3. **Owner decisions pending:** GitHub deploy secrets; Kaspersky exclusion; which shared-JS budget is the rule (110 KB in `dependencies.md` vs the 128,000 B gate); keep `allowInTypeGuards`.
 
 ## Now
 

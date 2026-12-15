@@ -13,8 +13,8 @@ Common exit commands:
 **Delivers:** the owner signs off the structure and scroll behaviour before code changes. Uses the [scroll research note](../../../research/2026-12-15-scroll-and-layout-patterns.md).
 **Files:** `.agents/prds/platform/P03-pages/mockup.html`
 
-- [ ] Home and tool page in our theme, desktop and phone widths, light and dark
-- [ ] Exit check: owner approval in chat; changes folded into the mockup
+- [x] Home and tool page in our theme, desktop and phone widths, light and dark
+- [x] Exit check: owner approval in chat; changes folded into the mockup
 
 ## Task 1: Shell frame (top bar and footer)
 
@@ -22,7 +22,7 @@ Common exit commands:
 **Files:** `src/components/shell/top-bar.tsx`, `src/components/shell/app-shell.tsx`, new `src/components/shell/site-footer.tsx`, `src/i18n/messages/en.json`
 **Depends on:** 0
 
-- [ ] Top bar `position: sticky`; the scrolled hairline is CSS-only (scroll-driven animation, falling back to always-on)
+- [x] Top bar `position: sticky`; the scrolled hairline is CSS-only (scroll-driven animation, falling back to always-on)
 - [ ] Footer links: about, how it works, licences, source, privacy (our copy)
 - [ ] "Open a file" opens the native picker and hands off to Task 6 (button hidden until Task 6 lands)
 - [ ] Exit check: build; page JS ≤ 128,000 B; smoke passes
@@ -34,7 +34,7 @@ Common exit commands:
 **Depends on:** 0
 
 - [ ] Test: prerendered `/tools/merge-pdf/` still contains H1, intro, every how-it-works step and every FAQ question
-- [ ] Related rail: dot, name, two-line description; "All <category> tools" link
+- [x] Related rail: dot, name, two-line description; "All <category> tools" link
 - [ ] Exit check: test above passes; build; page JS ≤ 128,000 B
 
 ## Task 3: FAQ accordion
@@ -54,10 +54,10 @@ Common exit commands:
 **Files:** `src/routes/{-$locale}/(site)/index.tsx`, new `src/components/home/*`, `src/catalog/popular.ts` (ids chosen by us), `en.json`
 **Depends on:** 1
 
-- [ ] Test: popular ids all exist in the catalogue
-- [ ] Shelf is keyboard reachable (each card a link in tab order; arrows are buttons with labels) and honours reduced motion
+- [x] Test: popular ids all exist in the catalogue
+- [x] Shelf is keyboard reachable (each card a link in tab order; arrows are buttons with labels) and honours reduced motion
 - [ ] Search field filters in place after hydration (reuse `palette-search.ts`)
-- [ ] Exit check: build; home JS ≤ 128,000 B; smoke on `/`
+- [x] Exit check: build; home JS ≤ 128,000 B; smoke on `/`
 
 ## Task 5: Category page cards
 
@@ -65,7 +65,7 @@ Common exit commands:
 **Files:** `src/routes/{-$locale}/(catalog)/$category.tsx`, `src/components/catalog/*`
 **Depends on:** 2
 
-- [ ] Exit check: build; prerendered `/pdf/` lists all 91 tools
+- [x] Exit check: build; prerendered `/pdf/` lists all 91 tools
 
 **Checkpoint B:** owner looks at home and a category page.
 
@@ -75,11 +75,11 @@ Common exit commands:
 **Files:** new `src/lib/file-inbox.ts` (port `file-inbox.ts`), `src/components/home/file-launcher.tsx` (lazy; port the parts of `FileLauncher.tsx` we need), shells' file intake (`src/shells/*`, `src/ui/*` drop zones), `src/lib/file-routes.ts`
 **Depends on:** 4
 
-- [ ] Test: `file-inbox` hands a file to the first consumer once and then is empty
-- [ ] Test: a `.png` ranks image tools first; a `.pdf` ranks PDF tools first; pasted JSON text routes to JSON tools
-- [ ] The launcher chunk loads only on drop, paste or click (not in the home's initial JS)
-- [ ] Headless test: drop a PNG on `/`, pick the compressor, the tool shows the image without a second pick
-- [ ] Exit check: tests pass; home JS ≤ 128,000 B
+- [x] Test: `file-inbox` hands a file to the first consumer once and then is empty
+- [x] Test: a `.png` ranks image tools first; a `.pdf` ranks PDF tools first; pasted JSON text routes to JSON tools
+- [x] The launcher chunk loads only on drop, paste or click (not in the home's initial JS)
+- [x] Headless test: drop a PNG on `/`, pick the compressor, the tool shows the image without a second pick (run by hand with a scratch Playwright script, 2026-12-16; not yet in the repo)
+- [x] Exit check: tests pass; home JS ≤ 128,000 B
 
 ## Task 7: Favorites and Recent
 
@@ -87,8 +87,8 @@ Common exit commands:
 **Files:** new `src/lib/user-tools.ts` (port `user-data.ts`, on `src/lib/storage.ts`), `tool-page.tsx`, sidebar, home
 **Depends on:** 2, 4
 
-- [ ] Test: recent keeps the last 8, newest first, no duplicates; favourites toggle
-- [ ] Prerendered HTML has no favourites markup (client-only, no hydration mismatch)
-- [ ] Exit check: tests pass; page JS ≤ 128,000 B; smoke passes
+- [x] Test: recent keeps the last 8, newest first, no duplicates; favourites toggle
+- [x] Prerendered HTML has no favourites markup (client-only, no hydration mismatch)
+- [x] Exit check: tests pass; page JS ≤ 128,000 B; smoke passes
 
 **Checkpoint C:** full gate (`vp check`, `check-types`, `vp test`, build, measures, smoke), deploy, owner review at 1440 / 1024 / 390 px.
