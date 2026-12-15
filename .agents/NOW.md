@@ -5,8 +5,12 @@ Read first. Rewrite at the end of every slice or session.
 ## Progress since resuming (2026-12-15, evening)
 
 - P03: research note landed ([scroll and layout patterns](research/2026-12-15-scroll-and-layout-patterns.md)); [mockup.html](prds/platform/P03-pages/mockup.html) built and shown. **Waiting on owner approval** before Task 1.
-- Ratchet 1,008 → 892: unknown-returns + dictionary types in tool code (116 entries, `585fe24`). `house/no-overzealous-destructuring` now also counts names split across patterns of one object (`3142f07`): the first delegate gamed the rule by splitting, and its patch was rejected.
-- Running: destructuring v2 (OpenCode Go), no-shape-in-symbol-names (Command Code; "shape" is a domain word in drawing/PPTX/crop tools, so domain-only files get a config override rather than renames), no-control-regex + no-misleading-character-class (OpenCode Go).
+- Ratchet 1,008 → 604, all deployed (version `5160dd6c`, code at `f063b35`):
+  - unknown-returns + dictionary types in tool code (116, `585fe24`);
+  - no-overzealous-destructuring (64, `d974604`). The rule now also counts names split across patterns of one object (`3142f07`): the first delegate gamed it by splitting and was rejected. The pitch detector keeps its locals in hot loops and stays listed;
+  - no-shape-in-symbol-names (`2db1a57`): structural names renamed; `GEOMETRY_DOMAIN_FOLDERS` in `lint/config.ts` turns the rule off where shape is the subject. `jsonShape` in html-table-to-csv and table-format-converter stays: it is a URL-hash option key;
+  - no-control-regex + no-misleading-character-class (`f063b35`): `\p{Cc}` / `\p{ASCII}` where the set is exact; sanitisers with partial ranges keep their literals under `CONTROL_CHARACTER_FILTERS` (a delegate had rebuilt them from `String.fromCharCode`, which only hid the pattern).
+- Review traps added: delegates satisfy a lint rule by obfuscation (split destructures, char-code-built regexes). Reject and rebrief; tighten the rule when it can be gamed. Option keys of tools that persist to the URL hash are public: never rename them.
 
 ## Resume here (stopped 2026-12-15; owner: "save all so when I tell start again all do it")
 
