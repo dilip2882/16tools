@@ -515,7 +515,7 @@ export function Segmented<V extends string>(props: SegmentedProps<V>) {
           <label
             key={option.value}
             data-choice={option.value}
-            className="relative flex min-w-0 flex-1 items-center justify-center rounded-[5px] px-2.5 py-1.5 text-center text-[13px] font-medium text-ink-soft shade hover:text-ink has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-accent has-disabled:cursor-not-allowed has-disabled:opacity-60 max-sm:min-h-11 sm:flex-none pointer-coarse:min-h-11"
+            className="relative flex min-w-0 flex-auto items-center justify-center rounded-[5px] px-2.5 py-1.5 text-center text-[13px] font-medium text-ink-soft shade hover:text-ink has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-accent has-disabled:cursor-not-allowed has-disabled:opacity-60 max-sm:min-h-11 sm:flex-none pointer-coarse:min-h-11"
           >
             <input
               type="radio"
