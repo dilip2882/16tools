@@ -11,6 +11,6 @@ A defect you find and do not fix now becomes a file here, not a comment.
 
 Each issue: **What** (observed behaviour, `path:line`), **Expected**, **Repro**, **Severity** (`high` breaks a tool or leaks data; `medium` wrong output in an edge case; `low` polish), **Owner rule** it breaks, **Fix idea**.
 
-Open issues: none.
+Open issues: [ISS-3](open/ISS-3-shared-page-js-at-budget.md) shared page JS is 62 B under its budget, so the next shared addition blocks deploys.
 
 Closed issues: [ISS-1](closed/ISS-1-file-routes-json-missing.md) "try another tool" suggestions now lazy-import a generated route catalogue instead of fetching a file the build never writes. [ISS-2](closed/ISS-2-pdf-to-docx-timing-test-flakes.md) two tests failed on wall-clock time under full-suite load; they now check growth or have room.
