@@ -76,7 +76,7 @@ export function findPhrases(text: string, list: readonly string[]): string[] {
       if (at < 0) break;
       const end = at + phrase.length;
       const startsWord = ALNUM.test(phrase.charAt(0));
-      const endsWord = ALNUM.test(phrase.charAt(phrase.length - 1));
+      const endsWord = ALNUM.test(phrase.at(-1) ?? '');
       const before = at > 0 ? lower.charAt(at - 1) : '';
       const after = lower.charAt(end);
       if ((!startsWord || !ALNUM.test(before)) && (!endsWord || !ALNUM.test(after))) {

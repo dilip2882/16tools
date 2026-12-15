@@ -44,8 +44,8 @@ const leaf = (value: unknown): Measure => ({
  * billions of values, or refer to itself, and JSON has no aliases.
  */
 export function measure(roots: unknown[]): Measure {
-  const memo = new Map<object, Measure>();
-  const active = new Set<object>();
+  const memo = new Map<Container, Measure>();
+  const active = new Set<Container>();
   const total: Measure = { size: 0, height: 0, nonFinite: 0, unsafe: 0 };
 
   const add = (into: Measure, part: Measure) => {

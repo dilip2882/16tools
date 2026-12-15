@@ -63,7 +63,7 @@ export function parseBinaryXml(bytes: Uint8Array): XmlElement {
   const c = new Chunks(bytes);
   const top = c.header(0);
   if (top.type !== RES_XML || top.headerSize < 8) throw new ToolError(s.manifestNotBinary);
-  const end = Math.min(top.size || c.length, c.length);
+  const end = Math.min(top.size > 0 ? top.size : c.length, c.length);
 
   let strings: StringPool | null = null;
   let resourceIds: number[] = [];

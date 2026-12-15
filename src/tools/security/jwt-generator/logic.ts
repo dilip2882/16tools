@@ -36,8 +36,7 @@ function cryptoAvailable() {
 
 function isUnsupported(cause: unknown): boolean {
   const name = cause instanceof Error ? cause.name : '';
-  const holder: object = Object(cause);
-  const code = 'code' in holder ? holder.code : undefined;
+  const code = isRecord(cause) ? cause.code : undefined;
   return (
     name === 'NotSupportedError' || name === 'JOSENotSupported' || code === 'ERR_JOSE_NOT_SUPPORTED'
   );

@@ -85,7 +85,7 @@ export function buildIco(images: readonly IcoImage[]): Uint8Array<ArrayBuffer> {
   let offset = HEADER_BYTES + ENTRY_BYTES * sorted.length;
   let total = offset;
   for (const image of sorted) {
-    if (!Number.isInteger(image.size) || image.size < 1 || image.size > 256) {
+    if (!Number.isInteger(image.size) || image.size <= 0 || image.size > 256) {
       throw new ToolError(s.badSize);
     }
     if (!PNG_SIGNATURE.every((byte, i) => image.png[i] === byte)) throw new ToolError(s.notPng);

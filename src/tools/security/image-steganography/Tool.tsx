@@ -27,12 +27,18 @@ import {
 } from '@/ui';
 import type { LoadedImage } from './canvas';
 import type { Revealed } from './logic';
-import { fields } from './options';
+import { fields, type Options } from './options';
 import { s } from './strings';
 
 type Source = LoadedImage & { file: File; plainCapacity: number; encryptedCapacity: number };
 type Result =
   { kind: 'hidden'; blob: Blob; encrypted: boolean } | ({ kind: 'revealed' } & Revealed);
+interface Inputs {
+  mode: Options['mode'];
+  message: Options['message'];
+  password: Options['password'];
+  source: Source | null;
+}
 
 /*
  * Two modes over one image, with a password and a message, and an image or a
@@ -49,7 +55,7 @@ export default function ImageSteganography() {
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [outcome, setOutcome] = useState<{
-    inputs: object;
+    inputs: Inputs;
     result?: Result;
     error?: unknown;
   } | null>(null);
@@ -57,7 +63,7 @@ export default function ImageSteganography() {
   const preview = useObjectUrl(source?.file);
 
   // A result belongs to the inputs that made it, and is shown only while they stay the same.
-  const inputs = useMemo(
+  const inputs = useMemo<Inputs>(
     () => ({ mode: values.mode, message: values.message, password: values.password, source }),
     [values.mode, values.message, values.password, source],
   );

@@ -1,3 +1,4 @@
+import type { ParserOptions } from 'prettier';
 import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
@@ -72,7 +73,7 @@ export async function formatMarkdown(input: string, options: Options): Promise<F
     if (options.headings === 'atx') {
       const parse = markdown.parsers.markdown.parse as (
         text: string,
-        options: object,
+        options: Partial<ParserOptions>,
       ) => MdNode | Promise<MdNode>;
       const tree = await parse(source, {});
       const edits: Edit[] = [];

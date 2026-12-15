@@ -130,9 +130,10 @@ export function usePdfFile(file: File): PdfFile {
     const run: Session = { live: true, attempt: 0, bytes: null, pdf: null };
     session.current = run;
     const turn = (run.attempt += 1);
-    void attempt(run, file, turn).then((next) => {
+    void (async () => {
+      const next = await attempt(run, file, turn);
       if (next && run.live && run.attempt === turn) setState(next);
-    });
+    })();
     return () => {
       run.live = false;
       run.attempt += 1;
@@ -148,9 +149,10 @@ export function usePdfFile(file: File): PdfFile {
     if (!run?.live) return;
     const turn = (run.attempt += 1);
     setState({ status: 'locked', wrongPassword: false, trying: true });
-    void attempt(run, file, turn, password).then((next) => {
+    void (async () => {
+      const next = await attempt(run, file, turn, password);
       if (next && run.live && run.attempt === turn) setState(next);
-    });
+    })();
   };
 
   return { state, unlock };

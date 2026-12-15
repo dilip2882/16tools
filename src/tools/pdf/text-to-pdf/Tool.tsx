@@ -28,7 +28,7 @@ import {
 } from '@/ui';
 import type { ComposeWorkerApi } from './compose.worker';
 import type { NamedBytes } from './logic';
-import { fields } from './options';
+import { fields, type Options } from './options';
 import { s } from './strings';
 
 /*
@@ -46,7 +46,13 @@ const IMAGE_ACCEPT = ['image/*', '.heic', '.heif', '.avif', '.webp'];
 const FONT_ACCEPT = ['.ttf', '.otf', 'font/ttf', 'font/otf'];
 const PREVIEW_WIDTH = 320;
 
-interface Built { bytes: Uint8Array; pages: number; notes: string[]; name: string; inputs: object }
+interface Inputs {
+  text: string;
+  values: Options;
+  images: NamedBytes[];
+  font: NamedBytes | null;
+}
+interface Built { bytes: Uint8Array; pages: number; notes: string[]; name: string; inputs: Inputs }
 type Job =
   | { state: 'idle' }
   | { state: 'running'; progress: number | null; label: string }
@@ -75,7 +81,10 @@ export default function TextToPdf() {
 
   // A new object whenever anything that shapes the PDF changes: a PDF made
   // from an older one is out of date.
-  const inputs = useMemo(() => ({ text, values, images, font }), [text, values, images, font]);
+  const inputs = useMemo<Inputs>(
+    () => ({ text, values, images, font }),
+    [text, values, images, font],
+  );
 
   const built = job.state === 'done' ? job.built : null;
   const previewError = built !== null && previewFailed === built;

@@ -78,6 +78,8 @@ describe('wordCountReadout', () => {
     { number: 2, words: 0, characters: 0, charactersNoSpaces: 0 },
     { number: 3, words: 160, characters: 900, charactersNoSpaces: 760 },
   ];
+  const time = (wpm: number) =>
+    section(wordCountReadout(pages, { readingWpm: wpm }).sections, 'stats')?.stats[5]?.value;
 
   it('totals every page and gives the reading time at the chosen pace', () => {
     const readout = wordCountReadout(pages, { readingWpm: 230 });
@@ -95,8 +97,6 @@ describe('wordCountReadout', () => {
   });
 
   it('follows the reading speed, kept within 50 to 1000', () => {
-    const time = (wpm: number) =>
-      section(wordCountReadout(pages, { readingWpm: wpm }).sections, 'stats')?.stats[5]?.value;
     expect(time(100)).toBe('4 min 36 s');
     expect(time(1000)).toBe('28 s');
     expect(time(5000)).toBe('28 s');

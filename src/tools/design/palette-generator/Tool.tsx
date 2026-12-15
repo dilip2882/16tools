@@ -47,7 +47,7 @@ export default function PaletteGenerator() {
                         <span className="font-semibold">
                           {step.step}
                           {step.exact ? <span className="sr-only">{s.yours}</span> : null}
-                          {step.exact ? <span aria-hidden="true"> ●</span> : null}
+                          {step.exact ? <span aria-hidden="true">{s.yoursMark}</span> : null}
                         </span>
                         <span>{step.hex}</span>
                       </li>

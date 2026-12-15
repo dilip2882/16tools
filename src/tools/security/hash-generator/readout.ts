@@ -176,8 +176,8 @@ export function createRunCache<K, V>(start: (input: K, context: RunContext) => P
       input,
       stop: () => controller.abort(),
       join(signal, onProgress) {
+        const report = (done: number) => onProgress?.(done);
         return new Promise<V>((resolve, reject) => {
-          const report = (done: number) => onProgress?.(done);
           const leave = () => {
             waiting.delete(report);
             signal.removeEventListener('abort', abandon);

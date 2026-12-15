@@ -236,14 +236,14 @@ export default function EditorDesk({
 
   useEffect(() => {
     let live = true;
-    loadFonts().then(
-      (next) => {
+    void (async () => {
+      try {
+        const next = await loadFonts();
         if (live) setTable(next);
-      },
-      (error: unknown) => {
+      } catch (error: unknown) {
         if (live) setProblem(error);
-      },
-    );
+      }
+    })();
     return () => {
       live = false;
     };

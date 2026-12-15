@@ -169,7 +169,7 @@ export function readText(runs: readonly PlacedRun[]): PageText {
   for (let i = 0; i < runs.length && i < MAX_RUNS; i += 1) {
     const run = runs[i]!;
     if (!isString(run.text) || run.text.trim() === '') continue;
-    if (!finite(run.x0, run.x1, run.top, run.bottom, run.baseline, run.size) || !(run.size > 0)) {
+    if (!finite(run.x0, run.x1, run.top, run.bottom, run.baseline, run.size) || run.size <= 0) {
       dropped += 1;
       continue;
     }

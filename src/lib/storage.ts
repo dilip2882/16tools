@@ -20,13 +20,13 @@ import type { JsonValue } from '@/lib/json-value';
  */
 export interface Store<T> {
   readonly key: string;
-  get(): T;
+  get: () => T;
   /** True when the value was saved; false when it is kept only for this visit. */
-  set(next: T | ((current: T) => T)): boolean;
-  clear(): void;
-  subscribe(listener: () => void): () => void;
+  set: (next: T | ((current: T) => T)) => boolean;
+  clear: () => void;
+  subscribe: (listener: () => void) => () => void;
   /** Stable snapshot for the server and for hydration. */
-  getServerSnapshot(): T;
+  getServerSnapshot: () => T;
 }
 
 /**
@@ -224,7 +224,7 @@ function fits<M>(value: JsonValue | undefined, model: M): boolean {
 
 /** Removes every key this site has written. Used by Settings. */
 export function clearAllSiteStorage(): void {
-  for (const drop of [...unsavedStores]) drop();
+  for (const drop of Array.from(unsavedStores)) drop();
   try {
     const doomed: string[] = [];
     for (let index = 0; index < window.localStorage.length; index += 1) {

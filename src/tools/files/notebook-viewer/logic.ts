@@ -39,7 +39,7 @@ export const MAX_OUTPUT_CHARS = 100_000;
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Obj = Record<string, Json>;
 
-function isObj(value: unknown): value is Obj {
+function isObj(value: Json | undefined): value is Obj {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -207,7 +207,7 @@ const EXTENSIONS = new Map<string, string>([
 
 export function parseNotebook(text: string): Notebook {
   if (!text.trim()) throw new ToolError(s.empty);
-  let root: unknown;
+  let root: Json;
   try {
     root = JSON.parse(text);
   } catch {

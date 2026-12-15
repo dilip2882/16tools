@@ -7,7 +7,7 @@ import {
   type Box,
   type InvisibleWord,
 } from '@/engines/pdf-text-overlay';
-import type { PDFDocument } from 'pdf-lib';
+import type { PDFDict as PdfDict, PDFDocument } from 'pdf-lib';
 import { ToolError } from '@/lib/errors';
 import { MAX_CANVAS_SIDE } from '@/lib/files';
 import { formatNumber } from '@/lib/format';
@@ -348,7 +348,7 @@ export async function hasSignatures(document: PDFDocument): Promise<boolean> {
   const key = (name: string) => PDFName.of(name);
   const form = context.lookup(document.catalog.get(key(code`AcroForm`)));
   if (!(form instanceof PDFDict)) return false;
-  const seen = new Set<object>();
+  const seen = new Set<PdfDict>();
   const pending: { node: unknown; type: unknown; depth: number }[] = [];
   const queue = (list: unknown, type: unknown, depth: number) => {
     if (!(list instanceof PDFObject)) return;

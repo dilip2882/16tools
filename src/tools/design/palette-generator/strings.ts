@@ -19,6 +19,7 @@ export const s = defineStrings('design/palette-generator', {
   paletteLabel: 'Palette',
   scaleOf: (name: string) => `Scale of ${name}`,
   yours: ', your color',
+  yoursMark: ' ●',
   greyNote:
     'Your base color is a neutral grey, which has no hue to turn, so every hue harmony gives the same grey. Pick a color with some saturation, or use the monochromatic harmony.',
   css: 'CSS variables',

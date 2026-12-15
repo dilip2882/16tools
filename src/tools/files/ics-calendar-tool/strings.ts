@@ -38,6 +38,7 @@ export const s = defineStrings('files/ics-calendar-tool', {
   statCalendarDefault: 'iCalendar 2.0',
   statCalendarMethod: (method: string, tzCount: number) =>
     tzCount > 0 ? `${method} · ${tzCount} TZ` : method,
+  durationParens: (duration: string) => `(${duration})`,
 
   exportFormatLabel: 'Export as',
   exportOutputAria: 'Exported calendar output',

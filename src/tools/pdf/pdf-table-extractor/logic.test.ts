@@ -823,6 +823,9 @@ describe('review: detection against hand-built pages', () => {
   function ra(text: string, x: number, y: number, size = 9): PlacedRun {
     return at(text, x - text.length * size * W, y, size);
   }
+  /** A line whose top is `gap` points under the last row's descent. */
+  const under = (text: string, x: number, gap: number) =>
+    at(text, x, 300 + 3 * 13 + 1.8 + gap + 7.2);
   it('reads a fully ruled grid, an entirely empty column kept', () => {
     const xs = [50, 160, 230, 300, 420];
     const ys = [200, 218, 236, 254];
@@ -879,10 +882,6 @@ describe('review: detection against hand-built pages', () => {
         ra(price!, 420, 300 + r * 13),
       ]);
     }
-    /** A line whose top is `gap` points under the last row's descent. */
-    const under = (text: string, x: number, gap: number) =>
-      at(text, x, 300 + 3 * 13 + 1.8 + gap + 7.2);
-
     for (const gap of [3, 5, 8]) {
       it(`leaves out a note aligned with a text cell, ${gap} points below`, () => {
         expect(found([...parts(), under('Prices in euros', 140, gap)])).toEqual([PARTS]);

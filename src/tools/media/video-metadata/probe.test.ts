@@ -9,6 +9,30 @@ async function probe(type: string, known: Record<string, CanPlayTypeResult>) {
   return pending;
 }
 
+// Releasing the URL while the element still reads from it aborts that read, which a browser
+// reports as a failed request. The element is stopped first, every way the probe can end.
+function recordTeardown() {
+  const steps: string[] = [];
+  const create = vi.spyOn(document, 'createElement');
+  vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    steps.push(this.hasAttribute('src') ? 'load with source' : 'stop');
+  });
+  URL.revokeObjectURL = () => {
+    steps.push('release');
+  };
+  return {
+    steps,
+    video: () => {
+      const result = create.mock.results.find((entry) => entry.type === 'return');
+      return result?.type === 'return' && result.value instanceof HTMLVideoElement
+        ? result.value
+        : null;
+    },
+  };
+}
+
 describe('probeInBrowser', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -36,29 +60,8 @@ describe('probeInBrowser', () => {
     expect((await probe(type, { 'video/mp4': 'maybe' })).codecSupport).toBe('no');
   });
 
-  // Releasing the URL while the element still reads from it aborts that read, which a browser
-  // reports as a failed request. The element is stopped first, every way the probe can end.
+  // The element is stopped before its URL is released, whichever way the probe ends.
   describe('lets go of the file only after the element has stopped reading it', () => {
-    function recordTeardown() {
-      const steps: string[] = [];
-      let video: HTMLVideoElement | null = null;
-      vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(function (
-        this: HTMLMediaElement,
-      ) {
-        steps.push(this.hasAttribute('src') ? 'load with source' : 'stop');
-      });
-      URL.revokeObjectURL = () => {
-        steps.push('release');
-      };
-      const create = document.createElement.bind(document);
-      vi.spyOn(document, 'createElement').mockImplementation((name: string) => {
-        const element = create(name);
-        if (element instanceof HTMLVideoElement) video = element;
-        return element;
-      });
-      return { steps, video: () => video };
-    }
-
     it('when the metadata loads', async () => {
       const { steps, video } = recordTeardown();
       const pending = probeInBrowser(new Blob([]), null, new AbortController().signal);

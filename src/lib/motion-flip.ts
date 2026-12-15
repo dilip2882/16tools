@@ -39,7 +39,14 @@ function play(
     if (running.get(element) === animation) running.delete(element);
   };
   // A cancelled animation rejects `finished`; that is an interruption, not an error.
-  animation.finished.then(done, done);
+  void (async () => {
+    try {
+      await animation.finished;
+    } catch {
+      // Cancelled.
+    }
+    done();
+  })();
   return animation;
 }
 

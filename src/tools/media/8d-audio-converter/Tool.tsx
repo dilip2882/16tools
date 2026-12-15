@@ -78,14 +78,14 @@ export default function EightDAudioConverter() {
   useEffect(() => {
     if (!file) return;
     const reading = new AbortController();
-    session.load(file, reading.signal).then(
-      (next) => {
+    void (async () => {
+      try {
+        const next = await session.load(file, reading.signal);
         if (!reading.signal.aborted) setFacts(next);
-      },
-      (error: unknown) => {
+      } catch (error: unknown) {
         if (!reading.signal.aborted) setLoadError(error);
-      },
-    );
+      }
+    })();
     return () => {
       reading.abort();
       controller.current?.abort();

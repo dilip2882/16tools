@@ -138,20 +138,19 @@ export default function AddTextEditor({
       if (!reading.signal.aborted) setLoadError(error);
     });
     let video: OpenedVideo | null = null;
-    import('@/engines/video-frames')
-      .then(({ openVideo }) => openVideo(file, { signal: reading.signal }))
-      .then(
-        (next) => {
-          if (reading.signal.aborted) next.close();
-          else {
-            video = next;
-            setOpened(next);
-          }
-        },
-        (error: unknown) => {
-          if (!reading.signal.aborted) setPreviewError(error);
-        },
-      );
+    void (async () => {
+      try {
+        const { openVideo } = await import('@/engines/video-frames');
+        const next = await openVideo(file, { signal: reading.signal });
+        if (reading.signal.aborted) next.close();
+        else {
+          video = next;
+          setOpened(next);
+        }
+      } catch (error: unknown) {
+        if (!reading.signal.aborted) setPreviewError(error);
+      }
+    })();
     return () => {
       reading.abort();
       controller.current?.abort();

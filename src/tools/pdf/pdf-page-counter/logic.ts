@@ -22,7 +22,7 @@ export const MAX_TABLE_ROWS = 500;
 /** "A4", or the size in whole millimetres when it is not a standard sheet. */
 export function sizeName(width: number, height: number): string {
   const match = matchPaper(width, height);
-  if (match.size && match.exact) return match.size.name;
+  if (match.size !== null && match.exact) return match.size.name;
   return s.customSize(formatNumber(pointsToMm(width), 0), formatNumber(pointsToMm(height), 0));
 }
 

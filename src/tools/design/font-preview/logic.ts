@@ -113,7 +113,7 @@ function pickName(record: unknown): string | null {
 function read(object: unknown, key: string): JsonValue | undefined {
   if (!isObject<Record<string, JsonValue>>(object)) return undefined;
   try {
-    return Reflect.get(object, key);
+    return object[key];
   } catch {
     // fontkit decodes tables on first access and throws for a damaged one.
     return undefined;

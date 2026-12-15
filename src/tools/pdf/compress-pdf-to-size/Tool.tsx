@@ -4,6 +4,7 @@ import { FileText, Sparkles, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { ImageWeights, PageImage } from '@/engines/pdf-recompress';
 import { isAbortError, ToolError } from '@/lib/errors';
+import { isObject } from '@/lib/guards';
 import { formatBytes } from '@/lib/format';
 import { bytesToBlob, readBytes } from '@/lib/files';
 import type { Readout as ReadoutData } from '@/lib/readout';
@@ -76,8 +77,12 @@ interface Offer {
 }
 interface Result { readout: ReadoutData; output: Blob | null; name: string; fits: boolean }
 
-function unwrap<T extends object>(reply: T | Refusal): T {
-  if ('refused' in reply) {
+function isRefusal<T>(reply: T | Refusal): reply is Refusal {
+  return isObject(reply) && 'refused' in reply;
+}
+
+function unwrap<T>(reply: T | Refusal): T {
+  if (isRefusal(reply)) {
     throw new ToolError(reply.refused.message, { detail: reply.refused.detail });
   }
   return reply;

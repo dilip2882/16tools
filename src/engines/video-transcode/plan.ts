@@ -294,7 +294,7 @@ export function planJob(facts: SourceFacts, asked: JobRequest, caps: Capabilitie
   if (!onKeyframe && request.cut === 'exact' && !pixels) notes.push('exact-cut');
   if (request.flip !== 'none') notes.push('flip');
   if (request.bakeRotation) notes.push('bake');
-  if (request.size || request.crop) notes.push('resize');
+  if (request.size !== null || request.crop !== null) notes.push('resize');
   if (request.frameRate !== null || Math.abs(request.speed - 1) > 1e-9) notes.push('retime');
   const timing = outputFrameRate(video.frameRate, request);
   if (timing.kept) notes.push('frame-rate-kept');

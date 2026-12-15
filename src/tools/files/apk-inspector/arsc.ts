@@ -34,7 +34,7 @@ export function parseResourceTable(bytes: Uint8Array): ResourceTable | null {
   const c = new Chunks(bytes);
   const top = c.header(0);
   if (top.type !== RES_TABLE || top.headerSize < 12) return null;
-  const end = Math.min(top.size || c.length, c.length);
+  const end = Math.min(top.size > 0 ? top.size : c.length, c.length);
   let globalStrings: StringPool | null = null;
   const values = new Map<number, Value>();
 

@@ -16,13 +16,13 @@ import { s } from '@/strings/vendor/tesseract';
 
 export type { OcrWorker };
 
-const STAGES: Record<string, string> = {
-  'loading tesseract core': s.loadingTextRecognitionEngine,
-  'initializing tesseract': s.startingTextRecognitionEngine,
-  'loading language traineddata': s.loadingEnglishLanguageModel,
-  'initializing api': s.preparing,
-  'recognizing text': s.readingText,
-};
+const STAGES = new Map<string, string>([
+  ['loading tesseract core', s.loadingTextRecognitionEngine],
+  ['initializing tesseract', s.startingTextRecognitionEngine],
+  ['loading language traineddata', s.loadingEnglishLanguageModel],
+  ['initializing api', s.preparing],
+  ['recognizing text', s.readingText],
+]);
 
 export async function createOcrWorker(
   options: { onProgress?: (fraction: number, label: string) => void } = {},
@@ -37,7 +37,7 @@ export async function createOcrWorker(
       workerBlobURL: false,
       gzip: true,
       logger: (message: { status: string; progress: number }) => {
-        options.onProgress?.(message.progress, STAGES[message.status] ?? s.working);
+        options.onProgress?.(message.progress, STAGES.get(message.status) ?? s.working);
       },
     });
   } catch (error) {

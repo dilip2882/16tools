@@ -64,6 +64,7 @@ export default function TimesheetToInvoice() {
   const [refusal, setRefusal] = useState<ToolError | null>(null);
   const [building, setBuilding] = useState(false);
   const [buildError, setBuildError] = useState<unknown>(null);
+  const [today] = useState(() => new Date());
   const buildJob = useRef<AbortController | null>(null);
 
   useUnmount(() => {
@@ -74,7 +75,7 @@ export default function TimesheetToInvoice() {
   const result = useMemo((): Outcome | null => {
     if (text.trim() === '') return null;
     try {
-      const invoice = buildInvoice(values, text, new Date());
+      const invoice = buildInvoice(values, text, today);
       if (invoice.lines.length === 0) return null;
       const doc = invoiceDocument(invoice, values);
       let pdfProblem = null;
@@ -87,7 +88,7 @@ export default function TimesheetToInvoice() {
     } catch (error) {
       return { ok: false, error };
     }
-  }, [values, text]);
+  }, [values, text, today]);
   const ready = result?.ok ? result : null;
 
   function take(next: string) {

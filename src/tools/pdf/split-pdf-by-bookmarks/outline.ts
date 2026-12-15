@@ -61,7 +61,7 @@ export async function readBookmarks(document: PDFDocument): Promise<Bookmark[]> 
     }
     const names = dictAt(catalog, 'Names');
     const root = names ? dictAt(names, 'Dests') : undefined;
-    const seen = new Set<object>();
+    const seen = new Set<Dict>();
     const stack: { node: Dict; depth: number }[] = root ? [{ node: root, depth: 0 }] : [];
     for (let next = stack.pop(); next && table.size < MAX_NAMES; next = stack.pop()) {
       const { node, depth } = next;
@@ -122,7 +122,7 @@ export async function readBookmarks(document: PDFDocument): Promise<Bookmark[]> 
   const bookmarks: Bookmark[] = [];
   if (!outlines) return bookmarks;
 
-  const seen = new Set<object>();
+  const seen = new Set<Dict>();
   // Depth-first, in outline order: each entry is followed by its children, then its next sibling.
   const stack: { item: PDFObject | undefined; depth: number }[] = [
     { item: outlines.get(pdfLib.PDFName.of('First')), depth: 1 },

@@ -106,7 +106,7 @@ const SCOPE = '[data-docx-view]';
 
 /** Removes each property whose value holds a length no document needs. */
 function trimSizes(style: CSSStyleDeclaration): void {
-  for (const property of [...style]) {
+  for (const property of Array.from(style)) {
     if (absurdSize(style.getPropertyValue(property))) style.removeProperty(property);
   }
 }
@@ -232,7 +232,7 @@ export function neutralise(
       }
       element.textContent = checked;
     }
-    for (const attribute of [...element.attributes]) {
+    for (const attribute of Array.from(element.attributes)) {
       const name = attribute.name.toLowerCase();
       const value = attribute.value;
       if (name.startsWith('on')) {

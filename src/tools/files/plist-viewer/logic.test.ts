@@ -44,7 +44,7 @@ describe('binary property lists (known answers from plistlib)', () => {
       name: 'Café ☕ 𝄞',
       count: 42,
       neg: -7,
-      big: 9223372036854775807,
+      big: 2 ** 63,
       small: -9223372036854775808,
       ratio: 0.5,
       on: true,

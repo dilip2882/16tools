@@ -443,7 +443,7 @@ describe('unusual certificates', () => {
       key: await keyPair(P256),
       subject: [{ type: 'CN', value: 'Tampered' }],
     });
-    der[der.length - 5] = (der[der.length - 5] ?? 0) ^ 0xff;
+    der[der.length - 5] = (der.at(-5) ?? 0) ^ 0xff;
     const { certificates } = await decodeCertificates(der, NOW);
     expect(certificates[0]?.selfSigned).toBe('badSignature');
   });

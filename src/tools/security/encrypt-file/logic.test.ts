@@ -136,7 +136,7 @@ describe('encryptFile / decryptFile', () => {
       (await encryptFile(named([content], 'a.bin'), 'pw', FAST)).blob,
     );
     const damaged = Buffer.from(encrypted);
-    damaged[damaged.length - 100] = (damaged[damaged.length - 100] ?? 0) ^ 0x80;
+    damaged[damaged.length - 100] = (damaged.at(-100) ?? 0) ^ 0x80;
     await expect(decryptFile(named([damaged], 'a.bin.enc'), 'pw')).rejects.toThrow(engine.damaged);
     await expect(
       decryptFile(named([encrypted.subarray(0, encrypted.length - 1)], 'a.bin.enc'), 'pw'),

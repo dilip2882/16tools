@@ -36,6 +36,7 @@ export const s = defineStrings('code/cron-expression-helper', {
   allowedDayOfMonth: '1–31, L for last',
   allowedMonth: '1–12 or JAN–DEC',
   allowedDayOfWeek: '0–7 (0 and 7 are Sunday) or SUN–SAT',
+  builderPlaceholder: '*',
   syntaxHint: '* any value · , list · - range · / step',
   timeZone: 'Time zone',
   thisDevice: 'This device’s time zone',

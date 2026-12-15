@@ -79,7 +79,8 @@ export function parseClock(text: string, bare: 'seconds' | 'minutes' = 'seconds'
     part !== undefined ? [Number(part)] : [],
   );
   const fraction = Number(match[4] ?? 0);
-  numbers[numbers.length - 1] = (numbers[numbers.length - 1] ?? 0) + fraction;
+  const last = numbers.pop() ?? 0;
+  numbers.push(last + fraction);
   if (numbers.slice(1).some((value) => value >= 60)) throw new ToolError(s.partTooLarge(trimmed));
   const units =
     numbers.length === 3

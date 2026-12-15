@@ -45,7 +45,11 @@ import { s } from './strings';
  * layout is composed here. pdf.js parses in its own worker; pages are drawn here one at a time.
  */
 
-interface Done { blob: Blob; name: string; facts: DeckFacts; inputs: object }
+interface Inputs {
+  file: File | null;
+  values: Options;
+}
+interface Done { blob: Blob; name: string; facts: DeckFacts; inputs: Inputs }
 type Job =
   | { state: 'idle' }
   | { state: 'running'; progress: number | null; label: string }
@@ -141,7 +145,7 @@ export default function PdfToPptx() {
   });
 
   // A new object whenever the file or an option changes: a deck made from older ones is stale.
-  const inputs = useMemo(() => ({ file, values }), [file, values]);
+  const inputs = useMemo<Inputs>(() => ({ file, values }), [file, values]);
   const done = job.state === 'done' ? job.done : null;
   const report = useMemo(() => (done ? deckReport(done.facts) : null), [done]);
   const running = job.state === 'running';

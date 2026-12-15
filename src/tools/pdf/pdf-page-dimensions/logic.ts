@@ -30,9 +30,9 @@ export function formatSize(width: number, height: number, unit: Unit): string {
 /** "A4", or "Custom, near A4 (3.2 mm off)", or "Custom". */
 export function paperLabel(width: number, height: number): string {
   const match = matchPaper(width, height);
-  if (match.size && match.exact) return match.size.name;
+  if (match.size !== null && match.exact) return match.size.name;
   // Within a couple of centimetres the nearest name still helps.
-  if (match.size && match.offByMm <= 25) {
+  if (match.size !== null && match.offByMm <= 25) {
     return s.nearPaper(match.size.name, formatNumber(match.offByMm, 1));
   }
   return s.custom;

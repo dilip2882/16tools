@@ -576,6 +576,7 @@ export function Toggle(props: ToggleProps) {
             type="checkbox"
             role="switch"
             checked={props.checked}
+            aria-checked={props.checked}
             disabled={props.disabled}
             aria-describedby={props.hint ? hintId : undefined}
             onChange={(event) => props.onChange(event.target.checked)}

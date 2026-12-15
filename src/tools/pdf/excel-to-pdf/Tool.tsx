@@ -27,7 +27,7 @@ import {
 } from '@/ui';
 import type { BookSummary } from './logic';
 import { fileReadout, pdfName, resultReadout } from './report';
-import { fields } from './options';
+import { fields, type Options } from './options';
 import type { SheetWorkerApi } from './sheet.worker';
 import { s } from './strings';
 
@@ -46,11 +46,15 @@ interface Chosen { key: string; file: File; bytes: Uint8Array }
 type Inspection =
   | { of: string; state: 'done'; summary: BookSummary }
   | { of: string; state: 'error'; error: unknown };
+interface Inputs {
+  chosen: Chosen | null;
+  values: Options;
+}
 interface Built {
   bytes: Uint8Array;
   name: string;
   readout: ReturnType<typeof resultReadout>;
-  inputs: object;
+  inputs: Inputs;
 }
 type Job =
   | { state: 'idle' }
@@ -85,7 +89,7 @@ export default function ExcelToPdf() {
     };
   }, []);
 
-  const inputs = useMemo(() => ({ chosen, values }), [chosen, values]);
+  const inputs = useMemo<Inputs>(() => ({ chosen, values }), [chosen, values]);
   const textOnly = !(runtime?.files?.accept ?? []).some((type) => type === '.xlsx');
   const delimiter = values.delimiter;
   const wanted = chosen ? `${chosen.key} ${delimiter}` : null;

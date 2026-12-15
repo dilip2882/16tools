@@ -98,7 +98,7 @@ class TextWriter {
 
   private append(value: string): void {
     this.parts.push(value);
-    this.last = value.charAt(value.length - 1);
+    this.last = value.at(-1) ?? '';
   }
 
   /** A position to read back from with `since`. */

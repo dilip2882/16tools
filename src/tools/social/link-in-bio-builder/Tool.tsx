@@ -4,6 +4,7 @@ import { ImageUp, X } from 'lucide-react';
 import { useState } from 'react';
 import { decodeBitmap } from '@/engines/image-canvas';
 import { canvasToBlob, context2d, createCanvas, releaseCanvas } from '@/lib/files';
+import { isString } from '@/lib/guards';
 import { code } from '@/lib/strings';
 import { VisualShell } from '@/shells';
 import { Dropzone, ErrorNotice, IconButton, Notice, Pane, useInputLimits } from '@/ui';
@@ -26,7 +27,11 @@ interface Avatar { dataUrl: string; name: string; width: number; height: number 
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
+    reader.onload = () => {
+      const result = reader.result;
+      if (isString(result)) resolve(result);
+      else reject(new Error('Expected a data URL string'));
+    };
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(blob);
   });

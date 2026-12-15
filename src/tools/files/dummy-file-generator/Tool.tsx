@@ -68,6 +68,8 @@ export default function DummyFileGenerator() {
   const tooLargeForMemory = ready !== null && ready.size > MAX_MEMORY_BYTES;
   const busy = progress !== null;
 
+  const report = (done: number, total: number) => setProgress({ done, total });
+
   async function run(mode: 'blob' | 'disk') {
     if (!ready) return;
     job.current?.abort();
@@ -75,7 +77,6 @@ export default function DummyFileGenerator() {
     job.current = controller;
     setError(null);
     setResult(null);
-    const report = (done: number, total: number) => setProgress({ done, total });
     try {
       if (mode === 'disk') {
         // The save dialog must open straight from the click, before any other await.

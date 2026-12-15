@@ -920,14 +920,35 @@ export function ResultBar(props: ResultBarProps) {
   // Run, then Cancel, then Save are one button in one spot through a whole
   // job: the same element, so focus and the pointer are already on it.
   const mainVariant = working || stale ? 'secondary' : 'primary';
-  const split = menu.length > 0;
-  const mainButton = working
-    ? { text: s.cancel, name: undefined, icon: <Square aria-hidden="true" />, act: props.onCancel }
+  const split =
+    !working &&
+    (shareFirst || offerEach || offerSaveAs || (canSave && (props.alternatives?.length ?? 0) > 0));
+  const mainButtonText = working
+    ? s.cancel
     : copyOnly
-      ? { text: s.copySummary, name: undefined, icon: <Copy aria-hidden="true" />, act: copy }
+      ? s.copySummary
+      : shareFirst
+        ? s.saveOrShare
+        : several
+          ? s.saveZip
+          : s.save;
+  const mainButton = working
+    ? {
+        text: mainButtonText,
+        name: undefined,
+        icon: <Square aria-hidden="true" />,
+        act: props.onCancel,
+      }
+    : copyOnly
+      ? {
+          text: mainButtonText,
+          name: undefined,
+          icon: <Copy aria-hidden="true" />,
+          act: copy,
+        }
       : shareFirst
         ? {
-            text: s.saveOrShare,
+            text: mainButtonText,
             name:
               shareKind === 'zip'
                 ? s.saveOrShareZipNamed(name, size)
@@ -943,7 +964,7 @@ export function ResultBar(props: ResultBarProps) {
             act: () => void saveOrShare(),
           }
         : {
-            text: several ? s.saveZip : s.save,
+            text: mainButtonText,
             name: several ? s.saveZipNamed(name, size) : s.saveNamed(name, size),
             icon:
               busy === 'save' ? <Spinner className="size-4" /> : <Download aria-hidden="true" />,
@@ -1118,13 +1139,13 @@ export function ResultBar(props: ResultBarProps) {
               aria-label={mainButton.name}
               aria-keyshortcuts={savesHere ? 'Control+S Meta+S' : undefined}
               title={
-                savesHere && keys ? s.withShortcut(mainButton.text, shortcutLabel('s')) : undefined
+                savesHere && keys ? s.withShortcut(mainButtonText, shortcutLabel('s')) : undefined
               }
               disabled={mainDisabled}
               onClick={mainButton.act}
               className={cx('max-sm:h-12 max-sm:flex-1', split && 'rounded-r-none')}
             >
-              {mainButton.text}
+              {mainButtonText}
             </Button>
             {split ? (
               <SaveMenu

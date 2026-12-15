@@ -361,7 +361,7 @@ export class PdfReader {
           .map((item) => this.name(item))
           .filter((item): item is string => item !== null)
           .slice(0, 64);
-        fact.components = fact.colorants.length || null;
+        fact.components = fact.colorants.length > 0 ? fact.colorants.length : null;
         fact.base = this.colorSpace(items[2], depth + 1);
         break;
       case 'Pattern':

@@ -46,7 +46,11 @@ import { s } from './strings';
  * drawn here one at a time.
  */
 
-interface Done { blob: Blob; name: string; report: ReadoutData; inputs: object }
+interface Inputs {
+  file: File | null;
+  values: Options;
+}
+interface Done { blob: Blob; name: string; report: ReadoutData; inputs: Inputs }
 type Job =
   | { state: 'idle' }
   | { state: 'running'; progress: number | null; label: string }
@@ -128,7 +132,7 @@ export default function PdfToLongImage() {
   });
 
   // A new object whenever the file or an option changes: a picture made from older ones is stale.
-  const inputs = useMemo(() => ({ file, values }), [file, values]);
+  const inputs = useMemo<Inputs>(() => ({ file, values }), [file, values]);
   const done = job.state === 'done' ? job.done : null;
   const running = job.state === 'running';
 

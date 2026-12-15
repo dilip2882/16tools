@@ -17,9 +17,9 @@ export default function BrowserFingerprintViewer() {
   const settle = (work: Promise<ReadoutData>) => {
     const token = ++runToken.current;
     work
-      .then((next) => {
+      .then((value) => {
         if (!mounted.current || runToken.current !== token) return;
-        setReadout(next);
+        setReadout(value);
         setError(null);
       })
       .catch((error: unknown) => {

@@ -57,7 +57,7 @@ describe('convert', () => {
       detectTypes: true,
       trim: true,
     }).value;
-    expect(JSON.parse(JSON.stringify(back))).toEqual(JSON.parse(s.sample));
+    expect(structuredClone(back)).toEqual(JSON.parse(s.sample));
   });
 
   it('uses the root element, item name and indent options', () => {

@@ -170,8 +170,8 @@ export function frameTransform(input: {
     : { x: 0, y: 0, width: input.width, height: input.height };
   const turn = addRotation(input.sourceRotation, input.rotate);
   const turned = shownSize(crop.width, crop.height, turn);
-  const width = evenSize(input.size ? input.size.width : turned.width);
-  const height = evenSize(input.size ? input.size.height : turned.height);
+  const width = evenSize(input.size !== null ? input.size.width : turned.width);
+  const height = evenSize(input.size !== null ? input.size.height : turned.height);
   const drawn = isQuarterTurn(turn) ? { w: height, h: width } : { w: width, h: height };
   const base: Record<Rotation, [number, number, number, number, number, number]> = {
     0: [1, 0, 0, 1, 0, 0],

@@ -107,7 +107,7 @@ export default function CronExpressionHelper() {
                   key={entry.label}
                   label={entry.label}
                   value={editable ? (parts[index + offset] ?? '') : ''}
-                  placeholder="*"
+                  placeholder={s.builderPlaceholder}
                   onChange={(next) => set('expression', withField(expression, index, next))}
                   hint={entry.allowed}
                   disabled={shortcut}

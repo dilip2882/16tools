@@ -151,7 +151,7 @@ describe('decompress', () => {
 
   it('reports a damaged zlib checksum', async () => {
     const z = new Uint8Array(zlib.deflateSync(text));
-    z[z.length - 1]! ^= 1;
+    z[z.length - 1] = (z.at(-1) ?? 0) ^ 1;
     await expect(decompress(z, 'zlib', 'a.zz')).rejects.toThrow(s.checksumFailed('a.zz'));
   });
 

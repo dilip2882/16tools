@@ -56,11 +56,14 @@ function omit<T extends NonNullable<unknown>, K extends keyof T>(object: T, ...k
 export function Button(props: ButtonProps) {
   const variant = props.variant ?? 'secondary';
   const size = props.size ?? 'md';
-  const type = props.type ?? 'button';
   const { children } = props;
   const rest = omit(props, 'variant', 'size', 'icon', 'className', 'children', 'type');
   return (
-    <button type={type} className={buttonClass(variant, size, props.className)} {...rest}>
+    <button
+      type={props.type === 'submit' ? 'submit' : props.type === 'reset' ? 'reset' : 'button'}
+      className={buttonClass(variant, size, props.className)}
+      {...rest}
+    >
       {props.icon ? <span className="-ml-0.5 flex [&>svg]:size-4">{props.icon}</span> : null}
       {isString(children) || isNumber(children) ? <span>{children}</span> : children}
     </button>
@@ -89,7 +92,6 @@ export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'chi
 export function IconButton(props: IconButtonProps) {
   const variant = props.variant ?? 'ghost';
   const size = props.size ?? 'sm';
-  const type = props.type ?? 'button';
   const rest = omit(
     props,
     'label',
@@ -102,7 +104,7 @@ export function IconButton(props: IconButtonProps) {
   );
   return (
     <button
-      type={type}
+      type={props.type === 'submit' ? 'submit' : props.type === 'reset' ? 'reset' : 'button'}
       aria-label={props.label}
       title={props.label}
       className={cx(

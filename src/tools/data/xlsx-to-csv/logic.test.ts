@@ -32,6 +32,8 @@ const names = (list: SheetTable[]) => list.map((sheet) => sheet.name);
 
 describe('selectSheets', () => {
   const sheets = [table('Sales', []), table('Hidden', [], true), table('Notes', [])];
+  const pick = (sheet: string) =>
+    names(selectSheets(sheets, { ...defaults, sheets: 'named', sheet }));
 
   it('takes every visible sheet, or every sheet with hidden ones', () => {
     expect(names(selectSheets(sheets, defaults))).toEqual(['Sales', 'Notes']);
@@ -47,8 +49,6 @@ describe('selectSheets', () => {
   });
 
   it('finds a sheet by exact name, then ignoring case, then by number', () => {
-    const pick = (sheet: string) =>
-      names(selectSheets(sheets, { ...defaults, sheets: 'named', sheet }));
     expect(pick('Notes')).toEqual(['Notes']);
     expect(pick('  notes ')).toEqual(['Notes']);
     expect(pick('2')).toEqual(['Hidden']);

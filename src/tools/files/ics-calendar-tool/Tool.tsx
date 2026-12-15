@@ -172,7 +172,9 @@ function EventCard({
             <span className="min-w-0 font-mono text-ink tabular">
               {formatEventTimeRange(event)}
               {event.durationLabel ? (
-                <span className="ml-2 text-ink-faint">({event.durationLabel})</span>
+                <span className="ml-2 text-ink-faint">
+                  {s.durationParens(event.durationLabel)}
+                </span>
               ) : null}
             </span>
           </dd>

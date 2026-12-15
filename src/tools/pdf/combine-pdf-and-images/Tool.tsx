@@ -60,7 +60,7 @@ export default function CombinePdfAndImages() {
             inputs.push({ kind: 'pdf', name: file.name, data: file });
             continue;
           }
-          if (kind.size) checkImagePixels(file.name, kind.size);
+          if (kind.size !== undefined) checkImagePixels(file.name, kind.size);
           let block;
           try {
             block = await imageBlock(await readBytes(file), { signal });

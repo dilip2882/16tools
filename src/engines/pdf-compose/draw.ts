@@ -767,7 +767,7 @@ export async function composePages(
   })();
   const bytes = await drawLayout(
     { pages: counted, count: document.pageCount, outline: document.outline ?? [], images: [] },
-    document.size ? { ...setup, ...document.size } : setup,
+    document.size !== undefined ? { ...setup, ...document.size } : setup,
     fonts,
     fontkit,
     options,

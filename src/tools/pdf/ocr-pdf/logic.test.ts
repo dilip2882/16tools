@@ -581,14 +581,15 @@ describe('the result', () => {
     expect(() => checkFoundWords(summary)).not.toThrow();
   });
 
+  const run = () =>
+    checkFoundWords({
+      ...summary,
+      read: [{ page: 4, words: 0 }],
+      leftOut: 7,
+      characters: ['Ж', 'ð'],
+    });
+
   it('says that words were found but could not be written, when that is why none were added', () => {
-    const run = () =>
-      checkFoundWords({
-        ...summary,
-        read: [{ page: 4, words: 0 }],
-        leftOut: 7,
-        characters: ['Ж', 'ð'],
-      });
     expect(run).toThrow(ToolError);
     expect(run).toThrow(
       '7 words were recognised, but none could be written with the standard PDF font (Ж ð), so no searchable file was made.',

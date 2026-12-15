@@ -1340,7 +1340,7 @@ function checkItem(item: Primitive, imageCount: number): void {
     return;
   }
   if (item.type === 'text') {
-    if (!finite(item.x, item.y, item.size) || !(item.size > 0)) throw new ToolError(s.badDrawing);
+    if (!finite(item.x, item.y, item.size) || item.size <= 0) throw new ToolError(s.badDrawing);
     // A run that needs a picture must have been given one before the file is written.
     if (item.drawn !== 'font') throw new ToolError(s.missingImage);
     return;

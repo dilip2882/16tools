@@ -6,6 +6,13 @@ import { SAMPLE_PEAK, SAMPLE_RATE, SAMPLE_SECONDS, makeSample, sampleNotes } fro
 describe('the sample tune', () => {
   const sample = makeSample();
   const [left, right] = sample.channels;
+  const level = (from: number, to: number) =>
+    rms({
+      sampleRate: SAMPLE_RATE,
+      channels: sample.channels.map((channel) =>
+        channel.subarray(from * SAMPLE_RATE, to * SAMPLE_RATE),
+      ),
+    });
 
   it('is 45 seconds of stereo at 44.1 kHz, made in memory', () => {
     expect(sample.sampleRate).toBe(SAMPLE_RATE);
@@ -37,13 +44,6 @@ describe('the sample tune', () => {
   });
 
   it('has sound in every five seconds of it, and grows fuller as it goes', () => {
-    const level = (from: number, to: number) =>
-      rms({
-        sampleRate: SAMPLE_RATE,
-        channels: sample.channels.map((channel) =>
-          channel.subarray(from * SAMPLE_RATE, to * SAMPLE_RATE),
-        ),
-      });
     for (let from = 0; from < SAMPLE_SECONDS; from += 5) {
       expect(level(from, from + 5), `${from} s`).toBeGreaterThan(0.005);
     }

@@ -478,22 +478,22 @@ const attr = (tag: string, name: string) => new RegExp(`\\b${name}="([^"]*)"`).e
 
 const tags = (xml: string, name: string) => xml.match(new RegExp(`<${name}\\b[^>]*>`, 'g')) ?? [];
 
+interface Rel { id: string; type: string; target: string }
+
+function relsOf(files: Record<string, Uint8Array>, part: string): Rel[] {
+  const slash = part.lastIndexOf('/');
+  const rels = `${part.slice(0, slash + 1)}_rels/${part.slice(slash + 1)}.rels`;
+  const xml = files[rels] ? strFromU8(files[rels]) : '';
+  return tags(xml, 'Relationship').map((tag) => ({
+    id: attr(tag, 'Id') ?? '',
+    type: attr(tag, 'Type') ?? '',
+    target: new URL(attr(tag, 'Target') ?? '', `https://package/${part}`).pathname.slice(1),
+  }));
+}
+
 describe('the package by the format’s own rules (review)', () => {
   const MASTER_MIN = 2_147_483_648;
   const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
-
-  interface Rel { id: string; type: string; target: string }
-
-  function relsOf(files: Record<string, Uint8Array>, part: string): Rel[] {
-    const slash = part.lastIndexOf('/');
-    const rels = `${part.slice(0, slash + 1)}_rels/${part.slice(slash + 1)}.rels`;
-    const xml = files[rels] ? strFromU8(files[rels]) : '';
-    return tags(xml, 'Relationship').map((tag) => ({
-      id: attr(tag, 'Id') ?? '',
-      type: attr(tag, 'Type') ?? '',
-      target: new URL(attr(tag, 'Target') ?? '', `https://package/${part}`).pathname.slice(1),
-    }));
-  }
 
   async function check(
     first: { width: number; height: number },

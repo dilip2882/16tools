@@ -28,7 +28,7 @@ import {
 } from '@/ui';
 import type { ConvertWorkerApi } from './convert.worker';
 import type { Conversion } from './logic';
-import { fields } from './options';
+import { fields, type Options } from './options';
 import { renderFirstPage } from './preview';
 import { pdfName, reportReadout } from './report';
 import { s } from './strings';
@@ -45,7 +45,11 @@ const worker = createWorkerClient<ConvertWorkerApi>(
 
 const PREVIEW_WIDTH = 480;
 
-interface Done { conversion: Conversion; name: string; inputs: object }
+interface Inputs {
+  file: File | null;
+  values: Options;
+}
+interface Done { conversion: Conversion; name: string; inputs: Inputs }
 type Job =
   | { state: 'idle' }
   | { state: 'running'; progress: number | null; label: string }
@@ -70,7 +74,7 @@ export default function PptxToPdf() {
   });
 
   // A new object whenever the file or an option changes: a PDF made from an older one is out of date.
-  const inputs = useMemo(() => ({ file, values }), [file, values]);
+  const inputs = useMemo<Inputs>(() => ({ file, values }), [file, values]);
 
   const done = job.state === 'done' ? job.done : null;
   const report = useMemo(() => (done ? reportReadout(done.conversion) : null), [done]);
@@ -79,11 +83,13 @@ export default function PptxToPdf() {
     (target) => {
       if (!done) return;
       const abort = new AbortController();
-      renderFirstPage(done.conversion.bytes, target, PREVIEW_WIDTH, abort.signal).catch(
-        (error: unknown) => {
+      void (async () => {
+        try {
+          await renderFirstPage(done.conversion.bytes, target, PREVIEW_WIDTH, abort.signal);
+        } catch (error: unknown) {
           if (!abort.signal.aborted && !isAbortError(error)) setPreviewFailed(done);
-        },
-      );
+        }
+      })();
       return () => {
         abort.abort();
         releaseCanvas(target);

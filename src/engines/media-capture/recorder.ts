@@ -215,7 +215,7 @@ export function createRecorder(stream: MediaStream, options: RecorderOptions): R
   let reason: StopReason = 'user';
   let failure: ToolError | undefined;
   let ticker: number | ReturnType<typeof setInterval> | undefined;
-  let resolveDone: (recording: Recording) => void = () => {};
+  let resolveDone: ((recording: Recording) => void) | null = null;
   const done = new Promise<Recording>((resolve) => {
     resolveDone = resolve;
   });
@@ -283,7 +283,7 @@ export function createRecorder(stream: MediaStream, options: RecorderOptions): R
       reason,
     };
     if (failure) result.error = failure;
-    resolveDone(result);
+    resolveDone?.(result);
   }
 
   recorder.ondataavailable = (event) => {

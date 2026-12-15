@@ -3,6 +3,7 @@
 import { FileText, Sparkles, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { abortError, isAbortError, ToolError } from '@/lib/errors';
+import { isObject } from '@/lib/guards';
 import { formatBytes } from '@/lib/format';
 import { bytesToBlob, canvasToBlob, readBytes, releaseCanvas } from '@/lib/files';
 import type { Readout as ReadoutData } from '@/lib/readout';
@@ -69,8 +70,12 @@ type Report = (progress: Progress) => void;
 type Reply<K extends keyof OcrPdfWorkerApi> = Awaited<ReturnType<OcrPdfWorkerApi[K]>>;
 type OcrPage = Awaited<ReturnType<OcrWorker['recognize']>>['data'];
 
-function unwrap<T extends object>(reply: T | Refusal): T {
-  if ('refused' in reply) {
+function isRefusal<T>(reply: T | Refusal): reply is Refusal {
+  return isObject(reply) && 'refused' in reply;
+}
+
+function unwrap<T>(reply: T | Refusal): T {
+  if (isRefusal(reply)) {
     throw new ToolError(reply.refused.message, { detail: reply.refused.detail });
   }
   return reply;

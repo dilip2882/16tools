@@ -7,6 +7,7 @@ import {
   JsonNumber,
   parseJson,
   stringifyJson,
+  type JsonObject,
   type JsonValue,
   type ParsedJson,
   type PathSegment,
@@ -45,8 +46,10 @@ function sameScalar(a: JsonValue, b: JsonValue): boolean {
  * so each nested array/object/number subtree is serialized at most once instead
  * of O(depth * subtreeSize) times across recursive array alignments.
  */
+type CachedValue = JsonNumber | JsonValue[] | JsonObject;
+
 function createKeyCache(): (value: JsonValue) => string {
-  const cache = new WeakMap<object, string>();
+  const cache = new WeakMap<CachedValue, string>();
   const keyOf = (value: JsonValue): string => {
     if (value === null) return 'null';
     if (isBoolean(value)) return value ? 'true' : 'false';

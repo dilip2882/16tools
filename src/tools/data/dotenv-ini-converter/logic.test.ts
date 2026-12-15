@@ -14,7 +14,7 @@ import { s } from './strings';
 const base: Options = { from: 'auto', to: 'json', types: false };
 const run = (input: string, options: Partial<Options> = {}) =>
   convertConfig(input, { ...base, ...options });
-const plain = (value: Settings) => JSON.parse(JSON.stringify(value));
+const plain = (value: Settings) => structuredClone(value);
 
 describe('parseEnv', () => {
   it('reads the sample by the dotenv rules', () => {
