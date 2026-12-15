@@ -12,6 +12,8 @@ import {
 import { loadToolComponent } from "#/catalog/loaders";
 import { AlertIcon } from "#/components/site/icons";
 import { m } from "#/i18n/messages";
+import { hasIncoming } from "#/lib/file-inbox";
+import { useIncomingDelivery } from "#/lib/use-incoming-delivery";
 import { isLoadFailure } from "#/stale-build";
 import { ToolRuntimeProvider, type ToolRuntime } from "#/ui/tool-runtime";
 
@@ -103,6 +105,9 @@ class ToolBoundary extends Component<BoundaryProps, BoundaryState> {
  */
 export function ToolHost({ host, runtime }: { host: string; runtime: ToolRuntime }) {
   const tool = toolElement(host);
+  // A drop on the home page can arrive with the route: when the inbox is empty this is one check
+  // and the delivery chunk is never loaded.
+  useIncomingDelivery(runtime.id, hasIncoming());
   return (
     <ClientOnly fallback={<ToolSkeleton />}>
       <ToolBoundary key={host}>

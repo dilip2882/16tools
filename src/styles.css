@@ -355,3 +355,15 @@ html {
     border: 1px solid var(--border);
   }
 }
+
+/* Home drop box while files are held over the window (BOOT_SCRIPT sets html[data-dragging]). */
+html[data-dragging] [data-file-drop] {
+  border-color: var(--foreground);
+  border-style: solid;
+  background: var(--sel);
+}
+
+/* The file launcher dialog sits above the page on a quiet dark scrim. */
+dialog[data-file-launcher]::backdrop {
+  background: oklch(0 0 0 / 0.4);
+}

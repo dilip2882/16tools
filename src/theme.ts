@@ -24,6 +24,9 @@ export function resolveTheme(mode: ThemeMode, prefersDark: boolean): Theme {
  * Two page controls live here for the same reason: shelf arrows (`[data-shelf-step]` scrolls the
  * `[data-shelf]` in its `[data-shelf-root]`) and Copy link (`[data-copy-link]`, status in the
  * sibling `[data-copy-status]`).
+ * On the home page (`[data-file-drop]` present) it also captures a drop, a picked file, a paste
+ * or the Paste button into `window.__16toolsInbox` and dispatches `16tools:files`, so the
+ * file launcher chunk only loads after something is actually offered.
  * It mirrors `nextTheme` and `resolveTheme`; their tests run it.
  */
 export const BOOT_SCRIPT = `(function () {
@@ -63,6 +66,63 @@ export const BOOT_SCRIPT = `(function () {
     var first = open && document.querySelector("[data-nav] a");
     if (first) first.focus();
   }
+  // The home page may arrive after this script ran (client navigation), and <body> is not parsed
+  // yet when it runs: every handler looks for the drop box when its event fires.
+  var onHome = function () {
+    return !!document.querySelector("[data-file-drop]");
+  };
+  var offer = function (files, text) {
+    var list = [];
+    for (var i = 0; i < files.length; i++) list.push(files[i]);
+    var inbox = window.__16toolsInbox || (window.__16toolsInbox = []);
+    inbox.push({ files: list, text: text || "" });
+    window.dispatchEvent(new Event("16tools:files"));
+  };
+  var fileDrag = function (event) {
+    var data = event.dataTransfer;
+    var types = (data && data.types) || [];
+    for (var i = 0; i < types.length; i++) if (types[i] === "Files") return data;
+    return null;
+  };
+  var dropPaste = function () {
+    var clip = navigator.clipboard;
+    if (!clip || !clip.readText) return;
+    clip.readText().then(function (text) {
+      if (text && text.trim()) offer([], text);
+    }, function () {});
+  };
+  document.addEventListener("change", function (event) {
+    var input = event.target;
+    if (!input || !input.closest || !input.closest("[data-file-input]")) return;
+    if (input.files && input.files.length) offer(input.files, "");
+    input.value = "";
+  });
+  addEventListener("dragover", function (event) {
+    if (!onHome() || !fileDrag(event)) return;
+    event.preventDefault();
+    root.dataset.dragging = "";
+  });
+  addEventListener("dragleave", function (event) {
+    if (event.relatedTarget === null) delete root.dataset.dragging;
+  });
+  addEventListener("drop", function (event) {
+    delete root.dataset.dragging;
+    var data = onHome() && fileDrag(event);
+    if (!data) return;
+    event.preventDefault();
+    offer(data.files || [], "");
+  });
+  document.addEventListener("paste", function (event) {
+    var data = event.clipboardData;
+    var target = event.target;
+    if (!data || event.defaultPrevented || !onHome()) return;
+    if (target && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName || ""))) return;
+    var files = data.files || [];
+    var text = files.length ? "" : (data.getData ? data.getData("text/plain") : "");
+    if (!files.length && !(text && text.trim())) return;
+    event.preventDefault();
+    offer(files, text);
+  });
   document.addEventListener("click", function (event) {
     var target = event.target instanceof Element ? event.target : null;
     if (!target) return;
@@ -80,6 +140,8 @@ export const BOOT_SCRIPT = `(function () {
           if (status) status.textContent = "";
         }, 2000);
       }, function () {});
+    } else if (target.closest("[data-file-paste]")) {
+      dropPaste();
     } else if (target.closest("[data-theme-toggle]")) {
       mode = modes[(modes.indexOf(mode) + 1) % modes.length];
       try {

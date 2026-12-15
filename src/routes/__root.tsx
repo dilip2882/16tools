@@ -42,13 +42,15 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   // The URL is the language: `lang` and `dir` follow the path on every navigation.
   const locale = localeFromPathname(useLocation({ select: (location) => location.pathname }));
   const { categories, total } = Route.useLoaderData();
+  // Inlined only in the server HTML; keeping the string out of the client bundle costs no JS chunk.
+  const bootScript = import.meta.env.SSR ? BOOT_SCRIPT : "";
 
   return (
     // BOOT_SCRIPT sets the theme attributes on <html> before hydration.
     <html lang={locale} dir={directionOf(locale)} suppressHydrationWarning>
       <head>
         {/* Before the stylesheet, so the first paint already has the right theme. */}
-        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: bootScript }} />
         <HeadContent />
       </head>
       <body className="bg-canvas text-foreground antialiased">
