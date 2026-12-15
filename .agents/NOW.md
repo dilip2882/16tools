@@ -9,13 +9,15 @@ Read first. Rewrite at the end of every slice or session.
   - SEO: favicon set, web manifest, `og.png` share card, WebSite / CollectionPage JSON-LD, the JSON-LD `<` escape fixed (it replaced `<` with itself), `/tools/` restyled and cut from 1.14 MB to 0.81 MB (`03b1624`);
   - Favorites and Recent: star on tool pages, home shelves, sidebar list; the store keeps each tool's card copy so home ships no catalogue map (`8a06aa3`, `a268b66`);
   - drop any file on home: BOOT_SCRIPT capture, lazy launcher, inbox hand-off to the tool (`1d4ef2b`).
-- Shared JS: tool page 117.7 KB, home 119.4 KB, category 120.3 KB (gate 128,000 B).
+  - top-bar "Open a file" on every page (`a9a0222`); `check-dist` now fails when a tool page loses a how-it-works step or FAQ answer (`469a7d1`); `/tools/` keywords load on first search (HTML 653 KB, `d30d221`); 320 px overflow from long tokens fixed and the home hero stacks below 1280 px (`4054fd6`, deploy `95bc3166`).
+- Checks run 2026-12-16: all 845 tool pages at 390 px have no horizontal overflow and no page errors (scratch Playwright scan); SEO audit of 859 pages: no duplicate titles or descriptions, every page has canonical, og:image and one H1.
+- Shared JS: tool page about 118.7 KB, home 119.3 KB (gate 128,000 B).
 - Review traps from this batch: a delegate put all 845 tool summaries in home loader data (HTML 186 → 386 KB) — store what the client needs instead; another queried the DOM at BOOT_SCRIPT run time, when `<body>` does not exist yet and the script never reruns on client navigation — check at event time. Delegates still add `'use client'` and single quotes; strip them.
 
 ## Resume here
 
-1. **P03 leftovers** ([plan](prds/platform/P03-pages/PLAN.md)): top-bar "Open a file" button (hands off to the launcher); footer links (licences, source, how it works); prerender test for tool-page content and FAQ answers; home search filtering in place; move the drop / favourites Playwright checks into the repo; Checkpoint C review at 1440 / 1024 / 390 px.
-2. **Keep improving:** tool-page UI per category, responsiveness at 1024 px, `/tools/` hydration payload (drop `host` from loader data), small ratchet rules (no-restricted-types 15, explicit-length-check 12, safety comments 12, strings-file shape keys).
+1. **P03 leftovers** ([plan](prds/platform/P03-pages/PLAN.md)): footer links need pages that do not exist yet (about / privacy / licences: a new surface, mockup first); move the drop, favourites and overflow Playwright checks into the repo (needs `playwright-core` as a dev dependency); owner review at 1440 / 1024 / 390 px.
+2. **Keep improving:** tool-page UI per category; small ratchet rules (a delegate is finishing them from a partial patch, `scratchpad/ratchet-partial.patch`).
 3. **Owner decisions pending:** GitHub deploy secrets; Kaspersky exclusion; which shared-JS budget is the rule (110 KB in `dependencies.md` vs the 128,000 B gate); keep `allowInTypeGuards`.
 
 ## Now
