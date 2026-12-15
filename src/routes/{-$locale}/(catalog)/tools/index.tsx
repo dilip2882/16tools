@@ -1,5 +1,6 @@
 import { createFileRoute, useHydrated, useLocation } from "@tanstack/react-router";
 
+import { useKeywordIndex } from "#/catalog/keyword-index";
 import { filterToolsByQuery, parseToolSearch } from "#/catalog/search-params";
 import { CategoryChips } from "#/components/catalog/category-chips";
 import { ToolRow, toolListClass } from "#/components/catalog/tool-list";
@@ -12,9 +13,16 @@ export const Route = createFileRoute("/{-$locale}/(catalog)/tools/")({
   loader: async () => {
     const catalog = await import("#/catalog");
     return {
-      groups: catalog
-        .liveCategories()
-        .map((category) => ({ category, tools: catalog.toolsIn(category.id) })),
+      // Rows only: keywords load on the first search (keyword-index.ts), `host` is never shown.
+      groups: catalog.liveCategories().map((category) => ({
+        category,
+        tools: catalog.toolsIn(category.id).map((tool) => ({
+          slug: tool.slug,
+          category: tool.category,
+          title: tool.title,
+          description: tool.description,
+        })),
+      })),
     };
   },
   head: async ({ loaderData, params }) => {
@@ -57,8 +65,10 @@ function AllTools() {
   const q = hydrated ? (parseToolSearch(searchStr).q ?? "") : "";
   const action = localizePath("/tools/", localeFromPathname(pathname));
 
+  const keywords = useKeywordIndex(q !== "");
   const visibleGroups = groups.flatMap(({ category, tools }) => {
-    const matches = filterToolsByQuery(tools, q);
+    const searchable = tools.map((tool) => ({ ...tool, keywords: keywords?.get(tool.slug) ?? [] }));
+    const matches = filterToolsByQuery(searchable, q);
     return matches.length > 0 ? [{ category, tools: matches }] : [];
   });
   const isEmpty = q.length > 0 && visibleGroups.length === 0;

@@ -1,11 +1,16 @@
-import type { ToolEntry } from "#/catalog/types";
 import { Link } from "#/i18n/link";
+
+interface RowTool {
+  slug: string;
+  title: string;
+  description: string;
+}
 
 export const toolListClass =
   "divide-y divide-border overflow-hidden rounded-xl border border-border bg-background";
 
 /** One hairline row: the name and a one-line muted description. The whole row is the link. */
-export function ToolRow({ tool }: { tool: ToolEntry }) {
+export function ToolRow({ tool }: { tool: RowTool }) {
   return (
     <li>
       <Link
@@ -25,7 +30,7 @@ export function ToolRow({ tool }: { tool: ToolEntry }) {
 }
 
 /** Hairline-separated tool rows. */
-export function ToolList({ tools }: { tools: readonly ToolEntry[] }) {
+export function ToolList({ tools }: { tools: readonly RowTool[] }) {
   return (
     <ul className={toolListClass}>
       {tools.map((tool) => (
