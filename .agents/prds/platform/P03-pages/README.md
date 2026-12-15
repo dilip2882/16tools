@@ -24,7 +24,7 @@ The owner's verdict on the live site: the home page is basic and the tool pages 
 
 ## Scroll and feel
 
-Owner (2026-12-15): the whole page should scroll "the best way", with the feel of Canva and the Play Store. That is about how the page moves, not colour. Direction until the research note lands ([2026-12-15 scroll and layout patterns](../../../research/2026-12-15-scroll-and-layout-patterns.md), in progress):
+Owner (2026-12-15): the whole page should scroll "the best way", with the feel of Canva and the Play Store. That is about how the page moves, not colour. Direction until the research note lands ([2026-12-15 scroll and layout patterns](../../../research/2026-12-15-scroll-and-layout-patterns.md); its "Recommendation for 16tools" section is the build reference: solid top bar (no blur), `overscroll-behavior-x` only on shelves, shelf arrows only for fine pointers, no page-level snap, `content-visibility` only on long category lists):
 
 - The window scrolls (one scrollbar, native momentum, Back restores position). No inner scroll panes except carousels and the sidebar.
 - Desktop sidebar stays put; the top bar with search is sticky and gains a hairline once the page has scrolled.
