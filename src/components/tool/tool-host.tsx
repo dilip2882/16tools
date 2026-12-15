@@ -35,9 +35,13 @@ function Skeleton({ className }: { className: string }) {
   return <div aria-hidden="true" className={`animate-pulse rounded-md bg-sunken ${className}`} />;
 }
 
-function ToolSkeleton() {
+// Sized from measured first-render heights so the copy below moves little when the tool replaces
+// the skeleton. File tools often open as a short drop area; the others are taller (at 390 px:
+// file tools p25 596 / median 828, others p10 724 / median 1244; at 1440: 386 / 516 vs 565 / 693).
+function ToolSkeleton({ files }: { files: boolean }) {
+  const height = files ? "min-h-[30rem] lg:min-h-[28rem]" : "min-h-[40rem] lg:min-h-[36rem]";
   return (
-    <div className="flex min-h-[26rem] flex-col gap-4" aria-busy="true">
+    <div className={`flex flex-col gap-4 ${height}`} aria-busy="true">
       <span className="sr-only" role="status">
         {m.tool__loading()}
       </span>
@@ -105,13 +109,14 @@ class ToolBoundary extends Component<BoundaryProps, BoundaryState> {
  */
 export function ToolHost({ host, runtime }: { host: string; runtime: ToolRuntime }) {
   const tool = toolElement(host);
+  const files = runtime.files !== undefined;
   // A drop on the home page can arrive with the route: when the inbox is empty this is one check
   // and the delivery chunk is never loaded.
   useIncomingDelivery(runtime.id, hasIncoming());
   return (
-    <ClientOnly fallback={<ToolSkeleton />}>
+    <ClientOnly fallback={<ToolSkeleton files={files} />}>
       <ToolBoundary key={host}>
-        <Suspense fallback={<ToolSkeleton />}>
+        <Suspense fallback={<ToolSkeleton files={files} />}>
           <ToolRuntimeProvider value={runtime}>{tool}</ToolRuntimeProvider>
         </Suspense>
       </ToolBoundary>

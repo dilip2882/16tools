@@ -7,6 +7,9 @@ import { directionOf, localeFromPathname } from "#/i18n/locales";
 import { BOOT_SCRIPT } from "#/theme";
 import { NotFoundPage } from "./(site)/404";
 import appCss from "#/styles.css?url";
+// The Latin subset every page draws with: preloaded so the swap from the fallback font does not
+// re-wrap the hero after first paint (it measured 0.13 CLS on the home page).
+import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 
 export const Route = createRootRoute({
   staleTime: Infinity,
@@ -27,6 +30,13 @@ export const Route = createRootRoute({
       { name: "theme-color", content: "#141517", media: "(prefers-color-scheme: dark)" },
     ],
     links: [
+      {
+        rel: "preload",
+        href: interLatin,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
