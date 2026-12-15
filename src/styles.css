@@ -242,3 +242,116 @@ html[data-theme-mode="dark"] [data-theme-icon="dark"] {
     overflow: hidden;
   }
 }
+
+/* ---- P03 page structure: window scroll, sticky bar, shelves, chips, FAQ (CSS only) ---- */
+:root {
+  --topbar-h: 56px;
+}
+html {
+  scrollbar-gutter: stable;
+  scroll-padding-top: calc(var(--topbar-h) + 64px);
+}
+
+/* The top bar's hairline appears once the page has scrolled; without scroll timelines it stays off. */
+[data-topbar]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--border);
+  opacity: 0;
+}
+@supports (animation-timeline: scroll()) {
+  [data-topbar]::after {
+    animation: topbar-hairline linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 24px;
+  }
+}
+@keyframes topbar-hairline {
+  to {
+    opacity: 1;
+  }
+}
+
+/* A shelf: one row that scrolls sideways, snaps to cards and shows a peek of the next one. */
+[data-shelf] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(78%, 252px);
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-block: 2px 12px;
+}
+[data-shelf]::-webkit-scrollbar {
+  display: none;
+}
+[data-shelf] > * {
+  scroll-snap-align: start;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-shelf] {
+    scroll-behavior: smooth;
+  }
+}
+/* Arrow buttons only for a fine pointer; touch swipes, keyboard tabs through the cards. */
+[data-shelf-step] {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-shelf-step] {
+    display: inline-flex;
+  }
+}
+
+/* The chip row scrolls sideways with faded edges. */
+[data-chips] {
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 32px), transparent);
+}
+[data-chips]::-webkit-scrollbar {
+  display: none;
+}
+
+/* FAQ: native <details>; the marker becomes a plus that turns into a cross. */
+[data-faq] summary {
+  list-style: none;
+}
+[data-faq] summary::-webkit-details-marker {
+  display: none;
+}
+[data-faq] summary::after {
+  content: "+";
+  margin-left: auto;
+  padding-left: 12px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--muted-foreground);
+  transition: rotate var(--motion-base, 160ms) var(--ease-out);
+}
+[data-faq][open] summary::after {
+  rotate: 45deg;
+}
+
+/* Related tools: a sticky rail on desktop, a shelf below 1024 px. */
+@media (width < 64rem) {
+  [data-rail-list] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78%, 272px);
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 12px;
+  }
+  [data-rail-list] > * {
+    scroll-snap-align: start;
+    border: 1px solid var(--border);
+  }
+}

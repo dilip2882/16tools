@@ -1,7 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { HomePage } from "#/components/catalog/home-page";
-import { ToolList } from "#/components/catalog/tool-list";
+import { CategoryChips } from "#/components/catalog/category-chips";
+import { CategoryIcon } from "#/components/catalog/category-icons";
+import { ToolCard } from "#/components/catalog/tool-card";
 import { BASE_LOCALE, isLocale } from "#/i18n/locales";
 import { m } from "#/i18n/messages";
 
@@ -13,15 +15,17 @@ export const Route = createFileRoute("/{-$locale}/(catalog)/$category")({
     // never collide with locale codes.
     if (params.locale === undefined && isLocale(params.category)) {
       if (params.category === BASE_LOCALE) throw notFound();
-      return {
-        kind: "home",
-        locale: params.category,
-        categories: catalog.liveCategories(),
-      } as const;
+      const { homeData } = await import("#/catalog/home");
+      return { kind: "home", locale: params.category, home: homeData() } as const;
     }
     const category = catalog.findLiveCategory(params.category);
     if (!category) throw notFound();
-    return { kind: "category", category, tools: catalog.toolsIn(category.id) } as const;
+    return {
+      kind: "category",
+      category,
+      categories: catalog.liveCategories(),
+      tools: catalog.toolsIn(category.id),
+    } as const;
   },
   head: async ({ loaderData, params }) => {
     if (!loaderData) return {};
@@ -45,28 +49,33 @@ export const Route = createFileRoute("/{-$locale}/(catalog)/$category")({
 
 function CategoryPage() {
   const data = Route.useLoaderData();
-  if (data.kind === "home") return <HomePage categories={data.categories} />;
+  if (data.kind === "home") return <HomePage data={data.home} />;
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <header className="mb-5">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span
-            className="size-[7px] shrink-0 rounded-full"
-            style={{ backgroundColor: `var(--cat-${data.category.id})` }}
-            aria-hidden="true"
-          />
-          <h1 className="text-[21px] font-semibold tracking-[-0.015em] text-foreground">
+    <main>
+      <header className="mx-auto w-full max-w-6xl px-4 pt-10 pb-6 sm:px-6">
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[11px] border border-border text-foreground">
+            <CategoryIcon id={data.category.id} className="size-5" />
+          </span>
+          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.025em] text-foreground sm:text-[32px]">
             {m.catalog__category_title({ category: data.category.name })}
           </h1>
-          <span className="text-[13px] tabular-nums text-muted-foreground">
+          <span className="mt-1.5 text-[14px] tabular-nums text-muted-foreground">
             {data.tools.length}
           </span>
         </div>
-        <p className="mt-1 max-w-3xl text-[13.5px] text-muted-foreground">
+        <p className="mt-3 max-w-3xl text-[16px] text-pretty text-muted-foreground">
           {data.category.description}
         </p>
       </header>
-      <ToolList tools={data.tools} />
+      <CategoryChips categories={data.categories} />
+      <ul className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 px-4 pt-6 sm:grid-cols-2 sm:px-6 xl:grid-cols-3">
+        {data.tools.map((tool) => (
+          <li key={tool.slug} className="[content-visibility:auto] [contain-intrinsic-size:auto_124px]">
+            <ToolCard tool={tool} />
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }

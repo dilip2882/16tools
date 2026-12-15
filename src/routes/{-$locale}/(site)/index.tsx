@@ -7,7 +7,7 @@ import { m } from "#/i18n/messages";
 // Serves `/` only: a localized home (`/hi/`) is matched by `$category` instead, see there.
 // The catalogue is imported inside the loader so it stays out of the bundle every page loads.
 export const Route = createFileRoute("/{-$locale}/(site)/")({
-  loader: async () => ({ categories: (await import("#/catalog")).liveCategories() }),
+  loader: async () => (await import("#/catalog/home")).homeData(),
   head: async ({ params }) => {
     const { publicSeo } = await import("#/seo/site");
     return publicSeo({
@@ -20,5 +20,5 @@ export const Route = createFileRoute("/{-$locale}/(site)/")({
 });
 
 function Home() {
-  return <HomePage categories={Route.useLoaderData().categories} />;
+  return <HomePage data={Route.useLoaderData()} />;
 }

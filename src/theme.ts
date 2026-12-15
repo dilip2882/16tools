@@ -21,6 +21,9 @@ export function resolveTheme(mode: ThemeMode, prefersDark: boolean): Theme {
  * (`[data-nav-toggle]`), which opens the sidebar (`[data-nav]`) as a drawer by setting
  * `html[data-nav-open]`; the backdrop, a link in it or Escape closes it. And it marks a browser
  * that cannot read the clipboard (`data-nopaste`), which hides the kit's paste buttons.
+ * Two page controls live here for the same reason: shelf arrows (`[data-shelf-step]` scrolls the
+ * `[data-shelf]` in its `[data-shelf-root]`) and Copy link (`[data-copy-link]`, status in the
+ * sibling `[data-copy-status]`).
  * It mirrors `nextTheme` and `resolveTheme`; their tests run it.
  */
 export const BOOT_SCRIPT = `(function () {
@@ -63,7 +66,21 @@ export const BOOT_SCRIPT = `(function () {
   document.addEventListener("click", function (event) {
     var target = event.target instanceof Element ? event.target : null;
     if (!target) return;
-    if (target.closest("[data-theme-toggle]")) {
+    var step = target.closest("[data-shelf-step]");
+    var copy = target.closest("[data-copy-link]");
+    if (step) {
+      var holder = step.closest("[data-shelf-root]");
+      var shelf = holder && holder.querySelector("[data-shelf]");
+      if (shelf) shelf.scrollBy({ left: Number(step.getAttribute("data-shelf-step")) * shelf.clientWidth * 0.85 });
+    } else if (copy) {
+      var status = copy.parentNode && copy.parentNode.querySelector("[data-copy-status]");
+      navigator.clipboard.writeText(location.href.split("#")[0]).then(function () {
+        if (status) status.textContent = copy.getAttribute("data-copied-label");
+        setTimeout(function () {
+          if (status) status.textContent = "";
+        }, 2000);
+      }, function () {});
+    } else if (target.closest("[data-theme-toggle]")) {
       mode = modes[(modes.indexOf(mode) + 1) % modes.length];
       try {
         if (mode === "system") localStorage.removeItem(key);

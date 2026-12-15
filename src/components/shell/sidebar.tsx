@@ -34,7 +34,7 @@ export function Sidebar({ categories, total }: SidebarProps) {
           <HomeIcon className="size-[18px] text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate">{m.nav__home()}</span>
         </Link>
-        <Link to="/tools/" className={navBase}>
+        <Link to="/tools/" activeOptions={{ exact: true }} className={navBase}>
           <GridIcon className="size-[18px] text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate">{m.nav__all_tools()}</span>
           <span className="text-[13px] tabular-nums text-muted-foreground">{total}</span>

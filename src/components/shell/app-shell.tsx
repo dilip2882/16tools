@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Sidebar, type SidebarCategory } from "./sidebar";
+import { SiteFooter } from "./site-footer";
 import { TopBar } from "./top-bar";
 
 interface AppShellProps {
@@ -9,16 +10,17 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-export function AppShell({ categories, total, children }: AppShellProps) {
+// The window is the only page scroller: no overflow on these wrappers, so the top bar, the chip
+// row and the tool rail can stick.
+export function AppShell(props: AppShellProps) {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
-      <Sidebar categories={categories} total={total} />
+      <Sidebar categories={props.categories} total={props.total} />
       <div data-nav-backdrop="" aria-hidden="true" />
-      <div className="flex min-w-0 flex-col lg:py-2 lg:pr-2">
-        <section className="flex min-h-0 flex-1 flex-col bg-background lg:rounded-lg lg:border lg:border-border">
-          <TopBar />
-          <div className="min-w-0 flex-1">{children}</div>
-        </section>
+      <div className="flex min-h-screen min-w-0 flex-col bg-background lg:border-l lg:border-border">
+        <TopBar total={props.total} />
+        <div className="min-w-0 flex-1">{props.children}</div>
+        <SiteFooter categories={props.categories} />
       </div>
     </div>
   );
