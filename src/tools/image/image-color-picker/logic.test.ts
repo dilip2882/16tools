@@ -150,15 +150,8 @@ describe('sample and readout', () => {
     const top = sampleColor(sample, 0, 0);
     const bottom = sampleColor(sample, 0, 99);
     expect(top.r).toBeGreaterThan(bottom.r);
-    expect(
-      rgbToHsl(
-        ...([sampleColor(sample, 120, 50)].map((c) => [c.r, c.g, c.b])[0] as [
-          number,
-          number,
-          number,
-        ]),
-      )[0],
-    ).toBeCloseTo(120, -1);
+    const picked = sampleColor(sample, 120, 50);
+    expect(rgbToHsl(picked.r, picked.g, picked.b)[0]).toBeCloseTo(120, -1);
   });
 
   it('builds a readout with copyable values and an announced summary', () => {

@@ -45,7 +45,8 @@ function refusal(run: () => unknown): ToolError {
     run();
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    return error as ToolError;
+    if (!(error instanceof ToolError)) throw error;
+    return error;
   }
   throw new Error('expected a ToolError');
 }

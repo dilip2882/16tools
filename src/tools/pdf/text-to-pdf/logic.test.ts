@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { composePdf } from '@/engines/pdf-compose';
 import { defaultValues } from '@/lib/fields';
 import { formatFromName, imageResolver, pdfName, setupFor, sourceBlocks } from './logic';
-import { fields, type Options } from './options';
+import { fields } from './options';
 import { s } from './strings';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const loadFont = async (name: string) =>
   new Uint8Array(await readFile(`node_modules/pdfjs-dist/standard_fonts/${name}`));
 

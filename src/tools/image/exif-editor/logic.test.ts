@@ -69,7 +69,9 @@ function rawExif(entries: RawEntry[], next = 0): Uint8Array {
   return app1(bytes('Exif\0\0', tiff));
 }
 
-async function readBack(file: Uint8Array) {
+async function readBack(
+  file: Uint8Array,
+): Promise<Record<string, unknown> | undefined> {
   return exifr.parse(file, {
     tiff: true,
     exif: true,
@@ -78,7 +80,7 @@ async function readBack(file: Uint8Array) {
     reviveValues: false,
     translateValues: false,
     mergeOutput: true,
-  }) as Promise<Record<string, unknown> | undefined>;
+  });
 }
 
 /** Where the first EXIF segment sits in a JPEG built by `jpeg()`: right after the JFIF segment. */

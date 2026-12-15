@@ -32,10 +32,10 @@ function bencode(value: Plain): Uint8Array {
   if (Array.isArray(value)) {
     return concat([enc.encode('l'), ...value.map(bencode), enc.encode('e')]);
   }
-  const keys = Object.keys(value).toSorted();
+  const entries = Object.entries(value).toSorted(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   return concat([
     enc.encode('d'),
-    ...keys.flatMap((key) => [bencode(key), bencode(value[key] as Plain)]),
+    ...entries.flatMap(([key, entry]) => [bencode(key), bencode(entry)]),
     enc.encode('e'),
   ]);
 }
@@ -48,7 +48,8 @@ const options = { trackers: true };
 async function rejects(bytes: Uint8Array, message: string) {
   const error = await parseTorrent(bytes).catch((error: unknown) => error);
   expect(error).toBeInstanceOf(ToolError);
-  expect((error as ToolError).message).toBe(message);
+  if (!(error instanceof ToolError)) throw error;
+  expect(error.message).toBe(message);
 }
 
 describe('decodeBencode', () => {
@@ -70,7 +71,7 @@ describe('decodeBencode', () => {
       kind: 'int',
       value: 1,
     });
-    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect('polluted' in {}).toBe(false);
   });
 
   it('rejects truncated and malformed input with the position', () => {
@@ -80,7 +81,9 @@ describe('decodeBencode', () => {
     try {
       decodeBencode(enc.encode('d1:a'));
     } catch (error) {
-      expect((error as ToolError).detail).toBe(s.atByte(4));
+      expect(error).toBeInstanceOf(ToolError);
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.detail).toBe(s.atByte(4));
     }
   });
 

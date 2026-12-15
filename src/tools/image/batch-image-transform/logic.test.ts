@@ -243,12 +243,13 @@ describe('smallestWithRatio', () => {
       { width: 7, height: 3 },
       { width: 1001, height: 999 },
     ]) {
-      for (const ratio of [
+      const ratios: [number, number][] = [
         [1, 1],
         [4, 5],
         [16, 9],
         [2, 1],
-      ] as [number, number][]) {
+      ];
+      for (const ratio of ratios) {
         const out = smallestWithRatio(size, ratio);
         expect(out.width).toBeGreaterThanOrEqual(size.width);
         expect(out.height).toBeGreaterThanOrEqual(size.height);

@@ -340,7 +340,8 @@ describe('the presentation package', () => {
 
   it('declares a content type for every part it writes', () => {
     const parts = deckParts(spec);
-    const types = parts.get('[Content_Types].xml') as string;
+    const types = parts.get('[Content_Types].xml');
+    if (!isString(types)) throw new Error('missing content types');
     for (const name of parts.keys()) {
       if (name === '[Content_Types].xml') continue;
       const extension = name.slice(name.lastIndexOf('.') + 1);
@@ -412,11 +413,15 @@ describe('the presentation package', () => {
     const bytes = await writeDeck({ ...spec, slides, title: hostile });
     const files = unzipSync(bytes);
     for (const name of Object.keys(files)) expect(name).not.toMatch(/evil|\.\./);
-    const slide = strFromU8(files['ppt/slides/slide1.xml'] as Uint8Array);
+    const slideData = files['ppt/slides/slide1.xml'];
+    if (!slideData) throw new Error('missing slide1.xml');
+    const slide = strFromU8(slideData);
     expect(XMLValidator.validate(slide)).toBe(true);
     expect(slide).toContain('descr="Page 1 of &quot;/&gt;&lt;p:sp&gt;&amp;amp; ../../evil.pdf"');
     expect(slide).toContain(`name="${s.pictureName(1)}"`);
-    const core = strFromU8(files['docProps/core.xml'] as Uint8Array);
+    const coreData = files['docProps/core.xml'];
+    if (!coreData) throw new Error('missing core.xml');
+    const core = strFromU8(coreData);
     expect(XMLValidator.validate(core)).toBe(true);
     expect(core).toContain('2026-12-05T09:30:15Z');
     const deck = await openPptx(bytes);
@@ -426,7 +431,8 @@ describe('the presentation package', () => {
   it('counts the slides in the document properties and lists them in order', () => {
     const parts = deckParts(spec);
     expect(parts.get('docProps/app.xml')).toContain('<Slides>3</Slides>');
-    const presentation = parts.get('ppt/presentation.xml') as string;
+    const presentation = parts.get('ppt/presentation.xml');
+    if (!isString(presentation)) throw new Error('missing presentation');
     expect(
       [...presentation.matchAll(/<p:sldId id="(\d+)" r:id="(rId\d+)"/g)].map((m) => m[1]),
     ).toEqual(['256', '257', '258']);
@@ -494,16 +500,20 @@ describe('the package by the format’s own rules (review)', () => {
     others: { width: number; height: number }[],
   ) {
     const slide = slideSize(first);
-    const slides = [first, ...others].map((page, index) => ({
+    const slides: DeckSlide[] = [first, ...others].map((page, index): DeckSlide => ({
       ...slideOf(page, index, first),
-      format: (index % 2 === 0 ? 'png' : 'jpeg') as 'png' | 'jpeg',
+      format: index % 2 === 0 ? 'png' : 'jpeg',
       alt: s.altText(index + 1, 'a\u0001b<&>"\'￾\uD800.pdf'),
     }));
     const files = unzipSync(
       await writeDeck({ slide, slides, title: 'x\u0000<y>', created: CREATED }),
     );
     const names = Object.keys(files);
-    const text = (name: string) => strFromU8(files[name] as Uint8Array);
+    const text = (name: string) => {
+      const data = files[name];
+      if (!data) throw new Error(`missing ${name}`);
+      return strFromU8(data);
+    };
 
     // Every XML part and relationship part is well-formed.
     for (const name of names.filter((name) => /\.(xml|rels)$/.test(name))) {

@@ -501,8 +501,10 @@ describe('bookStructure', () => {
     try {
       requireText(scanned);
     } catch (error) {
-      expect((error as ToolError).message).toBe(s.noText);
-      expect((error as ToolError).detail).toBe(s.noTextHelp);
+      expect(error).toBeInstanceOf(ToolError);
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.message).toBe(s.noText);
+      expect(error.detail).toBe(s.noTextHelp);
     }
     expect(() => requireText([])).toThrow(s.noPages);
   });

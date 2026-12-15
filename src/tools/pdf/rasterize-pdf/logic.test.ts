@@ -18,6 +18,7 @@ describe('planFor', () => {
   });
 
   it('refuses a resolution the engine cannot draw at', () => {
+    // SAFETY: deliberately invalid DPI choice for the test; planFor rejects it.
     expect(() => planFor({ dpi: '9000' as '300', quality: 80 })).toThrow(
       'Choose a resolution between 36 and 600 DPI.',
     );

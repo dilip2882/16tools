@@ -60,6 +60,7 @@ describe('strength and pitch', () => {
   });
 
   it('refuses an unknown voice', () => {
+    // SAFETY: deliberately invalid voice for the test; voiceChain rejects it.
     expect(() => voiceChain({ voice: 'whisper' as Voice, strength: 50 }, RATE)).toThrow(
       'Choose one of the voices in the list.',
     );
@@ -69,6 +70,12 @@ describe('strength and pitch', () => {
 const rms = (channel: Float32Array) =>
   Math.sqrt(channel.reduce((sum, v) => sum + v * v, 0) / channel.length);
 
+const firstChannel = (channels: readonly Float32Array[]): Float32Array => {
+  const channel = channels[0];
+  if (!channel) throw new Error('missing channel');
+  return channel;
+};
+
 const toneAt = (frequency: number) =>
   Float32Array.from(
     { length: RATE },
@@ -77,10 +84,12 @@ const toneAt = (frequency: number) =>
 
 const through = (frequency: number) =>
   rms(
-    runChain(
-      { sampleRate: RATE, channels: [toneAt(frequency)] },
-      voiceChain({ voice: 'radio', strength: 50 }, RATE),
-    ).audio.channels[0] as Float32Array,
+    firstChannel(
+      runChain(
+        { sampleRate: RATE, channels: [toneAt(frequency)] },
+        voiceChain({ voice: 'radio', strength: 50 }, RATE),
+      ).audio.channels,
+    ),
   );
 
 describe('voices', () => {
@@ -94,12 +103,12 @@ describe('voices', () => {
       voiceChain({ voice: 'deep', strength: 50 }, RATE),
     );
     expect(deep.audio.channels[0]?.length).toBe(RATE);
-    expect(frequencyOf(deep.audio.channels[0] as Float32Array)).toBeCloseTo(440 / 2 ** 0.5, -1);
+    expect(frequencyOf(firstChannel(deep.audio.channels))).toBeCloseTo(440 / 2 ** 0.5, -1);
     const high = runChain(
       { sampleRate: RATE, channels: [tone] },
       voiceChain({ voice: 'chipmunk', strength: 0 }, RATE),
     );
-    expect(frequencyOf(high.audio.channels[0] as Float32Array)).toBeCloseTo(440 * 2 ** 0.25, -1);
+    expect(frequencyOf(firstChannel(high.audio.channels))).toBeCloseTo(440 * 2 ** 0.25, -1);
   });
 
   it('every voice at every strength: no NaN, inside full scale, the length it predicts', () => {
@@ -218,9 +227,8 @@ describe('reviewer probes', () => {
     const rate = RATE;
     const input = { sampleRate: rate, channels: [probeTone(400, 1, rate)] };
     const ratio = (voice: Voice, strength: number) =>
-      frequencyOf(
-        runChain(input, voiceChain({ voice, strength }, rate)).audio.channels[0] as Float32Array,
-      ) / 400;
+      frequencyOf(firstChannel(runChain(input, voiceChain({ voice, strength }, rate)).audio.channels)) /
+      400;
     expect(ratio('deep', 0)).toBeCloseTo(0.8409, 1);
     expect(ratio('deep', 100)).toBeCloseTo(0.5946, 1);
     expect(ratio('chipmunk', 100)).toBeCloseTo(1.6818, 1);
@@ -248,6 +256,7 @@ describe('reviewer probes', () => {
     for (const strength of [Number.NaN, Number.POSITIVE_INFINITY, -1, 101, 50.5]) {
       expect(() => voiceChain({ voice: 'deep', strength }, RATE)).toThrow(/strength must be/);
     }
+    // SAFETY: deliberately invalid voice for the test; voiceChain rejects it.
     expect(() => voiceChain({ voice: '__proto__' as Voice, strength: 50 }, RATE)).toThrow(
       /Choose one of the voices/,
     );

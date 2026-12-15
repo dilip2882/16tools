@@ -49,7 +49,11 @@ describe('still GIF output', () => {
       [0, 128, 255, 255],
       [17, 34, 51, 255],
     ];
-    const source = image(5, 3, (x, y) => colours[(x + y) % 3] as Pixel);
+    const source = image(5, 3, (x, y) => {
+      const colour = colours[(x + y) % 3];
+      if (!colour) throw new Error('missing colour');
+      return colour;
+    });
     const { bytes, report } = await encodeStillGif(source, 5, 3, {
       colors: 256,
       dither: 'floyd-steinberg',
@@ -183,8 +187,9 @@ describe('still GIF output', () => {
       error = caughtError;
     }
     expect(error).toBeInstanceOf(ToolError);
-    expect((error as ToolError).message).toBe('This picture is too large to save as a GIF here.');
-    expect((error as ToolError).detail).toBe(
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.message).toBe('This picture is too large to save as a GIF here.');
+    expect(error.detail).toBe(
       'It is 4097 × 300 px; GIF output takes up to 4096 px a side. Resize it first.',
     );
     await expect(

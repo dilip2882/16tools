@@ -258,10 +258,11 @@ describe('Outlook .msg files', () => {
     const head = (await buildMsg({ subject: 'x' })).subarray(0, 512);
     const huge = {
       size: 101 * 1024 * 1024,
-      slice: (start = 0, end = 512) => new Blob([head.subarray(start, end)]),
-      arrayBuffer: () => Promise.reject(new Error('read whole')),
+      slice: (start = 0, end = 512): Blob => new Blob([head.subarray(start, end)]),
+      arrayBuffer: (): Promise<ArrayBuffer> => Promise.reject(new Error('read whole')),
     };
-    expect(await failure(openEmailFile(huge as unknown as Blob))).toBe(
+    // SAFETY: file stand-in; only size and slice are read before the size limit refuses it.
+    expect(await failure(openEmailFile(huge as Blob))).toBe(
       'This message is 101 MB. One message can be at most 100 MB.',
     );
   });

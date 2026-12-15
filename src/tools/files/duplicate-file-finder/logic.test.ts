@@ -13,6 +13,10 @@ import {
   type ScanItem,
 } from './logic';
 
+interface BlobSliceStub {
+  arrayBuffer: () => Promise<ArrayBuffer>;
+}
+
 const enc = new TextEncoder();
 const sha = (text: string) => createHash('sha256').update(enc.encode(text)).digest('hex');
 const all = { skipEmpty: false, skipHidden: false };
@@ -50,10 +54,13 @@ describe('hashBlob', () => {
   });
 
   it('explains a file that cannot be read', async () => {
+    // SAFETY: unreadable file stand-in; only size and slice are read.
     const broken = {
       size: 3,
-      slice: () => ({ arrayBuffer: () => Promise.reject(new Error('gone')) }),
-    } as unknown as Blob;
+      slice: (): BlobSliceStub => ({
+        arrayBuffer: () => Promise.reject(new Error('gone')),
+      }),
+    } as Blob;
     await expect(hashBlob(broken)).rejects.toThrow('This file could not be read.');
   });
 });

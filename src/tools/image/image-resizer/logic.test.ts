@@ -10,7 +10,6 @@ import {
   targetSize,
   type Rect,
   type ResizeOptions,
-  type ShapeFit,
   type Size,
 } from './logic';
 
@@ -275,7 +274,7 @@ describe('placement when the shape differs', () => {
   });
 
   it('equal shapes need neither a crop nor a border, in any mode', () => {
-    for (const fit of ['stretch', 'fill', 'pad'] as ShapeFit[]) {
+    for (const fit of ['stretch', 'fill', 'pad'] as const) {
       expect(placement({ width: 3840, height: 2160 }, hd, fit)).toEqual({
         from: { x: 0, y: 0, width: 3840, height: 2160 },
         to: { x: 0, y: 0, width: 1920, height: 1080 },
@@ -332,7 +331,7 @@ describe('placement when the shape differs', () => {
     ];
     for (const source of sources) {
       for (const target of targets) {
-        for (const fit of ['fill', 'pad'] as ShapeFit[]) {
+        for (const fit of ['fill', 'pad'] as const) {
           const { from, to } = placement(source, target, fit);
           expect(inside(from, source)).toBe(true);
           expect(inside(to, target)).toBe(true);
@@ -375,7 +374,11 @@ describe('placement when the shape differs', () => {
 describe('background', () => {
   const target = { width: 10, height: 10 };
   const to = { x: 0, y: 2, width: 10, height: 6 };
-  const pad = { fit: 'pad' as ShapeFit, padColor: '#123456', transparentPad: false };
+  const pad: Parameters<typeof background>[3] = {
+    fit: 'pad',
+    padColor: '#123456',
+    transparentPad: false,
+  };
 
   it('paints only the borders of a PNG or WebP, in the chosen colour', () => {
     expect(background('image/png', target, to, pad)).toEqual({

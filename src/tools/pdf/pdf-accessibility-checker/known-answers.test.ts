@@ -179,7 +179,9 @@ async function checks(bytes: Uint8Array): Promise<Map<CheckId, Finding>> {
 }
 
 async function statusOf(bytes: Uint8Array, id: CheckId): Promise<Status> {
-  return ((await checks(bytes)).get(id) as Finding).status;
+  const finding = (await checks(bytes)).get(id);
+  if (!finding) throw new Error(`missing finding ${id}`);
+  return finding.status;
 }
 
 const TAGGED = '/MarkInfo << /Marked true >> /Lang (en)';

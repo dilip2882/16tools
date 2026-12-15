@@ -263,8 +263,9 @@ describe('an uploaded picture', () => {
       thrown = error;
     }
     expect(thrown).toBeInstanceOf(ToolError);
-    expect((thrown as ToolError).message).toBe('scan.png is too large for a signature image.');
-    expect((thrown as ToolError).detail).toBe('Choose a picture of 25 MB or less.');
+    if (!(thrown instanceof ToolError)) throw thrown;
+    expect(thrown.message).toBe('scan.png is too large for a signature image.');
+    expect(thrown.detail).toBe('Choose a picture of 25 MB or less.');
   });
 
   it('works on a large picture at 1,600 pixels a side and never enlarges a small one', () => {

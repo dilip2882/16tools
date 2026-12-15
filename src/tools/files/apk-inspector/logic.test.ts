@@ -33,7 +33,11 @@ class Out {
     this.u32(Math.floor(value / 2 ** 32));
   }
   bytes(values: ArrayLike<number>) {
-    for (let index = 0; index < values.length; index++) this.u8(values[index] as number);
+    for (let index = 0; index < values.length; index++) {
+      const value = values[index];
+      if (value === undefined) throw new Error('missing byte');
+      this.u8(value);
+    }
   }
   pad4() {
     while (this.parts.length % 4) this.u8(0);
@@ -174,7 +178,11 @@ function binaryXml(root: El, { utf8 = false, stripNames = false } = {}): Uint8Ar
   map.u16(0x0180);
   map.u16(8);
   map.u32(8 + attrNames.length * 4);
-  for (const name of attrNames) map.u32(ATTR_IDS.get(name) as number);
+  for (const name of attrNames) {
+    const id = ATTR_IDS.get(name);
+    if (id === undefined) throw new Error('missing attribute id');
+    map.u32(id);
+  }
   const mapBytes = map.done();
   const out = new Out();
   out.u16(0x0003);
@@ -363,7 +371,8 @@ async function inspect(bytes: Uint8Array) {
 async function failure(bytes: Uint8Array): Promise<ToolError> {
   const error = await inspect(bytes).catch((error: unknown) => error);
   expect(error).toBeInstanceOf(ToolError);
-  return error as ToolError;
+  if (!(error instanceof ToolError)) throw error;
+  return error;
 }
 
 describe('binary XML', () => {
@@ -538,7 +547,8 @@ describe('review probes', () => {
       return reader(offset, length);
     }, apk.length).catch((error: unknown) => error);
     expect(error).toBeInstanceOf(ToolError);
-    expect((error as ToolError).message).toBe(s.badEntry('AndroidManifest.xml'));
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.message).toBe(s.badEntry('AndroidManifest.xml'));
     expect(largest).toBeLessThan(1024 * 1024);
   });
 

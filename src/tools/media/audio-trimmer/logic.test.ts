@@ -102,8 +102,9 @@ describe('planTrim', () => {
       caught = error;
     }
     expect(caught).toBeInstanceOf(ToolError);
-    expect((caught as ToolError).message).toBe('The start time is past the end of the file.');
-    expect((caught as ToolError).detail).toBe('This file is 1:23.5 long.');
+    if (!(caught instanceof ToolError)) throw caught;
+    expect(caught.message).toBe('The start time is past the end of the file.');
+    expect(caught.detail).toBe('This file is 1:23.5 long.');
     expect(() => planTrim('a.mp3', options({ start: '1:23.5', end: '' }), 83.5)).toThrow(
       'The start time is past the end',
     );

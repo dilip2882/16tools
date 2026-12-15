@@ -37,7 +37,8 @@ async function expectToolError(promise: Promise<unknown>, message: string) {
     (error: unknown) => error,
   );
   expect(error).toBeInstanceOf(ToolError);
-  expect((error as ToolError).message).toBe(message);
+  if (!(error instanceof ToolError)) throw error;
+  expect(error.message).toBe(message);
 }
 
 interface HandEntry {
@@ -416,7 +417,8 @@ describe('readEntry', () => {
     for (let i = dataStart; i < dataStart + entry.compressedSize; i++) bytes[i] = 0xff;
     const error = await readEntry(bytesReader(bytes), bytes.length, entry).catch((error: unknown) => error);
     expect(error).toBeInstanceOf(ToolError);
-    expect([s.corruptData, s.sizeMismatch, s.crcMismatch]).toContain((error as ToolError).message);
+    if (!(error instanceof ToolError)) throw error;
+    expect([s.corruptData, s.sizeMismatch, s.crcMismatch]).toContain(error.message);
   });
 
   it('refuses entries over the preview limit and unknown methods', async () => {

@@ -1,5 +1,5 @@
 import { crc32, deflateSync } from 'node:zlib';
-import { PDFDocument, PDFName, PDFRawStream, StandardFonts, degrees } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFRawStream, StandardFonts, degrees, type PDFObject } from 'pdf-lib';
 import { describe, expect, it, vi } from 'vitest';
 import { openPdf, savePdf } from '@/engines/pdf-pages';
 import { extractPdfText } from '@/engines/pdf-text';
@@ -109,11 +109,21 @@ function line(
 
 const LETTER: PageView = { box: { x: 0, y: 0, width: 612, height: 792 }, rotation: 0, scale: 2 };
 
+const WORD_KEYS: readonly (keyof InvisibleWord)[] = ['text', 'x', 'y', 'angle', 'width', 'height'];
+const isWordKey = (key: string): key is keyof InvisibleWord => WORD_KEYS.some((name) => name === key);
+
+function pair(values: number[]): [number, number] {
+  const [x, y] = values;
+  if (x === undefined || y === undefined) throw new Error('missing point');
+  return [x, y];
+}
+
 function close(word: InvisibleWord | undefined, expected: Partial<InvisibleWord>) {
   expect(word).toBeDefined();
   for (const [key, value] of Object.entries(expected)) {
-    if (isNumber(value)) expect(word?.[key as keyof InvisibleWord]).toBeCloseTo(value, 6);
-    else expect(word?.[key as keyof InvisibleWord]).toBe(value);
+    if (!isWordKey(key)) throw new Error(`unexpected word key ${key}`);
+    if (isNumber(value)) expect(word?.[key]).toBeCloseTo(value, 6);
+    else expect(word?.[key]).toBe(value);
   }
 }
 
@@ -688,8 +698,8 @@ describe('placement, checked against pdf.js’s own view of the page', () => {
           const item = items.find((candidate) => candidate.str.startsWith(start));
           expect(item).toBeDefined();
           const [a = 0, b = 0, , , e = 0, f = 0] = item?.transform ?? [];
-          const [x, y] = port.convertToViewportPoint(e, f) as [number, number];
-          const [x2, y2] = port.convertToViewportPoint(e + a, f + b) as [number, number];
+          const [x, y] = pair(port.convertToViewportPoint(e, f));
+          const [x2, y2] = pair(port.convertToViewportPoint(e + a, f + b));
           return { x, y, dx: x2 - x, dy: y2 - y, width: (item?.width ?? 0) * plan.scale };
         };
         const ledger = found('Ledger');
@@ -714,15 +724,15 @@ describe('signed files', () => {
   type Context = PDFDocument['context'];
   /** A one-page PDF whose form holds the fields `build` makes, read back as a file. */
   async function withForm(
-    build: (context: Context) => unknown[],
-    extra: Record<string, unknown> = {},
+    build: (context: Context) => PDFObject[],
+    extra: Record<string, string | number | boolean | null | undefined> = {},
   ) {
     const document = await PDFDocument.create();
     document.addPage([200, 200]);
     const { context } = document;
     document.catalog.set(
       PDFName.of('AcroForm'),
-      context.obj({ Fields: build(context), ...extra } as Parameters<Context['obj']>[0]),
+      context.obj({ Fields: build(context), ...extra }),
     );
     return openPdf(await document.save());
   }

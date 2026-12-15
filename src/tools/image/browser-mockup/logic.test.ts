@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { defaultValues } from '@/lib/fields';
 import { planFrame } from '@/engines/screenshot-frame';
 import { describeFrame, fileName, frameLook, frameOptions, sampleSize } from './logic';
-import { fields, type Options } from './options';
+import { fields } from './options';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const kinds = ['browser', 'mac', 'windows', 'phone', 'laptop'] as const;
 
 describe('browser mockup options', () => {

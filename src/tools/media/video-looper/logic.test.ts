@@ -1,4 +1,5 @@
 import { bytesSource } from '@/engines/media-container';
+import { arrayBufferView } from '@/lib/bytes';
 import {
   demux,
   NO_CAPABILITIES,
@@ -118,7 +119,7 @@ describe('a repeat, run for real on samples that need no decoding', () => {
     expect(plan.outputDuration).toBeCloseTo(6, 6);
     expect(texts(describePlan(plan, input.facts).sections)).toEqual([s.lossless]);
     const parts = await runPlan(source, input.facts, input, plan);
-    const bytes = new Uint8Array(await new Blob(parts as BlobPart[]).arrayBuffer());
+    const bytes = new Uint8Array(await new Blob(parts.map(arrayBufferView)).arrayBuffer());
     const output = await demux(bytesSource(bytes));
     expect(output.facts.duration).toBeCloseTo(6, 2);
     expect(output.video?.table.count).toBe(150);
@@ -210,8 +211,9 @@ describe('a browser without WebCodecs (review)', () => {
       error = caughtError;
     }
     expect(error).toBeInstanceOf(ToolError);
-    expect((error as ToolError).message).toBe(s.boomerangNeedsCodecs);
-    expect((error as ToolError).detail).toBe(s.repeatStillWorks);
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.message).toBe(s.boomerangNeedsCodecs);
+    expect(error.detail).toBe(s.repeatStillWorks);
     // And a fast repeat of the same file plans without any codec.
     expect(planLoop(input.facts, options({ end: '2' }), NO_CAPABILITIES).lossless).toBe(true);
   });

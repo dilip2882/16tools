@@ -173,9 +173,15 @@ const base = (
   overrides: Partial<SizeAnalysis['totals']>,
   structureBytes = 1000,
 ): SizeAnalysis => {
-  const totals = Object.fromEntries(
-    CATEGORIES.map((category) => [category, { bytes: 0, count: 0 }]),
-  ) as SizeAnalysis['totals'];
+  const totals: SizeAnalysis['totals'] = {
+    images: { bytes: 0, count: 0 },
+    fonts: { bytes: 0, count: 0 },
+    content: { bytes: 0, count: 0 },
+    forms: { bytes: 0, count: 0 },
+    attachments: { bytes: 0, count: 0 },
+    metadata: { bytes: 0, count: 0 },
+    otherStreams: { bytes: 0, count: 0 },
+  };
   Object.assign(totals, overrides);
   const streams = Object.values(totals).reduce((sum, item) => sum + item.bytes, 0);
   return {

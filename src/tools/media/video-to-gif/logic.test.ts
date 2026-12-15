@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { lastFrameTime } from '@/engines/video-frames';
 import { defaultValues } from '@/lib/fields';
 import { estimateGifBytes, frameDelays, gifName, LARGE_BYTES, planGif } from './logic';
-import { fields, type Options } from './options';
+import { fields } from './options';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const hd = { duration: 60, width: 1920, height: 1080 };
 
 describe('frameDelays', () => {

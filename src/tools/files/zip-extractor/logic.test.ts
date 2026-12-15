@@ -5,7 +5,7 @@ import { ToolError } from '@/lib/errors';
 import { decodeEntryName, extractZip, isClutter, safeEntryPath } from './logic';
 
 /** Calls made to the parts of fflate that start workers of their own. */
-const workerCalls = vi.hoisted(() => [] as string[]);
+const workerCalls = vi.hoisted((): string[] => []);
 
 function recorded<Args extends unknown[], Result>(name: string, call: (...args: Args) => Result) {
   return (...args: Args): Result => {

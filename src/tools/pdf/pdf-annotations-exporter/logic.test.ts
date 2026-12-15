@@ -303,6 +303,7 @@ function fakePdf(pages: unknown[][]) {
     })),
     loadingTask: { destroy },
   };
+  // SAFETY: test double for the opened PDF document; only the members readAnnotations reads are present.
   vi.mocked(openPdf).mockResolvedValueOnce(document as never);
   return { document, destroy };
 }

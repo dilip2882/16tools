@@ -138,7 +138,8 @@ describe('requestFor', () => {
       requestFor(facts(640, 360), options({ size: '1080' }));
     } catch (error) {
       expect(error).toBeInstanceOf(ToolError);
-      expect((error as ToolError).detail).toBe(s.alreadySmallerDetail);
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.detail).toBe(s.alreadySmallerDetail);
     }
   });
 

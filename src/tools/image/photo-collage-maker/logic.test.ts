@@ -19,7 +19,7 @@ import {
 import meta from './meta';
 import { fields, type Options } from './options';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const opts = (patch: Partial<Options> = {}): Options => ({
   ...defaults,
   spacing: 0,

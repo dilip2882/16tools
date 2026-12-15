@@ -730,8 +730,9 @@ describe('trackError', () => {
       expect(refusal).toBeInstanceOf(ToolError);
       const error = trackError(refusal);
       expect(error).toBeInstanceOf(ToolError);
-      expect((error as ToolError).message).toBe(s.overBudget(8));
-      expect((error as ToolError).message).not.toContain('23');
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.message).toBe(s.overBudget(8));
+      expect(error.message).not.toContain('23');
     }
   });
 

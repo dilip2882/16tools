@@ -161,6 +161,33 @@ function parseSvg(svg: string) {
   return { width: Number(root![1]), height: Number(root![2]), viewBox: root![3]!, groups };
 }
 
+function pair(values: number[]): [number, number] {
+  const [a, b] = values;
+  if (a === undefined || b === undefined) throw new Error('missing path values');
+  return [a, b];
+}
+function quad(values: number[]): [number, number, number, number] {
+  const [a, b, c, d] = values;
+  if (a === undefined || b === undefined || c === undefined || d === undefined) {
+    throw new Error('missing path values');
+  }
+  return [a, b, c, d];
+}
+function sextet(values: number[]): [number, number, number, number, number, number] {
+  const [a, b, c, d, e, f] = values;
+  if (
+    a === undefined ||
+    b === undefined ||
+    c === undefined ||
+    d === undefined ||
+    e === undefined ||
+    f === undefined
+  ) {
+    throw new Error('missing path values');
+  }
+  return [a, b, c, d, e, f];
+}
+
 /** A subpath as a closed polygon, each curve cut into straight pieces. */
 function flatten(subpath: Command[], pieces = 12): [number, number][] {
   const points: [number, number][] = [];
@@ -168,10 +195,10 @@ function flatten(subpath: Command[], pieces = 12): [number, number][] {
   let y = 0;
   for (const { letter, values } of subpath) {
     if (letter === 'M' || letter === 'L') {
-      [x, y] = values as [number, number];
+      [x, y] = pair(values);
       points.push([x, y]);
     } else if (letter === 'C') {
-      const [ax, ay, bx, by, ex, ey] = values as [number, number, number, number, number, number];
+      const [ax, ay, bx, by, ex, ey] = sextet(values);
       for (let step = 1; step <= pieces; step += 1) {
         const t = step / pieces;
         const u = 1 - t;
@@ -860,18 +887,8 @@ describe('curves', () => {
     expect(curve.on.slice(-2)).toEqual(curve.on.slice(0, 2));
     // Every point along every curve is within a pixel of the true circle.
     for (let piece = 0; piece < pieces; piece += 1) {
-      const [x0, y0, x3, y3] = curve.on.slice(piece * 2, piece * 2 + 4) as [
-        number,
-        number,
-        number,
-        number,
-      ];
-      const [x1, y1, x2, y2] = curve.control.slice(piece * 4, piece * 4 + 4) as [
-        number,
-        number,
-        number,
-        number,
-      ];
+      const [x0, y0, x3, y3] = quad(curve.on.slice(piece * 2, piece * 2 + 4));
+      const [x1, y1, x2, y2] = quad(curve.control.slice(piece * 4, piece * 4 + 4));
       for (let step = 0; step <= 10; step += 1) {
         const t = step / 10;
         const u = 1 - t;
@@ -1526,15 +1543,16 @@ describe('traceImage: empty and hostile input', () => {
     const result = traceImage(donutOnWhite, wild);
     expect(result.colors).toEqual(['#ffffff', hexOf(RED)]);
     parseSvg(result.svg);
+    // SAFETY: deliberately malformed values for the test; traceImage brings them back in range.
     const strange = {
       ...DEFAULTS,
-      mode: 'bw',
-      threshold: '128',
-      invert: 'yes',
-      smoothing: null,
-      detail: undefined,
+      mode: 'bw' as const,
+      threshold: '128' as never,
+      invert: 'yes' as never,
+      smoothing: null as never,
+      detail: undefined as never,
       speckle: Number.POSITIVE_INFINITY,
-    } as unknown as Options;
+    };
     expect(allPaths(traceImage(square, strange).svg).map((path) => path.d)).toEqual([
       'M8 8L24 8L24 24L8 24Z',
     ]);

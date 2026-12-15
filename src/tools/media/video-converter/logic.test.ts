@@ -11,6 +11,7 @@ import {
   type Capabilities,
   type SourceFacts,
 } from '@/engines/video-transcode';
+import { arrayBufferView } from '@/lib/bytes';
 import type { ReadoutSection } from '@/lib/readout';
 import { describe, expect, it } from 'vitest';
 import {
@@ -164,7 +165,7 @@ describe('the lossless path', () => {
     const plan = planJob(input.facts, requestFor(options()), NO_CAPABILITIES);
     const parts = await runPlan(source, input.facts, input, plan);
     const output = await demux(
-      bytesSource(new Uint8Array(await new Blob(parts as BlobPart[]).arrayBuffer())),
+      bytesSource(new Uint8Array(await new Blob(parts.map(arrayBufferView)).arrayBuffer())),
     );
     expect(output.video?.table.count).toBe(12);
     expect(output.facts.video?.family).toBe('avc');

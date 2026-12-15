@@ -24,13 +24,19 @@ import { makeSlideshow } from './render';
 
 const base: Options = defaultValues(fields);
 const file = () => new File([new Uint8Array(4)], 'slide.jpg', { type: 'image/jpeg' });
-const fakeFrame = () =>
-  ({
+const fakeFrame = (): CanvasRenderingContext2D => {
+  const frame: Pick<
+    CanvasRenderingContext2D,
+    'globalAlpha' | 'fillStyle' | 'fillRect' | 'drawImage'
+  > = {
     globalAlpha: 1,
-    fillStyle: '',
+    fillStyle: 'black',
     fillRect: vi.fn(),
     drawImage: vi.fn(),
-  }) as unknown as CanvasRenderingContext2D;
+  };
+  // SAFETY: test double for a canvas context; only the drawing calls the render makes are used.
+  return frame as CanvasRenderingContext2D;
+};
 
 beforeEach(() => {
   decodeBitmapMock.mockReset();
@@ -69,7 +75,8 @@ describe('makeSlideshow cancellation', () => {
     const close = vi.fn();
     decodeBitmapMock.mockImplementation(async () => {
       controller.abort(new DOMException('Aborted', 'AbortError'));
-      return { width: 100, height: 100, close } as unknown as ImageBitmap;
+      // SAFETY: test double for a decoded bitmap; only width, height and close are read.
+      return { width: 100, height: 100, close: (): void => { close(); } } as ImageBitmap;
     });
     renderVideoMock.mockImplementation(
       async (opts: { draw: (ctx: CanvasRenderingContext2D, time: number) => Promise<void> }) => {

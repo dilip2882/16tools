@@ -74,7 +74,7 @@ async function build(spec: Spec = {}): Promise<Uint8Array> {
       Height: 1,
       BitsPerComponent: 8,
       ColorSpace: 'DeviceGray',
-    } as never),
+    }),
   );
   for (const [index, page] of pages.entries()) {
     page.node.setFontDictionary(PDFName.of('F1'), font);
@@ -107,7 +107,7 @@ async function build(spec: Spec = {}): Promise<Uint8Array> {
     const xmp = `<x:xmpmeta><rdf:RDF><rdf:Description pdfuaid:part="${spec.pdfua}"/></rdf:RDF></x:xmpmeta>`;
     catalog.set(
       PDFName.of('Metadata'),
-      context.register(context.stream(latin1(xmp), { Type: 'Metadata', Subtype: 'XML' } as never)),
+      context.register(context.stream(latin1(xmp), { Type: 'Metadata', Subtype: 'XML' })),
     );
   }
   if (spec.outline) {
@@ -152,10 +152,30 @@ async function build(spec: Spec = {}): Promise<Uint8Array> {
 
 async function findings(spec: Spec): Promise<Record<CheckId, Finding>> {
   const list = runChecks(await inspectAccessibility(await build(spec)));
-  return Object.fromEntries(list.map((finding) => [finding.id, finding])) as Record<
-    CheckId,
-    Finding
-  >;
+  const byId = new Map(list.map((finding) => [finding.id, finding]));
+  const get = (id: CheckId): Finding => {
+    const finding = byId.get(id);
+    if (!finding) throw new Error(`missing finding ${id}`);
+    return finding;
+  };
+  return {
+    tagged: get('tagged'),
+    roles: get('roles'),
+    language: get('language'),
+    title: get('title'),
+    displayTitle: get('displayTitle'),
+    figures: get('figures'),
+    images: get('images'),
+    text: get('text'),
+    linked: get('linked'),
+    tabs: get('tabs'),
+    headings: get('headings'),
+    tables: get('tables'),
+    fonts: get('fonts'),
+    bookmarks: get('bookmarks'),
+    pdfua: get('pdfua'),
+    encryption: get('encryption'),
+  };
 }
 
 const statuses = (record: Record<CheckId, Finding>) =>
@@ -535,7 +555,8 @@ describe('checkPdf', () => {
       (error: unknown) => error,
     );
     expect(error).toBeInstanceOf(ToolError);
-    expect((error as ToolError).message).toBe('This PDF is too damaged to read its structure.');
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.message).toBe('This PDF is too damaged to read its structure.');
   });
 
   it('refuses a file that is not a PDF', async () => {

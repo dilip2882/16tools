@@ -136,7 +136,8 @@ describe('documentHtml', () => {
         throw new Error('expected a refusal');
       } catch (error) {
         expect(error).toBeInstanceOf(ToolError);
-        expect((error as ToolError).message).toBe('This PDF has no text to convert.');
+        if (!(error instanceof ToolError)) throw error;
+        expect(error.message).toBe('This PDF has no text to convert.');
       }
     }
   });

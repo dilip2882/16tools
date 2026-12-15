@@ -18,7 +18,8 @@ function message(run: () => unknown): string {
     run();
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    return (error as ToolError).message;
+    if (!(error instanceof ToolError)) throw error;
+    return error.message;
   }
   throw new Error('expected a ToolError');
 }

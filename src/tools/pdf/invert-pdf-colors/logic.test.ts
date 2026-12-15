@@ -60,6 +60,7 @@ describe('planFor', () => {
   });
 
   it('refuses a resolution out of range', () => {
+    // SAFETY: deliberately invalid DPI choice for the test; planFor rejects it.
     expect(() => planFor({ ...base, dpi: '1000' as '150' })).toThrow('between 36 and 600 DPI');
   });
 });

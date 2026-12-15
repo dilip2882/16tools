@@ -54,7 +54,7 @@ function Host({ start = START }: { start?: Table }) {
 }
 
 beforeEach(() => {
-  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   changes.length = 0;
   container = document.createElement('div');
   document.body.append(container);

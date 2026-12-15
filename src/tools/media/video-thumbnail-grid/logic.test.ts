@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { lastFrameTime } from '@/engines/video-frames';
 import { defaultValues } from '@/lib/fields';
 import { planSheet } from './logic';
-import { fields, type Options } from './options';
+import { fields } from './options';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const hd = { duration: 60, width: 1920, height: 1080 };
 const file = { name: 'holiday.mp4', size: 52_428_800 };
 const roomy = 100_000_000;

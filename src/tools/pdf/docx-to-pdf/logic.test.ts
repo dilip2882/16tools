@@ -14,7 +14,7 @@ import {
 } from 'docx';
 import { zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { composePdf, type Block } from '@/engines/pdf-compose';
+import { composePdf } from '@/engines/pdf-compose';
 import { defaultValues } from '@/lib/fields';
 import {
   describeDocx,
@@ -25,9 +25,9 @@ import {
   pdfName,
   setupFor,
 } from './logic';
-import { fields, type Options } from './options';
+import { fields } from './options';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const loadFont = async (name: string) =>
   new Uint8Array(await readFile(`node_modules/pdfjs-dist/standard_fonts/${name}`));
 
@@ -99,11 +99,13 @@ describe('docxBlocks', () => {
       'table',
       'image',
     ]);
-    const paragraph = blocks[1] as Extract<Block, { type: 'paragraph' }>;
+    const paragraph = blocks[1];
+    if (paragraph?.type !== 'paragraph') throw new Error('missing paragraph');
     expect(paragraph.inlines).toContainEqual({ text: 'bold', bold: true });
     expect(paragraph.inlines).toContainEqual({ text: 'italic', italic: true });
     expect(paragraph.inlines).toContainEqual({ text: 'link', link: 'https://example.com' });
-    const table = blocks[3] as Extract<Block, { type: 'table' }>;
+    const table = blocks[3];
+    if (table?.type !== 'table') throw new Error('missing table');
     expect(table.rows.flat().map((cell) => cell.map((run) => run.text).join(''))).toEqual([
       'Item',
       'Cost',

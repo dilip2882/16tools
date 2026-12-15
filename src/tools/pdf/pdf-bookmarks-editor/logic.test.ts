@@ -4,8 +4,7 @@ import {
   PDFDocument,
   PDFHexString,
   PDFName,
-  type PDFNumber,
-  type PDFRef,
+  PDFNumber,
 } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { ToolError } from '@/lib/errors';
@@ -65,8 +64,10 @@ async function handMade(options: { loop?: boolean } = {}): Promise<Uint8Array> {
   const pages = [pdf.addPage([600, 800]), pdf.addPage([600, 800]), pdf.addPage([600, 800])];
   const context = pdf.context;
   const rootRef = context.nextRef();
-  const refs = [context.nextRef(), context.nextRef(), context.nextRef(), context.nextRef()];
-  const [a, b, c, d] = refs as [PDFRef, PDFRef, PDFRef, PDFRef];
+  const a = context.nextRef();
+  const b = context.nextRef();
+  const c = context.nextRef();
+  const d = context.nextRef();
   const names = context.obj({
     Dests: context.obj({
       Names: [PDFHexString.fromText('chapter-two'), context.obj([pages[1]!.ref, 'Fit'])],
@@ -180,12 +181,12 @@ describe('writeOutline', () => {
     // Counts follow the specification: visible descendants, negative when closed.
     const pdf = await PDFDocument.load(bytes);
     const root = pdf.catalog.lookup(PDFName.of('Outlines'), PDFDict);
-    expect((root.lookup(PDFName.of('Count')) as PDFNumber).asNumber()).toBe(6);
+    expect(root.lookup(PDFName.of('Count'), PDFNumber).asNumber()).toBe(6);
     const first = root.lookup(PDFName.of('First'), PDFDict);
     const partOne = first.lookup(PDFName.of('Next'), PDFDict);
-    expect((partOne.lookup(PDFName.of('Count')) as PDFNumber).asNumber()).toBe(3);
+    expect(partOne.lookup(PDFName.of('Count'), PDFNumber).asNumber()).toBe(3);
     const partTwo = partOne.lookup(PDFName.of('Next'), PDFDict);
-    expect((partTwo.lookup(PDFName.of('Count')) as PDFNumber).asNumber()).toBe(-1);
+    expect(partTwo.lookup(PDFName.of('Count'), PDFNumber).asNumber()).toBe(-1);
     expect(partTwo.lookup(PDFName.of('Next'))).toBeUndefined();
     const dest = partTwo.lookup(PDFName.of('Dest'), PDFArray);
     expect(dest.get(0)).toBe(pdf.getPage(3).ref);
@@ -195,7 +196,10 @@ describe('writeOutline', () => {
   it('keeps targets it was not asked to change, and drops deleted titles', async () => {
     const original = await handMade();
     const outline = await readOutline(original);
-    const [intro, chapter, , website] = outline.entries as [Entry, Entry, Entry, Entry];
+    const intro = outline.entries[0];
+    const chapter = outline.entries[1];
+    const website = outline.entries[3];
+    if (!intro || !chapter || !website) throw new Error('missing entries');
     const edited = [
       { ...website, title: 'Our site' },
       { ...intro },

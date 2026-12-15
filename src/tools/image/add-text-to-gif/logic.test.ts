@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { composeGif, readGif } from '@/engines/gif-decode';
+import { composeGif, readGif, type GifFrame } from '@/engines/gif-decode';
 import { ToolError } from '@/lib/errors';
 import {
   addTextToGif,
@@ -179,7 +179,8 @@ async function expectToolError(run: () => unknown, message: string) {
     await run();
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    expect((error as Error).message).toBe(message);
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.message).toBe(message);
     return;
   }
   throw new Error('expected a ToolError');
@@ -426,12 +427,8 @@ describe('hostile input', () => {
       })),
     });
     await expectToolError(() => readEditableGif(heavy), s.tooMuch(400, 300, 300, 30));
-    expect(() =>
-      checkBudget({ width: 1000, height: 1000, frames: Array(30), capped: false } as never),
-    ).not.toThrow();
-    expect(() =>
-      checkBudget({ width: 1000, height: 1000, frames: Array(31), capped: false } as never),
-    ).toThrow(ToolError);
+    expect(() => checkBudget(gif(30, 1000, 1000))).not.toThrow();
+    expect(() => checkBudget(gif(31, 1000, 1000))).toThrow(ToolError);
     expect(MAX_TOTAL_PIXELS).toBe(30_000_000);
   });
 
@@ -979,11 +976,26 @@ function worstDifference(actual: number[][], expected: number[][]): number {
 const frames = (n: number) =>
   Array.from({ length: n }, () => ({ x: 0, y: 0, w: 1, h: 1, pixels: [n % 2], delayCs: 4 }));
 
+const emptyFrame: GifFrame = {
+  index: 0,
+  left: 0,
+  top: 0,
+  width: 1,
+  height: 1,
+  delayMs: 0,
+  disposal: 0,
+  transparentIndex: null,
+  interlaced: false,
+  palette: new Uint8Array(),
+  localPalette: false,
+  minCodeSize: 2,
+  data: new Uint8Array(),
+};
 const gif = (frames: number, width: number, height: number) => ({
   width,
   height,
   capped: false,
-  frames: Array.from({ length: frames }, () => null) as never[],
+  frames: Array.from({ length: frames }, () => emptyFrame),
 });
 
 const make = (n: number) =>

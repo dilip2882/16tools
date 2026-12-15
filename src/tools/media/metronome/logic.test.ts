@@ -144,7 +144,7 @@ describe('tapTempo', () => {
 
   it('keeps only the last eight taps', () => {
     const slow = [0, 1000, 2000, 3000];
-    let state = { taps: slow, bpm: null as number | null };
+    let state = { ...tapTempo([], 0), taps: slow };
     let t = 3000;
     for (let i = 0; i < 8; i++) {
       t += 500;

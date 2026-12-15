@@ -101,8 +101,9 @@ describe('planExtraction', () => {
       expect.unreachable();
     } catch (error) {
       expect(error).toBeInstanceOf(ToolError);
-      expect((error as ToolError).message).toBe('The start time is past the end of the video.');
-      expect((error as ToolError).detail).toBe('This video is 1:15 long.');
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.message).toBe('The start time is past the end of the video.');
+      expect(error.detail).toBe('This video is 1:15 long.');
     }
     // An unknown or broken duration is not held against the start time.
     expect(() => planExtraction('a.mp4', options({ start: '90' }), Number.NaN)).not.toThrow();

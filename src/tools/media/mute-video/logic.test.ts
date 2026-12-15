@@ -1,4 +1,5 @@
 import { bytesSource } from '@/engines/media-container';
+import { arrayBufferView } from '@/lib/bytes';
 import {
   demux,
   NO_CAPABILITIES,
@@ -65,7 +66,7 @@ describe('mute-video', () => {
     expect(plan.lossless).toBe(true);
     expect(plan.audio).toEqual({ mode: 'drop', why: 'asked' });
     const parts = await runPlan(source, input.facts, input, plan);
-    const bytes = new Uint8Array(await new Blob(parts as BlobPart[]).arrayBuffer());
+    const bytes = new Uint8Array(await new Blob(parts.map(arrayBufferView)).arrayBuffer());
     const output = await demux(bytesSource(bytes));
     expect(output.facts.audio).toBeNull();
     expect(output.facts.video?.rotation).toBe(90); // the turn is carried over

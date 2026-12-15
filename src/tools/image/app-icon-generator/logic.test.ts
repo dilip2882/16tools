@@ -29,10 +29,10 @@ describe('iOS icon set', () => {
   });
 
   it('writes a Contents.json Xcode reads, every filename matching a file in the zip', () => {
-    const json = JSON.parse(contentsJson()) as {
+    const json: {
       images: { filename: string; idiom: string; scale: string; size: string }[];
       info: { author: string; version: number };
-    };
+    } = JSON.parse(contentsJson());
     expect(json.info).toEqual({ author: 'xcode', version: 1 });
     expect(json.images[0]).toEqual({
       filename: 'icon-40.png',

@@ -6,7 +6,7 @@ import {
   PDFDocument,
   PDFName,
   PDFRawStream,
-  type PDFRef,
+  PDFRef,
   StandardFonts,
   rgb,
 } from 'pdf-lib';
@@ -31,7 +31,8 @@ async function colorPdf(): Promise<Uint8Array> {
 function lastContent(document: PDFDocument, index: number): string {
   const contents = document.getPage(index).node.Contents();
   if (!(contents instanceof PDFArray)) throw new Error('expected an array of streams');
-  const ref = contents.get(contents.size() - 1) as PDFRef;
+  const ref = contents.get(contents.size() - 1);
+  if (!(ref instanceof PDFRef)) throw new Error('expected a ref');
   const stream = document.context.lookup(ref);
   if (!(stream instanceof PDFRawStream)) throw new Error('expected a stream');
   const filtered = stream.dict.get(PDFName.of('Filter'));

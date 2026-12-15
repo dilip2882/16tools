@@ -23,6 +23,7 @@ import { fields } from './options';
 type Rgba = [number, number, number, number];
 const WHITE: Rgba = [255, 255, 255, 255];
 const BLACK: Rgba = [0, 0, 0, 255];
+const rgba = (r: number, g: number, b: number, a: number): Rgba => [r, g, b, a];
 
 /** A page of pixels, filled, with rectangles painted on it. */
 function page(
@@ -61,7 +62,7 @@ describe('measureInk: what a page drawn at RENDER_SIDE shows', () => {
   });
 
   it('a line of mid-grey text is ink, though no pixel of it reaches its full grey', () => {
-    const line = { x: 40, y: 30, w: 200, h: 4, color: [194, 194, 194, 255] as Rgba, every: 2 };
+    const line = { x: 40, y: 30, w: 200, h: 4, color: rgba(194, 194, 194, 255), every: 2 };
     const measure = measureInk(page(A4_WIDTH, A4_HEIGHT, WHITE, line), A4_WIDTH, A4_HEIGHT);
     expect(measure.ink).toBeGreaterThan(0);
     expect(isBlank(measure, DEFAULT)).toBe(false);
@@ -74,14 +75,14 @@ describe('measureInk: what a page drawn at RENDER_SIDE shows', () => {
       y: 40 + index * 35,
       w: 1,
       h: 1,
-      color: [70, 70, 70, 255] as Rgba,
+      color: rgba(70, 70, 70, 255),
     }));
     const showThrough = {
       x: 30,
       y: 60,
       w: 280,
       h: 380,
-      color: [212, 210, 206, 255] as Rgba,
+      color: rgba(212, 210, 206, 255),
       every: 5,
     };
     const measure = measureInk(
@@ -124,7 +125,7 @@ describe('measureInk: known pages', () => {
   });
 
   it('light grey scanner noise is not ink', () => {
-    const noise = { x: 0, y: 0, w: 200, h: 300, color: [228, 226, 224, 255] as Rgba, every: 7 };
+    const noise = { x: 0, y: 0, w: 200, h: 300, color: rgba(228, 226, 224, 255), every: 7 };
     const measure = measureInk(page(200, 300, WHITE, noise), 200, 300);
     expect(measure.ink).toBe(0);
     expect(isBlank(measure, 0)).toBe(true);
@@ -149,7 +150,7 @@ describe('measureInk: known pages', () => {
   });
 
   it('a page with only a faint watermark counts as blank', () => {
-    const watermark = { x: 20, y: 100, w: 160, h: 80, color: [215, 215, 215, 255] as Rgba };
+    const watermark = { x: 20, y: 100, w: 160, h: 80, color: rgba(215, 215, 215, 255) };
     const measure = measureInk(page(200, 300, WHITE, watermark), 200, 300);
     expect(measure.ink).toBe(0);
     expect(isBlank(measure, DEFAULT)).toBe(true);
@@ -181,13 +182,13 @@ describe('measureInk: known pages', () => {
   });
 
   it('strong colour on paper is ink, even when it is light', () => {
-    const highlight = { x: 0, y: 0, w: 10, h: 2, color: [255, 255, 0, 255] as Rgba };
+    const highlight = { x: 0, y: 0, w: 10, h: 2, color: rgba(255, 255, 0, 255) };
     expect(measureInk(page(10, 10, WHITE, highlight), 10, 10).ink).toBeCloseTo(0.2, 12);
   });
 
   it('measures against grey paper, not against white', () => {
     const grey: Rgba = [200, 200, 200, 255];
-    const text = { x: 0, y: 0, w: 10, h: 1, color: [30, 30, 30, 255] as Rgba };
+    const text = { x: 0, y: 0, w: 10, h: 1, color: rgba(30, 30, 30, 255) };
     const measure = measureInk(page(10, 10, grey, text), 10, 10);
     expect(measure.paper).toEqual({ r: 200, g: 200, b: 200 });
     expect(measure.background).toBe('paper');

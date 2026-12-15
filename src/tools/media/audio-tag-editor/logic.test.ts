@@ -1,6 +1,7 @@
 import { parseBuffer } from 'music-metadata';
 import { describe, expect, it } from 'vitest';
 import { isToolError } from '@/lib/errors';
+import { arrayBufferView } from '@/lib/bytes';
 import { MAX_FRAMES, convertFrame, readFrames } from './id3';
 import {
   EMPTY_FIELDS,
@@ -61,7 +62,9 @@ const AUDIO = silentMp3(40);
 
 function file(...parts: (Uint8Array | number[])[]): Blob {
   return new Blob(
-    parts.map((p) => (p instanceof Uint8Array ? p : Uint8Array.from(p))) as BlobPart[],
+    parts.map((p) =>
+      arrayBufferView(p instanceof Uint8Array ? p : Uint8Array.from(p)),
+    ),
   );
 }
 
@@ -87,7 +90,8 @@ async function message(promise: Promise<unknown>): Promise<string> {
     await promise;
   } catch (error) {
     expect(isToolError(error)).toBe(true);
-    return (error as Error).message;
+    if (!isToolError(error)) throw error;
+    return error.message;
   }
   throw new Error('expected a ToolError');
 }
@@ -646,8 +650,7 @@ describe('saveMp3', () => {
     expect(native.find((t) => t.id === 'TXXX:MOOD')?.value).toBe('calme');
     expect(native.find((t) => t.id === 'TSOP')?.value).toBe('Beatles, The');
     expect(native.find((t) => t.id === 'WOAR')?.value).toBe('https://example.org/');
-    const chap = native.find((t) => t.id === 'CHAP')?.value as
-      { frames?: Map<string, unknown> } | undefined;
+    const chap = native.find((t) => t.id === 'CHAP')?.value;
     expect(chap).toBeDefined();
 
     // The chapter's own title was converted too, from UTF-8 to UTF-16 with a byte-order mark.
@@ -1045,7 +1048,8 @@ const fail = (data: Uint8Array) => {
     readCover(data);
   } catch (error) {
     expect(isToolError(error)).toBe(true);
-    return (error as Error).message;
+    if (!isToolError(error)) throw error;
+    return error.message;
   }
   throw new Error('expected a ToolError');
 };

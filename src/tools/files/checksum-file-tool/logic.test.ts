@@ -23,6 +23,10 @@ import {
 import { s } from './strings';
 import { isFunction } from '@/lib/guards';
 
+interface BlobSliceStub {
+  arrayBuffer: () => Promise<ArrayBuffer>;
+}
+
 const NODE_NAME: Record<AlgorithmId, string> = {
   md5: 'md5',
   sha1: 'sha1',
@@ -39,7 +43,8 @@ async function messageOf(promise: Promise<unknown> | (() => unknown)): Promise<s
     await (isFunction(promise) ? promise() : promise);
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    return (error as Error).message;
+    if (!(error instanceof ToolError)) throw error;
+    return error.message;
   }
   throw new Error('expected a ToolError');
 }
@@ -108,10 +113,13 @@ describe('hashBlob (hash-wasm)', () => {
   });
 
   it('returns null, not an error, for a file that cannot be read', async () => {
+    // SAFETY: unreadable file stand-in; only size and slice are read.
     const broken = {
       size: 10,
-      slice: () => ({ arrayBuffer: () => Promise.reject(new Error('NotReadableError')) }),
-    } as unknown as Blob;
+      slice: (): BlobSliceStub => ({
+        arrayBuffer: () => Promise.reject(new Error('NotReadableError')),
+      }),
+    } as Blob;
     expect(await hashBlob(broken, 'md5')).toBeNull();
   });
 
@@ -713,9 +721,10 @@ describe('review: published vectors, streaming and list edge cases', () => {
     const size = 2 * 1024 ** 3;
     let largest = 0;
     let reads = 0;
+    // SAFETY: huge file stand-in; only size and slice are read.
     const fake = {
       size,
-      slice(start: number, end: number) {
+      slice(start: number, end: number): BlobSliceStub {
         const length = Math.min(end, size) - start;
         largest = Math.max(largest, length);
         reads += 1;
@@ -723,7 +732,7 @@ describe('review: published vectors, streaming and list edge cases', () => {
         if (reads > 4) return { arrayBuffer: () => Promise.reject(new Error('stop')) };
         return { arrayBuffer: () => Promise.resolve(new ArrayBuffer(length)) };
       },
-    } as unknown as Blob;
+    } as Blob;
     const seen: number[] = [];
     expect(await hashBlob(fake, 'sha256', (bytes) => void seen.push(bytes))).toBeNull();
     expect(largest).toBe(CHUNK_BYTES);
@@ -766,7 +775,9 @@ describe('review: published vectors, streaming and list edge cases', () => {
     try {
       parseList(`${sha224}  x.txt`);
     } catch (error) {
-      expect((error as ToolError).detail).toBe(s.notAList);
+      expect(error).toBeInstanceOf(ToolError);
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.detail).toBe(s.notAList);
     }
   });
 

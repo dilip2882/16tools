@@ -433,7 +433,9 @@ describe('buildDocument', () => {
     expect(doc.pagesWithoutText).toEqual([2]);
     expect(notesText(doc, 3)).toContain('3 images could not be included');
     expect(notesText(doc, 0)).toContain('pages, which are probably scanned: 2.');
-    expect(notesText(buildDocument([pages[0] as PageContent], options), 0)).toBeNull();
+    const firstPage = pages[0];
+    if (!firstPage) throw new Error('missing page');
+    expect(notesText(buildDocument([firstPage], options), 0)).toBeNull();
     // Without images the reader passes none, so no page can be listed: the
     // FAQ says the list comes with images included.
     const off = { ...options, images: false };
@@ -514,12 +516,13 @@ describe('buildDocument', () => {
   }, 60_000);
 
   it('survives hostile runs', () => {
+    // SAFETY: deliberately wrong type for the test; texts() tolerates it.
     const runs = [
       run('a\u0000b', Number.NaN, 1),
       run('\uD800', 1, 1),
       run('x', 1, 1, { size: -4 }),
       run('fine <&> "text"', 72, 700),
-      { ...run('odd', 72, 688), bold: 'yes' as unknown as boolean },
+      { ...run('odd', 72, 688), bold: 'yes' as never },
     ];
     expect(texts([page(runs)])).toEqual(['fine <&> "text" odd']);
   });

@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { compareFiles, comparisonReadout, diffBytes, hexBytes, hexOffset } from './logic';
 import { isString } from '@/lib/guards';
 
+interface BlobSliceStub {
+  arrayBuffer: () => Promise<ArrayBuffer>;
+}
+
 const enc = new TextEncoder();
 const blob = (data: Uint8Array<ArrayBuffer> | string) =>
   new Blob([isString(data) ? enc.encode(data) : data]);
@@ -111,12 +115,13 @@ describe('compareFiles', () => {
   });
 
   it('explains an unreadable file', async () => {
+    // SAFETY: unreadable file stand-in; only size and slice are read.
     const broken = {
       size: 4,
-      slice: () => ({
+      slice: (): BlobSliceStub => ({
         arrayBuffer: () => Promise.reject(new Error('NotReadableError')),
       }),
-    } as unknown as Blob;
+    } as Blob;
     await expect(compareFiles(broken, blob('abcd'), { hashes: false })).rejects.toThrow(
       'One of the files could not be read.',
     );

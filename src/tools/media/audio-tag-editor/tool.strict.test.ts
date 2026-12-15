@@ -2,6 +2,7 @@
 import { act, createElement, StrictMode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { arrayBufferView } from '@/lib/bytes';
 import { silentMp3 } from './logic';
 import AudioTagEditor from './Tool';
 
@@ -29,7 +30,9 @@ function mp3WithCover(): File {
   const frame = [...latin1('APIC'), ...be32(body.length), 0, 0, ...body];
   const tagBody = [...frame, ...Array.from({ length: 16 }, () => 0)];
   const tag = Uint8Array.from([0x49, 0x44, 0x33, 3, 0, 0, ...safe(tagBody.length), ...tagBody]);
-  return new File([tag, silentMp3(40)] as BlobPart[], 'song.mp3', { type: 'audio/mpeg' });
+  return new File([arrayBufferView(tag), arrayBufferView(silentMp3(40))], 'song.mp3', {
+    type: 'audio/mpeg',
+  });
 }
 
 let root: Root;

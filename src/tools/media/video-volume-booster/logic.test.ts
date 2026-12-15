@@ -73,7 +73,8 @@ function thrown(run: () => unknown): Error {
   try {
     run();
   } catch (error) {
-    return error as Error;
+    if (!(error instanceof Error)) throw error;
+    return error;
   }
   throw new Error('nothing was thrown');
 }
@@ -219,6 +220,8 @@ describe('review probes: the level against known sample values', () => {
 describe('review probes: the words without an audio encoder', () => {
   it('name the same browsers as the page’s own answer, not fewer', () => {
     const error = thrown(() => planJob(facts(), requestFor(options()), NO_AUDIO_ENCODER));
-    expect((error as ToolError).detail).toMatch(/Chrome, Edge and Firefox/);
+    expect(error).toBeInstanceOf(ToolError);
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.detail).toMatch(/Chrome, Edge and Firefox/);
   });
 });

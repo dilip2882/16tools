@@ -209,7 +209,12 @@ describe('hostile binary input', () => {
 describe('XML property lists', () => {
   it('reads the sample', () => {
     const readout = plistReadout(readPlistText(s.sample), json);
-    const value = JSON.parse(codeOf(readout)) as Record<string, unknown>;
+    const value: {
+      CFBundleVersion: number;
+      LSRequiresIPhoneOS: boolean;
+      ReleaseDate: string;
+      IconChecksum: string;
+    } = JSON.parse(codeOf(readout));
     expect(value.CFBundleVersion).toBe(412);
     expect(value.LSRequiresIPhoneOS).toBe(true);
     expect(value.ReleaseDate).toBe('2026-03-14T09:30:00Z');

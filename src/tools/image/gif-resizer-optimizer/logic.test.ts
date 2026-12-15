@@ -536,7 +536,8 @@ const refuse = (facts: SourceFacts, patch: Partial<Options>) => {
     planWork(facts, options(patch));
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    return [(error as ToolError).message, (error as ToolError).detail];
+    if (!(error instanceof ToolError)) throw error;
+    return [error.message, error.detail];
   }
   throw new Error('expected a refusal');
 };

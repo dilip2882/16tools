@@ -107,8 +107,9 @@ describe('writability', () => {
       error = caughtError;
     }
     expect(error).toBeInstanceOf(ToolError);
-    expect((error as ToolError).message).toBe('This browser cannot save WebP images.');
-    expect((error as ToolError).detail).toBe(
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.message).toBe('This browser cannot save WebP images.');
+    expect(error.detail).toBe(
       'It can save JPEG and PNG. Choose one of those instead.',
     );
   });

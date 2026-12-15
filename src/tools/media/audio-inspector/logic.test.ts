@@ -529,7 +529,7 @@ describe('readContainer: hostile and broken files', () => {
       ),
     );
     expect(proto.tags).toEqual([{ id: null, name: '__PROTO__', value: 'polluted' }]);
-    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect('polluted' in {}).toBe(false);
   });
 });
 

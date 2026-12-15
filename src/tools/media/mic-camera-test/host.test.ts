@@ -70,7 +70,7 @@ async function click(name: string) {
 }
 
 beforeEach(() => {
-  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   requests = [];
   stops = [];
   Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
@@ -188,8 +188,9 @@ describe('mic-camera-test says in words why it cannot start', () => {
   });
 
   it('when there is no such device', async () => {
-    const media = navigator.mediaDevices as unknown as Record<string, unknown>;
-    media.getUserMedia = () => Promise.reject(new DOMException('none', 'NotFoundError'));
+    Object.assign(navigator.mediaDevices, {
+      getUserMedia: () => Promise.reject(new DOMException('none', 'NotFoundError')),
+    });
     mount({ test: 'microphone' });
     await click('Turn on microphone');
     expect(container.textContent).toContain('No microphone was found.');
@@ -197,8 +198,9 @@ describe('mic-camera-test says in words why it cannot start', () => {
   });
 
   it('when permission is refused', async () => {
-    const media = navigator.mediaDevices as unknown as Record<string, unknown>;
-    media.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
+    Object.assign(navigator.mediaDevices, {
+      getUserMedia: () => Promise.reject(new DOMException('no', 'NotAllowedError')),
+    });
     mount({ test: 'camera' });
     await click('Turn on camera');
     expect(container.textContent).toContain('The browser was not allowed to use the camera.');
@@ -206,12 +208,13 @@ describe('mic-camera-test says in words why it cannot start', () => {
 });
 
 async function mountUnnamed(initialValues: ToolRuntime['initialValues']) {
-  const media = navigator.mediaDevices as unknown as Record<string, unknown>;
-  media.enumerateDevices = () =>
-    Promise.resolve([
-      { kind: 'audioinput', deviceId: 'mic-x', groupId: '', label: '' },
-      { kind: 'videoinput', deviceId: 'cam-x', groupId: '', label: '' },
-    ]);
+  Object.assign(navigator.mediaDevices, {
+    enumerateDevices: () =>
+      Promise.resolve([
+        { kind: 'audioinput', deviceId: 'mic-x', groupId: '', label: '' },
+        { kind: 'videoinput', deviceId: 'cam-x', groupId: '', label: '' },
+      ]),
+  });
   mount(initialValues);
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 0));

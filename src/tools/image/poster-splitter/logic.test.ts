@@ -36,7 +36,8 @@ const message = (run: () => unknown) => {
   try {
     run();
   } catch (error) {
-    return (error as Error).message;
+    if (!(error instanceof Error)) throw error;
+    return error.message;
   }
   return null;
 };
@@ -217,6 +218,7 @@ describe('planPoster', () => {
       /^That would take [\d,]+ sheets, more than the 300 this tool makes/,
     );
     expect(message(() => planPoster(0, 100, options()))).toBe(s.noImage);
+    // SAFETY: deliberately invalid paper choice for the test; planPoster rejects it.
     expect(
       message(() => planPoster(100, 100, options({ paper: 'nonsense' as Options['paper'] }))),
     ).toBe(s.unknownPaper);

@@ -47,6 +47,7 @@ describe('rotationChain', () => {
         'One turn must take between 2 and 30 seconds.',
       );
     }
+    // SAFETY: deliberately invalid direction for the test; rotationChain rejects it.
     expect(() =>
       rotationChain({ period: 8, direction: 'up' as Options['direction'], room: 30 }),
     ).toThrow('Choose clockwise or counterclockwise.');
@@ -64,7 +65,8 @@ describe('the sound it makes', () => {
       steady(4),
       rotationChain({ period: 4, direction: 'clockwise', room: 0 }),
     );
-    const [left, right] = audio.channels as [Float32Array, Float32Array];
+    const [left, right] = audio.channels;
+    if (!left || !right) throw new Error('expected stereo');
     expect(left[RATE]).toBeCloseTo(0, 4); // after a quarter turn: to the right
     expect(right[RATE]).toBeCloseTo(0.5, 4);
     expect(left[3 * RATE]).toBeCloseTo(0.5, 4); // three quarters: to the left
@@ -140,7 +142,8 @@ describe('reviewer probes', () => {
       steady(8),
       rotationChain({ period: 8, direction: 'counterclockwise', room: 0 }),
     );
-    const [left, right] = audio.channels as [Float32Array, Float32Array];
+    const [left, right] = audio.channels;
+    if (!left || !right) throw new Error('expected stereo');
     expect(left[0]).toBeCloseTo(0.5 * Math.SQRT1_2, 5);
     expect(right[0]).toBeCloseTo(0.5 * Math.SQRT1_2, 5);
     // Counterclockwise: a quarter turn is to the left.
@@ -195,6 +198,7 @@ describe('reviewer probes', () => {
     for (const period of [Number.NaN, 1.99, 30.01, Number.POSITIVE_INFINITY]) {
       expect(() => rotationChain({ ...base, period })).toThrow(/between 2 and 30/);
     }
+    // SAFETY: deliberately invalid direction for the test; rotationChain rejects it.
     expect(() => rotationChain({ ...base, direction: 'up' as Options['direction'] })).toThrow(
       /clockwise or counterclockwise/,
     );

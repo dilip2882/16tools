@@ -12,9 +12,9 @@ import {
   summarize,
   timingCsv,
 } from './logic';
-import { fields, type Options } from './options';
+import { fields } from './options';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 
 async function sampleGif(delays: number[], plays = 0, size = 4): Promise<GifFile> {
   const frames = delays.map((delayMs, f) => ({
@@ -119,8 +119,10 @@ describe('checkWork', () => {
   it('refuses whole pictures past the pixel budget, counting the frames before the range', async () => {
     const gif = await sampleGif([100, 100]);
     const big = { ...gif, width: 4000, height: 4000 };
-    const frames = Array.from({ length: 30 }, () => gif.frames[0]);
-    const long = { ...big, frames: frames as GifFile['frames'] };
+    const frame = gif.frames[0];
+    if (!frame) throw new Error('missing frame');
+    const frames = Array.from({ length: 30 }, () => frame);
+    const long = { ...big, frames };
     expect(() => checkWork(long, { from: 0, to: 9 }, false)).not.toThrow();
     expect(() => checkWork(long, { from: 28, to: 29 }, false)).toThrow(
       '30 frames of 4,000 × 4,000 pixels are more than this tool can extract at once. Choose a shorter range.',

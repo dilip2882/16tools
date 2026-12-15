@@ -205,7 +205,9 @@ describe('addPageNumbers', () => {
     const first = pdf.addPage([300, 400]);
     first.drawText('x');
     const second = pdf.addPage([300, 400]);
-    const shared = pdf.context.register(first.node.Contents() as PDFArray);
+    const contents = first.node.Contents();
+    if (!(contents instanceof PDFArray)) throw new Error('expected contents array');
+    const shared = pdf.context.register(contents);
     first.node.set(PDFName.of('Contents'), shared);
     second.node.set(PDFName.of('Contents'), shared);
     const output = await addPageNumbers(await pdf.save(), 'a.pdf', defaults);

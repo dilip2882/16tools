@@ -175,14 +175,15 @@ describe('files', () => {
   });
 
   it('writes a manifest that names the large icons', () => {
-    const json = JSON.parse(
-      manifestJson({
-        appName: '  Café "Ünïcode" Bakery & Co ',
-        themeColor: '#000000',
-        shape: 'circle',
-        tileColor: '#abcdef',
-      }),
-    ) as Record<string, unknown>;
+    const json: { name: string; short_name: string; background_color: string; icons: unknown } =
+      JSON.parse(
+        manifestJson({
+          appName: '  Café "Ünïcode" Bakery & Co ',
+          themeColor: '#000000',
+          shape: 'circle',
+          tileColor: '#abcdef',
+        }),
+      );
     expect(json.name).toBe('Café "Ünïcode" Bakery & Co');
     expect(json.short_name).toBe('Café "Ünïcod');
     expect(json.background_color).toBe('#abcdef');
@@ -193,30 +194,30 @@ describe('files', () => {
   });
 
   it('never writes an empty name, which makes the site impossible to install', () => {
-    const json = JSON.parse(
+    const json: { name: string; short_name: string } = JSON.parse(
       manifestJson({ appName: '   ', themeColor: '#000000', shape: 'none', tileColor: '#abcdef' }),
-    ) as Record<string, unknown>;
+    );
     expect(json.name).toBe('My site');
     expect(json.short_name).toBe('My site');
   });
 
   it('cuts the short name between whole characters, never inside an emoji', () => {
     const family = '👩‍👩‍👧';
-    const json = JSON.parse(
+    const json: { short_name: string } = JSON.parse(
       manifestJson({
         appName: family.repeat(13),
         themeColor: '#000000',
         shape: 'none',
         tileColor: '#abcdef',
       }),
-    ) as Record<string, unknown>;
+    );
     expect(json.short_name).toBe(family.repeat(12));
   });
 
   it('uses white as the manifest background when the icon is transparent', () => {
-    const json = JSON.parse(
+    const json: { background_color: string } = JSON.parse(
       manifestJson({ appName: 'A', themeColor: '#000000', shape: 'none', tileColor: '#abcdef' }),
-    ) as Record<string, unknown>;
+    );
     expect(json.background_color).toBe('#ffffff');
   });
 });

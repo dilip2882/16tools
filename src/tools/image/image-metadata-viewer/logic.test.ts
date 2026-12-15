@@ -385,10 +385,25 @@ describe('buildReadout', () => {
 });
 
 /** A little-endian TIFF with IFD0, an EXIF directory and a GPS directory. */
-type Entry = [tag: number, type: 2 | 3 | 4 | 5, value: string | number[] | [number, number][]];
+type Entry =
+  | [tag: number, type: 2, value: string]
+  | [tag: number, type: 3 | 4, value: number[]]
+  | [tag: number, type: 5, value: [number, number][]];
+function textOf(entry: Entry): string {
+  if (entry[1] === 2) return entry[2];
+  throw new Error('expected text entry');
+}
+function numbersOf(entry: Entry): number[] {
+  if (entry[1] === 3 || entry[1] === 4) return entry[2];
+  throw new Error('expected number entry');
+}
+function pairsOf(entry: Entry): [number, number][] {
+  if (entry[1] === 5) return entry[2];
+  throw new Error('expected pair entry');
+}
 function buildTiff(ifd0: Entry[], exif: Entry[], gps: Entry[]): Uint8Array {
   const size = (e: Entry) =>
-    e[1] === 2 ? (e[2] as string).length + 1 : e[2].length * (e[1] === 3 ? 2 : e[1] === 4 ? 4 : 8);
+    e[1] === 2 ? e[2].length + 1 : e[2].length * (e[1] === 3 ? 2 : e[1] === 4 ? 4 : 8);
   const dirSize = (entries: Entry[]) =>
     2 + entries.length * 12 + 4 + entries.reduce((n, e) => n + (size(e) > 4 ? size(e) : 0), 0);
   const head0: Entry[] = [...ifd0, [0x8769, 4, [0]], [0x8825, 4, [0]]];
@@ -405,22 +420,23 @@ function buildTiff(ifd0: Entry[], exif: Entry[], gps: Entry[]): Uint8Array {
     const sorted = entries.toSorted((a, b) => a[0] - b[0]);
     view.setUint16(at, sorted.length, true);
     let data = at + 2 + sorted.length * 12 + 4;
-    sorted.forEach(([id, type, value], i) => {
+    sorted.forEach((entry, i) => {
+      const [id, type] = entry;
       const p = at + 2 + i * 12;
-      const bytes = new Uint8Array(size([id, type, value]));
+      const bytes = new Uint8Array(size(entry));
       const v = new DataView(bytes.buffer);
-      if (type === 2) bytes.set(Array.from(value as string, (c) => c.charCodeAt(0)));
-      else if (type === 3) (value as number[]).forEach((n, k) => v.setUint16(k * 2, n, true));
-      else if (type === 4) (value as number[]).forEach((n, k) => v.setUint32(k * 4, n, true));
+      if (entry[1] === 2) bytes.set(Array.from(textOf(entry), (c) => c.charCodeAt(0)));
+      else if (entry[1] === 3) numbersOf(entry).forEach((n, k) => v.setUint16(k * 2, n, true));
+      else if (entry[1] === 4) numbersOf(entry).forEach((n, k) => v.setUint32(k * 4, n, true));
       else {
-        (value as [number, number][]).forEach(([a, b], k) => {
+        pairsOf(entry).forEach(([a, b], k) => {
           v.setUint32(k * 8, a, true);
           v.setUint32(k * 8 + 4, b, true);
         });
       }
       view.setUint16(p, id, true);
       view.setUint16(p + 2, type, true);
-      view.setUint32(p + 4, type === 2 ? bytes.length : (value as unknown[]).length, true);
+      view.setUint32(p + 4, entry[1] === 2 ? bytes.length : entry[2].length, true);
       if (bytes.length <= 4) out.set(bytes, p + 8);
       else {
         view.setUint32(p + 8, data, true);

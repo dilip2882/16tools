@@ -16,16 +16,17 @@ import {
   uprightSize,
 } from './logic';
 import meta from './meta';
-import { fields, type Options } from './options';
+import { fields } from './options';
 import { s } from './strings';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const A4 = { width: (210 / 25.4) * 72, height: (297 / 25.4) * 72 };
 const mm = (value: number) => (value / 25.4) * 72;
 
 const PNG = dataUrlBytes(
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC',
-) as Uint8Array;
+);
+if (!PNG) throw new Error('bad PNG data URL');
 
 /** A minimal baseline JPEG header (SOI, APP1 Exif with an orientation, SOF0 w × h) and EOI. */
 function jpeg(width: number, height: number, orientation = 1): Uint8Array {

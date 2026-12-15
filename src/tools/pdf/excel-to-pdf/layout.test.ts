@@ -29,6 +29,10 @@ const metrics: FontMetrics = {
 
 /** A page 300 × 400 points with 20-point margins: 260 wide and 360 tall inside them. */
 const PAGE = { width: 300, height: 400, margins: { top: 20, right: 20, bottom: 20, left: 20 } };
+function must<T>(value: T | undefined, what: string): T {
+  if (value === undefined) throw new Error(`missing ${what}`);
+  return value;
+}
 
 function options(overrides: Partial<SheetLayoutOptions> = {}): SheetLayoutOptions {
   return {
@@ -223,7 +227,7 @@ describe('planSheets', () => {
     // Rows are 10 × 1.2 + 2 × 2 = 16 points; 360 points of room hold the header and 21 rows.
     const rowHeight = 10 * LINE + 2 * PAD_Y * 10;
     expect(rowHeight).toBe(16);
-    expect(texts(pages[0] as LaidOutPage).filter((text) => text.startsWith('Person'))).toHaveLength(
+    expect(texts(must(pages[0], 'page')).filter((text) => text.startsWith('Person'))).toHaveLength(
       21,
     );
   });
@@ -231,15 +235,15 @@ describe('planSheets', () => {
   it('prints several header rows, or none', () => {
     const rows = [['Region', 'Q1'], ['', 'units'], ...people(30).slice(1)];
     const two = plan([table(rows)], { headerRows: 2 });
-    expect(texts(two.pages[1] as LaidOutPage).slice(0, 3)).toEqual(['Region', 'Q1', 'units']);
+    expect(texts(must(two.pages[1], 'page')).slice(0, 3)).toEqual(['Region', 'Q1', 'units']);
     const none = plan([table(rows)], { headerRows: 0 });
-    expect(texts(none.pages[1] as LaidOutPage)[0]).toMatch(/^Person/);
+    expect(texts(must(none.pages[1], 'page'))[0]).toMatch(/^Person/);
     expect(none.report.sheets[0]?.headerRows).toBe(0);
   });
 
   it('draws header rows in bold and body rows in the regular face', () => {
     const { pages } = plan([table(people(2))]);
-    const faces = (pages[0] as LaidOutPage).items.flatMap((item) =>
+    const faces = (must(pages[0], 'page')).items.flatMap((item) =>
       item.kind === 'text' && item.text !== 'Page 1 of 1' ? [[item.text, item.face]] : [],
     );
     expect(faces.slice(0, 3)).toEqual([
@@ -261,20 +265,20 @@ describe('planSheets', () => {
         [1],
       ),
     ]);
-    const xs = (pages[0] as LaidOutPage).items.flatMap((item) =>
+    const xs = (must(pages[0], 'page')).items.flatMap((item) =>
       item.kind === 'text' && /^\d+$/.test(item.text) ? [item.x + item.text.length * 5] : [],
     );
     // The right edges of "5" and "125" line up.
     expect(xs).toHaveLength(2);
-    expect(xs[0]).toBeCloseTo(xs[1] as number, 6);
+    expect(xs[0]).toBeCloseTo(must(xs[1], 'x'), 6);
   });
 
   it('wraps long text in its cell and makes the row taller', () => {
     const long = 'word '.repeat(60).trim();
     const { pages } = plan([table([['Note'], [long]])], { pageNumbers: false });
-    const words = texts(pages[0] as LaidOutPage).filter((text) => text.includes('word'));
+    const words = texts(must(pages[0], 'page')).filter((text) => text.includes('word'));
     expect(words.length).toBeGreaterThan(1);
-    const ys = (pages[0] as LaidOutPage).items.flatMap((item) =>
+    const ys = (must(pages[0], 'page')).items.flatMap((item) =>
       item.kind === 'text' && item.text.includes('word') ? [item.y] : [],
     );
     expect(new Set(ys).size).toBe(words.length);
@@ -289,7 +293,7 @@ describe('planSheets', () => {
     expect(all[0]).toBe('line 1');
     expect(all.at(-1)).toBe('line 60');
     // The header comes back on the page where the row continues.
-    expect(texts(pages[1] as LaidOutPage)[0]).toBe('Log');
+    expect(texts(must(pages[1], 'page'))[0]).toBe('Log');
   });
 
   it('prints header rows taller than half a page once', () => {
@@ -299,11 +303,11 @@ describe('planSheets', () => {
         [tall],
         ...people(40)
           .slice(1)
-          .map((row) => [row[0] as string]),
+          .map((row) => [must(row[0], 'cell')]),
       ]),
     ]);
     expect(report.sheets[0]?.headerRepeated).toBe(false);
-    expect(texts(pages[1] as LaidOutPage)[0]).toMatch(/^Person/);
+    expect(texts(must(pages[1], 'page'))[0]).toMatch(/^Person/);
   });
 
   it('turns the page sideways in auto mode only for a wide table', () => {
@@ -331,8 +335,8 @@ describe('planSheets', () => {
     expect(parts).toBeGreaterThan(1);
     expect(pages.length % parts).toBe(0);
     // The second page holds the same rows as the first, further right, with the label column.
-    const first = texts(pages[0] as LaidOutPage);
-    const second = texts(pages[1] as LaidOutPage);
+    const first = texts(must(pages[0], 'page'));
+    const second = texts(must(pages[1], 'page'));
     expect(second[0]).toBe('Heading0xx');
     expect(first).toContain('r0c1');
     expect(second).not.toContain('r0c1');
@@ -357,7 +361,7 @@ describe('planSheets', () => {
   it('numbers the pages, or not', () => {
     const numbered = plan([table(people(60))]);
     const last = numbered.pages.length;
-    expect(texts(numbered.pages[1] as LaidOutPage)).toContain(`Page 2 of ${last}`);
+    expect(texts(must(numbered.pages[1], 'page'))).toContain(`Page 2 of ${last}`);
     const plain = plan([table(people(60))], { pageNumbers: false });
     expect(plain.pages.flatMap(texts).some((text) => text.startsWith('Page '))).toBe(false);
   });
@@ -367,8 +371,8 @@ describe('planSheets', () => {
       sheetNames: true,
     });
     expect(pages).toHaveLength(2);
-    expect(texts(pages[0] as LaidOutPage)).toContain('Sales');
-    expect(texts(pages[1] as LaidOutPage)).toContain('Costs');
+    expect(texts(must(pages[0], 'page'))).toContain('Sales');
+    expect(texts(must(pages[1], 'page'))).toContain('Costs');
     expect(document.outline?.map((entry) => [entry.title, entry.page])).toEqual([
       ['Sales', 0],
       ['Costs', 1],
@@ -410,7 +414,7 @@ describe('planSheets', () => {
         pageNumbers: false,
       },
     );
-    const page = pages[0] as LaidOutPage;
+    const page = must(pages[0], 'page');
     const right = PAGE.width - PAGE.margins.right;
     for (const item of page.items) {
       if (item.kind === 'text') {
@@ -423,7 +427,7 @@ describe('planSheets', () => {
 
   it('prints a cell beginning with = as the text it is', () => {
     const { pages } = plan([table([['Formula'], ['=SUM(A1:A3)'], ['=cmd|calc']])]);
-    expect(texts(pages[0] as LaidOutPage)).toEqual(
+    expect(texts(must(pages[0], 'page'))).toEqual(
       expect.arrayContaining(['=SUM(A1:A3)', '=cmd|calc']),
     );
   });
@@ -437,7 +441,7 @@ describe('planSheets', () => {
   it('lays out a table of header rows only', () => {
     const { pages } = plan([table([['Only', 'Header']])]);
     expect(pages).toHaveLength(1);
-    expect(texts(pages[0] as LaidOutPage).slice(0, 2)).toEqual(['Only', 'Header']);
+    expect(texts(must(pages[0], 'page')).slice(0, 2)).toEqual(['Only', 'Header']);
   });
 
   it('handles 20,000 rows in bounded time', () => {
@@ -474,11 +478,13 @@ describe('planSheets', () => {
         for (const headerRows of [0, 1, 2]) {
           const rows = Array.from({ length: 120 }, (_, row) =>
             Array.from({ length: columns }, (_, column) =>
-              column === 0 ? `R${row}` : (cells[(row * 7 + column * 3) % cells.length] as string),
+              column === 0
+                ? `R${row}`
+                : must(cells[(row * 7 + column * 3) % cells.length], 'cell'),
             ),
           );
           const { pages, report } = plan([table(rows)], { fit, headerRows, pageNumbers: false });
-          const sheet = report.sheets[0] as NonNullable<(typeof report.sheets)[number]>;
+          const sheet = must(report.sheets[0], 'sheet');
           for (const page of pages) {
             const rules = [
               ...new Set(

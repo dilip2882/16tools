@@ -5,7 +5,8 @@ import { CEILING, PRESETS, bandsFor, equalize, outputName, renderEqualized } fro
 import { fields, type Options } from './options';
 
 const RATE = 44_100;
-const defaults = defaultValues(fields) as Options;
+const isPreset = (name: string): name is keyof typeof PRESETS => name in PRESETS;
+const defaults = defaultValues(fields);
 const withOptions = (patch: Partial<Options>): Options => ({ ...defaults, ...patch });
 
 const tone = (frequency: number, seconds = 1, amplitude = 0.5, rate = RATE) =>
@@ -71,7 +72,8 @@ describe('bandsFor', () => {
   });
 
   it('has a valid, non-empty set of bands for every preset', () => {
-    for (const preset of Object.keys(PRESETS) as (keyof typeof PRESETS)[]) {
+    for (const preset of Object.keys(PRESETS)) {
+      if (!isPreset(preset)) continue;
       expect(bandsFor(withOptions({ preset })).length).toBeGreaterThan(0);
     }
   });

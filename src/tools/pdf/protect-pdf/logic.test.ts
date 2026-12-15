@@ -41,8 +41,10 @@ const NOTHING: QpdfPermissions = {
 };
 
 const encode = (file: FakeFile) => new TextEncoder().encode(JSON.stringify(file));
-const decode = (bytes: Blob | Uint8Array) =>
-  JSON.parse(new TextDecoder().decode(bytes as Uint8Array)) as FakeFile;
+const decode = (bytes: Blob | Uint8Array): FakeFile => {
+  if (!(bytes instanceof Uint8Array)) throw new Error('expected bytes');
+  return JSON.parse(new TextDecoder().decode(bytes));
+};
 
 function open(file: FakeFile, password: string | undefined): 'user' | 'owner' {
   if (!file) return 'user';

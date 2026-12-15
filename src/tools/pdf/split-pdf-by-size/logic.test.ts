@@ -1,4 +1,5 @@
 import { PDFDocument, PDFName } from 'pdf-lib';
+import { arrayBufferView } from '@/lib/bytes';
 import { describe, expect, it } from 'vitest';
 import { partNames, planParts, splitBySize, targetBytes, type Probe } from './logic';
 import type { Options } from './options';
@@ -178,7 +179,7 @@ async function paddedPdf(
     const filler = `% ${String(index).padStart(4, '0')} ${'x'.repeat(bytesPerPage)}\n`;
     page.node.set(PDFName.of('Contents'), pdf.context.register(pdf.context.stream(filler)));
   }
-  return (await pdf.save()) as Uint8Array<ArrayBuffer>;
+  return arrayBufferView(await pdf.save());
 }
 
 describe('splitBySize', () => {

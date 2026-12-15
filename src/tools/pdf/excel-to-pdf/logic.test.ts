@@ -4,6 +4,7 @@ import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import * as XLSX from 'xlsx';
 import { defaultValues } from '@/lib/fields';
+import { isToolError } from '@/lib/errors';
 import {
   convertBook,
   parseSheetList,
@@ -25,6 +26,18 @@ const FONT_DIR = 'node_modules/pdfjs-dist/standard_fonts/';
 const loadFont = async (name: string) => new Uint8Array(await readFile(`${FONT_DIR}${name}`));
 const DEFAULTS: Options = defaultValues(fields);
 const opts = (overrides: Partial<Options> = {}): Options => ({ ...DEFAULTS, ...overrides });
+const headerOption = (rows: number): Options['headerRows'] => {
+  switch (rows) {
+    case 0:
+      return '0';
+    case 1:
+      return '1';
+    case 2:
+      return '2';
+    default:
+      throw new Error(`unexpected header rows ${rows}`);
+  }
+};
 const utf8 = (text: string) => new TextEncoder().encode(text);
 
 async function pdfText(bytes: Uint8Array): Promise<string[]> {
@@ -59,7 +72,7 @@ function workbook(sheets: Sheet[], bookType: 'xlsx' | 'ods' | 'xls' = 'xlsx'): U
     XLSX.utils.book_append_sheet(book, made, sheet.name);
   }
   book.Workbook = { Sheets: sheets.map((sheet) => ({ Hidden: sheet.hidden ? 1 : 0 })) };
-  return new Uint8Array(XLSX.write(book, { type: 'array', bookType }) as ArrayBuffer);
+  return new Uint8Array(XLSX.write(book, { type: 'array', bookType }));
 }
 
 const csvOf = (rows: string[][], delimiter = ',') =>
@@ -158,7 +171,7 @@ describe('readBook: workbooks', () => {
           ['Tea', 1234.5, new Date(Date.UTC(2024, 0, 5)), { t: 'n', v: 2469, f: 'B2*2' }],
         ],
         setup: (sheet) => {
-          (sheet.B2 as XLSX.CellObject).z = '#,##0.00';
+          sheet.B2.z = '#,##0.00';
         },
       },
     ]);
@@ -176,7 +189,7 @@ describe('readBook: workbooks', () => {
         name: 'Old',
         rows: [['x', 1, -18202]],
         setup: (sheet) => {
-          (sheet.C1 as XLSX.CellObject).z = 'yyyy-mm-dd';
+          sheet.C1.z = 'yyyy-mm-dd';
         },
       },
     ]);
@@ -192,10 +205,10 @@ describe('readBook: workbooks', () => {
             name: 'Hidden',
             rows: [['x', 42, 0, -18202, 5]],
             setup: (sheet) => {
-              (sheet.B1 as XLSX.CellObject).z = ';;;';
-              (sheet.C1 as XLSX.CellObject).z = '0;-0;;@';
-              (sheet.D1 as XLSX.CellObject).z = 'yyyy-mm-dd';
-              (sheet.E1 as XLSX.CellObject).z = '0.0';
+              sheet.B1.z = ';;;';
+              sheet.C1.z = '0;-0;;@';
+              sheet.D1.z = 'yyyy-mm-dd';
+              sheet.E1.z = '0.0';
             },
           },
         ],
@@ -405,7 +418,8 @@ describe('readBook: workbooks', () => {
 
   it('refuses a zip that unpacks to more than it declares', async () => {
     const files = unzipSync(workbook([{ name: 'S', rows: [['a']] }]));
-    const xml = files['xl/worksheets/sheet1.xml'] as Uint8Array;
+    const xml = files['xl/worksheets/sheet1.xml'];
+    if (!xml) throw new Error('missing sheet1.xml');
     const padding = 210 * 1024 * 1024;
     const big = new Uint8Array(xml.length + padding).fill(32);
     big.set(xml, padding);
@@ -839,7 +853,10 @@ describe('what the page says', () => {
     const book = await readBook(utf8('Name\nمريم\n'), 'names.csv');
     const error = await convertBook(book, 'names.csv', opts(), { loadFont }).then(
       (): FailureDetail => ({}),
-      (error: unknown) => error as { detail?: string },
+      (error: unknown): FailureDetail => {
+        if (!isToolError(error)) throw error;
+        return { detail: error.detail };
+      },
     );
     expect(error.detail).toMatch(/delete or replace that text/);
   });
@@ -853,7 +870,7 @@ const csv = (rows: number, headerRows: number) =>
 
 const printed = async (rows: number, headerRows: number) => {
   const book = await readBook(utf8(csv(rows, headerRows)), 'p.csv');
-  const options = opts({ headerRows: String(headerRows) as Options['headerRows'] });
+  const options = opts({ headerRows: headerOption(headerRows) });
   const result = await convertBook(book, 'p.csv', options, { loadFont });
   return (await pdfText(result.bytes)).map((text) => text.split(' '));
 };
@@ -865,7 +882,7 @@ describe('values and rows, read back from the PDF', () => {
         name: 'Formats',
         rows: [[45000.5, 45000, 0.125, -1234.5, 1234567.891, 0.000012345, '00123', true]],
         setup: (sheet) => {
-          const format = (ref: string, z: string) => ((sheet[ref] as XLSX.CellObject).z = z);
+          const format = (ref: string, z: string) => (sheet[ref].z = z);
           format('A1', 'yyyy-mm-dd hh:mm');
           format('B1', 'dd/mm/yyyy');
           format('C1', '0.0%');
@@ -892,19 +909,18 @@ describe('values and rows, read back from the PDF', () => {
     // The 1904 date system moves the same serial number four years on.
     const book1904 = XLSX.utils.book_new();
     const sheet = XLSX.utils.aoa_to_sheet([[45000]]);
-    (sheet.A1 as XLSX.CellObject).z = 'yyyy-mm-dd';
+    sheet.A1.z = 'yyyy-mm-dd';
     XLSX.utils.book_append_sheet(book1904, sheet, 'S');
     book1904.Workbook = { WBProps: { date1904: true } };
-    const mac = new Uint8Array(
-      XLSX.write(book1904, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer,
-    );
+    const mac = new Uint8Array(XLSX.write(book1904, { type: 'array', bookType: 'xlsx' }));
     expect((await readBook(mac, 'mac.xlsx')).sheets[0]?.rows[0]?.cells).toEqual(['2027-03-16']);
   });
 
   it('prints every row once, in order, with the header rows on every page, at page breaks', async () => {
     for (const headerRows of [0, 1, 2]) {
-      const perPage = (await printed(120, headerRows))[0]?.filter((word) => /^P\d+$/.test(word))
-        .length as number;
+      const firstPage = (await printed(120, headerRows))[0];
+      if (!firstPage) throw new Error('missing page');
+      const perPage = firstPage.filter((word) => /^P\d+$/.test(word)).length;
       for (const rows of [1, perPage, perPage + 1, 2 * perPage + 1]) {
         const pages = await printed(rows, headerRows);
         expect(pages).toHaveLength(Math.ceil(rows / perPage));

@@ -45,7 +45,8 @@ async function messageOf(run: () => unknown): Promise<string> {
     await run();
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    return (error as Error).message;
+    if (!(error instanceof ToolError)) throw error;
+    return error.message;
   }
   throw new Error('expected a ToolError');
 }

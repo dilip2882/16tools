@@ -12,7 +12,7 @@ import { fields, type Options } from './options';
 
 const ALL: EncodeType[] = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const SAFARI: EncodeType[] = ['image/jpeg', 'image/png'];
-const defaults = { ...defaultValues(fields), format: 'jpeg' } as Options;
+const defaults: Options = { ...defaultValues(fields), format: 'jpeg' };
 const photo = { width: 4032, height: 3024 };
 
 describe('Same as original', () => {
@@ -29,7 +29,7 @@ describe('Same as original', () => {
   });
 
   it('writes a JPEG as a JPEG at quality 80, named so it does not replace the original', () => {
-    const plan = planCompression(jpeg, defaultValues(fields) as Options, ALL);
+    const plan = planCompression(jpeg, defaultValues(fields), ALL);
     expect(plan).toMatchObject({ type: 'image/jpeg', aim: 'quality', quality: 80 });
     expect(compressedName('a.jpg', plan.type)).toBe('a-min.jpg');
   });
@@ -44,7 +44,7 @@ describe('Same as original', () => {
   });
 
   it('fills transparency only when the file comes out as JPEG', () => {
-    const same = defaultValues(fields) as Options;
+    const same = defaultValues(fields);
     expect(planCompression({ ...photo, format: 'heic' }, same, ALL).background).toBe('#ffffff');
     expect(planCompression({ ...photo, format: 'png' }, same, ALL).background).toBeUndefined();
   });
@@ -62,7 +62,7 @@ describe('Same as original', () => {
   });
 
   it('refuses a size target for a file that stays PNG', () => {
-    const size = { ...(defaultValues(fields) as Options), aim: 'size' as const };
+    const size = { ...(defaultValues(fields)), aim: 'size' as const };
     expect(() => planCompression({ ...photo, format: 'png' }, size, ALL)).toThrow(
       'PNG is lossless, so it cannot be squeezed to a file size.',
     );

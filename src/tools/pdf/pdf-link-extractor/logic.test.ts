@@ -1,4 +1,4 @@
-import { PDFArray, PDFDict, PDFDocument, PDFName, type PDFString } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import {
   addressRows,
@@ -148,7 +148,8 @@ describe('annotationTarget', () => {
     // pdf.js gives a JavaScript, form-reset or layer action no url, dest or action name.
     const target = annotationTarget({ subtype: 'Link', url: undefined, dest: null });
     expect(target).toEqual({ action: 'Script or other action, no address' });
-    const rows = linkRows([{ page: 3, source: 'link', ...(target as { action: string }) }], all);
+    if (!target || !('action' in target)) throw new Error('expected an action target');
+    const rows = linkRows([{ page: 3, source: 'link', ...target }], all);
     expect(rows).toEqual([
       { page: 3, kind: 'other', target: 'Script or other action, no address', source: 'link' },
     ]);
@@ -278,11 +279,12 @@ describe('buildSamplePdf', () => {
   it('has a web link and a jump to page 2', async () => {
     const document = await PDFDocument.load(await buildSamplePdf());
     expect(document.getPageCount()).toBe(2);
-    const annots = document.getPage(0).node.Annots() as PDFArray;
+    const annots = document.getPage(0).node.Annots();
+    if (!(annots instanceof PDFArray)) throw new Error('expected annotations');
     expect(annots.size()).toBe(2);
     const first = document.context.lookup(annots.get(0), PDFDict);
     const action = first.lookup(PDFName.of('A'), PDFDict);
-    expect((action.lookup(PDFName.of('URI')) as PDFString).decodeText()).toBe(
+    expect(action.lookup(PDFName.of('URI'), PDFString).decodeText()).toBe(
       'https://dashboard.company.example/survey',
     );
     const second = document.context.lookup(annots.get(1), PDFDict);

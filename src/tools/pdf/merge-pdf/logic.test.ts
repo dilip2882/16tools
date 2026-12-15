@@ -241,7 +241,8 @@ const refusal = async (data: Uint8Array): Promise<ToolError> => {
   ];
   const failure: unknown = await mergePdfs(inputs).catch((error) => error);
   expect(failure).toBeInstanceOf(ToolError);
-  return failure as ToolError;
+  if (!(failure instanceof ToolError)) throw failure;
+  return failure;
 };
 
 /** A PDF that declares itself encrypted, which is all pdf-lib looks at before refusing it. */
@@ -302,8 +303,9 @@ describe('mergePdfs and encrypted files', () => {
       data: await makeEncrypted(),
     }).catch((error) => error);
     expect(failure).toBeInstanceOf(ToolError);
-    expect((failure as ToolError).message).toBe('“locked.pdf” is encrypted.');
-    expect((failure as ToolError).detail).toBe(
+    if (!(failure instanceof ToolError)) throw failure;
+    expect(failure.message).toBe('“locked.pdf” is encrypted.');
+    expect(failure.detail).toBe(
       'This tool cannot read encrypted PDFs. Remove the protection from that file, then try again.',
     );
     expect(pdfjs.openPdf).not.toHaveBeenCalled();
@@ -370,8 +372,9 @@ describe('an encrypted file is marked when added and left out of the merge', () 
       { leaveOutEncrypted: true, minFiles: 2 },
     ).catch((error) => error);
     expect(failure).toBeInstanceOf(ToolError);
-    expect((failure as ToolError).message).toBe('Merging needs at least 2 PDFs that can be read.');
-    expect((failure as ToolError).detail).toBe(
+    if (!(failure instanceof ToolError)) throw failure;
+    expect(failure.message).toBe('Merging needs at least 2 PDFs that can be read.');
+    expect(failure.detail).toBe(
       '1 encrypted file is left out. Add another PDF, or remove the protection from that file.',
     );
   });
@@ -384,7 +387,9 @@ describe('an encrypted file is marked when added and left out of the merge', () 
       ],
       { leaveOutEncrypted: true, minFiles: 2 },
     ).catch((error) => error);
-    expect((failure as ToolError).message).toBe('“broken.pdf” could not be read as a PDF.');
+    expect(failure).toBeInstanceOf(ToolError);
+    if (!(failure instanceof ToolError)) throw failure;
+    expect(failure.message).toBe('“broken.pdf” could not be read as a PDF.');
   });
 });
 

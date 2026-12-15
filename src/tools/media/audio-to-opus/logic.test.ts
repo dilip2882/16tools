@@ -284,7 +284,9 @@ describe('writeOggOpus', () => {
     const pages = file(packets, 96_000);
     expect(pages[0]?.flags).toBe(0x02);
     expect(pages[0]?.granule).toBe(0n);
-    expect(readPackets([pages[0] as Page])[0]).toEqual(opusHead(2, 312, 44_100));
+    const firstPage = pages[0];
+    if (!firstPage) throw new Error('missing page');
+    expect(readPackets([firstPage])[0]).toEqual(opusHead(2, 312, 44_100));
     expect(pages[1]?.granule).toBe(0n);
     expect(String.fromCharCode(...(pages[1]?.body.subarray(0, 8) ?? []))).toBe('OpusTags');
     const audio = pages.slice(2);

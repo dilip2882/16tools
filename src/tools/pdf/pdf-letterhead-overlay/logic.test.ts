@@ -6,7 +6,7 @@ import {
   PDFDocument,
   PDFName,
   PDFRawStream,
-  type PDFRef,
+  PDFRef,
   rgb,
   StandardFonts,
 } from 'pdf-lib';
@@ -185,7 +185,10 @@ function streamText(document: PDFDocument, ref: PDFRef): string {
 function contentRefs(document: PDFDocument, index: number): PDFRef[] {
   const contents = document.getPage(index).node.Contents();
   if (!(contents instanceof PDFArray)) throw new Error('expected an array');
-  return contents.asArray() as PDFRef[];
+  return contents.asArray().map((item) => {
+    if (!(item instanceof PDFRef)) throw new Error('expected a ref');
+    return item;
+  });
 }
 
 function xObjectCount(document: PDFDocument, index: number): number {

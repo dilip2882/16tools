@@ -746,7 +746,8 @@ describe('placing marks', () => {
     // Two in a row do not land on top of one another.
     const first = centredMark('badge', [], WIDE, metricsOf(WIDE), '#000000');
     const second = centredMark('badge', [first], WIDE, metricsOf(WIDE), '#000000');
-    expect(second).not.toMatchObject({ at: (first as { at: unknown }).at });
+    if (!('at' in first)) throw new Error('missing at');
+    expect(second).not.toMatchObject({ at: first.at });
     // On the smallest picture it still fits.
     for (const kind of MARK_KINDS) {
       const one = { width: 1, height: 1 };
@@ -772,7 +773,9 @@ describe('placing marks', () => {
     expect(badgeNumber(marks, 99)).toBe(0);
     const without = removeMark(marks, 3);
     expect(badgeNumber(without, 5)).toBe(2);
-    expect(markName(marks[4] as Mark, without)).toBe('Step 2');
+    const fifth = marks[4];
+    if (!fifth) throw new Error('missing mark');
+    expect(markName(fifth, without)).toBe('Step 2');
   });
 
   it('names and places marks in words', () => {

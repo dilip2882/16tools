@@ -87,7 +87,8 @@ describe('limits', () => {
         queueMicrotask(() => this.onstop?.());
       },
     };
-    const stream = { getTracks: () => [] } as unknown as MediaStream;
+    // SAFETY: test double for a media stream; only getTracks is read.
+    const stream = { getTracks: (): MediaStreamTrack[] => [] } as MediaStream;
     const recorder = createRecorder(stream, {
       kind: 'audio',
       maxMs: MAX_RECORDING_MS,

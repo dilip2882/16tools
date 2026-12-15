@@ -324,7 +324,11 @@ function harness(sentences: string[], complete = true) {
     { voice: 'v1', rate: 1 },
     (state) => states.push(state),
   );
-  const last = () => spoken.at(-1) as Spoken;
+  const last = () => {
+    const utterance = spoken.at(-1);
+    if (!utterance) throw new Error('missing spoken');
+    return utterance;
+  };
   return { queue, spoken, calls, advance, source, states, last, pending };
 }
 

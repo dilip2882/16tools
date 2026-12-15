@@ -68,6 +68,7 @@ import {
   withText,
   zoomPercent,
   type Annotation,
+  type Draft,
   type FontTable,
   type Glyphs,
   type Ink,
@@ -86,6 +87,26 @@ vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 const PAGE: Size = { width: 600, height: 800 };
 const options: Options = defaultValues(fields);
+const isOptionKey = (key: string): key is keyof Options => key in fields;
+
+function textDraft(draft: Draft | null): Omit<TextNote, 'id' | 'page'> {
+  if (!draft || draft.kind !== 'text') throw new Error('expected text draft');
+  return draft;
+}
+function segmentDraft(draft: Draft | null): Omit<Segment, 'id' | 'page'> {
+  if (!draft || (draft.kind !== 'line' && draft.kind !== 'arrow')) {
+    throw new Error('expected segment draft');
+  }
+  return draft;
+}
+function inkDraft(draft: Draft | null): Omit<Ink, 'id' | 'page'> {
+  if (!draft || draft.kind !== 'ink') throw new Error('expected ink draft');
+  return draft;
+}
+function textNote(annotation: Annotation): TextNote {
+  if (annotation.kind !== 'text') throw new Error('expected text note');
+  return annotation;
+}
 
 let table: FontTable;
 let measure: Measure;
@@ -447,7 +468,9 @@ describe('drawingOf', () => {
       [359, 180],
     ]);
     // Every point of a quarter is on the ellipse to within a thousandth of its size.
-    const [, x1, y1, x2, y2, x3, y3] = shape!.steps[1] as readonly [string, ...number[]];
+    const curve = shape!.steps[1];
+    if (!curve || curve[0] !== 'C') throw new Error('expected curve step');
+    const [, x1, y1, x2, y2, x3, y3] = curve;
     const t = 0.5;
     const bx =
       (1 - t) ** 3 * 359 + 3 * (1 - t) ** 2 * t * x1! + 3 * (1 - t) * t ** 2 * x2! + t ** 3 * x3!;
@@ -491,10 +514,14 @@ describe('drawingOf', () => {
     const [shaft, head] = shapes(drawingOf(arrow, PAGE, measure));
     expect(arrowHead(2)).toBe(12);
     // The shaft starts at the start and stops inside the head; the head is 12 long, 10.08 wide.
-    expect(shaft!.steps[0]!.slice(1).map((n) => Number((n as number).toFixed(2)))).toEqual([
-      120, 400,
-    ]);
-    expect((shaft!.steps[1]![1] as number).toFixed(1)).toBe('349.8');
+    const start = shaft!.steps[0];
+    if (!start || (start[0] !== 'M' && start[0] !== 'L')) throw new Error('expected shaft start');
+    expect([Number(start[1].toFixed(2)), Number(start[2].toFixed(2))]).toEqual([120, 400]);
+    const shaftEnd = shaft!.steps[1];
+    if (!shaftEnd || (shaftEnd[0] !== 'M' && shaftEnd[0] !== 'L')) {
+      throw new Error('expected shaft end');
+    }
+    expect(shaftEnd[1].toFixed(1)).toBe('349.8');
     expect(pathData(head!.steps, 1)).toBe('M 360 400 L 348 405 L 348 395 Z');
     expect(head).toMatchObject({ fill: '#111111', stroke: null });
     expect(shaft).toMatchObject({ stroke: '#111111', strokeWidth: 2 });
@@ -514,10 +541,9 @@ describe('drawingOf', () => {
         strokeWidth: 3,
       })!;
       const [, head] = shapes(drawingOf(arrow, PAGE, measure));
-      const [tip, left, right] = head!.steps.map((step) => ({
-        x: step[1] as number,
-        y: step[2] as number,
-      }));
+      const [tip, left, right] = head!.steps.flatMap((step) =>
+        step[0] === 'Z' ? [] : [{ x: step[1], y: step[2] }],
+      );
       expect(tip!.x).toBeCloseTo(to.x * 600, 1);
       expect(tip!.y).toBeCloseTo(to.y * 800, 1);
       // The base is square to the line: its middle is one head-length back along it.
@@ -539,7 +565,11 @@ describe('drawingOf', () => {
       strokeWidth: 8,
     })!;
     const [, head] = shapes(drawingOf(arrow, PAGE, measure));
-    const base = head!.steps[1]![1] as number;
+    const headEdge = head!.steps[1];
+    if (!headEdge || (headEdge[0] !== 'M' && headEdge[0] !== 'L')) {
+      throw new Error('expected head edge');
+    }
+    const base = headEdge[1];
     expect(306 - base).toBeCloseTo(6 * 0.6, 1);
   });
 
@@ -627,6 +657,7 @@ describe('drawingOf', () => {
   });
 
   it('falls back to yellow for a highlighter it does not know', () => {
+    // SAFETY: deliberately unknown highlighter colour for the test; drawingOf falls back to yellow.
     const [shape] = shapes(
       drawingOf({ kind: 'highlight', mark, color: '__proto__' as never }, PAGE, measure),
     );
@@ -651,7 +682,7 @@ describe('kindFor', () => {
 
 describe('draftText', () => {
   it('puts the middle of the first line where the page was clicked', () => {
-    const draft = draftText({ x: 0.5, y: 0.5 }, PAGE, options, measure) as TextNote;
+    const draft = textDraft(draftText({ x: 0.5, y: 0.5 }, PAGE, options, measure));
     expect(draft).toMatchObject({
       kind: 'text',
       text: '',
@@ -667,12 +698,14 @@ describe('draftText', () => {
   });
 
   it('takes the style in hand, with a size held to what the tool offers', () => {
-    const styled = draftText(
-      { x: 0.2, y: 0.2 },
-      PAGE,
-      { font: 'serif', fontSize: 500, bold: true, textColor: '#1D4ED8' },
-      measure,
-    ) as TextNote;
+    const styled = textDraft(
+      draftText(
+        { x: 0.2, y: 0.2 },
+        PAGE,
+        { font: 'serif', fontSize: 500, bold: true, textColor: '#1D4ED8' },
+        measure,
+      ),
+    );
     expect(styled).toMatchObject({ face: 'serif', size: 96, bold: true, color: '#1d4ed8' });
     const tiny = draftText({ x: 0.2, y: 0.2 }, PAGE, { ...options, fontSize: NaN }, measure);
     expect(tiny).toMatchObject({ size: 12 });
@@ -766,13 +799,9 @@ const ends = (draft: Segment | Omit<Segment, 'id' | 'page'>) => ({
 describe('draftSegment', () => {
 
   it('holds its ends as fractions of a mark that has room for its thickness', () => {
-    const draft = draftSegment(
-      'line',
-      { x: 0.2, y: 0.3 },
-      { x: 0.7, y: 0.6 },
-      PAGE,
-      options,
-    ) as Segment;
+    const draft = segmentDraft(
+      draftSegment('line', { x: 0.2, y: 0.3 }, { x: 0.7, y: 0.6 }, PAGE, options),
+    );
     expect(draft).toMatchObject({ kind: 'line', color: '#d92d20', width: 2 });
     expect(ends(draft).from.x).toBeCloseTo(120, 1);
     expect(ends(draft).from.y).toBeCloseTo(240, 1);
@@ -783,30 +812,24 @@ describe('draftSegment', () => {
   });
 
   it('gives a level or upright line a mark a finger can still take hold of', () => {
-    const level = draftSegment(
-      'line',
-      { x: 0.2, y: 0.5 },
-      { x: 0.6, y: 0.5 },
-      PAGE,
-      options,
-    ) as Segment;
+    const level = segmentDraft(
+      draftSegment('line', { x: 0.2, y: 0.5 }, { x: 0.6, y: 0.5 }, PAGE, options),
+    );
     expect(level.mark.height).toBeGreaterThanOrEqual(0.01 - 1e-12);
     expect(ends(level).from.y).toBeCloseTo(400, 1);
     expect(ends(level).to.y).toBeCloseTo(400, 1);
-    const upright = draftSegment(
-      'arrow',
-      { x: 0.5, y: 0.9 },
-      { x: 0.5, y: 0.1 },
-      PAGE,
-      options,
-    ) as Segment;
+    const upright = segmentDraft(
+      draftSegment('arrow', { x: 0.5, y: 0.9 }, { x: 0.5, y: 0.1 }, PAGE, options),
+    );
     expect(ends(upright).to.y).toBeCloseTo(80, 1);
     // An arrow's mark also holds the corners of its head.
     expect(upright.mark.width * 600).toBeCloseTo(2 * arrowHead(2) * 0.42, 6);
   });
 
   it('keeps a line drawn along the edge of the page on the page', () => {
-    const draft = draftSegment('arrow', { x: 0, y: 0 }, { x: 1.4, y: 0 }, PAGE, options) as Segment;
+    const draft = segmentDraft(
+      draftSegment('arrow', { x: 0, y: 0 }, { x: 1.4, y: 0 }, PAGE, options),
+    );
     expect(draft.mark.x).toBe(0);
     expect(draft.mark.y).toBe(0);
     expect(draft.mark.x + draft.mark.width).toBeCloseTo(1, 9);
@@ -831,7 +854,7 @@ const stroke = (count: number) =>
 describe('draftInk', () => {
 
   it('boxes the line, with room for its thickness, and holds it as fractions of the box', () => {
-    const draft = draftInk(stroke(60), PAGE, { penColor: '#1D4ED8', penWidth: 4 }) as Ink;
+    const draft = inkDraft(draftInk(stroke(60), PAGE, { penColor: '#1D4ED8', penWidth: 4 }));
     expect(draft).toMatchObject({ kind: 'ink', color: '#1d4ed8', width: 4 });
     expect(draft.mark.x * 600).toBeCloseTo(120 - 2, 1);
     expect((draft.mark.x + draft.mark.width) * 600).toBeCloseTo(360 + 2, 1);
@@ -853,7 +876,7 @@ describe('draftInk', () => {
 
   it('never moves the line further than its own thickness when smoothing it', () => {
     const drawn = stroke(200);
-    const draft = draftInk(drawn, PAGE, { penColor: '#111111', penWidth: 2 }) as Ink;
+    const draft = inkDraft(draftInk(drawn, PAGE, { penColor: '#111111', penWidth: 2 }));
     for (const point of draft.points) {
       const x = (draft.mark.x + point.x * draft.mark.width) * 600;
       const y = (draft.mark.y + point.y * draft.mark.height) * 800;
@@ -865,7 +888,7 @@ describe('draftInk', () => {
   });
 
   it('keeps a tap as a dot inside a mark that can be taken hold of', () => {
-    const draft = draftInk([{ x: 0.5, y: 0.5, time: 0 }], PAGE, options) as Ink;
+    const draft = inkDraft(draftInk([{ x: 0.5, y: 0.5, time: 0 }], PAGE, options));
     expect(draft.points).toHaveLength(1);
     expect(draft.mark.width).toBeCloseTo(0.01, 9);
     expect(draft.mark.height).toBeCloseTo(0.01, 9);
@@ -873,16 +896,18 @@ describe('draftInk', () => {
   });
 
   it('drops samples that are not numbers and keeps the rest', () => {
-    const draft = draftInk(
-      [
-        { x: 0.2, y: 0.2, time: 0 },
-        { x: NaN, y: 0.3, time: 8 },
-        { x: 0.3, y: Infinity, time: 16 },
-        { x: 0.4, y: 0.4, time: 24 },
-      ],
-      PAGE,
-      options,
-    ) as Ink;
+    const draft = inkDraft(
+      draftInk(
+        [
+          { x: 0.2, y: 0.2, time: 0 },
+          { x: NaN, y: 0.3, time: 8 },
+          { x: 0.3, y: Infinity, time: 16 },
+          { x: 0.4, y: 0.4, time: 24 },
+        ],
+        PAGE,
+        options,
+      ),
+    );
     expect(draft.points).toHaveLength(2);
     expect(draftInk([], PAGE, options)).toBeNull();
     expect(draftInk([{ x: NaN, y: NaN, time: 0 }], PAGE, options)).toBeNull();
@@ -894,7 +919,7 @@ describe('draftInk', () => {
       y: 0.5 + 0.45 * Math.sin(index / 40) * (index / 60_000),
       time: index,
     }));
-    const draft = draftInk(long, PAGE, { penColor: '#111111', penWidth: 1 }) as Ink;
+    const draft = inkDraft(draftInk(long, PAGE, { penColor: '#111111', penWidth: 1 }));
     expect(draft.points.length).toBeLessThanOrEqual(MOST_INK_POINTS);
     expect(draft.points.length).toBeGreaterThan(500);
   });
@@ -959,7 +984,7 @@ describe('withMark', () => {
 
   it('moves a text box without changing how it wraps', () => {
     const note = fitText(text({ text: 'hello world' }), PAGE, measure);
-    const moved = withMark(note, { ...note.mark, x: 0.3, y: 0.4 }, PAGE, measure) as TextNote;
+    const moved = textNote(withMark(note, { ...note.mark, x: 0.3, y: 0.4 }, PAGE, measure));
     expect(moved.mark).toEqual({ ...note.mark, x: 0.3, y: 0.4 });
     expect(moved.auto).toBe(true);
   });
@@ -968,12 +993,9 @@ describe('withMark', () => {
     const note = fitText(text({ text: 'hello world foo' }), PAGE, measure);
     expect(note.mark.height).toBeCloseTo(16 / 800, 9);
     // Dragged from the right to 66 points wide and far too tall: two lines, no more.
-    const narrowed = withMark(
-      note,
-      { ...note.mark, width: 66 / 600, height: 0.5 },
-      PAGE,
-      measure,
-    ) as TextNote;
+    const narrowed = textNote(
+      withMark(note, { ...note.mark, width: 66 / 600, height: 0.5 }, PAGE, measure),
+    );
     expect(narrowed.auto).toBe(false);
     expect(narrowed.mark.x).toBe(note.mark.x);
     expect(narrowed.mark.y).toBe(note.mark.y);
@@ -984,12 +1006,14 @@ describe('withMark', () => {
   it('keeps the right edge of a text box dragged from its left', () => {
     const note = fitText(text({ text: 'hello world foo' }), PAGE, measure);
     const right = note.mark.x + note.mark.width;
-    const dragged = withMark(
-      note,
-      { x: right - 66 / 600, y: 0.05, width: 66 / 600, height: note.mark.height + 0.05 },
-      PAGE,
-      measure,
-    ) as TextNote;
+    const dragged = textNote(
+      withMark(
+        note,
+        { x: right - 66 / 600, y: 0.05, width: 66 / 600, height: note.mark.height + 0.05 },
+        PAGE,
+        measure,
+      ),
+    );
     expect(dragged.mark.x + dragged.mark.width).toBeCloseTo(right, 9);
     expect(dragged.mark.y).toBe(note.mark.y);
   });
@@ -1069,7 +1093,8 @@ describe('styleOf and restyle', () => {
   it('an edit restyled with its own style is unchanged', () => {
     for (const annotation of all) {
       const own = { ...options, ...styleOf(annotation) };
-      for (const key of Object.keys(fields) as (keyof Options)[]) {
+      for (const key of Object.keys(fields)) {
+        if (!isOptionKey(key)) continue;
         const again = restyle(annotation, key, own, PAGE, measure);
         expect({ ...again, mark: annotation.mark }, `${annotation.kind} ${key}`).toEqual(
           annotation,
@@ -1095,7 +1120,7 @@ describe('styleOf and restyle', () => {
       whiteoutColor: '#fde68a',
     };
     const note = fitText(text({ text: 'hello' }), PAGE, measure);
-    const bigger = restyle(note, 'fontSize', next, PAGE, measure) as TextNote;
+    const bigger = textNote(restyle(note, 'fontSize', next, PAGE, measure));
     expect(bigger.size).toBe(24);
     expect(bigger.face).toBe('mono');
     // The box grows with its text: five characters of 14.4 points, one line of 28.8.
@@ -1537,9 +1562,9 @@ describe('drawPages', () => {
     expect(drawings[1]!.shown).toEqual({ width: 300, height: 300 });
     expect(drawings[1]!.items.map((item) => item.type)).toEqual(['path', 'text']);
     // The same fractions are other points on a smaller page.
-    expect(pathData((drawings[1]!.items[0] as Shape).steps)).toBe(
-      'M 60 60 L 120 60 L 120 90 L 60 90 Z',
-    );
+    const firstShape = drawings[1]?.items[0];
+    if (!firstShape || firstShape.type !== 'path') throw new Error('expected shape');
+    expect(pathData(firstShape.steps)).toBe('M 60 60 L 120 60 L 120 90 L 60 90 Z');
   });
 
   it('refuses nothing, too much, and a page whose size is not known', () => {
@@ -1686,14 +1711,14 @@ async function shownText(bytes: Uint8Array): Promise<{ size: Size; items: Seen[]
     const items: Seen[] = [];
     for (const item of content.items) {
       if (!('str' in item) || item.str.trim() === '') continue;
-      const [a, b, , , e, f] = pdfjs.Util.transform(viewport.transform, item.transform) as number[];
+      const [a, b, , , e, f] = pdfjs.Util.transform(viewport.transform, item.transform);
       items.push({
         text: item.str,
         x: e!,
         y: f!,
         angle: (Math.atan2(b!, a!) * 180) / Math.PI,
         height: item.height,
-        font: (content.styles[item.fontName]?.fontFamily ?? '') as string,
+        font: content.styles[item.fontName]?.fontFamily ?? '',
       });
     }
     pages.push({ size: { width: viewport.width, height: viewport.height }, items });
@@ -1957,7 +1982,9 @@ describe('editPdf', () => {
     first.drawText('Shared body', { x: 60, y: 700, size: 18, font });
     const second = pdf.addPage([600, 800]);
     // Both pages point at one contents array, as some generators write repeated pages.
-    const contents = pdf.context.register(first.node.Contents() as PDFArray);
+    const sharedContents = first.node.Contents();
+    if (!(sharedContents instanceof PDFArray)) throw new Error('expected contents array');
+    const contents = pdf.context.register(sharedContents);
     first.node.set(PDFName.of('Contents'), contents);
     second.node.set(PDFName.of('Contents'), contents);
     second.node.set(PDFName.of('Resources'), first.node.Resources()!);
@@ -2116,18 +2143,16 @@ describe('from an edit to the saved file', () => {
         width: 2,
       },
       {
-        ...(draftSegment(
-          'arrow',
-          { x: 0.5, y: 0.8 },
-          { x: 0.9, y: 0.9 },
-          size,
-          options,
-        ) as Segment),
+        ...segmentDraft(
+          draftSegment('arrow', { x: 0.5, y: 0.8 }, { x: 0.9, y: 0.9 }, size, options),
+        ),
         id: 'a',
         page: 1,
       },
       {
-        ...(draftSegment('line', { x: 0.5, y: 0.9 }, { x: 0.9, y: 0.8 }, size, options) as Segment),
+        ...segmentDraft(
+          draftSegment('line', { x: 0.5, y: 0.9 }, { x: 0.9, y: 0.8 }, size, options),
+        ),
         id: 'l',
         page: 1,
       },

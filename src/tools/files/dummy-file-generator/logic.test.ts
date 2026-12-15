@@ -28,7 +28,8 @@ function message(run: () => unknown): string {
     run();
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    return (error as ToolError).message;
+    if (!(error instanceof ToolError)) throw error;
+    return error.message;
   }
   throw new Error('expected a ToolError');
 }
@@ -74,7 +75,9 @@ describe('contentSource', () => {
     const bytes = whole(contentSource(size, 'text', pattern));
     const expected = new Uint8Array(size);
     for (let index = 0; index < size; index++) {
-      expected[index] = pattern[index % pattern.length] as number;
+      const byte = pattern[index % pattern.length];
+      if (byte === undefined) throw new Error('missing pattern byte');
+      expected[index] = byte;
     }
     expect(bytes).toEqual(expected);
     // A small file is the first copies of the text, cut at the size.

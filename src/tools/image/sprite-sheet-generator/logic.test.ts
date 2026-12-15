@@ -248,10 +248,10 @@ describe('spriteJson', () => {
       ],
       opts('row'),
     );
-    const parsed = JSON.parse(spriteJson(sheet, ['a.png', '__proto__', 'a.png'], 'x')) as {
+    const parsed: {
       frames: Record<string, { frame: unknown; sourceSize: unknown }>;
       meta: { image: string; size: unknown };
-    };
+    } = JSON.parse(spriteJson(sheet, ['a.png', '__proto__', 'a.png'], 'x'));
     expect(Object.keys(parsed.frames)).toHaveLength(3);
     expect(Object.keys(parsed.frames)).toContain('__proto__');
     expect(parsed.frames['a.png']?.frame).toEqual({ x: 0, y: 0, w: 16, h: 16 });

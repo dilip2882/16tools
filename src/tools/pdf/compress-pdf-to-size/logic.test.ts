@@ -72,19 +72,24 @@ function fakeAttempts(options: { images?: number[]; pictures?: number[]; fixed?:
 const label = (step: Step) =>
   step.kind === 'lossless' ? 'lossless' : `${step.kind}:${step.index}`;
 
-function textSearch(target: number, extra: Partial<Parameters<typeof searchKeepingText>[0]> = {}) {
+function textSearch(
+  target: number,
+  extra: Partial<Parameters<typeof searchKeepingText<string>>[0]> = {},
+) {
   const { asked, attempt } = fakeAttempts();
   return {
     asked,
     attempt,
-    run: () =>
-      searchKeepingText<string>({
+    run: () => {
+      const request: Parameters<typeof searchKeepingText<string>>[0] = {
         target,
         originalBytes: ORIGINAL,
         imageCount: 4,
         attempt,
         ...extra,
-      } as Parameters<typeof searchKeepingText<string>>[0]),
+      };
+      return searchKeepingText<string>(request);
+    },
   };
 }
 
@@ -102,7 +107,8 @@ describe('targetBytes', () => {
         new ToolError('Enter a target size above zero, in KB.'),
       );
     }
-    expect(() => targetBytes('100' as unknown as number)).toThrow(ToolError);
+    // SAFETY: deliberately wrong type for the test; targetBytes refuses it.
+    expect(() => targetBytes('100' as never)).toThrow(ToolError);
     for (const huge of [MAX_TARGET_KB + 1, 1e15, Number.POSITIVE_INFINITY]) {
       expect(() => targetBytes(huge)).toThrow(ToolError);
     }

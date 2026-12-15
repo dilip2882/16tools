@@ -51,8 +51,14 @@ describe('extractAttachments', () => {
     const attachments = await extractAttachments(await pdf.save());
     expect(attachments.map((item) => item.name).toSorted()).toEqual(['blob.bin', 'data.csv']);
     const byName = new Map(attachments.map((item) => [item.name, item]));
-    expect(read(byName.get('data.csv') as Attachment)).toBe(csv);
-    expect([...(byName.get('blob.bin') as Attachment).bytes]).toEqual([0, 255, 1, 254]);
+    const csvItem = byName.get('data.csv');
+    expect(csvItem).toBeDefined();
+    if (!csvItem) throw new Error('missing data.csv');
+    expect(read(csvItem)).toBe(csv);
+    const blobItem = byName.get('blob.bin');
+    expect(blobItem).toBeDefined();
+    if (!blobItem) throw new Error('missing blob.bin');
+    expect([...blobItem.bytes]).toEqual([0, 255, 1, 254]);
     expect(attachments.every((item) => item.page === undefined)).toBe(true);
   });
 

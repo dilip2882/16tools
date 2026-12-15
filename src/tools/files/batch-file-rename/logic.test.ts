@@ -19,12 +19,16 @@ import { fields, type Options } from './options';
 import { s } from './strings';
 import { isString } from '@/lib/guards';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const at = (y: number, m: number, d: number, h = 0, min = 0) =>
   new Date(y, m - 1, d, h, min).getTime();
 
 function files(...names: string[]): SourceFile[] {
   return names.map((name, i) => ({ name, lastModified: at(2024, 1, 1 + i) }));
+}
+function stringNames(list: string[] | SourceFile[]): list is string[] {
+  const first = list[0];
+  return first === undefined || isString(first);
 }
 
 function rename(
@@ -32,8 +36,7 @@ function rename(
   options: Partial<Options>,
   now = at(2026, 12, 5, 8, 7),
 ) {
-  const sources =
-    isString(names[0]) ? files(...(names as string[])) : (names as SourceFile[]);
+  const sources = stringNames(names) ? files(...names) : names;
   return planRenames(sources, { ...defaults, ...options }, now);
 }
 
@@ -105,8 +108,9 @@ describe('planRenames', () => {
       caught = error;
     }
     expect(caught).toBeInstanceOf(ToolError);
-    expect((caught as ToolError).message).toBe(s.badRegex);
-    expect((caught as ToolError).detail).toBeTruthy();
+    if (!(caught instanceof ToolError)) throw caught;
+    expect(caught.message).toBe(s.badRegex);
+    expect(caught.detail).toBeTruthy();
     expect(compileFind({ find: '', useRegex: true, matchCase: false })).toBeNull();
   });
 

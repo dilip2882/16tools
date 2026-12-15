@@ -267,6 +267,7 @@ describe('checks', () => {
     expect(() => checkRequest({ ...BASE, pattern: emptyPattern() })).toThrow(
       new ToolError(s.emptyPattern),
     );
+    // SAFETY: deliberately invalid kit for the test; checkRequest rejects it.
     expect(() => checkRequest({ ...BASE, kit: '__proto__' as never })).toThrow(
       new ToolError(s.badKit),
     );

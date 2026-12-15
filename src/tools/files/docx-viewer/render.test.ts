@@ -52,8 +52,10 @@ async function render(file: Uint8Array, options: Options = OPTIONS) {
 
 /** Shapes measure themselves a frame later; jsdom draws nothing to measure. */
 function measureShapes() {
-  const prototype = SVGElement.prototype as unknown as { getBBox: () => DOMRect };
-  prototype.getBBox = () => ({ x: 0, y: 0, width: 1, height: 1 }) as DOMRect;
+  Object.defineProperty(SVGElement.prototype, 'getBBox', {
+    value: () => ({ x: 0, y: 0, width: 1, height: 1 }),
+    configurable: true,
+  });
 }
 
 /** Every address-like value in the rendered tree. */

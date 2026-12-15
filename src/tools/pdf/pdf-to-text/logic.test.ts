@@ -77,8 +77,9 @@ describe('documentText', () => {
         throw new Error('expected a refusal');
       } catch (error) {
         expect(error).toBeInstanceOf(ToolError);
-        expect((error as ToolError).message).toBe('This PDF has no text to extract.');
-        expect((error as ToolError).detail).toContain('Image to Text');
+        if (!(error instanceof ToolError)) throw error;
+        expect(error.message).toBe('This PDF has no text to extract.');
+        expect(error.detail).toContain('Image to Text');
       }
     }
   });

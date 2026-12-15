@@ -1,6 +1,7 @@
 import { deflateSync } from 'node:zlib';
 import { PDFDocument, PDFRawStream } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
+import { arrayBufferView } from '@/lib/bytes';
 import { ToolError } from '@/lib/errors';
 import { buildCombinedPdf, type CombineInput } from './build';
 import {
@@ -21,6 +22,10 @@ import {
 import type { Options } from './options';
 
 const MM = 72 / 25.4;
+function must<T>(value: T | undefined, what: string): T {
+  if (value === undefined) throw new Error(`missing ${what}`);
+  return value;
+}
 const defaults: Options = { pageSize: 'match', turnToFit: true, margin: 0 };
 const image = (width: number, height: number): SequenceItem => ({
   kind: 'image',
@@ -258,7 +263,7 @@ describe('planImagePages', () => {
 
   it('refuses an empty list and a result over the page limit', () => {
     expect(() => planImagePages([], defaults)).toThrow('Add at least one PDF or image.');
-    const many = pdf(...Array.from({ length: MAX_PAGES }, () => [10, 10] as [number, number]));
+    const many = pdf(...Array.from({ length: MAX_PAGES }, (): [number, number] => [10, 10]));
     expect(() => planImagePages([many], defaults)).not.toThrow();
     expect(() => planImagePages([many, image(1, 1)], defaults)).toThrow(ToolError);
     expect(() => planImagePages([many, image(1, 1)], defaults)).toThrow(
@@ -302,7 +307,7 @@ describe('buildCombinedPdf', () => {
       {
         kind: 'pdf',
         name: 'one.pdf',
-        data: new Blob([(await makePdf([[200, 200]])) as Uint8Array<ArrayBuffer>]),
+        data: new Blob([arrayBufferView(await makePdf([[200, 200]]))]),
       },
     ];
     const fractions: number[] = [];
@@ -522,8 +527,9 @@ describe('the pdf-pages engine on a damaged file', () => {
     const { openPdf } = await import('@/engines/pdf-pages');
     const error = await openPdf(damaged(), { name: 'broken.pdf' }).catch((error) => error);
     expect(error).toBeInstanceOf(ToolError);
-    expect((error as ToolError).message).toBe('broken.pdf could not be read as a PDF.');
-    expect((error as ToolError).cause).toBeInstanceOf(TypeError);
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.message).toBe('broken.pdf could not be read as a PDF.');
+    expect(error.cause).toBeInstanceOf(TypeError);
   });
 
   it('the tool preserves the ToolError naming the file, keeping the cause', async () => {
@@ -532,8 +538,9 @@ describe('the pdf-pages engine on a damaged file', () => {
       defaults,
     ).catch((error) => error);
     expect(error).toBeInstanceOf(ToolError);
-    expect((error as ToolError).message).toBe('broken.pdf could not be read as a PDF.');
-    expect((error as ToolError).cause).toBeInstanceOf(TypeError);
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.message).toBe('broken.pdf could not be read as a PDF.');
+    expect(error.cause).toBeInstanceOf(TypeError);
   });
 
   it('an encrypted file keeps the engine’s own refusal', async () => {
@@ -545,8 +552,9 @@ describe('the pdf-pages engine on a damaged file', () => {
       defaults,
     ).catch((error) => error);
     expect(error).toBeInstanceOf(ToolError);
-    expect((error as ToolError).message).not.toBe('locked.pdf could not be read as a PDF.');
-    expect((error as ToolError).message).toMatch(/locked\.pdf/);
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.message).not.toBe('locked.pdf could not be read as a PDF.');
+    expect(error.message).toMatch(/locked\.pdf/);
   });
 });
 
@@ -556,8 +564,8 @@ describe('buildCombinedPdf: a picture the PDF writer cannot read', () => {
     // Bytes changed inside the compressed pixels, as a bad disk or transfer leaves them;
     // the chunk's checksum no longer matches.
     const damaged = sound.slice();
-    damaged[43] = (damaged[43] as number) ^ 0xff;
-    damaged[44] = (damaged[44] as number) ^ 0xff;
+    damaged[43] = must(damaged[43], 'PNG byte') ^ 0xff;
+    damaged[44] = must(damaged[44], 'PNG byte') ^ 0xff;
     const block = { ...pngBlockOf(damaged, 4, 4) };
     await expect(
       buildCombinedPdf(
@@ -750,7 +758,7 @@ describe('buildCombinedPdf: a PNG whose pixel data is cut short or does not fit'
       raw[at] = at % (64 * 3 + 1) === 0 ? 0 : (seed >>> 24) & 0x3f;
     }
     const deflated = deflateSync(raw);
-    expect(((deflated[2] as number) >> 1) & 3).toBe(2); // the first block: dynamic Huffman
+    expect((must(deflated[2], 'deflate byte') >> 1) & 3).toBe(2); // the first block: dynamic Huffman
     const cut = pngOf({
       width: 64,
       height: 64,

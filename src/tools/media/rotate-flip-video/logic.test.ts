@@ -1,4 +1,5 @@
 import { bytesSource } from '@/engines/media-container';
+import { arrayBufferView } from '@/lib/bytes';
 import {
   demux,
   NO_CAPABILITIES,
@@ -56,7 +57,7 @@ async function rotate(rotation: Rotation, over: Partial<Options>) {
   const input = await demux(source);
   const plan = planJob(input.facts, requestFor(options(over)), NO_CAPABILITIES);
   const parts = await runPlan(source, input.facts, input, plan);
-  const bytes = new Uint8Array(await new Blob(parts as BlobPart[]).arrayBuffer());
+  const bytes = new Uint8Array(await new Blob(parts.map(arrayBufferView)).arrayBuffer());
   return { plan, output: await demux(bytesSource(bytes)) };
 }
 

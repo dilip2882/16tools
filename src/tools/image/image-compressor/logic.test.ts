@@ -314,10 +314,11 @@ describe('savedFraction', () => {
   });
 });
 
+const isSaveAs = (value: string): value is keyof typeof TYPE_OF => value in TYPE_OF;
 const start = (preferred: readonly string[], writable: readonly EncodeType[]) => {
   const writes = (value: string) => {
-    const type = TYPE_OF[value as keyof typeof TYPE_OF];
-    return type === null || writable.includes(type);
+    const type = isSaveAs(value) ? TYPE_OF[value] : undefined;
+    return type === null || (type !== undefined && writable.includes(type));
   };
   return narrowSelect(fields.format, writes, preferred.find(writes)).default;
 };

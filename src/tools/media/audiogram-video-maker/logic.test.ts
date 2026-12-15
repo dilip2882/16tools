@@ -24,6 +24,10 @@ import {
 import { fields, type Options } from './options';
 
 const base: Options = defaultValues(fields);
+function must<T>(value: T | undefined, what: string): T {
+  if (value === undefined) throw new Error(`missing ${what}`);
+  return value;
+}
 
 function thrown(run: () => unknown): string {
   try {
@@ -215,7 +219,7 @@ describe('wrapText', () => {
     const lines = wrapText('one two three four five six', 90, measure, 2);
     expect(lines).toEqual(['one two', 'three…']);
     expect(wrapText('abcdefghij klm', 50, measure, 2)).toEqual(['abcde', 'fghi…']);
-    expect(measure(lines[1] as string)).toBeLessThanOrEqual(90);
+    expect(measure(must(lines[1], 'line'))).toBeLessThanOrEqual(90);
     expect(wrapText('anything', 90, measure, 0)).toEqual([]);
     expect(wrapText('', 90, measure, 2)).toEqual([]);
   });
@@ -243,7 +247,7 @@ describe('layoutFrame', () => {
           for (let i = 0; i < boxes.length; i += 1) {
             for (let j = i + 1; j < boxes.length; j += 1) {
               const label = `${width}x${height} ${JSON.stringify(boxes[i])} ${JSON.stringify(boxes[j])}`;
-              expect(overlap(boxes[i] as Box, boxes[j] as Box), label).toBe(false);
+              expect(overlap(must(boxes[i], 'box'), must(boxes[j], 'box')), label).toBe(false);
             }
           }
         }

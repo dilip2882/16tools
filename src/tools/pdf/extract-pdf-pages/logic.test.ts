@@ -66,7 +66,8 @@ describe('choosePages', () => {
         }
       })();
       expect(failure).toBeInstanceOf(ToolError);
-      expect((failure as ToolError).message).toBe('That would remove every page.');
+      if (!(failure instanceof ToolError)) throw failure;
+      expect(failure.message).toBe('That would remove every page.');
     }
   });
 

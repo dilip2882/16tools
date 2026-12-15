@@ -19,11 +19,10 @@ import {
   outputName,
   percentSaved,
   planFor,
-  type OptimizePlan,
 } from './logic';
 import { fields, type Options } from './options';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const optionsWith = (changes: Partial<Options>): Options => ({ ...defaults, ...changes });
 
 describe('planFor', () => {
@@ -88,7 +87,8 @@ describe('planFor', () => {
   });
 
   it('does not let a preset table be changed through a plan', () => {
-    const plan = planFor(defaults) as OptimizePlan;
+    const plan = planFor(defaults);
+    if (plan.kind !== 'optimize') throw new Error('expected optimize plan');
     if (plan.images) plan.images.dpi = 1;
     expect(LEVELS.balanced.dpi).toBe(150);
   });
@@ -178,7 +178,8 @@ const section = (readout: Readout, kind: ReadoutSection['kind']) =>
   readout.sections.find((item) => item.kind === kind);
 
 describe('optimizeReadout', () => {
-  const plan = planFor(defaults) as OptimizePlan;
+  const plan = planFor(defaults);
+  if (plan.kind !== 'optimize') throw new Error('expected optimize plan');
 
   it('reports measured sizes and splits the saving between images and the rest', () => {
     const readout = optimizeReadout(report(), plan);
@@ -253,7 +254,8 @@ describe('optimizeReadout', () => {
   });
 
   it('explains untouched images under Lossless and when there are none', () => {
-    const lossless = planFor(optionsWith({ level: 'lossless' })) as OptimizePlan;
+    const lossless = planFor(optionsWith({ level: 'lossless' }));
+    if (lossless.kind !== 'optimize') throw new Error('expected optimize plan');
     const readout = optimizeReadout(
       report({ images: { found: 1, recompressed: 0, downscaled: 0, bytesSaved: 0, skipped: {} } }),
       lossless,

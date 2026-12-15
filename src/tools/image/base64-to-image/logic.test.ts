@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ToolError } from '@/lib/errors';
 import { decodeImageText, describeDecoded, fileName, formatOfType, unwrap } from './logic';
 import { s } from './strings';
 
@@ -32,7 +33,8 @@ const message = (run: () => unknown) => {
   try {
     run();
   } catch (error) {
-    return (error as Error).message;
+    if (!(error instanceof Error)) throw error;
+    return error.message;
   }
   return null;
 };
@@ -59,7 +61,8 @@ describe('unwrap', () => {
 
   it('reads a percent-encoded data URI as text', () => {
     const { payload } = unwrap('data:image/svg+xml,%3Csvg%20xmlns%3D%22x%22%2F%3E');
-    expect(new TextDecoder().decode(payload as Uint8Array)).toBe('<svg xmlns="x"/>');
+    if (!(payload instanceof Uint8Array)) throw new Error('expected bytes');
+    expect(new TextDecoder().decode(payload)).toBe('<svg xmlns="x"/>');
   });
 
   it('refuses a data URI with no comma, or a broken escape', () => {
@@ -225,10 +228,12 @@ describe('decodeImageText', () => {
     } catch (error) {
       thrown = error;
     }
-    expect((thrown as Error).message).toBe(
+    expect(thrown).toBeInstanceOf(ToolError);
+    if (!(thrown instanceof ToolError)) throw thrown;
+    expect(thrown.message).toBe(
       'This decodes to 53 bytes that are not an image in any format this tool knows.',
     );
-    expect((thrown as { detail?: string }).detail).toBe(
+    expect(thrown.detail).toBe(
       'The bytes are text that begins “Hello, world. Not a picture at all, sorr…”.',
     );
   });
@@ -240,7 +245,9 @@ describe('decodeImageText', () => {
     } catch (error) {
       thrown = error;
     }
-    expect((thrown as { detail?: string }).detail).toBe(s.notImageBinary);
+    expect(thrown).toBeInstanceOf(ToolError);
+    if (!(thrown instanceof ToolError)) throw thrown;
+    expect(thrown.detail).toBe(s.notImageBinary);
   });
 
   it('refuses a data URI with nothing after the comma', () => {

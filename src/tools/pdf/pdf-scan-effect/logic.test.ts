@@ -157,7 +157,7 @@ describe('scannerTone', () => {
   it('maps white to paper and black to toner, darker towards one edge', () => {
     const white = scannerTone(solid(10, 1, 255), { shadeAngle: 0, shade: 0.05 });
     expect(white.data[0]).toBe(PAPER);
-    expect(white.data[(9 * 4) as number]).toBe(Math.round(PAPER * (1 - 0.05)));
+    expect(white.data[9 * 4]).toBe(Math.round(PAPER * (1 - 0.05)));
     expect(white.data[3]).toBe(255);
     const black = scannerTone(solid(2, 2, 0), { shadeAngle: 1, shade: 0 });
     expect(black.data[0]).toBe(INK);

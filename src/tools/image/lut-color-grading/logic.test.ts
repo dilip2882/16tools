@@ -15,6 +15,8 @@ import {
   type Triple,
 } from './logic';
 
+const isLook = (name: string): name is keyof typeof LOOKS => name in LOOKS;
+
 /** A .cube body for a size-n 3D LUT of `grade`, red fastest, as the format orders it. */
 function cubeText(
   n: number,
@@ -238,7 +240,8 @@ describe('applyLut', () => {
 
 describe('built-in looks', () => {
   it('each look keeps channels in range and changes a mid-tone', () => {
-    for (const name of Object.keys(LOOKS) as (keyof typeof LOOKS)[]) {
+    for (const name of Object.keys(LOOKS)) {
+      if (!isLook(name)) continue;
       const lut = lookLut(name);
       expect(lut.size3d).toBe(LOOK_SIZE);
       expect(Array.from(lut.table3d ?? []).every((v) => v >= 0 && v <= 1)).toBe(true);

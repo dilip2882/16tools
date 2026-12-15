@@ -93,8 +93,9 @@ describe('the sound it makes', () => {
     const { audio, report } = runChain(input, chain);
     const tail = Math.round(1.21 * RATE); // reverb time 1.2 s plus 10 ms pre-delay
     expect(report.frames).toBe(Math.floor((2 * RATE) / 0.8) + tail);
-    const slowed = audio.channels[0] as Float32Array;
-    expect(frequencyOf(slowed, RATE / 2, 2 * RATE)).toBeCloseTo(440 * 0.8, 0);
+    const slowedChannel = audio.channels[0];
+    if (!slowedChannel) throw new Error('missing channel');
+    expect(frequencyOf(slowedChannel, RATE / 2, 2 * RATE)).toBeCloseTo(440 * 0.8, 0);
     expect(semitonesLower(0.8)).toBeCloseTo(3.863, 3);
     expect(semitonesLower(0.5)).toBe(12);
   });
@@ -173,8 +174,9 @@ describe('reviewer probes', () => {
     expect(slowed).toBe(2.5 * RATE);
     // At 1% mix the reverb adds its tail (1.2 s plus 10 ms) after the slowed song.
     expect(report.frames).toBe(slowed + Math.round(1.21 * RATE));
-    const left = audio.channels[0] as Float32Array;
-    expect(frequencyOf(left, RATE / 2, 2 * RATE)).toBeCloseTo(400, 0);
+    const leftChannel = audio.channels[0];
+    if (!leftChannel) throw new Error('missing channel');
+    expect(frequencyOf(leftChannel, RATE / 2, 2 * RATE)).toBeCloseTo(400, 0);
     expect(semitonesLower(0.8)).toBeCloseTo(3.863, 3);
   });
 

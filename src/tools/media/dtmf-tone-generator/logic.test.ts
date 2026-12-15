@@ -51,7 +51,9 @@ describe('parseDialString', () => {
     try {
       parseDialString('12x', 'extended');
     } catch (error) {
-      expect((error as ToolError).detail).toContain('Choose “As on a phone keypad”');
+      expect(error).toBeInstanceOf(ToolError);
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.detail).toContain('Choose “As on a phone keypad”');
     }
     expect(() => parseDialString('5 € 😀 ٣', 'keypad')).toThrow(
       'These characters cannot be dialled: € 😀 ٣',

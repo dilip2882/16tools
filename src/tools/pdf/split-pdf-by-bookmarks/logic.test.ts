@@ -4,8 +4,9 @@ import {
   PDFHexString,
   PDFName,
   PDFNumber,
+  type PDFObject,
+  PDFRef,
   PDFString,
-  type PDFRef,
 } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { planSections, safeTitle, sectionFileNames, splitByBookmarks, summarize } from './logic';
@@ -63,8 +64,11 @@ async function makePdf(pageCount: number, entries: Entry[]): Promise<Uint8Array>
       if (!ref) throw new Error('no ref');
       if (entry.children?.length) {
         const kids = build(entry.children, ref);
-        dict.set(PDFName.of('First'), kids[0] as PDFRef);
-        dict.set(PDFName.of('Last'), kids.at(-1) as PDFRef);
+        const firstKid = kids[0];
+        const lastKid = kids.at(-1);
+        if (!firstKid || !lastKid) throw new Error('expected child refs');
+        dict.set(PDFName.of('First'), firstKid);
+        dict.set(PDFName.of('Last'), lastKid);
         dict.set(PDFName.of('Count'), PDFNumber.of(kids.length));
       }
       context.assign(ref, dict);
@@ -100,11 +104,11 @@ async function withNames(
     dests.set(PDFName.of(name), context.obj([pages[page]?.ref, PDFName.of('XYZ')]));
   }
   catalog.set(PDFName.of('Dests'), context.register(dests));
-  const pairs: unknown[] = [];
+  const pairs: PDFObject[] = [];
   for (const [name, page] of Object.entries(tree).toSorted(([a], [b]) => (a < b ? -1 : 1))) {
     pairs.push(PDFString.of(name), context.obj({ D: [pages[page]?.ref, PDFName.of('Fit')] }));
   }
-  const leaf = context.register(context.obj({ Names: pairs as never }));
+  const leaf = context.register(context.obj({ Names: pairs }));
   const root = context.obj({ Kids: [leaf] });
   catalog.set(PDFName.of('Names'), context.obj({ Dests: context.register(root) }));
   return pdf.save();
@@ -183,7 +187,8 @@ describe('readBookmarks', () => {
     ]);
     const pdf = await PDFDocument.load(data);
     const outlines = pdf.catalog.lookup(PDFName.of('Outlines'), PDFDict);
-    const first = outlines.get(PDFName.of('First')) as PDFRef;
+    const first = outlines.get(PDFName.of('First'));
+    if (!(first instanceof PDFRef)) throw new Error('expected a ref');
     const last = pdf.context.lookup(outlines.get(PDFName.of('Last')), PDFDict);
     last.set(PDFName.of('Next'), first);
     last.set(PDFName.of('First'), first);

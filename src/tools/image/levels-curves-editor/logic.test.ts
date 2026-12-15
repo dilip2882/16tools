@@ -12,7 +12,7 @@ import {
 } from './logic';
 import { fields, type Options } from './options';
 
-const neutral = defaultValues(fields) as Options;
+const neutral = defaultValues(fields);
 const withValues = (patch: Partial<Options>): Options => ({ ...neutral, ...patch });
 
 function px(colors: number[][]): Pixels {

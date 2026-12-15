@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { arrayBufferView } from '@/lib/bytes';
+import { isString } from '@/lib/guards';
 import { describe, expect, it } from 'vitest';
 import {
   checksumLine,
@@ -15,7 +17,7 @@ import type { Options } from './options';
 import { s } from './strings';
 
 const file = (name: string, content: Uint8Array | string): NamedBlob =>
-  new File([content as BlobPart], name);
+  new File([isString(content) ? content : arrayBufferView(content)], name);
 const options = (patch: Partial<Options> = {}): Options => ({
   mode: 'split',
   size: 1,
@@ -49,8 +51,10 @@ describe('sizes and names', () => {
 describe('sha256Hex', () => {
   it('matches node:crypto across slices and blobs', async () => {
     const data = pattern(9 * 1024 * 1024 + 3);
-    expect(await sha256Hex([new Blob([data as BlobPart])], 'x')).toBe(hex(data));
-    const parts = [data.subarray(0, 5), data.subarray(5)].map((p) => new Blob([p as BlobPart]));
+    expect(await sha256Hex([new Blob([arrayBufferView(data)])], 'x')).toBe(hex(data));
+    const parts = [data.subarray(0, 5), data.subarray(5)].map((p) =>
+      new Blob([arrayBufferView(p)]),
+    );
     expect(await sha256Hex(parts, 'x')).toBe(hex(data));
   });
 
@@ -91,6 +95,7 @@ describe('splitFile', () => {
     await expect(splitFile(file('one', pattern(1024)), options())).rejects.toThrow(
       s.notLarger('one'),
     );
+    // SAFETY: test double for a huge file; only name, size and slice are read.
     const huge = { name: 'big', size: 20_000 * 1024, slice: () => new Blob() } as never;
     await expect(splitFile(huge, options())).rejects.toThrow(s.tooManyParts('big', '20,000'));
   });

@@ -90,7 +90,8 @@ function thrown(run: () => unknown): Error {
   try {
     run();
   } catch (error) {
-    return error as Error;
+    if (!(error instanceof Error)) throw error;
+    return error;
   }
   throw new Error('nothing was thrown');
 }
@@ -263,6 +264,7 @@ describe('planning', () => {
       20,
       () => measure,
     );
+    // SAFETY: test double; the plan only carries the image and never draws it.
     const image = {} as ImageBitmap;
     const request = requestFor(layouts, [image]);
     expect(request.overlays).toEqual([

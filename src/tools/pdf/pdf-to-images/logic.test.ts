@@ -30,9 +30,9 @@ describe('pixelSize', () => {
       pixelSize(4000, 100, 300);
       throw new Error('should have thrown');
     } catch (error) {
-      expect((error as ToolError).detail).toBe(
-        'It would be 16666 × 416 pixels. Choose a lower DPI.',
-      );
+      expect(error).toBeInstanceOf(ToolError);
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.detail).toBe('It would be 16666 × 416 pixels. Choose a lower DPI.');
     }
     expect(() => pixelSize(3000, 3000, 144)).not.toThrow();
     // Respects a lower browser canvas cap (e.g. iOS Safari 16.7 MP).

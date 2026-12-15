@@ -76,7 +76,7 @@ describe('files/ics-calendar-tool logic', () => {
     expect(csv.content).toContain(',true,');
 
     const json = exportCalendar(res.calendar, 'json');
-    const parsedJson = JSON.parse(json.content) as { events: Array<{ summary: string }> };
+    const parsedJson: { events: Array<{ summary: string }> } = JSON.parse(json.content);
     expect(parsedJson.events).toHaveLength(2);
 
     const ics = exportCalendar(res.calendar, 'ics');

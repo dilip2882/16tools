@@ -351,6 +351,7 @@ describe('flattening', () => {
   it('reads the resolution chosen and refuses any other', () => {
     expect(chosenDpi({ dpi: '150' })).toBe(150);
     expect(chosenDpi({ dpi: '300' })).toBe(300);
+    // SAFETY: deliberately invalid DPI choice for the test; chosenDpi rejects it.
     expect(() => chosenDpi({ dpi: '9999' as '300' })).toThrow(
       'Choose a resolution of 150, 200 or 300 DPI.',
     );
@@ -816,10 +817,9 @@ describe('buildRedacted', () => {
       thrown = error;
     }
     expect(thrown).toBeInstanceOf(ToolError);
-    expect((thrown as ToolError).message).toBe(
-      'Page 1 could not be checked for parts of the redacted pages.',
-    );
-    expect((thrown as ToolError).detail).toBe('Turn on “Flatten all pages” and save again.');
+    if (!(thrown instanceof ToolError)) throw thrown;
+    expect(thrown.message).toBe('Page 1 could not be checked for parts of the redacted pages.');
+    expect(thrown.detail).toBe('Turn on “Flatten all pages” and save again.');
     // Flattened as well, it goes through.
     const both = await buildRedacted(null, 2, [picture(1), picture(2)], { stripMetadata: true });
     expect(both.flattened).toBe(2);

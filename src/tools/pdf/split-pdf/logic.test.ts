@@ -145,7 +145,9 @@ describe('parseRanges', () => {
       parseRanges('2', 1);
       throw new Error('should have thrown');
     } catch (error) {
-      expect((error as ToolError).detail).toBe('This PDF has 1 page.');
+      expect(error).toBeInstanceOf(ToolError);
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.detail).toBe('This PDF has 1 page.');
     }
   });
 });
@@ -266,7 +268,8 @@ async function makeEncrypted(): Promise<Uint8Array> {
 const refusal = async (data: Uint8Array): Promise<ToolError> => {
   const failure: unknown = await splitPdf(data, 'a.pdf', ranges('1')).catch((error) => error);
   expect(failure).toBeInstanceOf(ToolError);
-  return failure as ToolError;
+  if (!(failure instanceof ToolError)) throw failure;
+  return failure;
 };
 
 describe('splitPdf and encrypted files', () => {

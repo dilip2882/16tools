@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { fields } from './options';
+import { fields, type Options } from './options';
 import {
   blendColor,
   blendPixel,
   compositeOperation,
   planOverlay,
-  type Blend,
   type Rgba8,
 } from './logic';
 
@@ -21,8 +20,8 @@ const at = (options: Partial<Parameters<typeof planOverlay>[2]> = {}) =>
     DESKTOP,
   );
 
-const centre = (position: string) => {
-  const plan = at({ position: position as never }).top!;
+const centre = (position: Options['position']) => {
+  const plan = at({ position }).top!;
   return [plan.centerX, plan.centerY];
 };
 
@@ -223,7 +222,7 @@ describe('blendColor, properties', () => {
   });
 
   it('mid-grey is neutral for overlay, hard light and soft light', () => {
-    for (const mode of ['hard-light', 'soft-light'] as Blend[]) {
+    for (const mode of ['hard-light', 'soft-light'] as const) {
       close(blendColor(mode, backdrop, [0.5, 0.5, 0.5]), backdrop);
     }
     // Overlay is neutral when the backdrop is mid-grey, whatever the source.
@@ -247,13 +246,14 @@ describe('blendColor, properties', () => {
   });
 
   it('every mode the control offers stays within 0 to 1', () => {
+    const sources: [number, number, number][] = [
+      [0, 0, 0],
+      [1, 1, 1],
+      [1, 0, 0.5],
+      [0.2, 0.9, 0.4],
+    ];
     for (const option of fields.blend.options) {
-      for (const source of [
-        [0, 0, 0],
-        [1, 1, 1],
-        [1, 0, 0.5],
-        [0.2, 0.9, 0.4],
-      ] as [number, number, number][]) {
+      for (const source of sources) {
         for (const value of blendColor(option.value, backdrop, source)) {
           expect(value).toBeGreaterThanOrEqual(-1e-9);
           expect(value).toBeLessThanOrEqual(1 + 1e-9);

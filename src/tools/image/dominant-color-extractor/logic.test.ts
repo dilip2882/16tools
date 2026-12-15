@@ -189,7 +189,7 @@ describe('hostile names and boundaries', () => {
   });
 
   it('exports valid JSON with an empty palette name', () => {
-    const parsed = JSON.parse(exportPalette([RED], 'json', '')) as { name: string };
+    const parsed: { name: string } = JSON.parse(exportPalette([RED], 'json', ''));
     expect(parsed.name).toBe('palette');
   });
 });

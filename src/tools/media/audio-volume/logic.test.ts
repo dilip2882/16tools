@@ -67,7 +67,8 @@ describe('checkClipping', () => {
       caught = error;
     }
     expect(isToolError(caught)).toBe(true);
-    const error = caught as Error & { detail?: string };
+    if (!isToolError(caught)) throw caught;
+    const error = caught;
     // 0.5 is -6.02 dBFS, so +12 dB peaks at +5.98 and +6.0 dB is the most that fits.
     expect(error.message).toBe(
       'Changing the volume by +12 dB would clip: the loudest peak would reach +6 dBFS, above full scale.',

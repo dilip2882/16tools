@@ -63,8 +63,9 @@ describe('buildMatcher', () => {
   it('treats text literally and lets a space match any spacing', () => {
     const matcher = buildMatcher(options({ query: 'a.b (c)' }));
     expect(matcher?.source).toBe('a\\.b\\s+\\(c\\)');
-    expect('A.B   (C)'.match(matcher as RegExp)).toEqual(['A.B   (C)']);
-    expect('axb (c)'.match(matcher as RegExp)).toBeNull();
+    if (!matcher) throw new Error('missing matcher');
+    expect('A.B   (C)'.match(matcher)).toEqual(['A.B   (C)']);
+    expect('axb (c)'.match(matcher)).toBeNull();
   });
 
   it('reports a malformed pattern in words', () => {
@@ -259,7 +260,10 @@ describe('hitsCsv', () => {
 describe('index helpers', () => {
   it('measures text and spots files with none', () => {
     expect(indexSize(docs)).toBe(29 + 23 + 42);
-    expect(hasNoText(docs[2] as IndexedPdf)).toBe(true);
-    expect(hasNoText(docs[0] as IndexedPdf)).toBe(false);
+    const noTextDoc = docs[2];
+    const textDoc = docs[0];
+    if (!noTextDoc || !textDoc) throw new Error('missing doc');
+    expect(hasNoText(noTextDoc)).toBe(true);
+    expect(hasNoText(textDoc)).toBe(false);
   });
 });

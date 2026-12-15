@@ -103,7 +103,9 @@ describe('formReadout', () => {
 
 describe('exports', () => {
   it('writes JSON with every fact', () => {
-    const json = JSON.parse(formJson(form, 'Form.pdf')) as Record<string, unknown>;
+    const json: { file: string; pageCount: number; fields: FormField[] } = JSON.parse(
+      formJson(form, 'Form.pdf'),
+    );
     expect(json.file).toBe('Form.pdf');
     expect(json.pageCount).toBe(3);
     expect(json.fields).toEqual(form.fields);
@@ -111,7 +113,7 @@ describe('exports', () => {
 
   it('keeps a field called __proto__ in JSON', () => {
     const odd = { ...form, fields: [field({ name: '__proto__' })] };
-    const json = JSON.parse(formJson(odd, 'x.pdf')) as { fields: FormField[] };
+    const json: { fields: FormField[] } = JSON.parse(formJson(odd, 'x.pdf'));
     expect(json.fields[0]?.name).toBe('__proto__');
   });
 

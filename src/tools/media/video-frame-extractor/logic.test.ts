@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { lastFrameTime } from '@/engines/video-frames';
 import { defaultValues } from '@/lib/fields';
 import { FRAME_STEP, frameFileName, planFrames, previewSize, stepTime, zipFileName } from './logic';
-import { fields, type Options } from './options';
+import { fields } from './options';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const hd = { duration: 60, width: 1920, height: 1080 };
 const roomy = 100_000_000;
 

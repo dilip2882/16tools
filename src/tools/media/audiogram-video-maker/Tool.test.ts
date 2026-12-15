@@ -13,12 +13,16 @@ import Tool from './Tool';
  * work, offer the format that keeps the sound, and never switch or drop the sound on its own.
  */
 
-const probe = vi.hoisted(() => ({ caps: null as VideoRender.RenderCapabilities | null }));
-const covers = vi.hoisted(() => ({
-  read: null as ((file: File, side: number) => Promise<HTMLCanvasElement>) | null,
+interface Probe {
+  caps: VideoRender.RenderCapabilities | null;
+}
+interface Covers {
+  read: ((file: File, side: number) => Promise<HTMLCanvasElement>) | null;
   // The width of the cover each preview was painted with, at the moment it was painted.
-  painted: [] as Array<number | null>,
-}));
+  painted: Array<number | null>;
+}
+const probe = vi.hoisted((): Probe => ({ caps: null }));
+const covers = vi.hoisted((): Covers => ({ read: null, painted: [] }));
 
 vi.mock('@/engines/video-render', async (original) => ({
   ...(await original<typeof VideoRender>()),
@@ -102,7 +106,7 @@ function makeButton() {
 }
 
 beforeEach(() => {
-  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   covers.read = null;
   covers.painted = [];
   window.history.replaceState(null, '', '/media/mp3-to-mp4/');
@@ -184,8 +188,9 @@ describe('the cover read for the preview', () => {
   it('is never painted after it has been let go, when the size goes away and comes back', async () => {
     // A drawing surface that accepts anything, so the preview is painted.
     const surface = new Proxy({}, { get: () => () => undefined });
+    // SAFETY: test double for a canvas context; only the drawing calls the preview makes are used.
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-      surface as unknown as CanvasRenderingContext2D,
+      surface as CanvasRenderingContext2D,
     );
     const pending: Array<{ side: number; resolve: (canvas: HTMLCanvasElement) => void }> = [];
     covers.read = (_file, side) =>
