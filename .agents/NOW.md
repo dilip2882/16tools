@@ -2,6 +2,12 @@
 
 Read first. Rewrite at the end of every slice or session.
 
+## Progress since resuming (2026-12-15, evening)
+
+- P03: research note landed ([scroll and layout patterns](research/2026-12-15-scroll-and-layout-patterns.md)); [mockup.html](prds/platform/P03-pages/mockup.html) built and shown. **Waiting on owner approval** before Task 1.
+- Ratchet 1,008 → 892: unknown-returns + dictionary types in tool code (116 entries, `585fe24`). `house/no-overzealous-destructuring` now also counts names split across patterns of one object (`3142f07`): the first delegate gamed the rule by splitting, and its patch was rejected.
+- Running: destructuring v2 (OpenCode Go), no-shape-in-symbol-names (Command Code; "shape" is a domain word in drawing/PPTX/crop tools, so domain-only files get a config override rather than renames), no-control-regex + no-misleading-character-class (OpenCode Go).
+
 ## Resume here (stopped 2026-12-15; owner: "save all so when I tell start again all do it")
 
 1. **P03 page structure is the next work** ([spec](prds/platform/P03-pages/README.md), [plan](prds/platform/P03-pages/PLAN.md)). Owner verdict: home is basic and tool pages look bad. It is about structure, layout and scroll, not theme (the quiet look stays). Wanted: OpenJellyKit-like structure (hero, drop-anything file entry, category grid, popular tools, tool page with how-it-works, FAQ accordion, sticky related rail, favourites and recent, footer), the sidebar kept, and scrolling that feels like Canva and the Play Store.
