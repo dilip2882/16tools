@@ -7,7 +7,7 @@ Status: `draft` → `ready` → `building` → `shipped` → `archived`. Tool co
 | P00 | shipped | platform | Foundations: Start static prerender, catalogue, tool loader, Cloudflare assets-only, first tool | 1     | (this setup; see NOW.md)                                             |
 | P01 | ready   | platform | Design system: UI SDK + shadcn `ui-sdk-mira`, tokens, light/dark, app shell                     | —     | [platform/P01-design-system](platform/P01-design-system/README.md)   |
 | P02 | draft   | platform | Catalogue seed: all ~550 tools as `planned` entries with our own copy; search                   | ~550  | [platform/P02-catalogue-seed](platform/P02-catalogue-seed/README.md) |
-| P03 | draft   | platform | Tool page template: file drop/picker/paste, download/ZIP, how-to + FAQ + JSON-LD, related       | —     | (spec to write)                                                      |
+| P03 | draft   | platform | Page structure: home (hero, drop anything, categories, shelves), tool page, scroll and feel     | —     | [platform/P03-pages](platform/P03-pages/README.md)                   |
 | E01 | draft   | engines  | Text, case, fancy-text, Markdown, JSON, CSV engines                                             | ~150  | (spec to write)                                                      |
 | E02 | draft   | engines  | Calculator + date engines (utilities, business calculators)                                     | ~75   | (spec to write)                                                      |
 | E03 | draft   | engines  | Codecs, crypto, JWT, keys, generators (developer + security)                                    | ~110  | (spec to write)                                                      |
