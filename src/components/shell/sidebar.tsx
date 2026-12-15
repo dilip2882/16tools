@@ -31,7 +31,7 @@ export function Sidebar({ categories, total }: SidebarProps) {
         {SITE.name}
       </Link>
 
-      <nav className="flex flex-col gap-px">
+      <nav aria-label={m.footer__site()} className="flex flex-col gap-px">
         <Link to="/" activeOptions={{ exact: true }} className={navBase}>
           <HomeIcon className="size-[18px] text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate">{m.nav__home()}</span>
@@ -49,7 +49,7 @@ export function Sidebar({ categories, total }: SidebarProps) {
         {m.nav__categories()}
       </div>
 
-      <nav className="flex flex-col gap-px">
+      <nav aria-label={m.nav__tool_categories()} className="flex flex-col gap-px">
         {categories.map((category) => (
           <Link
             key={category.id}

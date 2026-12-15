@@ -81,12 +81,16 @@ export function ToolPage({ data }: { data: ToolPageData }) {
       </header>
 
       <section
-        aria-label={tool.title}
+        aria-labelledby="tool-heading"
         data-tool
         ref={(node) => {
           if (node !== null) recordVisit(saved);
         }}
       >
+        {/* Panels inside the tool use h3: this keeps the outline h1 → h2 → h3. */}
+        <h2 id="tool-heading" className="sr-only">
+          {tool.title}
+        </h2>
         <ToolHost host={tool.host} runtime={runtime} />
       </section>
 

@@ -28,14 +28,14 @@ export function TopBar({ total }: { total: number }) {
       <Link
         to="/tools/"
         data-search-trigger
-        aria-label={m.nav__search_tools()}
         className="ml-auto inline-flex size-10 shrink-0 items-center justify-center gap-2.5 rounded-[10px] text-muted-foreground hover:bg-muted sm:mx-auto sm:h-10 sm:w-auto sm:max-w-[560px] sm:flex-1 sm:justify-start sm:border sm:border-input sm:bg-background sm:px-3 sm:hover:bg-background sm:hover:border-foreground/40"
       >
         <SearchIcon className="size-[18px] shrink-0" />
+        <span className="sr-only sm:hidden">{m.nav__search_tools()}</span>
         <span className="hidden truncate text-[14.5px] sm:inline">
           {m.nav__search_placeholder({ count: total })}
         </span>
-        <kbd className="ml-auto hidden rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline-flex">
+        <kbd aria-hidden="true" className="ml-auto hidden rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline-flex">
           {m.nav__search_kbd()}
         </kbd>
       </Link>
