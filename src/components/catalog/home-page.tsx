@@ -1,6 +1,7 @@
 import type { HomeData } from "#/catalog/home";
 import { Link } from "#/i18n/link";
 import { m } from "#/i18n/messages";
+import { useUserTools } from "#/lib/user-tools";
 
 import { HomeChips } from "./category-chips";
 import { CategoryGrid } from "./category-grid";
@@ -10,7 +11,10 @@ import { ToolCard } from "./tool-card";
 const container = "mx-auto w-full max-w-6xl px-4 sm:px-6";
 
 export function HomePage({ data }: { data: HomeData }) {
-  const shortName = new Map(data.categories.map((category) => [category.id, category.short]));
+  const { recent, favorites } = useUserTools();
+  const shortName = new Map<string, string>(
+    data.categories.map((category) => [category.id, category.short]),
+  );
   return (
     <main>
       <section className={`${container} pt-10 pb-8 sm:pt-14`}>
@@ -31,6 +35,22 @@ export function HomePage({ data }: { data: HomeData }) {
       <HomeChips categories={data.categories} />
 
       <div className={container}>
+        {recent.length > 0 && (
+          <Shelf id="recent" title={m.home__recent()}>
+            {recent.map((tool) => (
+              <ToolCard key={tool.slug} tool={tool} label={shortName.get(tool.category)} />
+            ))}
+          </Shelf>
+        )}
+
+        {favorites.length > 0 && (
+          <Shelf id="favorites" title={m.home__favorites()}>
+            {favorites.map((tool) => (
+              <ToolCard key={tool.slug} tool={tool} label={shortName.get(tool.category)} />
+            ))}
+          </Shelf>
+        )}
+
         <Shelf id="popular" title={m.home__popular()} sub={m.home__popular_sub()}>
           {data.popular.map((tool) => (
             <ToolCard key={tool.slug} tool={tool} label={shortName.get(tool.category)} />

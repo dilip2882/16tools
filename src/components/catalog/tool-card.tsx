@@ -1,8 +1,15 @@
-import type { ToolEntry } from "#/catalog/types";
 import { Link } from "#/i18n/link";
 
+/** What a card draws: catalogue entries and the visitor's saved tools both fit. */
+interface CardTool {
+  slug: string;
+  category: string;
+  title: string;
+  description: string;
+}
+
 /** A tool as a card: category dot and label (when the list mixes categories), name, two lines. */
-export function ToolCard({ tool, label }: { tool: ToolEntry; label?: string }) {
+export function ToolCard({ tool, label }: { tool: CardTool; label?: string }) {
   return (
     <Link
       to="/tools/$slug/"

@@ -2,7 +2,9 @@ import type { ToolPageData } from "#/catalog/tool-page";
 import { ChevronRightIcon, LockIcon } from "#/components/site/icons";
 import { Link } from "#/i18n/link";
 import { m } from "#/i18n/messages";
+import { recordVisit } from "#/lib/user-tools";
 
+import { SaveButton } from "./save-button";
 import { ToolHost } from "./tool-host";
 
 function paragraphs(text: string): string[] {
@@ -14,6 +16,12 @@ const sectionTitle = "mb-4 text-[20px] font-semibold tracking-[-0.015em] text-fo
 /** The page around every tool: where it sits, the tool, then what it does and how. */
 export function ToolPage({ data }: { data: ToolPageData }) {
   const { tool, runtime, category, related } = data;
+  const saved = {
+    slug: tool.slug,
+    category: category.id,
+    title: tool.title,
+    description: tool.description,
+  };
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6 sm:pt-7">
       <nav aria-label={m.tool__breadcrumb()} className="text-[13.5px] text-muted-foreground">
@@ -58,6 +66,7 @@ export function ToolPage({ data }: { data: ToolPageData }) {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <SaveButton tool={saved} />
           {/* BOOT_SCRIPT copies the address and fills the status for screen readers and eyes. */}
           <button
             type="button"
@@ -71,7 +80,13 @@ export function ToolPage({ data }: { data: ToolPageData }) {
         </div>
       </header>
 
-      <section aria-label={tool.title} data-tool>
+      <section
+        aria-label={tool.title}
+        data-tool
+        ref={(node) => {
+          if (node !== null) recordVisit(saved);
+        }}
+      >
         <ToolHost host={tool.host} runtime={runtime} />
       </section>
 
