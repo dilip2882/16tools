@@ -3,8 +3,6 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ToolPage } from "#/components/tool/tool-page";
 import { routeLocale } from "#/i18n/locales";
 import { m } from "#/i18n/messages";
-import { toolJsonLd } from "#/seo/json-ld";
-import { publicSeo } from "#/seo/site";
 
 export const Route = createFileRoute("/{-$locale}/(catalog)/tools/$slug")({
   loader: async ({ params }) => {
@@ -12,10 +10,14 @@ export const Route = createFileRoute("/{-$locale}/(catalog)/tools/$slug")({
     if (!data) throw notFound();
     return data;
   },
-  head: ({ loaderData, params }) => {
+  head: async ({ loaderData, params }) => {
     if (!loaderData) return {};
     const { tool, category } = loaderData;
     const locale = routeLocale(params.locale);
+    const [{ publicSeo }, { toolJsonLd }] = await Promise.all([
+      import("#/seo/site"),
+      import("#/seo/json-ld"),
+    ]);
     return publicSeo({
       canonicalPath: `/tools/${tool.slug}/`,
       locale: params.locale,

@@ -4,7 +4,6 @@ import { HomePage } from "#/components/catalog/home-page";
 import { ToolList } from "#/components/catalog/tool-list";
 import { BASE_LOCALE, isLocale } from "#/i18n/locales";
 import { m } from "#/i18n/messages";
-import { publicSeo } from "#/seo/site";
 
 export const Route = createFileRoute("/{-$locale}/(catalog)/$category")({
   loader: async ({ params }) => {
@@ -24,8 +23,9 @@ export const Route = createFileRoute("/{-$locale}/(catalog)/$category")({
     if (!category) throw notFound();
     return { kind: "category", category, tools: catalog.toolsIn(category.id) } as const;
   },
-  head: ({ loaderData, params }) => {
+  head: async ({ loaderData, params }) => {
     if (!loaderData) return {};
+    const { publicSeo } = await import("#/seo/site");
     if (loaderData.kind === "home") {
       return publicSeo({
         canonicalPath: "/",

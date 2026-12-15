@@ -7,7 +7,6 @@ import { SearchIcon } from "#/components/site/icons";
 import { Link } from "#/i18n/link";
 import { localeFromPathname, localizePath, routeLocale } from "#/i18n/locales";
 import { m } from "#/i18n/messages";
-import { publicSeo } from "#/seo/site";
 
 export const Route = createFileRoute("/{-$locale}/(catalog)/tools/")({
   loader: async () => {
@@ -18,12 +17,14 @@ export const Route = createFileRoute("/{-$locale}/(catalog)/tools/")({
         .map((category) => ({ category, tools: catalog.toolsIn(category.id) })),
     };
   },
-  head: ({ params }) =>
-    publicSeo({
+  head: async ({ params }) => {
+    const { publicSeo } = await import("#/seo/site");
+    return publicSeo({
       canonicalPath: "/tools/",
       locale: params.locale,
       title: m.catalog__all_tools_title({}, { locale: routeLocale(params.locale) }),
-    }),
+    });
+  },
   component: AllTools,
 });
 
