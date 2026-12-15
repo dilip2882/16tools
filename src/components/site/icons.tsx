@@ -66,6 +66,16 @@ export function GridIcon({ className }: { className: string }) {
   );
 }
 
+export function UploadIcon({ className }: { className: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M12 3v12" />
+      <path d="m7 8 5-5 5 5" />
+      <path d="M5 21h14" />
+    </Icon>
+  );
+}
+
 export function StarIcon({ className }: { className: string }) {
   return (
     <Icon className={className}>

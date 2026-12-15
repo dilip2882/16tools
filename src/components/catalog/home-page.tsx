@@ -4,7 +4,6 @@ import { m } from "#/i18n/messages";
 import { useUserTools } from "#/lib/user-tools";
 
 import { FileDropBox } from "#/components/home/file-drop-box";
-import { HomeFileEntry } from "#/components/home/home-file-entry";
 
 import { HomeChips } from "./category-chips";
 import { CategoryGrid } from "./category-grid";
@@ -39,8 +38,6 @@ export function HomePage({ data }: { data: HomeData }) {
         </div>
         <FileDropBox />
       </section>
-
-      <HomeFileEntry />
 
       <HomeChips categories={data.categories} />
 

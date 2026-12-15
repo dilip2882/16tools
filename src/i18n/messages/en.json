@@ -44,6 +44,7 @@
   "home__hero_lede": "Compress a photo, merge PDFs, format JSON or make an invoice. Your files are processed on this device and never sent anywhere.",
   "home__drop_title": "Drop any file to see what you can do with it",
   "home__drop_choose": "Choose a file",
+  "nav__open_file": "Open a file",
   "home__drop_paste": "Paste",
   "home__drop_private": "Opened on your device, never uploaded",
   "home__file_title_file": "Tools for {name}",

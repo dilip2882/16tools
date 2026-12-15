@@ -1,4 +1,4 @@
-import { MenuIcon, SearchIcon } from "#/components/site/icons";
+import { MenuIcon, SearchIcon, UploadIcon } from "#/components/site/icons";
 import { ThemeToggle } from "#/components/site/theme-toggle";
 import { Link } from "#/i18n/link";
 import { m } from "#/i18n/messages";
@@ -39,6 +39,21 @@ export function TopBar({ total }: { total: number }) {
           {m.nav__search_kbd()}
         </kbd>
       </Link>
+      {/* BOOT_SCRIPT hands the picked files to the file launcher, on any page. */}
+      <label
+        title={m.nav__open_file()}
+        className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-[10px] px-2.5 text-[14px] font-medium text-foreground hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring"
+      >
+        <UploadIcon className="size-[18px] shrink-0 text-muted-foreground" />
+        <span className="hidden xl:inline">{m.nav__open_file()}</span>
+        <input
+          type="file"
+          multiple
+          data-file-input=""
+          aria-label={m.nav__open_file()}
+          className="sr-only"
+        />
+      </label>
       <ThemeToggle />
     </header>
   );
