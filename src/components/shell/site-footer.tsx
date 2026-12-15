@@ -5,6 +5,12 @@ import { SITE } from "#/site";
 
 import type { SidebarCategory } from "./sidebar";
 
+const SITE_PAGES = [
+  { path: "/about/", label: () => m.about__nav() },
+  { path: "/privacy/", label: () => m.privacy__nav() },
+  { path: "/licences/", label: () => m.licences__nav() },
+] as const;
+
 /** One hairline footer on every page: what the site is, every category, the privacy promise. */
 export function SiteFooter({ categories }: { categories: readonly SidebarCategory[] }) {
   return (
@@ -21,6 +27,17 @@ export function SiteFooter({ categories }: { categories: readonly SidebarCategor
             <LockIcon className="size-4 shrink-0" />
             {m.footer__privacy()}
           </p>
+          <nav aria-label={m.info__nav()} className="mt-5">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
+              {SITE_PAGES.map((page) => (
+                <li key={page.path}>
+                  <Link to={page.path} className="text-muted-foreground hover:text-foreground">
+                    {page.label()}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
         <nav aria-label={m.footer__categories()}>
           <h2 className="mb-3 text-[13px] font-semibold text-foreground">

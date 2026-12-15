@@ -15,6 +15,9 @@ import { Route as Char123LocaleChar125catalogCategoryRouteImport } from './route
 import { Route as Char123LocaleChar125siteIndexRouteImport } from './routes/{-$locale}/(site)/index'
 import { Route as Char123LocaleChar125catalogToolsIndexRouteImport } from './routes/{-$locale}/(catalog)/tools/index'
 import { Route as Char123LocaleChar125catalogToolsSlugRouteImport } from './routes/{-$locale}/(catalog)/tools/$slug'
+import { Route as Char123LocaleChar125siteAboutIndexRouteImport } from './routes/{-$locale}/(site)/about/index'
+import { Route as Char123LocaleChar125siteLicencesIndexRouteImport } from './routes/{-$locale}/(site)/licences/index'
+import { Route as Char123LocaleChar125sitePrivacyIndexRouteImport } from './routes/{-$locale}/(site)/privacy/index'
 
 const Char123LocaleChar125RouteRoute =
   Char123LocaleChar125RouteRouteImport.update({
@@ -51,6 +54,24 @@ const Char123LocaleChar125catalogToolsSlugRoute =
     path: '/tools/$slug',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125siteAboutIndexRoute =
+  Char123LocaleChar125siteAboutIndexRouteImport.update({
+    id: '/(site)/about/',
+    path: '/about/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125siteLicencesIndexRoute =
+  Char123LocaleChar125siteLicencesIndexRouteImport.update({
+    id: '/(site)/licences/',
+    path: '/licences/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125sitePrivacyIndexRoute =
+  Char123LocaleChar125sitePrivacyIndexRouteImport.update({
+    id: '/(site)/privacy/',
+    path: '/privacy/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/{-$locale}': typeof Char123LocaleChar125RouteRouteWithChildren
@@ -59,6 +80,9 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/': typeof Char123LocaleChar125siteIndexRoute
   '/{-$locale}/tools/$slug': typeof Char123LocaleChar125catalogToolsSlugRoute
   '/{-$locale}/tools/': typeof Char123LocaleChar125catalogToolsIndexRoute
+  '/{-$locale}/about/': typeof Char123LocaleChar125siteAboutIndexRoute
+  '/{-$locale}/licences/': typeof Char123LocaleChar125siteLicencesIndexRoute
+  '/{-$locale}/privacy/': typeof Char123LocaleChar125sitePrivacyIndexRoute
 }
 export interface FileRoutesByTo {
   '/404': typeof site404Route
@@ -66,6 +90,9 @@ export interface FileRoutesByTo {
   '/{-$locale}': typeof Char123LocaleChar125siteIndexRoute
   '/{-$locale}/tools/$slug': typeof Char123LocaleChar125catalogToolsSlugRoute
   '/{-$locale}/tools': typeof Char123LocaleChar125catalogToolsIndexRoute
+  '/{-$locale}/about': typeof Char123LocaleChar125siteAboutIndexRoute
+  '/{-$locale}/licences': typeof Char123LocaleChar125siteLicencesIndexRoute
+  '/{-$locale}/privacy': typeof Char123LocaleChar125sitePrivacyIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -75,6 +102,9 @@ export interface FileRoutesById {
   '/{-$locale}/(site)/': typeof Char123LocaleChar125siteIndexRoute
   '/{-$locale}/(catalog)/tools/$slug': typeof Char123LocaleChar125catalogToolsSlugRoute
   '/{-$locale}/(catalog)/tools/': typeof Char123LocaleChar125catalogToolsIndexRoute
+  '/{-$locale}/(site)/about/': typeof Char123LocaleChar125siteAboutIndexRoute
+  '/{-$locale}/(site)/licences/': typeof Char123LocaleChar125siteLicencesIndexRoute
+  '/{-$locale}/(site)/privacy/': typeof Char123LocaleChar125sitePrivacyIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -85,6 +115,9 @@ export interface FileRouteTypes {
     | '/{-$locale}/'
     | '/{-$locale}/tools/$slug'
     | '/{-$locale}/tools/'
+    | '/{-$locale}/about/'
+    | '/{-$locale}/licences/'
+    | '/{-$locale}/privacy/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/404'
@@ -92,6 +125,9 @@ export interface FileRouteTypes {
     | '/{-$locale}'
     | '/{-$locale}/tools/$slug'
     | '/{-$locale}/tools'
+    | '/{-$locale}/about'
+    | '/{-$locale}/licences'
+    | '/{-$locale}/privacy'
   id:
     | '__root__'
     | '/{-$locale}'
@@ -100,6 +136,9 @@ export interface FileRouteTypes {
     | '/{-$locale}/(site)/'
     | '/{-$locale}/(catalog)/tools/$slug'
     | '/{-$locale}/(catalog)/tools/'
+    | '/{-$locale}/(site)/about/'
+    | '/{-$locale}/(site)/licences/'
+    | '/{-$locale}/(site)/privacy/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -151,6 +190,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125catalogToolsSlugRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/{-$locale}/(site)/about/': {
+      id: '/{-$locale}/(site)/about/'
+      path: '/about'
+      fullPath: '/{-$locale}/about/'
+      preLoaderRoute: typeof Char123LocaleChar125siteAboutIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/(site)/licences/': {
+      id: '/{-$locale}/(site)/licences/'
+      path: '/licences'
+      fullPath: '/{-$locale}/licences/'
+      preLoaderRoute: typeof Char123LocaleChar125siteLicencesIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/(site)/privacy/': {
+      id: '/{-$locale}/(site)/privacy/'
+      path: '/privacy'
+      fullPath: '/{-$locale}/privacy/'
+      preLoaderRoute: typeof Char123LocaleChar125sitePrivacyIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
   }
 }
 
@@ -159,6 +219,9 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125siteIndexRoute: typeof Char123LocaleChar125siteIndexRoute
   Char123LocaleChar125catalogToolsSlugRoute: typeof Char123LocaleChar125catalogToolsSlugRoute
   Char123LocaleChar125catalogToolsIndexRoute: typeof Char123LocaleChar125catalogToolsIndexRoute
+  Char123LocaleChar125siteAboutIndexRoute: typeof Char123LocaleChar125siteAboutIndexRoute
+  Char123LocaleChar125siteLicencesIndexRoute: typeof Char123LocaleChar125siteLicencesIndexRoute
+  Char123LocaleChar125sitePrivacyIndexRoute: typeof Char123LocaleChar125sitePrivacyIndexRoute
 }
 
 const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChildren =
@@ -170,6 +233,12 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
       Char123LocaleChar125catalogToolsSlugRoute,
     Char123LocaleChar125catalogToolsIndexRoute:
       Char123LocaleChar125catalogToolsIndexRoute,
+    Char123LocaleChar125siteAboutIndexRoute:
+      Char123LocaleChar125siteAboutIndexRoute,
+    Char123LocaleChar125siteLicencesIndexRoute:
+      Char123LocaleChar125siteLicencesIndexRoute,
+    Char123LocaleChar125sitePrivacyIndexRoute:
+      Char123LocaleChar125sitePrivacyIndexRoute,
   }
 
 const Char123LocaleChar125RouteRouteWithChildren =

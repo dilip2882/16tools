@@ -13,6 +13,9 @@ export function pagePaths(): `/${string}`[] {
   return [
     "/",
     "/tools/",
+    "/about/",
+    "/privacy/",
+    "/licences/",
     ...liveCategories().map((category) => `/${category.id}/` as const),
     ...TOOLS.map((tool) => `/tools/${tool.slug}/` as const),
   ];

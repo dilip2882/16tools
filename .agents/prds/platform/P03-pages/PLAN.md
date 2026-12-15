@@ -23,7 +23,7 @@ Common exit commands:
 **Depends on:** 0
 
 - [x] Top bar `position: sticky`; the scrolled hairline is CSS-only (scroll-driven animation, falling back to always-on)
-- [ ] Footer links: about, how it works, licences, source, privacy (our copy)
+- [x] Footer links: about (includes how it works), privacy, licences; "source" waits on the owner saying whether the repo is public
 - [ ] "Open a file" opens the native picker and hands off to Task 6 (button hidden until Task 6 lands)
 - [ ] Exit check: build; page JS ≤ 128,000 B; smoke passes
 

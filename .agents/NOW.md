@@ -10,14 +10,18 @@ Read first. Rewrite at the end of every slice or session.
   - Favorites and Recent: star on tool pages, home shelves, sidebar list; the store keeps each tool's card copy so home ships no catalogue map (`8a06aa3`, `a268b66`);
   - drop any file on home: BOOT_SCRIPT capture, lazy launcher, inbox hand-off to the tool (`1d4ef2b`).
   - top-bar "Open a file" on every page (`a9a0222`); `check-dist` now fails when a tool page loses a how-it-works step or FAQ answer (`469a7d1`); `/tools/` keywords load on first search (HTML 653 KB, `d30d221`); 320 px overflow from long tokens fixed and the home hero stacks below 1280 px (`4054fd6`, deploy `95bc3166`).
+- Later on 2026-12-16 (`b3905b1`, `b354cf3`, then the info pages):
+  - axe `landmark-unique` is clean on every tool page: the tool section has an sr-only h2 instead of a label, and Readout tables are named after their section title;
+  - the ratchet delegate's patch cleared 76 entries in 71 files (virtual-piano kept: its fix wrapped the keyboard in an unlabelled `application` role);
+  - `/about/`, `/privacy/` and `/licences/` (`src/components/site/info-page.tsx`, footer links). The licence list and notices come from `src/content/licences.json`, written by `node scripts/make-licences.mjs`: rerun it after a dependency change. Privacy copy states facts the code enforces (CSP `connect-src 'self'`, no cookies or analytics); keep it true when adding anything that talks to the network.
 - Checks run 2026-12-16: all 845 tool pages at 390 px have no horizontal overflow and no page errors (scratch Playwright scan); SEO audit of 859 pages: no duplicate titles or descriptions, every page has canonical, og:image and one H1.
 - Shared JS: tool page about 118.7 KB, home 119.3 KB (gate 128,000 B).
 - Review traps from this batch: a delegate put all 845 tool summaries in home loader data (HTML 186 → 386 KB) — store what the client needs instead; another queried the DOM at BOOT_SCRIPT run time, when `<body>` does not exist yet and the script never reruns on client navigation — check at event time. Delegates still add `'use client'` and single quotes; strip them.
 
 ## Resume here
 
-1. **P03 leftovers** ([plan](prds/platform/P03-pages/PLAN.md)): footer links need pages that do not exist yet (about / privacy / licences: a new surface, mockup first); move the drop, favourites and overflow Playwright checks into the repo (needs `playwright-core` as a dev dependency); owner review at 1440 / 1024 / 390 px.
-2. **Keep improving:** tool-page UI per category; small ratchet rules (a delegate is finishing them from a partial patch, `scratchpad/ratchet-partial.patch`).
+1. **P03 leftovers** ([plan](prds/platform/P03-pages/PLAN.md)): move the drop, favourites and overflow Playwright checks into the repo (needs `playwright-core` as a dev dependency); owner review at 1440 / 1024 / 390 px.
+2. **Keep improving:** tool-page UI per category; ratchet rules still listed (no-deprecated execCommand/returnValue/XMLValidator, pdf-editor `react/purity`, virtual-piano tabindex, fetch-code-generator `no-thenable`).
 3. **Owner decisions pending:** GitHub deploy secrets; Kaspersky exclusion; which shared-JS budget is the rule (110 KB in `dependencies.md` vs the 128,000 B gate); keep `allowInTypeGuards`.
 
 ## Now
