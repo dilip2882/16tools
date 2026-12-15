@@ -33,10 +33,10 @@ export function displayRequest(
  * browsers reject the audio request itself rather than ignoring it. A refusal
  * by the person (NotAllowedError) is not retried.
  */
-export function shouldRetryWithoutAudio(error: unknown, askedForAudio: boolean): boolean {
+export function shouldRetryWithoutAudio(cause: unknown, askedForAudio: boolean): boolean {
   if (!askedForAudio) return false;
-  const cause = error instanceof Error && error.cause !== undefined ? error.cause : error;
-  const name = isObject(cause) && 'name' in cause ? String(cause.name) : '';
+  const source = cause instanceof Error && cause.cause !== undefined ? cause.cause : cause;
+  const name = isObject(source) && 'name' in source ? String(source.name) : '';
   return name === 'TypeError' || name === 'NotSupportedError' || name === 'OverconstrainedError';
 }
 

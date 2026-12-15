@@ -26,15 +26,15 @@ function settings(): Settings {
   return data;
 }
 
-function yamlMark(error: unknown): { line: number; column: number } | null {
-  if (!isObject(error) || !isObject(error.mark)) return null;
-  const { line, column } = error.mark;
+function yamlMark(cause: unknown): { line: number; column: number } | null {
+  if (!isObject(cause) || !isObject(cause.mark)) return null;
+  const { line, column } = cause.mark;
   return isNumber(line) && isNumber(column) ? { line, column } : null;
 }
 
-function yamlReason(error: unknown): string | undefined {
-  if (!isObject(error)) return undefined;
-  return isString(error.reason) ? error.reason : undefined;
+function yamlReason(cause: unknown): string | undefined {
+  if (!isObject(cause)) return undefined;
+  return isString(cause.reason) ? cause.reason : undefined;
 }
 
 function put(target: Settings, key: string, value: Value): void {

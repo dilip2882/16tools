@@ -235,8 +235,8 @@ function parseDocument(xml: string): Document {
   return doc;
 }
 
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+function messageOf(cause: unknown): string {
+  return cause instanceof Error ? cause.message : String(cause);
 }
 
 /** Evaluates an XPath 1.0 expression against an XML document. */

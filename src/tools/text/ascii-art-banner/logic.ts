@@ -71,7 +71,7 @@ export function loadFont(id: FontId): Promise<BannerFont> {
  * Whether a font's drawing of a character shows anything. A font may list a
  * character it lacks as an empty drawing, which would otherwise vanish silently.
  */
-export function glyphHasInk(rows: unknown, hardBlank: string): boolean {
+export function glyphHasInk(rows: readonly string[] | undefined, hardBlank: string): boolean {
   if (!Array.isArray(rows)) return false;
   return rows.some((row) => isString(row) && row.split(hardBlank).join('').trim() !== '');
 }

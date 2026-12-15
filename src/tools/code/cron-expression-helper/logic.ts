@@ -41,8 +41,8 @@ export function withField(expression: string, index: number, value: string): str
   return next.join(' ');
 }
 
-function libraryMessage(error: unknown): string {
-  const text = error instanceof Error ? error.message : String(error);
+function libraryMessage(cause: unknown): string {
+  const text = cause instanceof Error ? cause.message : String(cause);
   return text.replace(/^Error:\s*/, '');
 }
 

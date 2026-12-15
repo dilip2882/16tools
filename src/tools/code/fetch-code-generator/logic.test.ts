@@ -25,7 +25,10 @@ async function run(source: string, status = 200): Promise<Call> {
     URLSearchParams,
     JSON,
     Error,
-    console: { log: (value: unknown) => call.logged.push(value), error: () => undefined },
+    console: {
+      log: (value: Parameters<typeof console.log>[0]) => call.logged.push(value),
+      error: () => undefined,
+    },
     fetch: async (url: string, init?: Record<string, unknown>) => {
       call.url = url;
       call.init = init;
@@ -245,7 +248,7 @@ async function runAxios(source: string): Promise<{ config: Config; logged: unkno
     Object.fromEntries(
       ['post', 'put', 'patch'].map((method) => [
         method,
-        (url: string, data: unknown, extra: Config = {}) =>
+        (url: string, data: Parameters<typeof JSON.stringify>[0], extra: Config = {}) =>
           axios({ ...extra, method, url, data: data ?? undefined }),
       ]),
     ),
@@ -253,7 +256,10 @@ async function runAxios(source: string): Promise<{ config: Config; logged: unkno
   const context = vm.createContext({
     axios,
     URLSearchParams,
-    console: { log: (value: unknown) => logged.push(value), error: () => undefined },
+    console: {
+      log: (value: Parameters<typeof console.log>[0]) => logged.push(value),
+      error: () => undefined,
+    },
   });
   await vm.runInContext(`(async () => {\n${source}\n})()`, context);
   return { config, logged };

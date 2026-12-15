@@ -2,7 +2,7 @@ import { diffLines, type DiffRow } from '@/engines/line-diff';
 import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
-import { isRecord } from '@/lib/guards';
+import { isObject } from '@/lib/guards';
 
 export interface SkipRow { kind: 'skip'; count: number }
 export type ViewRow = DiffRow | SkipRow;
@@ -29,7 +29,20 @@ function tooDeep(side: Side): ToolError {
   return new ToolError(side === 'original' ? s.originalTooDeep : s.changedTooDeep);
 }
 
-function canonical(value: unknown, depth: number, side: Side, indent: string): string {
+type JsonValue =
+  | null
+  | undefined
+  | boolean
+  | number
+  | string
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
+function isJsonObject(value: JsonValue): value is Record<string, JsonValue> {
+  return isObject(value) && !Array.isArray(value);
+}
+
+function canonical(value: JsonValue, depth: number, side: Side, indent: string): string {
   if (depth > MAX_JSON_DEPTH) throw tooDeep(side);
   const inner = `${indent}  `;
   if (Array.isArray(value)) {
@@ -37,7 +50,7 @@ function canonical(value: unknown, depth: number, side: Side, indent: string): s
     const items = value.map((item) => inner + canonical(item, depth + 1, side, inner));
     return `[\n${items.join(',\n')}\n${indent}]`;
   }
-  if (!isRecord(value)) return JSON.stringify(value);
+  if (!isJsonObject(value)) return JSON.stringify(value);
   const record = value;
   const keys = Object.keys(record).toSorted();
   if (keys.length === 0) return '{}';
@@ -50,7 +63,7 @@ function canonical(value: unknown, depth: number, side: Side, indent: string): s
 /** Formats a JSON text the same way every time: sorted keys, two-space indent. */
 export function canonicalJson(text: string, side: Side): string {
   if (text.trim() === '') return '';
-  let value: unknown;
+  let value: JsonValue;
   try {
     value = JSON.parse(text);
   } catch (error) {

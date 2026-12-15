@@ -29,21 +29,24 @@ const MAX_BOOKMARKS = 5000;
 const MAX_DEPTH = 3;
 
 
-function infoText(info: unknown, key: string): string | null {
+type PdfInfo = Awaited<ReturnType<PDFDocumentProxy['getMetadata']>>['info'];
+type OutlineNodes = Awaited<ReturnType<PDFDocumentProxy['getOutline']>>;
+
+function infoText(info: PdfInfo | undefined, key: string): string | null {
   if (!isObject(info)) return null;
   const value = info[key];
   return isString(value) && value.trim() !== '' ? value.trim() : null;
 }
 
 async function readOutline(pdf: PDFDocumentProxy, signal?: AbortSignal): Promise<OutlineEntry[]> {
-  let tree: unknown;
+  let tree: OutlineNodes | null;
   try {
     tree = await pdf.getOutline();
   } catch {
     return [];
   }
   const entries: OutlineEntry[] = [];
-  const walk = async (nodes: unknown, depth: number): Promise<void> => {
+  const walk = async (nodes: OutlineNodes | null, depth: number): Promise<void> => {
     if (!Array.isArray(nodes) || depth >= MAX_DEPTH) return;
     for (const node of nodes) {
       if (entries.length >= MAX_BOOKMARKS) return;
@@ -87,7 +90,7 @@ export async function readPdfBook(
   try {
     signal?.throwIfAborted();
     if (pdf.numPages > MAX_PAGES) throw new ToolError(s.tooManyPages(MAX_PAGES));
-    let info: unknown;
+    let info: PdfInfo | undefined;
     try {
       info = (await pdf.getMetadata()).info;
     } catch {

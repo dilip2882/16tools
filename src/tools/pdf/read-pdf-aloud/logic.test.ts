@@ -295,7 +295,7 @@ function harness(sentences: string[], complete = true) {
       return nextId;
     },
     clear: (handle) => {
-      pending.delete(handle as number);
+      if (handle !== null) pending.delete(handle);
     },
   };
   const advance = (ms: number) => {

@@ -154,9 +154,9 @@ function hasCode(value: unknown): value is { code?: unknown } {
   return value instanceof Object;
 }
 
-function inflateError(error: unknown, name: string): ToolError {
-  if (error instanceof ToolError) return error;
-  const code = hasCode(error) ? error.code : undefined;
+function inflateError(cause: unknown, name: string): ToolError {
+  if (cause instanceof ToolError) return cause;
+  const code = hasCode(cause) ? cause.code : undefined;
   return new ToolError(code === 0 ? s.incomplete(name) : s.damaged(name));
 }
 

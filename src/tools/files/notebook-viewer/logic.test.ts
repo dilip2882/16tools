@@ -23,7 +23,15 @@ function message(run: () => unknown): string {
   throw new Error('expected a ToolError');
 }
 
-const v4 = (cells: unknown[], metadata: unknown = {}) =>
+type JsonValue =
+  | null
+  | boolean
+  | number
+  | string
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
+const v4 = (cells: unknown[], metadata: JsonValue = {}) =>
   JSON.stringify({ nbformat: 4, nbformat_minor: 5, metadata, cells });
 
 describe('parseNotebook', () => {

@@ -77,7 +77,7 @@ export interface TraceResult {
 }
 
 /** A setting as a number within its range; anything that is not a number takes the fallback. */
-function setting(value: unknown, min: number, max: number, fallback: number): number {
+function setting(value: number | undefined, min: number, max: number, fallback: number): number {
   return isFiniteNumber(value) ? clamp(value, min, max) : fallback;
 }
 

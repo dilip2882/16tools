@@ -563,11 +563,16 @@ export function pageRanges(pages: readonly number[]): string {
   return parts.join(', ');
 }
 
-const number = (value: unknown) =>
+interface DestObject { [key: string]: DestArg }
+type DestArg = string | number | boolean | null | undefined | DestObject;
+
+const number = (value: DestArg) =>
   isFiniteNumber(value) ? value : null;
 
 /** Where a pdf.js destination array points: its page reference and, if it names one, a height. */
-export function destinationTarget(dest: unknown): { ref: unknown; top: number | null } | null {
+export function destinationTarget(
+  dest: string | readonly DestArg[] | null | undefined,
+): { ref: unknown; top: number | null } | null {
   if (!Array.isArray(dest) || dest.length === 0) return null;
   const [ref, mode, ...args] = dest;
   const name = isObject(mode) && 'name' in mode ? String(mode.name) : '';

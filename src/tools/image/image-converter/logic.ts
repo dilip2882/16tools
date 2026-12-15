@@ -9,6 +9,7 @@ import {
 } from '@/engines/image-canvas';
 import { ToolError } from '@/lib/errors';
 import { replaceExtension } from '@/lib/files';
+import type { FieldValue } from '@/lib/fields';
 import { formatBytes, formatNumber } from '@/lib/format';
 import type { StillGifReport } from './gif';
 import { fields, type Options } from './options';
@@ -71,7 +72,7 @@ export function unwritable(supported: readonly EncodeType[]): EncodeType[] {
 }
 
 /** The format a page starts on: the preset's, when it names a known one, or the default. */
-export function startingFormat(preset: unknown): Format {
+export function startingFormat(preset: FieldValue | undefined): Format {
   const known = fields.format.options.find((option) => option.value === preset);
   return known ? known.value : fields.format.default;
 }

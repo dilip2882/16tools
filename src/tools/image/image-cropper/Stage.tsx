@@ -127,7 +127,7 @@ export interface StageProps {
   onChange: (rect: Rect) => void;
   /** A change made from the keyboard, in words for a screen reader. */
   onAnnounce: (text: string) => void;
-  onError: (error: unknown) => void;
+  onError: (cause: unknown) => void;
 }
 
 /**

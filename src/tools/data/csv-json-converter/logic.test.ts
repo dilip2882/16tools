@@ -243,7 +243,16 @@ describe('csvToJson', () => {
   });
 });
 
-const cell = (item: unknown): string => {
+type CellValue =
+  | null
+  | undefined
+  | string
+  | number
+  | boolean
+  | CellValue[]
+  | { [key: string]: CellValue };
+
+const cell = (item: CellValue): string => {
   if (item === null || item === undefined) return '';
   if (isObject(item)) return JSON.stringify(item);
   if (isString(item) || isNumber(item) || isBoolean(item)) {

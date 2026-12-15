@@ -43,8 +43,24 @@ export type LeafSpec = Annotations & { physical: PhysicalType; typeLength?: numb
 export type GroupSpec = Annotations & { children: SchemaSpec[] };
 export type SchemaSpec = LeafSpec | GroupSpec;
 
+type CellValue =
+  | null
+  | undefined
+  | boolean
+  | number
+  | bigint
+  | string
+  | Uint8Array
+  | Date
+  | CellValue[]
+  | { [key: string]: CellValue };
+
 /** A row is an object keyed by top-level column name; nested values follow the schema exactly. */
-export type Row = Record<string, unknown>;
+export type Row = Record<string, CellValue>;
+
+function isCellObject(value: CellValue): value is Record<string, CellValue> {
+  return isRecord(value);
+}
 
 export interface WriteOptions {
   columns: SchemaSpec[];
@@ -307,7 +323,7 @@ interface LeafColumn {
   maxRep: number;
   def: number[];
   rep: number[];
-  values: unknown[];
+  values: CellValue[];
 }
 
 function leafColumns(specs: SchemaSpec[]): LeafColumn[] {
@@ -338,7 +354,7 @@ function shredRow(specs: SchemaSpec[], row: Row, leaves: LeafColumn[]) {
   const defined = (
     spec: SchemaSpec,
     path: string[],
-    value: unknown,
+    value: CellValue,
     def: number,
     rep: number,
     depth: number,
@@ -352,7 +368,7 @@ function shredRow(specs: SchemaSpec[], row: Row, leaves: LeafColumn[]) {
       return;
     }
     // Every child belongs to the same record, so each starts at the incoming repetition level.
-    if (!isRecord(value)) throw new Error('group value is not an object');
+    if (!isCellObject(value)) throw new Error('group value is not an object');
     const record = value;
     for (const child of spec.children) {
       shred(child, [...path, child.name], record[child.name], def, rep, depth);
@@ -362,7 +378,7 @@ function shredRow(specs: SchemaSpec[], row: Row, leaves: LeafColumn[]) {
   const shred = (
     spec: SchemaSpec,
     path: string[],
-    value: unknown,
+    value: CellValue,
     def: number,
     rep: number,
     depth: number,
@@ -416,9 +432,9 @@ function levels(values: number[], max: number): Uint8Array {
   return framed;
 }
 
-function plain(spec: LeafSpec, values: unknown[]): Uint8Array {
+function plain(spec: LeafSpec, values: CellValue[]): Uint8Array {
   const out = new Bytes();
-  const fixed = (size: number, write: (view: DataView, value: unknown) => void) => {
+  const fixed = (size: number, write: (view: DataView, value: CellValue) => void) => {
     for (const value of values) {
       const buffer = new Uint8Array(size);
       write(new DataView(buffer.buffer), value);

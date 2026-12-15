@@ -65,15 +65,15 @@ export default function DocxViewer() {
     return next.signal;
   };
 
-  function fail(error: unknown, signal: AbortSignal) {
+  function fail(cause: unknown, signal: AbortSignal) {
     if (signal !== controller.current?.signal) return;
     setWork(null);
-    if (isAbortError(error) || signal.aborted) {
+    if (isAbortError(cause) || signal.aborted) {
       setStopped(true);
       setOpened(null);
       setShown(null);
     } else {
-      setFailure(error);
+      setFailure(cause);
     }
   }
 

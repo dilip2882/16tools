@@ -32,7 +32,7 @@ export interface StageProps {
   metrics: Metrics;
   /** What draws the marks, once the annotation code has arrived. */
   painter: MarksPainter | null;
-  onError: (error: unknown) => void;
+  onError: (cause: unknown) => void;
   /** Laid over the picture, exactly its size: the layer that takes the pointer. */
   children?: ReactNode;
 }

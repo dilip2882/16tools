@@ -11,20 +11,28 @@ const loadJson5 = lazyLib(async () => (await import('json5')).default);
 
 export interface Json5Result { output: string; summary: string; warnings: string[] }
 
-type Container = Record<string, unknown> | unknown[];
+type JsonValue =
+  | null
+  | undefined
+  | boolean
+  | number
+  | string
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+type Container = JsonValue[] | Record<string, JsonValue>;
 
-function isContainer(value: unknown): value is Container {
-  return typeof value === 'object' && value !== null;
+function isContainer(value: JsonValue): value is Container {
+  return isObject(value);
 }
 
 export interface Survey { values: number; nonFinite: number; unsafe: number }
 
 /** Counts values and the numbers JSON cannot hold, checking depth without recursion. */
-export function survey(root: unknown): Survey {
+export function survey(root: JsonValue): Survey {
   let values = 0;
   let nonFinite = 0;
   let unsafe = 0;
-  const stack: { value: unknown; depth: number }[] = [{ value: root, depth: 0 }];
+  const stack: { value: JsonValue; depth: number }[] = [{ value: root, depth: 0 }];
   while (stack.length > 0) {
     const item = stack.pop();
     if (!item) break;
@@ -47,10 +55,10 @@ function compareKeys(a: string, b: string): number {
 }
 
 /** A copy with every object's keys in code-point order. A key named __proto__ stays a key. */
-function sortedCopy(value: unknown): unknown {
+function sortedCopy(value: JsonValue): JsonValue {
   if (!isContainer(value)) return value;
   if (Array.isArray(value)) return value.map(sortedCopy);
-  const out: Record<string, unknown> = Object.create(null);
+  const out: Record<string, JsonValue> = Object.create(null);
   for (const key of Object.keys(value).toSorted(compareKeys)) {
     Object.defineProperty(out, key, {
       value: sortedCopy(value[key]),
@@ -64,7 +72,7 @@ function sortedCopy(value: unknown): unknown {
 
 export async function json5ToJson(input: string, options: Options): Promise<Json5Result> {
   const JSON5 = await loadJson5();
-  let value: unknown;
+  let value: JsonValue;
   try {
     value = JSON5.parse(input.replace(/^﻿/, ''));
   } catch (error) {

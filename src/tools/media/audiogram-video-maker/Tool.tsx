@@ -200,7 +200,7 @@ export default function AudiogramVideoMaker() {
     try {
       makePainter({ clip, cover, cues: captions.cues, options: values })(context, previewTime);
       queueMicrotask(() => {
-        if (active) setPaintError((prev: unknown) => (prev === null ? prev : null));
+        if (active) setPaintError(null);
       });
     } catch (error) {
       queueMicrotask(() => {

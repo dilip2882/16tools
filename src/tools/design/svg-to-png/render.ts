@@ -55,6 +55,6 @@ export async function drawSvg(
 }
 
 /** A canvas holding a foreignObject is tainted in some browsers and refuses to export. */
-export function isTaintError(error: unknown): boolean {
+export function isTaintError(error: unknown): error is DOMException {
   return error instanceof DOMException && error.name === 'SecurityError';
 }

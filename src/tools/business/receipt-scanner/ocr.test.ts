@@ -12,11 +12,13 @@ const canvases: { width: number; height: number }[] = [];
 
 vi.mock('@/lib/files', async (importOriginal) => ({
   ...(await importOriginal<typeof Files>()),
-  renderScaled: vi.fn((_source: unknown, width: number, height: number) => {
-    const canvas = { width, height };
-    canvases.push(canvas);
-    return canvas;
-  }),
+  renderScaled: vi.fn(
+    (_source: Parameters<typeof Files.renderScaled>[0], width: number, height: number) => {
+      const canvas = { width, height };
+      canvases.push(canvas);
+      return canvas;
+    },
+  ),
   canvasToBlob: vi.fn(async () => {
     if (failEncode) throw new Error('encode failed');
     return new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' });

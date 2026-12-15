@@ -2,11 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { ToolError } from '@/lib/errors';
 import { decodeJwt, inspectJwt, relativeTime, validity } from './logic';
 
-function segment(value: unknown): string {
+interface JsonMap { [key: string]: JsonValue }
+type JsonValue = null | boolean | number | string | JsonValue[] | JsonMap;
+
+function segment(value: JsonValue): string {
   return Buffer.from(JSON.stringify(value)).toString('base64url');
 }
 
-function makeToken(header: unknown, payload: unknown, signature = 'c2lnbmF0dXJl'): string {
+function makeToken(
+  header: JsonValue,
+  payload: JsonValue,
+  signature = 'c2lnbmF0dXJl',
+): string {
   return `${segment(header)}.${segment(payload)}.${signature}`;
 }
 

@@ -4,6 +4,7 @@ import {
   PDFDict,
   PDFDocument,
   PDFName,
+  type PDFObject,
   PDFRawStream,
   PDFString,
   StandardFonts,
@@ -570,7 +571,7 @@ async function sharedResources(options: { compress?: boolean } = {}): Promise<Ui
 async function everythingIn(bytes: Uint8Array): Promise<string> {
   const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
   let found = Buffer.from(bytes).toString('latin1');
-  const visit = (object: unknown): void => {
+  const visit = (object: PDFObject): void => {
     if (object instanceof PDFRawStream) {
       try {
         found += `\n${Buffer.from(decodePDFRawStream(object).decode()).toString('latin1')}`;

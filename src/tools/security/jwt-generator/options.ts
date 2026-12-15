@@ -1,4 +1,4 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type FieldValue, type Fields, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 import { isString } from '@/lib/guards';
 
@@ -10,7 +10,7 @@ export const SAMPLE_PAYLOAD = JSON.stringify(
 
 export const MAX_PAYLOAD_CHARS = 64 * 1024;
 
-const isHmac = (alg: unknown) => isString(alg) && alg.startsWith('HS');
+const isHmac = (alg: FieldValue | undefined) => isString(alg) && alg.startsWith('HS');
 
 export const fields = {
   alg: field.select(

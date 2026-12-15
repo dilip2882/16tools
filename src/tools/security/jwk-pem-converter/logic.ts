@@ -1,6 +1,7 @@
 import { base64ToBytes, bytesToBase64 } from '@/engines/base64';
 import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
+import { isObject } from '@/lib/guards';
 import {
   bitString,
   children,
@@ -95,11 +96,11 @@ function fixed(bytes: Uint8Array | undefined, size: number, name: string): Uint8
 }
 
 function isJwk(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return isObject(value) && !Array.isArray(value);
 }
 
-export function keyFromJwk(value: unknown): Key {
-  if (!isJwk(value)) throw new ToolError(s.notAJwk);
+export function keyFromJwk(value: Record<string, unknown>): Key {
+  if (!isObject(value) || Array.isArray(value)) throw new ToolError(s.notAJwk);
   const jwk = value;
   const kty = Object.hasOwn(jwk, 'kty') ? jwk.kty : undefined;
   if (kty === 'RSA') {
@@ -143,7 +144,8 @@ export function keysFromJson(text: string): Key[] {
   } catch {
     throw new ToolError(s.badJson);
   }
-  if (isJwk(value) && Object.hasOwn(value, 'keys')) {
+  if (!isJwk(value)) throw new ToolError(s.notAJwk);
+  if (Object.hasOwn(value, 'keys')) {
     const keys = value.keys;
     if (!Array.isArray(keys) || keys.length === 0) throw new ToolError(s.emptySet);
     return keys.map(keyFromJwk);

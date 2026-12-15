@@ -116,25 +116,25 @@ function sortedCopy(value: unknown): unknown {
   return out;
 }
 
-function yamlMark(error: unknown): { line: number; column: number } | null {
-  if (!isObject(error) || !isObject(error.mark)) return null;
-  const { line, column } = error.mark;
+function yamlMark(cause: unknown): { line: number; column: number } | null {
+  if (!isObject(cause) || !isObject(cause.mark)) return null;
+  const { line, column } = cause.mark;
   return isNumber(line) && isNumber(column) ? { line, column } : null;
 }
 
-function yamlReason(error: unknown): string | undefined {
-  if (!isObject(error)) return undefined;
-  return isString(error.reason) ? error.reason : undefined;
+function yamlReason(cause: unknown): string | undefined {
+  if (!isObject(cause)) return undefined;
+  return isString(cause.reason) ? cause.reason : undefined;
 }
 
-function parseError(error: unknown): ToolError {
-  if (error instanceof ToolError) return error;
-  const mark = yamlMark(error);
-  const detail = yamlReason(error);
+function parseError(cause: unknown): ToolError {
+  if (cause instanceof ToolError) return cause;
+  const mark = yamlMark(cause);
+  const detail = yamlReason(cause);
   if (mark) {
-    return new ToolError(s.invalidAt(mark.line + 1, mark.column + 1), { detail, cause: error });
+    return new ToolError(s.invalidAt(mark.line + 1, mark.column + 1), { detail, cause });
   }
-  return new ToolError(s.invalid, { detail, cause: error });
+  return new ToolError(s.invalid, { detail, cause });
 }
 
 function sortAst(yaml: typeof JsYaml, documents: YamlDocument[]): void {

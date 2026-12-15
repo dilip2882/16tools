@@ -121,7 +121,7 @@ export interface FontStyle { bold: boolean; italic: boolean }
  * word, does not count, so a family called "Black Rose" is not bold.
  */
 export function fontStyle(
-  name: unknown,
+  name: string | number | null | undefined,
   known: { bold?: unknown; italic?: unknown; black?: unknown } = {},
 ): FontStyle {
   let bold = known.bold === true || known.black === true;

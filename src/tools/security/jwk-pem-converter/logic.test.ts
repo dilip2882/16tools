@@ -45,7 +45,7 @@ const KEYS = pairs();
 const pem = (key: KeyObject, type: 'spki' | 'pkcs8' | 'pkcs1' | 'sec1') =>
   (key.export({ type, format: 'pem' }) as string).trim();
 const jwkOf = (key: KeyObject) => key.export({ format: 'jwk' });
-const json = (value: unknown) => JSON.stringify(value);
+const json = (value: Parameters<typeof JSON.stringify>[0]) => JSON.stringify(value);
 
 async function out(text: string, options: Options = PKCS8): Promise<string> {
   return (await convert(text, options)).output.trim();
@@ -166,7 +166,7 @@ describe('PEM to JWK matches OpenSSL', () => {
     expect(parsed.kid).toBe(expected);
     const ec = jwkOf(KEYS['P-256']!.publicKey);
     const ecCanonical = `{"crv":"P-256","kty":"EC","x":"${ec.x}","y":"${ec.y}"}`;
-    expect(await thumbprint(keyFromJwk(ec))).toBe(
+    expect(await thumbprint(keyFromJwk({ ...ec }))).toBe(
       createHash('sha256').update(ecCanonical).digest('base64url'),
     );
   });
@@ -179,7 +179,7 @@ describe('PEM to JWK matches OpenSSL', () => {
       getRandomValues: globalThis.crypto.getRandomValues.bind(globalThis.crypto),
     });
     try {
-      expect(await thumbprint(keyFromJwk(jwk))).toBe(expected);
+      expect(await thumbprint(keyFromJwk({ ...jwk }))).toBe(expected);
       const parsed = JSON.parse(
         await out(pem(KEYS.rsa!.publicKey, 'spki'), { ...PKCS8, kid: true }),
       ) as { kid: string };
@@ -323,7 +323,7 @@ describe('errors', () => {
 
   it('round-trips with keyToPem for every key', () => {
     for (const pair of Object.values(KEYS)) {
-      const key = keyFromJwk(jwkOf(pair.privateKey));
+      const key = keyFromJwk({ ...jwkOf(pair.privateKey) });
       expect(keyToPem(key, 'pkcs8', false)).toBe(pem(pair.privateKey, 'pkcs8'));
     }
     expect(derNull()).toEqual(Uint8Array.of(5, 0));

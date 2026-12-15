@@ -2,7 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
-import { isBoolean, isNumber, isRecord, isString } from '@/lib/guards';
+import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
 
 export const MAX_DEPTH = 256;
 export const DRAFT = code`https://json-schema.org/draft/2020-12/schema`;
@@ -74,7 +74,20 @@ function detectFormat(value: string): string | null {
   return FORMATS.find((format) => format.test(value))?.name ?? null;
 }
 
-function typeOf(value: unknown): TypeName {
+type JsonValue =
+  | null
+  | undefined
+  | boolean
+  | number
+  | string
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
+function isJsonObject(value: JsonValue): value is Record<string, JsonValue> {
+  return isObject(value) && !Array.isArray(value);
+}
+
+function typeOf(value: JsonValue): TypeName {
   if (value === null) return 'null';
   if (Array.isArray(value)) return 'array';
   if (isNumber(value)) return Number.isInteger(value) ? 'integer' : 'number';
@@ -110,7 +123,7 @@ function merge(into: Shape, from: Shape): Shape {
 }
 
 
-function infer(value: unknown, depth: number, options: Options): Shape {
+function infer(value: JsonValue, depth: number, options: Options): Shape {
   if (depth > MAX_DEPTH) throw new ToolError(s.tooDeep(MAX_DEPTH));
   const type = typeOf(value);
   const shape: Shape = { types: new Set([type]) };
@@ -122,7 +135,7 @@ function infer(value: unknown, depth: number, options: Options): Shape {
       shape.items = shape.items === null ? itemShape : merge(shape.items, itemShape);
     }
   }
-  if (isRecord(value)) {
+  if (isJsonObject(value)) {
     const properties = new Map<string, Shape>();
     const seen = new Map<string, number>();
     for (const [key, child] of Object.entries(value)) {
@@ -179,7 +192,7 @@ function emit(shape: Shape, options: Options, counts: Counts): Record<string, un
 export interface SchemaResult { output: string; summary: string }
 
 export function generateSchema(input: string, options: Options): SchemaResult {
-  let value: unknown;
+  let value: JsonValue;
   try {
     value = JSON.parse(input);
   } catch (error) {

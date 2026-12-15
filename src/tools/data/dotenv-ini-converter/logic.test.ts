@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { convertConfig, detectFormat, parseEnv, parseIni, typeValue } from './logic';
+import {
+  convertConfig,
+  detectFormat,
+  parseEnv,
+  parseIni,
+  typeValue,
+  type Settings,
+} from './logic';
 import type { Options } from './options';
 import meta from './meta';
 import { s } from './strings';
@@ -7,7 +14,7 @@ import { s } from './strings';
 const base: Options = { from: 'auto', to: 'json', types: false };
 const run = (input: string, options: Partial<Options> = {}) =>
   convertConfig(input, { ...base, ...options });
-const plain = (value: unknown) => JSON.parse(JSON.stringify(value)) as unknown;
+const plain = (value: Settings) => JSON.parse(JSON.stringify(value)) as unknown;
 
 describe('parseEnv', () => {
   it('reads the sample by the dotenv rules', () => {

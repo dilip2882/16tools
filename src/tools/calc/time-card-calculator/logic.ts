@@ -21,11 +21,11 @@ export interface Shift {
 
 const AM_PM = /(\d)\s+([ap])\.?\s*(m\.?)?(?=[\s,;-]|$)/gi;
 
-function rethrow(line: number, error: unknown): never {
-  if (error instanceof ToolError) {
-    throw new ToolError(s.lineError(line, error.message), { detail: error.detail });
+function rethrow(line: number, cause: unknown): never {
+  if (cause instanceof ToolError) {
+    throw new ToolError(s.lineError(line, cause.message), { detail: cause.detail });
   }
-  throw error;
+  throw cause;
 }
 
 /** Reads one line: an optional day label, a time in, a time out and an optional break. */

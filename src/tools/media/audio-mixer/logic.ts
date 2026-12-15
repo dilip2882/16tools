@@ -232,11 +232,11 @@ function budgetError(cause: unknown): ToolError {
   });
 }
 
-export function trackError(error: unknown): unknown {
-  if (error instanceof ToolError && error.message === decoderBudgetMessage()) {
-    return budgetError(error);
+export function trackError(cause: unknown): unknown {
+  if (cause instanceof ToolError && cause.message === decoderBudgetMessage()) {
+    return budgetError(cause);
   }
-  return error;
+  return cause;
 }
 
 /** The fade curve over `frames` frames, from the engine: in rises from 0, out falls to 0. */

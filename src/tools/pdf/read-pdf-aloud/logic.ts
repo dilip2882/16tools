@@ -322,8 +322,8 @@ export interface Speaker {
 }
 
 export interface Timers {
-  set: (run: () => void, ms: number) => unknown;
-  clear: (handle: unknown) => void;
+  set: (run: () => void, ms: number) => number;
+  clear: (handle: number | null) => void;
 }
 
 export type QueueStatus = 'stopped' | 'playing' | 'paused' | 'waiting' | 'finished';
@@ -381,8 +381,8 @@ export class ReadingQueue {
    * end a pause (Web Speech API), so the next utterance would wait for ever.
    */
   private enginePaused = false;
-  private watchdog: unknown = undefined;
-  private check: unknown = undefined;
+  private watchdog: number | undefined = undefined;
+  private check: number | null | undefined = undefined;
 
   constructor(
     private readonly speaker: Speaker,

@@ -11,13 +11,21 @@ function jsonFunction(key: string): Function | null {
   return isFunction(value) ? value : null;
 }
 
-function isRawJsonValue(value: unknown): boolean {
+function isRawJsonValue(value: JsonValue): boolean {
   const isRaw = jsonFunction('isRawJSON');
   return isRaw !== null && Boolean(isRaw(value));
 }
 
+export type JsonValue =
+  | null
+  | boolean
+  | number
+  | string
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
 export interface ParsedJson {
-  value: unknown;
+  value: JsonValue;
   /** False if numbers went through the engine's doubles instead of being kept as written. */
   exactNumbers: boolean;
 }
@@ -38,7 +46,7 @@ export function parseJsonLossless(text: string): ParsedJson {
   }
   let exactNumbers = true;
   try {
-    const value: unknown = JSON.parse(text, (_key, item, context?: { source?: string }) => {
+    const value: JsonValue = JSON.parse(text, (_key, item, context?: { source?: string }) => {
       if (!isNumber(item)) return item;
       if (isString(context?.source)) return raw(context.source);
       exactNumbers = false;
@@ -305,16 +313,16 @@ export function findJsonError(text: string): JsonSyntaxError | null {
 }
 
 /** A message with the line and column of the first syntax error. */
-export function describeJsonError(text: string, fallback?: unknown): string {
+export function describeJsonError(text: string, cause?: unknown): string {
   const found = findJsonError(text);
   if (found) {
     const { line, column } = locate(text, found.position);
     return s.lineColumn(line, column, found.reason);
   }
-  return fallback instanceof Error && fallback.message ? fallback.message : s.theParserCouldNot;
+  return cause instanceof Error && cause.message ? cause.message : s.theParserCouldNot;
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
+function isPlainObject(value: JsonValue): value is Record<string, JsonValue> {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -325,15 +333,16 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 /** Returns a copy with object keys sorted at every depth. Arrays keep their order. */
-export function sortKeysDeep(value: unknown): ParsedJson['value'] {
+export function sortKeysDeep(value: JsonValue): JsonValue {
   if (Array.isArray(value)) return value.map(sortKeysDeep);
   if (isPlainObject(value)) {
-    const sorted: Record<string, unknown> = {};
+    const sorted: Record<string, JsonValue> = {};
     for (const key of Object.keys(value).toSorted((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
       // Defined rather than assigned: assigning to the key "__proto__" would
       // replace the copy's prototype and lose the property.
+      const child = value[key];
       Object.defineProperty(sorted, key, {
-        value: sortKeysDeep(value[key]),
+        value: child === undefined ? child : sortKeysDeep(child),
         enumerable: true,
         writable: true,
         configurable: true,
@@ -344,7 +353,7 @@ export function sortKeysDeep(value: unknown): ParsedJson['value'] {
   return value;
 }
 
-export function describeValue(value: unknown): string {
+export function describeValue(value: JsonValue): string {
   if (Array.isArray(value)) return s.anArrayOf(value.length);
   if (isPlainObject(value)) return s.anObjectWith(Object.keys(value).length);
   if (value === null) return 'null';
@@ -364,7 +373,7 @@ export function describeValue(value: unknown): string {
  * InternalError ("too much recursion"). The message is checked because a
  * RangeError is also what an over-long string produces.
  */
-function isStackOverflow(error: unknown): boolean {
+function isStackOverflow(error: unknown): error is Error {
   return (
     error instanceof Error &&
     (error instanceof RangeError || error.name === 'InternalError') &&

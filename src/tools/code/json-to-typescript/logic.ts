@@ -91,7 +91,19 @@ export function mergeAll(shapes: Shape[]): Shape {
   return { k: 'union', members: result };
 }
 
-export function infer(value: unknown, depth = 0): Shape {
+type JsonValue =
+  | null
+  | boolean
+  | number
+  | string
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
+function isJsonObject(value: JsonValue): value is Record<string, JsonValue> {
+  return isObject(value) && !Array.isArray(value);
+}
+
+export function infer(value: JsonValue, depth = 0): Shape {
   if (depth > MAX_DEPTH) {
     throw new ToolError(s.tooDeep, { detail: s.tooDeepDetail(MAX_DEPTH) });
   }
@@ -100,10 +112,10 @@ export function infer(value: unknown, depth = 0): Shape {
   if (isNumber(value)) return { k: 'number' };
   if (isBoolean(value)) return { k: 'boolean' };
   if (Array.isArray(value)) {
-    return { k: 'array', of: mergeAll(value.map((item: unknown) => infer(item, depth + 1))) };
+    return { k: 'array', of: mergeAll(value.map((item) => infer(item, depth + 1))) };
   }
   const fields = new Map<string, Field>();
-  if (isObject(value)) {
+  if (isJsonObject(value)) {
     for (const [key, item] of Object.entries(value)) {
       fields.set(key, { shape: infer(item, depth + 1), count: 1 });
     }
@@ -184,7 +196,7 @@ export function jsonToTypeScript(input: string, options: Options): TypesResult {
   if (!IDENTIFIER.test(rootName) || KEYWORDS.has(rootName)) {
     throw new ToolError(s.badRootName(rootName), { detail: s.badRootNameDetail });
   }
-  let value: unknown;
+  let value: JsonValue;
   try {
     value = JSON.parse(input);
   } catch (error) {

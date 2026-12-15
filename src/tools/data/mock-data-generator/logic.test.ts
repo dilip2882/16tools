@@ -116,7 +116,7 @@ describe('parseSchema', () => {
   });
 });
 
-const ascii = (text: unknown) =>
+const ascii = (text: Parameters<typeof String>[0]) =>
   String(text).normalize('NFD').replaceAll(/[̀-ͯ]/g, '').toLowerCase();
 
 describe('generated values', () => {

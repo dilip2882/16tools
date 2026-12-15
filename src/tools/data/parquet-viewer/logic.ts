@@ -20,6 +20,22 @@ import { isBigInt, isBoolean, isNumber, isObject, isString } from '@/lib/guards'
 const loadHyparquet = lazyLib(() => import('hyparquet'));
 const loadFflate = lazyLib(() => import('fflate'));
 
+type ParquetValue =
+  | null
+  | undefined
+  | boolean
+  | number
+  | bigint
+  | string
+  | Uint8Array
+  | Date
+  | ParquetValue[]
+  | { [key: string]: ParquetValue };
+
+function isParquetObject(value: ParquetValue): value is Record<string, ParquetValue> {
+  return isObject(value) && !Array.isArray(value);
+}
+
 /** The footer (schema and row-group directory) is parsed whole; past this it is refused. */
 export const MAX_METADATA_BYTES = 64 * 1024 * 1024;
 /** Most uncompressed column data decoded for one page of the preview or one export step. */
@@ -79,10 +95,10 @@ async function checkFooter(source: AsyncBuffer): Promise<void> {
 }
 
 /** Turns what the reader throws into a sentence for the person. */
-function readError(error: unknown) {
-  if (isToolError(error) || isAbortError(error)) return error;
-  if (error instanceof RangeError) return new ToolError(s.tooComplex);
-  const detail = error instanceof Error ? error.message : String(error);
+function readError(cause: unknown) {
+  if (isToolError(cause) || isAbortError(cause)) return cause;
+  if (cause instanceof RangeError) return new ToolError(s.tooComplex);
+  const detail = cause instanceof Error ? cause.message : String(cause);
   const codec = /unsupported compression codec: (\w+)/.exec(detail);
   if (codec?.[1]) return new ToolError(s.codecUnsupported(codec[1]));
   if (/unsupported encoding/.test(detail)) return new ToolError(s.encodingUnsupported, { detail });
@@ -362,14 +378,14 @@ export function numberText(value: number): string {
   return String(value);
 }
 
-function asBigInt(value: unknown): bigint | null {
+function asBigInt(value: ParquetValue): bigint | null {
   if (isBigInt(value)) return value;
   if (isNumber(value) && Number.isInteger(value)) return BigInt(value);
   if (value instanceof Uint8Array) return signedBigInt(value);
   return null;
 }
 
-function scalarText(value: unknown, kind: LeafKind): string {
+function scalarText(value: ParquetValue, kind: LeafKind): string {
   switch (kind.kind) {
     case 'decimal': {
       const unscaled = asBigInt(value);
@@ -413,7 +429,7 @@ function scalarText(value: unknown, kind: LeafKind): string {
 }
 
 /** JSON for a value with no schema to follow (variants, GeoJSON): exact for bigints. */
-function anyJson(value: unknown, depth: number): string {
+function anyJson(value: ParquetValue, depth: number): string {
   if (depth > MAX_DEPTH) throw new ToolError(s.tooComplex);
   if (value === null || value === undefined) return 'null';
   if (isBoolean(value)) return value ? 'true' : 'false';
@@ -429,7 +445,7 @@ function anyJson(value: unknown, depth: number): string {
   if (Array.isArray(value)) {
     return code`[${value.map((item) => anyJson(item, depth + 1)).join(',')}]`;
   }
-  if (isObject(value)) {
+  if (isParquetObject(value)) {
     return code`{${Object.entries(value)
       .map(([key, item]) => code`${JSON.stringify(key)}:${anyJson(item, depth + 1)}`)
       .join(',')}}`;
@@ -437,7 +453,7 @@ function anyJson(value: unknown, depth: number): string {
   return 'null';
 }
 
-function leafJson(value: unknown, kind: LeafKind): string {
+function leafJson(value: ParquetValue, kind: LeafKind): string {
   if (value === null || value === undefined) return 'null';
   switch (kind.kind) {
     case 'decimal':
@@ -479,14 +495,14 @@ export function isMapLike(node: SchemaTree): boolean {
 }
 
 
-function member(record: unknown, name: string): unknown {
-  return isObject(record) && Object.hasOwn(record, name)
+function member(record: ParquetValue, name: string): ParquetValue {
+  return isParquetObject(record) && Object.hasOwn(record, name)
     ? record[name]
     : null;
 }
 
 /** A nested value as JSON, following the schema the way the reader assembled it. */
-function nodeJson(value: unknown, node: SchemaTree, depth: number, unwrap = false): string {
+function nodeJson(value: ParquetValue, node: SchemaTree, depth: number, unwrap = false): string {
   if (depth > MAX_DEPTH) throw new ToolError(s.tooComplex);
   if (value === null || value === undefined) return 'null';
   if (node.element.repetition_type === 'REPEATED' && Array.isArray(value)) {
@@ -495,7 +511,7 @@ function nodeJson(value: unknown, node: SchemaTree, depth: number, unwrap = fals
   return elementJson(value, node, depth, unwrap);
 }
 
-function elementJson(value: unknown, node: SchemaTree, depth: number, unwrap: boolean): string {
+function elementJson(value: ParquetValue, node: SchemaTree, depth: number, unwrap: boolean): string {
   if (value === null || value === undefined) return 'null';
   const { children } = node;
   if (children.length === 0) return leafJson(value, leafKind(node.element));
@@ -503,7 +519,7 @@ function elementJson(value: unknown, node: SchemaTree, depth: number, unwrap: bo
   const only = children[0];
   if (unwrap && children.length === 1 && only) return nodeJson(value, only, depth + 1);
   if (isListLike(node) && only) return nodeJson(value, only, depth + 1, true);
-  if (isMapLike(node) && only && isObject(value)) {
+  if (isMapLike(node) && only && isParquetObject(value)) {
     const valueNode = only.children.find((child) => child.element.name === 'value');
     return code`{${Object.entries(value)
       .map(
@@ -524,7 +540,7 @@ function elementJson(value: unknown, node: SchemaTree, depth: number, unwrap: bo
  * One value of a top-level column as text: null for a null. Nested values (lists, maps, structs,
  * repeated fields) are compact JSON; the forms of the other types are listed in the FAQ.
  */
-export function cellText(value: unknown, node: SchemaTree): string | null {
+export function cellText(value: ParquetValue, node: SchemaTree): string | null {
   if (value === null || value === undefined) return null;
   if (node.children.length > 0 || node.element.repetition_type === 'REPEATED') {
     return nodeJson(value, node, 0);
@@ -649,14 +665,14 @@ async function readRows(
   columns: TopColumn[],
   start: number,
   end: number,
-): Promise<unknown[][]> {
+): Promise<ParquetValue[][]> {
   const names = columns.map((column) => column.name);
   const cost = readCost(file, names, start, end);
   if (cost > MAX_READ_BYTES) {
     throw new ToolError(s.rowGroupTooLarge(formatBytes(cost), formatBytes(MAX_READ_BYTES)));
   }
   const { parquetRead } = await loadHyparquet();
-  let rows: unknown[][] = [];
+  let rows: ParquetValue[][] = [];
   try {
     await parquetRead({
       file: source,
@@ -667,7 +683,7 @@ async function readRows(
       utf8: false,
       parsers: PARSERS,
       compressors: await compressors(file),
-      onComplete: (result: unknown[][]) => {
+      onComplete: (result: ParquetValue[][]) => {
         rows = result;
       },
     });

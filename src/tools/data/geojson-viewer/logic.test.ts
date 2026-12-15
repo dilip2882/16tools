@@ -18,8 +18,19 @@ import {
 } from './logic';
 import { s } from './strings';
 
+type JsonValue =
+  | null
+  | boolean
+  | number
+  | string
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
 const fc = (...features: unknown[]) => JSON.stringify({ type: 'FeatureCollection', features });
-const feature = (geometry: unknown, properties: unknown = {}) => ({
+const feature = (
+  geometry: JsonValue | { type: string; geometries?: readonly unknown[] },
+  properties: JsonValue = {},
+) => ({
   type: 'Feature',
   properties,
   geometry,

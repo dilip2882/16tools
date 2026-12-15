@@ -155,7 +155,7 @@ describe('generateRequestKey', () => {
   it('asks Web Crypto for the chosen key', async () => {
     const calls: unknown[] = [];
     const fake = {
-      generateKey: (params: unknown) => {
+      generateKey: (params: Parameters<SubtleCrypto['generateKey']>[0]) => {
         calls.push(params);
         return Promise.resolve({} as CryptoKeyPair);
       },

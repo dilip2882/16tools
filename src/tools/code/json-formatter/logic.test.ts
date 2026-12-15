@@ -46,10 +46,12 @@ function withoutRawJson<T>(run: () => T): T {
 /** Makes JSON.parse run out of stack whenever it is given a reviver, as deep nesting does. */
 function withFailingReviver<T>(run: () => T): T {
   const parse = JSON.parse.bind(JSON);
-  vi.spyOn(JSON, 'parse').mockImplementation((text: string, reviver?: unknown) => {
-    if (reviver) throw new RangeError(STACK_OVERFLOW);
-    return parse(text) as unknown;
-  });
+  vi.spyOn(JSON, 'parse').mockImplementation(
+    (text: string, reviver?: Parameters<typeof JSON.parse>[1]) => {
+      if (reviver) throw new RangeError(STACK_OVERFLOW);
+      return parse(text) as unknown;
+    },
+  );
   try {
     return run();
   } finally {

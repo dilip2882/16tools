@@ -84,7 +84,7 @@ function fakeEngine() {
     image: string;
     job: RecognitionJob;
     resolve: (result: Recognition) => void;
-    reject: (reason: unknown) => void;
+    reject: (cause: unknown) => void;
   }[] = [];
   const read = vi.fn(
     (image: string, job: RecognitionJob) =>

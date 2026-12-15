@@ -2,7 +2,7 @@ import { parseXml, type XmlElement } from '@/engines/xml-markup';
 import { ToolError } from '@/lib/errors';
 import type { Options, OutputFormat, PrecisionChoice } from './options';
 import { s } from './strings';
-import { isBoolean, isNumber, isRecord, isString } from '@/lib/guards';
+import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
 
 export type SourceFormat = 'gpx' | 'kml' | 'geojson';
 
@@ -58,6 +58,13 @@ export interface ConversionResult {
 }
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+type InputValue = null | undefined | boolean | number | string | InputValue[] | InputMap;
+interface InputMap { [key: string]: InputValue }
+
+function isInputMap(value: InputValue): value is InputMap {
+  return isObject(value) && !Array.isArray(value);
+}
 
 /* ------------------------------------------------------------------------ */
 /* Helpers                                                                   */
@@ -165,7 +172,7 @@ export function detectSourceFormat(text: string): SourceFormat | null {
 /* Parsers                                                                   */
 /* ------------------------------------------------------------------------ */
 
-function parsePositionTuple(raw: unknown): Position | null {
+function parsePositionTuple(raw: InputValue): Position | null {
   if (!Array.isArray(raw) || raw.length < 2) return null;
   const lon = Number(raw[0]);
   const lat = Number(raw[1]);
@@ -178,8 +185,8 @@ function parsePositionTuple(raw: unknown): Position | null {
   return [lon, lat];
 }
 
-function parseGeoJsonGeometry(raw: unknown): GeoGeometry[] {
-  if (!isRecord(raw) || !isString(raw.type)) return [];
+function parseGeoJsonGeometry(raw: InputValue): GeoGeometry[] {
+  if (!isInputMap(raw) || !isString(raw.type)) return [];
   const type = raw.type;
   if (type === 'GeometryCollection') {
     const geoms = Array.isArray(raw.geometries) ? raw.geometries : [];
@@ -228,20 +235,20 @@ function parseGeoJsonGeometry(raw: unknown): GeoGeometry[] {
 }
 
 function parseGeoJson(text: string): GeoFeatureCollection {
-  let parsed: unknown;
+  let parsed: InputValue;
   try {
     parsed = JSON.parse(text);
   } catch {
     throw new ToolError(s.errorInvalidJson);
   }
-  if (!isRecord(parsed) || !isString(parsed.type)) {
+  if (!isInputMap(parsed) || !isString(parsed.type)) {
     throw new ToolError(s.errorInvalidGeoJson);
   }
 
   const features: GeoFeature[] = [];
-  const pushFeature = (rawFeature: unknown) => {
-    if (!isRecord(rawFeature)) return;
-    const props = isRecord(rawFeature.properties) ? { ...rawFeature.properties } : {};
+  const pushFeature = (rawFeature: InputValue) => {
+    if (!isInputMap(rawFeature)) return;
+    const props: InputMap = isInputMap(rawFeature.properties) ? { ...rawFeature.properties } : {};
     const geoms = parseGeoJsonGeometry(rawFeature.geometry);
     for (const geometry of geoms) {
       const coordTimes = isCoordTimes(props.coordTimes) ? props.coordTimes : undefined;
@@ -269,8 +276,8 @@ function parseGeoJson(text: string): GeoFeatureCollection {
   return { type: 'FeatureCollection', features };
 }
 
-function readGpxPoint(node: unknown): { pos: Position; time?: string } | null {
-  if (!isRecord(node)) return null;
+function readGpxPoint(node: InputValue): { pos: Position; time?: string } | null {
+  if (!isInputMap(node)) return null;
   const lat = Number(node['@_lat']);
   const lon = Number(node['@_lon']);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
@@ -281,7 +288,7 @@ function readGpxPoint(node: unknown): { pos: Position; time?: string } | null {
   return { pos, time };
 }
 
-function textProp(value: unknown): string | undefined {
+function textProp(value: InputValue): string | undefined {
   if (isString(value)) {
     const trimmed = value.trim();
     return trimmed || undefined;
@@ -312,8 +319,8 @@ function stripXmlPrefix(name: string): string {
   return colon >= 0 ? name.slice(colon + 1) : name;
 }
 
-function xmlElementToValue(element: XmlElement): unknown {
-  const obj: Record<string, unknown> = Object.create(null);
+function xmlElementToValue(element: XmlElement): InputValue {
+  const obj: InputMap = Object.create(null);
   const hasAttrs = element.attributes.length > 0;
   for (const attr of element.attributes) {
     obj[`@_${stripXmlPrefix(attr.name)}`] = decodeXmlText(attr.value).trim();
@@ -347,13 +354,13 @@ function xmlElementToValue(element: XmlElement): unknown {
   return obj;
 }
 
-function parseXmlDocument(text: string): Record<string, unknown> {
+function parseXmlDocument(text: string): InputMap {
   const parsed = parseXml(text);
   if (!parsed.ok) {
     throw new ToolError(s.errorInvalidXml);
   }
   const root = parsed.document.root;
-  const doc: Record<string, unknown> = Object.create(null);
+  const doc: InputMap = Object.create(null);
   doc[stripXmlPrefix(root.name)] = xmlElementToValue(root);
   return doc;
 }
@@ -361,15 +368,15 @@ function parseXmlDocument(text: string): Record<string, unknown> {
 function parseGpx(text: string): GeoFeatureCollection {
   const doc = parseXmlDocument(text);
   const gpx = doc.gpx;
-  if (!isRecord(gpx)) throw new ToolError(s.errorUnrecognized);
+  if (!isInputMap(gpx)) throw new ToolError(s.errorUnrecognized);
 
   const features: GeoFeature[] = [];
 
   // Waypoints (<wpt>)
   for (const wpt of asArray(gpx.wpt)) {
     const pt = readGpxPoint(wpt);
-    if (!pt || !isRecord(wpt)) continue;
-    const properties: Record<string, unknown> = {};
+    if (!pt || !isInputMap(wpt)) continue;
+    const properties: InputMap = {};
     const name = textProp(wpt.name);
     const desc = textProp(wpt.desc);
     const sym = textProp(wpt.sym);
@@ -386,8 +393,8 @@ function parseGpx(text: string): GeoFeatureCollection {
 
   // Tracks (<trk>/<trkseg>/<trkpt>)
   for (const trk of asArray(gpx.trk)) {
-    if (!isRecord(trk)) continue;
-    const properties: Record<string, unknown> = {};
+    if (!isInputMap(trk)) continue;
+    const properties: InputMap = {};
     const name = textProp(trk.name);
     const desc = textProp(trk.desc);
     const type = textProp(trk.type);
@@ -400,7 +407,7 @@ function parseGpx(text: string): GeoFeatureCollection {
     let anyTime = false;
 
     for (const seg of asArray(trk.trkseg)) {
-      if (!isRecord(seg)) continue;
+      if (!isInputMap(seg)) continue;
       const coords: Position[] = [];
       const times: string[] = [];
       for (const trkpt of asArray(seg.trkpt)) {
@@ -437,8 +444,8 @@ function parseGpx(text: string): GeoFeatureCollection {
 
   // Routes (<rte>/<rtept>)
   for (const rte of asArray(gpx.rte)) {
-    if (!isRecord(rte)) continue;
-    const properties: Record<string, unknown> = {};
+    if (!isInputMap(rte)) continue;
+    const properties: InputMap = {};
     const name = textProp(rte.name);
     const desc = textProp(rte.desc);
     if (name) properties.name = name;
@@ -462,7 +469,7 @@ function parseGpx(text: string): GeoFeatureCollection {
   return { type: 'FeatureCollection', features };
 }
 
-function parseKmlCoordinates(raw: unknown): Position[] {
+function parseKmlCoordinates(raw: InputValue): Position[] {
   const str = textProp(raw);
   if (!str) return [];
   const positions: Position[] = [];
@@ -485,23 +492,23 @@ function parseKmlCoordinates(raw: unknown): Position[] {
   return positions;
 }
 
-function extractKmlGeometries(node: Record<string, unknown>): GeoGeometry[] {
+function extractKmlGeometries(node: InputMap): GeoGeometry[] {
   const geoms: GeoGeometry[] = [];
 
   for (const pt of asArray(node.Point)) {
-    if (!isRecord(pt)) continue;
+    if (!isInputMap(pt)) continue;
     const coords = parseKmlCoordinates(pt.coordinates);
     if (coords[0]) geoms.push({ type: 'Point', coordinates: coords[0] });
   }
 
   for (const ls of asArray(node.LineString)) {
-    if (!isRecord(ls)) continue;
+    if (!isInputMap(ls)) continue;
     const coords = parseKmlCoordinates(ls.coordinates);
     if (coords.length > 0) geoms.push({ type: 'LineString', coordinates: coords });
   }
 
   for (const track of asArray(node.Track)) {
-    if (!isRecord(track)) continue;
+    if (!isInputMap(track)) continue;
     const coords: Position[] = [];
     for (const coordStr of asArray(track.coord)) {
       const text = textProp(coordStr);
@@ -524,16 +531,16 @@ function extractKmlGeometries(node: Record<string, unknown>): GeoGeometry[] {
   }
 
   for (const poly of asArray(node.Polygon)) {
-    if (!isRecord(poly)) continue;
+    if (!isInputMap(poly)) continue;
     const rings: Position[][] = [];
-    const outer = isRecord(poly.outerBoundaryIs) ? poly.outerBoundaryIs : null;
-    const outerRing = outer && isRecord(outer.LinearRing) ? outer.LinearRing : null;
+    const outer = isInputMap(poly.outerBoundaryIs) ? poly.outerBoundaryIs : null;
+    const outerRing = outer && isInputMap(outer.LinearRing) ? outer.LinearRing : null;
     if (outerRing) {
       const coords = parseKmlCoordinates(outerRing.coordinates);
       if (coords.length > 0) rings.push(coords);
     }
     for (const inner of asArray(poly.innerBoundaryIs)) {
-      if (!isRecord(inner) || !isRecord(inner.LinearRing)) continue;
+      if (!isInputMap(inner) || !isInputMap(inner.LinearRing)) continue;
       const coords = parseKmlCoordinates(inner.LinearRing.coordinates);
       if (coords.length > 0) rings.push(coords);
     }
@@ -541,7 +548,7 @@ function extractKmlGeometries(node: Record<string, unknown>): GeoGeometry[] {
   }
 
   for (const mg of asArray(node.MultiGeometry)) {
-    if (isRecord(mg)) {
+    if (isInputMap(mg)) {
       geoms.push(...extractKmlGeometries(mg));
     }
   }
@@ -549,20 +556,20 @@ function extractKmlGeometries(node: Record<string, unknown>): GeoGeometry[] {
   return geoms;
 }
 
-function collectKmlPlacemarks(node: unknown, out: GeoFeature[]): void {
-  if (!isRecord(node)) return;
+function collectKmlPlacemarks(node: InputValue, out: GeoFeature[]): void {
+  if (!isInputMap(node)) return;
 
   for (const pm of asArray(node.Placemark)) {
-    if (!isRecord(pm)) continue;
-    const properties: Record<string, unknown> = {};
+    if (!isInputMap(pm)) continue;
+    const properties: InputMap = {};
     const name = textProp(pm.name);
     const desc = textProp(pm.description);
     if (name) properties.name = name;
     if (desc) properties.description = desc;
 
-    if (isRecord(pm.ExtendedData)) {
+    if (isInputMap(pm.ExtendedData)) {
       for (const data of asArray(pm.ExtendedData.Data)) {
-        if (!isRecord(data)) continue;
+        if (!isInputMap(data)) continue;
         const key = textProp(data['@_name']);
         const val = textProp(data.value);
         if (key && val !== undefined) properties[key] = val;
@@ -586,7 +593,7 @@ function collectKmlPlacemarks(node: unknown, out: GeoFeature[]): void {
 function parseKml(text: string): GeoFeatureCollection {
   const doc = parseXmlDocument(text);
   const kml = doc.kml;
-  if (!isRecord(kml)) throw new ToolError(s.errorUnrecognized);
+  if (!isInputMap(kml)) throw new ToolError(s.errorUnrecognized);
 
   const features: GeoFeature[] = [];
   collectKmlPlacemarks(kml, features);

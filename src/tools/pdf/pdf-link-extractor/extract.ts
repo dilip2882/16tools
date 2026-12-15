@@ -5,13 +5,14 @@ import {
   findTextUrls,
   MAX_LINKS,
   type FoundLink,
+  type LinkDest,
 } from './logic';
 import { isNumber, isObject, isString } from '@/lib/guards';
 
 export interface Extracted { pageCount: number; links: FoundLink[]; truncated: boolean }
 
 /** One-based page number of a destination, or null when it leads nowhere. */
-async function pageOfDestination(pdf: PDFDocumentProxy, dest: unknown): Promise<number | null> {
+async function pageOfDestination(pdf: PDFDocumentProxy, dest: LinkDest): Promise<number | null> {
   try {
     const explicit = isString(dest) ? await pdf.getDestination(dest) : dest;
     if (!Array.isArray(explicit) || explicit.length === 0) return null;

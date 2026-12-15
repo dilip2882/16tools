@@ -37,22 +37,22 @@ function reasonOf(message: string): string {
 }
 
 /** Out of stack: V8 and JavaScriptCore throw a RangeError, SpiderMonkey an InternalError. */
-function isStackOverflow(error: unknown): boolean {
+function isStackOverflow(error: unknown): error is Error {
   return error instanceof RangeError || (error instanceof Error && error.name === 'InternalError');
 }
 
-function readError(error: unknown): ToolError | undefined {
-  if (isStackOverflow(error)) {
-    return new ToolError(s.tooDeep, { detail: s.tooDeepDetail, cause: error });
+function readError(cause: unknown): ToolError | undefined {
+  if (isStackOverflow(cause)) {
+    return new ToolError(s.tooDeep, { detail: s.tooDeepDetail, cause });
   }
-  if (!isObject(error)) return undefined;
-  if (!('message' in error) || !isString(error.message)) return undefined;
-  if (!('locations' in error) || !Array.isArray(error.locations)) return undefined;
-  const message = error.message;
+  if (!isObject(cause)) return undefined;
+  if (!('message' in cause) || !isString(cause.message)) return undefined;
+  if (!('locations' in cause) || !Array.isArray(cause.locations)) return undefined;
+  const message = cause.message;
   if (/more than \d+ tokens/.test(message)) {
-    return new ToolError(s.tooManyTokens(MAX_TOKENS), { cause: error });
+    return new ToolError(s.tooManyTokens(MAX_TOKENS), { cause });
   }
-  const location: unknown = error.locations[0];
+  const location: unknown = cause.locations[0];
   const reason = reasonOf(message);
   const position =
     isObject(location) &&
@@ -64,7 +64,7 @@ function readError(error: unknown): ToolError | undefined {
       : null;
   return new ToolError(s.invalid, {
     detail: position ? s.atLineColumn(position.line, position.column, reason) : reason,
-    cause: error,
+    cause,
   });
 }
 

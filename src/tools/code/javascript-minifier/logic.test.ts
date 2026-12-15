@@ -30,7 +30,7 @@ function run(source: string): unknown {
   // Test-only: runs our own fixture, in a separate context, before and after minifying.
   runInNewContext(source, {
     Math,
-    report: (value: unknown) => {
+    report: (value: string | number) => {
       seen = value;
     },
   });

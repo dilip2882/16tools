@@ -125,17 +125,19 @@ export function findTextUrls(line: string): string[] {
 }
 
 /** The fields of a pdf.js link annotation this tool reads. */
+export type LinkDest = string | readonly unknown[] | null | undefined;
+
 export interface LinkAnnotation {
   subtype?: unknown;
   url?: unknown;
   unsafeUrl?: unknown;
-  dest?: unknown;
+  dest?: LinkDest;
   action?: unknown;
   attachment?: { filename?: unknown } | null;
 }
 
 /** Where a link annotation leads; `dest` still has to be resolved to a page. */
-export type AnnotationTarget = { uri: string } | { dest: unknown } | { action: string };
+export type AnnotationTarget = { uri: string } | { dest: LinkDest } | { action: string };
 
 /** What a pdf.js annotation links to, or null when it is not a link. */
 export function annotationTarget(annotation: LinkAnnotation): AnnotationTarget | null {

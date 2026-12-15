@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { defaultValues } from '@/lib/fields';
+import type { exposeWorker } from '@/lib/worker';
 import type { buildSprite } from './logic';
 import meta from './meta';
 import { fields } from './options';
@@ -8,7 +9,7 @@ import { SAMPLE_ICONS } from './sample';
 const exposed = vi.hoisted(() => ({ api: undefined as unknown }));
 
 vi.mock('@/lib/worker', () => ({
-  exposeWorker: (api: unknown) => {
+  exposeWorker: (api: Parameters<typeof exposeWorker>[0]) => {
     exposed.api = api;
   },
 }));

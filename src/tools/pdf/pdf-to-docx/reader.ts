@@ -100,7 +100,9 @@ async function openWithFontNames(data: Uint8Array): Promise<PDFDocumentProxy> {
 }
 
 
-function titleOf(info: unknown): string | null {
+type PdfInfo = Awaited<ReturnType<PDFDocumentProxy['getMetadata']>>['info'];
+
+function titleOf(info: PdfInfo): string | null {
   if (!isObject(info)) return null;
   const title = info.Title;
   return isString(title) && title.trim() !== '' ? title.trim() : null;
@@ -119,7 +121,7 @@ async function styleOf(
   const font = await resolveObject(page.commonObjs, fontName, signal);
   signal.throwIfAborted();
   const record = isObject(font) ? font : {};
-  const style = fontStyle(record.name, {
+  const style = fontStyle(isString(record.name) ? record.name : undefined, {
     bold: record.bold,
     italic: record.italic,
     black: record.black,

@@ -268,7 +268,7 @@ function span(first: unknown, last: unknown): Loc | undefined {
     : undefined;
 }
 
-function isChar(node: unknown, symbol: string): boolean {
+function isChar(node: unknown, symbol: string): node is CharNode {
   const char = charNodeOf(node);
   return char?.type === 'Char' && char.symbol === symbol;
 }

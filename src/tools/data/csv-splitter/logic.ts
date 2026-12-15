@@ -206,10 +206,10 @@ export async function splitCsv(
 
   await new Promise<void>((resolve, reject) => {
     let failed = false;
-    const fail = (error: unknown, parser?: Papa.Parser) => {
+    const fail = (cause: unknown, parser?: Papa.Parser) => {
       failed = true;
       parser?.abort();
-      reject(error);
+      reject(cause);
     };
     const config: Papa.ParseLocalConfig<string[], Papa.LocalFile> &
       Papa.ParseConfig<string[]> & { download?: false; worker?: false } = {

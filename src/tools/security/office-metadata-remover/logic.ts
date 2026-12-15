@@ -13,17 +13,17 @@ type Inflate = (data: Uint8Array, opts: { out: Uint8Array }) => Uint8Array;
 type Deflate = (data: Uint8Array, opts: { level: 6 }) => Uint8Array;
 interface Codec { inflateSync: Inflate; deflateSync: Deflate }
 
-function fault(error: unknown): never {
-  if (error instanceof ZipFault) {
-    if (error.code === 'notZip') throw new ToolError(s.notOffice, { detail: s.notOfficeDetail });
-    if (error.code === 'encrypted') {
+function fault(cause: unknown): never {
+  if (cause instanceof ZipFault) {
+    if (cause.code === 'notZip') throw new ToolError(s.notOffice, { detail: s.notOfficeDetail });
+    if (cause.code === 'encrypted') {
       throw new ToolError(s.oldOrProtected, { detail: s.oldOrProtectedDetail });
     }
-    if (error.code === 'zip64' || error.code === 'tooLarge') throw new ToolError(s.tooLarge);
+    if (cause.code === 'zip64' || cause.code === 'tooLarge') throw new ToolError(s.tooLarge);
     throw new ToolError(s.damaged);
   }
-  if (error instanceof RangeError) throw new ToolError(s.damaged);
-  throw error;
+  if (cause instanceof RangeError) throw new ToolError(s.damaged);
+  throw cause;
 }
 
 /** OLE compound files: Office 97–2003 documents, and any Office file with a password. */
