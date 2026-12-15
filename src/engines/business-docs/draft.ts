@@ -4,6 +4,7 @@ import type { TaxMode } from './totals';
 import { MAX_LINES } from './totals';
 import { s } from './strings';
 import { isNumber, isRecord, isString } from '@/lib/guards';
+import type { JsonValue } from '@/lib/json-value';
 
 /** One line of a document, every value as typed. */
 export interface LineDraft {
@@ -130,18 +131,18 @@ export function serializeDraft(file: DraftFile): string {
   );
 }
 
-function text(source: unknown, key: string): string {
+function text(source: JsonValue | undefined, key: string): string {
   if (source === undefined || source === null) return '';
   if (!isString(source)) throw new ToolError(s.draftUnreadable);
   if (source.length > MAX_FIELD_CHARS) throw new ToolError(s.draftTooBig(key, MAX_FIELD_CHARS));
   return source;
 }
 
-function field(record: Record<PropertyKey, unknown>, key: string): unknown {
+function field(record: Record<PropertyKey, JsonValue>, key: string): JsonValue | undefined {
   return Object.hasOwn(record, key) ? record[key] : undefined;
 }
 
-function isTaxMode(value: unknown): value is TaxMode {
+function isTaxMode(value: JsonValue | undefined): value is TaxMode {
   return isString(value) && TAX_MODES.some((mode) => mode === value);
 }
 
@@ -152,13 +153,15 @@ function isTaxMode(value: unknown): value is TaxMode {
  * anything else. Missing fields are blank.
  */
 export function parseDraft(json: string): DraftFile {
-  let raw: unknown;
+  let raw: JsonValue;
   try {
     raw = JSON.parse(json);
   } catch {
     throw new ToolError(s.draftUnreadable);
   }
-  if (!isRecord(raw) || field(raw, 'format') !== FORMAT) throw new ToolError(s.draftUnreadable);
+  if (!isRecord<Record<PropertyKey, JsonValue>>(raw) || field(raw, 'format') !== FORMAT) {
+    throw new ToolError(s.draftUnreadable);
+  }
   const version = field(raw, 'version');
   if (!isNumber(version)) throw new ToolError(s.draftUnreadable);
   if (version > VERSION) throw new ToolError(s.draftNewer);
@@ -167,7 +170,9 @@ export function parseDraft(json: string): DraftFile {
   const taxMode = field(raw, 'taxMode');
   const currency = field(raw, 'currency');
   const body = field(raw, 'draft');
-  if (!isDocumentKind(kind) || !isRecord(body)) throw new ToolError(s.draftUnreadable);
+  if (!isDocumentKind(kind) || !isRecord<Record<PropertyKey, JsonValue>>(body)) {
+    throw new ToolError(s.draftUnreadable);
+  }
   if (!isTaxMode(taxMode)) throw new ToolError(s.draftUnreadable);
   if (!isString(currency) || currency.length > 8) throw new ToolError(s.draftUnreadable);
 
@@ -177,8 +182,8 @@ export function parseDraft(json: string): DraftFile {
   const lines = field(body, 'lines');
   if (!Array.isArray(lines)) throw new ToolError(s.draftUnreadable);
   if (lines.length > MAX_LINES) throw new ToolError(s.tooManyLines(MAX_LINES));
-  draft.lines = lines.map((line: unknown) => {
-    if (!isRecord(line)) throw new ToolError(s.draftUnreadable);
+  draft.lines = lines.map((line: JsonValue) => {
+    if (!isRecord<Record<PropertyKey, JsonValue>>(line)) throw new ToolError(s.draftUnreadable);
     const out = emptyLine();
     for (const key of LINE_KEYS) out[key] = text(field(line, key), key);
     return out;

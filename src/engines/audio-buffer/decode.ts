@@ -82,8 +82,8 @@ function resetSharedContext(rate: number): void {
   cachedContexts.delete(rate);
 }
 
-function isInvalidStateError(error: unknown): boolean {
-  return isObject(error) && 'name' in error && error.name === 'InvalidStateError';
+function isInvalidStateError(cause: unknown): boolean {
+  return isObject(cause) && 'name' in cause && cause.name === 'InvalidStateError';
 }
 
 /**

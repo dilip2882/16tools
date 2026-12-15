@@ -33,7 +33,7 @@ export function ticker(context: RunContext | undefined, total: number): (done: n
 }
 
 /** Throws the given message unless `value` is a number from `min` to `max` (NaN is refused). */
-export function inRange(value: unknown, min: number, max: number, message: string): number {
+export function inRange(value: number, min: number, max: number, message: string): number {
   if (!isNumber(value) || !(value >= min && value <= max)) throw new ToolError(message);
   return value;
 }

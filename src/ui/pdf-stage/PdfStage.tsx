@@ -61,7 +61,7 @@ export interface PdfStageProps {
   /** The page's shown size in points, as soon as it is known. */
   onShown?: (size: ShownSize) => void;
   /** The page could not be drawn. */
-  onError?: (error: unknown) => void;
+  onError?: (cause: unknown) => void;
   className?: string;
 }
 

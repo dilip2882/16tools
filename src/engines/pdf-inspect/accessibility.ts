@@ -274,13 +274,13 @@ class RoleMap {
 export function readStructure(
   r: PdfReader,
   root: PDFDict,
-  pageIndex: Map<object, number>,
+  pageIndex: Map<PDFDict, number>,
   signal?: AbortSignal,
 ): StructureFacts {
   const roles = new RoleMap(r, r.dict(r.get(root, 'RoleMap')));
   const typeCounts = new Map<string, number>();
   const unmapped = new Set<string>();
-  const seen = new Set<object>();
+  const seen = new Set<PDFDict>();
   const headings: HeadingFact[] = [];
   const pagesReached = new Set<number>();
   const figurePages = new Set<number>();
@@ -476,8 +476,8 @@ function addCounts(into: Counts, from: Counts): void {
 export class ContentReader {
   private readonly budget: ScanBudget = { operators: ACCESSIBILITY_LIMITS.contentOperators };
   /** Per form and starting coverage: what drawing it once adds. */
-  private readonly forms = new Map<object, Map<Coverage, Counts>>();
-  private readonly active = new Set<object>();
+  private readonly forms = new Map<PdfLib.PDFStream, Map<Coverage, Counts>>();
+  private readonly active = new Set<PdfLib.PDFStream>();
   private bytesLeft = ACCESSIBILITY_LIMITS.contentBytes;
   truncated = false;
 
@@ -677,7 +677,7 @@ export function readAccessibility(
   if (dangling(r.context.trailerInfo.Info)) entries.push('Info');
   const sortedEntries = entries.toSorted();
 
-  const pageIndex = new Map<object, number>();
+  const pageIndex = new Map<PDFDict, number>();
   for (const [index, node] of pages.entries()) pageIndex.set(node, index);
   const beforeStructure = r.missing;
   const root = r.dict(r.get(catalog, 'StructTreeRoot'));

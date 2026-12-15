@@ -181,11 +181,11 @@ export function createWorkerClient<T>(
   };
 }
 
-function asError(error: unknown): Error {
-  return error instanceof Error ? error : new Error(String(error));
+function asError(cause: unknown): Error {
+  return cause instanceof Error ? cause : new Error(String(cause));
 }
 
-function errorOf(event: ErrorEvent): unknown {
+function errorOf(event: ErrorEvent): Error | string {
   const { error, message } = event;
   return error ?? message;
 }

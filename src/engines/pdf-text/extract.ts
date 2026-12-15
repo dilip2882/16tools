@@ -20,12 +20,6 @@ export interface ExtractOptions {
   onPage?: (done: number, total: number) => void;
 }
 
-function titleOf(info: unknown): string | null {
-  if (!isObject(info)) return null;
-  const title = info.Title;
-  return isString(title) && title.trim() !== '' ? title.trim() : null;
-}
-
 /**
  * Reads the text layer of every page with pdf.js (loaded on first use). The
  * buffer is handed to pdf.js, which takes it over: pass a copy to keep yours.
@@ -42,7 +36,11 @@ export async function extractPdfText(
     signal?.throwIfAborted();
     let title: string | null = null;
     try {
-      title = titleOf((await pdf.getMetadata()).info);
+      const info = (await pdf.getMetadata()).info;
+      if (isObject(info)) {
+        const value = info.Title;
+        title = isString(value) && value.trim() !== '' ? value.trim() : null;
+      }
     } catch {
       // A damaged information dictionary should not cost the text.
     }

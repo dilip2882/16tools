@@ -9,6 +9,7 @@ import { ToolError } from '@/lib/errors';
 import { formatBytes, formatNumber } from '@/lib/format';
 import { s } from './strings';
 import { isBoolean, isFunction, isNumber, isRecord, isString } from '@/lib/guards';
+import type { JsonValue } from '@/lib/json-value';
 
 export type OperationCategory =
   | 'encode'
@@ -788,7 +789,7 @@ export function recipeToJson(steps: readonly RecipeStep[]): string {
 }
 
 
-function readParam(param: ParamSpec, value: unknown, step: number): ParamValue {
+function readParam(param: ParamSpec, value: JsonValue | undefined, step: number): ParamValue {
   if (param.kind === 'choice') {
     if (!isString(value) || !param.options.some((option) => option.value === value)) {
       const choices = param.options.map((option) => option.value).join(', ');
@@ -815,9 +816,11 @@ function readParam(param: ParamSpec, value: unknown, step: number): ParamValue {
 }
 
 /** Checks one step read from JSON. `index` is 0-based; messages count from 1. */
-export function readStep(raw: unknown, index: number): RecipeStep {
+export function readStep(raw: JsonValue, index: number): RecipeStep {
   const number = index + 1;
-  if (!isRecord(raw) || !isString(raw.op)) throw new ToolError(s.stepNotObject(number));
+  if (!isRecord<Record<string, JsonValue>>(raw) || !isString(raw.op)) {
+    throw new ToolError(s.stepNotObject(number));
+  }
   for (const key of Object.keys(raw)) {
     if (key !== 'op' && key !== 'params' && key !== 'enabled') {
       throw new ToolError(s.unknownField(number, key));
@@ -829,7 +832,7 @@ export function readStep(raw: unknown, index: number): RecipeStep {
     throw new ToolError(s.enabledNotBoolean(number));
   }
   const given = raw.params === undefined ? {} : raw.params;
-  if (!isRecord(given)) throw new ToolError(s.paramsNotObject(number));
+  if (!isRecord<Record<string, JsonValue>>(given)) throw new ToolError(s.paramsNotObject(number));
   for (const key of Object.keys(given)) {
     if (!operation.params.some((param) => param.name === key)) {
       throw new ToolError(s.unknownParam(number, key.slice(0, 80)));
@@ -844,18 +847,31 @@ export function readStep(raw: unknown, index: number): RecipeStep {
   return { op: operation.id, params, enabled: raw.enabled !== false };
 }
 
+function shownVersion(value: JsonValue | undefined): string {
+  if (value === undefined) return 'undefined';
+  if (isString(value)) return value;
+  if (isNumber(value) || isBoolean(value)) return String(value);
+  if (value === null) return 'null';
+  if (Array.isArray(value)) {
+    return value.map((item) => (item === null ? '' : shownVersion(item))).join(',');
+  }
+  return '[object Object]';
+}
+
 /** Reads recipe JSON strictly. Throws a ToolError, written for the person, on anything else. */
 export function parseRecipe(json: string): RecipeStep[] {
   if (json.length > MAX_RECIPE_JSON_CHARS) {
     throw new ToolError(s.jsonTooLong(formatBytes(MAX_RECIPE_JSON_CHARS)));
   }
-  let parsed: unknown;
+  let parsed: JsonValue;
   try {
     parsed = JSON.parse(json);
   } catch (error) {
     throw new ToolError(s.notJson, { detail: error instanceof Error ? error.message : undefined });
   }
-  if (!isRecord(parsed) || !Array.isArray(parsed.steps)) throw new ToolError(s.notRecipe);
+  if (!isRecord<Record<string, JsonValue>>(parsed) || !Array.isArray(parsed.steps)) {
+    throw new ToolError(s.notRecipe);
+  }
   for (const key of Object.keys(parsed)) {
     if (key !== 'format' && key !== 'version' && key !== 'steps') {
       throw new ToolError(s.unknownTopField(key.slice(0, 80)));
@@ -863,9 +879,9 @@ export function parseRecipe(json: string): RecipeStep[] {
   }
   if (parsed.format !== RECIPE_FORMAT) throw new ToolError(s.wrongFormat);
   if (parsed.version !== RECIPE_VERSION) {
-    throw new ToolError(s.wrongVersion(String(parsed.version).slice(0, 20)));
+    throw new ToolError(s.wrongVersion(shownVersion(parsed.version).slice(0, 20)));
   }
-  const steps: unknown[] = parsed.steps;
+  const steps: JsonValue[] = parsed.steps;
   if (steps.length > MAX_STEPS) throw new ToolError(s.tooManySteps(steps.length, MAX_STEPS));
   return steps.map((step, index) => readStep(step, index));
 }

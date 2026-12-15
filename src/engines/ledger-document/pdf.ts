@@ -120,7 +120,7 @@ export function wrapText(text: string, width: number, size: number, measure: Mea
   return lines;
 }
 
-function isEncryptedError(error: unknown): boolean {
+function isEncryptedError(error: unknown): error is Error {
   return error instanceof Error && /encrypt/i.test(`${error.name} ${error.message}`);
 }
 

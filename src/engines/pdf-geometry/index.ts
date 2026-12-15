@@ -125,7 +125,12 @@ function inheritable(lib: PdfLib, node: PDFDict, key: string): PDFObject | undef
   return found ?? undefined;
 }
 
-function rectangle(lib: PdfLib, context: PDFContext, value: unknown, unit: number): Box | null {
+function rectangle(
+  lib: PdfLib,
+  context: PDFContext,
+  value: PDFObject | undefined,
+  unit: number,
+): Box | null {
   const array = value instanceof lib.PDFRef ? context.lookup(value) : value;
   if (!(array instanceof lib.PDFArray) || array.size() !== 4) return null;
   const numbers: number[] = [];

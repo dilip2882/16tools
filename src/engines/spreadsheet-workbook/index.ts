@@ -394,7 +394,7 @@ function isoFromDate(date: Date): string {
   return time === '00:00:00' ? day : `${day}T${time}`;
 }
 
-function isDateFormat(xlsx: Xlsx, format: unknown): boolean {
+function isDateFormat(xlsx: Xlsx, format: CellObject['z']): boolean {
   if (!isString(format) || format === 'General') return false;
   // SAFETY: SheetJS types SSF as any; is_date answers whether a number format is a date format.
   const ssf = xlsx.SSF as { is_date: (format: string) => boolean };
@@ -500,12 +500,12 @@ function readSheet(
   };
 }
 
-function translateFailure(error: unknown): ToolError {
-  const message = error instanceof Error ? error.message : String(error);
+function translateFailure(cause: unknown): ToolError {
+  const message = cause instanceof Error ? cause.message : String(cause);
   if (/password|encrypt/i.test(message)) {
-    return new ToolError(s.encrypted, { detail: s.encryptedDetail, cause: error });
+    return new ToolError(s.encrypted, { detail: s.encryptedDetail, cause });
   }
-  return new ToolError(s.unreadable, { cause: error });
+  return new ToolError(s.unreadable, { cause });
 }
 
 /**

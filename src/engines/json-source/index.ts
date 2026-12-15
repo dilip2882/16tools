@@ -1,4 +1,5 @@
 import { isNumber } from '@/lib/guards';
+import type { JsonValue } from '@/lib/json-value';
 /**
  * JSON source engine: a strict RFC 8259 parser that keeps track of where
  * everything is.
@@ -111,7 +112,7 @@ interface Base {
 }
 
 export type JsonParseResult =
-  | (Base & { ok: true; value: unknown; stats: JsonStats })
+  | (Base & { ok: true; value: JsonValue | undefined; stats: JsonStats })
   | (Base & { ok: false; error: JsonSyntaxError });
 
 /** Maps offsets to lines and columns. Built once per text, on first use. */
@@ -246,7 +247,7 @@ interface Frame {
   openOffset: number;
   /** start: just opened; key: after a key; colon: after ':'; value: after a value; comma: after ','. */
   state: 'start' | 'key' | 'colon' | 'value' | 'comma';
-  value: Record<string, unknown> | unknown[] | null;
+  value: Record<string, JsonValue> | JsonValue[] | null;
   keys: Set<string> | null;
   pendingKey: string;
   commaOffset: number;
@@ -317,7 +318,7 @@ function isWordChar(c: number): boolean {
   );
 }
 
-function setKey(target: Record<string, unknown>, key: string, value: unknown): void {
+function setKey(target: Record<string, JsonValue>, key: string, value: JsonValue): void {
   // A key named __proto__ must become an ordinary property, as JSON.parse makes it.
   if (key === '__proto__') {
     Object.defineProperty(target, key, {
@@ -366,7 +367,7 @@ export function parseJsonSource(text: string, options: JsonParseOptions = {}): J
   const n = text.length;
   let i = 0;
   const stack: Frame[] = [];
-  let root: unknown = undefined;
+  let root: JsonValue | undefined = undefined;
   let rootDone = false;
 
   const skipWhitespace = () => {
@@ -642,7 +643,7 @@ export function parseJsonSource(text: string, options: JsonParseOptions = {}): J
   };
 
   /** Records a finished value in its container, or as the root. */
-  const place = (value: unknown) => {
+  const place = (value: JsonValue) => {
     const frame = top();
     if (!frame) {
       root = value;

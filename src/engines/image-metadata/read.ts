@@ -12,6 +12,7 @@ import {
 import { s } from './strings';
 import { readOrientation } from './tiff';
 import { isBoolean, isFiniteNumber, isNumber, isObject, isString } from '@/lib/guards';
+import type { JsonValue } from '@/lib/json-value';
 
 export type TagGroup = 'ifd0' | 'exif' | 'gps' | 'ifd1' | 'xmp' | 'iptc' | 'png' | 'jpeg';
 /** One field as stored in the file. `value` is null when it cannot be shown as text. */
@@ -39,7 +40,7 @@ export interface PhotoMetadata {
 const MAX_VALUE_CHARS = 400;
 const GROUPS: TagGroup[] = ['ifd0', 'exif', 'gps', 'ifd1', 'xmp', 'iptc'];
 
-function show(value: unknown): string | null {
+function show(value: ExifrValue): string | null {
   if (value === null || value === undefined) return null;
   if (isString(value)) return value.slice(0, MAX_VALUE_CHARS).replace(/\0+$/, '');
   if (isNumber(value) || isBoolean(value)) return String(value);
@@ -58,7 +59,7 @@ function show(value: unknown): string | null {
   return null;
 }
 
-function toDegrees(value: unknown, ref: unknown): number | null {
+function toDegrees(value: ExifrValue, ref: ExifrValue): number | null {
   let degrees: number | null = null;
   if (isNumber(value)) degrees = value;
   else if (Array.isArray(value) && value.length > 0 && value.every(isNumber)) {
@@ -129,7 +130,8 @@ function jpegCommentTags(bytes: Uint8Array, blocks: Block[]): Tag[] {
   );
 }
 
-type ExifrOutput = Partial<Record<TagGroup, Record<string, unknown>>>;
+type ExifrValue = JsonValue | Uint8Array | ArrayBuffer | undefined;
+type ExifrOutput = Partial<Record<TagGroup, Record<string, ExifrValue>>>;
 
 async function parseWithExifr(input: Uint8Array): Promise<ExifrOutput> {
   const { default: exifr } = await import('exifr');

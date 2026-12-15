@@ -138,7 +138,7 @@ export function sourceLetter(index: number): string {
   return letter;
 }
 
-function needsPassword(error: unknown): boolean {
+function needsPassword(error: unknown): error is Error {
   const cause = error instanceof Error ? error.cause : undefined;
   return cause instanceof Error && cause.name === 'PasswordException';
 }

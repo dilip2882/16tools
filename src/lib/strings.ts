@@ -50,7 +50,7 @@ const NAMESPACE = /^[a-z0-9]+(?:[-/][a-z0-9]+)*$/;
 /** locale -> namespace -> replacements */
 const translations = new Map<string, Map<string, AnyTable>>();
 /** Which namespace and English a table was declared with, for `stringsFor`. */
-const declared = new WeakMap<object, { namespace: string; english: AnyTable }>();
+const declared = new WeakMap<AnyTable, { namespace: string; english: AnyTable }>();
 const namespaces = new Set<string>();
 let active: string = DEFAULT_LOCALE;
 

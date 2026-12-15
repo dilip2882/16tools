@@ -7,7 +7,8 @@
  */
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
-import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
+import { isBoolean, isNumber, isRecord, isString } from '@/lib/guards';
+import type { JsonValue } from '@/lib/json-value';
 
 export interface El {
   readonly name: string;
@@ -52,9 +53,9 @@ export function decodeEntities(text: string): string {
   });
 }
 
-type OrderedNode = Record<string, unknown>;
+type OrderedNode = Record<string, JsonValue>;
 
-interface Parser { parse(xml: string): unknown }
+interface Parser { parse(xml: string): JsonValue }
 
 let parserPromise: Promise<Parser> | null = null;
 
@@ -84,16 +85,16 @@ export function decodeText(bytes: Uint8Array): string {
 const DECLARATIONS = /<!(?:DOCTYPE|ENTITY)/i;
 
 /** Turns the parser's ordered output into elements, without recursion. */
-function toElements(nodes: unknown, part: string): El[] {
+function toElements(nodes: JsonValue, part: string): El[] {
   const root: El = { name: '', attrs: {}, children: [], text: '' };
-  const stack: { nodes: unknown[]; parent: El; depth: number }[] = [];
+  const stack: { nodes: JsonValue[]; parent: El; depth: number }[] = [];
   if (Array.isArray(nodes)) stack.push({ nodes, parent: root, depth: 0 });
   while (stack.length > 0) {
     const frame = stack.pop();
     if (!frame) break;
     if (frame.depth > MAX_XML_DEPTH) throw new ToolError(s.xmlTooDeep(part));
     for (const node of frame.nodes) {
-      if (!isObject(node)) continue;
+      if (!isRecord<OrderedNode>(node)) continue;
       const record: OrderedNode = node;
       for (const key of Object.keys(record)) {
         if (key === ':@') continue;
@@ -109,7 +110,7 @@ function toElements(nodes: unknown, part: string): El[] {
         }
         const attrs: Record<string, string> = Object.create(null);
         const rawAttrs = record[':@'];
-        if (isObject(rawAttrs)) {
+        if (isRecord<Record<string, JsonValue>>(rawAttrs)) {
           for (const [name, attr] of Object.entries(rawAttrs)) {
             const text = attr ?? '';
             attrs[name] = decodeEntities(
@@ -144,7 +145,7 @@ export async function parseXml(bytes: Uint8Array, part: string): Promise<El> {
 export function parseWith(parser: Parser, bytes: Uint8Array, part: string): El {
   const text = decodeText(bytes);
   if (DECLARATIONS.test(text)) throw new ToolError(s.xmlEntities);
-  let parsed: unknown;
+  let parsed: JsonValue;
   try {
     parsed = parser.parse(text);
   } catch (error) {

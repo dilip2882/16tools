@@ -33,9 +33,18 @@ function isPlugin(value: unknown): value is Plugin {
   );
 }
 
-function pluginOf(module: unknown): Plugin {
-  if (isObject(module) && 'default' in module && isPlugin(module.default)) return module.default;
-  if (isPlugin(module)) return module;
+type PluginModule = Partial<Plugin> & { default?: Plugin };
+
+function pluginOf(module: PluginModule): Plugin {
+  const candidate: unknown = module;
+  if (
+    isObject(candidate) &&
+    'default' in candidate &&
+    isPlugin(candidate.default)
+  ) {
+    return candidate.default;
+  }
+  if (isPlugin(candidate)) return candidate;
   throw new Error('Prettier plugin module has an unexpected shape');
 }
 
@@ -74,10 +83,10 @@ interface PrettierSyntaxError {
   message?: string;
 }
 
-function syntaxErrorOf(error: unknown): PrettierSyntaxError {
-  if (!isObject(error)) return {};
-  const message = 'message' in error && isString(error.message) ? error.message : undefined;
-  const loc = 'loc' in error && isObject(error.loc) ? error.loc : undefined;
+function syntaxErrorOf(cause: unknown): PrettierSyntaxError {
+  if (!isObject(cause)) return {};
+  const message = 'message' in cause && isString(cause.message) ? cause.message : undefined;
+  const loc = 'loc' in cause && isObject(cause.loc) ? cause.loc : undefined;
   const start = loc && 'start' in loc && isObject(loc.start) ? loc.start : undefined;
   const line = start && 'line' in start && isNumber(start.line) ? start.line : undefined;
   const column = start && 'column' in start && isNumber(start.column) ? start.column : undefined;

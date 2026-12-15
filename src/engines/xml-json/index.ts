@@ -22,6 +22,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { s } from './strings';
 import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
+import type { JsonValue } from '@/lib/json-value';
 
 export type AttributeStyle = 'prefix' | 'group' | 'drop';
 
@@ -42,7 +43,7 @@ export interface XmlToJsonOptions {
 }
 
 export interface XmlToJsonResult {
-  value: Record<string, unknown>;
+  value: Record<string, JsonValue>;
   elements: number;
   /** References to entities a DOCTYPE defines. They are kept as written. */
   customEntities: number;
@@ -50,24 +51,28 @@ export interface XmlToJsonResult {
 
 export const GROUP_KEY = '@attributes';
 
-type Bag = Record<string, unknown>;
+type Bag = Record<string, JsonValue>;
 
 function bag(): Bag {
   return Object.create(null);
 }
 
-function isBag(value: unknown): value is Bag {
+function isBag(value: JsonValue | undefined): value is Bag {
   return value instanceof Object && !Array.isArray(value);
 }
 
 /** Adds a value under a key, turning a repeated key into a list. */
-function put(target: Bag, key: string, value: unknown, forceList: boolean): void {
+function put(target: Bag, key: string, value: JsonValue, forceList: boolean): void {
   if (!Object.prototype.hasOwnProperty.call(target, key)) {
     target[key] = forceList ? [value] : value;
     return;
   }
   // Values converted from XML are never lists themselves, so a list here is one made by repeats.
   const existing = target[key];
+  if (existing === undefined) {
+    target[key] = forceList ? [value] : value;
+    return;
+  }
   if (Array.isArray(existing)) existing.push(value);
   else target[key] = [existing, value];
 }
@@ -109,7 +114,7 @@ function convertElement(
   element: XmlElement,
   options: XmlToJsonOptions,
   counter: { custom: number; elements: number },
-): unknown {
+): JsonValue {
   counter.elements++;
   const scalar = (text: string) => (options.detectTypes ? typedValue(text) : text);
   const out = bag();
@@ -251,7 +256,7 @@ function escapeAttribute(text: string, state: WriteState): string {
     .replaceAll('\r', '&#13;');
 }
 
-function scalarText(value: unknown): string {
+function scalarText(value: JsonValue | undefined): string {
   if (isString(value)) return value;
   if (isNumber(value) || isBoolean(value)) return String(value);
   return '';
@@ -263,11 +268,16 @@ function elementName(key: string, state: WriteState): string {
   return toXmlName(key);
 }
 
-function isScalar(value: unknown): boolean {
+function isScalar(value: JsonValue | undefined): boolean {
   return !isObject(value);
 }
 
-function writeElement(name: string, value: unknown, depth: number, state: WriteState): void {
+function writeElement(
+  name: string,
+  value: JsonValue | undefined,
+  depth: number,
+  state: WriteState,
+): void {
   if (depth > MAX_DEPTH) throw new ToolError(s.tooDeep(MAX_DEPTH));
   const { options } = state;
   const pad = options.indent.repeat(depth);
@@ -290,9 +300,9 @@ function writeElement(name: string, value: unknown, depth: number, state: WriteS
 
   const attributes: string[] = [];
   const used = new Set<string>();
-  const children: [string, unknown][] = [];
+  const children: [string, JsonValue][] = [];
   let text: string | null = null;
-  const entries: [string, unknown][] = isBag(value) ? Object.entries(value) : [];
+  const entries: [string, JsonValue][] = isBag(value) ? Object.entries(value) : [];
   for (const [key, child] of entries) {
     if (key === options.textKey && isScalar(child)) {
       text = (text ?? '') + scalarText(child);
@@ -345,7 +355,7 @@ function writeElement(name: string, value: unknown, depth: number, state: WriteS
 function attributePair(
   element: string,
   key: string,
-  value: unknown,
+  value: JsonValue | undefined,
   state: WriteState,
   used: Set<string>,
 ): string {
@@ -373,11 +383,14 @@ function writeOpen(
 const DECLARATION = code`<?xml version="1.0" encoding="UTF-8"?>`;
 
 /** Converts a JSON value to an XML document with a single root element. */
-export function jsonToXml(value: unknown, options: JsonToXmlOptions): JsonToXmlResult {
+export function jsonToXml(
+  value: JsonValue | undefined,
+  options: JsonToXmlOptions,
+): JsonToXmlResult {
   const state: WriteState = { options, lines: [], elements: 0, renamed: 0, replaced: 0 };
   if (options.declaration) state.lines.push(DECLARATION);
 
-  const entries: [string, unknown][] = isBag(value) ? Object.entries(value) : [];
+  const entries: [string, JsonValue][] = isBag(value) ? Object.entries(value) : [];
   const only = entries.length === 1 ? entries[0] : undefined;
   if (options.unwrap && only && !Array.isArray(only[1])) {
     writeElement(elementName(only[0], state), only[1], 0, state);

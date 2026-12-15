@@ -74,7 +74,7 @@ function queueSizeOf(codec: QueueCodec): number {
   return 0;
 }
 
-function abortReason(signal: AbortSignal): unknown {
+function abortReason(signal: AbortSignal): Error {
   return signal.reason instanceof Error
     ? signal.reason
     : new DOMException('The operation was aborted.', 'AbortError');
@@ -85,10 +85,10 @@ function abortReason(signal: AbortSignal): unknown {
  * rather than polling timers. Rejects immediately if `checkFailed()` is truthy or `signal` aborts,
  * and falls back to a bounded safety timer if a browser misses a `'dequeue'` event.
  */
-export async function waitForQueue(
+export async function waitForQueue<F>(
   codec: QueueCodec,
   maxQueue: number,
-  checkFailed: () => unknown,
+  checkFailed: () => F | undefined,
   signal?: AbortSignal,
   fallbackMs = DEQUEUE_FALLBACK_MS,
 ): Promise<void> {
@@ -139,7 +139,7 @@ export async function waitForQueue(
  */
 export async function until(
   ready: () => boolean,
-  failed: () => unknown,
+  failed: () => boolean,
   maxMs = Infinity,
 ): Promise<void> {
   const started = Date.now();
@@ -277,7 +277,7 @@ export class FramePainter {
 export interface PassTools {
   paint(image: VideoFrame, time: number, duration: number): VideoFrame;
   put(frame: VideoFrame, time: number, duration: number): Promise<void>;
-  failed(): unknown;
+  failed(): boolean;
   signal?: AbortSignal;
 }
 
@@ -323,12 +323,12 @@ export async function encodeVideo(
   let encoder: VideoEncoder | null = null;
   let painter: FramePainter | null = null;
   const stop = new AbortController();
-  const fail = (error: unknown) => {
-    failure ??= error;
+  const fail = (cause: unknown) => {
+    failure ??= cause;
     stop.abort(failure);
   };
-  const failDecode = (error: unknown) => {
-    decodeFailure ??= error;
+  const failDecode = (cause: unknown) => {
+    decodeFailure ??= cause;
     stop.abort(decodeFailure);
   };
   const watchdog = new Watchdog(
@@ -605,7 +605,7 @@ export async function encodeVideo(
                 encodeFrame(frame, time);
               }
             },
-            failed,
+            failed: () => Boolean(failed()),
             signal: stop.signal,
           }),
         );
@@ -754,8 +754,8 @@ export async function encodeAudio(
   let decoder: AudioDecoder | null = null;
   let encoder: AudioEncoder | null = null;
   const stop = new AbortController();
-  const fail = (error: unknown) => {
-    failure ??= error;
+  const fail = (cause: unknown) => {
+    failure ??= cause;
     stop.abort(failure);
   };
   const watchdog = new Watchdog(
@@ -793,7 +793,7 @@ export async function encodeAudio(
       plan,
       audioEncoder,
       watchdog,
-      () => failure,
+      () => Boolean(failure),
       (made) => {
         decoder = made;
       },
@@ -824,7 +824,7 @@ async function encodeAudioWith(
   plan: Plan,
   encoder: AudioEncoder,
   watchdog: Watchdog,
-  encodeFailure: () => unknown,
+  encodeFailure: () => boolean,
   onDecoder: (decoder: AudioDecoder) => void,
   shape: PassShape | null,
   level: LevelChange | null,
@@ -916,11 +916,11 @@ async function encodeAudioWith(
       const onParentAbort = () => clipStop.abort(stopSignal.reason);
       if (stopSignal.aborted) clipStop.abort(stopSignal.reason);
       else stopSignal.addEventListener('abort', onParentAbort, { once: true });
-      const failDecode = (error: unknown) => {
-        decodeFailure ??= error;
+      const failDecode = (cause: unknown) => {
+        decodeFailure ??= cause;
         clipStop.abort(decodeFailure);
       };
-      const checkFailed = () => watchdog.stalled ?? encodeFailure() ?? decodeFailure;
+      const checkFailed = () => watchdog.stalled ?? (encodeFailure() || decodeFailure);
       const decoder = new AudioDecoder({
         output: (data) => {
           watchdog.beat();

@@ -33,7 +33,7 @@ export interface PdfFile {
   unlock: (password: string) => void;
 }
 
-function needsPassword(error: unknown): boolean {
+function needsPassword(error: unknown): error is Error {
   const cause = error instanceof Error ? error.cause : undefined;
   return cause instanceof Error && cause.name === 'PasswordException';
 }

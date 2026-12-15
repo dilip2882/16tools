@@ -265,7 +265,8 @@ async function attemptConcat(
       signal,
     );
   } catch (error) {
-    throw withDetail(error);
+    if (isToolError(error)) throw withDetail(error);
+    throw error;
   } finally {
     closed = true;
     closeReading();

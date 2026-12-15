@@ -18,8 +18,8 @@ function deviceName(source: CaptureSource): string {
   }
 }
 
-function errorName(error: unknown): string {
-  if (isObject(error) && 'name' in error && isString(error.name)) return error.name;
+function errorName(cause: unknown): string {
+  if (isObject(cause) && 'name' in cause && isString(cause.name)) return cause.name;
   return '';
 }
 
@@ -28,11 +28,11 @@ function errorName(error: unknown): string {
  * the person: each DOMException name has its own, and a refusal says how to
  * allow the device again.
  */
-export function mapCaptureError(error: unknown, source: CaptureSource): ToolError {
-  if (isToolError(error)) return error;
+export function mapCaptureError(cause: unknown, source: CaptureSource): ToolError {
+  if (isToolError(cause)) return cause;
   const device = deviceName(source);
-  const options = (detail: string) => ({ detail, cause: error });
-  switch (errorName(error)) {
+  const options = (detail: string) => ({ detail, cause });
+  switch (errorName(cause)) {
     case 'NotAllowedError':
     case 'PermissionDeniedError':
       return source === 'screen'

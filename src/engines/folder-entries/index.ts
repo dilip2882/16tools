@@ -24,7 +24,7 @@ export interface FileEntryLike {
   isFile: true;
   isDirectory: false;
   fullPath: string;
-  file: (ok: (file: { size: number }) => void, fail: (error: unknown) => void) => void;
+  file: (ok: (file: { size: number }) => void, fail: (cause: unknown) => void) => void;
 }
 
 export interface DirectoryEntryLike {
@@ -32,7 +32,7 @@ export interface DirectoryEntryLike {
   isDirectory: true;
   fullPath: string;
   createReader: () => {
-    readEntries: (ok: (entries: EntryLike[]) => void, fail: (error: unknown) => void) => void;
+    readEntries: (ok: (entries: EntryLike[]) => void, fail: (cause: unknown) => void) => void;
   };
 }
 

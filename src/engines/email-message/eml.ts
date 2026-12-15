@@ -128,16 +128,16 @@ function containsBytes(bytes: Uint8Array, needle: Uint8Array): boolean {
   return false;
 }
 
-function parserError(error: unknown): ToolError | null {
-  const code = isObject(error) && 'code' in error && isString(error.code) ? error.code : undefined;
+function parserError(cause: unknown): ToolError | null {
+  const code = isObject(cause) && 'code' in cause && isString(cause.code) ? cause.code : undefined;
   switch (code) {
     case 'EMAXNESTINGDEPTH':
-      return new ToolError(s.tooDeep, { cause: error });
+      return new ToolError(s.tooDeep, { cause });
     case 'EMAXHEADERSIZE':
-      return new ToolError(s.headersTooLarge, { cause: error });
+      return new ToolError(s.headersTooLarge, { cause });
     case 'EMAXPARTCOUNT':
     case 'EMAXFORWARDEDADDRESSES':
-      return new ToolError(s.tooManyParts, { cause: error });
+      return new ToolError(s.tooManyParts, { cause });
     case undefined:
     default:
       return null;

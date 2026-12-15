@@ -655,7 +655,7 @@ export function validateToolMeta(
 }
 
 /** Why a value cannot be a field's starting value, or null when it can. */
-export function fieldValueProblem(definition: Field, value: unknown): string | null {
+export function fieldValueProblem(definition: Field, value: FieldValue): string | null {
   switch (definition.kind) {
     case 'toggle':
       return isBoolean(value) ? null : 'must be true or false';

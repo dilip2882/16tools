@@ -82,7 +82,7 @@ function now(): number {
   return (usage.user + usage.system) / 1000;
 }
 
-function timed(run: () => unknown, reps: number): number {
+function timed(run: () => void, reps: number): number {
   const started = now();
   for (let rep = 0; rep < reps; rep += 1) run();
   return now() - started;
@@ -91,7 +91,7 @@ function timed(run: () => unknown, reps: number): number {
 /** Measures how the time `run` takes grows when the input `make` builds grows `factor` times. */
 export function measureGrowth<T>(
   make: (size: number) => T,
-  run: (input: T) => unknown,
+  run: (input: T) => void,
   options: GrowthOptions,
 ): Growth {
   const factor = options.factor ?? 16;

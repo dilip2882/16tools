@@ -4,7 +4,7 @@
  * that goes with an error come back from the worker. Kept apart from `index.ts` so that the parts
  * of the engine a page does not use (joining clips) stay out of that page.
  */
-import { isToolError, ToolError } from '@/lib/errors';
+import { ToolError } from '@/lib/errors';
 import { createWorkerClient } from '@/lib/worker';
 import type { TranscodeWorkerApi } from './job.worker';
 import { s } from './strings';
@@ -82,8 +82,8 @@ export function playsInElement(file: Blob, facts: SourceFacts): boolean {
  * The explanation that goes with each of this engine's errors. A ToolError keeps its message but
  * loses its detail on the way back from the worker; this puts the detail back.
  */
-export function withDetail(error: unknown): unknown {
-  if (!isToolError(error) || error.detail) return error;
+export function withDetail(error: ToolError): ToolError {
+  if (error.detail) return error;
   const details = new Map<string, string>([
     [s.encodeFailed, s.encodeFailedDetail],
     [s.decodeFailed, s.decodeFailedDetail],

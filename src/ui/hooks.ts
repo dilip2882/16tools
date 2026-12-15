@@ -15,8 +15,10 @@ import {
   serializeValues,
   startingValues,
   type Fields,
+  type FieldValue,
   type FieldValues,
 } from '@/lib/fields';
+import type { JsonValue } from '@/lib/json-value';
 import { isStateHash, readHashParams, writeHashParams } from '@/lib/hash-state';
 import { isShortcut, likelyHasKeyboard, shortcutLabel } from '@/lib/platform';
 import { createStore, sameShapeAs, type Store } from '@/lib/storage';
@@ -52,7 +54,7 @@ function storedStore<T>(key: string, create: () => Store<T>): Store<T> {
 export function useStoredState<T>(
   name: string,
   initial: T,
-  validate?: (value: unknown) => T,
+  validate?: (value: JsonValue) => T,
 ): [T, (next: T | ((current: T) => T)) => void] {
   const store = useMemo(() => {
     const key = code`pref.${name}`;
@@ -323,7 +325,7 @@ export function useRecurringTimeout(
   callback: () => void,
   getDelayMs: () => number | null,
   active = true,
-  resetKey?: unknown,
+  resetKey?: FieldValue,
 ): void {
   const saved = useEffectEvent(callback);
   const getDelay = useEffectEvent(getDelayMs);

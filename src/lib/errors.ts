@@ -29,8 +29,8 @@ export class ToolError extends Error {
 }
 
 /** Whether an error says that trying the same run again may work. */
-export function canRetry(error: unknown): boolean {
-  return isToolError(error) && error.retry === true;
+export function canRetry(cause: unknown): boolean {
+  return isToolError(cause) && cause.retry === true;
 }
 
 export function isToolError(error: unknown): error is ToolError {
@@ -38,7 +38,7 @@ export function isToolError(error: unknown): error is ToolError {
 }
 
 /** True for the errors produced by AbortController and by `throwIfAborted`. */
-export function isAbortError(error: unknown): boolean {
+export function isAbortError(error: unknown): error is Error {
   return error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError');
 }
 
@@ -54,18 +54,18 @@ export function throwIfAborted(signal: AbortSignal | undefined): void {
 export interface ErrorDescription { message: string; detail?: string; expected: boolean }
 
 /** Turns anything thrown into text that is safe and useful to show. */
-export function describeError(error: unknown): ErrorDescription {
-  if (isToolError(error)) return { message: error.message, detail: error.detail, expected: true };
-  if (error instanceof Error) {
+export function describeError(cause: unknown): ErrorDescription {
+  if (isToolError(cause)) return { message: cause.message, detail: cause.detail, expected: true };
+  if (cause instanceof Error) {
     return {
       message: s.unexpected,
-      detail: error.message || error.name,
+      detail: cause.message || cause.name,
       expected: false,
     };
   }
   return {
     message: s.unexpected,
-    detail: isString(error) ? error : undefined,
+    detail: isString(cause) ? cause : undefined,
     expected: false,
   };
 }

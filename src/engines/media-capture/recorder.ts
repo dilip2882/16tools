@@ -8,7 +8,7 @@ import {
   type RecordingKind,
 } from './format';
 import { s } from './strings';
-import { isFunction, isNumber, isObject } from '@/lib/guards';
+import { isFunction } from '@/lib/guards';
 
 /**
  * Time that runs only while recording: pausing stops it, resuming carries on
@@ -64,7 +64,7 @@ export interface MediaRecorderLike {
   readonly mimeType: string;
   ondataavailable: ((event: BlobEventLike) => void) | null;
   onstop: (() => void) | null;
-  onerror: ((event: unknown) => void) | null;
+  onerror: ((event: ErrorEvent) => void) | null;
   start(timeslice?: number): void;
   stop(): void;
   pause?(): void;
@@ -106,8 +106,8 @@ export interface RecorderOptions {
   userAgent?: string;
   createRecorder?: MediaRecorderFactory;
   timers?: {
-    setInterval: (callback: () => void, ms: number) => unknown;
-    clearInterval: (handle: unknown) => void;
+    setInterval: (callback: () => void, ms: number) => number | ReturnType<typeof setInterval>;
+    clearInterval: (handle: number | ReturnType<typeof setInterval>) => void;
   };
 }
 
@@ -167,10 +167,6 @@ export function shouldOmitTimeslice(mimeType: string, userAgent?: string): boole
   );
 }
 
-function isIntervalHandle(value: unknown): value is ReturnType<typeof setInterval> {
-  return isNumber(value) || isObject(value);
-}
-
 function browserRecorder(stream: MediaStream, options: MediaRecorderOptions): MediaRecorderLike {
   // SAFETY: MediaRecorder's event handler types use the DOM this/event types; the members it uses match.
   return new MediaRecorder(stream, options) as MediaRecorderLike;
@@ -196,8 +192,8 @@ export function createRecorder(stream: MediaStream, options: RecorderOptions): R
   const now = options.now ?? (() => performance.now());
   const timers = options.timers ?? {
     setInterval: (callback: () => void, ms: number) => setInterval(callback, ms),
-    clearInterval: (handle: unknown) => {
-      if (isIntervalHandle(handle)) clearInterval(handle);
+    clearInterval: (handle: number | ReturnType<typeof setInterval>) => {
+      clearInterval(handle);
     },
   };
   const recorderOptions: MediaRecorderOptions = {};
@@ -218,7 +214,7 @@ export function createRecorder(stream: MediaStream, options: RecorderOptions): R
   let state: RecorderState = 'idle';
   let reason: StopReason = 'user';
   let failure: ToolError | undefined;
-  let ticker: unknown;
+  let ticker: number | ReturnType<typeof setInterval> | undefined;
   let resolveDone: (recording: Recording) => void = () => {};
   const done = new Promise<Recording>((resolve) => {
     resolveDone = resolve;

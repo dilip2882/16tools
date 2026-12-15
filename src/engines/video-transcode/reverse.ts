@@ -71,9 +71,9 @@ export function backwardPass(
     let wanted = new Map<number, { time: number; duration: number }>();
     let failure: unknown;
     const stop = new AbortController();
-    const recordFailure = (error: unknown) => {
-      if (failure === undefined) failure = error;
-      if (!stop.signal.aborted) stop.abort(error);
+    const recordFailure = (cause: unknown) => {
+      if (failure === undefined) failure = cause;
+      if (!stop.signal.aborted) stop.abort(cause);
     };
     const onExternalAbort = () => {
       if (!stop.signal.aborted) stop.abort(tools.signal?.reason ?? tools.failed());

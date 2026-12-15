@@ -202,7 +202,7 @@ export const LIMITS = {
 const STREAM_BLOCK = 64 * 1024;
 
 export class PdfReader {
-  private readonly iccNames = new Map<object, string | null>();
+  private readonly iccNames = new Map<PDFObject, string | null>();
   visits = 0;
   truncated = false;
   /** References looked up that resolved to nothing: a missing object, or one pdf-lib could not read. */
@@ -376,8 +376,8 @@ const pages = (set: Set<number>) => [...set].toSorted((a, b) => a - b);
 
 /** Walks every page's resources once and collects what they reach. */
 export class ResourceWalker {
-  private readonly fonts = new Map<object, FontFact & { pageSet: Set<number> }>();
-  private readonly images = new Map<object, ImageFact & { pageSet: Set<number> }>();
+  private readonly fonts = new Map<PDFDict, FontFact & { pageSet: Set<number> }>();
+  private readonly images = new Map<PdfLib.PDFStream, ImageFact & { pageSet: Set<number> }>();
   private readonly spaces = new Map<string, ColorSpaceUse & { pageSet: Set<number> }>();
   readonly annotations: AnnotationFact[] = [];
   readonly attachments: EmbeddedFileFact[] = [];
@@ -385,7 +385,7 @@ export class ResourceWalker {
   constructor(private readonly r: PdfReader) {}
 
   walkPage(node: PDFDict, page: number): void {
-    const seen = new Set<object>();
+    const seen = new Set<PDFDict>();
     this.group(node, page);
     this.resources(inherited(this.r, node, 'Resources'), page, seen, 0);
     for (const item of this.r.array(this.r.get(node, 'Annots'))) {
@@ -415,7 +415,7 @@ export class ResourceWalker {
     };
   }
 
-  private annotation(annotation: PDFDict, page: number, seen: Set<object>): void {
+  private annotation(annotation: PDFDict, page: number, seen: Set<PDFDict>): void {
     const r = this.r;
     if (this.annotations.length >= LIMITS.annotations) {
       r.truncated = true;
@@ -449,7 +449,7 @@ export class ResourceWalker {
     if (space) this.space(space, 'group', page);
   }
 
-  private form(form: PDFDict, page: number, seen: Set<object>, depth: number): void {
+  private form(form: PDFDict, page: number, seen: Set<PDFDict>, depth: number): void {
     if (seen.has(form)) return;
     seen.add(form);
     this.group(form, page);
@@ -459,7 +459,7 @@ export class ResourceWalker {
   private resources(
     res: PDFDict | undefined,
     page: number,
-    seen: Set<object>,
+    seen: Set<PDFDict>,
     depth: number,
   ): void {
     const r = this.r;
@@ -647,7 +647,7 @@ export function pageSize(r: PdfReader, node: PDFDict): PageSize {
 
 function countOutline(r: PdfReader, first: PDFObject | undefined): number {
   let count = 0;
-  const seen = new Set<object>();
+  const seen = new Set<PDFDict>();
   const stack: (PDFObject | undefined)[] = [first];
   while (stack.length > 0 && count < LIMITS.outline) {
     let item = r.dict(stack.pop());
@@ -664,7 +664,7 @@ function countOutline(r: PdfReader, first: PDFObject | undefined): number {
 
 function countFields(r: PdfReader, roots: PDFObject[]): number {
   let count = 0;
-  const seen = new Set<object>();
+  const seen = new Set<PDFDict>();
   const stack = [...roots];
   while (stack.length > 0 && count < LIMITS.fields && seen.size < LIMITS.fields * 2) {
     const field = r.dict(stack.pop());
@@ -683,7 +683,7 @@ function nameTree(
   root: PDFDict | undefined,
   visit: (key: string | null, value: PDFObject | undefined) => void,
 ): void {
-  const seen = new Set<object>();
+  const seen = new Set<PDFDict>();
   const stack: (PDFDict | undefined)[] = [root];
   let visits = 0;
   while (stack.length > 0 && visits < LIMITS.fields) {

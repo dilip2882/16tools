@@ -2,7 +2,7 @@
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { abortError, describeError, isAbortError } from '@/lib/errors';
-import type { Fields, FieldValues } from '@/lib/fields';
+import type { Fields, FieldValue, FieldValues } from '@/lib/fields';
 import type { OutputFile } from '@/lib/files';
 import { limitStrings } from '@/strings/limits';
 import { s } from '@/strings/shells/file';
@@ -155,7 +155,7 @@ function abortDescribeTasks(queue: DescribeTask[], active: Map<string, AbortCont
 }
 
 /** The options as text, to tell whether they changed since a run. */
-function snapshot(values: unknown): string {
+function snapshot(values: Readonly<Record<string, FieldValue>>): string {
   try {
     return JSON.stringify(values) ?? '';
   } catch {

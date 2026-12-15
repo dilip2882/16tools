@@ -47,9 +47,9 @@ function concat(parts: readonly Uint8Array[], total: number): Uint8Array<ArrayBu
   return out;
 }
 
-function streamError(format: CompressionFormat, error: unknown): ToolError {
-  if (error instanceof ToolError) return error;
-  const message = error instanceof Error ? error.message : '';
+function streamError(format: CompressionFormat, cause: unknown): ToolError {
+  if (cause instanceof ToolError) return cause;
+  const message = cause instanceof Error ? cause.message : '';
   if (/unexpected EOF/i.test(message)) return new ToolError(s.truncated);
   if (format === 'gzip' && /invalid gzip/i.test(message)) return new ToolError(s.notGzip);
   if (format === 'zlib' && /invalid zlib/i.test(message)) return new ToolError(s.notZlib);

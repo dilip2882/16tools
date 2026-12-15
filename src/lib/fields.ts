@@ -1,4 +1,4 @@
-import { isBoolean, isNumber, isString } from '@/lib/guards';
+import { isBoolean, isNumber, isRecord, isString } from '@/lib/guards';
 /**
  * Declarative option fields.
  *
@@ -144,10 +144,14 @@ export const field = {
   },
 };
 
-function rawText(raw: unknown): string {
+function rawText(raw: FieldValue | null): string {
   return isString(raw) || isNumber(raw) || isBoolean(raw)
     ? String(raw)
     : '';
+}
+
+function isFieldValue(value: unknown): value is FieldValue {
+  return isString(value) || isNumber(value) || isBoolean(value);
 }
 
 function fieldValues<F extends Fields>(values: Record<string, FieldValue>): FieldValues<F> {
@@ -162,7 +166,7 @@ export function defaultValues<F extends Fields>(fields: F): FieldValues<F> {
 }
 
 /** Forces a raw value into the field's type and range. Never throws. */
-export function coerceValue(definition: Field, raw: unknown): FieldValue {
+export function coerceValue(definition: Field, raw: FieldValue | null): FieldValue {
   switch (definition.kind) {
     case 'toggle':
       if (isBoolean(raw)) return raw;
@@ -220,14 +224,19 @@ export function narrowSelect<V extends string>(
  * type and range, and names that are not fields are ignored, so a preset or a
  * caller can never put a form into a state its controls could not produce.
  */
-export function startingValues<F extends Fields>(
+export function startingValues<F extends Fields, I>(
   fields: F,
-  initial?: Readonly<Record<string, unknown>> | null,
+  initial?: I | null,
 ): FieldValues<F> {
   const values: Record<string, FieldValue> = {};
+  const source: unknown = initial;
+  const record = isRecord(source) ? source : undefined;
   for (const [key, definition] of Object.entries(fields)) {
-    const given = initial?.[key];
-    values[key] = given === undefined ? definition.default : coerceValue(definition, given);
+    const given = record?.[key];
+    values[key] =
+      given === undefined
+        ? definition.default
+        : coerceValue(definition, isFieldValue(given) ? given : null);
   }
   return fieldValues<F>(values);
 }

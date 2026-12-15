@@ -24,7 +24,7 @@ export interface VisualSourceControlProps {
   onReady: (ready: boolean) => void;
   onLoaded: (bitmap: ImageBitmap, name: string, warning: string | null) => void;
   onClear: () => void;
-  onFailure: (error: unknown) => void;
+  onFailure: (cause: unknown) => void;
 }
 
 /** Upload dropzone and loaded-file card for VisualShell tools that take a source image. */

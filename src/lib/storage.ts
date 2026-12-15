@@ -8,6 +8,7 @@ import {
   isString,
   isSymbol,
 } from '@/lib/guards';
+import type { JsonValue } from '@/lib/json-value';
 /**
  * Small JSON stores on top of localStorage that React can subscribe to.
  * Reads are tolerant: missing, blocked or corrupt storage yields the fallback.
@@ -74,7 +75,7 @@ function isUpdater<T>(value: T | ((current: T) => T)): value is (current: T) => 
 export function createStore<T>(
   name: string,
   fallback: T,
-  validate: (value: unknown) => T = (value) => {
+  validate: (value: JsonValue) => T = (value) => {
     // SAFETY: the default store keeps no shape: callers without a validator trust the stored JSON.
     return value as T;
   },
@@ -191,7 +192,7 @@ export function createStore<T>(
  * key whose fallback is undefined may be missing, as JSON drops it). It cannot
  * know which strings a menu offers: check membership with a validator of your own.
  */
-export function sameShapeAs<T>(fallback: T): (value: unknown) => T {
+export function sameShapeAs<T>(fallback: T): (value: JsonValue) => T {
   return (value) => {
     if (!fits(value, fallback)) return fallback;
     // SAFETY: fits proved value has fallback's runtime type and, for objects, its keys' types.
@@ -199,7 +200,7 @@ export function sameShapeAs<T>(fallback: T): (value: unknown) => T {
   };
 }
 
-function fits(value: unknown, model: unknown): boolean {
+function fits<M>(value: JsonValue | undefined, model: M): boolean {
   if (model === null || model === undefined) return true;
   if (value === null) return false;
   if (Array.isArray(model)) return Array.isArray(value);
@@ -215,7 +216,7 @@ function fits(value: unknown, model: unknown): boolean {
     return false;
   }
   if (!isRecord(model)) return true;
-  if (!isRecord(value)) return false;
+  if (!isRecord<Record<string, JsonValue>>(value)) return false;
   return Object.entries(model).every(
     ([key, item]) => (Object.hasOwn(value, key) || item === undefined) && fits(value[key], item),
   );

@@ -46,7 +46,7 @@ const EMPTY_BUDGET_MS = 3;
 const NEAR = code`75% 0px`;
 const FAR = code`350% 0px`;
 
-function isCancelled(error: unknown): boolean {
+function isCancelled(error: unknown): error is Error {
   return error instanceof Error && error.name === 'RenderingCancelledException';
 }
 

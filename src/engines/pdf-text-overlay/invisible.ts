@@ -66,7 +66,7 @@ export function fitWord(
 }
 
 const fonts = new WeakMap<PDFDocument, Promise<PDFFont>>();
-const isolated = new WeakSet<object>();
+const isolated = new WeakSet<PDFPage['node']>();
 
 function fontOf(document: PDFDocument): Promise<PDFFont> {
   let font = fonts.get(document);
@@ -178,7 +178,7 @@ function advanceOf(font: PDFFont, text: string): number {
   return advance;
 }
 
-const fontKeys = new WeakMap<object, PDFName>();
+const fontKeys = new WeakMap<PDFPage['node'], PDFName>();
 
 /** The name the page's resources give the font, added on first use. */
 function fontKeyOf(page: PDFPage, font: PDFFont): PDFName {

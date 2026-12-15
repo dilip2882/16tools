@@ -68,7 +68,7 @@ export function transfer<T>(value: T, transferables: Transferable[]): T {
 }
 
 /** Wrap a callback (such as a progress reporter) so it can be passed to a worker. */
-export function workerCallback<T extends object>(callback: T): T & ProxyMarked {
+export function workerCallback<T extends (...args: never[]) => void>(callback: T): T & ProxyMarked {
   whenLoaded((comlink) => comlink.proxy(callback));
   // SAFETY: Comlink's proxy() adds the ProxyMarked symbol to the same callback object
   // before the worker client sends anything (see the module comment).

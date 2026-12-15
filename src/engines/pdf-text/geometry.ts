@@ -105,8 +105,8 @@ function isArrayLike(value: unknown): value is ArrayLike<unknown> {
   );
 }
 
-function asMatrix(value: unknown): Matrix | null {
-  if (!isArrayLike(value) || value.length < 6) return null;
+function asMatrix(value: ArrayLike<unknown>): Matrix | null {
+  if (value.length < 6) return null;
   const [a, b, c, d, e, f] = [value[0], value[1], value[2], value[3], value[4], value[5]];
   return isFiniteNumber(a) &&
     isFiniteNumber(b) &&
@@ -151,7 +151,9 @@ export function placeRuns(items: readonly unknown[], view: Matrix): PlacedRun[] 
     if (!isObject(item)) continue;
     const record = item;
     if (!isString(record.str)) continue;
-    const own = asMatrix(record.transform);
+    const transform = record.transform;
+    if (!isArrayLike(transform)) continue;
+    const own = asMatrix(transform);
     if (!own) continue;
     const m = multiply(view, own);
     const along = Math.hypot(m[0], m[1]);
@@ -391,7 +393,7 @@ export function findRules(
             ? first.matrix
             : undefined
           : first;
-      const m = asMatrix(source);
+      const m = isArrayLike(source) ? asMatrix(source) : null;
       if (m) state = { ...state, ctm: multiply(state.ctm, m) };
     } else if (fn === ops.paintFormXObjectEnd || fn === ops.endGroup) {
       state = stack.pop() ?? state;

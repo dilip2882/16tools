@@ -39,7 +39,7 @@ export interface QueueEncoder {
   removeEventListener?(type: 'dequeue', listener: () => void): void;
 }
 
-function abortReason(signal: AbortSignal): unknown {
+function abortReason(signal: AbortSignal): Error {
   return signal.reason instanceof Error
     ? signal.reason
     : new DOMException('The operation was aborted.', 'AbortError');
@@ -50,10 +50,10 @@ function abortReason(signal: AbortSignal): unknown {
  * polling timers. Rejects immediately if `signal` aborts or `checkFailed()` is truthy, and uses
  * a bounded fallback timer if a browser misses a `'dequeue'` event.
  */
-export async function waitForQueue(
+export async function waitForQueue<F>(
   encoder: QueueEncoder,
   maxQueue: number,
-  checkFailed: () => unknown,
+  checkFailed: () => F | undefined,
   signal?: AbortSignal,
   fallbackMs = DEQUEUE_FALLBACK_MS,
 ): Promise<void> {
@@ -114,8 +114,8 @@ async function encodeSound(
     if (signal.aborted) stop.abort(signal.reason);
     else signal.addEventListener('abort', onExternalAbort, { once: true });
   }
-  const fail = (error: unknown) => {
-    failure ??= error;
+  const fail = (cause: unknown) => {
+    failure ??= cause;
     stop.abort(failure);
   };
   const frameSamples = soundFrameSamples(codec, sound.sampleRate);
@@ -264,8 +264,8 @@ export async function encodeVideoFile(job: EncodeJob): Promise<Uint8Array[]> {
     if (signal.aborted) stop.abort(signal.reason);
     else signal.addEventListener('abort', onExternalAbort, { once: true });
   }
-  const fail = (error: unknown) => {
-    failure ??= error;
+  const fail = (cause: unknown) => {
+    failure ??= cause;
     stop.abort(failure);
   };
   let encoder: VideoEncoder | null = null;

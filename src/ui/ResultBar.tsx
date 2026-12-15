@@ -193,8 +193,8 @@ const TOUCH = 'max-sm:size-11 pointer-coarse:size-11';
  * person (a browser whose fingerprinting protection alters the pixels, say).
  * Anything else gets the bar's own words.
  */
-function plainReason(error: unknown): string | null {
-  return isToolError(error) ? error.message : null;
+function plainReason(cause: unknown): string | null {
+  return isToolError(cause) ? cause.message : null;
 }
 
 interface ZipCacheEntry {

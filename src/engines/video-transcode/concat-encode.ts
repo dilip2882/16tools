@@ -92,12 +92,12 @@ export function openConcatSession(
   let videoEncoder: VideoEncoder | null = null;
   let audioEncoder: AudioEncoder | null = null;
   const stop = new AbortController();
-  const fail = (error: unknown) => {
-    failure ??= error;
+  const fail = (cause: unknown) => {
+    failure ??= cause;
     stop.abort(failure);
   };
-  const failDecode = (error: unknown) => {
-    decodeFailure ??= error;
+  const failDecode = (cause: unknown) => {
+    decodeFailure ??= cause;
     stop.abort(decodeFailure);
   };
   const watchdog = new Watchdog(
@@ -538,7 +538,7 @@ export function openConcatSession(
         await watchdog.guard(videoEncoder.flush());
         // Every output is delivered before flush settles, in the specification; an engine that
         // settles first gets a moment for the rest, so none is lost from the file.
-        await watchdog.guard(until(() => written >= encoded, failed, 1000));
+        await watchdog.guard(until(() => written >= encoded, () => Boolean(failed()), 1000));
         if (!failed()) order?.flush();
       }
     } catch (error) {

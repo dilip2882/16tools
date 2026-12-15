@@ -11,6 +11,6 @@ import { provideComlink } from './worker-comlink';
 provideComlink(comlink);
 
 /** Call once at the bottom of a `*.worker.ts` file. */
-export function exposeWorker(api: unknown): void {
+export function exposeWorker<T>(api: T): void {
   comlink.expose(api);
 }

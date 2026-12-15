@@ -6,7 +6,7 @@
  * pdf-lib is imported inside the functions that need it, so importing this
  * module costs a page nothing until a page is actually changed.
  */
-import type { PDFPage } from 'pdf-lib';
+import type { PDFObject, PDFPage } from 'pdf-lib';
 import { normalizeRotation } from '@/engines/pdf-pages';
 import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
@@ -217,7 +217,7 @@ export async function reshapePage(
   const endRef = context.register(PDFContentStream.of(context.obj({}), [lib.popGraphicsState()]));
   page.node.wrapContentStreams(startRef, endRef);
 
-  const move = (list: unknown) => {
+  const move = (list: PDFObject | undefined) => {
     if (!(list instanceof PDFArray)) return;
     for (let index = 0; index + 1 < list.size(); index += 2) {
       const x = list.lookup(index);

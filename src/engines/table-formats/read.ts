@@ -5,6 +5,7 @@ import { parseTable, type DelimiterChoice } from '@/engines/csv-table';
 import { MAX_CELLS } from './html';
 import { s } from './strings';
 import { isBoolean, isNumber, isRecord, isString } from '@/lib/guards';
+import type { JsonValue } from '@/lib/json-value';
 
 /** Column alignment as a Markdown separator row writes it; null when none is given. */
 export type Alignment = 'left' | 'center' | 'right' | null;
@@ -112,7 +113,7 @@ export function readMarkdown(text: string): ReadTable {
 /** Deepest nesting a JSON table may have; cells holding objects are written back as JSON. */
 export const MAX_JSON_DEPTH = 500;
 
-function cellFromJson(value: unknown): string {
+function cellFromJson(value: JsonValue | undefined): string {
   if (value === null || value === undefined) return '';
   if (isString(value)) return value;
   if (isNumber(value) || isBoolean(value)) return String(value);
@@ -138,13 +139,16 @@ export function readJson(text: string): ReadTable {
   value.forEach((item, index) => {
     if (!isRecord(item) && !Array.isArray(item)) throw new ToolError(s.jsonBadRow(index + 1));
   });
-  const objects = value.filter(isRecord);
+  const objects = value.filter(
+    (item): item is Record<string, JsonValue> =>
+      isRecord<Record<string, JsonValue>>(item),
+  );
   if (objects.length > 0 && objects.length !== value.length) {
     throw new ToolError(s.jsonMixedRows);
   }
 
   if (objects.length === 0) {
-    const arrays = value.filter((row): row is unknown[] => Array.isArray(row));
+    const arrays = value.filter((row): row is JsonValue[] => Array.isArray(row));
     return {
       rows: padRows(arrays.map((row) => row.map(cellFromJson))),
       header: false,
