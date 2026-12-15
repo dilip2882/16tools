@@ -10,7 +10,7 @@ import type { ByteSource } from '@/engines/media-container';
 import { ToolError } from '@/lib/errors';
 import type { TrackSamples } from './demux';
 import { SampleReader } from './mux';
-import type { PassShape } from './repeat';
+import type { PassLayout } from './repeat';
 import { s } from './strings';
 import { presentationTime, sampleDuration, TIME_EPSILON } from './timeline';
 import { MAX_QUEUE, release, waitForQueue, type PassTools } from './transcode';
@@ -54,18 +54,18 @@ export function backwardFrames(
   return out;
 }
 
-/** The backward pass for `encodeVideo`'s `more`, for the clip of `plan` laid out by `shape`. */
+/** The backward pass for `encodeVideo`'s `more`, for the clip of `plan` laid out by `layout`. */
 export function backwardPass(
   source: ByteSource,
   track: TrackSamples,
   facts: SourceFacts,
-  shape: PassShape,
+  layout: PassLayout,
   onProgress: (fraction: number) => void,
 ): (tools: PassTools) => Promise<void> {
   return async (tools) => {
-    if (!shape.backward) return;
+    if (!layout.backward) return;
     const table = track.table;
-    const groups = backwardFrames(table, shape.backward, shape.pass);
+    const groups = backwardFrames(table, layout.backward, layout.pass);
     const reader = new SampleReader(source);
     let held: { frame: VideoFrame; time: number; duration: number }[] = [];
     let wanted = new Map<number, { time: number; duration: number }>();

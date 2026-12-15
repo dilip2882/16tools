@@ -5,7 +5,7 @@ import {
   formatRun,
   formatUtc,
   scheduleReadout,
-  shapeOf,
+  formOf,
   withField,
   zoneIsKnown,
 } from './logic';
@@ -17,22 +17,22 @@ const schedule = (expression: string, extra: Partial<Parameters<typeof computeSc
 
 describe('shapeOf', () => {
   it('accepts five fields, six with seconds, and shortcuts', () => {
-    expect(shapeOf('30 9 * * 1-5')).toEqual({
+    expect(formOf('30 9 * * 1-5')).toEqual({
       kind: 'fields',
       parts: ['30', '9', '*', '*', '1-5'],
       seconds: false,
     });
-    expect(shapeOf('  0  */5 * * * *  ')).toMatchObject({ kind: 'fields', seconds: true });
-    expect(shapeOf('@Daily')).toEqual({ kind: 'macro' });
+    expect(formOf('  0  */5 * * * *  ')).toMatchObject({ kind: 'fields', seconds: true });
+    expect(formOf('@Daily')).toEqual({ kind: 'macro' });
   });
 
   it('explains what is wrong with the shape', () => {
-    expect(() => shapeOf('   ')).toThrow('Enter a cron expression.');
-    expect(() => shapeOf('* * *')).toThrow(
+    expect(() => formOf('   ')).toThrow('Enter a cron expression.');
+    expect(() => formOf('* * *')).toThrow(
       'A cron expression has 5 fields, or 6 with seconds. This one has 3.',
     );
-    expect(() => shapeOf('* * * * * * *')).toThrow('This one has 7.');
-    expect(() => shapeOf('@reboot')).toThrow(
+    expect(() => formOf('* * * * * * *')).toThrow('This one has 7.');
+    expect(() => formOf('@reboot')).toThrow(
       '@reboot runs once when the machine starts, so it has no schedule to show.',
     );
   });

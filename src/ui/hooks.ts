@@ -21,7 +21,7 @@ import {
 import type { JsonValue } from '@/lib/json-value';
 import { isStateHash, readHashParams, writeHashParams } from '@/lib/hash-state';
 import { isShortcut, likelyHasKeyboard, shortcutLabel } from '@/lib/platform';
-import { createStore, sameShapeAs, type Store } from '@/lib/storage';
+import { createStore, sameLayoutAs, type Store } from '@/lib/storage';
 import { code } from '@/lib/strings';
 import { useMounted, useStore } from './store-hooks';
 import { useToolRuntime } from './tool-runtime';
@@ -47,7 +47,7 @@ function storedStore<T>(key: string, create: () => Store<T>): Store<T> {
  * Never store the user's input or files here.
  *
  * What was stored by an earlier visit is only trusted when it has the shape
- * of `initial` (see `sameShapeAs`); otherwise the hook starts from `initial`.
+ * of `initial` (see `sameLayoutAs`); otherwise the hook starts from `initial`.
  * A preference with a fixed set of values (a menu's choice) passes `validate`
  * to check membership: return the value, or `initial` to refuse it.
  */
@@ -59,7 +59,7 @@ export function useStoredState<T>(
   const store = useMemo(() => {
     const key = code`pref.${name}`;
     return storedStore<T>(key, () =>
-      createStore<T>(key, initial, validate ?? sameShapeAs(initial)),
+      createStore<T>(key, initial, validate ?? sameLayoutAs(initial)),
     );
     // The initial value and validator only matter the first time a key is seen.
     // eslint-disable-next-line react-hooks/exhaustive-deps

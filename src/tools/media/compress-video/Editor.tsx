@@ -36,7 +36,7 @@ import {
   percentOf,
   planCompression,
   progressLabel,
-  shapeRequest,
+  outputRequest,
   shownOf,
 } from './logic';
 import { fields } from './options';
@@ -78,7 +78,7 @@ export default function CompressVideoEditor({ initialFile }: { initialFile: File
       const caps = await videoCapabilities(
         file,
         facts,
-        shapeRequest(facts, defaultValues(fields)),
+        outputRequest(facts, defaultValues(fields)),
         { signal: reading.signal },
       ).catch(() => NO_CAPABILITIES);
       if (!reading.signal.aborted) setLoaded({ facts, caps });
@@ -126,7 +126,7 @@ export default function CompressVideoEditor({ initialFile }: { initialFile: File
     update({ status: 'working', progress: null, label: s.checking });
     try {
       // Ask again for this exact size and rate: the encoder's level depends on both.
-      const caps = await videoCapabilities(file, loaded.facts, shapeRequest(loaded.facts, values), {
+      const caps = await videoCapabilities(file, loaded.facts, outputRequest(loaded.facts, values), {
         signal: run.signal,
       });
       const { plan } = planCompression(loaded.facts, values, caps);

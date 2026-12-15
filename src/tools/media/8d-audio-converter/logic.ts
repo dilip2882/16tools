@@ -1,7 +1,7 @@
 import {
   PREVIEW_SECONDS,
   wavBytes,
-  type ChainShape,
+  type ChainLayout,
   type EffectChain,
   type EffectStep,
   type SourceFacts,
@@ -58,11 +58,11 @@ export function outputName(name: string): string {
 }
 
 export function describeResult(
-  shape: ChainShape,
+  layout: ChainLayout,
   sampleRate: number,
   bitDepth: Options['bitDepth'],
 ) {
-  return s.willMake(bitDepth, formatDuration(shape.frames / sampleRate), wavBytes(shape, bitDepth));
+  return s.willMake(bitDepth, formatDuration(layout.frames / sampleRate), wavBytes(layout, bitDepth));
 }
 
 export function describeSource(facts: SourceFacts): string {

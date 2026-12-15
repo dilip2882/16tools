@@ -8,13 +8,13 @@ import {
   uuidV7,
 } from './logic';
 
-const SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 describe('uuidV4', () => {
   it('has the right shape, version and variant', () => {
     for (let round = 0; round < 200; round += 1) {
       const uuid = uuidV4();
-      expect(uuid).toMatch(SHAPE);
+      expect(uuid).toMatch(UUID_PATTERN);
       expect(uuid[14]).toBe('4');
       expect('89ab').toContain(uuid[19]);
     }
@@ -37,7 +37,7 @@ describe('uuidV7', () => {
   it('embeds the timestamp and sets version and variant', () => {
     const at = Date.UTC(2026, 0, 2, 3, 4, 5, 678);
     const uuid = uuidV7(at, new Uint8Array(10));
-    expect(uuid).toMatch(SHAPE);
+    expect(uuid).toMatch(UUID_PATTERN);
     expect(uuid[14]).toBe('7');
     expect(uuid[19]).toBe('8');
     expect(timestampOfV7(uuid)).toBe(at);
@@ -117,7 +117,7 @@ describe('createUuidV7Generator', () => {
     const ids = Array.from({ length: 10_000 }, next);
     expectIncreasing(ids);
     for (const uuid of ids) {
-      expect(uuid).toMatch(SHAPE);
+      expect(uuid).toMatch(UUID_PATTERN);
       expect(uuid[14]).toBe('7');
       expect('89ab').toContain(uuid[19]);
     }

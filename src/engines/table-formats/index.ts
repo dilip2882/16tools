@@ -29,7 +29,7 @@ export {
   writeLatex,
   writeMarkdown,
 } from './write';
-export type { AsciiStyle, JsonShape, MarkdownWriteOptions, TableToWrite } from './write';
+export type { AsciiStyle, JsonLayout, MarkdownWriteOptions, TableToWrite } from './write';
 export { displayWidth } from './width';
 
 export type TableFormat = 'csv' | 'tsv' | 'markdown' | 'html' | 'json' | 'latex' | 'ascii';

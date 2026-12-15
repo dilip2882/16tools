@@ -11,8 +11,8 @@
 import { luhnValid, mod11_10Valid, mod97, weightedSum } from '@/engines/check-digits';
 
 export interface VatRule {
-  /** Example of the shape, for messages: "U12345678". */
-  shape: string;
+  /** Example of the VAT number format, for messages: "U12345678". */
+  example: string;
   pattern: RegExp;
   check: (body: string) => boolean | null;
 }
@@ -218,48 +218,48 @@ function unitedKingdom(body: string): boolean | null {
 }
 
 export const VAT_RULES = new Map<string, VatRule>([
-  ["AT", { shape: 'U12345678', pattern: /^U\d{8}$/u, check: austria }],
-  ["BE", { shape: '0123456789', pattern: /^[01]\d{9}$/u, check: belgium }],
-  ["BG", { shape: '123456789', pattern: /^\d{9,10}$/u, check: bulgaria }],
-  ["CY", { shape: '12345678X', pattern: /^[013-59]\d{7}[A-Z]$/u, check: cyprus }],
-  ["CZ", { shape: '12345678', pattern: /^\d{8,10}$/u, check: czechia }],
-  ["DE", { shape: '123456789', pattern: /^[1-9]\d{8}$/u, check: mod11_10Valid }],
-  ["DK", { shape: '12345678', pattern: /^[1-9]\d{7}$/u, check: denmark }],
-  ["EE", { shape: '101234567', pattern: /^10\d{7}$/u, check: estonia }],
-  ["EL", { shape: '123456789', pattern: /^\d{9}$/u, check: greece }],
-  ["ES", { shape: 'X1234567X', pattern: /^[A-Z0-9]\d{7}[A-Z0-9]$/u, check: spain }],
-  ["FI", { shape: '12345678', pattern: /^\d{8}$/u, check: finland }],
+  ["AT", { example: 'U12345678', pattern: /^U\d{8}$/u, check: austria }],
+  ["BE", { example: '0123456789', pattern: /^[01]\d{9}$/u, check: belgium }],
+  ["BG", { example: '123456789', pattern: /^\d{9,10}$/u, check: bulgaria }],
+  ["CY", { example: '12345678X', pattern: /^[013-59]\d{7}[A-Z]$/u, check: cyprus }],
+  ["CZ", { example: '12345678', pattern: /^\d{8,10}$/u, check: czechia }],
+  ["DE", { example: '123456789', pattern: /^[1-9]\d{8}$/u, check: mod11_10Valid }],
+  ["DK", { example: '12345678', pattern: /^[1-9]\d{7}$/u, check: denmark }],
+  ["EE", { example: '101234567', pattern: /^10\d{7}$/u, check: estonia }],
+  ["EL", { example: '123456789', pattern: /^\d{9}$/u, check: greece }],
+  ["ES", { example: 'X1234567X', pattern: /^[A-Z0-9]\d{7}[A-Z0-9]$/u, check: spain }],
+  ["FI", { example: '12345678', pattern: /^\d{8}$/u, check: finland }],
   ["FR", {
-    shape: '12345678901',
+    example: '12345678901',
     pattern: /^[0-9A-HJ-NP-Z]{2}\d{9}$/u,
     check: france,
   }],
-  ["HR", { shape: '12345678901', pattern: /^\d{11}$/u, check: mod11_10Valid }],
-  ["HU", { shape: '12345678', pattern: /^\d{8}$/u, check: hungary }],
+  ["HR", { example: '12345678901', pattern: /^\d{11}$/u, check: mod11_10Valid }],
+  ["HU", { example: '12345678', pattern: /^\d{8}$/u, check: hungary }],
   ["IE", {
-    shape: '1234567T',
+    example: '1234567T',
     pattern: /^(\d{7}[A-W][A-IW]?|\d[A-Z+*]\d{5}[A-W])$/u,
     check: ireland,
   }],
-  ["IT", { shape: '12345678901', pattern: /^\d{11}$/u, check: luhnValid }],
-  ["LT", { shape: '123456715', pattern: /^(\d{7}1\d|\d{10}1\d)$/u, check: lithuania }],
-  ["LU", { shape: '12345678', pattern: /^\d{8}$/u, check: luxembourg }],
-  ["LV", { shape: '12345678901', pattern: /^\d{11}$/u, check: latvia }],
-  ["MT", { shape: '12345678', pattern: /^[1-9]\d{7}$/u, check: malta }],
-  ["NL", { shape: '123456789B01', pattern: /^\d{9}B\d{2}$/u, check: netherlands }],
-  ["PL", { shape: '1234567890', pattern: /^\d{10}$/u, check: poland }],
-  ["PT", { shape: '123456789', pattern: /^[1-9]\d{8}$/u, check: portugal }],
-  ["RO", { shape: '12345678', pattern: /^[1-9]\d{1,9}$/u, check: romania }],
-  ["SE", { shape: '123456789001', pattern: /^\d{10}01$/u, check: sweden }],
-  ["SI", { shape: '12345678', pattern: /^[1-9]\d{7}$/u, check: slovenia }],
-  ["SK", { shape: '1234567890', pattern: /^[1-9]\d[2-47-9]\d{7}$/u, check: slovakia }],
+  ["IT", { example: '12345678901', pattern: /^\d{11}$/u, check: luhnValid }],
+  ["LT", { example: '123456715', pattern: /^(\d{7}1\d|\d{10}1\d)$/u, check: lithuania }],
+  ["LU", { example: '12345678', pattern: /^\d{8}$/u, check: luxembourg }],
+  ["LV", { example: '12345678901', pattern: /^\d{11}$/u, check: latvia }],
+  ["MT", { example: '12345678', pattern: /^[1-9]\d{7}$/u, check: malta }],
+  ["NL", { example: '123456789B01', pattern: /^\d{9}B\d{2}$/u, check: netherlands }],
+  ["PL", { example: '1234567890', pattern: /^\d{10}$/u, check: poland }],
+  ["PT", { example: '123456789', pattern: /^[1-9]\d{8}$/u, check: portugal }],
+  ["RO", { example: '12345678', pattern: /^[1-9]\d{1,9}$/u, check: romania }],
+  ["SE", { example: '123456789001', pattern: /^\d{10}01$/u, check: sweden }],
+  ["SI", { example: '12345678', pattern: /^[1-9]\d{7}$/u, check: slovenia }],
+  ["SK", { example: '1234567890', pattern: /^[1-9]\d[2-47-9]\d{7}$/u, check: slovakia }],
   ["GB", {
-    shape: '123456789',
+    example: '123456789',
     pattern: /^(\d{9}|\d{12}|GD[0-4]\d{2}|HA[5-9]\d{2})$/u,
     check: unitedKingdom,
   }],
   ["XI", {
-    shape: '123456789',
+    example: '123456789',
     pattern: /^(\d{9}|\d{12}|GD[0-4]\d{2}|HA[5-9]\d{2})$/u,
     check: unitedKingdom,
   }],

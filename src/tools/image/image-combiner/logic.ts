@@ -30,11 +30,11 @@ export function planFor(sizes: readonly Size[], options: Options): CompositePlan
 
 /** "combined-side-by-side.png", "combined-grid.jpg"… */
 export function outputName(layout: Options['layout'], format: Options['format']): string {
-  const shape =
+  const layoutName =
     layout === 'horizontal'
       ? code`side-by-side`
       : layout === 'vertical'
         ? code`top-to-bottom`
         : code`grid`;
-  return code`combined-${shape}.${ENCODE_INFO[outputType(format)].extension}`;
+  return code`combined-${layoutName}.${ENCODE_INFO[outputType(format)].extension}`;
 }

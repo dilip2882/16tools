@@ -106,7 +106,7 @@ function summaryOf(check: VatCheck): ReadoutSummary {
     case 'badFormat':
       return {
         tone: 'danger',
-        text: s.badFormatSummary(name, `${check.country}${ruleFor(check.country)?.shape ?? ''}`),
+        text: s.badFormatSummary(name, `${check.country}${ruleFor(check.country)?.example ?? ''}`),
       };
     case 'unknownCountry':
       return {
@@ -159,7 +159,7 @@ function detail(check: VatCheck): Readout {
       copy: passes(check.status),
     });
     rows.push({ label: s.country, value: `${countryName(check.country)} (${check.country})` });
-    rows.push({ label: s.expectedShape, value: `${check.country}${rule.shape}`, mono: true });
+    rows.push({ label: s.expectedShape, value: `${check.country}${rule.example}`, mono: true });
   }
   if (check.status === 'valid' || check.status === 'badChecksum' || check.status === 'noChecksum') {
     rows.push({

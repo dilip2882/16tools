@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   PREVIEW_SECONDS,
   createBrowserEffectSession,
-  type ChainShape,
+  type ChainLayout,
   type EffectChain,
   type SourceFacts,
 } from '@/engines/audio-effects';
@@ -51,7 +51,7 @@ type Job =
   | { status: 'working'; progress: number | null; label: string }
   | { status: 'error'; error: unknown };
 
-type Planned = { chain: EffectChain; shape: ChainShape } | { error: unknown };
+type Planned = { chain: EffectChain; layout: ChainLayout } | { error: unknown };
 
 interface Made { blob: Blob; seconds: number; limitedDb: number | null; key: string }
 
@@ -96,7 +96,7 @@ export default function EightDAudioConverter() {
     if (!facts) return null;
     try {
       const chain = rotationChain(values);
-      return { chain, shape: session.plan(chain) };
+      return { chain, layout: session.plan(chain) };
     } catch (error) {
       return { error };
     }
@@ -190,9 +190,9 @@ export default function EightDAudioConverter() {
           {loadError ? <ErrorNotice error={loadError} /> : null}
           <FieldsForm fields={fields} values={values} onChange={set} />
           {planned && 'error' in planned ? <ErrorNotice error={planned.error} /> : null}
-          {facts && planned && 'shape' in planned ? (
+          {facts && planned && 'layout' in planned ? (
             <p className="text-sm text-ink-soft">
-              {describeResult(planned.shape, facts.sampleRate, values.bitDepth)}
+              {describeResult(planned.layout, facts.sampleRate, values.bitDepth)}
             </p>
           ) : null}
           {facts && latest > 0 ? (

@@ -5,14 +5,14 @@ import { checkAudio, frames, type RunContext } from './core';
 import { echo } from './echo';
 import { runLimit, type LimitReport } from './limiter';
 import {
-  chainOutputShape,
+  chainOutputLayout,
   checkChain,
   MAX_PITCH,
   MAX_SPEED,
   MAX_STEPS,
   MIN_SPEED,
   type ChainReport,
-  type ChainShape,
+  type ChainLayout,
   type EffectChain,
   type EffectStep,
 } from './plan';
@@ -21,14 +21,14 @@ import { rotate } from './rotate';
 import { runGain, runRingMod, runSaturate } from './shape';
 
 export {
-  chainOutputShape,
+  chainOutputLayout,
   checkChain,
   MAX_PITCH,
   MAX_SPEED,
   MAX_STEPS,
   MIN_SPEED,
   type ChainReport,
-  type ChainShape,
+  type ChainLayout,
   type EffectChain,
   type EffectStep,
 };
@@ -173,11 +173,11 @@ export function runChain(
   checkChain(chain, audio.sampleRate);
   const inputPeak = peak(audio);
 
-  // Estimate each step's share of the work from the shape it will see.
-  let shape: ChainShape = { frames: frames(audio), channels: Math.min(2, audio.channels.length) };
+  // Estimate each step's share of the work from the layout it will see.
+  let layout: ChainLayout = { frames: frames(audio), channels: Math.min(2, audio.channels.length) };
   const weights = chain.map((step) => {
-    const weight = COST[step.effect] * Math.max(1, shape.frames) * shape.channels;
-    shape = chainOutputShape(shape, audio.sampleRate, [step]);
+    const weight = COST[step.effect] * Math.max(1, layout.frames) * layout.channels;
+    layout = chainOutputLayout(layout, audio.sampleRate, [step]);
     return weight;
   });
   const total = weights.reduce((sum, weight) => sum + weight, 0) || 1;

@@ -292,7 +292,7 @@ export function estimateBytes(input: {
   return Math.ceil(media * 1.02 + 4096);
 }
 
-export interface RenderShape {
+export interface RenderSpec {
   width: number;
   height: number;
   frameRate: number;
@@ -304,11 +304,11 @@ export interface RenderShape {
  * capped. Sizes and rates out of range are a mistake in the calling tool (a `RangeError`); a
  * length over the cap is the person's (a `ToolError`).
  */
-export function shapeRender(
-  shape: RenderShape,
+export function normalizeRender(
+  spec: RenderSpec,
   maxSeconds = MAX_SECONDS,
-): RenderShape & { frames: number; notes: RenderNote[] } {
-  const { width, height, frameRate, seconds } = shape;
+): RenderSpec & { frames: number; notes: RenderNote[] } {
+  const { width, height, frameRate, seconds } = spec;
   for (const side of [width, height]) {
     if (!Number.isFinite(side) || side < MIN_SIDE || side > MAX_SIDE) {
       throw new RangeError(`Video sides must be ${MIN_SIDE} to ${MAX_SIDE} pixels.`);

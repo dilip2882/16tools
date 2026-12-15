@@ -57,7 +57,7 @@ export const DEFAULT_SETTINGS: TrackSettings = {
 };
 
 /** What the layout needs to know about a track: no samples. */
-export interface TrackShape {
+export interface TrackFacts {
   name: string;
   sampleRate: number;
   channels: number;
@@ -151,32 +151,32 @@ export function framesAt(frames: number, from: number, to: number): number {
  * frame at the result's rate. Throws a ToolError, naming the track, for any
  * setting out of range.
  */
-export function planMix(shapes: readonly TrackShape[], options: MixOptions): MixLayout {
-  if (shapes.length === 0) throw new ToolError(s.noTracks);
-  if (shapes.length > MAX_TRACKS) throw new ToolError(s.tooManyTracks(MAX_TRACKS));
-  for (const shape of shapes) checkSettings(shape.name, shape.settings);
-  const heard = heardFlags(shapes.map((shape) => shape.settings));
-  const audible = shapes.filter((_, index) => heard[index]);
+export function planMix(facts: readonly TrackFacts[], options: MixOptions): MixLayout {
+  if (facts.length === 0) throw new ToolError(s.noTracks);
+  if (facts.length > MAX_TRACKS) throw new ToolError(s.tooManyTracks(MAX_TRACKS));
+  for (const fact of facts) checkSettings(fact.name, fact.settings);
+  const heard = heardFlags(facts.map((fact) => fact.settings));
+  const audible = facts.filter((_, index) => heard[index]);
   if (audible.length === 0) throw new ToolError(s.nothingHeard);
 
-  const rate = options.sampleRate ?? Math.max(...audible.map((shape) => shape.sampleRate));
+  const rate = options.sampleRate ?? Math.max(...audible.map((fact) => fact.sampleRate));
   if (!(rate >= MIN_RATE && rate <= MAX_RATE)) throw new ToolError(s.badRate);
-  const channels = Math.max(...audible.map((shape) => shape.channels));
+  const channels = Math.max(...audible.map((fact) => fact.channels));
 
-  const tracks = shapes.map((shape, index): TrackPlacement => {
-    const frames = framesAt(shape.frames, shape.sampleRate, rate);
-    const offset = Math.round(shape.settings.offset * rate);
+  const tracks = facts.map((fact, index): TrackPlacement => {
+    const frames = framesAt(fact.frames, fact.sampleRate, rate);
+    const offset = Math.round(fact.settings.offset * rate);
     const skip = offset < 0 ? -offset : 0;
     const start = offset < 0 ? 0 : offset;
     const length = frames - skip;
     const isHeard = heard[index] ?? false;
-    if (isHeard && length <= 0) throw new ToolError(s.startsTooEarly(shape.name));
-    const fadeIn = Math.round(shape.settings.fadeIn * rate);
-    const fadeOut = Math.round(shape.settings.fadeOut * rate);
+    if (isHeard && length <= 0) throw new ToolError(s.startsTooEarly(fact.name));
+    const fadeIn = Math.round(fact.settings.fadeIn * rate);
+    const fadeOut = Math.round(fact.settings.fadeOut * rate);
     const heardLength = Math.max(0, length);
     return {
       index,
-      name: shape.name,
+      name: fact.name,
       heard: isHeard,
       frames,
       skip,
@@ -194,8 +194,8 @@ export function planMix(shapes: readonly TrackShape[], options: MixOptions): Mix
   return { sampleRate: rate, channels, frames, tracks };
 }
 
-/** The shape of decoded audio, for `planMix`. */
-export function shapeOf(name: string, audio: AudioData, settings: TrackSettings): TrackShape {
+/** The facts about decoded audio, for `planMix`. */
+export function trackFacts(name: string, audio: AudioData, settings: TrackSettings): TrackFacts {
   return {
     name,
     sampleRate: audio.sampleRate,
@@ -244,12 +244,12 @@ function envelope(frames: number, rate: number, curve: FadeCurve, way: 'in' | 'o
   if (frames === 0) return new Float32Array(0);
   const ones: AudioData = { sampleRate: rate, channels: [new Float32Array(frames).fill(1)] };
   const seconds = frames / rate;
-  const shaped = fade(ones, {
+  const faded = fade(ones, {
     fadeIn: way === 'in' ? seconds : 0,
     fadeOut: way === 'out' ? seconds : 0,
     curve,
   });
-  return shaped.channels[0] ?? new Float32Array(frames);
+  return faded.channels[0] ?? new Float32Array(frames);
 }
 
 export type MixProgress = (done: number, total: number) => void;
@@ -270,7 +270,7 @@ export function mixTracks(
   onProgress?: MixProgress,
 ): MixTracks {
   const layout = planMix(
-    tracks.map((track) => shapeOf(track.name, track.audio, track.settings)),
+    tracks.map((track) => trackFacts(track.name, track.audio, track.settings)),
     options,
   );
   const { sampleRate: rate, frames } = layout;

@@ -234,7 +234,7 @@ export function boomerangSpan(
 }
 
 /** How a repeat or a boomerang is laid out in the output, worked out from the file's frames. */
-export interface PassShape {
+export interface PassLayout {
   count: number;
   /** One pass forwards, in output seconds. */
   pass: number;
@@ -252,7 +252,7 @@ export interface PassShape {
  * boomerang; a re-encoded repeat of a playing `<video>` uses the planned pass). Throws in words
  * when a copied repeat cannot keep its frames in order.
  */
-export function passShape(plan: Plan, table: SampleTable | null): PassShape | null {
+export function passLayout(plan: Plan, table: SampleTable | null): PassLayout | null {
   const repeat = plan.repeat;
   if (!repeat) return null;
   const { count } = repeat;
@@ -263,7 +263,7 @@ export function passShape(plan: Plan, table: SampleTable | null): PassShape | nu
     return { count, pass: unit, unit, total: unit * count, backward: null, range: closed.range };
   }
   const pass = repeat.pass;
-  let backward: PassShape['backward'] = null;
+  let backward: PassLayout['backward'] = null;
   if (repeat.boomerang && table) {
     const span = boomerangSpan(table, plan.start, plan.end);
     if (span.lastStart > span.firstEnd + TIME_EPSILON) {
@@ -274,10 +274,10 @@ export function passShape(plan: Plan, table: SampleTable | null): PassShape | nu
   return { count, pass, unit, total: unit * count, backward, range: null };
 }
 
-/** A copy job writing the closed video range of `shape` `count` times. */
-export function repeatVideoJob(track: TrackSamples, start: number, shape: PassShape): CopyJob {
-  const range = shape.range ?? { first: 0, last: -1 };
-  const timing = repeatVideoTiming(track.table, range, start, shape.unit, shape.count);
+/** A copy job writing the closed video range of `layout` `count` times. */
+export function repeatVideoJob(track: TrackSamples, start: number, layout: PassLayout): CopyJob {
+  const range = layout.range ?? { first: 0, last: -1 };
+  const timing = repeatVideoTiming(track.table, range, start, layout.unit, layout.count);
   return { track, first: range.first, timing, index: timing.index };
 }
 
@@ -285,10 +285,10 @@ export function repeatVideoJob(track: TrackSamples, start: number, shape: PassSh
 export function repeatAudioJob(
   track: TrackSamples,
   start: number,
-  shape: PassShape,
+  layout: PassLayout,
   preroll: number,
 ): CopyJob | null {
-  const timing = repeatAudioTiming(track.table, start, shape.unit, shape.count, preroll);
+  const timing = repeatAudioTiming(track.table, start, layout.unit, layout.count, preroll);
   if (!timing || timing.index.length === 0) return null;
   return { track, first: timing.index[0] ?? 0, timing, index: timing.index };
 }

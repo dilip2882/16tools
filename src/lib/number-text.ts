@@ -32,7 +32,7 @@ const INVALID: NumberText = { kind: 'invalid' };
 // the straight and curly apostrophes Swiss and Indian writing groups with.
 const GROUPING_MARKS = /(\d)[\s    '’]+(?=\d)/g;
 const MINUS_SIGNS = /^[−‒–﹣－]/;
-const SHAPE = /^([-+]?)([\d.,]*)(?:[eE]([-+]?)(\d*))?$/;
+const NUMBER_PATTERN = /^([-+]?)([\d.,]*)(?:[eE]([-+]?)(\d*))?$/;
 
 const groupCache = new Map<string, string>();
 
@@ -97,9 +97,9 @@ export function numberText(value: number, decimal: ',' | '.' = localeDecimalSepa
  */
 export function parseNumberText(text: string, group: string = localeGroupSeparator()): NumberText {
   const cleaned = text.trim().replace(MINUS_SIGNS, '-').replaceAll(GROUPING_MARKS, '$1');
-  const shape = SHAPE.exec(cleaned);
-  if (!shape) return INVALID;
-  const [, sign = '', body = '', exponentSign, exponentDigits] = shape;
+  const match = NUMBER_PATTERN.exec(cleaned);
+  if (!match) return INVALID;
+  const [, sign = '', body = '', exponentSign, exponentDigits] = match;
 
   const mantissa = decimalBody(body, group);
   if (mantissa === null) return INVALID;

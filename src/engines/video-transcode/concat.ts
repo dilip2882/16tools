@@ -500,7 +500,7 @@ export function clipTransform(
   const shown = shownSize(source.width, source.height, source.rotation);
   const same = shown.width === canvas.width && shown.height === canvas.height;
   if (same && source.rotation === 0) return { transform: null, fitted: 'same' };
-  const sameShape = Math.abs(shown.width * canvas.height - shown.height * canvas.width) <= 1;
+  const sameAspect = Math.abs(shown.width * canvas.height - shown.height * canvas.width) <= 1;
   const base = {
     width: source.width,
     height: source.height,
@@ -508,13 +508,13 @@ export function clipTransform(
     rotate: 0 as const,
     flip: 'none' as const,
   };
-  if (sameShape || framing === 'fill') {
-    const crop = sameShape
+  if (sameAspect || framing === 'fill') {
+    const crop = sameAspect
       ? null
       : centredCrop(shown.width, shown.height, canvas.width, canvas.height);
     return {
       transform: frameTransform({ ...base, crop, size: canvas }),
-      fitted: same ? 'same' : sameShape ? 'scaled' : 'cropped',
+      fitted: same ? 'same' : sameAspect ? 'scaled' : 'cropped',
     };
   }
   const inside = fitSize(shown, canvas, { upscale: true });

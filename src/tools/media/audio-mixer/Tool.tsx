@@ -48,7 +48,7 @@ import {
   move,
   outputFrom,
   planMix,
-  shapeOf,
+  trackFacts,
   trackError,
   wavBytes,
   type MixLayout,
@@ -124,10 +124,10 @@ export default function AudioMixer() {
   const plan = useMemo(() => {
     if (tracks.length === 0) return { layout: null, error: null };
     try {
-      const shapes = tracks.map((track, index) =>
-        shapeOf(s.trackLabel(index + 1, track.name), track.audio, track.settings),
+      const facts = tracks.map((track, index) =>
+        trackFacts(s.trackLabel(index + 1, track.name), track.audio, track.settings),
       );
-      return { layout: planMix(shapes, output), error: null };
+      return { layout: planMix(facts, output), error: null };
     } catch (error) {
       return { layout: null, error };
     }

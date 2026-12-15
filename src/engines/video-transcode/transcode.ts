@@ -15,7 +15,7 @@ import type { TrackSamples } from './demux';
 import { LevelChange } from './gain';
 import { SampleReader, type DecoderConfigMeta, type Sink } from './mux';
 import { DecodeOrder } from './order';
-import type { PassShape } from './repeat';
+import type { PassLayout } from './repeat';
 import { s } from './strings';
 import {
   AUDIO_PREROLL,
@@ -716,7 +716,7 @@ type AudioInput =
 
 /** What `encodeAudio` is given besides the plan: a repeat's layout, and where to report the level. */
 export interface AudioExtras {
-  shape?: PassShape | null;
+  layout?: PassLayout | null;
   onReport?: (report: JobReport) => void;
 }
 
@@ -797,7 +797,7 @@ export async function encodeAudio(
       (made) => {
         decoder = made;
       },
-      options.shape ?? null,
+      options.layout ?? null,
       level,
       stop.signal,
     );
@@ -826,7 +826,7 @@ async function encodeAudioWith(
   watchdog: Watchdog,
   encodeFailure: () => boolean,
   onDecoder: (decoder: AudioDecoder) => void,
-  shape: PassShape | null,
+  layout: PassLayout | null,
   level: LevelChange | null,
   stopSignal: AbortSignal,
 ): Promise<void> {
@@ -841,7 +841,7 @@ async function encodeAudioWith(
   });
   const feeder = new PcmFeeder(encoder, aplan.sampleRate);
   const length = plan.end - plan.start;
-  const collect = Math.abs(aplan.tempo - 1) > 1e-9 || shape !== null;
+  const collect = Math.abs(aplan.tempo - 1) > 1e-9 || layout !== null;
 
   const failed = () => watchdog.stalled ?? encodeFailure();
 
@@ -860,7 +860,7 @@ async function encodeAudioWith(
   };
 
   /** One unit of a repeat or boomerang, fed `count` times at the samples its picture starts at. */
-  const feedShape = async (channels: Float32Array[], layout: PassShape): Promise<void> => {
+  const feedLayout = async (channels: Float32Array[], layout: PassLayout): Promise<void> => {
     const rate = aplan.sampleRate;
     const forward = Math.round(layout.pass * rate);
     const unit = channels.map((c) => {
@@ -894,7 +894,7 @@ async function encodeAudioWith(
       if (!level.decided) level.measure(channels);
       level.apply(channels);
     }
-    if (shape) await feedShape(channels, shape);
+    if (layout) await feedLayout(channels, layout);
     else await feed(channels);
   };
 

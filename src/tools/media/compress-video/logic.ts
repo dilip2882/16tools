@@ -49,7 +49,7 @@ export function shownOf(facts: SourceFacts): { width: number; height: number } {
 }
 
 /** The size and frame-rate caps as an engine request (no bit rate yet). */
-export function shapeRequest(facts: SourceFacts, options: Options): JobRequest {
+export function outputRequest(facts: SourceFacts, options: Options): JobRequest {
   const shown = shownOf(facts);
   let size: JobRequest['size'] = null;
   if (options.maxSide !== 'keep' && shown.width > 0) {
@@ -66,13 +66,13 @@ export function shapeRequest(facts: SourceFacts, options: Options): JobRequest {
   return makeRequest({ size, frameRate });
 }
 
-export interface OutputShape { width: number; height: number; frameRate: number }
+export interface OutputSpec { width: number; height: number; frameRate: number }
 
 /** The output picture's size and frame rate for a request. */
-export function outputShape(
+export function outputSpec(
   facts: SourceFacts,
   request: JobRequest,
-): OutputShape {
+): OutputSpec {
   const { width, height } = request.size ?? shownOf(facts);
   const source = facts.video?.frameRate ?? null;
   const frameRate = outputFrameRate(source, request).rate ?? source ?? 30;
@@ -81,7 +81,7 @@ export function outputShape(
 
 /** The video bit rate for a preset, from the source's and the output's shape. */
 export function presetBitrate(facts: SourceFacts, request: JobRequest, preset: Preset): number {
-  const out = outputShape(facts, request);
+  const out = outputSpec(facts, request);
   const { share, bitsPerPixel } = PRESETS[preset];
   const ceiling = out.width * out.height * Math.max(1, out.frameRate) * bitsPerPixel;
   const source = sourceVideoBits(facts);
@@ -104,7 +104,7 @@ export function planCompression(
   options: Options,
   caps: Capabilities,
 ): Compression {
-  const request = shapeRequest(facts, options);
+  const request = outputRequest(facts, options);
   if (options.mode === 'size') {
     const targetBytes = Math.round(options.targetMb * MB);
     const { plan, poor } = planToSize(facts, request, caps, targetBytes);

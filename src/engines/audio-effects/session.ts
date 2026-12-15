@@ -7,10 +7,10 @@ import {
 import { abortError, throwIfAborted, ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
 import {
-  chainOutputShape,
+  chainOutputLayout,
   checkChain,
   type ChainReport,
-  type ChainShape,
+  type ChainLayout,
   type EffectChain,
 } from './plan';
 import { frames } from './core';
@@ -59,8 +59,8 @@ export const PREVIEW_SECONDS = 15;
 const BYTES_PER_SAMPLE: Record<WavBitDepth, number> = { '16': 2, '24': 3, '32f': 4 };
 
 /** The size of a WAV file holding this much audio, header included. */
-export function wavBytes(shape: ChainShape, bitDepth: WavBitDepth): number {
-  return 44 + shape.frames * shape.channels * BYTES_PER_SAMPLE[bitDepth];
+export function wavBytes(layout: ChainLayout, bitDepth: WavBitDepth): number {
+  return 44 + layout.frames * layout.channels * BYTES_PER_SAMPLE[bitDepth];
 }
 
 /** Minutes of 48 kHz stereo that fit in the memory budget for one result. */
@@ -70,9 +70,9 @@ export const RESULT_BUDGET_MINUTES = Math.floor(MAX_DECODED_BYTES / (4 * 2 * 48_
  * Throws when a result of this shape would not fit in the memory budget that
  * `@/engines/audio-buffer` holds decoded audio to.
  */
-export function checkResultBudget(shape: ChainShape, sampleRate: number): void {
-  if (shape.frames * shape.channels * 4 > MAX_DECODED_BYTES) {
-    const minutes = shape.frames / sampleRate / 60;
+export function checkResultBudget(layout: ChainLayout, sampleRate: number): void {
+  if (layout.frames * layout.channels * 4 > MAX_DECODED_BYTES) {
+    const minutes = layout.frames / sampleRate / 60;
     throw new ToolError(
       s.resultTooLong(formatNumber(minutes, 0), formatNumber(RESULT_BUDGET_MINUTES)),
       { detail: s.resultTooLongDetail },
@@ -93,11 +93,11 @@ export function excerpt(audio: AudioData, start: number, seconds: number): Audio
   };
 }
 
-function planned(chain: EffectChain, input: ChainShape, sampleRate: number): ChainShape {
+function planned(chain: EffectChain, input: ChainLayout, sampleRate: number): ChainLayout {
   checkChain(chain, sampleRate);
-  const shape = chainOutputShape(input, sampleRate, chain);
-  checkResultBudget(shape, sampleRate);
-  return shape;
+  const layout = chainOutputLayout(input, sampleRate, chain);
+  checkResultBudget(layout, sampleRate);
+  return layout;
 }
 
 /**
@@ -151,8 +151,8 @@ export function createEffectSession(deps: SessionDeps, maxSeconds: number) {
       return facts;
     },
 
-    /** The shape the chain makes from the whole file, checked against the budget. */
-    plan(chain: EffectChain): ChainShape {
+    /** The layout the chain makes from the whole file, checked against the budget. */
+    plan(chain: EffectChain): ChainLayout {
       if (!facts) throw new ToolError(s.noFile);
       return planned(chain, facts, facts.sampleRate);
     },

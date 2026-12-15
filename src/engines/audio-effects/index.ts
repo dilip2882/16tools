@@ -61,10 +61,10 @@ export {
   MAX_SPEED,
   MAX_STEPS,
   MIN_SPEED,
-  chainOutputShape,
+  chainOutputLayout,
   checkChain,
   type ChainReport,
-  type ChainShape,
+  type ChainLayout,
   type EffectChain,
   type EffectStep,
 } from './plan';

@@ -20,13 +20,13 @@ const TYPE_ORDER: TypeName[] = [
 ];
 
 /** What every value seen at one place in the sample had in common. */
-interface Shape {
+interface ValueNode {
   types: Set<TypeName>;
   /** undefined until a string is seen; null once strings disagree or match no format. */
   format?: string | null;
-  object?: { properties: Map<string, Shape>; seen: Map<string, number>; count: number };
+  object?: { properties: Map<string, ValueNode>; seen: Map<string, number>; count: number };
   /** null while only empty arrays have been seen. */
-  items?: Shape | null;
+  items?: ValueNode | null;
 }
 
 interface Format { name: string; test: (value: string) => boolean }
@@ -84,7 +84,7 @@ function typeOf(value: JsonValue): TypeName {
   return 'object';
 }
 
-function merge(into: Shape, from: Shape): Shape {
+function merge(into: ValueNode, from: ValueNode): ValueNode {
   for (const type of from.types) into.types.add(type);
   if (from.format !== undefined) {
     into.format = into.format === undefined || into.format === from.format ? from.format : null;
@@ -93,9 +93,9 @@ function merge(into: Shape, from: Shape): Shape {
     if (!into.object) into.object = from.object;
     else {
       into.object.count += from.object.count;
-      for (const [key, shape] of from.object.properties) {
+      for (const [key, node] of from.object.properties) {
         const existing = into.object.properties.get(key);
-        into.object.properties.set(key, existing ? merge(existing, shape) : shape);
+        into.object.properties.set(key, existing ? merge(existing, node) : node);
         into.object.seen.set(
           key,
           (into.object.seen.get(key) ?? 0) + (from.object.seen.get(key) ?? 0),
@@ -111,28 +111,28 @@ function merge(into: Shape, from: Shape): Shape {
 }
 
 
-function infer(value: JsonValue, depth: number, options: Options): Shape {
+function infer(value: JsonValue, depth: number, options: Options): ValueNode {
   if (depth > MAX_DEPTH) throw new ToolError(s.tooDeep(MAX_DEPTH));
   const type = typeOf(value);
-  const shape: Shape = { types: new Set([type]) };
-  if (isString(value)) shape.format = options.formats ? detectFormat(value) : null;
+  const node: ValueNode = { types: new Set([type]) };
+  if (isString(value)) node.format = options.formats ? detectFormat(value) : null;
   if (Array.isArray(value)) {
-    shape.items = null;
+    node.items = null;
     for (const item of value) {
-      const itemShape = infer(item, depth + 1, options);
-      shape.items = shape.items === null ? itemShape : merge(shape.items, itemShape);
+      const itemNode = infer(item, depth + 1, options);
+      node.items = node.items === null ? itemNode : merge(node.items, itemNode);
     }
   }
   if (isRecord<Record<string, JsonValue>>(value)) {
-    const properties = new Map<string, Shape>();
+    const properties = new Map<string, ValueNode>();
     const seen = new Map<string, number>();
     for (const [key, child] of Object.entries(value)) {
       properties.set(key, infer(child, depth + 1, options));
       seen.set(key, 1);
     }
-    shape.object = { properties, seen, count: 1 };
+    node.object = { properties, seen, count: 1 };
   }
-  return shape;
+  return node;
 }
 
 /** A plain record that keeps keys such as __proto__ as ordinary keys. */
@@ -151,18 +151,18 @@ function record(entries: [string, JsonValue][]): Record<string, JsonValue> {
 
 interface Counts { properties: number; objects: number }
 
-function emit(shape: Shape, options: Options, counts: Counts): Record<string, JsonValue> {
-  const types = new Set(shape.types);
+function emit(node: ValueNode, options: Options, counts: Counts): Record<string, JsonValue> {
+  const types = new Set(node.types);
   if (types.has('number')) types.delete('integer');
   const ordered = TYPE_ORDER.filter((type) => types.has(type));
   const entries: [string, JsonValue][] = [
     ['type', ordered.length === 1 ? (ordered[0] ?? 'null') : ordered],
   ];
-  if (types.has('string') && isString(shape.format)) {
-    entries.push(['format', shape.format]);
+  if (types.has('string') && isString(node.format)) {
+    entries.push(['format', node.format]);
   }
-  if (shape.object) {
-    const { properties, seen, count } = shape.object;
+  if (node.object) {
+    const { properties, seen, count } = node.object;
     counts.objects += count;
     counts.properties += properties.size;
     entries.push([
@@ -175,7 +175,7 @@ function emit(shape: Shape, options: Options, counts: Counts): Record<string, Js
     }
     if (options.noExtra) entries.push(['additionalProperties', false]);
   }
-  if (shape.items) entries.push(['items', emit(shape.items, options, counts)]);
+  if (node.items) entries.push(['items', emit(node.items, options, counts)]);
   return record(entries);
 }
 
@@ -192,19 +192,19 @@ export function generateSchema(input: string, options: Options): SchemaResult {
     });
   }
 
-  let shape: Shape;
+  let node: ValueNode;
   let examples = 0;
   if (options.samples) {
     if (!Array.isArray(value)) throw new ToolError(s.notAnArray);
     if (value.length === 0) throw new ToolError(s.emptyArray);
     examples = value.length;
-    shape = infer(value, 0, options).items ?? { types: new Set() };
+    node = infer(value, 0, options).items ?? { types: new Set() };
   } else {
-    shape = infer(value, 0, options);
+    node = infer(value, 0, options);
   }
 
   const counts: Counts = { properties: 0, objects: 0 };
-  const body = emit(shape, options, counts);
+  const body = emit(node, options, counts);
   const schema = record([['$schema', DRAFT], ...Object.entries(body)]);
   const summary = options.samples
     ? `${s.fromExamples(examples)} ${s.inferred(counts.properties, counts.objects)}`

@@ -107,18 +107,18 @@ export function checkChain(chain: EffectChain, sampleRate: number): void {
   }
 }
 
-export interface ChainShape { frames: number; channels: number }
+export interface ChainLayout { frames: number; channels: number }
 
 /**
  * The length and channel count a chain will produce from input of this
  * shape, without running it: for a size estimate before rendering. Input with
  * more than two channels is first mixed down to two (`downmixToStereo`).
  */
-export function chainOutputShape(
-  input: ChainShape,
+export function chainOutputLayout(
+  input: ChainLayout,
   sampleRate: number,
   chain: EffectChain,
-): ChainShape {
+): ChainLayout {
   checkChain(chain, sampleRate);
   let length = input.frames;
   let channels = Math.min(2, input.channels);

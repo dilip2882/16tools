@@ -18,7 +18,7 @@ import {
   type DecoderConfigMeta,
   type VideoTrackSpec,
 } from './mux';
-import { passShape, recordingSink, repeatAudioJob, repeatVideoJob } from './repeat';
+import { passLayout, recordingSink, repeatAudioJob, repeatVideoJob } from './repeat';
 import { s } from './strings';
 import { AUDIO_PREROLL } from './timeline';
 import type { PageFrame, PagePcm } from './transcode';
@@ -100,22 +100,22 @@ export async function runPlan(
   io.signal?.throwIfAborted();
   const edits: TrackEdits = {};
   // A repeat or a boomerang: its layout comes from the file's own frames (see repeat.ts).
-  const shape = passShape(plan, vtrack?.table ?? null);
-  const whole = { empty: 0, mediaTime: 0, duration: shape ? shape.total : plan.outputDuration };
+  const layout = passLayout(plan, vtrack?.table ?? null);
+  const whole = { empty: 0, mediaTime: 0, duration: layout ? layout.total : plan.outputDuration };
   const jobs: CopyJobs = {};
   if (plan.video.mode === 'copy' && vtrack) {
-    jobs.video = shape
-      ? repeatVideoJob(vtrack, plan.start, shape)
+    jobs.video = layout
+      ? repeatVideoJob(vtrack, plan.start, layout)
       : videoCopyJob(vtrack, plan.start, plan.end);
   }
   if (plan.audio.mode === 'copy' && atrack) {
     jobs.audio =
-      (shape
-        ? repeatAudioJob(atrack, plan.start, shape, AUDIO_PREROLL)
+      (layout
+        ? repeatAudioJob(atrack, plan.start, layout, AUDIO_PREROLL)
         : audioCopyJob(atrack, plan.start, plan.end)) ?? undefined;
   }
-  // The encoders work on one pass; the shape says how it is laid out and repeated.
-  const pass: Plan = shape ? { ...plan, outputDuration: shape.pass } : plan;
+  // The encoders work on one pass; the layout says how it is laid out and repeated.
+  const pass: Plan = layout ? { ...plan, outputDuration: layout.pass } : plan;
   const encoding = plan.video.mode === 'encode' || plan.audio.mode === 'encode';
   const copyShare = encoding ? (jobs.video ? 0.9 : 0.05) : 1;
 
@@ -156,7 +156,7 @@ export async function runPlan(
     const { encodeAudio, encodeVideo } = await import('./transcode');
     io.signal?.throwIfAborted();
     if (plan.audio.mode === 'encode') {
-      const extra = { shape, onReport: io.onReport };
+      const extra = { layout, onReport: io.onReport };
       if (plan.audio.from === 'pcm' || !atrack) {
         if (io.pcm) await encodeAudio({ kind: 'page', pcm: io.pcm }, pass, sink, extra);
       } else {
@@ -167,15 +167,15 @@ export async function runPlan(
     if (plan.video.mode === 'encode') {
       const share = 1 - copyShare;
       // A boomerang's backward pass reports the rest of the way.
-      const forward = shape ? shape.pass / shape.unit : 1;
+      const forward = layout ? layout.pass / layout.unit : 1;
       const progress = (f: number) => report(copyShare + f * share * forward);
-      const recorder = shape && shape.count > 1 ? recordingSink(sink) : null;
+      const recorder = layout && layout.count > 1 ? recordingSink(sink) : null;
       const out = recorder ?? sink;
       const backward =
-        shape?.backward && vtrack
+        layout?.backward && vtrack
           ? await (async () => {
               const { backwardPass } = await import('./reverse');
-              return backwardPass(source, vtrack, facts, shape, (f) =>
+              return backwardPass(source, vtrack, facts, layout, (f) =>
                 report(copyShare + share * (forward + f * (1 - forward))),
               );
             })()
@@ -205,7 +205,7 @@ export async function runPlan(
           { more: backward },
         );
       }
-      if (recorder && shape) recorder.replay(shape.count, shape.unit);
+      if (recorder && layout) recorder.replay(layout.count, layout.unit);
       // Decode times start at zero; with B-frames the pictures start `shift` later.
       edits.video = shift > 0 ? { ...whole, mediaTime: whole.mediaTime + shift } : whole;
     }

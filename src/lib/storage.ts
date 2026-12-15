@@ -192,7 +192,7 @@ export function createStore<T>(
  * key whose fallback is undefined may be missing, as JSON drops it). It cannot
  * know which strings a menu offers: check membership with a validator of your own.
  */
-export function sameShapeAs<T>(fallback: T): (value: JsonValue) => T {
+export function sameLayoutAs<T>(fallback: T): (value: JsonValue) => T {
   return (value) => {
     if (!fits(value, fallback)) return fallback;
     // SAFETY: fits proved value has fallback's runtime type and, for objects, its keys' types.

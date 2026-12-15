@@ -229,14 +229,14 @@ export function writeAscii(
   return `${out.join('\n')}\n`;
 }
 
-export type JsonShape = 'objects' | 'arrays';
+export type JsonLayout = 'objects' | 'arrays';
 
 /**
  * JSON text. `objects` needs headers (each row becomes an object keyed by them; give them unique
  * names first); `arrays` writes every row, the header row included, as an array of strings.
  */
-export function writeJson(table: TableToWrite, shape: JsonShape, indent = 2): string {
-  if (shape === 'arrays' || !table.headers) {
+export function writeJson(table: TableToWrite, layout: JsonLayout, indent = 2): string {
+  if (layout === 'arrays' || !table.headers) {
     return `${JSON.stringify(allRows(table), null, indent || undefined)}\n`;
   }
   const headers = table.headers;

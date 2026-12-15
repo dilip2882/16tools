@@ -2,7 +2,7 @@ import {
   PREVIEW_SECONDS,
   maxFilterFrequency,
   wavBytes,
-  type ChainShape,
+  type ChainLayout,
   type EffectChain,
   type SourceFacts,
 } from '@/engines/audio-effects';
@@ -112,11 +112,11 @@ export function outputName(name: string, voice: Voice): string {
 
 /** The line under the settings: what the file will be. */
 export function describeResult(
-  shape: ChainShape,
+  layout: ChainLayout,
   sampleRate: number,
   bitDepth: Options['bitDepth'],
 ) {
-  return s.willMake(bitDepth, formatDuration(shape.frames / sampleRate), wavBytes(shape, bitDepth));
+  return s.willMake(bitDepth, formatDuration(layout.frames / sampleRate), wavBytes(layout, bitDepth));
 }
 
 /** The facts about the loaded file. */

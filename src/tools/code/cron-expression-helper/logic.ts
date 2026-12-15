@@ -17,10 +17,10 @@ const MACROS = new Set([
   '@hourly',
 ]);
 
-export type Shape = { kind: 'macro' } | { kind: 'fields'; parts: string[]; seconds: boolean };
+export type CronForm = { kind: 'macro' } | { kind: 'fields'; parts: string[]; seconds: boolean };
 
-/** Checks the overall shape before any library is loaded, so typos get a plain answer. */
-export function shapeOf(expression: string): Shape {
+/** Checks the overall form before any library is loaded, so typos get a plain answer. */
+export function formOf(expression: string): CronForm {
   const value = expression.trim();
   if (value === '') throw new ToolError(s.empty);
   const lower = value.toLowerCase();
@@ -50,7 +50,7 @@ export interface Schedule {
   expression: string;
   description: string;
   runs: Date[];
-  shape: Shape;
+  form: CronForm;
 }
 
 export interface ScheduleOptions {
@@ -77,7 +77,7 @@ export async function computeSchedule(
   options: ScheduleOptions,
   signal?: AbortSignal,
 ): Promise<Schedule> {
-  const shape = shapeOf(expression);
+  const form = formOf(expression);
   const value = expression.trim();
   if (options.zone && !zoneIsKnown(options.zone)) throw new ToolError(s.badZone(options.zone));
   const [{ CronExpressionParser }, describer] = await Promise.all([loadParser(), loadDescriber()]);
@@ -113,7 +113,7 @@ export async function computeSchedule(
     runs.push(next);
   }
   if (runs.length === 0) throw new ToolError(s.never);
-  return { expression: value, description, runs, shape };
+  return { expression: value, description, runs, form };
 }
 
 /** "Mon, 9 Mar 2026, 09:30" in the zone, with seconds for six-field expressions. */
@@ -155,10 +155,10 @@ export function scheduleReadout(
   zone: string | undefined,
   options: Pick<ScheduleOptions, 'count' | 'use24'>,
 ): Readout {
-  const seconds = schedule.shape.kind === 'fields' && schedule.shape.seconds;
+  const seconds = schedule.form.kind === 'fields' && schedule.form.seconds;
   const sections: ReadoutSection[] = [];
-  if (schedule.shape.kind === 'fields') {
-    const parts = schedule.shape.parts;
+  if (schedule.form.kind === 'fields') {
+    const parts = schedule.form.parts;
     const offset = seconds ? 1 : 0;
     const info = seconds
       ? [{ label: s.second, allowed: s.allowedSecond }, ...FIELD_INFO]

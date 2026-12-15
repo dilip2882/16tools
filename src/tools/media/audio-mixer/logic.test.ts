@@ -12,7 +12,7 @@ import {
   outputFrom,
   planMix,
   renderMix,
-  shapeOf,
+  trackFacts,
   trackError,
   wavBytes,
   type MixOptions,
@@ -245,8 +245,8 @@ describe('mixTracks: fades', () => {
   });
 
   it('clamps a fade longer than its track to the whole track, and says so', () => {
-    const shapes = [shapeOf('short.wav', dc(1, 4), { ...DEFAULT_SETTINGS, fadeIn: 1 })];
-    const placement = planMix(shapes, options).tracks[0];
+    const facts = [trackFacts('short.wav', dc(1, 4), { ...DEFAULT_SETTINGS, fadeIn: 1 })];
+    const placement = planMix(facts, options).tracks[0];
     expect(placement?.fadeIn).toBe(4);
     expect(placement?.fadeInClamped).toBe(true);
     expect(placement?.fadeOutClamped).toBe(false);
@@ -349,8 +349,8 @@ describe('mixTracks: going past full scale', () => {
   });
 });
 
-const shape = (settings: Partial<TrackSettings> = {}, name = 'a.wav') =>
-  shapeOf(name, dc(0.1, 4), { ...DEFAULT_SETTINGS, ...settings });
+const fact = (settings: Partial<TrackSettings> = {}, name = 'a.wav') =>
+  trackFacts(name, dc(0.1, 4), { ...DEFAULT_SETTINGS, ...settings });
 
 describe('planMix: limits and hostile values', () => {
 
@@ -362,13 +362,13 @@ describe('planMix: limits and hostile values', () => {
   it(`takes ${MAX_TRACKS} tracks and refuses more`, () => {
     expect(
       planMix(
-        Array.from({ length: MAX_TRACKS }, () => shape()),
+        Array.from({ length: MAX_TRACKS }, () => fact()),
         options,
       ).tracks,
     ).toHaveLength(MAX_TRACKS);
     expect(() =>
       planMix(
-        Array.from({ length: MAX_TRACKS + 1 }, () => shape()),
+        Array.from({ length: MAX_TRACKS + 1 }, () => fact()),
         options,
       ),
     ).toThrow(s.tooManyTracks(MAX_TRACKS));
@@ -376,23 +376,23 @@ describe('planMix: limits and hostile values', () => {
 
   it('refuses an offset that is not a number or too large, naming the track', () => {
     for (const offset of [Number.NaN, Infinity, -Infinity, 601, -601, 1e12]) {
-      expect(() => planMix([shape({ offset }, 'b.wav')], options)).toThrow(
+      expect(() => planMix([fact({ offset }, 'b.wav')], options)).toThrow(
         s.badOffset('b.wav', 600),
       );
     }
-    expect(planMix([shape({ offset: 600 })], options).frames).toBe(600 * R + 4);
+    expect(planMix([fact({ offset: 600 })], options).frames).toBe(600 * R + 4);
   });
 
   it('refuses a volume out of range', () => {
     for (const gainDb of [Number.NaN, -61, 12.5, Infinity]) {
-      expect(() => planMix([shape({ gainDb })], options)).toThrow(s.badGain('a.wav', -60, 12));
+      expect(() => planMix([fact({ gainDb })], options)).toThrow(s.badGain('a.wav', -60, 12));
     }
   });
 
   it('refuses a negative, missing or huge fade', () => {
     for (const fadeIn of [Number.NaN, -0.1, 601]) {
-      expect(() => planMix([shape({ fadeIn })], options)).toThrow(s.badFade('a.wav', 600));
-      expect(() => planMix([shape({ fadeOut: fadeIn })], options)).toThrow(s.badFade('a.wav', 600));
+      expect(() => planMix([fact({ fadeIn })], options)).toThrow(s.badFade('a.wav', 600));
+      expect(() => planMix([fact({ fadeOut: fadeIn })], options)).toThrow(s.badFade('a.wav', 600));
     }
   });
 
@@ -411,7 +411,7 @@ describe('planMix: limits and hostile values', () => {
 
   it('places tracks by frames: start, end and the latest end as the length', () => {
     const layout = planMix(
-      [shape({ offset: 10 * FRAME }), shape({ offset: -FRAME }), shape({ mute: true, offset: 99 })],
+      [fact({ offset: 10 * FRAME }), fact({ offset: -FRAME }), fact({ mute: true, offset: 99 })],
       options,
     );
     expect(
@@ -438,7 +438,7 @@ describe('renderMix', () => {
   it('writes a WAV of the size worked out beforehand', () => {
     const tracks = [track(mono([0.5, 0.5])), track(stereo([0.25], [-0.25]), { offset: 2 * FRAME })];
     const layout = planMix(
-      tracks.map((item) => shapeOf(item.name, item.audio, item.settings)),
+      tracks.map((item) => trackFacts(item.name, item.audio, item.settings)),
       options,
     );
     for (const bitDepth of ['16', '24', '32f'] as const) {
@@ -562,13 +562,13 @@ describe('review: known answers worked out by hand', () => {
   it('rounds an offset once, at the result rate, not first at the track rate', () => {
     // 1/3 s: 2,666.67 frames at 8 kHz (2,667, ×6 would be 16,002), exactly 16,000 at 48 kHz.
     const layout = planMix(
-      [shapeOf('a', dc(0.1, 800, 8000), { ...DEFAULT_SETTINGS, offset: 1 / 3 })],
+      [trackFacts('a', dc(0.1, 800, 8000), { ...DEFAULT_SETTINGS, offset: 1 / 3 })],
       { ...options, sampleRate: 48_000 },
     );
     expect(layout.tracks[0]?.start).toBe(16_000);
     // 0.1234567 s at 44.1 kHz is 5,444.44 frames: 5,444.
     const other = planMix(
-      [shapeOf('b', dc(0.1, 10, 44_100), { ...DEFAULT_SETTINGS, offset: 0.1234567 })],
+      [trackFacts('b', dc(0.1, 10, 44_100), { ...DEFAULT_SETTINGS, offset: 0.1234567 })],
       options,
     );
     expect(other.tracks[0]?.start).toBe(5444);
@@ -658,14 +658,20 @@ describe('review: hostile and boundary input', () => {
 
   it('refuses infinite and missing settings, naming a Unicode file name exactly', () => {
     const name = 'Ölçü 🎵 עברית.wav';
-    const shape = (settings: Partial<TrackSettings>) =>
-      shapeOf(name, dc(0.1, 4), { ...DEFAULT_SETTINGS, ...settings });
-    expect(() => planMix([shape({ offset: Infinity })], options)).toThrow(s.badOffset(name, 600));
-    expect(() => planMix([shape({ gainDb: Number.NaN })], options)).toThrow(
+    const invalidFact = (settings: Partial<TrackSettings>) =>
+      trackFacts(name, dc(0.1, 4), { ...DEFAULT_SETTINGS, ...settings });
+    expect(() => planMix([invalidFact({ offset: Infinity })], options)).toThrow(
+      s.badOffset(name, 600),
+    );
+    expect(() => planMix([invalidFact({ gainDb: Number.NaN })], options)).toThrow(
       s.badGain(name, -60, 12),
     );
-    expect(() => planMix([shape({ fadeOut: -Infinity })], options)).toThrow(s.badFade(name, 600));
-    expect(() => planMix([shape({ offset: -601 })], options)).toThrow(s.badOffset(name, 600));
+    expect(() => planMix([invalidFact({ fadeOut: -Infinity })], options)).toThrow(
+      s.badFade(name, 600),
+    );
+    expect(() => planMix([invalidFact({ offset: -601 })], options)).toThrow(
+      s.badOffset(name, 600),
+    );
   });
 
   it('takes a result of exactly the budget and refuses one frame more', () => {
@@ -696,7 +702,7 @@ describe('review: hostile and boundary input', () => {
   });
 
   it('plans eight tracks of the largest size without touching a sample, quickly', () => {
-    const shapes = Array.from({ length: MAX_TRACKS }, (_, index) => ({
+    const facts = Array.from({ length: MAX_TRACKS }, (_, index) => ({
       name: `${index}.wav`,
       sampleRate: 48_000,
       channels: 2,
@@ -704,7 +710,7 @@ describe('review: hostile and boundary input', () => {
       settings: DEFAULT_SETTINGS,
     }));
     const started = performance.now();
-    expect(planMix(shapes, options).frames).toBe(60 * 48_000);
+    expect(planMix(facts, options).frames).toBe(60 * 48_000);
     expect(performance.now() - started).toBeLessThan(50);
   });
 });

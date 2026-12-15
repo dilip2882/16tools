@@ -9,7 +9,7 @@ import {
   decideOutput,
   fileTypeOf,
   refusalError,
-  shapeRender,
+  normalizeRender,
   videoBitrate,
   type RenderCapabilities,
 } from './plan';
@@ -38,7 +38,7 @@ export {
   isKeyframe,
   keyframeInterval,
   refusalError,
-  shapeRender,
+  normalizeRender,
   videoBitrate,
   type AudioCodec,
   type Container,
@@ -47,7 +47,7 @@ export {
   type Quality,
   type RenderCapabilities,
   type RenderNote,
-  type RenderShape,
+  type RenderSpec,
   type VideoCodec,
 } from './plan';
 export {
@@ -92,7 +92,7 @@ export async function probeRenderCapabilities(input: {
  */
 export async function renderVideo(request: RenderRequest): Promise<RenderResult> {
   const { signal } = request;
-  const shape = shapeRender(
+  const spec = normalizeRender(
     {
       width: request.width,
       height: request.height,
@@ -107,9 +107,9 @@ export async function renderVideo(request: RenderRequest): Promise<RenderResult>
   const caps =
     request.capabilities ??
     (await probeRenderCapabilities({
-      width: shape.width,
-      height: shape.height,
-      frameRate: shape.frameRate,
+      width: spec.width,
+      height: spec.height,
+      frameRate: spec.frameRate,
       channels,
     }));
   signal?.throwIfAborted();
@@ -118,12 +118,12 @@ export async function renderVideo(request: RenderRequest): Promise<RenderResult>
     caps,
   );
   if (decision.kind === 'refuse') throw refusalError(decision, request.container);
-  const notes = [...shape.notes, ...decision.notes];
+  const notes = [...spec.notes, ...decision.notes];
   const bitrate =
     request.videoBitrate ??
-    videoBitrate(shape.width, shape.height, shape.frameRate, request.quality ?? 'standard');
+    videoBitrate(spec.width, spec.height, spec.frameRate, request.quality ?? 'standard');
   const maxBytes = request.maxBytes ?? MAX_OUTPUT_BYTES;
-  request.onStart?.({ method: decision.kind, seconds: shape.seconds, notes });
+  request.onStart?.({ method: decision.kind, seconds: spec.seconds, notes });
 
   if (decision.kind === 'encode') {
     const audioCodec = decision.audio;
@@ -142,10 +142,10 @@ export async function renderVideo(request: RenderRequest): Promise<RenderResult>
       container: decision.container,
       video: decision.video,
       codecString,
-      width: shape.width,
-      height: shape.height,
-      frameRate: shape.frameRate,
-      frames: shape.frames,
+      width: spec.width,
+      height: spec.height,
+      frameRate: spec.frameRate,
+      frames: spec.frames,
       bitrate,
       audio: prepared && audioCodec ? { codec: audioCodec, sound: prepared } : null,
       draw: request.draw,
@@ -164,11 +164,11 @@ export async function renderVideo(request: RenderRequest): Promise<RenderResult>
       videoCodec: decision.video,
       audioCodec: prepared ? audioCodec : null,
       sound: Boolean(prepared),
-      width: shape.width,
-      height: shape.height,
-      frameRate: shape.frameRate,
-      frames: shape.frames,
-      seconds: shape.seconds,
+      width: spec.width,
+      height: spec.height,
+      frameRate: spec.frameRate,
+      frames: spec.frames,
+      seconds: spec.seconds,
       bytes: blob.size,
       notes,
     };
@@ -183,10 +183,10 @@ export async function renderVideo(request: RenderRequest): Promise<RenderResult>
   signal?.throwIfAborted();
   const recorded = await recordVideoFile({
     mimeType: decision.mimeType,
-    width: shape.width,
-    height: shape.height,
-    frameRate: shape.frameRate,
-    frames: shape.frames,
+    width: spec.width,
+    height: spec.height,
+    frameRate: spec.frameRate,
+    frames: spec.frames,
     bitrate,
     sound: recordedSound,
     draw: request.draw,
@@ -203,11 +203,11 @@ export async function renderVideo(request: RenderRequest): Promise<RenderResult>
     videoCodec: null,
     audioCodec: null,
     sound: decision.sound,
-    width: shape.width,
-    height: shape.height,
-    frameRate: shape.frameRate,
-    frames: shape.frames,
-    seconds: shape.seconds,
+    width: spec.width,
+    height: spec.height,
+    frameRate: spec.frameRate,
+    frames: spec.frames,
+    seconds: spec.seconds,
     bytes: recorded.blob.size,
     notes: [
       ...new Set([

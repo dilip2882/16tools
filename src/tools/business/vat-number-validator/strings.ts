@@ -36,8 +36,8 @@ export const s = defineStrings('business/vat-number-validator', {
     `The format is right for ${country}. Numbers of this kind have no check digit to test.`,
   badChecksumSummary: (country: string) =>
     `The format fits ${country}, but the check digit does not match: a digit is probably mistyped or two are swapped.`,
-  badFormatSummary: (country: string, shape: string) =>
-    `This is not the form of a ${country} VAT number, which looks like ${shape}.`,
+  badFormatSummary: (country: string, example: string) =>
+    `This is not the form of a ${country} VAT number, which looks like ${example}.`,
   emptySummary: 'There is nothing to check.',
   badCharacterSummary: (character: string) =>
     `“${character}” cannot appear in a VAT number, which holds only letters and digits.`,

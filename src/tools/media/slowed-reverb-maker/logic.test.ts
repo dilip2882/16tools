@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chainOutputShape, runChain } from '@/engines/audio-effects';
+import { chainOutputLayout, runChain } from '@/engines/audio-effects';
 import {
   CEILING_DB,
   describePitch,
@@ -122,7 +122,7 @@ describe('the sound it makes', () => {
     ] as const) {
       const chain = slowedChain({ speed, size, mix });
       const input = { sampleRate: RATE, channels: [tone(300, 0.7)] };
-      const predicted = chainOutputShape(
+      const predicted = chainOutputLayout(
         { frames: input.channels[0]?.length ?? 0, channels: 1 },
         RATE,
         chain,

@@ -14,73 +14,73 @@ import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
  * a named declaration, named after the key it sits under.
  */
 
-interface Field { shape: Shape; count: number }
+interface Field { type: TypeNode; count: number }
 
-type Shape =
+type TypeNode =
   | { k: 'string' | 'number' | 'boolean' | 'null' | 'never' }
-  | { k: 'array'; of: Shape }
+  | { k: 'array'; of: TypeNode }
   | { k: 'object'; fields: Map<string, Field>; count: number }
-  | { k: 'union'; members: Shape[] };
+  | { k: 'union'; members: TypeNode[] };
 
 export const MAX_DEPTH = 256;
 
 const PRIMITIVE_KINDS = ['string', 'number', 'boolean', 'null'] as const;
 
-function members(shape: Shape): Shape[] {
-  if (shape.k === 'union') return shape.members;
-  if (shape.k === 'never') return [];
-  return [shape];
+function members(node: TypeNode): TypeNode[] {
+  if (node.k === 'union') return node.members;
+  if (node.k === 'never') return [];
+  return [node];
 }
 
-type ObjectShape = Extract<Shape, { k: 'object' }>;
-type ArrayShape = Extract<Shape, { k: 'array' }>;
+type ObjectNode = Extract<TypeNode, { k: 'object' }>;
+type ArrayNode = Extract<TypeNode, { k: 'array' }>;
 
 // All objects are merged in one pass: merging them two at a time copies the
 // growing key set for every element, which is quadratic when keys differ.
-function mergeObjects(objects: ObjectShape[]): ObjectShape {
-  const grouped = new Map<string, { shapes: Shape[]; count: number }>();
+function mergeObjects(objects: ObjectNode[]): ObjectNode {
+  const grouped = new Map<string, { nodes: TypeNode[]; count: number }>();
   let count = 0;
   for (const object of objects) {
     count += object.count;
     for (const [key, field] of object.fields) {
       let group = grouped.get(key);
       if (!group) {
-        group = { shapes: [], count: 0 };
+        group = { nodes: [], count: 0 };
         grouped.set(key, group);
       }
-      group.shapes.push(field.shape);
+      group.nodes.push(field.type);
       group.count += field.count;
     }
   }
   const fields = new Map<string, Field>();
   for (const [key, group] of grouped) {
-    const shape = group.shapes.length === 1 ? group.shapes[0] : mergeAll(group.shapes);
-    fields.set(key, { shape: shape ?? { k: 'never' }, count: group.count });
+    const merged = group.nodes.length === 1 ? group.nodes[0] : mergeAll(group.nodes);
+    fields.set(key, { type: merged ?? { k: 'never' }, count: group.count });
   }
   return { k: 'object', fields, count };
 }
 
 /** The shape that describes every value of `a` and every value of `b`. */
-export function merge(a: Shape, b: Shape): Shape {
+export function merge(a: TypeNode, b: TypeNode): TypeNode {
   return mergeAll([a, b]);
 }
 
 /** The shape that describes every value of every shape given. */
-export function mergeAll(shapes: Shape[]): Shape {
-  const objects: ObjectShape[] = [];
-  const arrays: ArrayShape[] = [];
+export function mergeAll(nodes: TypeNode[]): TypeNode {
+  const objects: ObjectNode[] = [];
+  const arrays: ArrayNode[] = [];
   const primitives = new Set<string>();
-  for (const shape of shapes) {
-    for (const member of members(shape)) {
+  for (const node of nodes) {
+    for (const member of members(node)) {
       if (member.k === 'object') objects.push(member);
       else if (member.k === 'array') arrays.push(member);
       else if (member.k !== 'union' && member.k !== 'never') primitives.add(member.k);
     }
   }
   const object = objects.length > 1 ? mergeObjects(objects) : objects[0];
-  const array: ArrayShape | undefined =
+  const array: ArrayNode | undefined =
     arrays.length > 1 ? { k: 'array', of: mergeAll(arrays.map((item) => item.of)) } : arrays[0];
-  const result: Shape[] = [];
+  const result: TypeNode[] = [];
   if (object) result.push(object);
   if (array) result.push(array);
   for (const kind of PRIMITIVE_KINDS) {
@@ -103,7 +103,7 @@ function isJsonObject(value: JsonValue): value is Record<string, JsonValue> {
   return isObject(value) && !Array.isArray(value);
 }
 
-export function infer(value: JsonValue, depth = 0): Shape {
+export function infer(value: JsonValue, depth = 0): TypeNode {
   if (depth > MAX_DEPTH) {
     throw new ToolError(s.tooDeep, { detail: s.tooDeepDetail(MAX_DEPTH) });
   }
@@ -117,7 +117,7 @@ export function infer(value: JsonValue, depth = 0): Shape {
   const fields = new Map<string, Field>();
   if (isJsonObject(value)) {
     for (const [key, item] of Object.entries(value)) {
-      fields.set(key, { shape: infer(item, depth + 1), count: 1 });
+      fields.set(key, { type: infer(item, depth + 1), count: 1 });
     }
   }
   return { k: 'object', fields, count: 1 };
@@ -181,7 +181,7 @@ function propertyName(key: string): string {
   return IDENTIFIER.test(key) ? key : JSON.stringify(key);
 }
 
-interface Declaration { name: string; shape: Extract<Shape, { k: 'object' }> }
+interface Declaration { name: string; node: Extract<TypeNode, { k: 'object' }> }
 
 export interface TypesResult { output: string; count: number }
 
@@ -207,14 +207,14 @@ export function jsonToTypeScript(input: string, options: Options): TypesResult {
       detail: error instanceof Error ? error.message : undefined,
     });
   }
-  const shape = infer(value);
+  const root = infer(value);
 
   const declarations: Declaration[] = [];
   const bySignature = new Map<string, string>();
   const used = new Set<string>([rootName]);
-  const signatures = new WeakMap<Shape, string>();
+  const signatures = new WeakMap<TypeNode, string>();
 
-  function signature(node: Shape): string {
+  function signature(node: TypeNode): string {
     const cached = signatures.get(node);
     if (cached !== undefined) return cached;
     let result: string;
@@ -224,7 +224,7 @@ export function jsonToTypeScript(input: string, options: Options): TypesResult {
       result = `{${[...node.fields]
         .map(
           ([key, field]) =>
-            `${JSON.stringify(key)}${field.count < node.count ? '?' : ''}:${signature(field.shape)}`,
+            `${JSON.stringify(key)}${field.count < node.count ? '?' : ''}:${signature(field.type)}`,
         )
         .join(',')}}`;
     } else result = node.k;
@@ -242,17 +242,17 @@ export function jsonToTypeScript(input: string, options: Options): TypesResult {
     return candidate;
   }
 
-  function nameFor(node: Extract<Shape, { k: 'object' }>, hint: string, fixed?: string): string {
+  function nameFor(node: Extract<TypeNode, { k: 'object' }>, hint: string, fixed?: string): string {
     const sig = signature(node);
     const existing = bySignature.get(sig);
     if (existing && !fixed) return existing;
     const name = fixed ?? uniqueName(hint);
     bySignature.set(sig, name);
-    declarations.push({ name, shape: node });
+    declarations.push({ name, node });
     return name;
   }
 
-  function typeOf(node: Shape, hint: string, parenthesize = false): string {
+  function typeOf(node: TypeNode, hint: string, parenthesize = false): string {
     switch (node.k) {
       case 'never':
         return 'unknown';
@@ -280,22 +280,22 @@ export function jsonToTypeScript(input: string, options: Options): TypesResult {
   const ro = options.readonly ? code`readonly ` : '';
   const blocks: string[] = [];
 
-  if (shape.k === 'object' && shape.fields.size > 0) {
-    nameFor(shape, rootName, rootName);
+  if (root.k === 'object' && root.fields.size > 0) {
+    nameFor(root, rootName, rootName);
   } else {
-    blocks.push(code`${keyword}type ${rootName} = ${typeOf(shape, rootName)};`);
+    blocks.push(code`${keyword}type ${rootName} = ${typeOf(root, rootName)};`);
   }
 
   // Declarations are added while earlier ones are written, so this walks a growing list.
   for (let index = 0; index < declarations.length; index++) {
     const declaration = declarations[index];
     if (!declaration) continue;
-    const { name, shape: node } = declaration;
+    const { name, node } = declaration;
     const lines: string[] = [];
     for (const [key, field] of node.fields) {
       const optional = field.count < node.count ? '?' : '';
       const hint = pascalCase(key) || `${name}Field`;
-      lines.push(`  ${ro}${propertyName(key)}${optional}: ${typeOf(field.shape, hint)};`);
+      lines.push(`  ${ro}${propertyName(key)}${optional}: ${typeOf(field.type, hint)};`);
     }
     const body = lines.join('\n');
     blocks.push(

@@ -132,12 +132,12 @@ export {
 } from './plan';
 export {
   boomerangSpan,
-  passShape,
+  passLayout,
   recordingSink,
   repeatAudioTiming,
   repeatVideoRange,
   repeatVideoTiming,
-  type PassShape,
+  type PassLayout,
   type RepeatTiming,
 } from './repeat';
 export { DEFAULT_REQUEST, makeRequest, NO_CAPABILITIES } from './request';

@@ -118,8 +118,8 @@ describe('readout', () => {
 
   it('reports the longest word and the frequency table from one reading of the text', () => {
     const readout = wordCounterReadout('Tea, tea and extraordinary tea.', { includeCommon: false });
-    const [, shape, table] = readout.sections;
-    expect(shape?.kind === 'rows' && shape.rows.at(-1)).toEqual({
+    const [, times, table] = readout.sections;
+    expect(times?.kind === 'rows' && times.rows.at(-1)).toEqual({
       label: 'Longest word',
       value: 'extraordinary',
     });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chainOutputShape, runChain } from '@/engines/audio-effects';
+import { chainOutputLayout, runChain } from '@/engines/audio-effects';
 import type { Options } from './options';
 import {
   CEILING_DB,
@@ -82,7 +82,7 @@ describe('the sound it makes', () => {
       for (const room of [0, 40, 100]) {
         const chain = rotationChain({ period: 6, direction: 'clockwise', room });
         const input = steady(1.5, channels, 0.3);
-        const predicted = chainOutputShape({ frames: 1.5 * RATE, channels }, RATE, chain);
+        const predicted = chainOutputLayout({ frames: 1.5 * RATE, channels }, RATE, chain);
         const { audio } = runChain(input, chain);
         expect(audio.channels).toHaveLength(2);
         expect(predicted.channels).toBe(2);

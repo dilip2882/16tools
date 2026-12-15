@@ -13,6 +13,62 @@ const UI_CODE = ["src/routes/**", "src/components/**", "src/tools/**", "src/ui/*
 const FEATURE_CODE = ["src/routes/**", "src/components/**", "src/tools/**"];
 
 /**
+ * Folders where "shape" is the domain word: drawn and clip shapes, PowerPoint and DOCX shapes, crop
+ * and frame shapes, tile and word-cloud shapes. `no-shape-in-symbol-names` targets "shape" meaning
+ * the structure of data, which these folders do not use it for (reviewed 2026-12-15).
+ */
+const GEOMETRY_DOMAIN_FOLDERS = [
+  "src/engines/audio-effects/**",
+  "src/engines/ink-strokes/**",
+  "src/engines/page-marks/**",
+  "src/engines/pdf-page-geometry/**",
+  "src/engines/pptx-slides/**",
+  "src/engines/tile-pattern/**",
+  "src/tools/business/email-signature-generator/**",
+  "src/tools/business/gantt-chart-maker/**",
+  "src/tools/calc/circle-calculator/**",
+  "src/tools/calc/shape-area-volume/**",
+  "src/tools/calc/triangle-calculator/**",
+  "src/tools/code/regex-explainer/**",
+  "src/tools/data/geojson-viewer/**",
+  "src/tools/design/background-generator/**",
+  "src/tools/design/clip-path-maker/**",
+  "src/tools/design/css-gradient-generator/**",
+  "src/tools/design/gradient-text-generator/**",
+  "src/tools/design/neumorphism-generator/**",
+  "src/tools/design/pattern-generator/**",
+  "src/tools/design/svg-viewer/**",
+  "src/tools/design/svg-wave-generator/**",
+  "src/tools/files/docx-viewer/**",
+  "src/tools/image/app-icon-generator/**",
+  "src/tools/image/favicon-generator/**",
+  "src/tools/image/gif-resizer-optimizer/**",
+  "src/tools/image/image-compare/**",
+  "src/tools/image/image-cropper/**",
+  "src/tools/image/image-resizer/**",
+  "src/tools/image/image-to-svg-tracer/**",
+  "src/tools/image/photo-collage-maker/**",
+  "src/tools/image/polaroid-frame-maker/**",
+  "src/tools/image/signature-generator/**",
+  "src/tools/image/text-favicon/**",
+  "src/tools/media/video-merger/**",
+  "src/tools/pdf/add-pdf-margins/**",
+  "src/tools/pdf/excel-to-pdf/**",
+  "src/tools/pdf/insert-blank-pdf-pages/**",
+  "src/tools/pdf/pdf-annotations-exporter/**",
+  "src/tools/pdf/pdf-editor/**",
+  "src/tools/pdf/pdf-letterhead-overlay/**",
+  "src/tools/pdf/pptx-to-pdf/**",
+  "src/tools/pdf/resize-pdf-pages/**",
+  "src/tools/pdf/sign-pdf/**",
+  "src/tools/social/link-in-bio-builder/**",
+  "src/tools/social/profile-picture-maker/**",
+  "src/tools/social/short-video-safe-zones/**",
+  "src/tools/social/social-image-maker/**",
+  "src/tools/text/word-cloud-generator/**",
+];
+
+/**
  * Files that broke a rule when it was introduced (mostly the imported OpenJellyKit layer), with
  * that rule off for exactly them. A new violation anywhere else fails lint, and the list only
  * shrinks: `node lint/ratchet.mjs --check` fails on a listed file that now passes, `--prune`
@@ -116,6 +172,10 @@ export const lintConfig = {
         "vite.config.ts",
       ],
       rules: { "eslint/no-console": "off" },
+    },
+    {
+      files: GEOMETRY_DOMAIN_FOLDERS,
+      rules: { "anti-slop/no-shape-in-symbol-names": "off" },
     },
     ...ratchetOverrides,
   ],

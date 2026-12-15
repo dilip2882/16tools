@@ -15,7 +15,7 @@ import {
   planCompression,
   presetBitrate,
   progressLabel,
-  shapeRequest,
+  outputRequest,
   sourceVideoBits,
 } from './logic';
 import type { Options } from './options';
@@ -72,7 +72,7 @@ const notes = (sections: ReadoutSection[]) =>
 describe('presets', () => {
   it('give a share of the source bit rate, held under a bits-per-pixel ceiling', () => {
     const facts = phone();
-    const request = shapeRequest(facts, options());
+    const request = outputRequest(facts, options());
     const pps = 1920 * 1080 * 30;
     // 16 Mb/s × 0.5 = 8 Mb/s, above the 0.08 bpp ceiling (~4.98 Mb/s): the ceiling wins.
     expect(presetBitrate(facts, request, 'balanced')).toBe(Math.round(pps * 0.08));
@@ -82,7 +82,7 @@ describe('presets', () => {
 
   it('never inflate a tightly compressed video', () => {
     const tight = phone({ video: { ...phone().video!, bitRate: 2_000_000 } });
-    const request = shapeRequest(tight, options());
+    const request = outputRequest(tight, options());
     expect(presetBitrate(tight, request, 'balanced')).toBe(1_000_000);
     expect(presetBitrate(tight, request, 'smaller')).toBe(600_000);
     expect(presetBitrate(tight, request, 'better')).toBe(1_400_000);
@@ -90,7 +90,7 @@ describe('presets', () => {
 
   it('scale with a size and frame-rate cap', () => {
     const facts = phone();
-    const request = shapeRequest(facts, options({ maxSide: '720', maxRate: '15' }));
+    const request = outputRequest(facts, options({ maxSide: '720', maxRate: '15' }));
     expect(request.size).toEqual({ width: 1280, height: 720 });
     expect(request.frameRate).toBe(15);
     expect(presetBitrate(facts, request, 'balanced')).toBe(Math.round(1280 * 720 * 15 * 0.08));
@@ -103,12 +103,12 @@ describe('presets', () => {
       sourceVideoBits(phone({ duration: null, video: { ...phone().video!, bitRate: null } })),
     ).toBeNull();
     const tiny = phone({ video: { ...phone().video!, bitRate: 20_000, width: 64, height: 36 } });
-    expect(presetBitrate(tiny, shapeRequest(tiny, options()), 'smaller')).toBe(MIN_VIDEO_BITRATE);
+    expect(presetBitrate(tiny, outputRequest(tiny, options()), 'smaller')).toBe(MIN_VIDEO_BITRATE);
   });
 
   it('keep size and rate caps that would enlarge or raise', () => {
     const small = phone({ video: { ...phone().video!, width: 640, height: 360, frameRate: 24 } });
-    const request = shapeRequest(small, options({ maxSide: '1080', maxRate: '30' }));
+    const request = outputRequest(small, options({ maxSide: '1080', maxRate: '30' }));
     expect(request.size).toBeNull();
     const plan = planCompression(small, options({ maxSide: '1080', maxRate: '30' }), CHROMIUM).plan;
     expect(plan.video).toMatchObject({ mode: 'encode', width: 640, height: 360, frameRate: null });
@@ -118,7 +118,7 @@ describe('presets', () => {
     const portrait = phone({
       video: { ...phone().video!, rotation: 90, matrix: rotationMatrix(90) },
     });
-    expect(shapeRequest(portrait, options({ maxSide: '720' })).size).toEqual({
+    expect(outputRequest(portrait, options({ maxSide: '720' })).size).toEqual({
       width: 720,
       height: 1280,
     });

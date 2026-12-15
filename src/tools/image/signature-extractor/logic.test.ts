@@ -249,12 +249,12 @@ describe('hostile and boundary input', () => {
   });
 
   it('keeps the working size within the side and an iPhone canvas with full padding', () => {
-    const shapes = [
+    const sizes = [
       [50_000, 50_000],
       [100_000, 10],
       [3, 4],
     ] as const;
-    for (const [w, h] of shapes) {
+    for (const [w, h] of sizes) {
       const size = workingSize(w, h);
       expect(Math.max(size.width, size.height)).toBeLessThanOrEqual(WORK_SIDE);
       expect((size.width + 400) * (size.height + 400)).toBeLessThanOrEqual(4096 * 4096);

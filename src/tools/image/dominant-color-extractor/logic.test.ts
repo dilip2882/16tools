@@ -174,13 +174,13 @@ describe('hostile names and boundaries', () => {
   });
 
   it('never asks for a canvas larger than the analysis budget or side', () => {
-    const shapes = [
+    const sizes = [
       [1, 1],
       [100_000, 1],
       [1, 100_000],
       [20_000, 20_000],
     ] as const;
-    for (const [w, h] of shapes) {
+    for (const [w, h] of sizes) {
       const size = analysisSize(w, h);
       expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(1);
       expect(Math.max(size.width, size.height)).toBeLessThanOrEqual(4096);

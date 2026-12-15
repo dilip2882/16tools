@@ -73,9 +73,9 @@ function utf8Bytes(value: string): number {
   return bytes;
 }
 
-type Shape = 'integer' | 'decimal' | 'boolean' | 'date' | 'timestamp' | 'text';
+type ValueKind = 'integer' | 'decimal' | 'boolean' | 'date' | 'timestamp' | 'text';
 
-function shapeOf(value: string): Shape {
+function valueKindOf(value: string): ValueKind {
   if (plainInteger(value)) return 'integer';
   if (plainDecimal(value)) return 'decimal';
   if (BOOLEAN.test(value)) return 'boolean';
@@ -106,7 +106,7 @@ export function inferColumn(values: readonly SqlCell[], detectTypes = true): Col
     maxUnits: 0,
     maxBytes: 0,
   };
-  let shape: Shape | null = null;
+  let valueKind: ValueKind | null = null;
   let wholeDigits = 0;
   let largestInteger = 0n;
   for (const value of values) {
@@ -114,11 +114,11 @@ export function inferColumn(values: readonly SqlCell[], detectTypes = true): Col
     profile.maxChars = Math.max(profile.maxChars, Array.from(value).length);
     profile.maxUnits = Math.max(profile.maxUnits, value.length);
     profile.maxBytes = Math.max(profile.maxBytes, utf8Bytes(value));
-    if (!detectTypes || shape === 'text') {
-      shape = 'text';
+    if (!detectTypes || valueKind === 'text') {
+      valueKind = 'text';
       continue;
     }
-    const next = shapeOf(value);
+    const next = valueKindOf(value);
     if (next === 'integer' || next === 'decimal') {
       const [whole = '', fraction = ''] = value.replace(/^[-+]/, '').split('.');
       wholeDigits = Math.max(wholeDigits, whole.length);
@@ -132,33 +132,33 @@ export function inferColumn(values: readonly SqlCell[], detectTypes = true): Col
       const fraction = TIMESTAMP.exec(value)?.[7] ?? '';
       profile.scale = Math.max(profile.scale, fraction.length);
     }
-    if (shape === null || shape === next) shape = next;
+    if (valueKind === null || valueKind === next) valueKind = next;
     else if (
-      (shape === 'integer' && next === 'decimal') ||
-      (shape === 'decimal' && next === 'integer')
+      (valueKind === 'integer' && next === 'decimal') ||
+      (valueKind === 'decimal' && next === 'integer')
     ) {
-      shape = 'decimal';
+      valueKind = 'decimal';
     }
     else if (
-      (shape === 'date' && next === 'timestamp') ||
-      (shape === 'timestamp' && next === 'date')
+      (valueKind === 'date' && next === 'timestamp') ||
+      (valueKind === 'timestamp' && next === 'date')
     ) {
-      shape = 'timestamp';
+      valueKind = 'timestamp';
     }
-    else shape = 'text';
+    else valueKind = 'text';
   }
-  if (shape === null || shape === 'text') return { ...profile, kind: 'text', scale: 0 };
-  if (shape === 'integer') {
+  if (valueKind === null || valueKind === 'text') return { ...profile, kind: 'text', scale: 0 };
+  if (valueKind === 'integer') {
     // Negative numbers reach one further than positive ones; keeping to the positive bound is safe.
     const kind =
       largestInteger <= INT32_MAX ? 'integer' : largestInteger <= INT64_MAX ? 'bigint' : 'decimal';
     return { ...profile, kind, precision: wholeDigits, scale: 0 };
   }
-  if (shape === 'decimal') {
+  if (valueKind === 'decimal') {
     return { ...profile, kind: 'decimal', precision: Math.max(1, wholeDigits) + profile.scale };
   }
-  if (shape === 'date') return { ...profile, kind: 'date', scale: 0 };
-  if (shape === 'timestamp') return { ...profile, kind: 'timestamp' };
+  if (valueKind === 'date') return { ...profile, kind: 'date', scale: 0 };
+  if (valueKind === 'timestamp') return { ...profile, kind: 'timestamp' };
   return { ...profile, kind: 'boolean', scale: 0 };
 }
 

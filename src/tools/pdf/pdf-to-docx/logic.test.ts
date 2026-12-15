@@ -496,12 +496,12 @@ describe('buildDocument', () => {
   it('joins 100,000 lines into one paragraph in linear time', () => {
     // Each join used to read the end of the paragraph built so far, which
     // made the engine copy the whole paragraph once per line.
-    const shapes: [string, number, (n: number) => string][] = [
+    const cases: [string, number, (n: number) => string][] = [
       ['a', 100_000, (n) => Array.from({ length: n }, () => 'a').join(' ')],
       ['a-', 150_000, (n) => 'a-'.repeat(n)],
       ['ab-', 100_000, (n) => `${'ab'.repeat(n)}-`],
     ];
-    for (const [line, count, expected] of shapes) {
+    for (const [line, count, expected] of cases) {
       const join = (n: number) => () =>
         texts([page(lines(Array.from({ length: n }, () => line), 700))]);
       const quarter = timed(join(count / 4));

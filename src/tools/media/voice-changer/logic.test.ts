@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chainOutputShape, runChain } from '@/engines/audio-effects';
+import { chainOutputLayout, runChain } from '@/engines/audio-effects';
 import {
   CEILING_DB,
   VOICES,
@@ -118,12 +118,12 @@ describe('voices', () => {
       for (const strength of [0, 50, 100]) {
         const chain = voiceChain({ voice, strength }, RATE);
         const { audio, report } = runChain(input, chain);
-        const shape = chainOutputShape(
+        const layout = chainOutputLayout(
           { frames: input.channels[0]?.length ?? 0, channels: 1 },
           RATE,
           chain,
         );
-        expect(report.frames).toBe(shape.frames);
+        expect(report.frames).toBe(layout.frames);
         expect(audio.channels).toHaveLength(voice === 'hall' ? 2 : 1);
         for (const channel of audio.channels) {
           // One assertion per channel, not per sample: thousands of expect() calls are slow.
@@ -138,7 +138,7 @@ describe('voices', () => {
   it('echo and hall add their tails; the others keep the length', () => {
     const frames = RATE * 2;
     const length = (voice: Voice, strength: number) =>
-      chainOutputShape({ frames, channels: 1 }, RATE, voiceChain({ voice, strength }, RATE)).frames;
+      chainOutputLayout({ frames, channels: 1 }, RATE, voiceChain({ voice, strength }, RATE)).frames;
     expect(length('deep', 100)).toBe(frames);
     expect(length('robot', 100)).toBeGreaterThan(frames); // its short metallic echo rings out
     expect(length('radio', 100)).toBe(frames);
