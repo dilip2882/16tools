@@ -221,7 +221,8 @@ describe('analyzeSvg: errors', () => {
       caught = error;
     }
     expect(caught).toBeInstanceOf(ToolError);
-    expect((caught as ToolError).detail).toMatch(/^Line 1, column/);
+    if (!(caught instanceof ToolError)) throw caught;
+    expect(caught.detail).toMatch(/^Line 1, column/);
     const good = await analyzeInWorker(`<svg ${NS}/>`);
     expect(reportFromOutcome(good).elementCount).toBe(1);
   });

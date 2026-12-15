@@ -159,8 +159,8 @@ describe('Netlify', () => {
   });
 });
 
-const json = (options: Options, text = '/a /b') =>
-  JSON.parse(generateRules(text, options).output) as { redirects: unknown[] };
+const json = (options: Options, text = '/a /b'): { redirects: unknown[] } =>
+  JSON.parse(generateRules(text, options).output);
 
 describe('Vercel', () => {
   it('writes vercel.json redirects with the right status fields', () => {
@@ -174,9 +174,10 @@ describe('Vercel', () => {
   });
 
   it('escapes pattern characters and matches query values with has', () => {
-    const { redirects } = JSON.parse(
+    const parsed: { redirects: { source: string; has: unknown[] }[] } = JSON.parse(
       generateRules('/a(1):b?q=1.5&__proto__=x /c', vercel).output,
-    ) as { redirects: { source: string; has: unknown[] }[] };
+    );
+    const { redirects } = parsed;
     expect(redirects[0]?.source).toBe('/a\\(1\\)\\:b');
     expect(redirects[0]?.has).toEqual([
       { type: 'query', key: 'q', value: '1\\.5' },

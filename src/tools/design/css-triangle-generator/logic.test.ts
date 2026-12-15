@@ -13,6 +13,7 @@ import { fields, type Options } from './options';
 
 const base: Options = defaultValues(fields);
 const at = (patch: Partial<Options>): Options => ({ ...base, ...patch });
+// SAFETY: Object.keys(POLYGONS) lists exactly the direction names.
 const DIRECTIONS = Object.keys(POLYGONS) as Direction[];
 
 /**
@@ -22,12 +23,10 @@ const DIRECTIONS = Object.keys(POLYGONS) as Direction[];
  */
 function paintedCorners(props: Record<string, string>): string[] {
   const widthOf = (side: string) => Number.parseFloat(props[`border-${side}`] ?? '0') || 0;
-  const [top, right, bottom, left] = ['top', 'right', 'bottom', 'left'].map(widthOf) as [
-    number,
-    number,
-    number,
-    number,
-  ];
+  const top = widthOf('top');
+  const right = widthOf('right');
+  const bottom = widthOf('bottom');
+  const left = widthOf('left');
   const W = left + right;
   const H = top + bottom;
   const inner: [number, number] = [left, top];

@@ -172,7 +172,8 @@ describe('parseAmount', () => {
       parseAmount('12a', 'USD', 2);
     } catch (error) {
       expect(error).toBeInstanceOf(ToolError);
-      expect((error as ToolError).detail).toContain('1,250.75');
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.detail).toContain('1,250.75');
     }
   });
 });

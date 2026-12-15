@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultValues } from '@/lib/fields';
-import type { ToolError } from '@/lib/errors';
+import { ToolError } from '@/lib/errors';
 import {
   MAX_ENTRIES,
   buildInvoice,
@@ -52,7 +52,8 @@ const problem = (text: string) => {
   try {
     parseEntries(text, 'ymd', 2);
   } catch (error) {
-    return [(error as ToolError).message, (error as ToolError).detail];
+    if (!(error instanceof ToolError)) throw error;
+    return [error.message, error.detail];
   }
   return null;
 };

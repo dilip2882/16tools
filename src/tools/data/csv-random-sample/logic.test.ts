@@ -111,13 +111,14 @@ describe('sampleCsv', () => {
 
 describe('allocate', () => {
   it('always sums to the total and never exceeds a group', () => {
-    for (const [sizes, total] of [
+    const cases: [number[], number][] = [
       [[5, 4, 3], 6],
       [[1, 1, 1], 2],
       [[100, 1], 3],
       [[7], 7],
       [[3, 0, 2], 5],
-    ] as [number[], number][]) {
+    ];
+    for (const [sizes, total] of cases) {
       const quotas = allocate(sizes, total);
       expect(quotas.reduce((a, b) => a + b, 0)).toBe(total);
       quotas.forEach((quota, index) => expect(quota).toBeLessThanOrEqual(sizes[index] ?? 0));

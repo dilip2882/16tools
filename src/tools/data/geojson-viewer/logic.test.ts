@@ -163,7 +163,7 @@ describe('parseGeoJson: valid input', () => {
       ['__proto__', '{"x":1}'],
       ['constructor', 'c'],
     ]);
-    expect(({} as Record<string, unknown>).x).toBeUndefined();
+    expect('x' in {}).toBe(false);
   });
 
   it('handles many features quickly', () => {
@@ -297,7 +297,8 @@ describe('parseGeoJson: problems', () => {
     try {
       outcome = parseGeoJson(text).issues[0]?.message ?? '';
     } catch (error) {
-      outcome = (error as Error).message;
+      if (!(error instanceof Error)) throw error;
+      outcome = error.message;
     }
     expect([s.badPosition, s.notJson]).toContain(outcome);
   });

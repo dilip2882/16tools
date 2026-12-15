@@ -22,7 +22,9 @@ const hueGap = (a: number, b: number) => {
 
 describe('harmonies', () => {
   it('keeps the base color exactly as the first color', () => {
-    for (const harmony of Object.keys(HUE_TURNS) as (keyof typeof HUE_TURNS)[]) {
+    // SAFETY: Object.keys(HUE_TURNS) lists exactly the harmony names.
+    const harmonies = Object.keys(HUE_TURNS) as (keyof typeof HUE_TURNS)[];
+    for (const harmony of harmonies) {
       const palette = buildPalette({ ...base, harmony });
       expect(palette.colors[0]!.hex).toBe('#0b7c78');
       expect(palette.colors).toHaveLength(HUE_TURNS[harmony].length);
@@ -121,13 +123,12 @@ describe('exports', () => {
   });
 
   it('writes JSON with DEFAULT and steps, or flat without scales', () => {
-    const json = JSON.parse(toJson(palette)) as Record<string, Record<string, string>>;
+    const json: Record<string, Record<string, string>> = JSON.parse(toJson(palette));
     expect(json['brand-1']!.DEFAULT).toBe('#0b7c78');
     expect(Object.keys(json['brand-2']!)).toHaveLength(12);
-    const flat = JSON.parse(toJson(buildPalette({ ...base, scales: false }))) as Record<
-      string,
-      string
-    >;
+    const flat: Record<string, string> = JSON.parse(
+      toJson(buildPalette({ ...base, scales: false })),
+    );
     expect(flat).toEqual({
       'brand-1': '#0b7c78',
       'brand-2': expect.stringMatching(/^#[0-9a-f]{6}$/),

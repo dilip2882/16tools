@@ -4,7 +4,7 @@ import { defaultValues } from '@/lib/fields';
 import { buildRequest, generateCurl, multilineOrNull, readHeaders } from './logic';
 import { fields, type CurlGeneratorOptions } from './options';
 
-const defaults = defaultValues(fields) as CurlGeneratorOptions;
+const defaults = defaultValues(fields);
 
 function options(changes: Partial<CurlGeneratorOptions>): CurlGeneratorOptions {
   return { ...defaults, ...changes };
@@ -14,7 +14,8 @@ function messageOf(run: () => unknown): string {
   try {
     run();
   } catch (error) {
-    return (error as Error).message;
+    if (!(error instanceof Error)) throw error;
+    return error.message;
   }
   throw new Error('expected an error');
 }

@@ -3,7 +3,7 @@ import { defaultValues, isVisible, parseValues } from '@/lib/fields';
 import { formatMeasure, measure, shapeReadout, solveCircle, type MeasureKey } from './logic';
 import { fields, SHAPES_2D, SHAPES_3D, type Options } from './options';
 
-const base = defaultValues(fields) as Options;
+const base = defaultValues(fields);
 const figures = (values: Partial<Options>) => {
   const out: Partial<Record<MeasureKey, number>> = {};
   for (const figure of measure({ ...base, ...values })) out[figure.key] = figure.value;
@@ -163,7 +163,7 @@ describe('errors', () => {
     for (const shape of [...SHAPES_2D, ...SHAPES_3D]) {
       const readout = shapeReadout({ ...base, shape });
       expect(readout.summary?.text, shape).toMatch(
-        SHAPES_3D.includes(shape as never) ? /volume/ : /area/,
+        SHAPES_3D.some((candidate) => candidate === shape) ? /volume/ : /area/,
       );
     }
   });

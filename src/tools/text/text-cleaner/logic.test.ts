@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { defaultValues } from '@/lib/fields';
 import { fields, type Options } from './options';
 import { cleanText, secureRandomInt, shuffle } from './logic';
 
@@ -13,9 +14,7 @@ const NONE: Options = {
   order: 'keep',
 };
 
-const DEFAULTS = Object.fromEntries(
-  Object.entries(fields).map(([name, f]) => [name, f.default]),
-) as Options;
+const DEFAULTS = defaultValues(fields);
 
 const run = (text: string, options: Partial<Options>) =>
   cleanText(text, { ...NONE, ...options }, undefined, 'en').output;

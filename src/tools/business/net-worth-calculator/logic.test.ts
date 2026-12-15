@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ToolError } from '@/lib/errors';
+import { defaultValues } from '@/lib/fields';
 import { bars, netWorth, netWorthReadout } from './logic';
 import { fields, type Inputs } from './options';
 import { s } from './strings';
 
-const defaults = Object.fromEntries(
-  Object.entries(fields).map(([key, f]) => [key, f.default]),
-) as Inputs;
+const defaults = defaultValues(fields);
 
 const zero: Inputs = {
   cash: 0,
@@ -27,7 +26,8 @@ const message = (run: () => unknown) => {
     run();
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    return (error as Error).message;
+    if (!(error instanceof Error)) throw error;
+    return error.message;
   }
   throw new Error('expected a ToolError');
 };

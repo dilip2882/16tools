@@ -18,11 +18,10 @@ import {
   searchEmoji,
   withTone,
   type Emoji,
-  type EmojiData,
 } from './logic';
 import { s } from './strings';
 
-const catalog = buildCatalog(data as EmojiData);
+const catalog = buildCatalog(data);
 
 function find(char: string): Emoji {
   const emoji = catalog.emoji.find((entry) => entry.char === char);
@@ -99,6 +98,7 @@ describe('buildCatalog', () => {
   });
 
   it('skips malformed records', () => {
+    // SAFETY: deliberately malformed input for the test.
     const odd = buildCatalog({
       '😀': {
         name: 'grinning face',
@@ -107,9 +107,9 @@ describe('buildCatalog', () => {
         emoji_version: '1.0',
         skin_tone_support: false,
       },
-      x: null as unknown as EmojiData[string],
-      y: { name: 3 } as unknown as EmojiData[string],
-    });
+      x: null,
+      y: { name: 3 },
+    } as never);
     expect(names(odd.emoji)).toEqual(['grinning face']);
   });
 

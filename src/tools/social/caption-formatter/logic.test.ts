@@ -5,7 +5,7 @@ import { countInlineHashtags, FILLERS, formatCaption, isBlankLine, transform } f
 import { fields, type Options } from './options';
 import { s } from './strings';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const opts = (patch: Partial<Options> = {}): Options => ({ ...defaults, ...patch });
 const B = '⠀';
 
@@ -21,6 +21,7 @@ describe('formatCaption', () => {
 
   it('uses the chosen filler', () => {
     for (const [filler, char] of Object.entries(FILLERS)) {
+      // SAFETY: keys of FILLERS are the filler options.
       expect(formatCaption('a\n\nb', opts({ filler: filler as Options['filler'] })).output).toBe(
         `a\n${char}\nb`,
       );

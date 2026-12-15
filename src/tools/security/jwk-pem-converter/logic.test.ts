@@ -1,6 +1,7 @@
 import { createHash, generateKeyPairSync, type KeyObject } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { ToolError } from '@/lib/errors';
+import { isString } from '@/lib/guards';
 import {
   oid,
   readOne,
@@ -42,8 +43,11 @@ function pairs() {
 }
 const KEYS = pairs();
 
-const pem = (key: KeyObject, type: 'spki' | 'pkcs8' | 'pkcs1' | 'sec1') =>
-  (key.export({ type, format: 'pem' }) as string).trim();
+const pem = (key: KeyObject, type: 'spki' | 'pkcs8' | 'pkcs1' | 'sec1') => {
+  const exported = key.export({ type, format: 'pem' });
+  if (!isString(exported)) throw new Error('expected a PEM string');
+  return exported.trim();
+};
 const jwkOf = (key: KeyObject) => key.export({ format: 'jwk' });
 const json = (value: Parameters<typeof JSON.stringify>[0]) => JSON.stringify(value);
 
@@ -92,7 +96,7 @@ describe('JWK to PEM matches OpenSSL byte for byte', () => {
   it('handles a 4096-bit RSA key', async () => {
     const big = generateKeyPairSync('rsa', { modulusLength: 4096 });
     expect(await out(json(jwkOf(big.privateKey)))).toBe(pem(big.privateKey, 'pkcs8'));
-    const back = JSON.parse(await out(pem(big.privateKey, 'pkcs1'))) as Record<string, string>;
+    const back: Record<string, string> = JSON.parse(await out(pem(big.privateKey, 'pkcs1')));
     expect(back).toEqual(expect.objectContaining(jwkOf(big.privateKey)));
     // Finding two 2048-bit primes takes a random, often long time, more so on a busy machine.
   }, 120_000);
@@ -145,7 +149,7 @@ describe('PEM to JWK matches OpenSSL', () => {
   it('writes the public part only, and a JWK Set for several blocks', async () => {
     const text = `${pem(KEYS['P-256']!.privateKey, 'pkcs8')}\n${pem(KEYS.x25519!.privateKey, 'pkcs8')}`;
     const result = await convert(text, { ...PKCS8, publicOnly: true });
-    const parsed = JSON.parse(result.output) as { keys: object[] };
+    const parsed: { keys: object[] } = JSON.parse(result.output);
     expect(parsed.keys.map(sorted)).toEqual([
       sorted(jwkOf(KEYS['P-256']!.publicKey)),
       sorted(jwkOf(KEYS.x25519!.publicKey)),
@@ -158,11 +162,9 @@ describe('PEM to JWK matches OpenSSL', () => {
     const jwk = jwkOf(KEYS.rsa!.publicKey);
     const canonical = `{"e":"${jwk.e}","kty":"RSA","n":"${jwk.n}"}`;
     const expected = createHash('sha256').update(canonical).digest('base64url');
-    const parsed = JSON.parse(
+    const parsed: { kid: string } = JSON.parse(
       await out(pem(KEYS.rsa!.privateKey, 'pkcs8'), { ...PKCS8, kid: true }),
-    ) as {
-      kid: string;
-    };
+    );
     expect(parsed.kid).toBe(expected);
     const ec = jwkOf(KEYS['P-256']!.publicKey);
     const ecCanonical = `{"crv":"P-256","kty":"EC","x":"${ec.x}","y":"${ec.y}"}`;
@@ -180,9 +182,9 @@ describe('PEM to JWK matches OpenSSL', () => {
     });
     try {
       expect(await thumbprint(keyFromJwk({ ...jwk }))).toBe(expected);
-      const parsed = JSON.parse(
+      const parsed: { kid: string } = JSON.parse(
         await out(pem(KEYS.rsa!.publicKey, 'spki'), { ...PKCS8, kid: true }),
-      ) as { kid: string };
+      );
       expect(parsed.kid).toBe(expected);
     } finally {
       vi.unstubAllGlobals();
@@ -192,7 +194,9 @@ describe('PEM to JWK matches OpenSSL', () => {
   it('computes the public half when a private key was stored without it', async () => {
     const ed = jwkOf(KEYS.ed25519!.privateKey);
     // Node writes Ed25519 PKCS #8 without the public key, so the converter must compute it.
-    const fromPem = JSON.parse(await out(pem(KEYS.ed25519!.privateKey, 'pkcs8'))) as { x: string };
+    const fromPem: { x: string } = JSON.parse(
+      await out(pem(KEYS.ed25519!.privateKey, 'pkcs8')),
+    );
     expect(fromPem.x).toBe(ed.x);
     const ec = jwkOf(KEYS['P-256']!.privateKey);
     const bare = sequence(
@@ -200,7 +204,7 @@ describe('PEM to JWK matches OpenSSL', () => {
       octetString(Buffer.from(ec.d!, 'base64url')),
       tlv(0xa0, oid('1.2.840.10045.3.1.7')),
     );
-    const parsed = JSON.parse(await out(armor('EC PRIVATE KEY', bare))) as { x: string; y: string };
+    const parsed: { x: string; y: string } = JSON.parse(await out(armor('EC PRIVATE KEY', bare)));
     expect([parsed.x, parsed.y]).toEqual([ec.x, ec.y]);
   });
 
@@ -237,7 +241,9 @@ describe('PEM to JWK matches OpenSSL', () => {
 
   it('accepts Windows line endings and text around the block', async () => {
     const block = pem(KEYS.rsa!.publicKey, 'spki').replaceAll('\n', '\r\n');
-    const parsed = JSON.parse(await out(`Here is my key:\r\n${block}\r\nThanks`)) as { n: string };
+    const parsed: { n: string } = JSON.parse(
+      await out(`Here is my key:\r\n${block}\r\nThanks`),
+    );
     expect(parsed.n).toBe(jwkOf(KEYS.rsa!.publicKey).n);
   });
 });

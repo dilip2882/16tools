@@ -287,7 +287,9 @@ describe('lowContrast', () => {
   });
 
   it('passes every palette on the background it is meant for, and a transparent one', () => {
-    for (const palette of Object.keys(PALETTES) as (keyof typeof PALETTES)[]) {
+    // SAFETY: Object.keys(PALETTES) lists exactly the palette names.
+    const palettes = Object.keys(PALETTES) as (keyof typeof PALETTES)[];
+    for (const palette of palettes) {
       const background = palette === 'chalk' ? '#111111' : '#ffffff';
       expect(lowContrast(palette, background), palette).toBe(false);
     }

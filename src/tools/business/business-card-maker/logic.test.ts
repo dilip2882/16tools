@@ -1,5 +1,5 @@
 import { deflateSync } from 'node:zlib';
-import { PDFDocument, PDFName, PDFArray, type PDFNumber } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFArray, PDFNumber } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { encodeQr } from '@/engines/qr-matrix';
 import { defaultValues } from '@/lib/fields';
@@ -18,11 +18,11 @@ import {
   type DrawOp,
   type Measure,
 } from './logic';
-import { fields, type Options } from './options';
+import { fields } from './options';
 import { buildCardPdf } from './pdf';
 import { s } from './strings';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 /** A rough stand-in for real fonts: every character is 0.55 em wide. */
 const measure: Measure = (text, size) => Array.from(text).length * size * 0.55;
 
@@ -286,7 +286,10 @@ function tinyPng(): Uint8Array {
 
 function boxOf(page: ReturnType<PDFDocument['getPage']>, name: string): number[] {
   const array = page.node.lookup(PDFName.of(name), PDFArray);
-  return array.asArray().map((item) => (item as PDFNumber).asNumber());
+  return array.asArray().map((item) => {
+    if (!(item instanceof PDFNumber)) throw new Error('expected a PDF number');
+    return item.asNumber();
+  });
 }
 
 describe('buildCardPdf', () => {

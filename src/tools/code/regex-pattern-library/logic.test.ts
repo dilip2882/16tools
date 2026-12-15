@@ -110,10 +110,9 @@ describe('the catalog', () => {
     }
   });
 
-  for (const [id, { valid, invalid }] of Object.entries(cases) as [
-    PatternId,
-    (typeof cases)[PatternId],
-  ][]) {
+  // SAFETY: Object.entries(cases) lists exactly the PatternId entries.
+  const caseEntries = Object.entries(cases) as [PatternId, (typeof cases)[PatternId]][];
+  for (const [id, { valid, invalid }] of caseEntries) {
     it(`${id}: accepts what it should and rejects what it should not`, () => {
       for (const value of valid) expect(isWholeMatch(id, value), `${id} ${value}`).toBe(true);
       for (const value of invalid) expect(isWholeMatch(id, value), `${id} ${value}`).toBe(false);
@@ -137,7 +136,9 @@ describe('the catalog', () => {
     ['', 'https://a', ''],
     ['', 'a@a.', ''],
   ];
-  for (const id of Object.keys(PATTERNS) as PatternId[]) {
+  // SAFETY: Object.keys(PATTERNS) lists exactly the pattern ids.
+  const patternIds = Object.keys(PATTERNS) as PatternId[];
+  for (const id of patternIds) {
     it(
       `${id}: takes time in proportion to the length of hostile input`,
       () => {

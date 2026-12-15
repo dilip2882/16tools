@@ -193,8 +193,9 @@ describe('edge cases', () => {
       error = caughtError;
     }
     expect(error).toBeInstanceOf(ToolError);
-    expect((error as ToolError).message).toMatch(/^Quantity “1\.2\.3” is not a number/);
-    expect((error as ToolError).detail).toBe('On line 3.');
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.message).toMatch(/^Quantity “1\.2\.3” is not a number/);
+    expect(error.detail).toBe('On line 3.');
   });
 
   it('handles the full 200 lines', () => {

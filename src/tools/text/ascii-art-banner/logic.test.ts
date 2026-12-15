@@ -133,6 +133,7 @@ describe('makeBanner with real fonts', () => {
           .map((row) => row.trimEnd());
         while (rows[0] === '') rows.shift();
         while (rows.at(-1) === '') rows.pop();
+        // SAFETY: keys of layouts are the layout options.
         const banner = await makeBanner(
           'Hi!',
           options({ font, layout: layout as Options['layout'], wrap: false }),

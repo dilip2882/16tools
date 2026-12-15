@@ -65,7 +65,7 @@ describe('JavaScript', () => {
     expect(escapeRegex('', { ...js, form: 'literal' })).toBe('/(?:)/');
     const asString = escapeRegex('say "hi". \\ ok', { ...js, form: 'string' });
     expect(asString).toBe(String.raw`"say \"hi\"\\. \\\\ ok"`);
-    expect(new RegExp(JSON.parse(asString) as string).test('say "hi". \\ ok')).toBe(true);
+    expect(new RegExp(JSON.parse(asString)).test('say "hi". \\ ok')).toBe(true);
     // The literal form is valid source code that evaluates to a working regex.
     const literal = escapeRegex('x/\u2028y', { ...js, form: 'literal' });
     const [, body] = /^\/(.*)\/$/s.exec(literal) ?? [];

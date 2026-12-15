@@ -122,7 +122,7 @@ describe('catalogue', () => {
 
   it('has a field for every template plus custom', () => {
     expect(Object.keys(fields)).toHaveLength(TEMPLATES.length + 1);
-    const defaults = defaultValues(fields) as Record<string, unknown>;
+    const defaults: Record<string, unknown> = defaultValues(fields);
     expect(TEMPLATES.filter((template) => defaults[template.id] === true).map((t) => t.id)).toEqual(
       ['node', 'vscode', 'macos', 'env'],
     );

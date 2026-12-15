@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ToolError } from '@/lib/errors';
 import { xmlToJson } from '@/engines/xml-json';
 import { convert } from './logic';
 import type { Options } from './options';
@@ -109,8 +110,9 @@ describe('convert', () => {
     try {
       convert('{\n  "a": 1,\n}', defaults);
     } catch (error) {
-      expect((error as Error).message).toBe('That is not valid JSON.');
-      detail = (error as { detail?: string }).detail;
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.message).toBe('That is not valid JSON.');
+      detail = error.detail;
     }
     expect(detail).toBe('Line 2, column 9.');
     expect(() => convert('{"a":1,"b":2}', { ...defaults, root: 'my root' })).toThrow(

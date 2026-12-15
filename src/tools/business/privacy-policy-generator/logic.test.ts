@@ -10,10 +10,10 @@ import {
   toPlainText,
   type Policy,
 } from './logic';
-import { fields, type Options } from './options';
+import { fields } from './options';
 import { s } from './strings';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const today = new Date(2026, 11, 5);
 
 function headings(policy: Policy): string[] {

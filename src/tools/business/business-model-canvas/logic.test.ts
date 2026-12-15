@@ -30,7 +30,8 @@ function errorOf(run: () => unknown): string {
     run();
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    return (error as Error).message;
+    if (!(error instanceof Error)) throw error;
+    return error.message;
   }
   throw new Error('expected a ToolError');
 }

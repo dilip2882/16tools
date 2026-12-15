@@ -31,7 +31,6 @@ import {
   toRgba,
   usedColors,
   withActivePixels,
-  type Cell,
   type Drawing,
 } from './logic';
 import { PALETTES, SAMPLE_ROWS, sampleDrawing } from './palettes';
@@ -56,7 +55,8 @@ function messageOf(run: () => unknown): string {
     run();
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    return (error as Error).message;
+    if (!(error instanceof Error)) throw error;
+    return error.message;
   }
   throw new Error('expected a ToolError');
 }
@@ -94,7 +94,9 @@ describe('lineCells', () => {
     expect(forward[0]).toEqual([0, 0]);
     expect(forward.at(-1)).toEqual([7, 2]);
     for (let i = 1; i < forward.length; i += 1) {
-      const [a, b] = [forward[i - 1] as Cell, forward[i] as Cell];
+      const a = forward[i - 1];
+      const b = forward[i];
+      if (!a || !b) throw new Error('missing adjacent cells');
       expect(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]))).toBe(1);
     }
     expect(lineCells([7, 2], [0, 0])).toHaveLength(8);

@@ -128,7 +128,8 @@ describe('optimizeSvg errors', () => {
     try {
       resultFromOutcome(outcome);
     } catch (error) {
-      expect((error as ToolError).detail).toMatch(/^Line 1, column/);
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.detail).toMatch(/^Line 1, column/);
     }
     const good = await optimizeInWorker(`<svg ${NS}/>`, defaults);
     expect(resultFromOutcome(good).output).toBe(`<svg ${NS}/>`);

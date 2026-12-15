@@ -110,11 +110,11 @@ describe('minifyJavaScript', () => {
       output,
     );
     expect(match).not.toBeNull();
-    const map = JSON.parse(Buffer.from(match?.[1] ?? '', 'base64').toString('utf8')) as {
+    const map: {
       version: number;
       sources: string[];
       sourcesContent: string[];
-    };
+    } = JSON.parse(Buffer.from(match?.[1] ?? '', 'base64').toString('utf8'));
     expect(map.version).toBe(3);
     expect(map.sources).toEqual(['script.js']);
     expect(map.sourcesContent).toEqual([program]);
@@ -122,7 +122,7 @@ describe('minifyJavaScript', () => {
 
   it('shows the map itself in map-file mode, with a note on where it goes', async () => {
     const result = await minifyJavaScript(program, { ...defaults, sourceMap: 'file' });
-    const map = JSON.parse(result.output) as { version: number; file: string; mappings: string };
+    const map: { version: number; file: string; mappings: string } = JSON.parse(result.output);
     expect(map.version).toBe(3);
     expect(map.file).toBe('script.min.js');
     expect(map.mappings.length).toBeGreaterThan(0);

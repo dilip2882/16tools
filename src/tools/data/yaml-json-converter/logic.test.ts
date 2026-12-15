@@ -234,7 +234,8 @@ describe('errors and hostile input', () => {
       { length: 20_000 },
       (_, index) => `- id: ${index}\n  name: item ${index}`,
     ).join('\n');
-    const parsed = (await json(rows)) as unknown[];
+    const parsed = await json(rows);
+    if (!Array.isArray(parsed)) throw new Error('expected a list');
     expect(parsed).toHaveLength(20_000);
     expect(parsed[19_999]).toEqual({ id: 19_999, name: 'item 19999' });
   });

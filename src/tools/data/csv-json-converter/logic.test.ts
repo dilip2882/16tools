@@ -144,7 +144,7 @@ describe('csvToJson', () => {
     const result = await csvToJson('__proto__,b\nx,y', toJson);
     expect(result.output).toBe('[\n  {\n    "__proto__": "x",\n    "b": "y"\n  }\n]');
     expect(result.summary).toBe('1 row and 2 columns converted, comma-separated.');
-    const [record] = JSON.parse(result.output) as Record<string, unknown>[];
+    const [record]: Record<string, unknown>[] = JSON.parse(result.output);
     expect(Object.entries(record ?? {})).toEqual([
       ['__proto__', 'x'],
       ['b', 'y'],
@@ -389,7 +389,16 @@ describe('jsonToCsv', () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
       return seed / 2 ** 32;
     };
-    const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)] as T;
+    const pick = <T>(items: readonly T[]): T => {
+      if (items.length === 0) throw new Error('expected a non-empty list');
+      const index = Math.floor(random() * items.length);
+      let current = 0;
+      for (const item of items) {
+        if (current === index) return item;
+        current += 1;
+      }
+      throw new Error('expected an item at the chosen index');
+    };
     const pieces = ['a', 'Z', ' ', '"', '\\', ',', ':', '{', '}', '[', ']', '\n', '\t', '\r'];
     pieces.push('é', '😀', '/', "'", '\u2028', '0');
     const text = (longest: number) =>

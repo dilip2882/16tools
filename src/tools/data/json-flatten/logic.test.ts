@@ -179,7 +179,7 @@ describe('round trips', () => {
     const value = Array.from({ length: 5000 }, (_, i) => ({ id: i, nested: { tags: [i, i + 1] } }));
     const doc = JSON.stringify(value);
     const flat = run(doc);
-    expect(Object.keys(JSON.parse(flat.output) as object)).toHaveLength(15000);
+    expect(Object.keys(JSON.parse(flat.output))).toHaveLength(15000);
     expect(compact(run(flat.output, { direction: 'unflatten' }).output)).toBe(doc);
   });
 });

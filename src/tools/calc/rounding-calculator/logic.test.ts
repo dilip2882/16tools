@@ -58,6 +58,7 @@ describe('roundToInteger', () => {
   for (const [input, expected] of Object.entries(table)) {
     it(`rounds ${input} like the reference table`, () => {
       for (const [rule, value] of Object.entries(expected)) {
+        // SAFETY: keys of expected are the rounding rules.
         expect(integer(input, rule as Rule)).toBe(value);
       }
     });

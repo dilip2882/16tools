@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ToolError } from '@/lib/errors';
 import { writeWorkbook, type SheetTable } from '@/engines/spreadsheet-workbook';
 import { csvName, encodeText, selectSheets, sheetToCsv, workbookToCsv } from './logic';
 import type { Options } from './options';
@@ -78,7 +79,8 @@ describe('selectSheets', () => {
     try {
       selectSheets(sheets, { ...named, sheet: 'x' });
     } catch (error) {
-      expect((error as { detail?: string }).detail).toBe(
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.detail).toBe(
         'Its sheets are: “Sales”, “Hidden”, “Notes”.',
       );
     }

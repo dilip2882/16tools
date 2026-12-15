@@ -78,7 +78,7 @@ describe('stripHtml', () => {
 
   it('never runs scripts or event handlers', () => {
     const spy = vi.fn();
-    (globalThis as unknown as { hit: () => void }).hit = spy;
+    Object.assign(globalThis, { hit: spy });
     strip('<img src=x onerror="hit()"><script>hit()</script><svg onload="hit()"></svg>text');
     expect(spy).not.toHaveBeenCalled();
   });
@@ -129,7 +129,7 @@ const page = (links: number) => {
 describe('review probes', () => {
   it('never runs scripts or event handlers', () => {
     const spy = vi.fn();
-    (globalThis as unknown as { probeHook: () => void }).probeHook = spy;
+    Object.assign(globalThis, { probeHook: spy });
     expect(strip('<img src=x onerror="probeHook()"><script>probeHook()</script><p>ok</p>')).toBe(
       'ok',
     );

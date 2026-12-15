@@ -121,7 +121,8 @@ const message = (options: Partial<Options>) => {
     prepare({ ...defaults, ...options });
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    return (error as ToolError).message;
+    if (!(error instanceof ToolError)) throw error;
+    return error.message;
   }
   return undefined;
 };

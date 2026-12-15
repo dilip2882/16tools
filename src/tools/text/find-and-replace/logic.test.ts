@@ -121,8 +121,9 @@ describe('regular expressions', () => {
       throw new Error('expected a ToolError');
     } catch (error) {
       expect(error).toBeInstanceOf(ToolError);
-      expect((error as ToolError).message).toBe(s.invalidPattern);
-      expect((error as ToolError).detail).toBeTruthy();
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.message).toBe(s.invalidPattern);
+      expect(error.detail).toBeTruthy();
     }
   });
 

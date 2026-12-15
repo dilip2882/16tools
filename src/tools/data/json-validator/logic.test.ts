@@ -28,7 +28,7 @@ describe('validateJson: valid input', () => {
       [s.values, '7'],
       [s.keys, '4'],
       [s.depth, s.levels(2)],
-      [s.size, expect.any(String) as string],
+      [s.size, expect.any(String)],
       [s.lines, '1'],
     ]);
     expect(rowsOf(readout.sections)[s.strings]).toBe('3');

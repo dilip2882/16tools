@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ToolError } from '@/lib/errors';
+import { isNumber } from '@/lib/guards';
 import {
   MAX_ROWS,
   TEMPLATES,
@@ -19,10 +20,7 @@ async function records(
   schema: string,
   options: Partial<Options> = {},
 ): Promise<Record<string, unknown>[]> {
-  return JSON.parse((await generateMock(schema, { ...base, ...options })).output) as Record<
-    string,
-    unknown
-  >[];
+  return JSON.parse((await generateMock(schema, { ...base, ...options })).output);
 }
 
 async function failure(schema: string, options: Partial<Options> = {}): Promise<string> {
@@ -104,7 +102,8 @@ describe('parseSchema', () => {
     try {
       parseSchema('x: banana');
     } catch (error) {
-      expect((error as ToolError).detail).toBe(s.knownTypes(TYPE_NAMES.join(', ')));
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.detail).toBe(s.knownTypes(TYPE_NAMES.join(', ')));
     }
   });
 
@@ -136,9 +135,13 @@ describe('generated values', () => {
       expect(row.username).toMatch(/^[a-z]+[a-z]\d{2,3}$/);
       expect(row.phone).toMatch(/^\(\d{3}\) 555-01\d{2}$/);
       expect(row.postcode).toMatch(/^\d{5}$/);
-      expect(row.latitude as number).toBeGreaterThanOrEqual(-90);
-      expect(row.latitude as number).toBeLessThanOrEqual(90);
-      expect(row.longitude as number).toBeGreaterThanOrEqual(-180);
+      const latitude = row.latitude;
+      if (!isNumber(latitude)) throw new Error('expected a numeric latitude');
+      const longitude = row.longitude;
+      if (!isNumber(longitude)) throw new Error('expected a numeric longitude');
+      expect(latitude).toBeGreaterThanOrEqual(-90);
+      expect(latitude).toBeLessThanOrEqual(90);
+      expect(longitude).toBeGreaterThanOrEqual(-180);
       expect(row.sku).toMatch(/^SKU-[A-Z2-9]{6}$/);
       expect(row.ipv4).toMatch(/^(192\.0\.2|198\.51\.100|203\.0\.113)\.\d{1,3}$/);
       expect(row.color).toMatch(/^#[0-9a-f]{6}$/);
@@ -177,7 +180,11 @@ describe('generated values', () => {
       expect(String(row.t).startsWith('2024-12-31T')).toBe(true);
     }
     const decimals = await records('v: decimal(1, 2, 3)', { rows: 200 });
-    for (const row of decimals) expect(Math.round((row.v as number) * 1000) / 1000).toBe(row.v);
+    for (const row of decimals) {
+      const value = row.v;
+      if (!isNumber(value)) throw new Error('expected a numeric value');
+      expect(Math.round(value * 1000) / 1000).toBe(value);
+    }
   });
 
   it('leaves optional values empty about one time in five', async () => {
@@ -198,7 +205,7 @@ describe('generated values', () => {
   it('uses the template while the schema is empty, and says so', async () => {
     for (const template of ['users', 'orders', 'products', 'addresses'] as const) {
       const result = await generateMock('  ', { ...base, template });
-      const rows = JSON.parse(result.output) as Record<string, unknown>[];
+      const rows: Record<string, unknown>[] = JSON.parse(result.output);
       expect(Object.keys(rows[0] ?? {})).toEqual(
         parseSchema(TEMPLATES[template]).map((c) => c.name),
       );

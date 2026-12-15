@@ -79,7 +79,9 @@ describe('generating', () => {
   });
 
   it('makes IDs of the chosen length from the chosen alphabet', () => {
-    for (const alphabet of Object.keys(ALPHABETS) as (keyof typeof ALPHABETS)[]) {
+    // SAFETY: Object.keys(ALPHABETS) lists exactly the alphabet options.
+    const alphabets = Object.keys(ALPHABETS) as (keyof typeof ALPHABETS)[];
+    for (const alphabet of alphabets) {
       const id = generateId({ ...defaults, alphabet });
       expect(id).toHaveLength(21);
       for (const char of id) expect(ALPHABETS[alphabet]).toContain(char);

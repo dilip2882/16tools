@@ -30,7 +30,8 @@ async function errorOf(run: () => unknown): Promise<string> {
     await run();
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    return (error as Error).message;
+    if (!(error instanceof Error)) throw error;
+    return error.message;
   }
   throw new Error('expected a ToolError');
 }
@@ -50,7 +51,9 @@ describe('sheetGeometry', () => {
   });
 
   it('fits every built-in sheet on its paper', () => {
-    for (const sheet of Object.keys(SHEETS) as (keyof typeof SHEETS)[]) {
+    // SAFETY: Object.keys(SHEETS) lists exactly the sheet presets.
+    const sheets = Object.keys(SHEETS) as (keyof typeof SHEETS)[];
+    for (const sheet of sheets) {
       const geometry = sheetGeometry(opts({ sheet }));
       expect(geometry.left).toBeGreaterThan(0);
       expect(geometry.top).toBeGreaterThanOrEqual(0);

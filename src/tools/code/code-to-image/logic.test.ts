@@ -89,7 +89,9 @@ describe('highlightLines', () => {
 
   it('rebuilds the source exactly in every language', async () => {
     const source = 'if (a < b && c > "d") {\n\treturn \'é😀\'; // <tag>\n}\n';
-    for (const language of Object.keys(LANGUAGE_LOADERS) as (keyof typeof LANGUAGE_LOADERS)[]) {
+    // SAFETY: Object.keys(LANGUAGE_LOADERS) lists exactly the highlighted languages.
+    const languages = Object.keys(LANGUAGE_LOADERS) as (keyof typeof LANGUAGE_LOADERS)[];
+    for (const language of languages) {
       const lines = await highlightLines(source, language);
       expect(lines.map(lineText).join('\n'), language).toBe(source);
     }

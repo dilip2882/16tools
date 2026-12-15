@@ -36,8 +36,9 @@ describe('compileRegex', () => {
       throw new Error('should have thrown');
     } catch (error) {
       expect(error).toBeInstanceOf(ToolError);
-      expect((error as ToolError).detail).not.toContain('(unclosed');
-      expect((error as ToolError).detail?.length).toBeGreaterThan(3);
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.detail).not.toContain('(unclosed');
+      expect(error.detail?.length).toBeGreaterThan(3);
     }
   });
 

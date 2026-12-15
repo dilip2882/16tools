@@ -22,7 +22,7 @@ const measure: Measure = (text, font) => {
 };
 const fixed = (perChar: number) => (text: string) => Array.from(text).length * perChar;
 
-const base = defaultValues(fields) as Options;
+const base = defaultValues(fields);
 const input = (patch: Partial<LayoutInput> = {}): LayoutInput => ({ ...base, ...patch });
 
 describe('wrapText', () => {
@@ -116,8 +116,10 @@ describe('layoutCard', () => {
   });
 
   it('lays out every style at every size', () => {
+    // SAFETY: Object.keys(STYLES) lists exactly the style options.
+    const styles = Object.keys(STYLES) as Options['style'][];
     for (const size of Object.values(SIZES)) {
-      for (const style of Object.keys(STYLES) as Options['style'][]) {
+      for (const style of styles) {
         const layout = layoutCard(size, input({ style }), measure);
         expect(layout.lines.length).toBeGreaterThan(0);
         expect(layout.overflow).toBe(false);

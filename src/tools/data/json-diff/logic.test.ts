@@ -5,15 +5,15 @@ import { compareDocuments, diffJson, MAX_ROWS, preview } from './logic';
 import type { Options } from './options';
 import { s } from './strings';
 
-type Row = [string, string, string?, string?];
+type Row = [string, string, ...string[]];
 
 /** The differences as [kind, path, before, after], compactly. */
 function diff(a: string, b: string, arrays: Options['arrays'] = 'match'): Row[] {
   return diffJson(parseJson(a).value, parseJson(b).value, arrays).changes.map((change) => {
     const row: Row = [change.kind, formatPath(change.path)];
-    if (change.before !== undefined) row[2] = stringifyJson(change.before);
-    if (change.after !== undefined) row[3] = stringifyJson(change.after);
-    return row.filter((cell) => cell !== undefined) as Row;
+    if (change.before !== undefined) row.push(stringifyJson(change.before));
+    if (change.after !== undefined) row.push(stringifyJson(change.after));
+    return row;
   });
 }
 
@@ -100,7 +100,7 @@ describe('diffJson', () => {
     const result = diffJson(parseJson(a).value, parseJson(b).value, 'match');
     expect(result.fellBack).toBe(false);
     expect(result.changes).toEqual([
-      { kind: 'added', path: [50000], after: expect.any(Map) as unknown },
+      { kind: 'added', path: [50000], after: expect.any(Map) },
     ]);
   });
 

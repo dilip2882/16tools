@@ -1,5 +1,5 @@
 import { createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ToolError } from '@/lib/errors';
 import {
   checkComment,
@@ -295,13 +295,17 @@ describe('generated keys (Web Crypto in Node)', () => {
 
 describe('errors', () => {
   it('explains a browser without Ed25519', async () => {
-    const subtle = {
-      generateKey: () => Promise.reject(new DOMException('Unsupported', 'NotSupportedError')),
-    } as unknown as SubtleCrypto;
-    await expect(generateKeyMaterial('ed25519', subtle)).rejects.toThrow(
-      'This browser cannot create Ed25519 keys yet. Update it, or choose ECDSA or RSA, which every current browser supports.',
-    );
-    await expect(generateKeyMaterial('ecdsa-p256', subtle)).rejects.toThrow('Unsupported');
+    const spy = vi
+      .spyOn(globalThis.crypto.subtle, 'generateKey')
+      .mockRejectedValue(new DOMException('Unsupported', 'NotSupportedError'));
+    try {
+      await expect(generateKeyMaterial('ed25519')).rejects.toThrow(
+        'This browser cannot create Ed25519 keys yet. Update it, or choose ECDSA or RSA, which every current browser supports.',
+      );
+      await expect(generateKeyMaterial('ecdsa-p256')).rejects.toThrow('Unsupported');
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('refuses a comment that would break the key line', () => {

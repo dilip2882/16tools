@@ -1,6 +1,7 @@
 import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 import { ToolError } from '@/lib/errors';
+import { isRecord } from '@/lib/guards';
 import {
   composeToDockerRun,
   convert,
@@ -33,6 +34,19 @@ async function asyncFailure(promise: Promise<unknown>): Promise<ToolError> {
 
 const compose = (command: string) => dockerRunToCompose(command).output;
 
+function parseCompose(text: string) {
+  const doc = load(text);
+  if (!isRecord(doc) || !isRecord(doc.services)) {
+    throw new Error('expected a compose document');
+  }
+  const services: Record<string, Record<string, unknown>> = {};
+  for (const [name, service] of Object.entries(doc.services)) {
+    if (!isRecord(service)) throw new Error('expected a service mapping');
+    services[name] = service;
+  }
+  return { services, volumes: doc.volumes, networks: doc.networks };
+}
+
 describe('docker run → Compose', () => {
   it('converts a typical command', () => {
     expect(
@@ -62,11 +76,7 @@ describe('docker run → Compose', () => {
 
   it('produces YAML that parses back to the same values', () => {
     const { output, notes } = dockerRunToCompose(s.sample);
-    const parsed = load(output) as {
-      services: Record<string, Record<string, unknown>>;
-      volumes: unknown;
-      networks: unknown;
-    };
+    const parsed = parseCompose(output);
     expect(parsed.services.web).toEqual({
       image: 'nginx:1.27-alpine',
       container_name: 'web',
@@ -87,11 +97,11 @@ describe('docker run → Compose', () => {
   });
 
   it('reads grouped short flags, attached values and = forms', () => {
-    const parsed = load(
+    const parsed = parseCompose(
       compose(
         'sudo docker container run -dit -p80:80 -eA=1 --name=api --privileged=false alpine sh',
       ),
-    ) as { services: Record<string, Record<string, unknown>> };
+    );
     expect(parsed.services.api).toEqual({
       image: 'alpine',
       container_name: 'api',
@@ -104,11 +114,11 @@ describe('docker run → Compose', () => {
   });
 
   it('handles --mount, host networking, ulimits, logging and healthchecks', () => {
-    const parsed = load(
+    const parsed = parseCompose(
       compose(
         'docker run --mount type=bind,source=./src,target=/app,readonly --mount source=cache,target=/cache --network host --ulimit nofile=1024:2048 --ulimit nproc=64 --log-driver json-file --log-opt max-size=10m --health-retries 3 --stop-timeout 20 --entrypoint /bin/sh node:22 -c "npm start"',
       ),
-    ) as { services: Record<string, Record<string, unknown>>; volumes: unknown };
+    );
     expect(parsed.services.node).toEqual({
       image: 'node:22',
       entrypoint: ['/bin/sh'],
@@ -127,9 +137,9 @@ describe('docker run → Compose', () => {
   });
 
   it('treats a Windows drive path as a bind mount, not a volume named after the drive', () => {
-    const parsed = load(
+    const parsed = parseCompose(
       compose('docker run -v C:\\\\data:/data -v d:/cache:/cache -v store:/store alpine'),
-    ) as { services: Record<string, Record<string, unknown>>; volumes: unknown };
+    );
     expect(parsed.services.alpine?.volumes).toEqual([
       'C:\\data:/data',
       'd:/cache:/cache',
@@ -151,9 +161,9 @@ describe('docker run → Compose', () => {
   });
 
   it('quotes values YAML would misread', () => {
-    const parsed = load(
+    const parsed = parseCompose(
       compose('docker run -e DEBUG=yes -l "note=a: b # c" -e EMPTY= --hostname on img'),
-    ) as { services: Record<string, Record<string, unknown>> };
+    );
     expect(parsed.services.img).toMatchObject({
       environment: ['DEBUG=yes', 'EMPTY='],
       labels: ['note=a: b # c'],
@@ -170,11 +180,11 @@ describe('docker run → Compose', () => {
   });
 
   it('keeps Unicode and keys named __proto__', () => {
-    const parsed = load(compose("docker run -l 'été=☀' --sysctl __proto__=1 img")) as {
-      services: Record<string, Record<string, unknown>>;
-    };
+    const parsed = parseCompose(compose("docker run -l 'été=☀' --sysctl __proto__=1 img"));
     expect(parsed.services.img?.labels).toEqual(['été=☀']);
-    expect(Object.keys(parsed.services.img?.sysctls as object)).toEqual(['__proto__']);
+    const sysctls = parsed.services.img?.sysctls;
+    if (!isRecord(sysctls)) throw new Error('expected sysctls');
+    expect(Object.keys(sysctls)).toEqual(['__proto__']);
   });
 
   it('reports what is wrong with the command', () => {

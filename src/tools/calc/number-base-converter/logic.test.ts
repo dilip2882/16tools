@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ToolError } from '@/lib/errors';
 import { MAX_DIGITS } from './limits';
 import { calculate, formatInBase, parseInBase } from './logic';
 import type { Inputs } from './options';
@@ -58,7 +59,8 @@ describe('parseInBase', () => {
     try {
       parseInBase('z', 20);
     } catch (error) {
-      expect((error as { detail?: string }).detail).toBe(
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.detail).toBe(
         'Base 20 uses the digits 0 to 9 and the letters a to j, in either case.',
       );
     }

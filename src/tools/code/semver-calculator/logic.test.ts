@@ -453,7 +453,10 @@ describe('agreement with npm semver on its own fixtures', () => {
       '1.0.0',
     ];
     for (let i = 1; i < list.length; i++) {
-      expect(compare(P(list[i - 1] as string), P(list[i] as string))).toBe(-1);
+      const previous = list[i - 1];
+      const current = list[i];
+      if (!previous || !current) throw new Error('missing version');
+      expect(compare(P(previous), P(current))).toBe(-1);
     }
   });
 

@@ -18,8 +18,8 @@ import { s } from './strings';
 const FAST = { iterations: 1_000 };
 
 function named(content: (BlobPart | Uint8Array)[], name: string, type = ''): NamedBlob {
-  // Node's Buffer is typed over any ArrayBuffer; Blob accepts it all the same.
-  return Object.assign(new Blob(content as BlobPart[], { type }), { name });
+  const parts = content.map((part) => (part instanceof Uint8Array ? new Uint8Array(part) : part));
+  return Object.assign(new Blob(parts, { type }), { name });
 }
 
 async function bytesOf(blob: Blob): Promise<Buffer> {

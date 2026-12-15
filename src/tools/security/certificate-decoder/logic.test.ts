@@ -19,12 +19,18 @@ import {
   keyText,
   keyUsageNames,
   validityAt,
-  type CertificateReport,
 } from './logic';
 import { s } from './strings';
 
-interface TbsCertificate {
-  encodeTBS(): { toBER(): ArrayBuffer };
+function first<T>(items: readonly T[], what: string): T {
+  const value = items[0];
+  if (value === undefined) throw new Error(`missing ${what}`);
+  return value;
+}
+
+function rowsOf(section: ReadoutSection | undefined) {
+  if (section?.kind !== 'rows') throw new Error('expected a rows section');
+  return section.rows;
 }
 
 const DAY = 86_400_000;
@@ -52,7 +58,9 @@ const RSA: RsaHashedKeyGenParams = {
 const P256: EcKeyGenParams = { name: 'ECDSA', namedCurve: 'P-256' };
 
 async function keyPair(params: KeyParams): Promise<CryptoKeyPair> {
-  return (await crypto.subtle.generateKey(params, true, ['sign', 'verify'])) as CryptoKeyPair;
+  const pair = await crypto.subtle.generateKey(params, true, ['sign', 'verify']);
+  if (!('privateKey' in pair)) throw new Error('expected a key pair');
+  return pair;
 }
 
 interface CertSpec {
@@ -90,10 +98,7 @@ async function makeCertificate(spec: CertSpec): Promise<Uint8Array<ArrayBuffer>>
     : (await signTbs(bytes(0), signer)).algorithm;
   certificate.signature = algorithm;
   certificate.signatureAlgorithm = algorithm;
-  // encodeTBS is protected in the typings; it is how pkijs builds the part that is signed.
-  const tbs = new Uint8Array(
-    (certificate as unknown as TbsCertificate).encodeTBS().toBER(),
-  );
+  const tbs = new Uint8Array(certificate.encodeTBS().toBER());
   const signature = spec.signatureOid
     ? crypto.getRandomValues(new Uint8Array(64))
     : (await signTbs(tbs, signer)).signature;
@@ -205,7 +210,7 @@ describe('decodeCertificates on a chain', () => {
     const { certificates, notes } = await decodeCertificates(pem, NOW);
     expect(notes).toEqual([]);
     expect(certificates).toHaveLength(2);
-    const leaf = certificates[0] as CertificateReport;
+    const leaf = first(certificates, 'leaf');
     const node = new X509Certificate(leafDer);
 
     expect(leaf.index).toBe(1);
@@ -277,7 +282,7 @@ describe('decodeCertificates on a chain', () => {
 
   it('recognises the self-signed authority and its constraints', async () => {
     const { certificates } = await decodeCertificates(derToPem(caDer, 'CERTIFICATE'), NOW);
-    const ca = certificates[0] as CertificateReport;
+    const ca = first(certificates, 'ca');
     expect(ca.selfSigned).toBe('yes');
     expect(ca.serial).toEqual({ hex: '9F01', negative: false });
     expect(ca.publicKey).toEqual({
@@ -301,8 +306,8 @@ describe('decodeCertificates on a chain', () => {
     expect(titles).toContain(s.certificateOf(2, 2, 'Example Issuing CA'));
     expect(readout.sections.at(-1)).toEqual({ kind: 'note', tone: 'info', text: s.trustNote });
 
-    const first = readout.sections[0] as Extract<ReadoutSection, { kind: 'rows' }>;
-    const row = (label: string) => first.rows.find((item) => item.label === label);
+    const rows = rowsOf(readout.sections[0]);
+    const row = (label: string) => rows.find((item) => item.label === label);
     expect(row(s.subject)?.value).toBe('CN=www.example.com,O=Zoë & Co\\, Ltd,C=NZ');
     expect(row(s.issuer)?.value).toBe('CN=Example Issuing CA,O=Example Trust,C=NZ');
     expect(row(s.serialNumber)?.value).toBe('7A:01:FF');
@@ -400,7 +405,7 @@ describe('unusual certificates', () => {
       version: 0,
     });
     const { certificates } = await decodeCertificates(der, NOW);
-    const certificate = certificates[0] as CertificateReport;
+    const certificate = first(certificates, 'certificate');
     expect(certificate.version).toBe(1);
     expect(certificate.extensions).toEqual([]);
     expect(certificate.sans).toBeNull();
@@ -419,15 +424,10 @@ describe('unusual certificates', () => {
       signatureOid: '1.2.643.7.1.1.3.2',
     });
     const { certificates } = await decodeCertificates(der, NOW);
-    const certificate = certificates[0] as CertificateReport;
+    const certificate = first(certificates, 'certificate');
     expect(certificate.signatureAlgorithm).toBe('1.2.643.7.1.1.3.2');
     expect(certificate.selfSigned).toBe('unchecked');
-    const rows = (
-      decodeReadout({ certificates, notes: [] }).sections[0] as Extract<
-        ReadoutSection,
-        { kind: 'rows' }
-      >
-    ).rows;
+    const rows = rowsOf(decodeReadout({ certificates, notes: [] }).sections[0]);
     expect(rows.find((row) => row.label === s.selfSigned)?.value).toBe(
       s.selfSignedUnchecked('1.2.643.7.1.1.3.2'),
     );
@@ -470,7 +470,7 @@ describe('unusual certificates', () => {
       extensions: [await extension('2.5.29.19', true, new asn1js.Utf8String({ value: 'junk' }))],
     });
     const { certificates } = await decodeCertificates(der, NOW);
-    const certificate = certificates[0] as CertificateReport;
+    const certificate = first(certificates, 'certificate');
     expect(certificate.serial).toEqual({ hex: 'FF01', negative: true });
     expect(certificate.basicConstraints).toEqual({ critical: true, value: null });
     const sections = decodeReadout({ certificates, notes: [] }).sections;
@@ -482,11 +482,11 @@ describe('unusual certificates', () => {
         ],
       }),
     );
-    expect(
-      (sections[0] as Extract<ReadoutSection, { kind: 'rows' }>).rows.find(
-        (row) => row.label === s.serialNumber,
-      ),
-    ).toMatchObject({ value: 'FF:01', tone: 'warn', hint: s.negativeSerial });
+    expect(rowsOf(sections[0]).find((row) => row.label === s.serialNumber)).toMatchObject({
+      value: 'FF:01',
+      tone: 'warn',
+      hint: s.negativeSerial,
+    });
   });
 });
 
@@ -637,9 +637,7 @@ async function withTimes(
   );
   certificate.notBefore = new pkijs.Time(notBefore);
   certificate.notAfter = new pkijs.Time(notAfter);
-  const tbs = new Uint8Array(
-    (certificate as unknown as TbsCertificate).encodeTBS().toBER(),
-  );
+  const tbs = new Uint8Array(certificate.encodeTBS().toBER());
   const signed = await signTbs(tbs, key.privateKey);
   certificate.signatureValue = new asn1js.BitString({ valueHex: signed.signature });
   return new Uint8Array(certificate.toSchema(true).toBER());
@@ -658,7 +656,7 @@ describe('review probes', () => {
     expect(new Date(node.validFrom).toISOString()).toBe('2049-12-31T23:59:59.000Z');
     expect(new Date(node.validTo).toISOString()).toBe('2050-01-01T00:00:00.000Z');
     const { certificates } = await decodeCertificates(der, Date.UTC(2049, 11, 31, 23, 59, 59));
-    const certificate = certificates[0] as CertificateReport;
+    const certificate = first(certificates, 'certificate');
     expect(certificate.validity.notBefore.toISOString()).toBe('2049-12-31T23:59:59.000Z');
     expect(certificate.validity.notAfter.toISOString()).toBe('2050-01-01T00:00:00.000Z');
     expect(certificate.validity.status).toBe('current');
@@ -694,15 +692,13 @@ describe('review probes', () => {
     );
     certificate.subject = name;
     certificate.issuer = name;
-    const tbs = new Uint8Array(
-      (certificate as unknown as TbsCertificate).encodeTBS().toBER(),
-    );
+    const tbs = new Uint8Array(certificate.encodeTBS().toBER());
     certificate.signatureValue = new asn1js.BitString({
       valueHex: (await signTbs(tbs, key.privateKey)).signature,
     });
     const der = new Uint8Array(certificate.toSchema(true).toBER());
     const result = await decodeCertificates(der, NOW);
-    const report = result.certificates[0] as CertificateReport;
+    const report = first(result.certificates, 'report');
     expect(report.selfSigned).toBe('yes');
     const rows = decodeReadout(result).sections.flatMap((section) =>
       section.kind === 'rows' ? section.rows : [],
@@ -717,9 +713,7 @@ describe('review probes', () => {
       { type: 'OU', value: 'Ops' },
       { type: 'CN', value: 'multi.example' },
     ]);
-    const splitTbs = new Uint8Array(
-      (certificate as unknown as TbsCertificate).encodeTBS().toBER(),
-    );
+    const splitTbs = new Uint8Array(certificate.encodeTBS().toBER());
     certificate.signatureValue = new asn1js.BitString({
       valueHex: (await signTbs(splitTbs, key.privateKey)).signature,
     });
@@ -770,18 +764,22 @@ async function withNotBefore(tagNumber: 23 | 24, text: string): Promise<Uint8Arr
     key: await keyPair(P256),
     subject: [{ type: 'CN', value: 'offset' }],
   });
-  interface Node { valueBlock: { value: Node[] }; idBlock: { tagNumber: number } }
-  const certificate = asn1js.fromBER(der).result as unknown as Node;
-  const tbs = certificate.valueBlock.value[0] as Node;
+  const certificate = asn1js.fromBER(der).result;
+  if (!(certificate instanceof asn1js.Sequence)) throw new Error('expected a certificate sequence');
+  const tbs = certificate.valueBlock.value[0];
+  if (!(tbs instanceof asn1js.Sequence)) throw new Error('expected a TBS sequence');
   const validity = tbs.valueBlock.value.find(
     (node) =>
-      node.valueBlock.value?.length === 2 && node.valueBlock.value[0]?.idBlock.tagNumber === 23,
-  ) as Node;
+      node instanceof asn1js.Sequence &&
+      node.valueBlock.value.length === 2 &&
+      node.valueBlock.value[0]?.idBlock.tagNumber === 23,
+  );
+  if (!(validity instanceof asn1js.Sequence)) throw new Error('expected a validity sequence');
   const Time = tagNumber === 23 ? asn1js.UTCTime : asn1js.GeneralizedTime;
   validity.valueBlock.value[0] = new Time({
     valueHex: new TextEncoder().encode(text).buffer,
-  }) as unknown as Node;
-  return new Uint8Array((certificate as unknown as { toBER(): ArrayBuffer }).toBER());
+  });
+  return new Uint8Array(certificate.toBER());
 }
 
 describe('malformed validity times', () => {

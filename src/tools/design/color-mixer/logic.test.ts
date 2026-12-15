@@ -33,25 +33,23 @@ describe('mixColors: known answers', () => {
   });
 
   it('matches an independent interpolation in every space, at several ratios', () => {
-    const modes = {
-      srgb: 'rgb',
-      linear: 'lrgb',
-      oklab: 'oklab',
-      lab: 'lab',
-      oklch: 'oklch',
-      lch: 'lch',
-    } as const;
+    const modes = [
+      ['srgb', 'rgb'],
+      ['linear', 'lrgb'],
+      ['oklab', 'oklab'],
+      ['lab', 'lab'],
+      ['oklch', 'oklch'],
+      ['lch', 'lch'],
+    ] as const satisfies readonly [Options['space'], string][];
     const pairs = [
       ['#e11d48', '#2563eb'],
       ['#ffcc00', '#00aa88'],
       ['#ff0000', '#00ff00'],
     ] as const;
-    for (const [space, mode] of Object.entries(modes) as [Options['space'], string][]) {
+    for (const [space, mode] of modes) {
       for (const [a, b] of pairs) {
         for (const t of [0.25, 0.5, 0.8]) {
-          const expected = formatHex(
-            converter('rgb')(interpolate([a, b], mode as 'rgb')(t)) as never,
-          );
+          const expected = formatHex(converter('rgb')(interpolate([a, b], mode)(t)));
           const mixed = mixColors(two(a, b, 1 - t, t, space));
           if (!mixed.mapped) expect(mixed.hex, `${space} ${a} ${b} ${t}`).toBe(expected);
         }
@@ -72,7 +70,7 @@ describe('mixColors: known answers', () => {
       weight3: 10,
       space: 'oklab',
     };
-    const expected = formatHex(converter('rgb')(average(colors, 'oklab')) as never);
+    const expected = formatHex(converter('rgb')(average(colors, 'oklab')));
     expect(mixColors(options).hex).toBe(expected);
   });
 });

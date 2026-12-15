@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { ToolError } from '@/lib/errors';
+import { isRecord } from '@/lib/guards';
 import { convert, toJsonText, withoutNulls } from './logic';
 import type { Options } from './options';
 import { s } from './strings';
@@ -90,7 +92,8 @@ describe('TOML to JSON', () => {
     try {
       await convert('a = 1\nb = = 2', toJson);
     } catch (error) {
-      caught = error as { message: string; detail?: string };
+      if (!(error instanceof ToolError)) throw error;
+      caught = error;
     }
     expect(caught?.message).toBe('That is not valid TOML.');
     expect(caught?.detail).toBe('Line 2, column 5: invalid value.');
@@ -161,8 +164,9 @@ describe('JSON to TOML', () => {
     try {
       await convert('{"a": }', toToml);
     } catch (error) {
-      expect((error as Error).message).toBe('That is not valid JSON.');
-      detail = (error as { detail?: string }).detail;
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.message).toBe('That is not valid JSON.');
+      detail = error.detail;
     }
     expect(detail).toBe('Line 1, column 7.');
     const deep = `${'{"a":'.repeat(1100)}1${'}'.repeat(1100)}`;
@@ -181,10 +185,8 @@ describe('helpers', () => {
 
   it('withoutNulls keeps a key called __proto__ as its own key', () => {
     const counts = { nulls: 0, keys: 0 };
-    const value = withoutNulls(JSON.parse('{"__proto__": {"x": 1}}'), counts) as Record<
-      string,
-      unknown
-    >;
+    const value = withoutNulls(JSON.parse('{"__proto__": {"x": 1}}'), counts);
+    if (!isRecord(value)) throw new Error('expected an object');
     expect(Object.keys(value)).toEqual(['__proto__']);
     expect(counts.keys).toBe(2);
   });

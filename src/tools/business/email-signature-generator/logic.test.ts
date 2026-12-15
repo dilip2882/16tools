@@ -14,7 +14,7 @@ import {
 import { fields, type Options } from './options';
 import { s } from './strings';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const blank: Options = {
   ...defaults,
   name: '',

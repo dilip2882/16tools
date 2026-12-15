@@ -12,7 +12,7 @@ import {
 } from './logic';
 import { fields, type Options } from './options';
 
-const base = defaultValues(fields) as Options;
+const base = defaultValues(fields);
 
 describe('points', () => {
   it('uses as many points as the count, bottom layer first', () => {
@@ -79,6 +79,7 @@ describe('size and description', () => {
     expect(
       sizeOf({ ...base, size: 'uhd' }).width * sizeOf({ ...base, size: 'uhd' }).height,
     ).toBeLessThan(16_777_216);
+    // SAFETY: deliberately malformed input for the test.
     expect(sizeOf({ ...base, size: 'bogus' as Options['size'] })).toEqual({
       width: 1920,
       height: 1080,

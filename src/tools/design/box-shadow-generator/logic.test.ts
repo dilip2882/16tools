@@ -57,6 +57,7 @@ describe('box-shadow-generator', () => {
   });
 
   it('falls back to one layer when the count is not a number', () => {
+    // SAFETY: deliberately malformed input for the test.
     expect(shadowLayers({ ...base, layers: 'x' as Options['layers'] })).toHaveLength(1);
   });
 });

@@ -8,6 +8,8 @@ import { boxInsideShape, type WordCount } from './logic';
  * solid box 0.6 em wide per character and 1 em high, honouring the transform
  * (so rotation works), which is all the layout needs to be tested.
  */
+type Matrix = [number, number, number, number, number, number];
+
 class FakeContext {
   font = '10px serif';
   fillStyle = '#000';
@@ -16,8 +18,8 @@ class FakeContext {
   textBaseline = 'alphabetic';
   lineWidth = 1;
   lineJoin = 'miter';
-  private matrix = [1, 0, 0, 1, 0, 0];
-  private stack: number[][] = [];
+  private matrix: Matrix = [1, 0, 0, 1, 0, 0];
+  private stack: Matrix[] = [];
 
   constructor(private readonly canvas: FakeCanvas) {}
 
@@ -31,14 +33,7 @@ class FakeContext {
     this.matrix = [a, b, c, d, e, f];
   }
   private multiply(a: number, b: number, c: number, d: number, e: number, f: number) {
-    const [m0, m1, m2, m3, m4, m5] = this.matrix as [
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-    ];
+    const [m0, m1, m2, m3, m4, m5] = this.matrix;
     this.matrix = [
       m0 * a + m2 * b,
       m1 * a + m3 * b,
@@ -88,7 +83,7 @@ class FakeContext {
     const right = x + half;
     const top = y - this.size * 0.8 - grow;
     const bottom = y + this.size * 0.2 + grow;
-    const [a, b, c, d, e, f] = this.matrix as [number, number, number, number, number, number];
+    const [a, b, c, d, e, f] = this.matrix;
     const corners = [
       [left, top],
       [right, top],
@@ -213,9 +208,9 @@ describe('layoutCloud', () => {
       expect(box.y0).toBeGreaterThanOrEqual(-300);
       expect(box.y1).toBeLessThanOrEqual(300);
     }
-    for (let i = 0; i < boxes.length; i += 1) {
-      for (let j = i + 1; j < boxes.length; j += 1) {
-        expect(overlaps(boxes[i] as Box, boxes[j] as Box)).toBe(false);
+    for (const [i, leftBox] of boxes.entries()) {
+      for (const rightBox of boxes.slice(i + 1)) {
+        expect(overlaps(leftBox, rightBox)).toBe(false);
       }
     }
   });

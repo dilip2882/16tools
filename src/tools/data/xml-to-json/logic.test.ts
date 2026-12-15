@@ -56,7 +56,7 @@ describe('convert', () => {
   it('passes every option to the engine', () => {
     const doc = '<a id="1"> x <b>2</b></a>';
     const out = (options: Partial<Options>) =>
-      JSON.parse(convert(doc, { ...defaults, ...options }).output) as unknown;
+      JSON.parse(convert(doc, { ...defaults, ...options }).output);
     expect(out({})).toEqual({ a: { '@id': '1', b: '2', '#text': 'x' } });
     expect(out({ attributes: 'group' })).toEqual({
       a: { '@attributes': { id: '1' }, b: '2', '#text': 'x' },
@@ -97,7 +97,7 @@ describe('convert', () => {
   it('copes with a large document', () => {
     const items = Array.from({ length: 20_000 }, (_, i) => `<item n="${i}">v${i}</item>`).join('');
     const result = convert(`<list>${items}</list>`, { ...defaults, indent: 'min' });
-    const parsed = JSON.parse(result.output) as { list: { item: unknown[] } };
+    const parsed: { list: { item: unknown[] } } = JSON.parse(result.output);
     expect(parsed.list.item).toHaveLength(20_000);
     expect(parsed.list.item[19_999]).toEqual({ '@n': '19999', '#text': 'v19999' });
   });

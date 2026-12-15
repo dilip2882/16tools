@@ -51,12 +51,7 @@ describe('sizes', () => {
   it('keeps every zone and safe area inside its canvas', () => {
     for (const size of Object.values(SIZES)) {
       const rects = [
-        ...(('safe' in size ? [size.safe] : []) as {
-          x: number;
-          y: number;
-          width: number;
-          height: number;
-        }[]),
+        ...('safe' in size ? [size.safe] : []),
         ...size.guides.flatMap((g) => (g.shape === 'rect' ? [g.rect] : [])),
       ];
       for (const r of rects) {

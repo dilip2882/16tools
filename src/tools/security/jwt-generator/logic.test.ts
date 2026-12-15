@@ -20,15 +20,29 @@ const BASE: Options = {
   privateKey: '',
 };
 
-const pem = (type: 'rsa' | 'ec' | 'ed25519', extra: object = {}) =>
-  generateKeyPairSync(
-    type as 'rsa',
-    {
-      ...extra,
-      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
-      publicKeyEncoding: { type: 'spki', format: 'pem' },
-    } as never,
-  ) as unknown as { privateKey: string; publicKey: string };
+const encoding = {
+  privateKeyEncoding: { type: 'pkcs8' as const, format: 'pem' as const },
+  publicKeyEncoding: { type: 'spki' as const, format: 'pem' as const },
+};
+
+const pem = (
+  type: 'rsa' | 'ec' | 'ed25519',
+  extra: { modulusLength?: number; namedCurve?: 'P-256' | 'P-384' } = {},
+) => {
+  if (type === 'rsa') {
+    return generateKeyPairSync('rsa', {
+      modulusLength: extra.modulusLength ?? 2048,
+      ...encoding,
+    });
+  }
+  if (type === 'ec') {
+    return generateKeyPairSync('ec', {
+      namedCurve: extra.namedCurve ?? 'P-256',
+      ...encoding,
+    });
+  }
+  return generateKeyPairSync('ed25519', encoding);
+};
 
 function b64url(text: string) {
   return Buffer.from(text).toString('base64url');
@@ -103,7 +117,7 @@ describe('buildPayload', () => {
     );
     expect(payload.name).toBe('Zoë 🦊 東京');
     expect(Object.keys(payload)).toContain('__proto__');
-    expect(({} as Record<string, unknown>).admin).toBeUndefined();
+    expect('admin' in {}).toBe(false);
   });
 
   it('treats an empty payload as no claims', () => {
@@ -192,7 +206,7 @@ describe('checkPem', () => {
 });
 
 describe('throwaway keys', () => {
-  it.each(['HS256', 'HS512', 'RS256', 'ES256', 'EdDSA'] as Alg[])(
+  it.each(['HS256', 'HS512', 'RS256', 'ES256', 'EdDSA'] as const)(
     'creates a %s key whose material verifies the token',
     async (alg) => {
       const result = await signJwt({ ...BASE, alg, keySource: 'random' }, NOW, makeThrowawayKey);

@@ -54,6 +54,7 @@ describe('buildPassphrase', () => {
       none: 'bravobravobravo',
     } as const;
     for (const [separator, value] of Object.entries(expected)) {
+      // SAFETY: keys of expected are the separator options.
       const options = { ...base, words: 3, separator: separator as Options['separator'] };
       expect(buildPassphrase(LIST, options, () => 1)).toBe(value);
     }

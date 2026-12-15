@@ -1,5 +1,6 @@
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
+import { isRecord, isString } from '@/lib/guards';
 import { ToolError } from '@/lib/errors';
 import { defaultValues, isVisible } from '@/lib/fields';
 import { generateAxios } from './axios';
@@ -77,7 +78,9 @@ describe('generateFetch', () => {
     const call = await run(generateFetch(base).code);
     expect(call.url).toBe('https://api.example.com/v1/orders');
     expect(call.init?.method).toBe('POST');
-    expect(JSON.parse(call.init?.body as string)).toEqual({
+    const body = call.init?.body;
+    if (!isString(body)) throw new Error('expected a string body');
+    expect(JSON.parse(body)).toEqual({
       item: 'notebook',
       quantity: 2,
       gift: false,
@@ -89,9 +92,9 @@ describe('generateFetch', () => {
     const body = '{"__proto__":{"x":1},"name":"Zoë 👋 it\'s \\"ok\\"\\n","日本":[]}';
     const call = await run(generateFetch(inputs({ body })).code);
     expect(call.init?.body).toBe(JSON.stringify(JSON.parse(body)));
-    expect((call.init?.headers as Record<string, string> | undefined)?.['Authorization']).toBe(
-      'Bearer YOUR_TOKEN',
-    );
+    const headers = call.init?.headers;
+    if (!isRecord(headers)) throw new Error('expected a headers object');
+    expect(headers['Authorization']).toBe('Bearer YOUR_TOKEN');
   });
 
   it('writes a bare call for a plain GET', () => {

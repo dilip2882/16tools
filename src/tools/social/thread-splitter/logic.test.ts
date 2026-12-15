@@ -5,7 +5,7 @@ import { platformRule, splitThread, transform, type SplitOptions } from './logic
 import { fields, type Options } from './options';
 import { s } from './strings';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const opts = (patch: Partial<Options> = {}): Options => ({ ...defaults, ...patch });
 
 const squash = (text: string) => text.replaceAll(/\s+/gu, ' ').trim();

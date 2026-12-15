@@ -1,6 +1,7 @@
 import * as nodeCrypto from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { bytesToHex } from '@/engines/secure-random';
+import { isFunction } from '@/lib/guards';
 import { computeArgon2, hashPassword, verifyPassword } from './compute';
 import {
   constantTimeEqual,
@@ -169,23 +170,12 @@ const REFERENCE_ENCODED = {
   id: '$argon2id$v=19$m=65536,t=2,p=1$c29tZXNhbHQ$CTFhFdXPJO1aFaMaO6Mm5c8y7cJHAph8ArZWb2GRPPc',
 };
 
-/** Node's own Argon2 (OpenSSL), a second implementation to compare with. */
-const nodeArgon2 = (nodeCrypto as { argon2Sync?: unknown }).argon2Sync as
-  | ((
-      algorithm: string,
-      options: {
-        message: string | Uint8Array;
-        nonce: Uint8Array;
-        parallelism: number;
-        tagLength: number;
-        memory: number;
-        passes: number;
-      },
-    ) => Buffer)
-  | undefined;
+const hasNodeArgon2 = 'argon2Sync' in nodeCrypto && isFunction(nodeCrypto.argon2Sync);
 
+/** Node's own Argon2 (OpenSSL), a second implementation to compare with. */
 function independent(password: string, p: Argon2Params): string {
-  if (!nodeArgon2) throw new Error('Node has no Argon2');
+  const nodeArgon2 = 'argon2Sync' in nodeCrypto ? nodeCrypto.argon2Sync : undefined;
+  if (!isFunction(nodeArgon2)) throw new Error('Node has no Argon2');
   return nodeArgon2(p.variant, {
     message: password,
     nonce: p.salt,
@@ -230,7 +220,7 @@ describe('reference vectors', () => {
   });
 });
 
-describe.runIf(nodeArgon2)('agrees with a second implementation', () => {
+describe.runIf(hasNodeArgon2)('agrees with a second implementation', () => {
   it.each<[string, Argon2Params]>([
     ['argon2d', params('argon2d', 3, 1024, 4)],
     ['argon2d with a long tag', params('argon2d', 1, 64, 1, 'saltsalt', 128)],
@@ -566,7 +556,7 @@ describe('hostile and boundary input', () => {
     expect(() => parseEncoded(at.replace('m=262144', 'm=262145'))).toThrow('more than the');
   });
 
-  it.runIf(nodeArgon2)('hashes awkward passwords exactly as given', async () => {
+  it.runIf(hasNodeArgon2)('hashes awkward passwords exactly as given', async () => {
     const p = params('argon2id', 1, 64, 1);
     for (const password of ['a\u0000b', '‮gnp', ' padded ', 'x'.repeat(4096), 'é']) {
       expect(bytesToHex(await computeArgon2(password, p))).toBe(independent(password, p));

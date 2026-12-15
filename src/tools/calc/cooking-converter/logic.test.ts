@@ -45,7 +45,9 @@ describe('convert', () => {
   });
 
   it('round-trips every pair of units for every ingredient', () => {
-    for (const ingredient of Object.keys(GRAMS_PER_CUP) as Options['ingredient'][]) {
+    // SAFETY: Object.keys(GRAMS_PER_CUP) lists exactly the ingredient options.
+    const ingredients = Object.keys(GRAMS_PER_CUP) as Options['ingredient'][];
+    for (const ingredient of ingredients) {
       for (const from of UNITS) {
         for (const to of UNITS) {
           const there = convert(3.7, from, to, ingredient);

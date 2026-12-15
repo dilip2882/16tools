@@ -120,7 +120,9 @@ describe('faq', () => {
     const { data } = buildSchema(base({ type: 'faq', url: '' }));
     expect(data['@type']).toBe('FAQPage');
     expect(data.mainEntity).toHaveLength(2);
-    expect((data.mainEntity as Record<string, unknown>[])[0]).toEqual({
+    const mainEntity = data.mainEntity;
+    if (!Array.isArray(mainEntity)) throw new Error('expected mainEntity to be a list');
+    expect(mainEntity[0]).toEqual({
       '@type': 'Question',
       name: 'Are the mugs dishwasher safe?',
       acceptedAnswer: {

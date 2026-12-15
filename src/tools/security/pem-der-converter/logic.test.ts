@@ -1,6 +1,7 @@
 import { generateKeyPairSync, X509Certificate } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { bytesToBase64 } from '@/engines/base64';
+import { isString } from '@/lib/guards';
 import { MAX_DEPTH, readDer } from './asn1';
 import {
   convert,
@@ -26,8 +27,11 @@ const dsa = generateKeyPairSync('dsa', { modulusLength: 2048, divisorLength: 256
 
 const pem = (key: { export(options: object): string | Buffer }, options: object) =>
   String(key.export({ format: 'pem', ...options }));
-const der = (key: { export(options: object): string | Buffer }, options: object) =>
-  new Uint8Array(key.export({ format: 'der', ...options }) as Buffer);
+const der = (key: { export(options: object): string | Buffer }, options: object) => {
+  const exported = key.export({ format: 'der', ...options });
+  if (isString(exported)) throw new Error('expected DER bytes');
+  return new Uint8Array(exported);
+};
 
 function identityOf(bytes: Uint8Array, hint: string | null = null): Identity {
   return identify(bytes, readDer(bytes), hint);

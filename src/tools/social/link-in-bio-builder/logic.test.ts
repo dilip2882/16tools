@@ -15,7 +15,7 @@ import {
 import { fields, type Options } from './options';
 import { s } from './strings';
 
-const base = defaultValues(fields) as Options;
+const base = defaultValues(fields);
 const opts = (patch: Partial<Options> = {}): Options => ({ ...base, ...patch });
 
 describe('toHref', () => {

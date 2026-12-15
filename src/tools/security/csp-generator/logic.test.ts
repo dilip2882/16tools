@@ -12,7 +12,7 @@ import {
 import { fields, type Options } from './options';
 import { s } from './strings';
 
-const DEFAULTS = defaultValues(fields) as Options;
+const DEFAULTS = defaultValues(fields);
 const build = (changes: Partial<Options> = {}) => ({ ...DEFAULTS, ...changes });
 const check = (policy: string) => evaluate(parsePolicy(policy));
 const texts = (findings: Finding[]) => findings.map((finding) => finding.text);

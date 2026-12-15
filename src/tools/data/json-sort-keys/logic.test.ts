@@ -73,8 +73,8 @@ describe('sortJsonText', () => {
   it('sorts a large document', () => {
     const big = Object.fromEntries(Array.from({ length: 50000 }, (_, i) => [`k${49999 - i}`, i]));
     const { output } = run(JSON.stringify(big), { order: 'natural' });
-    expect(Object.keys(JSON.parse(output) as object)[0]).toBe('k0');
-    expect(Object.keys(JSON.parse(output) as object)[49999]).toBe('k49999');
+    expect(Object.keys(JSON.parse(output))[0]).toBe('k0');
+    expect(Object.keys(JSON.parse(output))[49999]).toBe('k49999');
   });
 
   it('reports invalid JSON', () => {

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ToolError } from '@/lib/errors';
+import { isRecord } from '@/lib/guards';
 import { describeJsonError, findJsonError, formatJson, locate, sortKeysDeep } from './logic';
 
 const pretty = { indent: '2', sortKeys: false } as const;
@@ -33,7 +34,8 @@ const nested = (depth: number) => '['.repeat(depth) + ']'.repeat(depth);
 
 /** Makes the engine behave like one that cannot carry numbers through as raw JSON. */
 function withoutRawJson<T>(run: () => T): T {
-  const target = JSON as unknown as { rawJSON?: unknown };
+  // SAFETY: rawJSON is optional on engines that lack native raw JSON support.
+  const target = JSON as typeof JSON & { rawJSON?: unknown };
   const original = target.rawJSON;
   target.rawJSON = undefined;
   try {
@@ -49,7 +51,7 @@ function withFailingReviver<T>(run: () => T): T {
   vi.spyOn(JSON, 'parse').mockImplementation(
     (text: string, reviver?: Parameters<typeof JSON.parse>[1]) => {
       if (reviver) throw new RangeError(STACK_OVERFLOW);
-      return parse(text) as unknown;
+      return parse(text);
     },
   );
   try {
@@ -157,11 +159,12 @@ describe('sorting keys', () => {
   });
 
   it('keeps "__proto__" keys at every depth and leaves real prototypes alone', () => {
-    const copy = sortKeysDeep(JSON.parse('{"list":[{"b":1,"__proto__":null}]}')) as {
-      list: object[];
-    };
+    const copy = sortKeysDeep(JSON.parse('{"list":[{"b":1,"__proto__":null}]}'));
     expect(JSON.stringify(copy)).toBe('{"list":[{"__proto__":null,"b":1}]}');
-    expect(Object.getPrototypeOf(copy.list[0])).toBe(Object.prototype);
+    if (!isRecord(copy)) throw new Error('expected an object');
+    const list = copy.list;
+    if (!Array.isArray(list)) throw new Error('expected a list');
+    expect(Object.getPrototypeOf(list[0])).toBe(Object.prototype);
   });
 
   it('sorts an object that has a "rawJSON" key like any other', () => {
@@ -256,8 +259,9 @@ describe('deep nesting', () => {
         formatJson('[[1]]', options),
       );
       expect(error).toBeInstanceOf(ToolError);
-      expect((error as ToolError).message).toBe(TOO_DEEP);
-      expect((error as ToolError).detail).toBe(
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.message).toBe(TOO_DEEP);
+      expect(error.detail).toBe(
         'It is valid JSON, but it has more levels of nesting than this browser can process.',
       );
     }
@@ -268,7 +272,8 @@ describe('deep nesting', () => {
     recursion.name = 'InternalError';
     const error = withFailing('stringify', recursion, () => formatJson('[1]', min));
     expect(error).toBeInstanceOf(ToolError);
-    expect((error as ToolError).message).toBe(TOO_DEEP);
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.message).toBe(TOO_DEEP);
 
     const tooLong = new RangeError('Invalid string length');
     expect(withFailing('stringify', tooLong, () => formatJson('[1]', min))).toBe(tooLong);
@@ -278,14 +283,14 @@ describe('deep nesting', () => {
     const overflow = new RangeError(STACK_OVERFLOW);
     const valid = withFailing('parse', overflow, () => formatJson('[[1]]', min));
     expect(valid).toBeInstanceOf(ToolError);
-    expect((valid as ToolError).message).toBe(TOO_DEEP);
+    if (!(valid instanceof ToolError)) throw valid;
+    expect(valid.message).toBe(TOO_DEEP);
 
     const invalid = withFailing('parse', overflow, () => formatJson('[[1,]]', min));
     expect(invalid).toBeInstanceOf(ToolError);
-    expect((invalid as ToolError).message).toBe('That is not valid JSON.');
-    expect((invalid as ToolError).detail).toBe(
-      'Line 1, column 5: trailing comma: remove the comma before ]',
-    );
+    if (!(invalid instanceof ToolError)) throw invalid;
+    expect(invalid.message).toBe('That is not valid JSON.');
+    expect(invalid.detail).toBe('Line 1, column 5: trailing comma: remove the comma before ]');
   });
 
   it('locates syntax errors at any depth', () => {

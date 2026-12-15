@@ -8,9 +8,11 @@ function section<K extends ReadoutSection['kind']>(
   sections: ReadoutSection[],
   kind: K,
 ): Extract<ReadoutSection, { kind: K }> {
-  const found = sections.find((candidate) => candidate.kind === kind);
+  const found = sections.find(
+    (candidate): candidate is Extract<ReadoutSection, { kind: K }> => candidate.kind === kind,
+  );
   if (!found) throw new Error(`no ${kind} section`);
-  return found as Extract<ReadoutSection, { kind: K }>;
+  return found;
 }
 
 describe('xml-validator inspect', () => {

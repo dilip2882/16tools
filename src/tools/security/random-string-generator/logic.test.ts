@@ -42,7 +42,9 @@ describe('built-in sets', () => {
   });
 
   it('produce only their own characters', () => {
-    for (const charset of Object.keys(expected) as (keyof typeof CHARSETS)[]) {
+    // SAFETY: Object.keys(expected) lists exactly the charset keys.
+    const charsets = Object.keys(expected) as (keyof typeof CHARSETS)[];
+    for (const charset of charsets) {
       const value = generateString({ ...base, charset, length: 500 });
       expect(value).toHaveLength(500);
       expect(value).toMatch(expected[charset]);

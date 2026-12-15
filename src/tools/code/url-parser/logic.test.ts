@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { Readout, ReadoutRow } from '@/lib/readout';
+import type { Readout } from '@/lib/readout';
 import { inspectUrl, parseUrl, safeDecode } from './logic';
 import { s } from './strings';
 
 function rows(readout: Readout) {
   const section = readout.sections.find((entry) => entry.kind === 'rows');
   const out: Record<string, string> = {};
-  for (const row of (section?.kind === 'rows' ? section.rows : []) as ReadoutRow[]) {
+  for (const row of section?.kind === 'rows' ? section.rows : []) {
     out[row.label] = row.hint ? `${row.value} | ${row.hint}` : row.value;
   }
   return out;

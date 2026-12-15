@@ -61,10 +61,11 @@ describe('convertDelimiter', () => {
       expect.unreachable();
     } catch (error) {
       expect(error).toBeInstanceOf(ToolError);
-      expect((error as ToolError).message).toBe(
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.message).toBe(
         'A quoted field is never closed, so the rest of the data would end up in one cell.',
       );
-      expect((error as ToolError).detail).toBe(
+      expect(error.detail).toBe(
         'The quote opens on line 2, column 3. Add the closing quote and try again.',
       );
     }

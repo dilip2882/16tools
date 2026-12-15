@@ -92,7 +92,7 @@ describe('output formats', () => {
   });
 
   it('writes JSON tokens that parse back', () => {
-    const parsed = JSON.parse(designTokens(steps)) as Record<string, { $value: string }>;
+    const parsed: Record<string, { $value: string }> = JSON.parse(designTokens(steps));
     expect(Object.keys(parsed)).toEqual(['step-1', 'step-0', 'step-n1']);
     expect(parsed['step-0']).toEqual({ $value: '1rem', $type: 'dimension' });
   });

@@ -91,11 +91,10 @@ describe('readCard', () => {
   });
 
   it('never runs scripts or inline handlers in pasted HTML', () => {
-    const marker = globalThis as { pwned?: boolean };
     readCard(
       '<title>t</title><script>globalThis.pwned = true</script><img src=x onerror="globalThis.pwned = true">',
     );
-    expect(marker.pwned).toBeUndefined();
+    expect('pwned' in globalThis).toBe(false);
   });
 
   it('refuses text with nothing to read', () => {

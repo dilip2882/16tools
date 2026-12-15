@@ -227,7 +227,7 @@ describe('exports', () => {
   });
 
   it('writes JSON with hostile names kept as plain keys', () => {
-    const json = JSON.parse(toJson(palette)) as Record<string, Record<string, string>>;
+    const json: Record<string, Record<string, string>> = JSON.parse(toJson(palette));
     expect(Object.keys(json.light!)).toEqual(['background', '__proto__']);
     expect(json.light!['__proto__']).toBe('#000000');
     expect(Object.getPrototypeOf(json.dark)).toBe(Object.prototype);

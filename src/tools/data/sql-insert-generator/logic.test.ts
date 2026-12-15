@@ -63,10 +63,11 @@ describe('generateInserts', () => {
       expect.unreachable();
     } catch (error) {
       expect(error).toBeInstanceOf(ToolError);
-      expect((error as ToolError).message).toBe(
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.message).toBe(
         '2 column names given, but the widest row has 3 values.',
       );
-      expect((error as ToolError).detail).toBe(
+      expect(error.detail).toBe(
         'List one name per column, or leave the names empty.',
       );
     }

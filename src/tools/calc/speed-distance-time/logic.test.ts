@@ -149,8 +149,12 @@ describe('solveTrip', () => {
   });
 
   it('is consistent whichever quantity is solved', () => {
-    for (const speedUnit of Object.keys(SPEED_IN_MS) as Options['speedUnit'][]) {
-      for (const distanceUnit of Object.keys(DISTANCE_IN_M) as Options['distanceUnit'][]) {
+    // SAFETY: Object.keys(SPEED_IN_MS) lists exactly the speed unit keys.
+    const speedUnits = Object.keys(SPEED_IN_MS) as Options['speedUnit'][];
+    // SAFETY: Object.keys(DISTANCE_IN_M) lists exactly the distance unit keys.
+    const distanceUnits = Object.keys(DISTANCE_IN_M) as Options['distanceUnit'][];
+    for (const speedUnit of speedUnits) {
+      for (const distanceUnit of distanceUnits) {
         const forward = solveTrip({ ...base, solve: 'speed', speedUnit, distanceUnit });
         const speed = forward.metresPerSecond / SPEED_IN_MS[speedUnit];
         const back = solveTrip({ ...base, solve: 'distance', speed, speedUnit, distanceUnit });

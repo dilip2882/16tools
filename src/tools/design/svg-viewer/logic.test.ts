@@ -125,8 +125,9 @@ describe('inspectSvg', () => {
       error = caughtError;
     }
     expect(error).toBeInstanceOf(ToolError);
-    expect((error as ToolError).message).toBe(s.notWellFormed);
-    expect((error as ToolError).detail).toBeTruthy();
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.message).toBe(s.notWellFormed);
+    expect(error.detail).toBeTruthy();
   });
 
   it('copes with a large drawing', async () => {

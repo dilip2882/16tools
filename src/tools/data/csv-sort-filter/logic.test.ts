@@ -162,7 +162,8 @@ describe('parseConditions', () => {
       parseConditions('price > 5', headers);
       expect.unreachable();
     } catch (error) {
-      expect((error as ToolError).message).toBe(
+      if (!(error instanceof ToolError)) throw error;
+      expect(error.message).toBe(
         'Line 1 of the conditions: There is no column called “price”.',
       );
     }

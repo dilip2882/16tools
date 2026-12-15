@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isToolError } from '@/lib/errors';
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import {
   checkPath,
@@ -25,8 +26,9 @@ function section<K extends ReadoutSection['kind']>(
   readout: Readout,
   kind: K,
 ): Extract<ReadoutSection, { kind: K }> | undefined {
-  return readout.sections.find((part) => part.kind === kind) as
-    Extract<ReadoutSection, { kind: K }> | undefined;
+  return readout.sections.find(
+    (part): part is Extract<ReadoutSection, { kind: K }> => part.kind === kind,
+  );
 }
 
 function notes(readout: Readout): string[] {
@@ -38,7 +40,8 @@ async function errorOf(promise: Promise<unknown> | (() => unknown)) {
     if (isFunction(promise)) promise();
     else await promise;
   } catch (error) {
-    return error as Error & { detail?: string };
+    if (!isToolError(error)) throw error;
+    return error;
   }
   throw new Error('expected an error');
 }
@@ -200,7 +203,7 @@ describe('runQuery: hostile input', () => {
       options('$.__proto__.polluted'),
     );
     expect(JSON.parse(section(readout, 'code')!.text)).toEqual([true]);
-    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect('polluted' in {}).toBe(false);
   });
 
   it('does not reach inherited properties', async () => {

@@ -12,6 +12,7 @@ import {
 } from './logic';
 import { fields } from './options';
 
+// SAFETY: Object.keys(CHARACTERS) lists exactly the character ids.
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 
 group('blankText', () => {
@@ -39,8 +40,10 @@ group('blankText', () => {
 
   it('refuses a character that is not in the list, including prototype keys', () => {
     for (const bad of ['nope', '__proto__', 'toString', 'constructor']) {
-      expect(() => blankText({ character: bad as CharacterId, count: 1 })).toThrow(ToolError);
-      expect(() => blankText({ character: bad as CharacterId, count: 1 })).toThrow(
+      // SAFETY: deliberately malformed input for the test.
+      const character = bad as CharacterId;
+      expect(() => blankText({ character, count: 1 })).toThrow(ToolError);
+      expect(() => blankText({ character, count: 1 })).toThrow(
         'Choose a character from the list.',
       );
     }

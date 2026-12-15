@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ToolError } from '@/lib/errors';
+import { defaultValues } from '@/lib/fields';
 import { eoqPlan, eoqReadout, Z_SCORES } from './logic';
 import { fields, type Inputs } from './options';
 import { s } from './strings';
@@ -19,7 +20,8 @@ const message = (run: () => unknown) => {
     run();
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    return (error as Error).message;
+    if (!(error instanceof Error)) throw error;
+    return error.message;
   }
   throw new Error('expected a ToolError');
 };
@@ -55,9 +57,7 @@ describe('eoqPlan', () => {
   });
 
   it('computes safety stock and the reorder point for the default inputs', () => {
-    const defaults = Object.fromEntries(
-      Object.entries(fields).map(([key, f]) => [key, f.default]),
-    ) as Inputs;
+    const defaults = defaultValues(fields);
     const r = eoqPlan(defaults);
     expect(r.dailyDemand).toBeCloseTo(12_000 / 365, 10);
     expect(r.leadTimeDemand).toBeCloseTo((12_000 / 365) * 7, 10);
@@ -72,6 +72,7 @@ describe('eoqPlan', () => {
 
   it('uses the z-score of every service level', () => {
     for (const [level, z] of Object.entries(Z_SCORES)) {
+      // SAFETY: keys of Z_SCORES are the service level options.
       const r = eoqPlan({
         ...base,
         leadTime: 4,

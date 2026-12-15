@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Readout, ReadoutSection } from '@/lib/readout';
+import type { Readout } from '@/lib/readout';
 import { aspect, calculate, nearestEven } from './logic';
 import type { Inputs } from './options';
 import { s } from './strings';
@@ -13,12 +13,14 @@ const base: Inputs = {
 };
 
 function stats(readout: Readout) {
-  const section = readout.sections[0] as Extract<ReadoutSection, { kind: 'stats' }>;
+  const section = readout.sections[0];
+  if (section?.kind !== 'stats') throw new Error('expected a stats section');
   return section.stats;
 }
 
 function rows(readout: Readout) {
-  const section = readout.sections[1] as Extract<ReadoutSection, { kind: 'rows' }>;
+  const section = readout.sections[1];
+  if (section?.kind !== 'rows') throw new Error('expected a rows section');
   return section.rows;
 }
 

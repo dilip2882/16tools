@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ToolError } from '@/lib/errors';
+import { isRecord } from '@/lib/guards';
 import {
   TABLE_ROWS,
   extractLinks,
@@ -135,7 +136,10 @@ describe('extractLinks', () => {
       expect(result.message).toBe(s.couldNotRead);
       expect(result.detail).toBe(s.tooDeep);
     } else {
-      expect((result as { links: FoundLink[] }).links.map((l) => l.target)).toEqual(['/d']);
+      if (!isRecord(result)) throw new Error('expected links');
+      const links = result.links;
+      if (!Array.isArray(links)) throw new Error('expected links');
+      expect(links.map((l) => (isRecord(l) ? l.target : undefined))).toEqual(['/d']);
     }
   });
 });

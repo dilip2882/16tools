@@ -16,7 +16,7 @@ import {
 import { fields, type Options } from './options';
 import { s } from './strings';
 
-const defaults = defaultValues(fields) as Options;
+const defaults = defaultValues(fields);
 const opts = (over: Partial<Options>): Options => ({ ...defaults, ...over });
 
 /** A source whose integers come from a list (each taken modulo the bound) and whose bytes repeat one value. */

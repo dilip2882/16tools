@@ -43,7 +43,7 @@ describe('normaliseValue', () => {
     expect(normaliseValue('code128', 'Order #42 <a&b>')).toBe('Order #42 <a&b>');
   });
 
-  it.each<[Parameters<typeof normaliseValue>[0], string, string]>([
+  it.each<[Parameters<typeof normaliseValue>[0], string, unknown]>([
     ['code128', '   ', 'Enter the text or number the barcode should hold.'],
     ['ean13', '59012341234A', 'EAN-13 holds digits only.'],
     ['ean13', '５９０１２３４１２３４５', 'EAN-13 holds digits only.'],
@@ -70,7 +70,7 @@ describe('normaliseValue', () => {
       'café 😀😀',
       'Code 128 cannot hold “é” “😀”. It takes the printable characters of plain ASCII: English letters, digits, spaces and common punctuation.',
     ],
-    ['code128', 'a\tb', expect.stringContaining('Code 128 cannot hold') as unknown as string],
+    ['code128', 'a\tb', expect.stringContaining('Code 128 cannot hold')],
     [
       'code128',
       'x'.repeat(MAX_TEXT_LENGTH + 1),
@@ -89,7 +89,8 @@ describe('normaliseValue', () => {
       thrown = error;
     }
     expect(thrown).toBeInstanceOf(ToolError);
-    expect((thrown as ToolError).message).toEqual(message);
+    if (!(thrown instanceof ToolError)) throw thrown;
+    expect(thrown.message).toEqual(message);
   });
 
   it('accepts exactly the maximum length', () => {

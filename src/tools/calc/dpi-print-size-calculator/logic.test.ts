@@ -24,8 +24,11 @@ const base: Inputs = {
   unit: 'in',
 };
 
-type Stats = Extract<ReadoutSection, { kind: 'stats' }>;
-const stats = (readout: Readout) => (readout.sections[0] as Stats).stats;
+const stats = (readout: Readout) => {
+  const section = readout.sections[0];
+  if (section?.kind !== 'stats') throw new Error('expected a stats section');
+  return section.stats;
+};
 const section = <K extends ReadoutSection['kind']>(readout: Readout, kind: K) =>
   readout.sections.filter(
     (part): part is Extract<ReadoutSection, { kind: K }> => part.kind === kind,

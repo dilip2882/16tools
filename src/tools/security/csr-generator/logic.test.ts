@@ -22,7 +22,8 @@ async function rejects(promise: Promise<unknown>): Promise<string> {
   try {
     await promise;
   } catch (error) {
-    return (error as Error).message;
+    if (!(error instanceof Error)) throw error;
+    return error.message;
   }
   throw new Error('expected a rejection');
 }
@@ -153,32 +154,55 @@ describe('fileBase', () => {
 
 describe('generateRequestKey', () => {
   it('asks Web Crypto for the chosen key', async () => {
-    const calls: unknown[] = [];
-    const fake = {
-      generateKey: (params: Parameters<SubtleCrypto['generateKey']>[0]) => {
-        calls.push(params);
-        return Promise.resolve({} as CryptoKeyPair);
-      },
-    } as unknown as SubtleCrypto;
-    for (const type of Object.keys(KEY_TYPE_NAMES) as KeyType[]) {
-      await generateRequestKey(type, fake);
+    const key: CryptoKey = {
+      algorithm: { name: 'fake' },
+      extractable: true,
+      type: 'private',
+      usages: ['sign'],
+    };
+    const publicKey: CryptoKey = {
+      algorithm: key.algorithm,
+      extractable: key.extractable,
+      type: 'public',
+      usages: ['verify'],
+    };
+    const pair: CryptoKeyPair = { privateKey: key, publicKey };
+    const spy = vi
+      .spyOn(globalThis.crypto.subtle, 'generateKey')
+      .mockImplementation(() => Promise.resolve(pair));
+    try {
+      // SAFETY: Object.keys(KEY_TYPE_NAMES) lists exactly the key types.
+      const keyTypes = Object.keys(KEY_TYPE_NAMES) as KeyType[];
+      for (const type of keyTypes) {
+        await generateRequestKey(type);
+      }
+      expect(spy.mock.calls.map(([params]) => params)).toEqual([
+        expect.objectContaining({
+          name: 'RSASSA-PKCS1-v1_5',
+          modulusLength: 2048,
+          hash: 'SHA-256',
+        }),
+        expect.objectContaining({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 3072 }),
+        expect.objectContaining({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 4096 }),
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        { name: 'ECDSA', namedCurve: 'P-384' },
+        { name: 'Ed25519' },
+      ]);
+    } finally {
+      spy.mockRestore();
     }
-    expect(calls).toEqual([
-      expect.objectContaining({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, hash: 'SHA-256' }),
-      expect.objectContaining({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 3072 }),
-      expect.objectContaining({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 4096 }),
-      { name: 'ECDSA', namedCurve: 'P-256' },
-      { name: 'ECDSA', namedCurve: 'P-384' },
-      { name: 'Ed25519' },
-    ]);
   });
 
   it('says so in words when the browser has no Ed25519', async () => {
-    const fake = {
-      generateKey: () => Promise.reject(new DOMException('Unrecognized name', 'NotSupportedError')),
-    } as unknown as SubtleCrypto;
-    expect(await rejects(generateRequestKey('ed25519', fake))).toBe(s.noEd25519);
-    expect(await rejects(generateRequestKey('ecdsa-p256', fake))).toBe('Unrecognized name');
+    const spy = vi
+      .spyOn(globalThis.crypto.subtle, 'generateKey')
+      .mockRejectedValue(new DOMException('Unrecognized name', 'NotSupportedError'));
+    try {
+      expect(await rejects(generateRequestKey('ed25519'))).toBe(s.noEd25519);
+      expect(await rejects(generateRequestKey('ecdsa-p256'))).toBe('Unrecognized name');
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   describe('without Web Crypto', () => {
@@ -266,7 +290,7 @@ describe('signRequest', () => {
     );
     const parsed = await parseRequest(signed.csrPem);
     const tags = parsed.csr.subject.typesAndValues.map(
-      (field) => (field.value as unknown as { idBlock: { tagNumber: number } }).idBlock.tagNumber,
+      (field) => field.value.idBlock.tagNumber,
     );
     expect(tags).toEqual([19, 12]);
     expect(parsed.csr.attributes ?? []).toEqual([]);

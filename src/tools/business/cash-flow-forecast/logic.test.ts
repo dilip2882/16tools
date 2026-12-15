@@ -115,10 +115,10 @@ describe('business/cash-flow-forecast logic', () => {
     expect(lines.length).toBe(7);
     expect(lines[0]).toBe('month,label,inflow,outflow,net,ending_balance');
 
-    const json = JSON.parse(exportForecast(summary, 'EUR', 'json')) as {
+    const json: {
       currency: string;
       months: unknown[];
-    };
+    } = JSON.parse(exportForecast(summary, 'EUR', 'json'));
     expect(json.currency).toBe('EUR');
     expect(json.months.length).toBe(6);
 

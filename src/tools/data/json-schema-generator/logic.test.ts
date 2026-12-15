@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DRAFT, FORMATS, MAX_DEPTH, generateSchema } from './logic';
 import type { Options } from './options';
 import { s } from './strings';
-import { isString } from '@/lib/guards';
+import { isRecord, isString } from '@/lib/guards';
 
 const base: Options = { samples: false, required: true, noExtra: false, formats: true };
 
@@ -17,10 +17,7 @@ type JsonValue =
 
 function schema(input: JsonValue, options: Partial<Options> = {}): Record<string, unknown> {
   const text = isString(input) ? input : JSON.stringify(input);
-  return JSON.parse(generateSchema(text, { ...base, ...options }).output) as Record<
-    string,
-    unknown
-  >;
+  return JSON.parse(generateSchema(text, { ...base, ...options }).output);
 }
 
 const name = (value: string) => FORMATS.find((format) => format.test(value))?.name ?? null;
@@ -42,7 +39,9 @@ describe('generateSchema', () => {
       properties: { b: { type: 'integer' }, a: { type: 'string' }, c: { type: 'null' } },
       required: ['b', 'a', 'c'],
     });
-    expect(Object.keys(schema({ b: 1, a: 2 }).properties as object)).toEqual(['b', 'a']);
+    const props = schema({ b: 1, a: 2 }).properties;
+    if (!isRecord(props)) throw new Error('expected a properties object');
+    expect(Object.keys(props)).toEqual(['b', 'a']);
   });
 
   it('merges array items: union of keys, intersection for required, widened types', () => {
@@ -152,10 +151,10 @@ describe('generateSchema', () => {
       base,
     ).output;
     expect(output).toContain('"__proto__": {');
-    const parsed = JSON.parse(output) as {
+    const parsed: {
       properties: Record<string, unknown>;
       required: string[];
-    };
+    } = JSON.parse(output);
     expect(Object.keys(parsed.properties)).toEqual(['__proto__', 'constructor', '名前']);
     expect(parsed.required).toEqual(['__proto__', 'constructor', '名前']);
   });

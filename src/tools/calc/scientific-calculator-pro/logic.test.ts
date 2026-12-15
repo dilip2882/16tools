@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { ReadoutSection } from '@/lib/readout';
 import type { Context } from './evaluate';
 import {
   accumulate,
@@ -288,7 +287,8 @@ describe('calculate', () => {
 
   it('evaluates the sample to 121', () => {
     const readout = calculate(base);
-    const stats = readout.sections[0] as Extract<ReadoutSection, { kind: 'stats' }>;
+    const stats = readout.sections[0];
+    if (stats?.kind !== 'stats') throw new Error('expected a stats section');
     expect(stats.stats[0]?.value).toBe('121');
   });
 

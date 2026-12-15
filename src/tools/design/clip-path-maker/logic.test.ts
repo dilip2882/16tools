@@ -9,7 +9,6 @@ import {
   PRESETS,
   previewSize,
   regularPolygon,
-  type Point,
 } from './logic';
 import { fields, type Options } from './options';
 
@@ -21,7 +20,8 @@ function messageOf(run: () => unknown): string {
     run();
   } catch (error) {
     expect(error).toBeInstanceOf(ToolError);
-    return (error as Error).message;
+    if (!(error instanceof Error)) throw error;
+    return error.message;
   }
   throw new Error('expected a ToolError');
 }
@@ -86,7 +86,7 @@ describe('presets', () => {
     const star = PRESETS.star;
     expect(star).toHaveLength(10);
     // The inner corner between point 0 and point 1 lies on the segment from point 0 to point 2.
-    const [p0, inner, , , p2] = [star[0], star[1], star[2], star[3], star[4]] as Point[];
+    const [p0, inner, , , p2] = [star[0], star[1], star[2], star[3], star[4]];
     const cross =
       ((p2?.[0] ?? 0) - (p0?.[0] ?? 0)) * ((inner?.[1] ?? 0) - (p0?.[1] ?? 0)) -
       ((p2?.[1] ?? 0) - (p0?.[1] ?? 0)) * ((inner?.[0] ?? 0) - (p0?.[0] ?? 0));
