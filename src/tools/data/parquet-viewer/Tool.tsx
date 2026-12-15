@@ -126,7 +126,7 @@ export default function ParquetViewer() {
     const { buildSample } = await import('./sample');
     if (!mounted.current) return;
     const bytes = buildSample();
-    await open(new Blob([bytes as Uint8Array<ArrayBuffer>]), s.sampleName);
+    await open(new Blob([bytes]), s.sampleName);
   }
 
   function close() {

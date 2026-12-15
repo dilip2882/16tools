@@ -5,7 +5,7 @@ import { formatNumber } from '@/lib/format';
 import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
-import { isNumber, isString } from '@/lib/guards';
+import { isNumber, isObject, isString } from '@/lib/guards';
 
 /** Most values the data may hold once aliases are expanded. */
 export const MAX_VALUES = 1_000_000;
@@ -104,7 +104,7 @@ function compareKeys(a: string, b: string): number {
 function sortedCopy(value: unknown): unknown {
   if (!isContainer(value)) return value;
   if (Array.isArray(value)) return value.map(sortedCopy);
-  const out: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+  const out: Record<string, unknown> = Object.create(null);
   for (const key of Object.keys(value).toSorted(compareKeys)) {
     Object.defineProperty(out, key, {
       value: sortedCopy(value[key]),
@@ -116,12 +116,22 @@ function sortedCopy(value: unknown): unknown {
   return out;
 }
 
+function yamlMark(error: unknown): { line: number; column: number } | null {
+  if (!isObject(error) || !isObject(error.mark)) return null;
+  const { line, column } = error.mark;
+  return isNumber(line) && isNumber(column) ? { line, column } : null;
+}
+
+function yamlReason(error: unknown): string | undefined {
+  if (!isObject(error)) return undefined;
+  return isString(error.reason) ? error.reason : undefined;
+}
+
 function parseError(error: unknown): ToolError {
   if (error instanceof ToolError) return error;
-  const mark = (error as { mark?: { line?: number; column?: number } } | null)?.mark;
-  const reason = (error as { reason?: unknown } | null)?.reason;
-  const detail = isString(reason) ? reason : undefined;
-  if (mark && isNumber(mark.line) && isNumber(mark.column)) {
+  const mark = yamlMark(error);
+  const detail = yamlReason(error);
+  if (mark) {
     return new ToolError(s.invalidAt(mark.line + 1, mark.column + 1), { detail, cause: error });
   }
   return new ToolError(s.invalid, { detail, cause: error });

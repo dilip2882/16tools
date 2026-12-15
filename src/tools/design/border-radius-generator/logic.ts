@@ -19,16 +19,22 @@ export function shortest([a, b, c, d]: Four): string {
 const size = (value: number, unit: string) => px(Math.max(0, value), unit);
 
 function horizontal(options: Options): Four {
-  return [options.tl, options.tr, options.br, options.bl].map((v) =>
-    size(v, options.unit),
-  ) as unknown as Four;
+  return [
+    size(options.tl, options.unit),
+    size(options.tr, options.unit),
+    size(options.br, options.unit),
+    size(options.bl, options.unit),
+  ];
 }
 
 function vertical(options: Options): Four {
   if (!options.elliptical) return horizontal(options);
-  return [options.tlV, options.trV, options.brV, options.blV].map((v) =>
-    size(v, options.unit),
-  ) as unknown as Four;
+  return [
+    size(options.tlV, options.unit),
+    size(options.trV, options.unit),
+    size(options.brV, options.unit),
+    size(options.blV, options.unit),
+  ];
 }
 
 /** The value of the border-radius shorthand. */

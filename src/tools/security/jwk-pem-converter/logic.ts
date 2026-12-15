@@ -22,7 +22,7 @@ import {
 } from './der';
 import type { Options } from './options';
 import { s } from './strings';
-import { isObject, isRecord, isString } from '@/lib/guards';
+import { isString } from '@/lib/guards';
 
 export interface RsaKey {
   kty: 'RSA';
@@ -94,11 +94,13 @@ function fixed(bytes: Uint8Array | undefined, size: number, name: string): Uint8
   return out;
 }
 
+function isJwk(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 export function keyFromJwk(value: unknown): Key {
-  if (!isRecord(value)) {
-    throw new ToolError(s.notAJwk);
-  }
-  const jwk = value as Record<string, unknown>;
+  if (!isJwk(value)) throw new ToolError(s.notAJwk);
+  const jwk = value;
   const kty = Object.hasOwn(jwk, 'kty') ? jwk.kty : undefined;
   if (kty === 'RSA') {
     const key: RsaKey = { kty, n: member(jwk, 'n', true), e: member(jwk, 'e', true) };
@@ -141,8 +143,8 @@ export function keysFromJson(text: string): Key[] {
   } catch {
     throw new ToolError(s.badJson);
   }
-  if (isObject(value) && Object.hasOwn(value, 'keys')) {
-    const keys = (value as { keys: unknown }).keys;
+  if (isJwk(value) && Object.hasOwn(value, 'keys')) {
+    const keys = value.keys;
     if (!Array.isArray(keys) || keys.length === 0) throw new ToolError(s.emptySet);
     return keys.map(keyFromJwk);
   }
@@ -432,15 +434,15 @@ export function keyFromBlock(block: PemBlock): Key | null {
 
 const WEBCRYPTO_ALGORITHMS = new Map<string, { algorithm: EcKeyImportParams | Algorithm; usage: KeyUsage }>([
   ['P-256', {
-    algorithm: { name: 'ECDSA', namedCurve: 'P-256' } as EcKeyImportParams,
+    algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
     usage: 'sign',
   }],
   ['P-384', {
-    algorithm: { name: 'ECDSA', namedCurve: 'P-384' } as EcKeyImportParams,
+    algorithm: { name: 'ECDSA', namedCurve: 'P-384' },
     usage: 'sign',
   }],
   ['P-521', {
-    algorithm: { name: 'ECDSA', namedCurve: 'P-521' } as EcKeyImportParams,
+    algorithm: { name: 'ECDSA', namedCurve: 'P-521' },
     usage: 'sign',
   }],
   ["Ed25519", { algorithm: { name: 'Ed25519' }, usage: 'sign' }],

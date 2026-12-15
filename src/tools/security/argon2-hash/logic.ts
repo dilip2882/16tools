@@ -24,6 +24,10 @@ import { s } from './strings';
 
 export type Variant = 'argon2id' | 'argon2i' | 'argon2d';
 
+function isVariant(value: string): value is Variant {
+  return value === 'argon2id' || value === 'argon2i' || value === 'argon2d';
+}
+
 export const VARIANT_NAMES: Record<Variant, string> = {
   argon2id: s.argon2id,
   argon2i: s.argon2i,
@@ -172,8 +176,9 @@ export function parseEncoded(text: string): ParsedEncoded {
   const hash = strictBase64(hashText, s.badHashBase64);
   if (hash.length < MIN_HASH_LENGTH) throw new ToolError(s.hashTooShort);
   if (hash.length > MAX_HASH_LENGTH) throw new ToolError(s.hashTooLong(MAX_HASH_LENGTH));
+  if (!isVariant(variant)) throw new ToolError(s.notAnArgon2Hash);
   const parsed: ParsedEncoded = {
-    variant: variant as Variant,
+    variant,
     memory: parseNumber(m, 'm'),
     iterations: parseNumber(t, 't'),
     parallelism: parseNumber(p, 'p'),

@@ -1,4 +1,4 @@
-import { isString } from '@/lib/guards';
+import { isBigInt, isNumber, isRecord, isString } from '@/lib/guards';
 /**
  * A small Parquet writer: enough of the format to build the sample file and the test fixtures.
  *
@@ -143,7 +143,7 @@ class Bytes {
     const n = BigInt(value);
     this.varint(n >= 0n ? n << 1n : (-n << 1n) - 1n);
   }
-  done(): Uint8Array {
+  done(): Uint8Array<ArrayBuffer> {
     return Uint8Array.from(this.parts);
   }
 }
@@ -352,7 +352,8 @@ function shredRow(specs: SchemaSpec[], row: Row, leaves: LeafColumn[]) {
       return;
     }
     // Every child belongs to the same record, so each starts at the incoming repetition level.
-    const record = value as Record<string, unknown>;
+    if (!isRecord(value)) throw new Error('group value is not an object');
+    const record = value;
     for (const child of spec.children) {
       shred(child, [...path, child.name], record[child.name], def, rep, depth);
     }
@@ -367,7 +368,8 @@ function shredRow(specs: SchemaSpec[], row: Row, leaves: LeafColumn[]) {
     depth: number,
   ) => {
     if (spec.repetition === 'REPEATED') {
-      const items = (value ?? []) as unknown[];
+      const items = value ?? [];
+      if (!Array.isArray(items)) throw new Error('repeated value is not an array');
       if (items.length === 0) {
         emitMissing(path, def, rep);
         return;
@@ -436,7 +438,12 @@ function plain(spec: LeafSpec, values: unknown[]): Uint8Array {
       fixed(4, (view, value) => view.setInt32(0, Number(value), true));
       break;
     case 'INT64':
-      fixed(8, (view, value) => view.setBigInt64(0, BigInt(value as bigint), true));
+      fixed(8, (view, value) => {
+        if (!isBigInt(value) && !isNumber(value)) {
+          throw new Error('INT64 value is not a bigint');
+        }
+        view.setBigInt64(0, BigInt(value), true);
+      });
       break;
     case 'FLOAT':
       fixed(4, (view, value) => view.setFloat32(0, Number(value), true));
@@ -446,11 +453,19 @@ function plain(spec: LeafSpec, values: unknown[]): Uint8Array {
       break;
     case 'INT96':
     case 'FIXED_LEN_BYTE_ARRAY':
-      for (const value of values) out.raw(value as Uint8Array);
+      for (const value of values) {
+        if (!(value instanceof Uint8Array)) throw new Error('fixed byte value is not a Uint8Array');
+        out.raw(value);
+      }
       break;
     case 'BYTE_ARRAY':
       for (const value of values) {
-        const bytes = isString(value) ? utf8.encode(value) : (value as Uint8Array);
+        const bytes = isString(value)
+          ? utf8.encode(value)
+          : value instanceof Uint8Array
+            ? value
+            : null;
+        if (bytes === null) throw new Error('byte array value is not a string or Uint8Array');
         const size = new Uint8Array(4);
         new DataView(size.buffer).setUint32(0, bytes.length, true);
         out.raw(size);
@@ -482,7 +497,8 @@ export function snappyLiteral(input: Uint8Array): Uint8Array {
   return out.done();
 }
 
-function concat(parts: Uint8Array[]): Uint8Array {
+
+function concat(parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
   const total = parts.reduce((sum, part) => sum + part.length, 0);
   const out = new Uint8Array(total);
   let at = 0;
@@ -495,7 +511,7 @@ function concat(parts: Uint8Array[]): Uint8Array {
 
 const MAGIC = utf8.encode('PAR1');
 
-export function writeParquet(options: WriteOptions): Uint8Array {
+export function writeParquet(options: WriteOptions): Uint8Array<ArrayBuffer> {
   const { columns, rows } = options;
   const groups = options.rowGroups ?? [rows.length];
   const parts: Uint8Array[] = [MAGIC];

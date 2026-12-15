@@ -63,11 +63,14 @@ export function readPath(path: string, style: PathStyle): PathSegment[] | null {
           if (backslashes % 2 === 0) break;
           end++;
         }
+        let parsed: unknown;
         try {
-          segments.push(JSON.parse(path.slice(i + 1, end + 1)) as string);
+          parsed = JSON.parse(path.slice(i + 1, end + 1));
         } catch {
           return null;
         }
+        if (!isString(parsed)) return null; // the slice is a quoted JSON string
+        segments.push(parsed);
         i = end + 2;
       } else {
         if (close < 0) return null;
@@ -154,9 +157,15 @@ const put = (
   container: JsonValue[] | JsonObject,
   segment: PathSegment,
   value: JsonValue,
+  key: string,
 ): void => {
-  if (isJsonArray(container)) container[segment as number] = value;
-  else container.set(segment as string, value);
+  if (isJsonArray(container)) {
+    if (!isNumber(segment)) return conflict(key); // the container was made for this segment
+    container[segment] = value;
+  } else {
+    if (isNumber(segment)) return conflict(key); // the container was made for this segment
+    container.set(segment, value);
+  }
 };
 
 const get = (container: JsonValue[] | JsonObject, segment: PathSegment, key: string) => {
@@ -198,18 +207,20 @@ export function unflatten(flat: JsonValue, style: PathStyle): UnflattenResult {
   for (const [key, segments, value] of parsed) {
     let container = root;
     for (let i = 0; i < segments.length - 1; i++) {
-      const segment = segments[i] as PathSegment;
+      const segment = segments[i];
+      if (segment === undefined) return conflict(key); // i is within segments
       let child = get(container, segment, key);
       if (child === undefined) {
         child = make(segments[i + 1]);
-        put(container, segment, child);
+        put(container, segment, child, key);
       }
       if (!isJsonArray(child) && !isJsonObject(child)) return conflict(key);
       container = child;
     }
-    const last = segments.at(-1) as PathSegment;
+    const last = segments.at(-1);
+    if (last === undefined) return conflict(key); // readPath rejects empty segments
     if (get(container, last, key) !== undefined) conflict(key);
-    put(container, last, value);
+    put(container, last, value, key);
   }
   let holes = 0;
   for (const array of arrays) {

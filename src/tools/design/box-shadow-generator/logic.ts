@@ -40,9 +40,12 @@ function layer(options: Options, n: LayerKey): ShadowLayer {
 
 /** The layers in use, front first, as the CSS lists them. */
 export function shadowLayers(options: Options): ShadowLayer[] {
-  const count = Math.min(3, Math.max(1, Number(options.layers) || 1)) as LayerKey;
+  const count = Math.min(3, Math.max(1, Number(options.layers) || 1));
   const layers: ShadowLayer[] = [];
-  for (let n = 1; n <= count; n += 1) layers.push(layer(options, n as LayerKey));
+  for (const n of [1, 2, 3] as const) {
+    if (n > count) break;
+    layers.push(layer(options, n));
+  }
   return layers;
 }
 

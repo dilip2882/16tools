@@ -70,12 +70,17 @@ export function generatePassword(
   const all = pools.join('');
   const chars: string[] = [];
   // One from each selected type first, so every type is represented...
-  for (const pool of pools) chars.push(pool[random(pool.length)] as string);
-  while (chars.length < length) chars.push(all[random(all.length)] as string);
+  for (const pool of pools) chars.push(pool.charAt(random(pool.length)));
+  while (chars.length < length) chars.push(all.charAt(random(all.length)));
   // ...then a Fisher-Yates shuffle so those guaranteed characters are not at the front.
   for (let index = chars.length - 1; index > 0; index -= 1) {
     const swap = random(index + 1);
-    [chars[index], chars[swap]] = [chars[swap] as string, chars[index] as string];
+    const current = chars[index];
+    const other = chars[swap];
+    // Both indices are in range: index comes from chars.length and swap from random(index + 1).
+    if (current === undefined || other === undefined) break;
+    chars[index] = other;
+    chars[swap] = current;
   }
   return chars.join('');
 }

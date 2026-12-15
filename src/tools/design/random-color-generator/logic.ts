@@ -106,7 +106,7 @@ export function readGenerated(value: string): { hex: string; rgb: string; hsl: s
       ? [0, 2, 4].map((at) => parseInt(hex[1]!.slice(at, at + 2), 16))
       : null;
   if (!channels) return null;
-  const [r, g, b] = channels as [number, number, number];
+  const [r = 0, g = 0, b = 0] = channels;
   return formatColor({ ...rgbToHsl(r, g, b), r, g, b });
 }
 

@@ -478,9 +478,10 @@ export function isMapLike(node: SchemaTree): boolean {
   );
 }
 
+
 function member(record: unknown, name: string): unknown {
   return isObject(record) && Object.hasOwn(record, name)
-    ? (record as Record<string, unknown>)[name]
+    ? record[name]
     : null;
 }
 

@@ -108,9 +108,10 @@ export function quoteName(name: string): string {
 
 const INDEX = /^(0|[1-9]\d*)$/;
 
+
 function own(container: unknown, key: string): unknown {
   if (isObject(container) && Object.hasOwn(container, key)) {
-    return (container as Record<string, unknown>)[key];
+    return container[key];
   }
   return undefined;
 }
@@ -172,7 +173,7 @@ export function writeJson(
         stack.push({ kind: 'array', items: item, i: 0, depth });
       }
     } else if (isObject(item)) {
-      const target = item as Record<string, unknown>;
+      const target = item;
       const keys = Object.keys(target);
       if (keys.length === 0) out += '{}';
       else {
@@ -215,6 +216,15 @@ export function previewValue(value: unknown, limit = PREVIEW_CHARS): string {
 
 interface RawResult { path: string; pointer: string; value: unknown }
 
+function isRawResult(value: unknown): value is RawResult {
+  return (
+    isObject(value) &&
+    typeof value.path === 'string' &&
+    typeof value.pointer === 'string' &&
+    'value' in value
+  );
+}
+
 /** Runs a checked path over a parsed document. Script evaluation is always off. */
 export async function selectMatches(
   root: unknown,
@@ -230,9 +240,18 @@ export async function selectMatches(
   const { JSONPath } = await import('jsonpath-plus');
   let raw: RawResult[];
   try {
-    raw =
-      (JSONPath({ path, json: root as object, eval: false, wrap: true, resultType: 'all' }) as
-        RawResult[] | undefined) ?? [];
+    const results: unknown = JSONPath({
+      path,
+      json: root,
+      eval: false,
+      wrap: true,
+      resultType: 'all',
+    });
+    if (!Array.isArray(results)) throw new Error('expected an array of matches');
+    raw = results.map((item) => {
+      if (!isRawResult(item)) throw new Error('unexpected match');
+      return item;
+    });
   } catch (error) {
     if (error instanceof RangeError) throw new ToolError(s.tooDeep);
     const message = error instanceof Error ? error.message : '';

@@ -102,7 +102,7 @@ const NUMERIC: ColumnKind[] = ['integer', 'bigint', 'numeric', 'decimal'];
 function widen(a: ColumnKind | undefined, b: ColumnKind): ColumnKind {
   if (a === undefined || a === b) return b;
   if (NUMERIC.includes(a) && NUMERIC.includes(b)) {
-    return NUMERIC[Math.max(NUMERIC.indexOf(a), NUMERIC.indexOf(b))] as ColumnKind;
+    return NUMERIC[Math.max(NUMERIC.indexOf(a), NUMERIC.indexOf(b))] ?? 'text';
   }
   return 'text';
 }
@@ -118,7 +118,8 @@ function literal(value: JsonValue | undefined, kind: ColumnKind, dialect: Dialec
     if (dialect === 'sqlite' || dialect === 'sqlserver') return value ? '1' : '0';
     return value ? code`TRUE` : code`FALSE`;
   }
-  return (value as JsonNumber).raw;
+  if (value instanceof JsonNumber) return value.raw;
+  return code`NULL`; // numeric column kinds only collect JsonNumber values
 }
 
 function describeType(value: JsonValue): string {

@@ -64,7 +64,7 @@ export function unescapeJsonString(input: string): string {
       fail(i, s.badEscape(`\\${String.fromCodePoint(body.codePointAt(i + 1) ?? 0)}`));
     }
   }
-  return JSON.parse(`"${body}"`) as string;
+  return JSON.parse(`"${body}"`);
 }
 
 export interface EscapeResult { output: string; notice?: { tone: 'warn'; text: string } }

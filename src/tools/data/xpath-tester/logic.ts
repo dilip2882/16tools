@@ -54,6 +54,18 @@ export interface Evaluation {
   conflicts: string[];
 }
 
+function isAttr(node: Node): node is Attr {
+  return node.nodeType === 2;
+}
+
+function isElement(node: Node): node is Element {
+  return node.nodeType === 1;
+}
+
+function isProcessingInstruction(node: Node): node is ProcessingInstruction {
+  return node.nodeType === 7;
+}
+
 function kindOf(node: Node): NodeKind {
   switch (node.nodeType) {
     case 1:
@@ -125,8 +137,8 @@ export function locationPath(
   namespaces: ReadonlyMap<string, string> = new Map(),
 ): string {
   if (node.nodeType === 9) return '/';
-  if (node.nodeType === 2) {
-    const attr = node as Attr;
+  if (isAttr(node)) {
+    const attr = node;
     const owner = attr.ownerElement;
     const base = owner ? locationPath(owner, defaultNs, defaultPrefix, namespaces) : '';
     return code`${base}/@${attr.name}`;
@@ -137,26 +149,26 @@ export function locationPath(
       ? locationPath(parent, defaultNs, defaultPrefix, namespaces)
       : '';
   let step: string;
-  if (node.nodeType === 1) {
-    const element = node as Element;
+  if (isElement(node)) {
+    const element = node;
     const name = stepName(element, defaultNs, defaultPrefix, namespaces);
     const index = position(
       node,
       (sibling) =>
-        sibling.nodeType === 1 &&
-        (sibling as Element).localName === element.localName &&
-        (sibling as Element).namespaceURI === element.namespaceURI,
+        isElement(sibling) &&
+        sibling.localName === element.localName &&
+        sibling.namespaceURI === element.namespaceURI,
     );
     step = code`${name}[${index}]`;
   } else if (isTextLike(node)) {
     step = code`text()[${position(node, isTextLike)}]`;
   } else if (node.nodeType === 8) {
     step = code`comment()[${position(node, (sibling) => sibling.nodeType === 8)}]`;
-  } else if (node.nodeType === 7) {
-    const target = (node as ProcessingInstruction).target;
+  } else if (isProcessingInstruction(node)) {
+    const target = node.target;
     const index = position(
       node,
-      (sibling) => sibling.nodeType === 7 && (sibling as ProcessingInstruction).target === target,
+      (sibling) => isProcessingInstruction(sibling) && sibling.target === target,
     );
     step = code`processing-instruction('${target}')[${index}]`;
   } else {
@@ -166,8 +178,8 @@ export function locationPath(
 }
 
 function markupOf(node: Node, serializer: XMLSerializer): string {
-  if (node.nodeType === 2) {
-    const attr = node as Attr;
+  if (isAttr(node)) {
+    const attr = node;
     return code`${attr.name}="${attr.value.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"`;
   }
   if (isTextLike(node)) return node.nodeValue ?? '';

@@ -91,7 +91,7 @@ export function parseTimingFunction(text: string): Curve {
   if (keyword && Object.hasOwn(KEYWORDS, cleaned.toLowerCase())) return { ...keyword };
   const match = BEZIER.exec(cleaned);
   if (!match) throw new ToolError(s.notATimingFunction, { detail: s.notATimingFunctionDetail });
-  const [x1, y1, x2, y2] = match.slice(1, 5).map(Number) as [number, number, number, number];
+  const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = match.slice(1, 5).map(Number);
   if (x1 < 0 || x1 > 1 || x2 < 0 || x2 > 1) {
     throw new ToolError(s.xOutOfRange, {
       detail: s.xOutOfRangeDetail(num(x1, 3), num(x2, 3)),

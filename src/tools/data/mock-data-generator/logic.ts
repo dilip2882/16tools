@@ -71,7 +71,7 @@ function pascal(text: string): string {
 
 function toRecords(columns: Column[], rows: Value[][]): Record<string, Value>[] {
   return rows.map((row) => {
-    const record = Object.create(null) as Record<string, Value>;
+    const record: Record<string, Value> = Object.create(null);
     columns.forEach((col, index) => {
       Object.defineProperty(record, col.name, {
         value: row[index] ?? null,

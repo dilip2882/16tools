@@ -64,7 +64,8 @@ function createKeyCache(): (value: JsonValue) => string {
       const keys = [...value.keys()].toSorted(compareCodeUnits);
       const parts = new Array<string>(keys.length);
       for (let i = 0; i < keys.length; i++) {
-        const key = keys[i] as string;
+        const key = keys[i];
+        if (key === undefined) continue; // i is within keys
         parts[i] = `${JSON.stringify(key)}:${keyOf(value.get(key) ?? null)}`;
       }
       result = `{${parts.join(',')}}`;
@@ -138,17 +139,21 @@ export function diffJson(a: JsonValue, b: JsonValue, arrays: Options['arrays']):
     if (removed.length === 0 && added.length === 0) return;
     const paired = Math.min(removed.length, added.length);
     for (let k = 0; k < paired; k++) {
-      const j = added[k] as number;
+      const j = added[k];
+      const from = removed[k];
+      if (j === undefined || from === undefined) break; // k is within both lists
       path.push(j);
-      compare(x[removed[k] as number] ?? null, y[j] ?? null);
+      compare(x[from] ?? null, y[j] ?? null);
       path.pop();
     }
     for (let k = paired; k < removed.length; k++) {
-      const i = removed[k] as number;
+      const i = removed[k];
+      if (i === undefined) break; // k is within the list
       changes.push({ kind: 'removed', path: at(i), before: x[i] ?? null });
     }
     for (let k = paired; k < added.length; k++) {
-      const j = added[k] as number;
+      const j = added[k];
+      if (j === undefined) break; // k is within the list
       changes.push({ kind: 'added', path: at(j), after: y[j] ?? null });
     }
     removed.length = 0;
@@ -213,13 +218,19 @@ export function diffJson(a: JsonValue, b: JsonValue, arrays: Options['arrays']):
       let reached = false;
       for (let k = -d; k <= d; k += 2) {
         let px: number;
-        if (
-          k === -d ||
-          (k !== d && (v[offset + k - 1] as number) < (v[offset + k + 1] as number))
-        ) {
-          px = v[offset + k + 1] as number;
+        if (k === -d) {
+          const right = v[offset + k + 1];
+          if (right === undefined) break; // the frontier band holds k + 1
+          px = right;
+        } else if (k !== d) {
+          const left = v[offset + k - 1];
+          const right = v[offset + k + 1];
+          if (left === undefined || right === undefined) break; // the frontier band holds both k neighbours
+          px = left < right ? right : left + 1;
         } else {
-          px = (v[offset + k - 1] as number) + 1;
+          const left = v[offset + k - 1];
+          if (left === undefined) break; // the frontier band holds k - 1
+          px = left + 1;
         }
         let py = px - k;
         while (px < n && py < m && xKeys[start + px] === yKeys[start + py]) {
@@ -252,18 +263,22 @@ export function diffJson(a: JsonValue, b: JsonValue, arrays: Options['arrays']):
     let cx = n;
     let cy = m;
     for (let d = foundD; d > 0; d--) {
-      const prev = trace[d - 1]!;
+      const prev = trace[d - 1];
+      if (prev === undefined) break; // trace has one snapshot per distance up to foundD
       const k = cx - cy;
       let prevK: number;
-      if (
-        k === -d ||
-        (k !== d && (prev[(k - 1 + d - 1) >> 1] as number) < (prev[(k + 1 + d - 1) >> 1] as number))
-      ) {
+      if (k === -d) {
         prevK = k + 1;
+      } else if (k !== d) {
+        const left = prev[(k - 1 + d - 1) >> 1];
+        const right = prev[(k + 1 + d - 1) >> 1];
+        if (left === undefined || right === undefined) break; // the snapshot covers this band
+        prevK = left < right ? k + 1 : k - 1;
       } else {
         prevK = k - 1;
       }
-      const prevX = prev[(prevK + d - 1) >> 1] as number;
+      const prevX = prev[(prevK + d - 1) >> 1];
+      if (prevX === undefined) break; // the snapshot covers this band
       const prevY = prevX - prevK;
       if (prevK === k + 1) {
         editIsAdd[d - 1] = 1;
@@ -281,8 +296,9 @@ export function diffJson(a: JsonValue, b: JsonValue, arrays: Options['arrays']):
     let i = 0;
     let j = 0;
     for (let e = 0; e < foundD; e++) {
+      const pos = editPos[e];
+      if (pos === undefined) break; // e is within editPos
       if (editIsAdd[e] === 0) {
-        const pos = editPos[e] as number;
         if (pos > i) {
           flushGap(x, y, removed, added);
           j += pos - i;
@@ -291,7 +307,6 @@ export function diffJson(a: JsonValue, b: JsonValue, arrays: Options['arrays']):
         removed.push(start + i);
         i++;
       } else {
-        const pos = editPos[e] as number;
         if (pos > j) {
           flushGap(x, y, removed, added);
           i += pos - j;

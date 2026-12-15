@@ -18,6 +18,10 @@ export function transposeRows(rows: readonly (readonly string[])[], width: numbe
   return out;
 }
 
+function isDelimiterName(value: string): value is DelimiterName {
+  return Object.hasOwn(DELIMITER_CHARS, value);
+}
+
 export async function transposeCsv(
   csv: string,
   options: TransposeOptions,
@@ -31,8 +35,9 @@ export async function transposeCsv(
   const summary = s.transposed(rows.length, width, out.length, rows.length);
   // One input row gives one output column, where an empty cell written bare is a blank line that
   // readers skip; this writer quotes it.
-  const name = (Object.keys(DELIMITER_CHARS) as DelimiterName[]).find(
-    (key) => DELIMITER_CHARS[key] === grid.delimiter,
+  const name = Object.keys(DELIMITER_CHARS).find(
+    (key): key is DelimiterName =>
+      isDelimiterName(key) && DELIMITER_CHARS[key] === grid.delimiter,
   );
   return {
     output:

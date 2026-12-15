@@ -93,10 +93,11 @@ export function detectFormat(bytes: Uint8Array): FontFormat {
 const finite = (value: unknown): number =>
   isFiniteNumber(value) ? value : 0;
 
+
 /** The English entry of a name record, or the first entry in any language. */
 function pickName(record: unknown): string | null {
   if (!isObject(record)) return null;
-  const entries = record as Record<string, unknown>;
+  const entries = record;
   const english = entries.en;
   const value =
     isString(english)
@@ -162,7 +163,7 @@ export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
   const rawAxes = read(font, 'variationAxes');
   const axes: FontAxis[] = [];
   if (isObject(rawAxes)) {
-    for (const [tag, axis] of Object.entries(rawAxes as Record<string, unknown>)) {
+    for (const [tag, axis] of Object.entries(rawAxes)) {
       axes.push({
         tag,
         name: isString(read(axis, 'name')) ? String(read(axis, 'name')) : tag,

@@ -354,11 +354,11 @@ function prefixed(id: Identification): boolean {
   }
 
   if ((m = /^(sha256|sha384|sha512)-([A-Za-z0-9+/]+={0,2})$/.exec(v))) {
-    const bytes = { sha256: 32, sha384: 48, sha512: 64 }[m[1] as 'sha256' | 'sha384' | 'sha512'];
+    const kind = m[1];
+    if (kind !== 'sha256' && kind !== 'sha384' && kind !== 'sha512') return false;
+    const bytes = { sha256: 32, sha384: 48, sha512: 64 }[kind];
     if (base64Bytes(m[2] ?? '') === bytes) {
-      const name = { sha256: s.sha256, sha384: s.sha384, sha512: s.sha512 }[
-        m[1] as 'sha256' | 'sha384' | 'sha512'
-      ];
+      const name = { sha256: s.sha256, sha384: s.sha384, sha512: s.sha512 }[kind];
       id.encoding = 'prefixed';
       id.bits = bytes * 8;
       id.candidates = [{ name: s.sri(name), likelihood: 'high', why: s.whySri }];

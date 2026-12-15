@@ -240,7 +240,7 @@ export function easingOf(options: Pick<Options, 'easing' | 'customEasing'>): str
   if (options.easing !== 'custom') return options.easing;
   const match = BEZIER.exec(options.customEasing.trim().slice(0, 120));
   if (!match) throw new ToolError(s.badEasing, { detail: s.badEasingDetail });
-  const [x1, y1, x2, y2] = match.slice(1, 5).map(Number) as [number, number, number, number];
+  const [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = match.slice(1, 5).map(Number);
   if (x1 < 0 || x1 > 1 || x2 < 0 || x2 > 1) {
     throw new ToolError(s.badEasing, { detail: s.badEasingDetail });
   }

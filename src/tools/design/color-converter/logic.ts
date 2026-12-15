@@ -55,7 +55,7 @@ const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 /** Rounds and removes negative zero and trailing zeros. */
 function num(value: number | undefined, digits: number): string {
-  const safe = Number.isFinite(value) ? (value as number) : 0;
+  const safe = value !== undefined && Number.isFinite(value) ? value : 0;
   const rounded = Number(safe.toFixed(digits));
   return String(Object.is(rounded, -0) ? 0 : rounded);
 }

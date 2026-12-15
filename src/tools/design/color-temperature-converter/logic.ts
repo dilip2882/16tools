@@ -84,7 +84,7 @@ export function temperatureToColor(kelvin: number, locus: Locus): Light {
   const clipped = channels.some((v) => v < -1e-9);
   const positive = channels.map((v) => Math.max(0, v));
   const top = Math.max(...positive);
-  const [r, g, b] = positive.map((v) => v / top) as [number, number, number];
+  const [r = 0, g = 0, b = 0] = positive.map((v) => v / top);
   const encoded = toRgb({ mode: 'lrgb', r, g, b });
   const rgb: [number, number, number] = [to8(encoded.r), to8(encoded.g), to8(encoded.b)];
   return {

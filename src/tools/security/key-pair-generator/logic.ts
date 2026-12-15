@@ -35,33 +35,35 @@ export const ALGORITHM_NAMES: Record<Algorithm, string> = {
   'rsa-4096': s.rsa4096,
 };
 
-type GenParams = RsaHashedKeyGenParams | EcKeyGenParams | { name: string };
-
-function params(algorithm: Algorithm): GenParams {
+function generateKeyPair(algorithm: Algorithm, subtle: SubtleCrypto): Promise<CryptoKeyPair> {
   switch (algorithm) {
     case 'ed25519':
-      return { name: 'Ed25519' };
+      return subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
     case 'ecdsa-p256':
-      return { name: 'ECDSA', namedCurve: 'P-256' };
+      return subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
     case 'ecdsa-p384':
-      return { name: 'ECDSA', namedCurve: 'P-384' };
+      return subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-384' }, true, ['sign', 'verify']);
     case 'rsa-2048':
     case 'rsa-3072':
     case 'rsa-4096':
     default:
       // The usage chosen here (signing with SHA-256) does not change the key
       // material: the exported key works for any RSA scheme.
-      return {
-        name: 'RSASSA-PKCS1-v1_5',
-        modulusLength: Number(algorithm.slice(4)),
-        publicExponent: new Uint8Array([1, 0, 1]),
-        hash: 'SHA-256',
-      };
+      return subtle.generateKey(
+        {
+          name: 'RSASSA-PKCS1-v1_5',
+          modulusLength: Number(algorithm.slice(4)),
+          publicExponent: new Uint8Array([1, 0, 1]),
+          hash: 'SHA-256',
+        },
+        true,
+        ['sign', 'verify'],
+      );
   }
 }
 
 function subtleCrypto(): SubtleCrypto {
-  const subtle = (globalThis as { crypto?: Crypto }).crypto?.subtle;
+  const subtle = globalThis.crypto?.subtle;
   if (!subtle) throw new ToolError(s.noSubtle);
   return subtle;
 }
@@ -73,7 +75,7 @@ export async function generateKeyMaterial(
 ): Promise<KeyMaterial> {
   let pair: CryptoKeyPair;
   try {
-    pair = (await subtle.generateKey(params(algorithm), true, ['sign', 'verify'])) as CryptoKeyPair;
+    pair = await generateKeyPair(algorithm, subtle);
   } catch (error) {
     // Older Safari, Firefox and Chrome reject the Ed25519 name outright.
     if (algorithm === 'ed25519') throw new ToolError(s.noEd25519);
@@ -134,11 +136,41 @@ const THUMBPRINT_MEMBERS = new Map<string, readonly string[]>([
   ["RSA", ['e', 'kty', 'n']],
 ]);
 
+function jwkString(jwk: JsonWebKey, name: string): string | undefined {
+  switch (name) {
+    case 'kty':
+      return jwk.kty;
+    case 'crv':
+      return jwk.crv;
+    case 'x':
+      return jwk.x;
+    case 'y':
+      return jwk.y;
+    case 'n':
+      return jwk.n;
+    case 'e':
+      return jwk.e;
+    case 'd':
+      return jwk.d;
+    case 'p':
+      return jwk.p;
+    case 'q':
+      return jwk.q;
+    case 'dp':
+      return jwk.dp;
+    case 'dq':
+      return jwk.dq;
+    case 'qi':
+      return jwk.qi;
+    default:
+      return undefined;
+  }
+}
+
 /** The RFC 7638 JWK thumbprint (SHA-256, Base64URL), a standard key id. */
 export async function jwkThumbprint(jwk: JsonWebKey, subtle: SubtleCrypto): Promise<string> {
-  const record = jwk as Record<string, unknown>;
-  const names = THUMBPRINT_MEMBERS.get(String(record.kty)) ?? [];
-  const canonical = `{${names.map((name) => `"${name}":${JSON.stringify(record[name])}`).join(',')}}`;
+  const names = THUMBPRINT_MEMBERS.get(jwk.kty ?? '') ?? [];
+  const canonical = `{${names.map((name) => `"${name}":${JSON.stringify(jwkString(jwk, name))}`).join(',')}}`;
   const digest = await subtle.digest('SHA-256', new TextEncoder().encode(canonical));
   return bytesToBase64(new Uint8Array(digest), true);
 }
@@ -148,11 +180,13 @@ export async function jwkThumbprint(jwk: JsonWebKey, subtle: SubtleCrypto): Prom
  * alg), with the thumbprint as kid, members in a readable order.
  */
 export function cleanJwk(jwk: JsonWebKey, kid: string, withPrivate: boolean): string {
-  const record = jwk as Record<string, unknown>;
-  const out: Record<string, unknown> = {};
+  const out: Record<string, string> = {};
   out.kid = kid;
   const names = withPrivate ? [...PUBLIC_MEMBERS, ...PRIVATE_MEMBERS] : PUBLIC_MEMBERS;
-  for (const name of names) if (isString(record[name])) out[name] = record[name];
+  for (const name of names) {
+    const value = jwkString(jwk, name);
+    if (value !== undefined) out[name] = value;
+  }
   return `${JSON.stringify(out, null, 2)}\n`;
 }
 

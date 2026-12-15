@@ -165,6 +165,20 @@ const ARG_COUNTS: Record<CommandLetter, number> = {
 
 const COMMAND_SET = new Set<string>(Object.keys(ARG_COUNTS));
 
+function isCommandLetter(value: string): value is CommandLetter {
+  return COMMAND_SET.has(value);
+}
+
+function upperCommand(type: CommandLetter): CommandLetter {
+  const upper = type.toUpperCase();
+  return isCommandLetter(upper) ? upper : type;
+}
+
+function lowerCommand(type: CommandLetter): CommandLetter {
+  const lower = type.toLowerCase();
+  return isCommandLetter(lower) ? lower : type;
+}
+
 export function isRelativeCommand(type: CommandLetter): boolean {
   return type === type.toLowerCase();
 }
@@ -284,8 +298,8 @@ export function parseSvgPath(input: string): ParseResult {
   while (i < input.length) {
     const ch = input[i] ?? '';
 
-    if (COMMAND_SET.has(ch)) {
-      activeCmd = ch as CommandLetter;
+    if (isCommandLetter(ch)) {
+      activeCmd = ch;
       i += 1;
       i = skipSeparators(input, i);
 
@@ -834,7 +848,7 @@ export function toAbsolute(commands: readonly PathCommand[]): PathCommand[] {
   return commands.map((cmd) => {
     const v = cmd.values;
     const rel = isRelativeCommand(cmd.type);
-    const upper = cmd.type.toUpperCase() as CommandLetter;
+    const upper = upperCommand(cmd.type);
 
     switch (upper) {
       case 'M': {
@@ -929,7 +943,7 @@ function applyCasePattern(
   return absCommands.map((cmd, idx) => {
     const wantRel = caseFlags[idx] ?? false;
     const v = cmd.values;
-    const lower = cmd.type.toLowerCase() as CommandLetter;
+    const lower = lowerCommand(cmd.type);
 
     switch (cmd.type) {
       case 'M': {

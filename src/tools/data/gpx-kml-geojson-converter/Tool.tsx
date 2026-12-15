@@ -42,12 +42,15 @@ import {
 } from './options';
 import { s } from './strings';
 
-const FORMAT_OPTIONS = (Object.keys(OUTPUT_FORMAT_LABELS) as OutputFormat[]).map((value) => ({
+const FORMAT_CHOICES = ['geojson', 'gpx', 'kml', 'csv'] as const satisfies readonly OutputFormat[];
+const PRECISION_CHOICES = ['full', '4', '5', '6', '7'] as const satisfies readonly PrecisionChoice[];
+
+const FORMAT_OPTIONS = FORMAT_CHOICES.map((value) => ({
   value,
   label: OUTPUT_FORMAT_LABELS[value],
 }));
 
-const PRECISION_OPTIONS = (Object.keys(PRECISION_LABELS) as PrecisionChoice[]).map((value) => ({
+const PRECISION_OPTIONS = PRECISION_CHOICES.map((value) => ({
   value,
   label: PRECISION_LABELS[value],
 }));

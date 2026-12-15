@@ -86,6 +86,7 @@ const MAX_FINDING_ROWS = 100;
 /** fast-xml-parser's ordered output: one key per node, attributes under ':@'. */
 type XmlNode = Record<string, unknown>;
 
+
 function localName(name: string): string {
   const colon = name.lastIndexOf(':');
   return (colon === -1 ? name : name.slice(colon + 1)).toLowerCase();
@@ -139,7 +140,7 @@ function cssImports(css: string): string[] {
 function textOf(children: unknown): string {
   if (!Array.isArray(children)) return '';
   let out = '';
-  for (const child of children as XmlNode[]) {
+  for (const child of children) {
     const text = child['#text'];
     if (isString(text) || isNumber(text)) out += String(text);
     const cdata = child['#cdata'];
@@ -164,7 +165,7 @@ function nodeName(node: XmlNode): { key: string; name: string } | undefined {
 function attributesOf(node: XmlNode): [string, string][] {
   const attrs = node[':@'];
   if (!isObject(attrs)) return [];
-  return Object.entries(attrs as Record<string, unknown>).map(([name, value]) => [
+  return Object.entries(attrs).map(([name, value]) => [
     unguard(name),
     decodeXmlEntities(
       isString(value) || isNumber(value) || isBoolean(value)
@@ -239,7 +240,7 @@ export async function analyzeSvg(text: string): Promise<SvgReport> {
       transformTagName: (name: string) => `${NAME_GUARD}${name}`,
       transformAttributeName: (name: string) => `${NAME_GUARD}${name}`,
     });
-    document = parser.parse(text) as XmlNode[];
+    document = parser.parse(text);
   } catch (error) {
     throw new ToolError(s.tooComplex, { cause: error });
   }
@@ -328,7 +329,7 @@ export async function analyzeSvg(text: string): Promise<SvgReport> {
 
       const children = node[key];
       if (Array.isArray(children) && children.length > 0) {
-        stack.push({ nodes: children as XmlNode[], depth: depth + 1 });
+        stack.push({ nodes: children, depth: depth + 1 });
       }
     }
   }

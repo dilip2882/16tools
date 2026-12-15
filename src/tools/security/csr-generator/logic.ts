@@ -49,29 +49,35 @@ export interface SignedRequest {
 const EXTENSION_REQUEST = '1.2.840.113549.1.9.14';
 const SUBJECT_ALT_NAME = '2.5.29.17';
 
-function keyParams(type: KeyType): RsaHashedKeyGenParams | EcKeyGenParams | Algorithm {
+function generateKeyPair(type: KeyType, subtle: SubtleCrypto): Promise<CryptoKeyPair> {
   switch (type) {
     case 'ed25519':
-      return { name: 'Ed25519' };
+      return subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
     case 'ecdsa-p256':
-      return { name: 'ECDSA', namedCurve: 'P-256' };
+      return subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
     case 'ecdsa-p384':
-      return { name: 'ECDSA', namedCurve: 'P-384' };
+      return subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-384' }, true, ['sign', 'verify']);
     case 'rsa-2048':
     case 'rsa-3072':
     case 'rsa-4096':
     default:
-      return {
-        name: 'RSASSA-PKCS1-v1_5',
-        modulusLength: Number(type.slice(4)),
-        publicExponent: new Uint8Array([1, 0, 1]),
-        hash: 'SHA-256',
-      };
+      // The usage chosen here (signing with SHA-256) does not change the key
+      // material: the exported key works for any RSA scheme.
+      return subtle.generateKey(
+        {
+          name: 'RSASSA-PKCS1-v1_5',
+          modulusLength: Number(type.slice(4)),
+          publicExponent: new Uint8Array([1, 0, 1]),
+          hash: 'SHA-256',
+        },
+        true,
+        ['sign', 'verify'],
+      );
   }
 }
 
 function subtleCrypto(): SubtleCrypto {
-  const subtle = (globalThis as { crypto?: Crypto }).crypto?.subtle;
+  const subtle = globalThis.crypto?.subtle;
   if (!subtle) throw new ToolError(s.noSubtle);
   return subtle;
 }
@@ -82,10 +88,7 @@ export async function generateRequestKey(
   subtle: SubtleCrypto = subtleCrypto(),
 ): Promise<RequestKey> {
   try {
-    const pair = (await subtle.generateKey(keyParams(type), true, [
-      'sign',
-      'verify',
-    ])) as CryptoKeyPair;
+    const pair = await generateKeyPair(type, subtle);
     return { type, pair };
   } catch (error) {
     // Browsers without Ed25519 reject the algorithm name outright.

@@ -16,6 +16,11 @@ export interface FilterChain {
 
 const unit = (value: number) => Math.min(1, Math.max(0, value));
 
+function mapRgb(rgb: Rgb, transform: (channel: number) => number): Rgb {
+  const [r, g, b] = rgb;
+  return [transform(r), transform(g), transform(b)];
+}
+
 function matrix(rgb: Rgb, m: readonly number[]): Rgb {
   const [r, g, b] = rgb;
   return [
@@ -33,7 +38,7 @@ function matrix(rgb: Rgb, m: readonly number[]): Rgb {
 
 export function invert(rgb: Rgb, amount: number): Rgb {
   const a = unit(amount);
-  return rgb.map((c) => unit(a + c * (1 - 2 * a))) as Rgb;
+  return mapRgb(rgb, (c) => unit(a + c * (1 - 2 * a)));
 }
 
 export function sepia(rgb: Rgb, amount: number): Rgb {
@@ -85,12 +90,12 @@ export function hueRotate(rgb: Rgb, degrees: number): Rgb {
 
 export function brightness(rgb: Rgb, amount: number): Rgb {
   const v = Math.max(0, amount);
-  return rgb.map((c) => unit(c * v)) as Rgb;
+  return mapRgb(rgb, (c) => unit(c * v));
 }
 
 export function contrast(rgb: Rgb, amount: number): Rgb {
   const v = Math.max(0, amount);
-  return rgb.map((c) => unit(c * v + 0.5 - 0.5 * v)) as Rgb;
+  return mapRgb(rgb, (c) => unit(c * v + 0.5 - 0.5 * v));
 }
 
 /** What the chain turns a pixel into, in the order the CSS lists the functions. */
@@ -188,12 +193,14 @@ function simplexSearch(
 
   for (let step = 0; step < iterations; step += 1) {
     const order = values.map((_, i) => i).toSorted((a, b) => (values[a] ?? 0) - (values[b] ?? 0));
-    points = order.map((i) => points[i] as number[]);
-    values = order.map((i) => values[i] as number);
+    // Indices come from values, which matches points; the fallbacks are unreachable.
+    points = order.map((i) => points[i] ?? []);
+    values = order.map((i) => values[i] ?? 0);
     const best = values[0] ?? Infinity;
     if (best < GOOD_ENOUGH) break;
 
-    const worst = points[DIMENSIONS] as number[];
+    const worst = points[DIMENSIONS];
+    if (worst === undefined) break; // the simplex always has DIMENSIONS + 1 points
     const worstValue = values[DIMENSIONS] ?? Infinity;
     const centroid = Array.from({ length: DIMENSIONS }, (_, k) => {
       let sum = 0;
@@ -224,17 +231,21 @@ function simplexSearch(
       values[DIMENSIONS] = contractedValue;
       continue;
     }
-    const first = points[0] as number[];
+    const first = points[0];
+    if (first === undefined) break; // the simplex always has DIMENSIONS + 1 points
     for (let i = 1; i <= DIMENSIONS; i += 1) {
-      points[i] = clampPoint(first.map((b, k) => b + 0.5 * ((points[i]?.[k] ?? 0) - b)));
-      values[i] = error(points[i] as number[]);
+      const nextPoint = clampPoint(first.map((b, k) => b + 0.5 * ((points[i]?.[k] ?? 0) - b)));
+      points[i] = nextPoint;
+      values[i] = error(nextPoint);
     }
   }
   let bestIndex = 0;
   values.forEach((value, i) => {
     if (value < (values[bestIndex] ?? Infinity)) bestIndex = i;
   });
-  return { u: points[bestIndex] as number[], value: values[bestIndex] ?? Infinity };
+  const bestPoint = points[bestIndex];
+  if (bestPoint === undefined) return { u: [], value: Infinity }; // values indexes points
+  return { u: bestPoint, value: values[bestIndex] ?? Infinity };
 }
 
 export interface Solution {

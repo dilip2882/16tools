@@ -44,7 +44,7 @@ const COLUMNS: SchemaSpec[] = [
   listColumn('alerts', { physical: 'BYTE_ARRAY', converted: 'UTF8', logical: { type: 'STRING' } }),
 ];
 
-export function buildSample(): Uint8Array {
+export function buildSample(): Uint8Array<ArrayBuffer> {
   const random = generator(20_240_301);
   const start = 1_709_251_200_000_000n; // 2024-03-01T00:00:00Z in microseconds
   const rows: Row[] = [];

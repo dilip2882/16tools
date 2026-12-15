@@ -3,7 +3,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import { MAX_PAYLOAD_CHARS, type Options } from './options';
 import { s } from './strings';
-import { isNumber, isRecord } from '@/lib/guards';
+import { isNumber } from '@/lib/guards';
 
 export type Alg = Options['alg'];
 
@@ -35,7 +35,8 @@ function cryptoAvailable() {
 
 function isUnsupported(error: unknown): boolean {
   const name = error instanceof Error ? error.name : '';
-  const code = (error as { code?: unknown } | null)?.code;
+  const holder: object = Object(error);
+  const code = 'code' in holder ? holder.code : undefined;
   return (
     name === 'NotSupportedError' || name === 'JOSENotSupported' || code === 'ERR_JOSE_NOT_SUPPORTED'
   );
@@ -129,6 +130,10 @@ async function ownKey(
   }
 }
 
+function isJsonObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 /** Parses the claims and applies the time claims the options ask for. */
 export function buildPayload(options: Options, nowSeconds: number): Record<string, unknown> {
   if (options.payload.length > MAX_PAYLOAD_CHARS) {
@@ -140,10 +145,10 @@ export function buildPayload(options: Options, nowSeconds: number): Record<strin
   } catch (error) {
     throw new ToolError(s.badJson(error instanceof Error ? error.message : String(error)));
   }
-  if (!isRecord(parsed)) {
+  if (!isJsonObject(parsed)) {
     throw new ToolError(s.notObject);
   }
-  const payload = parsed as Record<string, unknown>;
+  const payload = parsed;
   if (options.issuedAt) payload.iat = nowSeconds;
   if (options.expiresIn > 0) payload.exp = nowSeconds + Math.round(options.expiresIn * 60);
   for (const claim of ['iat', 'exp', 'nbf']) {

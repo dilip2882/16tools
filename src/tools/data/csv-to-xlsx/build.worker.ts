@@ -20,7 +20,11 @@ const api = {
       const out = await csvToWorkbooks(inputs, options);
       return transfer(
         { files: out },
-        out.map((entry) => entry.bytes.buffer as ArrayBuffer),
+        out.map((entry) => {
+          const { buffer } = entry.bytes;
+          if (!(buffer instanceof ArrayBuffer)) throw new Error('workbook bytes are not an ArrayBuffer');
+          return buffer;
+        }),
       );
     } catch (error) {
       if (!isToolError(error)) throw error;

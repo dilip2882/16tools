@@ -104,23 +104,29 @@ interface GeometryState {
   winding: boolean;
 }
 
-function readPosition(value: Json, path: string, issues: Collector, state: GeometryState) {
+function readPosition(
+  value: Json,
+  path: string,
+  issues: Collector,
+  state: GeometryState,
+): Lonlat | null {
   if (!Array.isArray(value) || value.length < 2) {
     issues.add('error', path, s.badPosition);
     return null;
   }
+  const lon = value[0];
+  const lat = value[1];
   for (const n of value) {
     if (!isNumber(n) || !Number.isFinite(n)) {
       issues.add('error', path, s.badPosition);
       return null;
     }
   }
-  const lon = value[0] as number;
-  const lat = value[1] as number;
+  if (!isNumber(lon) || !isNumber(lat)) return null; // the loop proved every entry is a number
   if (value.length > 3) state.extraDimensions = true;
   if (lon < -180 || lon > 180 || lat < -90 || lat > 90) state.outOfRange = true;
   state.vertices++;
-  return [lon, lat] as Lonlat;
+  return [lon, lat];
 }
 
 function readPositions(
@@ -145,8 +151,9 @@ function readPositions(
 export function signedArea(ring: readonly Lonlat[]): number {
   let total = 0;
   for (let i = 0; i + 1 < ring.length; i++) {
-    const a = ring[i] as Lonlat;
-    const b = ring[i + 1] as Lonlat;
+    const a = ring[i];
+    const b = ring[i + 1];
+    if (a === undefined || b === undefined) break; // the loop condition keeps both indices in the ring
     total += a[0] * b[1] - b[0] * a[1];
   }
   return total;
@@ -173,8 +180,9 @@ function readPolygon(value: Json, path: string, issues: Collector, state: Geomet
     if (Array.isArray(item) && item.length < 4) {
       issues.add('error', ringPath, s.shortRing);
     } else if (ring.length >= 2) {
-      const first = ring[0] as Lonlat;
-      const last = ring.at(-1) as Lonlat;
+      const first = ring[0];
+      const last = ring.at(-1);
+      if (first === undefined || last === undefined) return; // ring.length >= 2 above
       if (first[0] !== last[0] || first[1] !== last[1]) {
         issues.add('error', ringPath, s.openRing);
       } else {
@@ -543,8 +551,11 @@ export function insidePolygon(x: number, y: number, rings: readonly [number, num
   let inside = false;
   for (const ring of rings) {
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [xi, yi] = ring[i] as [number, number];
-      const [xj, yj] = ring[j] as [number, number];
+      const pi = ring[i];
+      const pj = ring[j];
+      if (pi === undefined || pj === undefined) break; // the loop keeps both indices in the ring
+      const [xi, yi] = pi;
+      const [xj, yj] = pj;
       if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
     }
   }
@@ -563,27 +574,30 @@ export function hitTest(
   tolerance: number,
 ): number | null {
   for (let i = scene.length - 1; i >= 0; i--) {
-    const feature = scene[i] as ScreenFeature;
+    const feature = scene[i];
+    if (feature === undefined) continue; // the loop index is within the scene
     for (const [px, py] of feature.points) {
       if (Math.hypot(px - x, py - y) <= tolerance + 4) return feature.index;
     }
   }
   for (let i = scene.length - 1; i >= 0; i--) {
-    const feature = scene[i] as ScreenFeature;
+    const feature = scene[i];
+    if (feature === undefined) continue; // the loop index is within the scene
     const edges = [...feature.lines, ...feature.polygons.flat()];
     for (const path of edges) {
       for (let j = 0; j + 1 < path.length; j++) {
-        if (
-          segmentDistance(x, y, path[j] as [number, number], path[j + 1] as [number, number]) <=
-          tolerance
-        ) {
+        const a = path[j];
+        const b = path[j + 1];
+        if (a === undefined || b === undefined) break; // the loop condition keeps both indices in the path
+        if (segmentDistance(x, y, a, b) <= tolerance) {
           return feature.index;
         }
       }
     }
   }
   for (let i = scene.length - 1; i >= 0; i--) {
-    const feature = scene[i] as ScreenFeature;
+    const feature = scene[i];
+    if (feature === undefined) continue; // the loop index is within the scene
     if (feature.polygons.some((rings) => insidePolygon(x, y, rings))) return feature.index;
   }
   return null;

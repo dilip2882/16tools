@@ -45,9 +45,9 @@ export function readColor(input: string): Color {
   const parsed = parse(text) ?? (/^[0-9a-f]{3,8}$/i.test(text) ? parse(`#${text}`) : undefined);
   if (!parsed) throw new ToolError(s.notAColor(text), { detail: s.examples });
   // culori leaves `none` channels undefined; CSS reads them as 0.
-  const filled = { ...parsed } as Color & Record<string, unknown>;
-  for (const key of Object.keys(filled)) {
-    if (filled[key] === undefined) filled[key] = 0;
+  const filled = { ...parsed };
+  for (const [key, value] of Object.entries(filled)) {
+    if (value === undefined) Object.assign(filled, { [key]: 0 });
   }
   const channels = Object.entries(filled).filter(([key]) => key !== 'mode');
   if (channels.some(([, value]) => isNumber(value) && !Number.isFinite(value))) {
@@ -61,10 +61,12 @@ export function readColor(input: string): Color {
       hsl: ['s', 'l'],
       hwb: ['w', 'b'],
     };
-    for (const key of ranged[filled.mode] ?? []) {
-      const value = filled[key];
-      if (isNumber(value)) filled[key] = Math.min(1, Math.max(0, value));
-    }
+    const keys = ranged[filled.mode] ?? [];
+    const clipped = Object.entries(filled).map(([key, value]) => [
+      key,
+      keys.includes(key) && isNumber(value) ? Math.min(1, Math.max(0, value)) : value,
+    ]);
+    Object.assign(filled, Object.fromEntries(clipped));
   }
   return filled;
 }
@@ -82,6 +84,10 @@ export function isInside(color: Color, gamut: Gamut): boolean {
 
 const clip = (v: number) => (v > 0 ? (v < 1 ? v : 1) : 0);
 
+function clipChannels([r, g, b]: [number, number, number]): [number, number, number] {
+  return [clip(r), clip(g), clip(b)];
+}
+
 /**
  * The color brought inside sRGB or Display P3. `map` follows CSS Color 4:
  * lower OKLCH chroma, keeping lightness and hue, until the color fits. `clip`
@@ -92,8 +98,8 @@ export function fallback(
   gamut: 'rgb' | 'p3',
   method: Options['method'],
 ): [number, number, number] {
-  if (isInside(color, gamut)) return channelsIn(color, gamut).map(clip) as [number, number, number];
-  if (method === 'clip') return channelsIn(color, gamut).map(clip) as [number, number, number];
+  if (isInside(color, gamut)) return clipChannels(channelsIn(color, gamut));
+  if (method === 'clip') return clipChannels(channelsIn(color, gamut));
   const value = mapped[gamut](color);
   return [clip(value.r), clip(value.g), clip(value.b)];
 }

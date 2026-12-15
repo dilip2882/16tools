@@ -61,7 +61,9 @@ function viewBoxSize(value: string | null): { width: number; height: number } | 
     .split(/[\s,]+/)
     .map(Number);
   if (parts.length !== 4 || parts.some((part) => !Number.isFinite(part))) return null;
-  const [, , width, height] = parts as [number, number, number, number];
+  const width = parts[2];
+  const height = parts[3];
+  if (width === undefined || height === undefined) return null;
   return width > 0 && height > 0 ? { width, height } : null;
 }
 

@@ -48,8 +48,9 @@ async function canvasSignal(): Promise<Signals['canvas']> {
 
 function webglSignal(): Signals['webgl'] {
   const canvas = document.createElement('canvas');
-  const gl = (canvas.getContext('webgl') ??
-    canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
+  const context = canvas.getContext('webgl') ?? canvas.getContext('experimental-webgl');
+  if (!(context instanceof WebGLRenderingContext)) return null;
+  const gl = context;
   if (!gl) return null;
   const info = gl.getExtension(code`WEBGL_debug_renderer_info`);
   const vendor = String(gl.getParameter(info ? info.UNMASKED_VENDOR_WEBGL : gl.VENDOR) ?? '');
@@ -82,7 +83,7 @@ function media(query: string): boolean {
 }
 
 export async function collectSignals(): Promise<Signals> {
-  const nav = navigator as NavigatorExtras;
+  const nav: NavigatorExtras = navigator;
   return {
     userAgent: nav.userAgent,
     platform: attempt(() => nav.platform, ''),

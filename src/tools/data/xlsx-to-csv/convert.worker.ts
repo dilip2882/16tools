@@ -16,7 +16,11 @@ const api = {
       const files = await workbookToCsv(new Uint8Array(await file.arrayBuffer()), name, options);
       return transfer(
         { files },
-        files.map((entry) => entry.bytes.buffer as ArrayBuffer),
+        files.map((entry) => {
+          const { buffer } = entry.bytes;
+          if (!(buffer instanceof ArrayBuffer)) throw new Error('CSV bytes are not an ArrayBuffer');
+          return buffer;
+        }),
       );
     } catch (error) {
       if (!isToolError(error)) throw error;

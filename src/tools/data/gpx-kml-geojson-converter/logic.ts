@@ -69,6 +69,14 @@ function asArray<T>(value: T | T[] | undefined | null): T[] {
 }
 
 
+function isStringList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(isString);
+}
+
+function isCoordTimes(value: unknown): value is string[] | string[][] {
+  return isStringList(value) || (Array.isArray(value) && value.every(isStringList));
+}
+
 function escapeXml(value: string): string {
   return value
     .replaceAll('&', '&amp;')
@@ -236,9 +244,7 @@ function parseGeoJson(text: string): GeoFeatureCollection {
     const props = isRecord(rawFeature.properties) ? { ...rawFeature.properties } : {};
     const geoms = parseGeoJsonGeometry(rawFeature.geometry);
     for (const geometry of geoms) {
-      const coordTimes = Array.isArray(props.coordTimes)
-        ? (props.coordTimes as string[] | string[][])
-        : undefined;
+      const coordTimes = isCoordTimes(props.coordTimes) ? props.coordTimes : undefined;
       features.push({ type: 'Feature', properties: props, geometry, coordTimes });
     }
   };
@@ -307,7 +313,7 @@ function stripXmlPrefix(name: string): string {
 }
 
 function xmlElementToValue(element: XmlElement): unknown {
-  const obj: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+  const obj: Record<string, unknown> = Object.create(null);
   const hasAttrs = element.attributes.length > 0;
   for (const attr of element.attributes) {
     obj[`@_${stripXmlPrefix(attr.name)}`] = decodeXmlText(attr.value).trim();
@@ -347,7 +353,7 @@ function parseXmlDocument(text: string): Record<string, unknown> {
     throw new ToolError(s.errorInvalidXml);
   }
   const root = parsed.document.root;
-  const doc: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+  const doc: Record<string, unknown> = Object.create(null);
   doc[stripXmlPrefix(root.name)] = xmlElementToValue(root);
   return doc;
 }
@@ -678,8 +684,8 @@ function serializeGpx(
     if (geom.type === 'LineString') {
       segments.push(geom.coordinates);
       segTimes.push(
-        Array.isArray(feature.coordTimes) && isString(feature.coordTimes[0])
-          ? (feature.coordTimes as string[])
+        isStringList(feature.coordTimes) && feature.coordTimes.length > 0
+          ? feature.coordTimes
           : undefined,
       );
     } else if (geom.type === 'MultiLineString') {
@@ -870,8 +876,8 @@ function serializeCsv(collection: GeoFeatureCollection): string {
       for (const pos of g.coordinates) emit(idx, name, g.type, pos);
     } else if (g.type === 'LineString') {
       const times =
-        Array.isArray(feature.coordTimes) && isString(feature.coordTimes[0])
-          ? (feature.coordTimes as string[])
+        isStringList(feature.coordTimes) && feature.coordTimes.length > 0
+          ? feature.coordTimes
           : undefined;
       g.coordinates.forEach((pos, pIdx) => emit(idx, name, g.type, pos, times?.[pIdx]));
     } else if (g.type === 'MultiLineString') {

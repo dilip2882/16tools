@@ -1,3 +1,4 @@
+import { isFiniteNumber } from '@/lib/guards';
 import { converter, formatHex, formatHsl, formatRgb, toGamut, type Color } from 'culori/fn';
 // The CSS Color 4 spaces only: the main entry also registers a dozen that CSS cannot express.
 import { oklch as toOklch, rgb as toRgb } from 'culori/css';
@@ -39,11 +40,20 @@ const GAMUT_SLACK = 0.5 / 255;
 
 interface Coords { channels: Channels; hasHue: boolean }
 
+
 function coordsOf(hex: string, space: MixSpace): Coords {
   const info = SPACES[space];
-  const color = converter(info.mode)(hex) as unknown as Record<string, number | undefined>;
-  const channels = info.keys.map((key) => color[key] ?? 0) as Channels;
-  const hasHue = info.polar && color.h !== undefined && channels[1] > ACHROMATIC;
+  const converted = converter(info.mode)(hex);
+  if (converted === undefined) throw new Error('unreadable color');
+  const entries = Object.entries(converted);
+  const read = (key: string): number => {
+    const value = entries.find(([name]) => name === key)?.[1];
+    return isFiniteNumber(value) ? value : 0;
+  };
+  const [key0, key1, key2] = info.keys;
+  const channels: Channels = [read(key0), read(key1), read(key2)];
+  const hue = entries.find(([name]) => name === 'h')?.[1];
+  const hasHue = info.polar && hue !== undefined && channels[1] > ACHROMATIC;
   return { channels, hasHue };
 }
 
@@ -81,15 +91,22 @@ export function mixCoords(colors: readonly string[], weights: readonly number[],
   return result;
 }
 
-interface ColorChannels extends Record<string, number | string> {}
-
 function toColor(channels: Channels, space: MixSpace): Color {
-  const info = SPACES[space];
-  const color: ColorChannels = { mode: info.mode };
-  info.keys.forEach((key, i) => {
-    color[key] = channels[i] ?? 0;
-  });
-  return color as unknown as Color;
+  const [first, second, third] = channels;
+  switch (SPACES[space].mode) {
+    case 'rgb':
+      return { mode: 'rgb', r: first, g: second, b: third };
+    case 'lrgb':
+      return { mode: 'lrgb', r: first, g: second, b: third };
+    case 'oklab':
+      return { mode: 'oklab', l: first, a: second, b: third };
+    case 'lab':
+      return { mode: 'lab', l: first, a: second, b: third };
+    case 'oklch':
+      return { mode: 'oklch', l: first, c: second, h: third };
+    case 'lch':
+      return { mode: 'lch', l: first, c: second, h: third };
+  }
 }
 
 export interface Displayable { hex: string; rgb: string; hsl: string; oklch: string; mapped: boolean }

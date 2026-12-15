@@ -62,12 +62,23 @@ import {
 } from './options';
 import { s } from './strings';
 
-const PRECISION_OPTIONS = (Object.keys(PRECISION_LABELS) as PrecisionChoice[]).map((value) => ({
+const PRECISION_CHOICES = ['0', '1', '2', '3', '4'] as const satisfies readonly PrecisionChoice[];
+const FILL_MODE_CHOICES = ['tint', 'solid', 'stroke'] as const satisfies readonly FillMode[];
+
+function isPrecisionChoice(value: string): value is PrecisionChoice {
+  return PRECISION_CHOICES.some((choice) => choice === value);
+}
+
+function isFillMode(value: string): value is FillMode {
+  return FILL_MODE_CHOICES.some((choice) => choice === value);
+}
+
+const PRECISION_OPTIONS = PRECISION_CHOICES.map((value) => ({
   value,
   label: PRECISION_LABELS[value],
 }));
 
-const FILL_MODE_OPTIONS = (Object.keys(FILL_MODE_LABELS) as FillMode[]).map((value) => ({
+const FILL_MODE_OPTIONS = FILL_MODE_CHOICES.map((value) => ({
   value,
   label: FILL_MODE_LABELS[value],
 }));
@@ -282,10 +293,10 @@ export default function Tool() {
   };
 
   const handlePrecisionChange = (nextVal: string) => {
-    const choice = nextVal as PrecisionChoice;
-    set('precision', choice);
+    if (!isPrecisionChoice(nextVal)) return;
+    set('precision', nextVal);
     if (parsed.commands.length > 0) {
-      commitCommands(parsed.commands, Number(choice), values.minify);
+      commitCommands(parsed.commands, Number(nextVal), values.minify);
     }
   };
 
@@ -608,7 +619,9 @@ export default function Tool() {
                         label={s.fillMode}
                         value={values.fillMode}
                         options={FILL_MODE_OPTIONS}
-                        onChange={(v) => set('fillMode', v as FillMode)}
+                        onChange={(v) => {
+                          if (isFillMode(v)) set('fillMode', v);
+                        }}
                       />
                     </div>
                   </div>

@@ -29,8 +29,8 @@ export function parseList(text: string, unit: Unit): { value: number; unit: Unit
     const match = TOKEN.exec(token);
     const number = match ? Number(match[1]) : Number.NaN;
     if (!match || !Number.isFinite(number)) throw new ToolError(s.notANumber(token));
-    const own = match[2]?.toLowerCase() as Unit | undefined;
-    return { value: number, unit: own ?? unit };
+    const own = match[2]?.toLowerCase();
+    return { value: number, unit: own === 'px' || own === 'rem' || own === 'em' ? own : unit };
   });
 }
 

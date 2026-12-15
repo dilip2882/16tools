@@ -15,6 +15,10 @@ export const ALIGN_SELF = [
 ] as const;
 export type AlignSelf = (typeof ALIGN_SELF)[number];
 
+function isAlignSelf(value: string): value is AlignSelf {
+  return ALIGN_SELF.some((choice) => choice === value);
+}
+
 /** What one flex item sets for itself. */
 export interface Item {
   grow: number;
@@ -83,8 +87,8 @@ export function parseItems(text: string): Map<number, Item> {
       else if (key === 'o' && /^-?\d{1,2}$/.test(value)) {
         item.order = clampInt(Number(value), -12, 12);
       }
-      else if (key === 'a' && (ALIGN_SELF as readonly string[]).includes(value)) {
-        item.alignSelf = value as AlignSelf;
+      else if (key === 'a' && isAlignSelf(value)) {
+        item.alignSelf = value;
       } else if (key === 'b') {
         try {
           item.basis = checkBasis(value);

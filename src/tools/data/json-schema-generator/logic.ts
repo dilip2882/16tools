@@ -2,7 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 import { s } from './strings';
-import { isBoolean, isNumber, isString } from '@/lib/guards';
+import { isBoolean, isNumber, isRecord, isString } from '@/lib/guards';
 
 export const MAX_DEPTH = 256;
 export const DRAFT = code`https://json-schema.org/draft/2020-12/schema`;
@@ -109,22 +109,23 @@ function merge(into: Shape, from: Shape): Shape {
   return into;
 }
 
+
 function infer(value: unknown, depth: number, options: Options): Shape {
   if (depth > MAX_DEPTH) throw new ToolError(s.tooDeep(MAX_DEPTH));
   const type = typeOf(value);
   const shape: Shape = { types: new Set([type]) };
-  if (type === 'string') shape.format = options.formats ? detectFormat(value as string) : null;
-  if (type === 'array') {
+  if (isString(value)) shape.format = options.formats ? detectFormat(value) : null;
+  if (Array.isArray(value)) {
     shape.items = null;
-    for (const item of value as unknown[]) {
+    for (const item of value) {
       const itemShape = infer(item, depth + 1, options);
       shape.items = shape.items === null ? itemShape : merge(shape.items, itemShape);
     }
   }
-  if (type === 'object') {
+  if (isRecord(value)) {
     const properties = new Map<string, Shape>();
     const seen = new Map<string, number>();
-    for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+    for (const [key, child] of Object.entries(value)) {
       properties.set(key, infer(child, depth + 1, options));
       seen.set(key, 1);
     }
@@ -135,7 +136,7 @@ function infer(value: unknown, depth: number, options: Options): Shape {
 
 /** A plain record that keeps keys such as __proto__ as ordinary keys. */
 function record(entries: [string, unknown][]): Record<string, unknown> {
-  const out = Object.create(null) as Record<string, unknown>;
+  const out: Record<string, unknown> = Object.create(null);
   for (const [key, value] of entries) {
     Object.defineProperty(out, key, {
       value,

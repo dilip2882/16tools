@@ -2,7 +2,7 @@ import { ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
-import { isNumber, isString } from '@/lib/guards';
+import { isNumber, isObject, isString } from '@/lib/guards';
 
 /** Deepest nesting accepted. JSON.stringify recurses, and Safari's stack is the smallest. */
 export const MAX_DEPTH = 500;
@@ -50,7 +50,7 @@ function compareKeys(a: string, b: string): number {
 function sortedCopy(value: unknown): unknown {
   if (!isContainer(value)) return value;
   if (Array.isArray(value)) return value.map(sortedCopy);
-  const out = Object.create(null) as Record<string, unknown>;
+  const out: Record<string, unknown> = Object.create(null);
   for (const key of Object.keys(value).toSorted(compareKeys)) {
     Object.defineProperty(out, key, {
       value: sortedCopy(value[key]),
@@ -68,11 +68,7 @@ export async function json5ToJson(input: string, options: Options): Promise<Json
   try {
     value = JSON5.parse(input.replace(/^﻿/, ''));
   } catch (error) {
-    const { lineNumber, columnNumber, message } = (error ?? {}) as {
-      lineNumber?: unknown;
-      columnNumber?: unknown;
-      message?: unknown;
-    };
+    const { lineNumber, columnNumber, message } = isObject(error) ? error : {};
     const detail = isString(message) ? message.replace(/^JSON5: /, '') : undefined;
     if (isNumber(lineNumber) && isNumber(columnNumber)) {
       throw new ToolError(s.invalidAt(lineNumber, columnNumber), { detail, cause: error });

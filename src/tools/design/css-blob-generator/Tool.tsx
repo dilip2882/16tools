@@ -20,7 +20,7 @@ function BlobPreview({ values }: { values: Options }) {
       if (!values.animate || !isFunction(element.animate)) return;
       // People who ask for less motion get the still shape; the copied CSS does the same.
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-      const animation = element.animate(JSON.parse(frames) as Keyframe[], {
+      const animation = element.animate(keyframes, {
         duration,
         iterations: Infinity,
         easing: 'ease-in-out',

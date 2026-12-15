@@ -42,7 +42,14 @@ export function createMultiHasher() {
       for (const { hasher } of hashers) hasher.update(chunk);
     },
     finish(): Digests {
-      const digests = {} as Digests;
+      const digests: Digests = {
+        md5: new Uint8Array(),
+        sha1: new Uint8Array(),
+        sha256: new Uint8Array(),
+        sha384: new Uint8Array(),
+        sha512: new Uint8Array(),
+        'sha3-256': new Uint8Array(),
+      };
       for (const { id, hasher } of hashers) digests[id] = hasher.digest();
       return digests;
     },

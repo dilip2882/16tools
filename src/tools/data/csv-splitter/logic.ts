@@ -211,7 +211,8 @@ export async function splitCsv(
       parser?.abort();
       reject(error);
     };
-    const config: Papa.ParseLocalConfig<string[], Papa.LocalFile> = {
+    const config: Papa.ParseLocalConfig<string[], Papa.LocalFile> &
+      Papa.ParseConfig<string[]> & { download?: false; worker?: false } = {
       delimiter: DELIMITER_CHARS[delimiter],
       newline,
       skipEmptyLines: true,
@@ -238,9 +239,7 @@ export async function splitCsv(
       },
       error: (error: Error) => fail(error),
     };
-    // The library streams a string in chunks exactly as it streams a file (the tests rely on it),
-    // but its type declarations only describe chunked reading for files.
-    Papa.parse(source as Papa.LocalFile, config);
+    Papa.parse(source, config);
   });
 
   return splitter.finish(sourceName);

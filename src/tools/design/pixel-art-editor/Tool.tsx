@@ -74,6 +74,15 @@ import { PixelCanvas } from './PixelCanvas';
 import { s } from './strings';
 
 type Tool = DrawTool | 'picker';
+
+function isFiniteNumber(value: FieldValue): value is number {
+  return Number.isFinite(value);
+}
+
+function isBooleanValue(value: FieldValue): value is boolean {
+  return value === true || value === false;
+}
+
 interface History { past: Drawing[]; present: Drawing; future: Drawing[] }
 interface Stroke { base: Int32Array; pixels: Int32Array; start: Cell; last: Cell; tool: DrawTool }
 
@@ -172,8 +181,26 @@ export default function PixelArtEditor() {
   const [busy, setBusy] = useState(false);
   const stroke = useRef<Stroke | null>(null);
   // The option groups below each show a few of the fields; any change goes to the one state.
-  const update = (key: keyof Options, value: FieldValue) =>
-    patch({ [key]: value } as Partial<Options>);
+  const update = (key: keyof Options, value: FieldValue) => {
+    switch (key) {
+      case 'width':
+      case 'height':
+      case 'scale':
+        if (isFiniteNumber(value)) set(key, value);
+        break;
+      case 'grid':
+        if (isBooleanValue(value)) set('grid', value);
+        break;
+      case 'mirror':
+        if (value === 'none' || value === 'x' || value === 'y' || value === 'both') {
+          set('mirror', value);
+        }
+        break;
+      case 'palette':
+        if (value === 'basic' || value === 'earth' || value === 'greys') set('palette', value);
+        break;
+    }
+  };
 
   const present = history.present;
   const shown = draft ?? present;

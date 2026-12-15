@@ -4,7 +4,7 @@ import { formatNumber } from '@/lib/format';
 import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
-import { isBoolean, isNumber, isString } from '@/lib/guards';
+import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
 
 /** Deepest nesting accepted from JSON or YAML. Configuration is rarely more than a few levels. */
 export const MAX_DEPTH = 64;
@@ -22,7 +22,19 @@ export interface ConfigResult { output: string; summary: string; warnings: strin
 
 /** An object with no prototype, so a key named __proto__ is an ordinary key. */
 function settings(): Settings {
-  return Object.create(null) as Settings;
+  const data: Settings = Object.create(null);
+  return data;
+}
+
+function yamlMark(error: unknown): { line: number; column: number } | null {
+  if (!isObject(error) || !isObject(error.mark)) return null;
+  const { line, column } = error.mark;
+  return isNumber(line) && isNumber(column) ? { line, column } : null;
+}
+
+function yamlReason(error: unknown): string | undefined {
+  if (!isObject(error)) return undefined;
+  return isString(error.reason) ? error.reason : undefined;
 }
 
 function put(target: Settings, key: string, value: Value): void {
@@ -314,10 +326,9 @@ async function parseYaml(text: string): Promise<Parsed> {
   try {
     loaded = yaml.load(text, { schema: yaml.CORE_SCHEMA, maxDepth: MAX_DEPTH });
   } catch (error) {
-    const mark = (error as { mark?: { line?: number; column?: number } } | null)?.mark;
-    const reason = (error as { reason?: unknown } | null)?.reason;
-    const detail = isString(reason) ? reason : undefined;
-    if (mark && isNumber(mark.line) && isNumber(mark.column)) {
+    const mark = yamlMark(error);
+    const detail = yamlReason(error);
+    if (mark) {
       throw new ToolError(s.invalidYamlAt(mark.line + 1, mark.column + 1), { detail });
     }
     throw new ToolError(s.invalidYaml, { detail });

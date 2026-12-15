@@ -148,20 +148,22 @@ function timeProblem(tagNumber: number, text: string, date: Date): string | null
  * returns the reason they cannot be shown, or null when they can.
  */
 function validityProblem({ asn1js }: Pki, certificate: Certificate): string | null {
-  interface Node {
-    idBlock: { tagClass: number; tagNumber: number };
-    valueBlock: { value?: Node[]; valueHexView?: Uint8Array };
-  }
-  const tbs = asn1js.fromBER(certificate.tbsView).result as unknown as Node;
-  const isTime = (node: Node) =>
-    node.idBlock.tagClass === 1 && (node.idBlock.tagNumber === 23 || node.idBlock.tagNumber === 24);
-  const times = tbs.valueBlock.value?.find(
-    (node) => node.valueBlock.value?.length === 2 && node.valueBlock.value.every(isTime),
-  )?.valueBlock.value;
-  if (!times) return s.badTime;
+  const tbs = asn1js.fromBER(certificate.tbsView).result;
+  if (!(tbs instanceof asn1js.Sequence)) return s.badTime;
+  const isTime = (
+    node: unknown,
+  ): node is InstanceType<typeof asn1js.UTCTime> | InstanceType<typeof asn1js.GeneralizedTime> =>
+    node instanceof asn1js.UTCTime || node instanceof asn1js.GeneralizedTime;
+  const validity = tbs.valueBlock.value.find((node) => {
+    if (!(node instanceof asn1js.Constructed)) return false;
+    const children = node.valueBlock.value;
+    return children.length === 2 && children.every(isTime);
+  });
+  if (!validity || !(validity instanceof asn1js.Constructed)) return s.badTime;
+  const times = validity.valueBlock.value;
   for (const [index, date] of [certificate.notBefore.value, certificate.notAfter.value].entries()) {
     const node = times[index];
-    if (!node) return s.badTime;
+    if (!node || !isTime(node)) return s.badTime;
     const bytes = node.valueBlock.valueHexView;
     if (!bytes || bytes.length > 64) return s.badTime;
     const text = String.fromCharCode(...bytes);
@@ -261,16 +263,16 @@ async function decodeExtension<T>(
 
 function decodeKeyUsage({ asn1js }: Pki, bytes: Uint8Array<ArrayBuffer>): KeyUsageName[] {
   const parsed = asn1js.fromBER(bytes);
-  const bitString = parsed.result as InstanceType<typeof asn1js.BitString>;
-  if (parsed.offset === -1 || !(bitString instanceof asn1js.BitString)) throw new Error('keyUsage');
-  return keyUsageNames(bitString.valueBlock.valueHexView, bitString.valueBlock.unusedBits);
+  const result = parsed.result;
+  if (parsed.offset === -1 || !(result instanceof asn1js.BitString)) throw new Error('keyUsage');
+  return keyUsageNames(result.valueBlock.valueHexView, result.valueBlock.unusedBits);
 }
 
 function decodeOctets({ asn1js }: Pki, bytes: Uint8Array<ArrayBuffer>): string {
   const parsed = asn1js.fromBER(bytes);
-  const octets = parsed.result as InstanceType<typeof asn1js.OctetString>;
-  if (parsed.offset === -1 || !(octets instanceof asn1js.OctetString)) throw new Error('octets');
-  return colonHex(octets.valueBlock.valueHexView);
+  const result = parsed.result;
+  if (parsed.offset === -1 || !(result instanceof asn1js.OctetString)) throw new Error('octets');
+  return colonHex(result.valueBlock.valueHexView);
 }
 
 function sameName(a: NameAttribute[], b: NameAttribute[]): boolean {
