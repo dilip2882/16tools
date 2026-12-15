@@ -48,11 +48,39 @@ for (const [name, { size }] of Object.entries(vendor)) {
   }
 }
 
+// Every tool page must prerender its own copy: a closed <details> still carries its answer, and
+// search engines read the how-it-works steps and the FAQ from the HTML, not from hydration.
+const COPY = fileURLToPath(new URL("../src/catalog/kit-copy.json", import.meta.url));
+const escapeHtml = (text) =>
+  text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#x27;");
+const copy = JSON.parse(readFileSync(COPY, "utf8"));
+let copyChecked = 0;
+for (const [slug, tool] of Object.entries(copy)) {
+  const file = path.join(CLIENT, "tools", slug, "index.html");
+  if (!existsSync(file)) {
+    missing.set(`tools/${slug}/index.html`, "(kit-copy.json)");
+    continue;
+  }
+  const html = readFileSync(file, "utf8");
+  const texts = [...tool.howItWorks, ...tool.faq.flatMap((item) => [item.q, item.a])];
+  for (const text of texts) {
+    if (!html.includes(escapeHtml(text))) {
+      missing.set(`"${text.slice(0, 50)}…"`, `tools/${slug}/index.html`);
+    }
+  }
+  copyChecked += 1;
+}
+
 if (missing.size > 0) {
   console.error(`dist/client is incomplete (${missing.size} missing):`);
   for (const [ref, from] of missing) console.error(`  ${ref}  ← ${from}`);
   process.exit(1);
 }
 console.log(
-  `dist/client is complete: ${pages.length} pages, ${scripts.length} scripts and styles, ${Object.keys(vendor).length} vendor files.`,
+  `dist/client is complete: ${pages.length} pages, ${scripts.length} scripts and styles, ${Object.keys(vendor).length} vendor files; ${copyChecked} tool pages carry their steps and FAQ.`,
 );
