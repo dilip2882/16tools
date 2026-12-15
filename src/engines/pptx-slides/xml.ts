@@ -89,11 +89,12 @@ function toElements(nodes: unknown, part: string): El[] {
   const stack: { nodes: unknown[]; parent: El; depth: number }[] = [];
   if (Array.isArray(nodes)) stack.push({ nodes, parent: root, depth: 0 });
   while (stack.length > 0) {
-    const frame = stack.pop() as { nodes: unknown[]; parent: El; depth: number };
+    const frame = stack.pop();
+    if (!frame) break;
     if (frame.depth > MAX_XML_DEPTH) throw new ToolError(s.xmlTooDeep(part));
     for (const node of frame.nodes) {
       if (!isObject(node)) continue;
-      const record = node as OrderedNode;
+      const record: OrderedNode = node;
       for (const key of Object.keys(record)) {
         if (key === ':@') continue;
         const value = record[key];
@@ -106,10 +107,10 @@ function toElements(nodes: unknown, part: string): El[] {
           );
           continue;
         }
-        const attrs: Record<string, string> = Object.create(null) as Record<string, string>;
+        const attrs: Record<string, string> = Object.create(null);
         const rawAttrs = record[':@'];
         if (isObject(rawAttrs)) {
-          for (const [name, attr] of Object.entries(rawAttrs as Record<string, unknown>)) {
+          for (const [name, attr] of Object.entries(rawAttrs)) {
             const text = attr ?? '';
             attrs[name] = decodeEntities(
               isString(text) || isNumber(text) || isBoolean(text)
@@ -205,7 +206,8 @@ export function hasDescendant(element: El | undefined, names: ReadonlySet<string
   if (!element) return false;
   const stack = [...element.children];
   while (stack.length > 0) {
-    const item = stack.pop() as El;
+    const item = stack.pop();
+    if (!item) break;
     if (names.has(item.name)) return true;
     stack.push(...item.children);
   }

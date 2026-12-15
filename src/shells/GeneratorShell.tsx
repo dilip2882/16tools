@@ -79,6 +79,7 @@ export function GeneratorShell<F extends Fields = NoFields>({
   headline,
   persist = 'none',
 }: GeneratorShellProps<F>) {
+  // SAFETY: a caller that omits fields uses the default F = NoFields; NO_FIELDS has that shape.
   const definition = (fields ?? NO_FIELDS) as F;
   const { values, set } = useFieldValues(definition, { persist, initialValues });
   const runtime = useToolRuntime();

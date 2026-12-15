@@ -11,7 +11,7 @@
  * Reference: docs/ADDING_A_TOOL.md
  */
 
-import { CATEGORY_IDS, type CategoryId } from '@/content/categories';
+import { CATEGORY_IDS, isCategoryId, type CategoryId } from '@/content/categories';
 import { coerceValue, type Field, type Fields, type FieldValue } from './fields';
 import {
   FILE_SIGNALS,
@@ -344,7 +344,7 @@ function acceptsProblems(accepts: ToolAccepts, title: string): string[] {
     problems.push('accepts.action must not contain the tool title: name the action, not the tool');
   }
 
-  if (!(TOOL_INTENTS as readonly string[]).includes(accepts.intent)) {
+  if (!TOOL_INTENTS.includes(accepts.intent)) {
     problems.push(`accepts.intent must be one of: ${TOOL_INTENTS.join(', ')}`);
   }
   if (!isWhole(accepts.relevance) || accepts.relevance < 0 || accepts.relevance > 100) {
@@ -359,10 +359,9 @@ function acceptsProblems(accepts: ToolAccepts, title: string): string[] {
     }
   }
 
-  const signals = FILE_SIGNALS as readonly string[];
   for (const name of ['boostWhen', 'demoteWhen'] as const) {
     for (const signal of accepts[name] ?? []) {
-      if (!signals.includes(signal)) {
+      if (!FILE_SIGNALS.includes(signal)) {
         problems.push(`accepts.${name} entry "${signal}" is not a known file signal`);
       }
     }
@@ -382,9 +381,8 @@ function acceptsProblems(accepts: ToolAccepts, title: string): string[] {
     }
   }
 
-  const known = TEXT_SIGNALS as readonly string[];
   for (const signal of text) {
-    if (!known.includes(signal)) {
+    if (!TEXT_SIGNALS.includes(signal)) {
       problems.push(`accepts.text entry "${signal}" is not a known text signal`);
     }
   }
@@ -484,7 +482,7 @@ const CONTRADICTIONS: { flag: 'network' | 'persists'; pattern: RegExp; claim: st
 function flagProblems(flags: ToolFlags, copy: string): string[] {
   const problems: string[] = [];
   for (const [key, value] of Object.entries(flags)) {
-    if (!(TOOL_FLAGS as readonly string[]).includes(key)) {
+    if (!TOOL_FLAGS.some((flag) => flag === key)) {
       problems.push(`flags.${key} is not a flag. Known flags: ${TOOL_FLAGS.join(', ')}`);
     } else if (!isBoolean(value)) {
       problems.push(`flags.${key} must be true or false`);
@@ -527,7 +525,7 @@ export function validateToolMeta(
     );
   }
   if (!SLUG.test(meta.slug)) problems.push('slug must be kebab-case');
-  if (!(CATEGORY_IDS as readonly string[]).includes(meta.category)) {
+  if (!CATEGORY_IDS.includes(meta.category)) {
     problems.push(`category "${meta.category}" is not a known category id`);
   }
 
@@ -557,7 +555,7 @@ export function validateToolMeta(
     problems.push(countProblem('related', related ?? [], 2, 8));
     for (const id of related ?? []) {
       if (!TOOL_ID.test(id)) problems.push(`related entry "${id}" must look like "category/slug"`);
-      else if (!(CATEGORY_IDS as readonly string[]).includes(id.split('/')[0] ?? '')) {
+      else if (!isCategoryId(id.split('/')[0] ?? '')) {
         problems.push(`related entry "${id}" uses an unknown category`);
       }
       if (id === self) problems.push('related must not include the tool itself');
@@ -630,7 +628,8 @@ export function validateToolMeta(
   if (meta.limits) problems.push(...limitsProblems(meta.limits, meta.accepts));
 
   if (preset) {
-    if ((meta as { flags?: unknown }).flags !== undefined) {
+    const flags: unknown = meta.flags;
+    if (flags !== undefined) {
       problems.push('a preset must not declare flags: it runs its host, so it has the host’s');
     }
     const { of, values } = meta.preset;
@@ -841,10 +840,21 @@ export function validatePreset(
   // Against the host's effective limits, so a preset cannot raise one the host
   // leaves at its default either.
   const ceilings = resolveLimits(host.meta.limits, host.meta.accepts);
-  for (const [key, value] of Object.entries(meta.limits ?? {})) {
-    const ceiling = ceilings[key as keyof ToolLimits];
-    if (isNumber(ceiling) && isNumber(value) && value > ceiling) {
-      problems.push(`limits.${key} is above its host's (${of} allows ${ceiling})`);
+  const limits = meta.limits;
+  if (limits) {
+    for (const key of [
+      'maxInputBytes',
+      'maxTextBytes',
+      'maxFiles',
+      'maxTotalBytes',
+      'warnBytes',
+    ] as const) {
+      if (!Object.hasOwn(limits, key)) continue;
+      const ceiling = ceilings[key];
+      const value = limits[key];
+      if (isNumber(ceiling) && isNumber(value) && value > ceiling) {
+        problems.push(`limits.${key} is above its host's (${of} allows ${ceiling})`);
+      }
     }
   }
   return problems;

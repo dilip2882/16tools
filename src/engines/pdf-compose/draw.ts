@@ -146,7 +146,41 @@ export interface FontkitFont {
   glyphForCodePoint(point: number): { advanceWidth: number };
 }
 
-export interface FontkitModule { create(bytes: Uint8Array): unknown }
+import type { Font as FontkitFace } from '@pdf-lib/fontkit';
+
+export interface FontkitModule { create(bytes: Uint8Array): FontkitFace }
+
+function isFontkitCreate(value: unknown): value is (bytes: Uint8Array) => FontkitFace {
+  return isFunction(value);
+}
+
+/** Loads fontkit's ESM namespace default, which carries the create() function. */
+export async function loadFontkit(): Promise<FontkitModule> {
+  const module: unknown = await import('@pdf-lib/fontkit');
+  const candidate = isObject(module) && 'default' in module ? module.default : undefined;
+  if (
+    isObject(candidate) &&
+    'create' in candidate &&
+    isFontkitCreate(candidate.create)
+  ) {
+    const create = candidate.create;
+    return { create: (bytes) => create.call(candidate, bytes) };
+  }
+  throw new Error('fontkit has no create()');
+}
+
+function isSansFace(face: Face): face is SansFace {
+  return SANS_FACES.some((item) => item === face);
+}
+
+function isFontkitFont(value: unknown): value is FontkitFont {
+  return (
+    isObject(value) &&
+    isNumber(value.unitsPerEm) &&
+    isFunction(value.hasGlyphForCodePoint) &&
+    isFunction(value.glyphForCodePoint)
+  );
+}
 
 type CustomFontKind = 'truetype' | 'cff';
 
@@ -169,22 +203,15 @@ export function openFont(fontkit: FontkitModule, bytes: Uint8Array): FontkitFont
     throw new ToolError(s.badFont, { cause: error });
   }
   if (!font || !isObject(font) || 'fonts' in font) throw new ToolError(s.fontCollection);
-  const candidate = font as Partial<FontkitFont>;
-  if (
-    !isNumber(candidate.unitsPerEm) ||
-    !isFunction(candidate.hasGlyphForCodePoint) ||
-    !isFunction(candidate.glyphForCodePoint)
-  ) {
-    throw new ToolError(s.badFont);
-  }
+  if (!isFontkitFont(font)) throw new ToolError(s.badFont);
   // Outlines fontkit cannot read (a CFF table it fails on, as in GNU Unifont)
   // open without complaint and fail only when drawn, with an error no one can act on.
   try {
-    void candidate.glyphForCodePoint(0x20).advanceWidth;
+    void font.glyphForCodePoint(0x20).advanceWidth;
   } catch (error) {
     throw new ToolError(s.badFont, { cause: error });
   }
-  return candidate as FontkitFont;
+  return font;
 }
 
 /** Character widths read from the fonts, cached per character. */
@@ -327,7 +354,9 @@ export function outlineTree(entries: readonly OutlineEntry[]): OutlineNode[] {
   const stack: OutlineNode[] = [];
   for (const entry of entries) {
     const node: OutlineNode = { ...entry, children: [] };
-    while (stack.length > 0 && (stack.at(-1) as OutlineNode).level >= entry.level) {
+    while (stack.length > 0) {
+      const top = stack.at(-1);
+      if (!top || top.level < entry.level) break;
       stack.pop();
     }
     const parent = stack.at(-1);
@@ -354,9 +383,10 @@ async function addOutline(
   const writeLevel = (nodes: OutlineNode[], parentRef: PDFRef): PDFRef[] => {
     const refs = nodes.map(() => context.nextRef());
     nodes.forEach((node, index) => {
-      const ref = refs[index] as PDFRef;
+      const ref = refs[index];
+      const pageRef = pageRefs[node.page];
+      if (!ref || !pageRef) return;
       const childRefs = writeLevel(node.children, ref);
-      const pageRef = pageRefs[node.page] as PDFRef;
       const dict = context.obj({});
       dict.set(PDFName.of('Title'), PDFHexString.fromText(node.title));
       dict.set(PDFName.of('Parent'), parentRef);
@@ -375,8 +405,10 @@ async function addOutline(
       if (previous) dict.set(PDFName.of('Prev'), previous);
       if (next) dict.set(PDFName.of('Next'), next);
       if (childRefs.length > 0) {
-        dict.set(PDFName.of('First'), childRefs[0] as PDFRef);
-        dict.set(PDFName.of('Last'), childRefs.at(-1) as PDFRef);
+        const firstChild = childRefs[0];
+        const lastChild = childRefs.at(-1);
+        if (firstChild) dict.set(PDFName.of('First'), firstChild);
+        if (lastChild) dict.set(PDFName.of('Last'), lastChild);
         dict.set(PDFName.of('Count'), PDFNumber.of(countAll(node.children)));
       }
       context.assign(ref, dict);
@@ -388,8 +420,10 @@ async function addOutline(
   const top = writeLevel(tree, rootRef);
   const root = context.obj({});
   root.set(PDFName.of('Type'), PDFName.of('Outlines'));
-  root.set(PDFName.of('First'), top[0] as PDFRef);
-  root.set(PDFName.of('Last'), top.at(-1) as PDFRef);
+  const firstTop = top[0];
+  const lastTop = top.at(-1);
+  if (firstTop) root.set(PDFName.of('First'), firstTop);
+  if (lastTop) root.set(PDFName.of('Last'), lastTop);
   root.set(PDFName.of('Count'), PDFNumber.of(countAll(tree)));
   context.assign(rootRef, root);
   pdf.catalog.set(PDFName.of('Outlines'), rootRef);
@@ -436,7 +470,7 @@ async function drawLayout(
 ): Promise<Uint8Array> {
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
   const pdf = await PDFDocument.create();
-  pdf.registerFontkit(fontkit as Parameters<PDFDocument['registerFontkit']>[0]);
+  pdf.registerFontkit(fontkit);
   if (setup.title) pdf.setTitle(setup.title, { showInWindowTitleBar: true });
   if (setup.author) pdf.setAuthor(setup.author);
 
@@ -455,13 +489,18 @@ async function drawLayout(
     const name = standard.get(face);
     if (name) font = await pdf.embedFont(name);
     else if (face === 'custom') {
-      font = await pdf.embedFont(fonts.custom as Uint8Array, {
+      const custom = fonts.custom;
+      if (!custom) throw new ToolError(s.badFont);
+      font = await pdf.embedFont(custom, {
         // pdf-lib's subsetting damages CFF (OTTO) fonts; those are embedded whole.
         subset: fonts.customKind !== 'cff',
         features,
       });
     } else {
-      font = await pdf.embedFont(fonts.sans[face as SansFace] as Uint8Array, {
+      const sansFace = isSansFace(face) ? face : undefined;
+      const bytes = sansFace ? fonts.sans[sansFace] : undefined;
+      if (!bytes) throw new ToolError(s.badFont);
+      font = await pdf.embedFont(bytes, {
         subset: true,
         features,
       });
@@ -528,7 +567,8 @@ async function drawLayout(
           break;
         }
         case 'image': {
-          const block = layout.images[item.image] as ImageBlock;
+          const block = layout.images[item.image];
+          if (!block) break;
           let image = images.get(item.image);
           if (!image) {
             image = await embedImage(pdf, block);
@@ -577,7 +617,7 @@ async function openFaces(
   faces: readonly SansFace[],
   options: ComposeOptions,
 ): Promise<OpenedFaces> {
-  const fontkit = (await import('@pdf-lib/fontkit')).default as unknown as FontkitModule;
+  const fontkit = await loadFontkit();
   throwIfAborted(options.signal);
 
   let customKind: CustomFontKind | undefined;

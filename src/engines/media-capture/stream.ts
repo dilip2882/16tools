@@ -19,10 +19,7 @@ function deviceName(source: CaptureSource): string {
 }
 
 function errorName(error: unknown): string {
-  if (isObject(error) && 'name' in error) {
-    const { name } = error as { name: unknown };
-    if (isString(name)) return name;
-  }
+  if (isObject(error) && 'name' in error && isString(error.name)) return error.name;
   return '';
 }
 
@@ -77,6 +74,9 @@ export interface CaptureHandle {
 interface MediaDevicesLike {
   getUserMedia?: (constraints: MediaStreamConstraints) => Promise<MediaStream>;
   getDisplayMedia?: (options?: DisplayMediaStreamOptions) => Promise<MediaStream>;
+  enumerateDevices?: () => Promise<DeviceInfoLike[]>;
+  addEventListener?: (type: 'devicechange', listener: () => void) => void;
+  removeEventListener?: (type: 'devicechange', listener: () => void) => void;
 }
 
 export type OpenRequest =
@@ -93,8 +93,7 @@ export interface OpenDeps {
 }
 
 function defaultDevices(): MediaDevicesLike | undefined {
-  return (globalThis as { navigator?: { mediaDevices?: MediaDevicesLike } }).navigator
-    ?.mediaDevices;
+  return globalThis.navigator?.mediaDevices;
 }
 
 function defaultPageEvents(): OpenDeps['pageEvents'] {
@@ -208,15 +207,9 @@ export function sortDevices(infos: readonly DeviceInfoLike[]): DeviceList {
   return { microphones, cameras };
 }
 
-interface EnumeratingDevices {
-  enumerateDevices?: () => Promise<DeviceInfoLike[]>;
-  addEventListener?: (type: 'devicechange', listener: () => void) => void;
-  removeEventListener?: (type: 'devicechange', listener: () => void) => void;
-}
-
 /** The microphones and cameras the browser will name. Empty lists where it cannot enumerate. */
 export async function listDevices(
-  mediaDevices: EnumeratingDevices | undefined = defaultDevices() as EnumeratingDevices,
+  mediaDevices: MediaDevicesLike | undefined = defaultDevices(),
 ): Promise<DeviceList> {
   if (!isFunction(mediaDevices?.enumerateDevices)) return sortDevices([]);
   try {
@@ -229,7 +222,7 @@ export async function listDevices(
 /** Calls `onChange` with a fresh list whenever a device is plugged in or removed. Returns an unsubscribe. */
 export function watchDevices(
   onChange: (devices: DeviceList) => void,
-  mediaDevices: EnumeratingDevices | undefined = defaultDevices() as EnumeratingDevices,
+  mediaDevices: MediaDevicesLike | undefined = defaultDevices(),
 ): () => void {
   if (!isFunction(mediaDevices?.addEventListener)) return () => {};
   let active = true;

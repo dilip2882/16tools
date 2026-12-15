@@ -328,13 +328,15 @@ export function readStructure(
   ];
   let visits = 0;
   while (stack.length > 0) {
-    const frame = stack.at(-1) as Frame;
+    const frame = stack.at(-1);
+    if (!frame) break;
     if (frame.index >= frame.items.length) {
       stack.pop();
       continue;
     }
-    const item = frame.items[frame.index] as PDFObject;
+    const item = frame.items[frame.index];
     frame.index += 1;
+    if (item === undefined) continue;
     visits += 1;
     if (visits > ACCESSIBILITY_LIMITS.structureItems) {
       facts.truncated = true;

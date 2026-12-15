@@ -53,7 +53,10 @@ export async function zipFiles(
       failure ??= error;
       return;
     }
-    if (data.byteLength > 0) chunks.push(data as Uint8Array<ArrayBuffer>);
+    if (data.byteLength > 0) {
+      // SAFETY: fflate hands back a fresh Uint8Array over a plain ArrayBuffer.
+      chunks.push(data as Uint8Array<ArrayBuffer>);
+    }
   });
 
   let bytesSinceYield = 0;
@@ -150,10 +153,17 @@ interface SaveFileHandle {
 }
 type SavePicker = (options: { suggestedName: string }) => Promise<SaveFileHandle>;
 
+function isSavePicker(value: unknown): value is SavePicker {
+  return isFunction(value);
+}
+
 function savePicker(): SavePicker | null {
   if (typeof window === 'undefined') return null;
-  const picker = (window as { showSaveFilePicker?: SavePicker }).showSaveFilePicker;
-  return isFunction(picker) ? picker.bind(window) : null;
+  if (!('showSaveFilePicker' in window)) return null;
+  const picker = window.showSaveFilePicker;
+  if (!isSavePicker(picker)) return null;
+  // The browser method must still be called with the window as its receiver.
+  return picker.bind(window);
 }
 
 /** Whether this browser has a "save as" dialog a page can open (Chromium on desktop). */

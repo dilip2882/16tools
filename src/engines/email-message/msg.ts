@@ -12,14 +12,29 @@ import {
   type RawFile,
 } from './eml';
 import { normaliseType } from './names';
+import { isFunction, isObject } from '@/lib/guards';
 import { isCompoundFile, startsWithHeaders, leadingJunk } from './sniff';
 import { s } from './strings';
 import type { EmailAddress, EmailHeader, EmailMessage } from './types';
 
+type MsgReaderClass = new (data: ArrayBuffer | DataView) => {
+  getFileData(): FieldsData;
+  getAttachment(attach: number | FieldsData): { fileName: string; content: Uint8Array };
+};
+
+function isMsgReaderClass(value: unknown): value is MsgReaderClass {
+  return isFunction(value);
+}
+
+function unwrapMsgReader(value: MsgReaderClass): MsgReaderClass {
+  if (!isObject(value) || !('default' in value)) return value;
+  return isMsgReaderClass(value.default) ? value.default : value;
+}
+
 const loadMsgReader = lazyLib(async () => {
   // CommonJS marked as an ES module: bundlers disagree about which object is the class.
   const { default: loaded } = await import('@kenjiuno/msgreader');
-  return (loaded as unknown as { default?: typeof loaded }).default ?? loaded;
+  return unwrapMsgReader(loaded);
 });
 
 /** Windows code pages Outlook records, as the labels TextDecoder knows them by. */

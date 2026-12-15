@@ -65,7 +65,7 @@ async function attempt(
 ): Promise<Blob> {
   const { signal } = options;
   let closed = false;
-  let close = () => undefined as void;
+  let close: (() => void) | null = null;
   try {
     const pcm =
       plan.audio.mode === 'encode' && plan.audio.from === 'pcm'
@@ -120,7 +120,12 @@ async function attempt(
           pcm
             ? transfer(
                 pcm,
-                pcm.channels.map((c) => c.buffer as ArrayBuffer),
+                pcm.channels.map((channel) => {
+                  if (!(channel.buffer instanceof ArrayBuffer)) {
+                    throw new TypeError('Audio channel is not backed by an ArrayBuffer');
+                  }
+                  return channel.buffer;
+                }),
               )
             : null,
           options.onReport ? workerCallback(options.onReport) : null,
@@ -131,7 +136,7 @@ async function attempt(
     throw withDetail(error);
   } finally {
     closed = true;
-    close();
+    close?.();
   }
 }
 

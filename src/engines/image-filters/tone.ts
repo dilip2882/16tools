@@ -176,18 +176,24 @@ export function applyGrayscale(pixels: Pixels, weights: Rgb): Pixels {
  * mid-grey becomes the colour itself while black stays black and white stays white. `strength`
  * (0 to 100) mixes the tint with the original.
  */
+function colorTable(c: number): Float32Array {
+  const table = new Float32Array(256);
+  const tint = c / 255;
+  for (let level = 0; level < 256; level++) {
+    const y = level / 255;
+    table[level] = 255 * (y < 0.5 ? 2 * y * tint : 1 - 2 * (1 - y) * (1 - tint));
+  }
+  return table;
+}
+
 export function applyColorize(pixels: Pixels, color: Rgb, strength: number): Pixels {
   const mix = clampNumber(strength, 0, 100, 0) / 100;
   if (mix === 0) return pixels;
-  const tables = color.map((c) => {
-    const table = new Float32Array(256);
-    const tint = c / 255;
-    for (let level = 0; level < 256; level++) {
-      const y = level / 255;
-      table[level] = 255 * (y < 0.5 ? 2 * y * tint : 1 - 2 * (1 - y) * (1 - tint));
-    }
-    return table;
-  }) as [Float32Array, Float32Array, Float32Array];
+  const tables: [Float32Array, Float32Array, Float32Array] = [
+    colorTable(color[0]),
+    colorTable(color[1]),
+    colorTable(color[2]),
+  ];
   const { data } = pixels;
   for (let i = 0; i < data.length; i += 4) {
     const r = data[i]!;

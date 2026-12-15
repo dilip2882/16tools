@@ -438,7 +438,10 @@ export function Select<V extends string>({
       <select
         id={id}
         value={value}
-        onChange={(event) => onChange(event.target.value as V)}
+        onChange={(event) => {
+          const choice = options.find((option) => option.value === event.target.value);
+          if (choice) onChange(choice.value);
+        }}
         aria-label={hideLabel ? label : undefined}
         aria-describedby={hint ? hintId : undefined}
         className={cx(CONTROL, CONTROL_TEXT, CONTROL_HEIGHT, 'appearance-none truncate pr-9 pl-3')}

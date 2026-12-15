@@ -114,8 +114,12 @@ export function decideOutput(ask: OutputAsk, caps: RenderCapabilities): Decision
           : null;
   const soundIn = (container: Container): AudioCodec | null =>
     container === 'mp4' ? (caps.audio.aac ? 'aac' : null) : caps.audio.opus ? 'opus' : null;
-  const encode = (container: Container, silent: boolean, notes: RenderNote[]): Decision => {
-    const video = pictureIn(container) as VideoCodec;
+  const encode = (
+    container: Container,
+    video: VideoCodec,
+    silent: boolean,
+    notes: RenderNote[],
+  ): Decision => {
     const extra: RenderNote[] = video === 'vp8' ? ['vp8'] : [];
     return {
       kind: 'encode',
@@ -149,16 +153,17 @@ export function decideOutput(ask: OutputAsk, caps: RenderCapabilities): Decision
     return pick(caps.recorder.silent, false, []);
   };
 
-  if (pictureIn(asked) || pictureIn(alternate)) {
-    if (keepsAll(asked)) return encode(asked, false, []);
-    if (!pictureIn(asked) && keepsAll(alternate)) {
-      return encode(alternate, false, ['container-changed']);
+  const askedVideo = pictureIn(asked);
+  const alternateVideo = pictureIn(alternate);
+  if (askedVideo || alternateVideo) {
+    if (askedVideo && keepsAll(asked)) return encode(asked, askedVideo, false, []);
+    if (!askedVideo && alternateVideo && keepsAll(alternate)) {
+      return encode(alternate, alternateVideo, false, ['container-changed']);
     }
     // The picture can be made; the sound cannot be kept in the asked container.
     if (ask.allowSilent) {
-      return pictureIn(asked)
-        ? encode(asked, true, [])
-        : encode(alternate, true, ['container-changed']);
+      if (askedVideo) return encode(asked, askedVideo, true, []);
+      if (alternateVideo) return encode(alternate, alternateVideo, true, ['container-changed']);
     }
     if (keepsAll(alternate)) return { kind: 'refuse', reason: 'no-sound', offer: alternate };
     const recorded = record('sound');

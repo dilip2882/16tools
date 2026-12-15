@@ -59,6 +59,7 @@ export async function imageBlock(data: Uint8Array, input: ImageInput = {}): Prom
     };
   }
   const jpeg = sniffed ? TO_JPEG.has(sniffed.format) : false;
+  // SAFETY: callers pass ordinary byte arrays; SharedArrayBuffer views are not used here.
   const converted = await convertImage(new Blob([data as Uint8Array<ArrayBuffer>]), {
     type: jpeg ? 'image/jpeg' : 'image/png',
     quality: 92,

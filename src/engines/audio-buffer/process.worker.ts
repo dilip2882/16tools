@@ -6,11 +6,11 @@ import { render, renderJoin, type AudioOp, type RenderResult, type WavOutput } f
 const api = {
   render(audio: AudioData, ops: AudioOp[], output: WavOutput): RenderResult {
     const result = render(audio, ops, output);
-    return transfer(result, [result.wav.buffer as ArrayBuffer]);
+    return transfer(result, [result.wav.buffer]);
   },
   join(clips: AudioData[], transition: Transition, output: WavOutput): RenderResult {
     const result = renderJoin(clips, transition, output);
-    return transfer(result, [result.wav.buffer as ArrayBuffer]);
+    return transfer(result, [result.wav.buffer]);
   },
 };
 

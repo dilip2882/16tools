@@ -34,7 +34,8 @@ export function FieldsForm<F extends Fields>({
   layout = 'stack',
   className,
 }: FieldsFormProps<F>) {
-  const record = values as Record<string, FieldValue>;
+  const record: Record<string, FieldValue> = values;
+  // SAFETY: keys come from `fields`, so each key/value pair is a valid FieldValues<F> entry.
   const change = onChange as (key: string, value: FieldValue) => void;
   const visible = Object.entries(fields).filter(([, definition]) => isVisible(definition, record));
   if (visible.length === 0) return null;

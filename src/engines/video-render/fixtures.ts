@@ -96,11 +96,11 @@ export async function probeVideoInPage(input: {
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) throw new Error('no canvas');
     context.drawImage(video, 0, 0);
-    const samples = input.points.map(([fx, fy]) => {
+    const samples = input.points.map(([fx, fy]): [number, number, number] => {
       const x = Math.min(canvas.width - 1, Math.round(fx * canvas.width));
       const y = Math.min(canvas.height - 1, Math.round(fy * canvas.height));
       const [r = 0, g = 0, b = 0] = context.getImageData(x, y, 1, 1).data;
-      return [r, g, b] as [number, number, number];
+      return [r, g, b];
     });
     return {
       canPlay: true,

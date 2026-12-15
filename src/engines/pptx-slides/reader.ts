@@ -631,7 +631,8 @@ function mediaKind(picture: El, source: Source): 'video' | 'audio' | null {
   }
   const stack = [...nvPr.children];
   while (stack.length > 0) {
-    const item = stack.pop() as El;
+    const item = stack.pop();
+    if (!item) break;
     if (item.name === 'p14:media') {
       const rel = source.rels.get(attr(item, 'r:embed') ?? '');
       return rel?.type.includes('audio') ? 'audio' : 'video';
@@ -889,7 +890,9 @@ function readGraphicFrame(
     const queue = [...(data?.children ?? [])];
     let head = 0;
     while (head < queue.length) {
-      const item = queue[head++] as El;
+      const item = queue[head];
+      head += 1;
+      if (!item) break;
       if (item.name === 'p:pic') {
         const box = rawBox(xfrmOf(frame));
         const image = imageOf(child(item, 'p:blipFill'), source, parts.pkg, {});
@@ -1012,7 +1015,8 @@ function countAnimations(slide: El, features: FeatureCounts): void {
     const targets = new Set<string>();
     const stack = [...timing.children];
     while (stack.length > 0) {
-      const item = stack.pop() as El;
+      const item = stack.pop();
+      if (!item) break;
       if (item.name === 'p:spTgt') targets.add(attr(item, 'spid') ?? '');
       stack.push(...item.children);
     }
@@ -1058,12 +1062,11 @@ export async function openPptx(data: Uint8Array): Promise<Presentation> {
       s.tooManySlides(formatNumber(ids.length, 0), formatNumber(MAX_LISTED_SLIDES, 0)),
     );
   }
-  const slideParts = ids
-    .map((id) => presentationRels.get(attr(id, 'r:id') ?? ''))
-    .filter(
-      (rel): rel is Relationship => rel !== undefined && rel.target !== null && pkg.has(rel.target),
-    )
-    .map((rel) => rel.target as string);
+  const slideParts: string[] = [];
+  for (const id of ids) {
+    const rel = presentationRels.get(attr(id, 'r:id') ?? '');
+    if (rel && rel.target !== null && pkg.has(rel.target)) slideParts.push(rel.target);
+  }
   if (slideParts.length === 0) throw new ToolError(s.noSlides);
 
   const tableStylesRel = relOfType(presentationRels, 'tableStyles');

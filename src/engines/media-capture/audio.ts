@@ -87,16 +87,17 @@ export function bytesToSamples(bytes: ArrayLike<number>, into: Float32Array): Fl
 
 type AudioContextClass = new () => AudioContext;
 
+function isAudioContextClass(value: unknown): value is AudioContextClass {
+  return isFunction(value);
+}
+
 function audioContextClass(): AudioContextClass | undefined {
-  const scope = globalThis as {
-    AudioContext?: AudioContextClass;
-    webkitAudioContext?: AudioContextClass;
-  };
-  return scope.AudioContext ?? scope.webkitAudioContext;
+  const legacy = Object.getOwnPropertyDescriptor(globalThis, 'webkitAudioContext')?.value;
+  return globalThis.AudioContext ?? (isAudioContextClass(legacy) ? legacy : undefined);
 }
 
 function isContextSuspended(context: AudioContext): boolean {
-  const state = context.state as string | undefined;
+  const state: string = context.state;
   return state === 'suspended' || state === 'interrupted';
 }
 

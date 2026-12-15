@@ -21,13 +21,14 @@ type OfflineContextClass = new (
   sampleRate: number,
 ) => BaseAudioContext;
 
+function isOfflineContextClass(value: unknown): value is OfflineContextClass {
+  return isFunction(value);
+}
+
 /** The browser's offline audio context, including Safari's older prefixed one. */
 function offlineContextClass(): OfflineContextClass | null {
-  const scope = globalThis as typeof globalThis & {
-    OfflineAudioContext?: OfflineContextClass;
-    webkitOfflineAudioContext?: OfflineContextClass;
-  };
-  return scope.OfflineAudioContext ?? scope.webkitOfflineAudioContext ?? null;
+  const legacy = Object.getOwnPropertyDescriptor(globalThis, 'webkitOfflineAudioContext')?.value;
+  return globalThis.OfflineAudioContext ?? (isOfflineContextClass(legacy) ? legacy : null);
 }
 
 let cachedCtor: OfflineContextClass | null = null;
@@ -82,8 +83,7 @@ function resetSharedContext(rate: number): void {
 }
 
 function isInvalidStateError(error: unknown): boolean {
-  if (!isObject(error)) return false;
-  return 'name' in error && (error as { name?: unknown }).name === 'InvalidStateError';
+  return isObject(error) && 'name' in error && error.name === 'InvalidStateError';
 }
 
 /**
@@ -92,8 +92,7 @@ function isInvalidStateError(error: unknown): boolean {
  */
 function decodeWith(context: BaseAudioContext, data: ArrayBuffer): Promise<AudioBuffer> {
   return new Promise((resolve, reject) => {
-    const result = context.decodeAudioData(data, resolve, reject) as
-      Promise<AudioBuffer> | undefined;
+    const result = context.decodeAudioData(data, resolve, reject);
     if (result && isFunction(result.then)) result.then(resolve, reject);
   });
 }

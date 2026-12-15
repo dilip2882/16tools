@@ -663,6 +663,10 @@ export function planConcat(
 
   if (obstacles.length === 0 && head?.facts.video) {
     const video = head.facts.video;
+    const family = video.family;
+    if (family !== 'avc' && family !== 'hevc' && family !== 'av1') {
+      throw new Error('A non-copyable video reached the copy plan');
+    }
     const audio = planSound('mp4', true);
     let bytes = 0;
     for (const clip of clips) bytes += clip.facts.size;
@@ -678,7 +682,7 @@ export function planConcat(
       height: shown.height,
       video: {
         mode: 'copy',
-        codec: video.family as 'avc' | 'hevc' | 'av1',
+        codec: family,
         width: video.width,
         height: video.height,
         matrix: rotateMatrix(video.matrix ?? rotationMatrix(video.rotation), 0),
@@ -881,18 +885,24 @@ export interface ConcatAudioTiming { tiles: ConcatAudioTile[]; edit: EditTiming;
  * prefers to re-encode such sound). The first clip keeps `preroll` seconds of packets before its
  * first frame, hidden by the edit, so decoders start clean.
  */
+interface AudioPick {
+  index: number[];
+  at: number[];
+  length: number[];
+}
+
 export function concatAudioTiming(
   clips: readonly { table: SampleTable; zero: number; at: number; length: number }[],
   preroll = AUDIO_PREROLL,
 ): ConcatAudioTiming {
-  const picked: { index: number[]; at: number[]; length: number[] }[] = [];
+  const picked: AudioPick[] = [];
   const total = clips.reduce((end, clip) => Math.max(end, clip.at + clip.length), 0);
   let cursor = 0;
   let written = false;
   let gaps = 0;
   clips.forEach((clip, k) => {
     const { table } = clip;
-    const out = { index: [] as number[], at: [] as number[], length: [] as number[] };
+    const out: AudioPick = { index: [], at: [], length: [] };
     picked.push(out);
     const local = (i: number) => presentationTime(table, i) - clip.zero;
     // The packet this clip's sound starts with: the one that holds its first frame, else the

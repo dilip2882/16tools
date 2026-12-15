@@ -1,4 +1,4 @@
-import type { GeneralName, GeneralNames } from 'pkijs';
+import type { GeneralName, GeneralNames, RelativeDistinguishedNames } from 'pkijs';
 import { toHex } from '@/engines/hex-dump';
 import { formatIpv4, formatIpv6, octets, parseIpv4, parseIpv6 } from '@/engines/ip-address';
 import { ToolError, isToolError } from '@/lib/errors';
@@ -6,7 +6,7 @@ import { lazyLib } from '@/lib/lazy';
 import { loadPki } from './load';
 import { formatName, readName } from './names';
 import { s } from './strings';
-import { isString } from '@/lib/guards';
+import { isFunction, isObject, isString } from '@/lib/guards';
 
 /**
  * One subject alternative name. `value` is what the certificate holds: host
@@ -212,6 +212,20 @@ interface Asn1Like {
   toBER?: () => ArrayBuffer;
 }
 
+function isAsn1(value: unknown): value is Asn1Like {
+  return isObject(value);
+}
+
+function isRelativeDistinguishedNames(value: unknown): value is RelativeDistinguishedNames {
+  return (
+    isObject(value) &&
+    'typesAndValues' in value &&
+    Array.isArray(value.typesAndValues) &&
+    'toSchema' in value &&
+    isFunction(value.toSchema)
+  );
+}
+
 function asn1Hex(value: Asn1Like | undefined): string {
   return value?.toBER ? toHex(new Uint8Array(value.toBER()), '') : '';
 }
@@ -223,7 +237,7 @@ function asn1Hex(value: Asn1Like | undefined): string {
 export async function readGeneralNames(names: readonly GeneralName[]): Promise<SanEntry[]> {
   const entries: SanEntry[] = [];
   for (const name of names) {
-    const value = name.value as unknown;
+    const value: unknown = name.value;
     switch (name.type) {
       case 1: {
         const text = String(value);
@@ -243,14 +257,16 @@ export async function readGeneralNames(names: readonly GeneralName[]): Promise<S
         entries.push({ kind: 'uri', value: String(value) });
         break;
       case 7: {
-        const bytes = (value as Asn1Like).valueBlock?.valueHexView ?? new Uint8Array(0);
+        const bytes = isAsn1(value)
+          ? (value.valueBlock?.valueHexView ?? new Uint8Array(0))
+          : new Uint8Array(0);
         entries.push({ kind: 'ip', value: ipText(bytes) });
         break;
       }
       case 4:
         entries.push({
           kind: 'directory',
-          value: formatName(readName(value as Parameters<typeof readName>[0])),
+          value: isRelativeDistinguishedNames(value) ? formatName(readName(value)) : String(value),
         });
         break;
       case 8:
@@ -258,10 +274,15 @@ export async function readGeneralNames(names: readonly GeneralName[]): Promise<S
         break;
       case 0: {
         // [0] { type-id OID, [0] EXPLICIT value }
-        const parts = (value as { valueBlock?: { value?: Asn1Like[] } }).valueBlock?.value ?? [];
-        const type = parts[0]?.valueBlock?.toString?.() ?? '';
-        const explicit = parts[1] as { valueBlock?: { value?: Asn1Like[] } } | undefined;
-        const inner = explicit?.valueBlock?.value?.[0];
+        const rawParts = isAsn1(value) ? value.valueBlock?.value : undefined;
+        const parts: unknown[] = Array.isArray(rawParts) ? rawParts : [];
+        const typeId = parts[0];
+        const type = isAsn1(typeId) ? (typeId.valueBlock?.toString?.() ?? '') : '';
+        const explicitRaw = parts[1];
+        const explicit = isAsn1(explicitRaw) ? explicitRaw : undefined;
+        const innerList = explicit?.valueBlock?.value;
+        const innerRaw = Array.isArray(innerList) ? innerList[0] : undefined;
+        const inner = isAsn1(innerRaw) ? innerRaw : undefined;
         const text = inner?.valueBlock?.value;
         entries.push({
           kind: 'otherName',
@@ -269,8 +290,10 @@ export async function readGeneralNames(names: readonly GeneralName[]): Promise<S
         });
         break;
       }
-      default:
-        entries.push({ kind: 'other', value: `#${asn1Hex(value as Asn1Like)}` });
+      default: {
+        const other = isAsn1(value) ? value : undefined;
+        entries.push({ kind: 'other', value: `#${asn1Hex(other)}` });
+      }
     }
   }
   return entries;

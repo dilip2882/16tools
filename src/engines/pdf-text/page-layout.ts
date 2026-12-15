@@ -1,4 +1,5 @@
 import { loadPdfJs, type PDFPageProxy } from '@/lib/vendor/pdfjs';
+import { isNumber } from '@/lib/guards';
 import { findRules, placeRuns, type Matrix, type PlacedRun, type Rule } from './geometry';
 
 /** One page's text and rules in display space (see geometry.ts). */
@@ -30,7 +31,11 @@ export async function readPageLayout(
   const pdfjs = await loadPdfJs();
   options.signal?.throwIfAborted();
   const viewport = page.getViewport({ scale: 1 });
-  const transform = viewport.transform as unknown as Matrix;
+  const [a, b, c, d, e, f] = viewport.transform;
+  if (!isNumber(a) || !isNumber(b) || !isNumber(c) || !isNumber(d) || !isNumber(e) || !isNumber(f)) {
+    throw new Error('pdf.js returned an invalid viewport transform');
+  }
+  const transform: Matrix = [a, b, c, d, e, f];
   const content = await page.getTextContent();
   options.signal?.throwIfAborted();
   const list = await page.getOperatorList({ annotationMode: pdfjs.AnnotationMode.DISABLE });

@@ -47,8 +47,8 @@ export function echo(audio: AudioData, params: EchoParams, context?: RunContext)
       tick(done);
       const end = Math.min(total, start + BLOCK);
       for (let i = start; i < end; i += 1) {
-        const x = i < length ? (input[i] as number) : 0;
-        const wet = line[at] as number;
+        const x = i < length ? (input[i] ?? 0) : 0;
+        const wet = line[at] ?? 0;
         let next = x + feedback * wet;
         if (next < TINY && next > -TINY) next = 0;
         line[at] = next;

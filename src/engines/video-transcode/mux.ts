@@ -48,7 +48,19 @@ const MP4_COLOUR = {
   primaries: ['bt709', 'bt470bg', 'smpte170m'],
   transfer: ['bt709', 'smpte170m', 'iec61966-2-1'],
   matrix: ['rgb', 'bt709', 'bt470bg', 'smpte170m'],
-};
+} as const;
+
+function isAllowed<T extends string>(value: string, choices: readonly T[]): value is T {
+  return choices.some((choice) => choice === value);
+}
+
+type Matrix9 = [number, number, number, number, number, number, number, number, number];
+
+function rotationOf(matrix: number[] | undefined): 0 | Matrix9 {
+  if (!matrix || matrix.length !== 9) return 0;
+  const [a, b, c, d, e, f, g, h, i] = matrix;
+  return [a ?? 0, b ?? 0, c ?? 0, d ?? 0, e ?? 0, f ?? 0, g ?? 0, h ?? 0, i ?? 0];
+}
 
 /**
  * A colour description mp4-muxer can write as a `colr` box, or undefined. It writes only a few
@@ -57,28 +69,37 @@ const MP4_COLOUR = {
  */
 export function writableColorSpace(space: ColorSpace | VideoColorSpaceInit | null | undefined) {
   if (!space?.primaries || !space.transfer || !space.matrix) return undefined;
+  const { primaries, transfer, matrix } = space;
   if (
-    !MP4_COLOUR.primaries.includes(space.primaries) ||
-    !MP4_COLOUR.transfer.includes(space.transfer) ||
-    !MP4_COLOUR.matrix.includes(space.matrix)
+    !isAllowed(primaries, MP4_COLOUR.primaries) ||
+    !isAllowed(transfer, MP4_COLOUR.transfer) ||
+    !isAllowed(matrix, MP4_COLOUR.matrix)
   ) {
     return undefined;
   }
-  return {
-    primaries: space.primaries,
-    transfer: space.transfer,
-    matrix: space.matrix,
-    fullRange: Boolean(space.fullRange),
-  } as ColorSpace;
+  return { primaries, transfer, matrix, fullRange: Boolean(space.fullRange) };
 }
 
-function toMeta(config: DecoderConfigMeta | undefined) {
+function toMeta(config: DecoderConfigMeta | undefined): EncodedVideoChunkMetadata | undefined {
   if (!config) return undefined;
   const { colorSpace, ...rest } = config;
   const space = writableColorSpace(colorSpace);
-  const decoderConfig: DecoderConfigMeta = { ...rest };
+  const decoderConfig: VideoDecoderConfig = { ...rest };
   if (space) decoderConfig.colorSpace = space;
-  return { decoderConfig } as never;
+  return { decoderConfig };
+}
+
+function toAudioMeta(config: DecoderConfigMeta | undefined): EncodedAudioChunkMetadata | undefined {
+  if (!config || config.sampleRate === undefined || config.numberOfChannels === undefined) {
+    return undefined;
+  }
+  const decoderConfig: AudioDecoderConfig = {
+    codec: config.codec,
+    sampleRate: config.sampleRate,
+    numberOfChannels: config.numberOfChannels,
+  };
+  if (config.description) decoderConfig.description = config.description;
+  return { decoderConfig };
 }
 
 const us = (seconds: number) => Math.max(0, seconds * 1e6);
@@ -97,11 +118,12 @@ export async function createSink(
       firstTimestampBehavior: 'strict',
     };
     if (video) {
+      if (video.codec === 'vp8') throw new Error('MP4 cannot store VP8');
       options.video = {
-        codec: video.codec as 'avc' | 'hevc' | 'av1' | 'vp9',
+        codec: video.codec,
         width: video.width,
         height: video.height,
-        rotation: (video.matrix ?? 0) as never,
+        rotation: rotationOf(video.matrix),
       };
     }
     if (audio) {
@@ -124,7 +146,7 @@ export async function createSink(
         );
       },
       addAudio(data, pts, duration, config) {
-        muxer.addAudioChunkRaw(data, 'key', us(pts), us(duration), toMeta(config));
+        muxer.addAudioChunkRaw(data, 'key', us(pts), us(duration), toAudioMeta(config));
       },
       finish(edits = {}) {
         muxer.finalize();
@@ -157,7 +179,7 @@ export async function createSink(
       muxer.addVideoChunkRaw(data, key ? 'key' : 'delta', us(pts), toMeta(config));
     },
     addAudio(data, pts, _duration, config) {
-      muxer.addAudioChunkRaw(data, 'key', us(pts), toMeta(config));
+      muxer.addAudioChunkRaw(data, 'key', us(pts), toAudioMeta(config));
     },
     finish() {
       muxer.finalize();
@@ -239,7 +261,8 @@ export async function copySamples(
     const videoTime = nextVideo ? (nextVideo.timing.dts[cursors.video] ?? 0) : Infinity;
     const audioTime = nextAudio ? (nextAudio.timing.dts[cursors.audio] ?? 0) : Infinity;
     const kind = videoTime <= audioTime ? 'video' : 'audio';
-    const job = (kind === 'video' ? nextVideo : nextAudio) as CopyJob;
+    const job = kind === 'video' ? nextVideo : nextAudio;
+    if (!job) break;
     const k = cursors[kind];
     const i = job.index ? (job.index[k] ?? 0) : job.first + k;
     const table = job.track.table;

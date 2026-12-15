@@ -137,10 +137,12 @@ function text(source: unknown, key: string): string {
   return source;
 }
 
-function field(record: object, key: string): unknown {
-  return Object.prototype.hasOwnProperty.call(record, key)
-    ? (record as Record<string, unknown>)[key]
-    : undefined;
+function field(record: Record<PropertyKey, unknown>, key: string): unknown {
+  return Object.hasOwn(record, key) ? record[key] : undefined;
+}
+
+function isTaxMode(value: unknown): value is TaxMode {
+  return isString(value) && TAX_MODES.some((mode) => mode === value);
 }
 
 
@@ -166,9 +168,7 @@ export function parseDraft(json: string): DraftFile {
   const currency = field(raw, 'currency');
   const body = field(raw, 'draft');
   if (!isDocumentKind(kind) || !isRecord(body)) throw new ToolError(s.draftUnreadable);
-  if (!isString(taxMode) || !(TAX_MODES as readonly string[]).includes(taxMode)) {
-    throw new ToolError(s.draftUnreadable);
-  }
+  if (!isTaxMode(taxMode)) throw new ToolError(s.draftUnreadable);
   if (!isString(currency) || currency.length > 8) throw new ToolError(s.draftUnreadable);
 
   const draft = emptyDraft();
@@ -185,5 +185,5 @@ export function parseDraft(json: string): DraftFile {
   });
   if (draft.lines.length === 0) draft.lines = [emptyLine()];
 
-  return { kind, taxMode: taxMode as TaxMode, currency, draft };
+  return { kind, taxMode, currency, draft };
 }

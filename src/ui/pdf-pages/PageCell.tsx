@@ -94,6 +94,10 @@ export const PageCell = function PageCell({
   const aspect = blank
     ? (entry.blank?.width ?? 612) / (entry.blank?.height ?? 792)
     : (source?.aspect ?? 0.707);
+  const fallbackStyle: CSSProperties & { '--fallback-aspect'?: number } = {
+    '--fallback-aspect': aspect,
+  };
+  const hueStyle: CSSProperties & { '--hue'?: number } = { '--hue': source?.hue };
 
   return (
     <div
@@ -119,7 +123,7 @@ export const PageCell = function PageCell({
       data-sideways={sideways || undefined}
       data-split={part !== undefined || undefined}
       data-carried={carried || undefined}
-      style={{ '--fallback-aspect': aspect } as CSSProperties}
+      style={fallbackStyle}
       className={cx(
         'group/page relative flex cursor-pointer touch-manipulation flex-col items-center gap-1 rounded-md p-1.5 -outline-offset-2 select-none',
         '[-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]',
@@ -195,7 +199,7 @@ export const PageCell = function PageCell({
                 'cat-tint absolute bottom-1 left-1 flex h-5 min-w-5 items-center justify-center rounded-xs px-1 font-mono text-2xs font-semibold',
                 PRINTED,
               )}
-              style={{ '--hue': source.hue } as CSSProperties}
+              style={hueStyle}
             />
           ) : null}
           <span

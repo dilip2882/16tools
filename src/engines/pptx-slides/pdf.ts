@@ -16,10 +16,12 @@ import {
   SANS_FILES,
   type Block,
   type Face,
+  loadFontkit,
   type FontkitFont,
   type FontkitModule,
   type FontLoader,
   type FontMetrics,
+  type SansFace,
 } from '@/engines/pdf-compose';
 import { formatNumber } from '@/lib/format';
 import { throwIfAborted, ToolError } from '@/lib/errors';
@@ -126,7 +128,11 @@ interface Fonts {
   ensure(faces: Iterable<Face>): Promise<void>;
 }
 
-const SANS: readonly Face[] = ['sans', 'sans-bold', 'sans-italic', 'sans-bold-italic'];
+const SANS: readonly SansFace[] = ['sans', 'sans-bold', 'sans-italic', 'sans-bold-italic'];
+
+function isSansFace(face: Face): face is SansFace {
+  return SANS.some((item) => item === face);
+}
 
 function facesOf(frame: TextFrame | null, into: Set<Face>): void {
   if (!frame) return;
@@ -197,10 +203,10 @@ async function makeFonts(
     async ensure(faces) {
       let added = false;
       for (const face of faces) {
-        if (!SANS.includes(face) || opened[face]) continue;
+        if (!isSansFace(face) || opened[face]) continue;
         let data: Uint8Array;
         try {
-          data = await loadFont(SANS_FILES[face as keyof typeof SANS_FILES]);
+          data = await loadFont(SANS_FILES[face]);
         } catch (error) {
           throwIfAborted(signal);
           throw error;
@@ -215,9 +221,11 @@ async function makeFonts(
       let font = embedded.get(face);
       if (font) return font;
       const name = standard[face];
+      const faceBytes = bytes[face] ?? bytes.sans;
+      if (!name && !faceBytes) throw new Error('Font bytes were not loaded');
       font = name
         ? await pdf.embedFont(name)
-        : await pdf.embedFont(bytes[face] ?? (bytes.sans as Uint8Array), {
+        : await pdf.embedFont(faceBytes ?? new Uint8Array(0), {
             subset: true,
             features,
           });
@@ -284,20 +292,19 @@ function arrowHead(
   stroke: Stroke,
   height: number,
 ): PDFOperator[] {
-  const points = shape.commands.flatMap((command) =>
-    command.op === 'Z'
-      ? []
-      : command.op === 'C'
-        ? [
-            [command.x2, command.y2],
-            [command.x, command.y],
-          ]
-        : [[command.x, command.y]],
-  ) as [number, number][];
+  const points: [number, number][] = [];
+  for (const command of shape.commands) {
+    if (command.op === 'Z') continue;
+    if (command.op === 'C') {
+      points.push([command.x2, command.y2], [command.x, command.y]);
+    } else {
+      points.push([command.x, command.y]);
+    }
+  }
   if (points.length < 2) return [];
-  const [tip, from] = atEnd
-    ? [points.at(-1) as [number, number], points.at(-2) as [number, number]]
-    : [points[0] as [number, number], points[1] as [number, number]];
+  const tip = atEnd ? points.at(-1) : points[0];
+  const from = atEnd ? points.at(-2) : points[1];
+  if (!tip || !from) return [];
   const kind = atEnd ? stroke.tail : stroke.head;
   if (kind === 'none') return [];
   const length = Math.hypot(tip[0] - from[0], tip[1] - from[1]);
@@ -627,13 +634,14 @@ const line = (x1: number, y1: number, x2: number, y2: number): ShapePath => ({
 async function drawTable(drawing: Drawing, table: TableItem): Promise<void> {
   const { placement } = table;
   const xs = [0];
-  for (const width of table.columns) xs.push((xs.at(-1) as number) + width);
+  for (const width of table.columns) xs.push((xs.at(-1) ?? 0) + width);
   // Rows grow to fit their text, as PowerPoint's do.
   const heights = table.rows.map((row) => {
     let needed = row.height;
     for (const cell of row.cells) {
       if (cell.rowSpan !== 1) continue;
-      const width = (xs[cell.column + cell.columnSpan] as number) - (xs[cell.column] as number);
+      const width =
+        (xs[cell.column + cell.columnSpan] ?? 0) - (xs[cell.column] ?? 0);
       const layout = layoutText(
         { ...cell.text, wrap: true },
         width,
@@ -648,21 +656,21 @@ async function drawTable(drawing: Drawing, table: TableItem): Promise<void> {
     return needed;
   });
   const ys = [0];
-  for (const height of heights) ys.push((ys.at(-1) as number) + height);
-  const totalHeight = ys.at(-1) as number;
+  for (const height of heights) ys.push((ys.at(-1) ?? 0) + height);
+  const totalHeight = ys.at(-1) ?? 0;
   const box = {
     x: placement.x,
     y: placement.y,
-    width: xs.at(-1) as number,
+    width: xs.at(-1) ?? 0,
     height: totalHeight,
   };
   const matrix = placementMatrix(box, placement.rotation, false, false, drawing.pageHeight);
   const cells = table.rows.flatMap((row, rowIndex) =>
     row.cells.map((cell) => {
-      const left = xs[cell.column] as number;
-      const right = xs[cell.column + cell.columnSpan] as number;
-      const top = ys[rowIndex] as number;
-      const bottom = ys[Math.min(ys.length - 1, rowIndex + cell.rowSpan)] as number;
+      const left = xs[cell.column] ?? 0;
+      const right = xs[cell.column + cell.columnSpan] ?? left;
+      const top = ys[rowIndex] ?? 0;
+      const bottom = ys[Math.min(ys.length - 1, rowIndex + cell.rowSpan)] ?? top;
       return { cell, left, right, top, bottom };
     }),
   );
@@ -821,10 +829,10 @@ export async function presentationToPdf(
     throw new ToolError(s.tooManySelected(formatNumber(MAX_SELECTED_SLIDES, 0)));
   }
   const lib = await import('pdf-lib');
-  const fontkit = (await import('@pdf-lib/fontkit')).default as unknown as FontkitModule;
+  const fontkit = await loadFontkit();
   throwIfAborted(signal);
   const pdf = await lib.PDFDocument.create();
-  pdf.registerFontkit(fontkit as Parameters<PDFDocument['registerFontkit']>[0]);
+  pdf.registerFontkit(fontkit);
   if (options.title) pdf.setTitle(options.title, { showInWindowTitleBar: true });
 
   const fonts = await makeFonts(pdf, fontkit, options.loadFont, signal);
@@ -861,7 +869,8 @@ export async function presentationToPdf(
 
   for (let position = 0; position < options.slides.length; position += 1) {
     throwIfAborted(signal);
-    const index = options.slides[position] as number;
+    const index = options.slides[position];
+    if (index === undefined) break;
     const slide = presentation.readSlide(index, { notes: options.notes !== 'none' });
     // Scripts that need shaping are refused, with pdf-compose's own words.
     const blocks: Block[] = slideTexts(slide).map((text) => ({

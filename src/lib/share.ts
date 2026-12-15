@@ -29,7 +29,7 @@ interface ShareApi {
 }
 
 function shareApi(): ShareApi | null {
-  return typeof navigator === 'undefined' ? null : (navigator as ShareApi);
+  return typeof navigator === 'undefined' ? null : navigator;
 }
 
 /** Whether this browser has a share sheet for text and links. */

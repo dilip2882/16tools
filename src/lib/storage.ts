@@ -4,6 +4,7 @@ import {
   isFunction,
   isNumber,
   isObject,
+  isRecord,
   isString,
   isSymbol,
 } from '@/lib/guards';
@@ -66,10 +67,17 @@ export function onSaveFailure(listener: () => void): () => void {
   return () => failureListeners.delete(listener);
 }
 
+function isUpdater<T>(value: T | ((current: T) => T)): value is (current: T) => T {
+  return isFunction(value);
+}
+
 export function createStore<T>(
   name: string,
   fallback: T,
-  validate: (value: unknown) => T = (value) => value as T,
+  validate: (value: unknown) => T = (value) => {
+    // SAFETY: the default store keeps no shape: callers without a validator trust the stored JSON.
+    return value as T;
+  },
 ): Store<T> {
   const key = storageKey(name);
   const listeners = new Set<() => void>();
@@ -134,7 +142,7 @@ export function createStore<T>(
     get: () => (typeof window === 'undefined' ? fallback : read()),
     set(next) {
       if (typeof window === 'undefined') return false;
-      const value = isFunction(next) ? (next as (current: T) => T)(read()) : next;
+      const value = isUpdater(next) ? next(read()) : next;
       const raw = JSON.stringify(value);
       cachedValue = value;
       let saved = true;
@@ -184,7 +192,11 @@ export function createStore<T>(
  * know which strings a menu offers: check membership with a validator of your own.
  */
 export function sameShapeAs<T>(fallback: T): (value: unknown) => T {
-  return (value) => (fits(value, fallback) ? (value as T) : fallback);
+  return (value) => {
+    if (!fits(value, fallback)) return fallback;
+    // SAFETY: fits proved value has fallback's runtime type and, for objects, its keys' types.
+    return value as T;
+  };
 }
 
 function fits(value: unknown, model: unknown): boolean {
@@ -202,10 +214,10 @@ function fits(value: unknown, model: unknown): boolean {
   ) {
     return false;
   }
-  if (!isObject(model) || Array.isArray(value)) return !isObject(model);
-  const object = value as Record<string, unknown>;
-  return Object.entries(model as Record<string, unknown>).every(
-    ([key, item]) => (Object.hasOwn(object, key) || item === undefined) && fits(object[key], item),
+  if (!isRecord(model)) return true;
+  if (!isRecord(value)) return false;
+  return Object.entries(model).every(
+    ([key, item]) => (Object.hasOwn(value, key) || item === undefined) && fits(value[key], item),
   );
 }
 

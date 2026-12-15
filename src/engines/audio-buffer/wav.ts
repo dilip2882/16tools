@@ -10,7 +10,7 @@ const MAX_RIFF_BYTES = 0xffff_ffff;
 
 export interface WavWriter {
   /** The whole file: header first, then whatever has been written so far. */
-  readonly bytes: Uint8Array;
+  readonly bytes: Uint8Array<ArrayBuffer>;
   /** Frames written so far. */
   readonly written: number;
   /**
@@ -109,7 +109,7 @@ export function encodeWav(
   channels: readonly Float32Array[],
   sampleRate: number,
   { bitDepth }: { bitDepth: WavBitDepth },
-): Uint8Array {
+): Uint8Array<ArrayBuffer> {
   const writer = createWavWriter(channels.length, channels[0]?.length ?? 0, sampleRate, {
     bitDepth,
   });
@@ -204,7 +204,9 @@ function readSamples(
         const int = view.getInt32(offset, true);
         value = int < 0 ? int / 0x8000_0000 : int / 0x7fff_ffff;
       }
-      (channels[channel] as Float32Array)[frame] = value;
+      const channelData = channels[channel];
+      if (!channelData) continue;
+      channelData[frame] = value;
       offset += bytesPerSample;
     }
   }

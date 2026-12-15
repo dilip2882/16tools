@@ -15,23 +15,29 @@ export type FormFieldKind =
   'text' | 'checkbox' | 'radio' | 'dropdown' | 'list' | 'button' | 'signature';
 
 /** The field flags of the PDF specification, by the name it gives them. */
-export type FormFlag =
-  | 'readOnly'
-  | 'required'
-  | 'noExport'
-  | 'multiline'
-  | 'password'
-  | 'fileSelect'
-  | 'doNotSpellCheck'
-  | 'doNotScroll'
-  | 'comb'
-  | 'richText'
-  | 'noToggleToOff'
-  | 'radiosInUnison'
-  | 'editable'
-  | 'sort'
-  | 'multiSelect'
-  | 'commitOnSelChange';
+const FORM_FLAG_NAMES = [
+  'readOnly',
+  'required',
+  'noExport',
+  'multiline',
+  'password',
+  'fileSelect',
+  'doNotSpellCheck',
+  'doNotScroll',
+  'comb',
+  'richText',
+  'noToggleToOff',
+  'radiosInUnison',
+  'editable',
+  'sort',
+  'multiSelect',
+  'commitOnSelChange',
+] as const;
+export type FormFlag = (typeof FORM_FLAG_NAMES)[number];
+
+function isFormFlag(name: string): name is FormFlag {
+  return FORM_FLAG_NAMES.some((flag) => flag === name);
+}
 
 /**
  * A field's value: text for a text field, a radio group or a dropdown (null
@@ -121,9 +127,13 @@ export function flagNames(ff: number, kind: FormFieldKind): FormFlag[] {
         : kind === 'checkbox' || kind === 'radio'
           ? BUTTON_FLAGS
           : {};
-  return (Object.entries({ ...COMMON_FLAGS, ...family }) as [FormFlag, number][])
-    .filter(([, bit]) => Math.floor(ff / 2 ** (bit - 1)) % 2 === 1)
-    .map(([name]) => name);
+  const bits: FlagBits = { ...COMMON_FLAGS, ...family };
+  const names: FormFlag[] = [];
+  for (const [name, bit] of Object.entries(bits)) {
+    if (!isFormFlag(name) || bit === undefined) continue;
+    if (Math.floor(ff / 2 ** (bit - 1)) % 2 === 1) names.push(name);
+  }
+  return names;
 }
 
 type PdfLib = typeof PdfLibModule;

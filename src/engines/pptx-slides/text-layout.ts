@@ -175,10 +175,9 @@ function breakParagraph(
   let cursor = 0;
   const pushLine = (forced: boolean) => {
     // Spaces at the end of a line take no room.
-    while (
-      line.items.length > 0 &&
-      (line.items.at(-1) as LineItem).token.kind === 'space'
-    ) {
+    while (line.items.length > 0) {
+      const last = line.items.at(-1);
+      if (!last || last.token.kind !== 'space') break;
       line.items.pop();
     }
     line.forced = forced;

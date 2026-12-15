@@ -56,8 +56,8 @@ export function runLimit(
 
   const needed = (frame: number): number => {
     let peak = 0;
-    for (let c = 0; c < count; c += 1) {
-      const value = Math.abs((inputs[c] as Float32Array)[frame] as number);
+    for (const input of inputs) {
+      const value = Math.abs(input[frame] ?? 0);
       if (value > peak) peak = value;
     }
     return peak > ceiling ? ceiling / peak : 1;
@@ -71,7 +71,7 @@ export function runLimit(
     for (let i = start; i < end; i += 1) {
       // Take frame i into the window (frames past the end need no reduction).
       const value = i < length ? needed(i) : 1;
-      while (size > 0 && (queued[(head + size - 1) % queue.length] as number) >= value) size -= 1;
+      while (size > 0 && (queued[(head + size - 1) % queue.length] ?? 0) >= value) size -= 1;
       const slot = (head + size) % queue.length;
       queue[slot] = i;
       queued[slot] = value;
@@ -79,16 +79,16 @@ export function runLimit(
       const k = i - lag;
       if (k < 0) continue;
       // The window for frame k reaches from k − (ahead − 1) to k + (ahead − 1) = i.
-      while ((queue[head] as number) < k - lag) {
+      while ((queue[head] ?? 0) < k - lag) {
         head = (head + 1) % queue.length;
         size -= 1;
       }
-      const lowest = queued[head] as number;
+      const lowest = queued[head] ?? 0;
       released = Math.min(lowest, released + (1 - released) * recover);
       // The release only ever approaches 1; close enough is 1, so untouched audio stays exact.
       if (released > 1 - 1e-6 && lowest === 1) released = 1;
       const cell = k % ahead;
-      sum += released - (recent[cell] as number);
+      sum += released - (recent[cell] ?? 0);
       recent[cell] = released;
       // Frames before the first `ahead` average over zeros as well; count only what is there.
       const average = sum / Math.min(ahead, k + 1);
@@ -99,9 +99,11 @@ export function runLimit(
         if (gain < minGain) minGain = gain;
       }
       for (let c = 0; c < count; c += 1) {
-        const sample = ((inputs[c] as Float32Array)[k] as number) * gain;
-        (out[c] as Float32Array)[k] =
-          sample > ceiling ? ceiling : sample < -ceiling ? -ceiling : sample;
+        const input = inputs[c];
+        const output = out[c];
+        if (!input || !output) continue;
+        const sample = (input[k] ?? 0) * gain;
+        output[k] = sample > ceiling ? ceiling : sample < -ceiling ? -ceiling : sample;
       }
     }
   }

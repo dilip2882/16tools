@@ -21,7 +21,7 @@ function readId(bytes: Uint8Array, at: number): Vint | null {
   const length = Math.clz32(first) - 23;
   if (length > 4 || at + length > bytes.length) return null;
   let value = 0;
-  for (let i = 0; i < length; i += 1) value = value * 256 + (bytes[at + i] as number);
+  for (let i = 0; i < length; i += 1) value = value * 256 + (bytes[at + i] ?? 0);
   return { length, value, unknown: false };
 }
 
@@ -34,7 +34,7 @@ function readSize(bytes: Uint8Array, at: number): Vint | null {
   let value = first & (0xff >> length);
   let ones = value === 0xff >> length;
   for (let i = 1; i < length; i += 1) {
-    const byte = bytes[at + i] as number;
+    const byte = bytes[at + i] ?? 0;
     value = value * 256 + byte;
     if (byte !== 0xff) ones = false;
   }
@@ -50,7 +50,7 @@ function writeSize(value: number, length: number): Uint8Array | null {
     out[i] = rest % 256;
     rest = Math.floor(rest / 256);
   }
-  out[0] = (out[0] as number) | (0x80 >> (length - 1));
+  out[0] = (out[0] ?? 0) | (0x80 >> (length - 1));
   return out;
 }
 
@@ -64,7 +64,7 @@ function minimalSize(value: number): Uint8Array {
 
 function readUint(bytes: Uint8Array, at: number, length: number): number {
   let value = 0;
-  for (let i = 0; i < length; i += 1) value = value * 256 + (bytes[at + i] as number);
+  for (let i = 0; i < length; i += 1) value = value * 256 + (bytes[at + i] ?? 0);
   return value;
 }
 
@@ -90,7 +90,7 @@ function float64(value: number): Uint8Array {
  * An existing Duration is overwritten in place; otherwise one is added to the Info, which shifts
  * the clusters after it (recorders write no index pointing at them).
  */
-export function setWebmDuration(bytes: Uint8Array, seconds: number): Uint8Array | null {
+export function setWebmDuration(bytes: Uint8Array, seconds: number): Uint8Array<ArrayBuffer> | null {
   if (!(seconds > 0) || !Number.isFinite(seconds)) return null;
   const header = elementAt(bytes, 0);
   if (!header || header.id !== EBML || header.size.unknown) return null;

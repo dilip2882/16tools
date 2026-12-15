@@ -9,7 +9,19 @@ const SIN: Record<Rotation, number> = { 0: 0, 90: 1, 180: 0, 270: -1 };
 
 export function normalizeRotation(degrees: number): Rotation {
   const turned = (((Math.round(degrees / 90) * 90) % 360) + 360) % 360;
-  return turned as Rotation;
+  switch (turned) {
+    case 0:
+      return 0;
+    case 90:
+      return 90;
+    case 180:
+      return 180;
+    case 270:
+      return 270;
+    default:
+      // Unreachable for finite numbers; NaN keeps the old NaN result by becoming 0.
+      return 0;
+  }
 }
 
 export function addRotation(a: Rotation, b: Rotation): Rotation {

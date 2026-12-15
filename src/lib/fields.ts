@@ -87,14 +87,17 @@ export const field = {
     initial: keyof O & string,
     extra: Extra = {},
   ): SelectField<keyof O & string> {
+    const entries: { value: keyof O & string; label: string }[] = [];
+    for (const value in options) {
+      if (!Object.hasOwn(options, value)) continue;
+      const text = options[value];
+      if (text !== undefined) entries.push({ value, label: text });
+    }
     return {
       kind: 'select',
       label,
       default: initial,
-      options: Object.entries(options).map(([value, text]) => ({
-        value: value as keyof O & string,
-        label: text,
-      })),
+      options: entries,
       display: 'menu',
       ...extra,
     };
@@ -147,10 +150,15 @@ function rawText(raw: unknown): string {
     : '';
 }
 
+function fieldValues<F extends Fields>(values: Record<string, FieldValue>): FieldValues<F> {
+  // SAFETY: every caller fills a value for every key of F from its own field definition.
+  return values as FieldValues<F>;
+}
+
 export function defaultValues<F extends Fields>(fields: F): FieldValues<F> {
   const values: Record<string, FieldValue> = {};
   for (const [key, definition] of Object.entries(fields)) values[key] = definition.default;
-  return values as FieldValues<F>;
+  return fieldValues<F>(values);
 }
 
 /** Forces a raw value into the field's type and range. Never throws. */
@@ -200,10 +208,10 @@ export function narrowSelect<V extends string>(
   const options = definition.options.filter((option) => keep(option.value));
   const first = options[0];
   if (!first) return definition;
-  const has = (value: V | undefined) =>
+  const has = (value: V | undefined): value is V =>
     value !== undefined && options.some((option) => option.value === value);
   const start = has(initial) ? initial : has(definition.default) ? definition.default : first.value;
-  return { ...definition, options, default: start as V };
+  return { ...definition, options, default: start };
 }
 
 /**
@@ -221,7 +229,7 @@ export function startingValues<F extends Fields>(
     const given = initial?.[key];
     values[key] = given === undefined ? definition.default : coerceValue(definition, given);
   }
-  return values as FieldValues<F>;
+  return fieldValues<F>(values);
 }
 
 /**
@@ -236,9 +244,11 @@ export function serializeValues<F extends Fields>(
   base: FieldValues<F> = defaultValues(fields),
 ): URLSearchParams {
   const params = new URLSearchParams();
+  const current: Record<string, FieldValue> = values;
+  const starting: Record<string, FieldValue> = base;
   for (const key of Object.keys(fields)) {
-    const value = (values as Record<string, FieldValue>)[key];
-    if (value === undefined || value === (base as Record<string, FieldValue>)[key]) continue;
+    const value = current[key];
+    if (value === undefined || value === starting[key]) continue;
     params.set(key, isBoolean(value) ? (value ? '1' : '0') : String(value));
   }
   return params;
@@ -251,14 +261,13 @@ export function parseValues<F extends Fields>(
   base: FieldValues<F> = defaultValues(fields),
 ): FieldValues<F> {
   const values: Record<string, FieldValue> = {};
+  const starting: Record<string, FieldValue> = base;
   for (const [key, definition] of Object.entries(fields)) {
     const raw = params.get(key);
     values[key] =
-      raw === null
-        ? ((base as Record<string, FieldValue>)[key] ?? definition.default)
-        : coerceValue(definition, raw);
+      raw === null ? (starting[key] ?? definition.default) : coerceValue(definition, raw);
   }
-  return values as FieldValues<F>;
+  return fieldValues<F>(values);
 }
 
 export function isVisible(definition: Field, values: Record<string, FieldValue>): boolean {

@@ -185,7 +185,7 @@ function asError(error: unknown): Error {
   return error instanceof Error ? error : new Error(String(error));
 }
 
-function errorOf(event: Event): unknown {
-  const { error, message } = event as Partial<ErrorEvent>;
+function errorOf(event: ErrorEvent): unknown {
+  const { error, message } = event;
   return error ?? message;
 }

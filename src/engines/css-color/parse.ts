@@ -24,7 +24,7 @@ export function parseCssColor(input: string): Srgba {
   const parsed: Color | undefined =
     parse(text) ?? (/^[0-9a-f]{3,8}$/i.test(text) ? parse(`#${text}`) : undefined);
   if (!parsed) throw new ToolError(s.notAColor(text), { detail: s.examples });
-  // culori leaves `none` channels undefined; CSS reads them as 0.
+  // SAFETY: culori leaves `none` channels undefined; the spread keeps the mode and its channel names.
   const filled = { ...parsed } as Color & Record<string, unknown>;
   for (const key of Object.keys(filled)) {
     if (filled[key] === undefined) filled[key] = 0;

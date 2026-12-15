@@ -249,8 +249,8 @@ export async function encodeVideoFile(job: EncodeJob): Promise<Uint8Array[]> {
   /** Writes the sound packets that start before `time` (seconds), so the tracks interleave. */
   const soundUntil = (time: number) => {
     while (nextPacket < packets.length) {
-      const packet = packets[nextPacket] as Packet;
-      if (packet.pts > time) break;
+      const packet = packets[nextPacket];
+      if (!packet || packet.pts > time) break;
       sink.addAudio(packet.data, packet.pts, packet.duration, packet.config);
       nextPacket += 1;
     }

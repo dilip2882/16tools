@@ -4,7 +4,7 @@ import { ToolError } from '@/lib/errors';
 import { loadPki } from './load';
 import { OID_NAMES, isOid, oidLabel } from './oids';
 import { s } from './strings';
-import { isString } from '@/lib/guards';
+import { isFunction, isObject, isString } from '@/lib/guards';
 
 /**
  * One field of a distinguished name. `type` is a short name (CN, O, OU, L,
@@ -150,23 +150,40 @@ export async function buildName(
 }
 
 function attributeValue(field: AttributeTypeAndValue) {
-  const asn1 = field.value as unknown as {
-    valueBlock?: { value?: unknown };
-    toBER?: () => ArrayBuffer;
-  };
-  const text = asn1.valueBlock?.value;
+  const asn1: unknown = field.value;
+  const block =
+    isObject(asn1) && 'valueBlock' in asn1 && isObject(asn1.valueBlock)
+      ? asn1.valueBlock
+      : undefined;
+  const text = block && 'value' in block ? block.value : undefined;
   if (isString(text)) return { value: text };
-  const der = asn1.toBER ? new Uint8Array(asn1.toBER()) : new Uint8Array(0);
+  const toBer = isObject(asn1) && 'toBER' in asn1 ? asn1.toBER : undefined;
+  let der = new Uint8Array(0);
+  if (isFunction(toBer)) {
+    const out: unknown = toBer();
+    if (out instanceof ArrayBuffer) der = new Uint8Array(out);
+  }
   return { value: `#${toHex(der, '')}`, encoded: true };
 }
 
 /** How many fields each RDN of a name holds, as encoded; null when that cannot be read. */
 function rdnSizes(name: RelativeDistinguishedNames): number[] | null {
   try {
-    const sets = name.toSchema().valueBlock.value as unknown as {
-      valueBlock?: { value?: unknown[] };
-    }[];
-    return sets.map((set) => set.valueBlock?.value?.length ?? 0);
+    const schema: unknown = name.toSchema();
+    const block =
+      isObject(schema) && 'valueBlock' in schema && isObject(schema.valueBlock)
+        ? schema.valueBlock
+        : undefined;
+    const sets = block && 'value' in block ? block.value : undefined;
+    if (!Array.isArray(sets)) return null;
+    return sets.map((set) => {
+      const setBlock =
+        isObject(set) && 'valueBlock' in set && isObject(set.valueBlock)
+          ? set.valueBlock
+          : undefined;
+      const value = setBlock && 'value' in setBlock ? setBlock.value : undefined;
+      return Array.isArray(value) ? value.length : 0;
+    });
   } catch {
     return null;
   }

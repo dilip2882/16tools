@@ -108,10 +108,7 @@ function notesPart(paragraphs: readonly string[]): string {
 export function deckParts(spec: DeckSpec): Record<string, string | Uint8Array> {
   const width = spec.width ?? 12_192_000;
   const height = spec.height ?? 6_858_000;
-  const parts: Record<string, string | Uint8Array> = Object.create(null) as Record<
-    string,
-    string | Uint8Array
-  >;
+  const parts: Record<string, string | Uint8Array> = Object.create(null);
   const slideOverrides = spec.slides
     .map(
       (_, index) =>

@@ -27,9 +27,7 @@ export async function createOrientedBitmap(blob: Blob): Promise<ImageBitmap> {
     return bitmap;
   } catch (error) {
     const isTypeError =
-      error instanceof TypeError ||
-      (isObject(error) &&
-        (error as { name?: unknown }).name === 'TypeError');
+      error instanceof TypeError || (isObject(error) && error.name === 'TypeError');
     if (supportsFromImage === null && isTypeError && isFunction(impl)) {
       if (orientedBitmapImpl === impl) supportsFromImage = false;
       return await globalThis.createImageBitmap(blob);
@@ -86,8 +84,7 @@ export function releaseCanvas(canvas: CanvasLike | null | undefined): void {
 export function context2d(
   canvas: CanvasLike,
 ): CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D {
-  const context = canvas.getContext('2d') as
-    CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+  const context = canvas.getContext('2d');
   if (!context) throw new ToolError(s.noDrawingSurface);
   return context;
 }
@@ -201,8 +198,7 @@ function probeLargeCanvas(): boolean {
   let canvas: CanvasLike | null = null;
   try {
     canvas = createCanvas(side, side);
-    const context = canvas.getContext('2d') as
-      CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+    const context = canvas.getContext('2d');
     if (!context) return false;
     context.fillStyle = '#000';
     context.fillRect(side - 1, side - 1, 1, 1);
@@ -270,7 +266,8 @@ export function drawableSize(source: CanvasImageSource): PixelSize | null {
   if (typeof VideoFrame !== 'undefined' && source instanceof VideoFrame) {
     return { width: source.displayWidth, height: source.displayHeight };
   }
-  const { width, height } = source as { width: unknown; height: unknown };
+  if (!('width' in source && 'height' in source)) return null;
+  const { width, height } = source;
   return isNumber(width) && isNumber(height) ? { width, height } : null;
 }
 

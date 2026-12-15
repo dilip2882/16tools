@@ -40,6 +40,7 @@ export async function clipPoster(
   );
   if (!supported) return null;
   let picture: VideoFrame | null = null;
+  const currentPicture = (): VideoFrame | null => picture;
   let failed = false;
   const decoder = new VideoDecoder({
     output: (frame) => {
@@ -67,7 +68,7 @@ export async function clipPoster(
       timer = setTimeout(resolve, POSTER_MS);
     });
     await Promise.race([decoder.flush(), late]).catch(() => undefined);
-    const frame = picture as VideoFrame | null;
+    const frame = currentPicture();
     if (failed || !frame) return null;
     const shown = shownSize(video.width, video.height, video.rotation);
     const size = fitSize(shown, { width: maxSide, height: maxSide });
@@ -93,7 +94,7 @@ export async function clipPoster(
   } finally {
     clearTimeout(timer);
     releaseCanvas(canvas);
-    (picture as VideoFrame | null)?.close();
+    currentPicture()?.close();
     release(decoder);
   }
 }

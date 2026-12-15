@@ -4,11 +4,7 @@
  * Web Audio (never to the speakers). It takes as long as the video lasts. Browser only.
  */
 import type { AudioData as Pcm } from '@/engines/audio-buffer';
-import {
-  createRecorder,
-  stopStream,
-  type Container as RecordedContainer,
-} from '@/engines/media-capture';
+import { createRecorder, stopStream } from '@/engines/media-capture';
 import { isAbortError, ToolError } from '@/lib/errors';
 import { audioBitrate, containerOfType, type Container } from './plan';
 import { s } from './strings';
@@ -32,10 +28,14 @@ export interface RecordJob {
 
 export interface Recorded { blob: Blob; container: Container; durationWritten: boolean }
 
+function isAudioContextClass(value: unknown): value is typeof AudioContext {
+  return isFunction(value);
+}
+
 function audioContextClass(): typeof AudioContext | null {
-  if ((typeof AudioContext !== 'undefined' && isFunction(AudioContext))) return AudioContext;
-  const legacy = (globalThis as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  return isFunction(legacy) ? legacy : null;
+  if (typeof AudioContext !== 'undefined' && isFunction(AudioContext)) return AudioContext;
+  const legacy = Object.getOwnPropertyDescriptor(globalThis, 'webkitAudioContext')?.value;
+  return isAudioContextClass(legacy) ? legacy : null;
 }
 
 function wait(ms: number, signal?: AbortSignal): Promise<void> {
@@ -102,7 +102,7 @@ export async function recordVideoFile(job: RecordJob): Promise<Recorded> {
     stream = new MediaStream(tracks);
     recorder = createRecorder(stream, {
       kind: 'video',
-      format: { mimeType: job.mimeType, container: container as RecordedContainer },
+      format: { mimeType: job.mimeType, container },
       timesliceMs: 1000,
       maxBytes: job.maxBytes,
       videoBitsPerSecond: job.bitrate,
@@ -157,7 +157,7 @@ export async function recordVideoFile(job: RecordJob): Promise<Recorded> {
       const fixed = setWebmDuration(bytes, recording.durationMs / 1000 || seconds);
       if (fixed) {
         return {
-          blob: new Blob([fixed as Uint8Array<ArrayBuffer>], { type: 'video/webm' }),
+          blob: new Blob([fixed], { type: 'video/webm' }),
           container: 'webm',
           durationWritten: true,
         };

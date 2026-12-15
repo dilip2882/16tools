@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { narrowSelect, type Fields, type SelectField } from '@/lib/fields';
+import { narrowSelect, type Field, type Fields, type SelectField } from '@/lib/fields';
 import {
   likelyWritableImageTypes,
   writableImageTypes,
@@ -44,6 +44,10 @@ function sameTypes(a: readonly EncodeType[] | null, b: readonly EncodeType[]): b
   return a !== null && a.length === b.length && a.every((type, index) => type === b[index]);
 }
 
+function isSelectField(field: Field | undefined): field is SelectField {
+  return field?.kind === 'select';
+}
+
 export interface WritableFormat<F extends Fields> {
   /** The fields with the format choice narrowed to what this browser writes. Null until known. */
   fields: F | null;
@@ -68,8 +72,8 @@ export function useWritableFormat<F extends Fields>(
   const writable = useEncodeTypes();
   const asked = useToolRuntime()?.initialValues?.[key];
   return (() => {
-    const choice = fields[key] as SelectField | undefined;
-    if (!writable || !choice || choice.kind !== 'select') {
+    const choice = fields[key];
+    if (!writable || !isSelectField(choice)) {
       return { fields: writable ? fields : null, unwritable: [], replaced: null };
     }
     const writes = (value: string) => {

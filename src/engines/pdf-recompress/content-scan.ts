@@ -189,11 +189,18 @@ function run<R, K>(
         ctm = stack.pop() ?? ctm;
         break;
       case 'cm': {
-        const values = operands.slice(-6);
-        if (values.length !== 6 || !values.every((v) => isNumber(v))) {
+        const [a, b, c, d, e, f] = operands.slice(-6);
+        if (
+          !isNumber(a) ||
+          !isNumber(b) ||
+          !isNumber(c) ||
+          !isNumber(d) ||
+          !isNumber(e) ||
+          !isNumber(f)
+        ) {
           throw new Unreliable();
         }
-        ctm = multiply(values as unknown as Matrix, ctm);
+        ctm = multiply([a, b, c, d, e, f], ctm);
         break;
       }
       case 'Do': {

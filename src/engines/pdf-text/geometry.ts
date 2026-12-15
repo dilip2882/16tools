@@ -98,12 +98,24 @@ export interface RuleLimits {
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
 
+function isArrayLike(value: unknown): value is ArrayLike<unknown> {
+  return (
+    Array.isArray(value) ||
+    (ArrayBuffer.isView(value) && !(value instanceof DataView))
+  );
+}
+
 function asMatrix(value: unknown): Matrix | null {
-  if (!Array.isArray(value) && !ArrayBuffer.isView(value)) return null;
-  const list = value as ArrayLike<unknown>;
-  if (list.length < 6) return null;
-  const m = [list[0], list[1], list[2], list[3], list[4], list[5]];
-  return m.every(isFiniteNumber) ? (m as unknown as Matrix) : null;
+  if (!isArrayLike(value) || value.length < 6) return null;
+  const [a, b, c, d, e, f] = [value[0], value[1], value[2], value[3], value[4], value[5]];
+  return isFiniteNumber(a) &&
+    isFiniteNumber(b) &&
+    isFiniteNumber(c) &&
+    isFiniteNumber(d) &&
+    isFiniteNumber(e) &&
+    isFiniteNumber(f)
+    ? [a, b, c, d, e, f]
+    : null;
 }
 
 /** `first` applied after `second`, as pdf.js's `Util.transform(first, second)`. */
@@ -137,7 +149,7 @@ export function placeRuns(items: readonly unknown[], view: Matrix): PlacedRun[] 
   const runs: PlacedRun[] = [];
   for (const item of items) {
     if (!isObject(item)) continue;
-    const record = item as Record<string, unknown>;
+    const record = item;
     if (!isString(record.str)) continue;
     const own = asMatrix(record.transform);
     if (!own) continue;
@@ -362,7 +374,7 @@ export function findRules(
     if (truncated) break;
     const fn = fnArray[i];
     const args = argsArray[i];
-    const list = Array.isArray(args) ? (args as unknown[]) : [];
+    const list: unknown[] = Array.isArray(args) ? args : [];
     if (fn === ops.save) {
       stack.push(state);
     } else if (fn === ops.restore) {
@@ -372,8 +384,13 @@ export function findRules(
       if (m) state = { ...state, ctm: multiply(state.ctm, m) };
     } else if (fn === ops.paintFormXObjectBegin || fn === ops.beginGroup) {
       stack.push(state);
+      const first = list[0];
       const source =
-        fn === ops.beginGroup ? (list[0] as { matrix?: unknown } | undefined)?.matrix : list[0];
+        fn === ops.beginGroup
+          ? isObject(first) && 'matrix' in first
+            ? first.matrix
+            : undefined
+          : first;
       const m = asMatrix(source);
       if (m) state = { ...state, ctm: multiply(state.ctm, m) };
     } else if (fn === ops.paintFormXObjectEnd || fn === ops.endGroup) {
@@ -381,7 +398,8 @@ export function findRules(
     } else if (fn === ops.setLineWidth) {
       if (isFiniteNumber(list[0]) && list[0] >= 0) state = { ...state, lineWidth: list[0] };
     } else if (fn === ops.setGState) {
-      const entries = Array.isArray(list[0]) ? (list[0] as unknown[]) : [];
+      const firstArg = list[0];
+      const entries: unknown[] = Array.isArray(firstArg) ? firstArg : [];
       for (const entry of entries) {
         if (Array.isArray(entry) && entry[0] === 'LW' && isFiniteNumber(entry[1]) && entry[1] >= 0) {
           state = { ...state, lineWidth: entry[1] };
@@ -393,12 +411,12 @@ export function findRules(
       const paint = list[0];
       if (!isFiniteNumber(paint) || (!stroking.has(paint) && !filling.has(paint))) continue;
       const holder = list[1];
-      const data = Array.isArray(holder) ? (holder[0] as unknown) : null;
-      if (!Array.isArray(data) && !ArrayBuffer.isView(data)) continue;
+      const data: unknown = Array.isArray(holder) ? holder[0] : null;
+      if (!isArrayLike(data)) continue;
       const toDisplay = multiply(view.transform, state.ctm);
       const scale = Math.sqrt(Math.abs(toDisplay[0] * toDisplay[3] - toDisplay[1] * toDisplay[2]));
       const thickness = state.lineWidth * scale;
-      for (const path of readPath(data as ArrayLike<unknown>)) {
+      for (const path of readPath(data)) {
         segments += path.points.length;
         if (segments > maxSegments) {
           truncated = true;

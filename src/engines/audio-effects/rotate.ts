@@ -55,13 +55,13 @@ export function rotate(audio: AudioData, params: RotateParams, context?: RunCont
   // The source, mixed to one channel, and its low-passed copy.
   const source = new Float32Array(length);
   for (const channel of audio.channels) {
-    for (let i = 0; i < length; i += 1) source[i] = (source[i] as number) + (channel[i] as number);
+    for (let i = 0; i < length; i += 1) source[i] = (source[i] ?? 0) + (channel[i] ?? 0);
   }
   const dull = new Float32Array(length);
   const pole = Math.exp((-2 * Math.PI * BEHIND_CORNER_HZ) / rate);
   let state = 0;
   for (let i = 0; i < length; i += 1) {
-    const x = (source[i] as number) / count;
+    const x = (source[i] ?? 0) / count;
     source[i] = x;
     state = (1 - pole) * x + pole * state;
     dull[i] = state;
@@ -77,9 +77,9 @@ export function rotate(audio: AudioData, params: RotateParams, context?: RunCont
     if (position < 0) return 0;
     const whole = Math.floor(position);
     const fraction = position - whole;
-    const a = (1 - behind) * (source[whole] as number) + behind * (dull[whole] as number);
+    const a = (1 - behind) * (source[whole] ?? 0) + behind * (dull[whole] ?? 0);
     if (fraction === 0 || whole + 1 >= length) return a;
-    const b = (1 - behind) * (source[whole + 1] as number) + behind * (dull[whole + 1] as number);
+    const b = (1 - behind) * (source[whole + 1] ?? 0) + behind * (dull[whole + 1] ?? 0);
     return a + (b - a) * fraction;
   };
   const tick = ticker(context, length);

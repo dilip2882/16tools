@@ -8,7 +8,7 @@ import {
   type RecordingKind,
 } from './format';
 import { s } from './strings';
-import { isFunction } from '@/lib/guards';
+import { isFunction, isNumber, isObject } from '@/lib/guards';
 
 /**
  * Time that runs only while recording: pausing stops it, resuming carries on
@@ -167,8 +167,13 @@ export function shouldOmitTimeslice(mimeType: string, userAgent?: string): boole
   );
 }
 
+function isIntervalHandle(value: unknown): value is ReturnType<typeof setInterval> {
+  return isNumber(value) || isObject(value);
+}
+
 function browserRecorder(stream: MediaStream, options: MediaRecorderOptions): MediaRecorderLike {
-  return new MediaRecorder(stream, options) as unknown as MediaRecorderLike;
+  // SAFETY: MediaRecorder's event handler types use the DOM this/event types; the members it uses match.
+  return new MediaRecorder(stream, options) as MediaRecorderLike;
 }
 
 async function headOf(chunks: readonly Blob[]): Promise<Uint8Array> {
@@ -191,7 +196,9 @@ export function createRecorder(stream: MediaStream, options: RecorderOptions): R
   const now = options.now ?? (() => performance.now());
   const timers = options.timers ?? {
     setInterval: (callback: () => void, ms: number) => setInterval(callback, ms),
-    clearInterval: (handle: unknown) => clearInterval(handle as ReturnType<typeof setInterval>),
+    clearInterval: (handle: unknown) => {
+      if (isIntervalHandle(handle)) clearInterval(handle);
+    },
   };
   const recorderOptions: MediaRecorderOptions = {};
   if (options.format) recorderOptions.mimeType = options.format.mimeType;

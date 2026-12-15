@@ -112,7 +112,7 @@ export function tokenize(text: string): Token[] {
   const tokens: Token[] = [];
   let i = 0;
   while (i < text.length) {
-    const c = text[i] as string;
+    const c = text.charAt(i);
     if (/\s/.test(c)) {
       i += 1;
     } else if (c === '%') {
@@ -142,7 +142,7 @@ export function tokenize(text: string): Token[] {
     } else {
       const start = i;
       i += 1;
-      while (i < text.length && !/[\s/[\]<>(){}%]/.test(text[i] as string)) i += 1;
+      while (i < text.length && !/[\s/[\]<>(){}%]/.test(text.charAt(i))) i += 1;
       tokens.push(text.slice(start, i));
     }
   }
@@ -155,7 +155,8 @@ function readDict(tokens: Token[]) {
   const nested = new Map<string, Token>();
   let depth = 0;
   for (let i = 0; i < tokens.length; i += 1) {
-    const token = tokens[i] as string;
+    const token = tokens[i];
+    if (token === undefined) break;
     if (token === '<<' || token === '[') depth += 1;
     else if (token === '>>' || token === ']') {
       depth -= 1;
@@ -163,7 +164,8 @@ function readDict(tokens: Token[]) {
     } else if (token.startsWith('/') && i + 1 < tokens.length) {
       // At depth 1 every name in key position is a key; its value is skipped so a
       // name value (`/Filter /Standard`) is not read as the next key.
-      const value = tokens[i + 1] as string;
+      const value = tokens[i + 1];
+      if (value === undefined) continue;
       if (depth === 1) {
         const isRef = int(value) !== null && int(tokens[i + 2]) !== null && tokens[i + 3] === 'R';
         if (!top.has(token)) top.set(token, isRef ? `${value} ${tokens[i + 2]} R` : value);
@@ -185,7 +187,7 @@ function objectText(bytes: Uint8Array, num: number, gen: number): string | null 
   const marker = ascii(`${num} ${gen} obj`);
   let at = lastIndexOfBytes(bytes, marker);
   // "12 0 obj" also matches inside "112 0 obj": require a delimiter before it.
-  while (at > 0 && /[0-9]/.test(String.fromCharCode(bytes[at - 1] as number))) {
+  while (at > 0 && /[0-9]/.test(String.fromCharCode(bytes[at - 1] ?? 0))) {
     at = lastIndexOfBytes(bytes, marker, at);
   }
   if (at < 0) return null;

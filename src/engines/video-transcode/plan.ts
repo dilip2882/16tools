@@ -110,15 +110,21 @@ export function keyframeFor(keyframes: readonly number[], time: number): number 
   return best ?? keyframes[0] ?? 0;
 }
 
-function codedSize(video: VideoTrackFacts, source: 'samples' | 'element') {
+interface CodedSize {
+  width: number;
+  height: number;
+  rotation: Rotation;
+}
+
+function codedSize(video: VideoTrackFacts, source: 'samples' | 'element'): CodedSize {
   // A <video> element hands over frames already turned the way the file says to show them.
   if (source === 'element' && (video.rotation === 90 || video.rotation === 270)) {
-    return { width: video.height, height: video.width, rotation: 0 as Rotation };
+    return { width: video.height, height: video.width, rotation: 0 };
   }
   return {
     width: video.width,
     height: video.height,
-    rotation: source === 'element' ? (0 as Rotation) : video.rotation,
+    rotation: source === 'element' ? 0 : video.rotation,
   };
 }
 

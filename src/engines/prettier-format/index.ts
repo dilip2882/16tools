@@ -11,7 +11,7 @@ import type { Options as PrettierFormatOptions } from 'prettier';
 import { ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import { s } from './strings';
-import { isNumber } from '@/lib/guards';
+import { isNumber, isObject, isString } from '@/lib/guards';
 
 export type PrettierLanguage = 'css' | 'html';
 
@@ -26,9 +26,17 @@ export interface PrettierOptions {
 
 type Plugin = NonNullable<PrettierFormatOptions['plugins']>[number];
 
+function isPlugin(value: unknown): value is Plugin {
+  return (
+    isObject(value) &&
+    ('parsers' in value || 'printers' in value || 'languages' in value || 'options' in value)
+  );
+}
+
 function pluginOf(module: unknown): Plugin {
-  const candidate = module as { default?: Plugin };
-  return (candidate.default ?? module) as Plugin;
+  if (isObject(module) && 'default' in module && isPlugin(module.default)) return module.default;
+  if (isPlugin(module)) return module;
+  throw new Error('Prettier plugin module has an unexpected shape');
 }
 
 const loadCore = lazyLib(() => import('prettier/standalone'));
@@ -64,6 +72,16 @@ const loadTypeScript = lazyLib(async () => {
 interface PrettierSyntaxError {
   loc?: { start?: { line?: number; column?: number } };
   message?: string;
+}
+
+function syntaxErrorOf(error: unknown): PrettierSyntaxError {
+  if (!isObject(error)) return {};
+  const message = 'message' in error && isString(error.message) ? error.message : undefined;
+  const loc = 'loc' in error && isObject(error.loc) ? error.loc : undefined;
+  const start = loc && 'start' in loc && isObject(loc.start) ? loc.start : undefined;
+  const line = start && 'line' in start && isNumber(start.line) ? start.line : undefined;
+  const column = start && 'column' in start && isNumber(start.column) ? start.column : undefined;
+  return { message, loc: { start: { line, column } } };
 }
 
 /** The first line of a parser message, without the "CssSyntaxError:" prefix or the "(1:3)" suffix. */
@@ -103,7 +121,7 @@ export async function formatWithPrettier(
       endOfLine: 'lf',
     });
   } catch (error) {
-    const syntax = error as PrettierSyntaxError;
+    const syntax = syntaxErrorOf(error);
     const line = syntax.loc?.start?.line;
     const column = syntax.loc?.start?.column;
     const message = language === 'css' ? s.cssInvalid : s.htmlInvalid;
@@ -169,7 +187,7 @@ export async function formatScriptWithPrettier(
       endOfLine: 'lf',
     });
   } catch (error) {
-    const syntax = error as PrettierSyntaxError;
+    const syntax = syntaxErrorOf(error);
     const line = syntax.loc?.start?.line;
     const column = syntax.loc?.start?.column;
     const message = language === 'typescript' ? s.typescriptInvalid : s.javascriptInvalid;

@@ -122,6 +122,7 @@ export async function readBytes(file: Blob): Promise<Uint8Array<ArrayBuffer>> {
 
 /** Wraps bytes as a Blob without copying when possible. */
 export function bytesToBlob(bytes: Uint8Array, type = 'application/octet-stream'): Blob {
+  // SAFETY: producers hand over ordinary byte arrays; SharedArrayBuffer views are not used here.
   return new Blob([bytes as Uint8Array<ArrayBuffer>], { type });
 }
 

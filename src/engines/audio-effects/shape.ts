@@ -40,11 +40,12 @@ function mapSamples(
   const tick = ticker(context, length * audio.channels.length);
   let done = 0;
   for (const [c, input] of audio.channels.entries()) {
-    const output = out[c] as Float32Array;
+    const output = out[c];
+    if (!output) continue;
     for (let start = 0; start < length; start += BLOCK) {
       tick(done);
       const end = Math.min(length, start + BLOCK);
-      for (let i = start; i < end; i += 1) output[i] = shape(input[i] as number, i);
+      for (let i = start; i < end; i += 1) output[i] = shape(input[i] ?? 0, i);
       done += end - start;
     }
   }

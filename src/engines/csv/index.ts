@@ -11,7 +11,7 @@
  */
 import { ToolError } from '@/lib/errors';
 import { s } from './strings';
-import { isNumber } from '@/lib/guards';
+import { isNumber, isString } from '@/lib/guards';
 
 export type Delimiter = 'auto' | 'comma' | 'semicolon' | 'tab' | 'pipe';
 export type DelimiterName = Exclude<Delimiter, 'auto'>;
@@ -214,7 +214,8 @@ function stringEnd(text: string, at: number): number {
 function decodeJsonString(text: string, start: number, end: number): string {
   const backslash = text.indexOf('\\', start + 1);
   if (backslash === -1 || backslash >= end - 1) return text.slice(start + 1, end - 1);
-  return JSON.parse(text.slice(start, end)) as string;
+  const parsed: unknown = JSON.parse(text.slice(start, end));
+  return isString(parsed) ? parsed : text.slice(start + 1, end - 1);
 }
 
 /** The index just past the value that starts at `at`. */

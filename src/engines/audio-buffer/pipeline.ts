@@ -60,7 +60,7 @@ export interface RenderReport {
   silence?: { removedSeconds: number; cuts: number };
 }
 
-export interface RenderResult { wav: Uint8Array; report: RenderReport }
+export interface RenderResult { wav: Uint8Array<ArrayBuffer>; report: RenderReport }
 
 export interface ApplyOps { audio: AudioData; normalizeGainDb?: number; silence?: RenderReport['silence'] }
 

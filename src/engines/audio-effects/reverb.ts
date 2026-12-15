@@ -37,8 +37,8 @@ export function lineLengths(params: ReverbParams, sampleRate: number): number[] 
     Math.max(1, Math.round(((ms * scale * sampleRate) / 1000) * (1 + JITTER * (random() - 0.5)))),
   ).toSorted((a, b) => a - b);
   for (let i = 1; i < lengths.length; i += 1) {
-    const before = lengths[i - 1] as number;
-    if ((lengths[i] as number) <= before) lengths[i] = before + 1;
+    const before = lengths[i - 1] ?? 0;
+    if ((lengths[i] ?? 0) <= before) lengths[i] = before + 1;
   }
   return lengths;
 }
@@ -64,8 +64,9 @@ export function reverb(audio: AudioData, params: ReverbParams, context?: RunCont
   const rate = audio.sampleRate;
   const tail = reverbTailFrames(params, rate);
   const total = length + tail;
-  const left = audio.channels[0] as Float32Array;
-  const right = (audio.channels[1] ?? left) as Float32Array;
+  const left = audio.channels[0];
+  if (!left) return audio;
+  const right = audio.channels[1] ?? left;
   const stereoIn = audio.channels.length === 2;
   const outL = new Float32Array(total);
   const outR = new Float32Array(total);
@@ -75,7 +76,7 @@ export function reverb(audio: AudioData, params: ReverbParams, context?: RunCont
   let size = 0;
   for (let i = 0; i < LINES; i += 1) {
     offsets[i] = size;
-    size += lengths[i] as number;
+    size += lengths[i] ?? 0;
   }
   const lines = new Float32Array(size);
   const at = new Int32Array(LINES);
@@ -100,26 +101,26 @@ export function reverb(audio: AudioData, params: ReverbParams, context?: RunCont
     const end = Math.min(total, start + BLOCK);
     for (let n = start; n < end; n += 1) {
       const source = n - pre;
-      const inL = source >= 0 && source < length ? (left[source] as number) : 0;
-      const inR = source >= 0 && source < length ? (right[source] as number) : 0;
+      const inL = source >= 0 && source < length ? (left[source] ?? 0) : 0;
+      const inR = source >= 0 && source < length ? (right[source] ?? 0) : 0;
       let wetL = 0;
       let wetR = 0;
       for (let i = 0; i < LINES; i += 1) {
-        const o = lines[(offsets[i] as number) + (at[i] as number)] as number;
+        const o = lines[(offsets[i] ?? 0) + (at[i] ?? 0)] ?? 0;
         out[i] = o;
         // Output taps: left reads +−+−+−+−, right reads ++−−++−−.
         wetL += i & 1 ? -o : o;
         wetR += i & 2 ? -o : o;
-        const damped = (1 - pole) * o + pole * (lowpass[i] as number);
+        const damped = (1 - pole) * o + pole * (lowpass[i] ?? 0);
         lowpass[i] = damped;
-        v[i] = (loss[i] as number) * damped;
+        v[i] = (loss[i] ?? 0) * damped;
       }
       // Fast Walsh–Hadamard transform of the eight values, then scaled to keep it orthogonal.
       for (let h = 1; h < LINES; h <<= 1) {
         for (let i = 0; i < LINES; i += h << 1) {
           for (let j = i; j < i + h; j += 1) {
-            const a = v[j] as number;
-            const b = v[j + h] as number;
+            const a = v[j] ?? 0;
+            const b = v[j + h] ?? 0;
             v[j] = a + b;
             v[j + h] = a - b;
           }
@@ -127,19 +128,19 @@ export function reverb(audio: AudioData, params: ReverbParams, context?: RunCont
       }
       for (let i = 0; i < LINES; i += 1) {
         const feed = stereoIn ? (i < LINES / 2 ? inL : inR) : inL * feedL;
-        let next = (v[i] as number) * NORM + feed;
+        let next = (v[i] ?? 0) * NORM + feed;
         if (next < TINY && next > -TINY) next = 0;
-        const position = at[i] as number;
-        lines[(offsets[i] as number) + position] = next;
+        const position = at[i] ?? 0;
+        lines[(offsets[i] ?? 0) + position] = next;
         at[i] = position + 1 === ends[i] ? 0 : position + 1;
       }
-      const dryL = n < length ? (left[n] as number) : 0;
-      const dryR = n < length ? (right[n] as number) : 0;
+      const dryL = n < length ? (left[n] ?? 0) : 0;
+      const dryR = n < length ? (right[n] ?? 0) : 0;
       outL[n] = dry * dryL + wetGain * wetL;
       outR[n] = dry * dryR + wetGain * wetR;
     }
     for (let i = 0; i < LINES; i += 1) {
-      if (Math.abs(lowpass[i] as number) < TINY) lowpass[i] = 0;
+      if (Math.abs(lowpass[i] ?? 0) < TINY) lowpass[i] = 0;
     }
   }
   if (tail > 0) {

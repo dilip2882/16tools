@@ -136,14 +136,15 @@ export function runBiquad(
   const tick = ticker(context, length * audio.channels.length);
   let done = 0;
   for (const [c, input] of audio.channels.entries()) {
-    const output = out[c] as Float32Array;
+    const output = out[c];
+    if (!output) continue;
     let z1 = 0;
     let z2 = 0;
     for (let start = 0; start < length; start += BLOCK) {
       tick(done);
       const end = Math.min(length, start + BLOCK);
       for (let i = start; i < end; i += 1) {
-        const x = input[i] as number;
+        const x = input[i] ?? 0;
         const y = b0 * x + z1;
         z1 = b1 * x - a1 * y + z2;
         z2 = b2 * x - a2 * y;

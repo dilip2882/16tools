@@ -307,7 +307,8 @@ export function placeLine(page: LaidOutPage, line: Line, x: number, top: number)
 function placeLines(flow: Flow, lines: Line[], x: number, width: number): void {
   const count = lines.length;
   for (let index = 0; index < count; index += 1) {
-    const line = lines[index] as Line;
+    const line = lines[index];
+    if (!line) break;
     const next = lines[index + 1];
     if (flow.hasContent && next && flow.room() >= line.height) {
       const pairFits = flow.room() >= line.height + next.height;
@@ -431,7 +432,8 @@ function markerWidth(flow: Flow, text: string): number {
 
 function layoutList(flow: Flow, block: Extract<Block, { type: 'list' }>, ctx: Context) {
   const base = flow.base;
-  const start = Number.isFinite(block.start) ? Math.trunc(block.start as number) : 1;
+  const start =
+    block.start !== undefined && Number.isFinite(block.start) ? Math.trunc(block.start) : 1;
   const isTask = block.items.some((item) => item.checked !== undefined);
   let indent = base * 1.5;
   if (block.ordered) {
@@ -459,7 +461,8 @@ function layoutList(flow: Flow, block: Extract<Block, { type: 'list' }>, ctx: Co
     flow.probe = parent;
     if (parent && !parent.filled && probe.filled) Object.assign(parent, probe);
     if (!probe.filled) return;
-    const page = flow.pages[probe.page] as LaidOutPage;
+    const page = flow.pages[probe.page];
+    if (!page) return;
     const right = ctx.x + indent - base * 0.5;
     const middle = probe.baseline - probe.size * 0.32;
     if (item.checked !== undefined) {
@@ -587,7 +590,9 @@ function layoutTable(flow: Flow, block: Extract<Block, { type: 'table' }>, ctx: 
     let min = 0;
     let max = 0;
     for (const row of header ? [header, ...rows] : rows) {
-      const widths = naturalWidths(row[column] as Prepared);
+      const cell = row[column];
+      if (!cell) continue;
+      const widths = naturalWidths(cell);
       min = Math.max(min, widths.min);
       max = Math.max(max, widths.max);
     }
@@ -603,7 +608,7 @@ function layoutTable(flow: Flow, block: Extract<Block, { type: 'table' }>, ctx: 
   const align = (column: number): Alignment => block.align?.[column] ?? 'left';
   const breakRow = (row: Prepared[]) =>
     row.map((cell, column) =>
-      breakLines(cell, Math.max(1, (widths[column] as number) - pad * 2), flow.metrics),
+      breakLines(cell, Math.max(1, (widths[column] ?? 0) - pad * 2), flow.metrics),
     );
   const headerLines = header ? breakRow(header) : null;
   const rowHeight = (cells: Line[][]) =>
@@ -614,8 +619,9 @@ function layoutTable(flow: Flow, block: Extract<Block, { type: 'table' }>, ctx: 
   const drawRow = (cells: Line[][], height: number, isHeader: boolean) => {
     const top = flow.y;
     cells.forEach((lines, column) => {
-      const left = lefts[column] as number;
-      const width = widths[column] as number;
+      const left = lefts[column];
+      const width = widths[column];
+      if (left === undefined || width === undefined) return;
       if (isHeader) {
         flow.page.back.push({
           kind: 'rect',
@@ -676,8 +682,10 @@ function layoutTable(flow: Flow, block: Extract<Block, { type: 'table' }>, ctx: 
         const taken: Line[] = [];
         let used = 0;
         let head = heads[col]!;
-        while (head < lines.length && used + (lines[head] as Line).height <= room) {
-          const line = lines[head++] as Line;
+        while (head < lines.length) {
+          const line = lines[head];
+          if (!line || used + line.height > room) break;
+          head += 1;
           used += line.height;
           taken.push(line);
         }
@@ -688,11 +696,16 @@ function layoutTable(flow: Flow, block: Extract<Block, { type: 'table' }>, ctx: 
         if (!flow.hasContent || flow.y <= flow.top + headerHeight + 0.01) {
           // Not even one line fits on an empty page: draw one anyway rather than loop.
           for (let column = 0; column < cells.length; column += 1) {
-            const lines = cells[column] as Line[];
+            const lines = cells[column];
+            const target = slice[column];
             const head = heads[column]!;
+            if (!lines || !target) continue;
             if (head < lines.length) {
-              (slice[column] as Line[]).push(lines[head] as Line);
-              heads[column] = head + 1;
+              const line = lines[head];
+              if (line) {
+                target.push(line);
+                heads[column] = head + 1;
+              }
             }
           }
         } else {

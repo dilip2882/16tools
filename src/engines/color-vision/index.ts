@@ -52,7 +52,8 @@ function multiply(a: Matrix3, b: Matrix3): Matrix3 {
       );
     }
   }
-  return out as unknown as Matrix3;
+  const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = out;
+  return [m0 ?? 0, m1 ?? 0, m2 ?? 0, m3 ?? 0, m4 ?? 0, m5 ?? 0, m6 ?? 0, m7 ?? 0, m8 ?? 0];
 }
 
 function invert(m: Matrix3): Matrix3 {
@@ -88,8 +89,7 @@ function apply(m: Matrix3, x: number, y: number, z: number): [number, number, nu
  */
 function projection(lost: 0 | 1 | 2, anchor: [number, number, number]): Matrix3 {
   const white = apply(RGB_TO_LMS, 1, 1, 1);
-  const kept = ([0, 1, 2] as const).filter((index) => index !== lost) as [number, number];
-  const [p, q] = kept;
+  const [p, q]: [number, number] = lost === 0 ? [1, 2] : lost === 1 ? [0, 2] : [0, 1];
   // Solve a·W[p] + b·W[q] = W[lost] and a·A[p] + b·A[q] = A[lost].
   const det = white[p]! * anchor[q]! - white[q]! * anchor[p]!;
   const a = (white[lost]! * anchor[q]! - white[q]! * anchor[lost]!) / det;
@@ -98,7 +98,8 @@ function projection(lost: 0 | 1 | 2, anchor: [number, number, number]): Matrix3 
   rows[lost * 3 + lost] = 0;
   rows[lost * 3 + p] = a;
   rows[lost * 3 + q] = b;
-  return rows as unknown as Matrix3;
+  const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = rows;
+  return [m0 ?? 0, m1 ?? 0, m2 ?? 0, m3 ?? 0, m4 ?? 0, m5 ?? 0, m6 ?? 0, m7 ?? 0, m8 ?? 0];
 }
 
 /** CIE 1931 XYZ to linear sRGB (IEC 61966-2-1), used to locate the 485 nm tritan anchor. */
@@ -134,7 +135,8 @@ const TRITAN_PLANES = (() => {
 
 function dichromat(kind: Deficiency): Matrix3 {
   if (kind === 'achroma') {
-    return [...LUMA, ...LUMA, ...LUMA] as unknown as Matrix3;
+    const [l0, l1, l2] = LUMA;
+    return [l0, l1, l2, l0, l1, l2, l0, l1, l2];
   }
   if (kind === 'tritan') {
     return TRITAN_PLANES.redPlane;
@@ -153,7 +155,19 @@ function clampSeverity(severity: number): number {
 }
 
 function mixIdentity(full: Matrix3, t: number): Matrix3 {
-  return full.map((value, index) => IDENTITY[index]! * (1 - t) + value * t) as unknown as Matrix3;
+  const mix = (value: number, index: number) => IDENTITY[index]! * (1 - t) + value * t;
+  const [f0, f1, f2, f3, f4, f5, f6, f7, f8] = full;
+  return [
+    mix(f0, 0),
+    mix(f1, 1),
+    mix(f2, 2),
+    mix(f3, 3),
+    mix(f4, 4),
+    mix(f5, 5),
+    mix(f6, 6),
+    mix(f7, 7),
+    mix(f8, 8),
+  ];
 }
 
 /**

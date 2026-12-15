@@ -79,8 +79,7 @@ export function pickRecordingFormat(
 
 /** The browser's own answer, or "nothing" where there is no MediaRecorder. */
 export function browserTypeSupport(): (type: string) => boolean {
-  const Recorder = (globalThis as { MediaRecorder?: { isTypeSupported?: (t: string) => boolean } })
-    .MediaRecorder;
+  const Recorder = globalThis.MediaRecorder;
   if (!isFunction(Recorder?.isTypeSupported)) return () => false;
   return (type) => Recorder.isTypeSupported?.(type) === true;
 }

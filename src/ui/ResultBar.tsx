@@ -40,6 +40,7 @@ import {
 import { isAbortError, isToolError } from '@/lib/errors';
 import { fileNameOf, mimeFromName, type OutputFile } from '@/lib/files';
 import { formatBytes } from '@/lib/format';
+import { isObject } from '@/lib/guards';
 import { scrollBehavior } from '@/lib/motion-nav';
 import { isAppleTouchDevice, isShortcut, likelyHasKeyboard, shortcutLabel } from '@/lib/platform';
 import { isRasterImage, renameFile, splitFileName } from '@/lib/result';
@@ -224,10 +225,15 @@ function focusIsLost(): boolean {
 
 /** Only Chromium on desktop acts on a file dragged out of a page; it alone reports its brands. */
 function canDragOut(): boolean {
-  const data = (
-    navigator as { userAgentData?: { mobile?: boolean; brands?: readonly { brand: string }[] } }
-  ).userAgentData;
-  return Boolean(data && !data.mobile && data.brands?.some((entry) => entry.brand === 'Chromium'));
+  if (!('userAgentData' in navigator) || !isObject(navigator.userAgentData)) return false;
+  const data = navigator.userAgentData;
+  const mobile = 'mobile' in data ? data.mobile : undefined;
+  const brands = 'brands' in data ? data.brands : undefined;
+  return Boolean(
+    !mobile &&
+      Array.isArray(brands) &&
+      brands.some((entry) => isObject(entry) && entry.brand === 'Chromium'),
+  );
 }
 
 /**
@@ -285,7 +291,7 @@ function SaveMenu({
     if (!open) return;
     wrap.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     function onPointerDown(event: PointerEvent) {
-      if (!wrap.current?.contains(event.target as Node)) setOpen(false);
+      if (!(event.target instanceof Node) || !wrap.current?.contains(event.target)) setOpen(false);
     }
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
@@ -298,7 +304,7 @@ function SaveMenu({
 
   function onMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const entries = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]')];
-    const at = entries.indexOf(document.activeElement as HTMLElement);
+    const at = entries.findIndex((entry) => entry === document.activeElement);
     let to: number | null = null;
     if (event.key === 'ArrowDown') to = (at + 1) % entries.length;
     else if (event.key === 'ArrowUp') to = (at - 1 + entries.length) % entries.length;

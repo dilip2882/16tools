@@ -88,7 +88,7 @@ export function scanContent(
   };
 
   while (i < length) {
-    const c = data[i] as number;
+    const c = data[i] ?? 0;
     const kind = CLASS[c];
     if (kind === WHITESPACE) {
       i += 1;
@@ -102,7 +102,7 @@ export function scanContent(
       let depth = 1;
       i += 1;
       while (i < length && depth > 0) {
-        const d = data[i] as number;
+        const d = data[i] ?? 0;
         if (d === 0x5c /* \ */) i += 2;
         else {
           if (d === 0x28) depth += 1;
@@ -160,7 +160,7 @@ export function scanContent(
     if (c === 0x2f /* / */) {
       const start = i + 1;
       i = start;
-      while (i < length && CLASS[data[i] as number] === 0) i += 1;
+      while (i < length && CLASS[data[i] ?? 0] === 0) i += 1;
       push({ type: 'name', value: decoder.decode(data.subarray(start, i)) });
       continue;
     }
@@ -171,7 +171,7 @@ export function scanContent(
     }
 
     const start = i;
-    while (i < length && CLASS[data[i] as number] === 0) i += 1;
+    while (i < length && CLASS[data[i] ?? 0] === 0) i += 1;
     const word = decoder.decode(data.subarray(start, i));
     if (NUMBER.test(word)) {
       push({ type: 'number' });
@@ -231,8 +231,8 @@ function skipInlineImage(data: Uint8Array, from: number): number {
     if (
       data[i] === 0x49 &&
       data[i + 1] === 0x44 &&
-      CLASS[data[i - 1] as number] === WHITESPACE &&
-      (i + 2 >= length || CLASS[data[i + 2] as number] === WHITESPACE)
+      CLASS[data[i - 1] ?? 0] === WHITESPACE &&
+      (i + 2 >= length || CLASS[data[i + 2] ?? 0] === WHITESPACE)
     ) {
       i += 3;
       break;
@@ -244,8 +244,8 @@ function skipInlineImage(data: Uint8Array, from: number): number {
     if (
       data[i] === 0x45 &&
       data[i + 1] === 0x49 &&
-      CLASS[data[i - 1] as number] === WHITESPACE &&
-      (i + 2 >= length || CLASS[data[i + 2] as number] !== 0)
+      CLASS[data[i - 1] ?? 0] === WHITESPACE &&
+      (i + 2 >= length || CLASS[data[i + 2] ?? 0] !== 0)
     ) {
       return i + 2;
     }

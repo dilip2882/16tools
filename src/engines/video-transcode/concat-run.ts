@@ -68,7 +68,8 @@ async function copyClip(
     const videoTime = video ? (video.timing.dts[cursors.video] ?? 0) : Infinity;
     const audioTime = audio ? (audio.timing.dts[cursors.audio] ?? 0) : Infinity;
     const kind = videoTime <= audioTime ? 'video' : 'audio';
-    const lane = (kind === 'video' ? video : audio) as Lane;
+    const lane = kind === 'video' ? video : audio;
+    if (!lane) break;
     const k = cursors[kind];
     const i = lane.index ? (lane.index[k] ?? 0) : k;
     const data = await reader.read(lane.table.offset[i] ?? 0, lane.table.size[i] ?? 0);

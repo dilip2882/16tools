@@ -196,7 +196,7 @@ async function isolateContent(document: PDFDocument, page: PDFPage): Promise<voi
   node.wrapContentStreams(start, end);
   // pdf-lib keeps appending to the stream it last drew into; if that stream is
   // now inside the wrapper, the stamp would be too, so it must start a new one.
-  (page as unknown as { contentStream?: unknown }).contentStream = undefined;
+  Object.assign(page, { contentStream: undefined });
 }
 
 /**

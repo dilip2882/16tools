@@ -24,10 +24,6 @@ import { createWorkerClient, transfer, workerCallback } from '@/lib/worker';
 import type { WriteWorkerApi } from './write.worker';
 import { s } from '@/strings/ui/pdf-pages';
 
-interface EncryptedInfo {
-  EncryptFilterName?: unknown;
-}
-
 /** The most pages one grid holds. Past this, every change would redraw too much to stay quick. */
 export const MAX_GRID_PAGES = 5000;
 
@@ -210,9 +206,11 @@ export function usePageDesk(): PageDesk {
         throw new ToolError(s.tooManyPages(MAX_GRID_PAGES), { detail: s.tooManyPagesDetail });
       }
       // Says how the file is encrypted, if it is; a file that hides it is found out on saving.
-      const info = await pdf.getMetadata().then(
-        (metadata) => metadata.info as EncryptedInfo,
-        () => ({}) as EncryptedInfo,
+      const restricted = await pdf.getMetadata().then(
+        (metadata) =>
+          'EncryptFilterName' in metadata.info &&
+          Boolean(metadata.info.EncryptFilterName),
+        () => false,
       );
       const firstPage = await pdf.getPage(1);
       let first: { width: number; height: number };
@@ -227,7 +225,7 @@ export function usePageDesk(): PageDesk {
       }
       const opened = pdf;
       const protection: Protection =
-        password !== undefined ? 'password' : info.EncryptFilterName ? 'restricted' : 'none';
+        password !== undefined ? 'password' : restricted ? 'restricted' : 'none';
       laidOut.current += opened.numPages;
       readers.current.set(id, opened);
       setSources((current) => [

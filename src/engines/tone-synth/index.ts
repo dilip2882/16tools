@@ -59,5 +59,5 @@ export async function renderWav(
 ): Promise<Blob> {
   checkSpec(spec);
   const bytes = await worker.run((api) => api.wav(spec, bitDepth), signal);
-  return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'audio/wav' });
+  return new Blob([bytes], { type: 'audio/wav' });
 }

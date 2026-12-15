@@ -10,10 +10,10 @@ const MAX_NAME = 256;
 function u32(bytes: Uint8Array, at: number): number | null {
   if (at < 0 || at + 4 > bytes.length) return null;
   return (
-    (((bytes[at] as number) << 24) |
-      ((bytes[at + 1] as number) << 16) |
-      ((bytes[at + 2] as number) << 8) |
-      (bytes[at + 3] as number)) >>>
+    (((bytes[at] ?? 0) << 24) |
+      ((bytes[at + 1] ?? 0) << 16) |
+      ((bytes[at + 2] ?? 0) << 8) |
+      (bytes[at + 3] ?? 0)) >>>
     0
   );
 }
@@ -51,7 +51,7 @@ export function iccProfileName(bytes: Uint8Array): string | null {
       if (start + length > bytes.length) return null;
       let text = '';
       for (let at = start; at + 1 < start + Math.min(length, MAX_NAME * 2); at += 2) {
-        text += String.fromCharCode(((bytes[at] as number) << 8) | (bytes[at + 1] as number));
+        text += String.fromCharCode(((bytes[at] ?? 0) << 8) | (bytes[at + 1] ?? 0));
       }
       return clean(text);
     }

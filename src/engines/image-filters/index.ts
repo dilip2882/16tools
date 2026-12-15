@@ -99,7 +99,9 @@ export function applyEffect(pixels: Pixels, effect: Effect): Pixels {
       );
     case 'vignette':
       return applyVignette(pixels, effect.amount, effect.size, effect.softness, effect.light);
-    default:
-      throw new ToolError(s.unknownEffect(String((effect as { kind: unknown }).kind)));
+    default: {
+      const unknownEffect: { kind?: unknown } = effect;
+      throw new ToolError(s.unknownEffect(String(unknownEffect.kind)));
+    }
   }
 }

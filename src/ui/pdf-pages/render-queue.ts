@@ -50,7 +50,9 @@ export function createRenderQueue<K>(options: {
 
   function pump(): void {
     while (running.size < limit() && waiting.length > 0) {
-      const key = waiting.shift() as K;
+      const key = waiting.shift();
+      // Queue keys are DOM elements; undefined only means the array was empty.
+      if (key === undefined) break;
       let job: RenderJob;
       try {
         job = options.start(key);

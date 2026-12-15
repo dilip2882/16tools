@@ -132,12 +132,18 @@ function applyModifiers(base: Rgb, element: El, alpha: number): Paint {
         rgb = hslToRgb([h, clamp01(sat * fraction), l]);
         break;
       }
-      case 'a:tint':
-        rgb = rgb.map((channel) => 1 - (1 - channel) * clamp01(fraction)) as unknown as Rgb;
+      case 'a:tint': {
+        const [r, g, b] = rgb;
+        const amount = clamp01(fraction);
+        rgb = [1 - (1 - r) * amount, 1 - (1 - g) * amount, 1 - (1 - b) * amount];
         break;
-      case 'a:shade':
-        rgb = rgb.map((channel) => channel * clamp01(fraction)) as unknown as Rgb;
+      }
+      case 'a:shade': {
+        const [r, g, b] = rgb;
+        const amount = clamp01(fraction);
+        rgb = [r * amount, g * amount, b * amount];
         break;
+      }
       case 'a:alpha':
         opacity = clamp01(fraction);
         break;
@@ -148,7 +154,8 @@ function applyModifiers(base: Rgb, element: El, alpha: number): Paint {
         break;
     }
   }
-  return { rgb: rgb.map(clamp01) as unknown as Rgb, alpha: opacity };
+  const [r, g, b] = rgb;
+  return { rgb: [clamp01(r), clamp01(g), clamp01(b)], alpha: opacity };
 }
 
 /** A scheme colour name resolved through the colour map to a theme colour. */

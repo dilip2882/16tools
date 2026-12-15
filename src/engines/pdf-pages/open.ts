@@ -95,6 +95,7 @@ export function normalizeRotation(angle: number): number {
 
 /** Writes a document out as PDF bytes. */
 export async function savePdf(document: PDFDocument): Promise<Uint8Array<ArrayBuffer>> {
+  // SAFETY: pdf-lib returns a plain ArrayBuffer-backed Uint8Array; its type keeps the generic open.
   return (await document.save()) as Uint8Array<ArrayBuffer>;
 }
 

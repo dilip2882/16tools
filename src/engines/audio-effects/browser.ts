@@ -5,6 +5,11 @@ import type { EffectsWorkerApi } from './effects.worker';
 import type { EffectChain } from './plan';
 import { createEffectSession, type RenderedAudio } from './session';
 
+function transferable(channel: Float32Array): ArrayBuffer {
+  if (channel.buffer instanceof ArrayBuffer) return channel.buffer;
+  throw new TypeError('Audio channel is not backed by an ArrayBuffer');
+}
+
 const worker = createWorkerClient<EffectsWorkerApi>(
   () => new Worker(new URL('./effects.worker.ts', import.meta.url), { type: 'module' }),
 );
@@ -24,7 +29,7 @@ export async function renderEffectsInWorker(
     onProgress?: (fraction: number) => void;
   },
 ): Promise<RenderedAudio & { source?: AudioData }> {
-  const buffers = [...new Set(audio.channels.map((channel) => channel.buffer as ArrayBuffer))];
+  const buffers = [...new Set(audio.channels.map(transferable))];
   const progress = options.onProgress;
   return worker.run(
     (api) =>

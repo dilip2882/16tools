@@ -17,10 +17,11 @@ export type CompressionFormat = 'gzip' | 'zlib' | 'deflate';
 // Small enough that one piece cannot inflate past the ceiling by much (deflate tops out near 1032:1).
 const INPUT_PIECE = 16 * 1024;
 
-type Level = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+type Level = (typeof LEVELS)[number];
 
 function asLevel(level: number): Level {
-  return Math.min(9, Math.max(0, Math.round(level))) as Level;
+  return LEVELS[Math.min(9, Math.max(0, Math.round(level)))] ?? 0;
 }
 
 export async function compress(

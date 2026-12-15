@@ -198,13 +198,23 @@ export async function imposePages(
   const areas = new Map<number, Visible>();
   const embedded = new Map<number, PDFEmbeddedPage>();
   const toEmbed = [...used].toSorted((a, b) => a - b);
-  for (const index of toEmbed) areas.set(index, visibleArea(pages[index] as PDFPage));
+  for (const index of toEmbed) {
+    const page = pages[index];
+    if (page) areas.set(index, visibleArea(page));
+  }
   const drawable = toEmbed.filter((index) => pages[index]?.node.Contents() !== undefined);
   if (drawable.length > 0) {
-    const result = await target.embedPages(
-      drawable.map((index) => pages[index] as PDFPage),
-      drawable.map((index) => areas.get(index) as Visible),
-    );
+    const toDraw: PDFPage[] = [];
+    const drawAreas: Visible[] = [];
+    for (const index of drawable) {
+      const page = pages[index];
+      const area = areas.get(index);
+      if (page && area) {
+        toDraw.push(page);
+        drawAreas.push(area);
+      }
+    }
+    const result = await target.embedPages(toDraw, drawAreas);
     for (const [at, index] of drawable.entries()) {
       const page = result[at];
       if (page) embedded.set(index, page);
@@ -216,7 +226,8 @@ export async function imposePages(
     const output = target.addPage([sheet.width, sheet.height]);
     for (const { page, cell } of sheet.slots) {
       if (page === null) continue;
-      const area = areas.get(page) as Visible;
+      const area = areas.get(page);
+      if (!area) continue;
       const width = area.right - area.left;
       const height = area.top - area.bottom;
       const turned = area.rotation % 180 !== 0;

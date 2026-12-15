@@ -375,6 +375,7 @@ interface DateCode { y: number; m: number; d: number; H: number; M: number; S: n
 
 /** A date serial to ISO 8601, keeping only the parts the value has. */
 function isoFromSerial(xlsx: Xlsx, serial: number, date1904: boolean): string | null {
+  // SAFETY: SheetJS types SSF as any; parse_date_code returns its DateCode record or null.
   const ssf = xlsx.SSF as {
     parse_date_code: (value: number, options?: { date1904?: boolean }) => DateCode | null;
   };
@@ -395,6 +396,7 @@ function isoFromDate(date: Date): string {
 
 function isDateFormat(xlsx: Xlsx, format: unknown): boolean {
   if (!isString(format) || format === 'General') return false;
+  // SAFETY: SheetJS types SSF as any; is_date answers whether a number format is a date format.
   const ssf = xlsx.SSF as { is_date: (format: string) => boolean };
   return ssf.is_date(format);
 }
@@ -436,7 +438,7 @@ function hasValue(cell: CellObject | null | undefined): cell is CellObject {
 }
 
 function denseRows(sheet: WorkSheet): (CellObject[] | null | undefined)[] {
-  const data = (sheet as { '!data'?: (CellObject[] | null | undefined)[] })['!data'];
+  const data: (CellObject[] | null | undefined)[] | undefined = sheet['!data'];
   return data ?? [];
 }
 
@@ -613,13 +615,15 @@ export async function writeWorkbook(sheets: readonly WriteSheet[]): Promise<Uint
   const xlsx = await loadXlsx();
   const book = xlsx.utils.book_new();
   for (const sheet of named) {
-    const worksheet = xlsx.utils.aoa_to_sheet(sheet.rows as WriteValue[][], { dense: true });
+    const rows = sheet.rows.map((row) => [...row]);
+    const worksheet = xlsx.utils.aoa_to_sheet<WriteValue>(rows, { dense: true });
     xlsx.utils.book_append_sheet(book, worksheet, sheet.safeName);
   }
-  const out = xlsx.write(book, {
+  const out: unknown = xlsx.write(book, {
     type: 'array',
     bookType: 'xlsx',
     compression: true,
-  }) as ArrayBuffer;
+  });
+  if (!(out instanceof ArrayBuffer)) throw new Error('SheetJS did not return an ArrayBuffer');
   return new Uint8Array(out);
 }

@@ -29,6 +29,7 @@ import {
 } from './timeline';
 import type {
   AudioPlan,
+  ColorSpace,
   FrameTransform,
   JobReport,
   Plan,
@@ -152,10 +153,43 @@ export async function until(
 export function bytesOf(source: AllowSharedBufferSource | undefined): Uint8Array | undefined {
   if (!source) return undefined;
   if (source instanceof ArrayBuffer) return new Uint8Array(source.slice(0));
-  const view = source as ArrayBufferView;
-  return new Uint8Array(
-    view.buffer.slice(view.byteOffset, view.byteOffset + view.byteLength) as ArrayBuffer,
-  );
+  if (ArrayBuffer.isView(source)) {
+    const copy = new Uint8Array(source.byteLength);
+    copy.set(new Uint8Array(source.buffer, source.byteOffset, source.byteLength));
+    return copy;
+  }
+  const copy = new Uint8Array(source.byteLength);
+  copy.set(new Uint8Array(source));
+  return copy;
+}
+
+function colorSpaceMeta(space: VideoColorSpaceInit | undefined): ColorSpace | undefined {
+  if (!space) return undefined;
+  const result: ColorSpace = {};
+  if (
+    space.primaries === 'bt709' ||
+    space.primaries === 'bt470bg' ||
+    space.primaries === 'smpte170m'
+  ) {
+    result.primaries = space.primaries;
+  }
+  if (
+    space.transfer === 'bt709' ||
+    space.transfer === 'smpte170m' ||
+    space.transfer === 'iec61966-2-1'
+  ) {
+    result.transfer = space.transfer;
+  }
+  if (
+    space.matrix === 'rgb' ||
+    space.matrix === 'bt709' ||
+    space.matrix === 'bt470bg' ||
+    space.matrix === 'smpte170m'
+  ) {
+    result.matrix = space.matrix;
+  }
+  if (space.fullRange !== undefined) result.fullRange = Boolean(space.fullRange);
+  return result;
 }
 
 export function videoMeta(config: VideoDecoderConfig | undefined): DecoderConfigMeta | undefined {
@@ -165,7 +199,7 @@ export function videoMeta(config: VideoDecoderConfig | undefined): DecoderConfig
     description: bytesOf(config.description),
     codedWidth: config.codedWidth,
     codedHeight: config.codedHeight,
-    colorSpace: config.colorSpace as DecoderConfigMeta['colorSpace'],
+    colorSpace: colorSpaceMeta(config.colorSpace),
   };
 }
 
@@ -279,7 +313,9 @@ export async function encodeVideo(
   onProgress: (fraction: number) => void,
   options: EncodeVideoOptions = {},
 ): Promise<number> {
-  const vplan = plan.video as Encode;
+  const chosenVideo = plan.video;
+  if (chosenVideo.mode !== 'encode') throw new Error('encodeVideo needs an encode plan');
+  const vplan: Encode = chosenVideo;
   const speed = Math.max(1e-6, (plan.end - plan.start) / Math.max(1e-6, plan.outputDuration));
   let failure: unknown;
   let decodeFailure: unknown;
@@ -446,7 +482,9 @@ export async function encodeVideo(
         painter = new FramePainter(identity, coded.width, coded.height, vplan.overlays);
       }
       if (painter) frame = painter.paint(image, timestamp, length);
-      else frame = new VideoFrame(image as VideoFrame, { timestamp, duration: length });
+      else if (image instanceof VideoFrame) {
+        frame = new VideoFrame(image, { timestamp, duration: length });
+      } else return;
       encodeFrame(frame, time);
       onProgress(Math.min(1, (time + duration) / total));
     };
@@ -706,7 +744,9 @@ export async function encodeAudio(
   sink: Sink,
   options: EncodeAudioOptions = {},
 ): Promise<void> {
-  const aplan = plan.audio as AudioEncode;
+  const chosenAudio = plan.audio;
+  if (chosenAudio.mode !== 'encode') throw new Error('encodeAudio needs an encode plan');
+  const aplan: AudioEncode = chosenAudio;
   const level = aplan.gain ? new LevelChange(aplan.gain.db, aplan.gain.guard) : null;
   let failure: unknown;
   let thrown: unknown;
@@ -790,7 +830,9 @@ async function encodeAudioWith(
   level: LevelChange | null,
   stopSignal: AbortSignal,
 ): Promise<void> {
-  const aplan = plan.audio as AudioEncode;
+  const chosenAudio = plan.audio;
+  if (chosenAudio.mode !== 'encode') throw new Error('Expected an audio encode plan');
+  const aplan: AudioEncode = chosenAudio;
   encoder.configure({
     codec: aplan.codecString,
     sampleRate: aplan.sampleRate,

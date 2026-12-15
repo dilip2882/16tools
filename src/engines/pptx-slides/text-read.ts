@@ -400,7 +400,15 @@ export function notesText(notes: El | undefined): string[] {
       lines.push(text);
     }
   }
-  while (lines.length > 0 && (lines.at(-1) as string).trim() === '') lines.pop();
-  while (lines.length > 0 && (lines[0] as string).trim() === '') lines.shift();
+  while (lines.length > 0) {
+    const last = lines.at(-1);
+    if (!last || last.trim() !== '') break;
+    lines.pop();
+  }
+  while (lines.length > 0) {
+    const first = lines[0];
+    if (!first || first.trim() !== '') break;
+    lines.shift();
+  }
   return lines;
 }

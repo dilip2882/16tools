@@ -35,25 +35,41 @@ export interface TextBlock { text: string; size: number; lines: TextLine[] }
  * Marked-content markers, which have no string, are dropped; a run with a
  * broken transform keeps its text at the origin.
  */
+type SixNumbers = [number, number, number, number, number, number];
+
+function isSixNumbers(value: unknown): value is SixNumbers {
+  if (!Array.isArray(value)) return false;
+  const [a, b, c, d, e, f] = value;
+  return (
+    isFiniteNumber(a) &&
+    isFiniteNumber(b) &&
+    isFiniteNumber(c) &&
+    isFiniteNumber(d) &&
+    isFiniteNumber(e) &&
+    isFiniteNumber(f)
+  );
+}
+
 export function toRuns(items: readonly unknown[]): TextRun[] {
   const runs: TextRun[] = [];
   for (const item of items) {
     if (!isObject(item)) continue;
-    const record = item as Record<string, unknown>;
+    const record = item;
     if (!isString(record.str)) continue;
-    const transform = Array.isArray(record.transform) ? (record.transform as unknown[]) : [];
-    const [a, b, c, d, e, f] = transform;
-    const ok = [a, b, c, d, e, f].every(isFiniteNumber);
-    const scaleX = ok ? Math.hypot(a as number, b as number) : 0;
+    const rawTransform = record.transform;
+    const transform: SixNumbers | null = isSixNumbers(rawTransform) ? rawTransform : null;
+    const [a, b, c, d, e, f] = transform ?? [0, 0, 0, 0, 0, 0];
+    const ok = transform !== null;
+    const scaleX = ok ? Math.hypot(a, b) : 0;
     runs.push({
       text: record.str,
-      x: ok ? (e as number) : 0,
-      y: ok ? (f as number) : 0,
+      x: ok ? e : 0,
+      y: ok ? f : 0,
       width: isFiniteNumber(record.width) ? Math.abs(record.width) : 0,
-      size: ok ? Math.hypot(c as number, d as number) : 0,
+      size: ok ? Math.hypot(c, d) : 0,
       eol: record.hasEOL === true,
       rtl: record.dir === 'rtl',
-      horizontal: ok && scaleX > 0 && Math.abs(b as number) <= scaleX * 0.05 && (a as number) > 0,
+      horizontal: ok && scaleX > 0 && Math.abs(b) <= scaleX * 0.05 && a > 0,
     });
   }
   return runs;

@@ -44,8 +44,8 @@ export interface VideoEnv {
   createCanvas(width: number, height: number): CanvasLike;
   context(canvas: CanvasLike): Context2d;
   draw(context: Context2d, video: VideoLike, x: number, y: number, w: number, h: number): void;
-  setTimeout(callback: () => void, ms: number): unknown;
-  clearTimeout(handle: unknown): void;
+  setTimeout(callback: () => void, ms: number): ReturnType<typeof setTimeout>;
+  clearTimeout(handle: ReturnType<typeof setTimeout> | undefined): void;
 }
 
 export interface OpenOptions {
@@ -118,7 +118,7 @@ function waitFor(
       reject(abortError());
       return;
     }
-    let timer: unknown = undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined = undefined;
     const finish = (error?: Error) => {
       for (const type of events) video.removeEventListener(type, onEvent);
       video.removeEventListener('error', onError);

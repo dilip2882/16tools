@@ -26,7 +26,18 @@ import { useToolRuntime } from './tool-runtime';
 
 export { useMounted, useStore };
 
-const toolStores = new Map<string, Store<unknown>>();
+const toolStores = new Map<string, unknown>();
+
+function storedStore<T>(key: string, create: () => Store<T>): Store<T> {
+  const found = toolStores.get(key);
+  if (found) {
+    // SAFETY: a preference key always holds the same value type across the page.
+    return found as Store<T>;
+  }
+  const store = create();
+  toolStores.set(key, store);
+  return store;
+}
 
 /**
  * `useState` that survives reloads, for small per-tool preferences.
@@ -45,12 +56,9 @@ export function useStoredState<T>(
 ): [T, (next: T | ((current: T) => T)) => void] {
   const store = useMemo(() => {
     const key = code`pref.${name}`;
-    let existing = toolStores.get(key) as Store<T> | undefined;
-    if (!existing) {
-      existing = createStore<T>(key, initial, validate ?? sameShapeAs(initial));
-      toolStores.set(key, existing as Store<unknown>);
-    }
-    return existing;
+    return storedStore<T>(key, () =>
+      createStore<T>(key, initial, validate ?? sameShapeAs(initial)),
+    );
     // The initial value and validator only matter the first time a key is seen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name]);

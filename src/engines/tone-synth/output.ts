@@ -1,3 +1,5 @@
+import { isFunction } from '@/lib/guards';
+
 /** What the browser reports about the audio output. */
 export interface OutputFacts {
   /** Samples a second the output runs at: it carries only frequencies below half of this. */
@@ -8,6 +10,16 @@ export interface OutputFacts {
 
 type AudioContextConstructor = new () => AudioContext;
 
+function isAudioContextConstructor(value: unknown): value is AudioContextConstructor {
+  return isFunction(value);
+}
+
+/** The browser's audio context constructor, including Safari's older prefixed one. */
+export function audioContextConstructor(): AudioContextConstructor | undefined {
+  const legacy = Object.getOwnPropertyDescriptor(globalThis, 'webkitAudioContext')?.value;
+  return globalThis.AudioContext ?? (isAudioContextConstructor(legacy) ? legacy : undefined);
+}
+
 /**
  * Reads the output's sample rate and channel count from a context opened and
  * closed at once. Call it inside the press that starts a sound, as
@@ -15,8 +27,7 @@ type AudioContextConstructor = new () => AudioContext;
  * Audio, so that the tool can say so in its own words.
  */
 export function probeOutput(): OutputFacts | null {
-  const scope = globalThis as typeof globalThis & { webkitAudioContext?: AudioContextConstructor };
-  const Context = scope.AudioContext ?? scope.webkitAudioContext;
+  const Context = audioContextConstructor();
   if (!Context) return null;
   let context: AudioContext;
   try {

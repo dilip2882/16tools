@@ -7,6 +7,7 @@
  * write the request; this engine only makes sure they all read it the same way.
  */
 import { ToolError } from '@/lib/errors';
+import { isString } from '@/lib/guards';
 import { s } from './strings';
 
 export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const;
@@ -253,7 +254,10 @@ export function jsonToJs(raw: string, indent = ''): string {
 
   function value(pad: string): string {
     const token = next();
-    if (token.type === 'string') return jsString(JSON.parse(token.text) as string);
+    if (token.type === 'string') {
+      const parsed: unknown = JSON.parse(token.text);
+      return jsString(isString(parsed) ? parsed : token.text);
+    }
     if (token.type !== 'punct') return token.text;
     const close = token.text === '{' ? '}' : ']';
     if (tokens[position]?.text === close) {
@@ -264,7 +268,9 @@ export function jsonToJs(raw: string, indent = ''): string {
     const items: string[] = [];
     for (;;) {
       if (close === '}') {
-        const key = JSON.parse(next().text) as string;
+        const keyToken = next().text;
+        const parsedKey: unknown = JSON.parse(keyToken);
+        const key = isString(parsedKey) ? parsedKey : keyToken;
         next(); // the colon
         items.push(`${inner}${jsKey(key)}: ${value(inner)}`);
       } else items.push(`${inner}${value(inner)}`);

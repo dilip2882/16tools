@@ -53,13 +53,14 @@ function integer(values: ParamValues, name: string): number {
 
 /** Bytes as an ArrayBuffer-backed array, which Web Crypto's types ask for. */
 function own(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? (bytes as Uint8Array<ArrayBuffer>)
-    : new Uint8Array(bytes);
+  if (bytes.buffer instanceof ArrayBuffer) {
+    return new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  }
+  return new Uint8Array(bytes);
 }
 
 function subtle(): SubtleCrypto {
-  const candidate = (globalThis as { crypto?: Crypto }).crypto;
+  const candidate = globalThis.crypto;
   if (!candidate?.subtle) throw new ToolError(s.noWebCrypto);
   return candidate.subtle;
 }

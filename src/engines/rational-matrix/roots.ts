@@ -67,14 +67,16 @@ function aberth(coefficients: number[]): C[] {
   for (let iteration = 0; iteration < 800; iteration++) {
     let largest = 0;
     for (let k = 0; k < n; k++) {
-      const zk = z[k] as C;
+      const zk = z[k];
+      if (!zk) continue;
       const { value, slope } = horner(coefficients, zk);
       if (value.re === 0 && value.im === 0) continue;
       const ratio = cdiv(value, slope);
       let sum: C = { re: 0, im: 0 };
       for (let j = 0; j < n; j++) {
         if (j === k) continue;
-        const zj = z[j] as C;
+        const zj = z[j];
+        if (!zj) continue;
         const inv = cdiv({ re: 1, im: 0 }, { re: zk.re - zj.re, im: zk.im - zj.im });
         sum = { re: sum.re + inv.re, im: sum.im + inv.im };
       }
@@ -130,12 +132,12 @@ function homogeneous(c: bigint[], a: bigint, b: bigint) {
   let aPower = 1n;
   let lower = 1n;
   const bPowers = [1n];
-  for (let i = 1; i <= n; i++) bPowers.push((bPowers[i - 1] as bigint) * b);
+  for (let i = 1; i <= n; i++) bPowers.push((bPowers[i - 1] ?? 0n) * b);
   for (let i = 0; i <= n; i++) {
-    const ci = c[i] as bigint;
-    value += ci * aPower * (bPowers[n - i] as bigint);
+    const ci = c[i] ?? 0n;
+    value += ci * aPower * (bPowers[n - i] ?? 0n);
     if (i >= 1) {
-      slope += BigInt(i) * ci * lower * (bPowers[n - i] as bigint);
+      slope += BigInt(i) * ci * lower * (bPowers[n - i] ?? 0n);
       lower = aPower;
     }
     aPower *= a;
@@ -174,7 +176,7 @@ function complexZero(c: bigint[], x: bigint, y: bigint, b: bigint): boolean {
   for (let i = c.length - 1; i >= 0; i--) {
     // Horner on bⁿ·P(z/b): acc = acc·z + cᵢ·bⁿ⁻ⁱ, with b powers growing from the top.
     [re, im] = [re * x - im * y, re * y + im * x];
-    re += (c[i] as bigint) * bPower;
+    re += (c[i] ?? 0n) * bPower;
     bPower *= b;
   }
   return re === 0n && im === 0n;
@@ -217,14 +219,15 @@ export function rootsOf(poly: Poly, exact = true): Root[] {
   const n = degree(p);
   if (n < 1) return [];
   if (n === 1) {
-    const x = rational(-(p[0] as Rational).num, (p[0] as Rational).den);
+    const constant = p[0] ?? ZERO;
+    const x = rational(-constant.num, constant.den);
     return [{ re: toDouble(x), im: 0, exactRe: x }];
   }
   // Scale x = 2^e·y so every root of the scaled polynomial lies in |y| ≤ 2 (Fujiwara's bound).
   let bound = 0;
   for (let k = 1; k <= n; k++) {
-    const c = p[n - k] as Rational;
-    if (c.num === 0n) continue;
+    const c = p[n - k];
+    if (!c || c.num === 0n) continue;
     const log2 = (Math.log2(Math.abs(toDouble(c))) || 0) / k;
     bound = Math.max(bound, log2);
   }
@@ -254,8 +257,11 @@ export function rootsOf(poly: Poly, exact = true): Root[] {
   const pairs: C[] = upper.map((a) => {
     let best = 0;
     lower.forEach((b, j) => {
-      const mate = lower[best] as C;
-      if (Math.hypot(b.re - a.re, b.im + a.im) < Math.hypot(mate.re - a.re, mate.im + a.im)) {
+      const mate = lower[best];
+      if (
+        mate &&
+        Math.hypot(b.re - a.re, b.im + a.im) < Math.hypot(mate.re - a.re, mate.im + a.im)
+      ) {
         best = j;
       }
     });

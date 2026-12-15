@@ -84,8 +84,7 @@ export function writableImageTypes(): Promise<CanvasImageType[]> {
     for (const type of CANVAS_IMAGE_TYPES) {
       try {
         const canvas = tinyCanvas();
-        const context = canvas.getContext('2d') as
-          CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+        const context = canvas.getContext('2d');
         if (!context) continue;
         context.fillRect(0, 0, 1, 1);
         const blob =

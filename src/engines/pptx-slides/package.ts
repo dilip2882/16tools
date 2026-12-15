@@ -159,7 +159,8 @@ export async function openPackage(data: Uint8Array): Promise<Package> {
         return undefined;
       }
       if (parsed.has(name)) return parsed.get(name);
-      const bytes = parts.get(name) as Uint8Array;
+      const bytes = parts.get(name);
+      if (!bytes) return undefined;
       if (bytes.byteLength > MAX_XML_BYTES) throw new ToolError(s.partTooLarge(name));
       const element = parseWith(parser, bytes, name);
       if (cache) parsed.set(name, element);

@@ -49,14 +49,14 @@ export function downmixToStereo(audio: AudioData): AudioData {
   const [c2, c3, c4, c5] = rest;
   if (audio.channels.length === 6 && c2 && c4 && c5) {
     for (let i = 0; i < length; i += 1) {
-      const centre = c2[i] as number;
-      outL[i] = (left[i] as number) + Math.SQRT1_2 * (centre + (c4[i] as number));
-      outR[i] = (right[i] as number) + Math.SQRT1_2 * (centre + (c5[i] as number));
+      const centre = c2[i] ?? 0;
+      outL[i] = (left[i] ?? 0) + Math.SQRT1_2 * (centre + (c4[i] ?? 0));
+      outR[i] = (right[i] ?? 0) + Math.SQRT1_2 * (centre + (c5[i] ?? 0));
     }
   } else if (audio.channels.length === 4 && c2 && c3) {
     for (let i = 0; i < length; i += 1) {
-      outL[i] = 0.5 * ((left[i] as number) + (c2[i] as number));
-      outR[i] = 0.5 * ((right[i] as number) + (c3[i] as number));
+      outL[i] = 0.5 * ((left[i] ?? 0) + (c2[i] ?? 0));
+      outR[i] = 0.5 * ((right[i] ?? 0) + (c3[i] ?? 0));
     }
   } else {
     outL.set(left);
@@ -73,7 +73,7 @@ const LOUDEST_INPUT = 1e4;
 
 const fits = (channel: Float32Array) => {
   for (let i = 0; i < channel.length; i += 1) {
-    const x = channel[i] as number;
+    const x = channel[i] ?? 0;
     // NaN fails both comparisons.
     if (!(x >= -LOUDEST_INPUT && x <= LOUDEST_INPUT)) return false;
   }
@@ -93,7 +93,7 @@ function withFiniteSamples(audio: AudioData, owned: boolean): AudioData {
   const channels = audio.channels.map((channel) => {
     const clean = owned ? channel : channel.slice();
     for (let i = 0; i < clean.length; i += 1) {
-      const x = clean[i] as number;
+      const x = clean[i] ?? 0;
       if (x >= -LOUDEST_INPUT && x <= LOUDEST_INPUT) continue;
       clean[i] = Number.isFinite(x) ? Math.sign(x) * LOUDEST_INPUT : 0;
     }

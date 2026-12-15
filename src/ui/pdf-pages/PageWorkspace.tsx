@@ -90,7 +90,9 @@ export default function PageWorkspace({
     <div ref={root} className="flex flex-col gap-4" data-page-desk>
       <div className="flex flex-wrap items-center gap-2">
         <ul aria-label={s.filesGroup} className="flex min-w-0 flex-1 flex-wrap gap-2">
-          {desk.sources.map((source) => (
+          {desk.sources.map((source) => {
+            const hueStyle: CSSProperties & { '--hue'?: number } = { '--hue': source.hue };
+            return (
             <li key={source.id} className="min-w-0">
               <button
                 type="button"
@@ -108,7 +110,7 @@ export default function PageWorkspace({
                   <span
                     aria-hidden="true"
                     className="cat-tint flex size-5 shrink-0 items-center justify-center rounded-xs font-mono text-2xs font-semibold"
-                    style={{ '--hue': source.hue } as CSSProperties}
+                    style={hueStyle}
                   >
                     {source.letter}
                   </span>
@@ -118,7 +120,8 @@ export default function PageWorkspace({
                 <span className="truncate">{s.fileChip(source.name, source.pageCount)}</span>
               </button>
             </li>
-          ))}
+            );
+          })}
         </ul>
         <Button
           variant="ghost"

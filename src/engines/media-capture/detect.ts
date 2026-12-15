@@ -26,7 +26,7 @@ export interface CaptureEnvironment {
 }
 
 function browserEnvironment(): CaptureEnvironment {
-  return globalThis as unknown as CaptureEnvironment;
+  return globalThis;
 }
 
 export function detectCapture(env: CaptureEnvironment = browserEnvironment()): CaptureSupport {

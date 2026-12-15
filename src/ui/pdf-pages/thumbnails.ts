@@ -198,7 +198,8 @@ export function createThumbnails(options: {
         (entries) => {
           const arriving: IntersectionObserverEntry[] = [];
           for (const entry of entries) {
-            const cell = entry.target as HTMLElement;
+            if (!(entry.target instanceof HTMLElement)) continue;
+            const cell = entry.target;
             if (entry.isIntersecting) {
               near.add(cell);
               ledger.touch(cell);
@@ -217,7 +218,10 @@ export function createThumbnails(options: {
               a.boundingClientRect.top - b.boundingClientRect.top ||
               a.boundingClientRect.left - b.boundingClientRect.left,
           );
-          const wanted = arriving.map((entry) => entry.target as HTMLElement);
+          const wanted: HTMLElement[] = [];
+          for (const entry of arriving) {
+            if (entry.target instanceof HTMLElement) wanted.push(entry.target);
+          }
           if (wanted.length === 0) return;
           // A cell has to stay near for a moment before it is drawn: during a fast scroll
           // most cells are gone again by then, and starting on them would only cost frames.
@@ -236,7 +240,9 @@ export function createThumbnails(options: {
     ? new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (!entry.isIntersecting) release(entry.target as HTMLElement);
+            if (!entry.isIntersecting && entry.target instanceof HTMLElement) {
+              release(entry.target);
+            }
           }
         },
         { rootMargin: FAR },

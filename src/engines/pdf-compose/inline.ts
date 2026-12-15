@@ -247,7 +247,8 @@ class LineBuilder {
   finish(): void {
     // Spaces at the end of a line are not drawn and take no room.
     while (this.trailing > 0 && this.pieces.length > 0) {
-      const last = this.pieces.at(-1) as Piece;
+      const last = this.pieces.at(-1);
+      if (!last) break;
       const trimmed = last.text.replace(/ +$/, '');
       if (trimmed === last.text) break;
       if (trimmed === '') this.pieces.pop();

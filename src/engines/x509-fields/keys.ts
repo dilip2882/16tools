@@ -1,6 +1,7 @@
 import type { AlgorithmIdentifier, PublicKeyInfo } from 'pkijs';
 import type { BitString } from 'asn1js';
 import { ToolError } from '@/lib/errors';
+import { isObject, isString } from '@/lib/guards';
 import { loadPki } from './load';
 import { oidLabel } from './oids';
 import { s } from './strings';
@@ -113,12 +114,13 @@ export async function signTbs(
   if (!subtle) throw new ToolError(s.noWebCrypto);
   const { pkijs, asn1js } = await loadPki();
   const data = Uint8Array.from(tbs);
-  const algorithm = privateKey.algorithm as KeyAlgorithm & {
-    hash?: { name: string };
-    namedCurve?: string;
-  };
+  const algorithm = privateKey.algorithm;
+  const hash = 'hash' in algorithm ? algorithm.hash : undefined;
+  const hashName = isObject(hash) && 'name' in hash && isString(hash.name) ? hash.name : '';
+  const namedCurve =
+    'namedCurve' in algorithm && isString(algorithm.namedCurve) ? algorithm.namedCurve : '';
   if (algorithm.name === 'RSASSA-PKCS1-v1_5') {
-    const oid = RSA_SIGNATURES.get(algorithm.hash?.name ?? '');
+    const oid = RSA_SIGNATURES.get(hashName);
     if (!oid) throw new ToolError(s.unsupportedKey);
     const signature = await subtle.sign('RSASSA-PKCS1-v1_5', privateKey, data);
     return {
@@ -130,7 +132,7 @@ export async function signTbs(
     };
   }
   if (algorithm.name === 'ECDSA') {
-    const choice = ECDSA_BY_CURVE.get(algorithm.namedCurve ?? '');
+    const choice = ECDSA_BY_CURVE.get(namedCurve);
     if (!choice) throw new ToolError(s.unsupportedKey);
     const raw = await subtle.sign({ name: 'ECDSA', hash: choice.hash }, privateKey, data);
     return {

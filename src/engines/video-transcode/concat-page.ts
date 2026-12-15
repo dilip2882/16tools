@@ -244,7 +244,12 @@ async function attemptConcat(
       const channels = audio.channels.map((c) => c.slice(from, to));
       return transfer(
         { sampleRate: audio.sampleRate, channels },
-        channels.map((c) => c.buffer as ArrayBuffer),
+        channels.map((c) => {
+          if (!(c.buffer instanceof ArrayBuffer)) {
+            throw new TypeError('Audio channel is not backed by an ArrayBuffer');
+          }
+          return c.buffer;
+        }),
       );
     };
     const report = options.onProgress ?? (() => undefined);

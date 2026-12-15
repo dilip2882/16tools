@@ -1,5 +1,6 @@
 import { ToolError } from '@/lib/errors';
 import { contextClock } from './clock';
+import { audioContextConstructor } from './output';
 import { s } from './strings';
 import { createSynth, type SynthSpec } from './synth';
 
@@ -12,15 +13,6 @@ const PUMP_MS = 100;
 export interface Playback {
   /** Stops at once. Safe to call more than once. */
   stop: () => void;
-}
-
-type AudioContextConstructor = new () => AudioContext;
-
-function audioContextConstructor(): AudioContextConstructor | undefined {
-  const scope = globalThis as typeof globalThis & {
-    webkitAudioContext?: AudioContextConstructor;
-  };
-  return scope.AudioContext ?? scope.webkitAudioContext;
 }
 
 /**

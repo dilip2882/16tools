@@ -220,21 +220,27 @@ export function rref(
     }
     if (pick === -1) continue;
     if (pick !== r) {
-      [m[r], m[pick]] = [m[pick] as Rational[], m[r] as Rational[]];
+      const rowR = m[r];
+      const rowPick = m[pick];
+      if (rowR && rowPick) [m[r], m[pick]] = [rowPick, rowR];
       log({ kind: 'swap', a: r, b: pick });
     }
     const pivot = at(m, r, c);
     if (!(pivot.num === 1n && pivot.den === 1n)) {
       const factor = divide(ONE, pivot);
-      m[r] = (m[r] as Rational[]).map((x) => multiply(x, factor));
+      const row = m[r];
+      if (row) m[r] = row.map((x) => multiply(x, factor));
       log({ kind: 'scale', row: r, factor });
     }
     for (let i = 0; i < rows; i++) {
       const value = at(m, i, c);
       if (i === r || isZero(value)) continue;
       const factor = negate(value);
-      const source = m[r] as Rational[];
-      m[i] = (m[i] as Rational[]).map((x, j) => add(x, multiply(factor, source[j] ?? ZERO)));
+      const source = m[r];
+      const target = m[i];
+      if (source && target) {
+        m[i] = target.map((x, j) => add(x, multiply(factor, source[j] ?? ZERO)));
+      }
       log({ kind: 'addMultiple', target: i, source: r, factor });
     }
     pivots.push(c);
@@ -274,12 +280,16 @@ export function determinant(input: Matrix): Rational {
         }
       }
       if (pick === -1) return ZERO;
-      [b[k], b[pick]] = [b[pick] as bigint[], b[k] as bigint[]];
+      const rowK = b[k];
+      const rowPick = b[pick];
+      if (!rowK || !rowPick) return ZERO;
+      [b[k], b[pick]] = [rowPick, rowK];
       sign = -sign;
     }
     const pivot = get(k, k);
     for (let i = k + 1; i < n; i++) {
-      const row = b[i] as bigint[];
+      const row = b[i];
+      if (!row) continue;
       const lead = get(i, k);
       for (let j = k + 1; j < n; j++) row[j] = (get(i, j) * pivot - lead * get(k, j)) / previous;
       row[k] = 0n;
@@ -293,7 +303,11 @@ export function determinant(input: Matrix): Rational {
 export function inverse(m: Matrix): Matrix {
   const n = requireSquare(m);
   const id = identity(n);
-  const augmented = m.map((row, i) => [...row, ...(id[i] as Rational[])]);
+  const augmented = m.map((row, i) => {
+    const idRow = id[i];
+    if (!idRow) throw new Error('identity matrix has the wrong size');
+    return [...row, ...idRow];
+  });
   const reduced = rref(augmented, { columns: n });
   if (reduced.pivots.length < n) throw new ToolError(s.singular);
   return reduced.matrix.map((row) => row.slice(n));

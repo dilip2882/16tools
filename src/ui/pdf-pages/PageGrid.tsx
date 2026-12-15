@@ -533,7 +533,9 @@ export function PageGrid({
         ? selectedPages(list, 'live').map((entry) => entry.id)
         : [current.id];
       const rect = frame.getBoundingClientRect();
-      const ghost = frame.cloneNode(true) as HTMLElement;
+      const clone = frame.cloneNode(true);
+      if (!(clone instanceof HTMLElement)) return;
+      const ghost = clone;
       // The copy leaves the cell, so everything it took from the cell is given to it outright.
       ghost.setAttribute('aria-hidden', 'true');
       ghost.className =
@@ -667,7 +669,7 @@ export function PageGrid({
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (!reorder || !event.isPrimary || event.button !== 0 || press.current) return;
-    const cell = (event.target as HTMLElement).closest<HTMLElement>('[data-page-id]');
+    const cell = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-page-id]') : null;
     const id = cell?.dataset.pageId;
     const page = visible.find((entry) => entry.id === id);
     // A deleted page has no place to be moved to.
@@ -695,7 +697,8 @@ export function PageGrid({
       quietClick.current = false;
       return;
     }
-    const id = (event.target as HTMLElement).closest<HTMLElement>('[data-page-id]')?.dataset.pageId;
+    const cell = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-page-id]') : null;
+    const id = cell?.dataset.pageId;
     if (!id) return;
     if (carry) settle('drop');
     setFocusId(id);
@@ -727,8 +730,8 @@ export function PageGrid({
         onPointerDown={onPointerDown}
         onClick={onClick}
         onFocus={(event) => {
-          const id = (event.target as HTMLElement).closest<HTMLElement>('[data-page-id]')?.dataset
-            .pageId;
+          const cell = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-page-id]') : null;
+          const id = cell?.dataset.pageId;
           if (id) setFocusId(id);
         }}
         onBlur={(event) => {

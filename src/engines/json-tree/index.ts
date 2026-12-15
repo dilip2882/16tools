@@ -132,7 +132,9 @@ export function parseJson(input: string): ParsedJson {
     pos = end + 1;
     if (!escaped && !body.includes('\\')) return body;
     try {
-      return JSON.parse(text.slice(start, end + 1)) as string;
+      const parsed: unknown = JSON.parse(text.slice(start, end + 1));
+      if (!isString(parsed)) return fail(start + 1, s.badEscape);
+      return parsed;
     } catch {
       const bad = /\\(?:u(?![0-9a-fA-F]{4})|[^"\\/bfnrtu])/.exec(body);
       return fail(start + 1 + (bad?.index ?? 0), s.badEscape);

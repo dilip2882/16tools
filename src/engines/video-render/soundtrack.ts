@@ -32,7 +32,8 @@ export function fitSoundtrack(
   do {
     const length = Math.min(source, total - at);
     piece.channels.forEach((channel, c) => {
-      const into = channels[c] as Float32Array;
+      const into = channels[c];
+      if (!into) return;
       into.set(channel.subarray(0, length), at);
     });
     if (length < source) cut = true;
@@ -42,8 +43,9 @@ export function fitSoundtrack(
   if (join > 0) {
     const first = Math.min(join, total);
     piece.channels.forEach((_, c) => {
-      const into = channels[c] as Float32Array;
-      const original = audio.channels[c] as Float32Array;
+      const into = channels[c];
+      const original = audio.channels[c];
+      if (!into || !original) return;
       into.set(original.subarray(0, first), 0);
     });
   }

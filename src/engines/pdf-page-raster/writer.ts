@@ -64,6 +64,7 @@ export async function createRasterPdf(): Promise<RasterPdfWriter> {
     },
     async save() {
       if (count === 0) throw new ToolError(s.noPages);
+      // SAFETY: pdf-lib returns a plain ArrayBuffer-backed Uint8Array; its type keeps the generic open.
       return (await document.save()) as Uint8Array<ArrayBuffer>;
     },
   };

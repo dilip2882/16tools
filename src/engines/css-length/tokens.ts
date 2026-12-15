@@ -35,7 +35,7 @@ export function scssVariables(entries: readonly NamedLength[]): string {
 
 /** Design tokens in the W3C community group format: `$value` with `$type: dimension`. */
 export function designTokens(entries: readonly NamedLength[]): string {
-  const tokens = Object.create(null) as Record<string, { $value: string; $type: string }>;
+  const tokens: Record<string, { $value: string; $type: string }> = Object.create(null);
   for (const entry of entries) tokens[entry.name] = { $value: entry.value, $type: 'dimension' };
   return JSON.stringify(tokens, null, 2);
 }

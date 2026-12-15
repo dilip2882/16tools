@@ -377,7 +377,7 @@ function drawLaptop(
   const flatH = Math.max(1, Math.round(lid.height * scale));
   const flat = env.createCanvas(flatW, flatH);
   try {
-    const flatContext = flat.getContext('2d') as Context2D | null;
+    const flatContext = flat.getContext('2d');
     if (!flatContext) return;
     flatContext.setTransform(scale, 0, 0, scale, 0, 0);
     drawLid(flatContext, plan, look, paint, { x: 0, y: 0 });

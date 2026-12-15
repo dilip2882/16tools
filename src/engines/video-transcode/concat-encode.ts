@@ -271,9 +271,11 @@ export function openConcatSession(
         image.displayWidth === vplan.width &&
         image.displayHeight === vplan.height;
       if (!painter && !sameSize) painter = new FramePainter(identity, coded.width, coded.height);
-      const frame = painter
-        ? painter.paint(image, timestamp, length)
-        : new VideoFrame(image as VideoFrame, { timestamp, duration: length });
+      let frame: VideoFrame;
+      if (painter) frame = painter.paint(image, timestamp, length);
+      else if (image instanceof VideoFrame) {
+        frame = new VideoFrame(image, { timestamp, duration: length });
+      } else return;
       // Each clip starts on a keyframe, so a seek to a join never waits on the clip before.
       const key = placed === 0 || at - lastKey >= vplan.keyframeInterval - 1e-6;
       if (key) lastKey = at;
@@ -517,7 +519,7 @@ export function openConcatSession(
         audioDecoder = null;
       }
       check();
-      const held = gathered as { rate: number; channels: Float32Array[] } | null;
+      const held = ((): { rate: number; channels: Float32Array[] } | null => gathered)();
       if (held) {
         await whole({ sampleRate: held.rate, channels: held.channels });
       } else {

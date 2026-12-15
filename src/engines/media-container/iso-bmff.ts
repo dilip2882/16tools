@@ -152,12 +152,29 @@ function languageOf(packed: number): string | null {
  * Clockwise rotation from a track matrix (the 90° phone-portrait matrix is a=0, b=1, c=-1, d=0).
  * A mirrored matrix has its flip taken out first, so a plain left-right flip reads as 0°.
  */
-function rotationOf(a: number, b: number, c: number, d: number) {
+interface RotationResult {
+  rotation: 0 | 90 | 180 | 270 | null;
+  mirrored: boolean;
+}
+
+function rotationOf(a: number, b: number, c: number, d: number): RotationResult {
   const mirrored = a * d - b * c < 0;
   const angle = (Math.atan2(b, mirrored ? -a : a) * 180) / Math.PI;
   const rounded = Math.round(angle / 90) * 90;
-  const rotation = Math.abs(angle - rounded) < 1 ? ((rounded % 360) + 360) % 360 : null;
-  return { rotation: rotation as 0 | 90 | 180 | 270 | null, mirrored };
+  const normalized = ((rounded % 360) + 360) % 360;
+  if (Math.abs(angle - rounded) >= 1) return { rotation: null, mirrored };
+  switch (normalized) {
+    case 0:
+      return { rotation: 0, mirrored };
+    case 90:
+      return { rotation: 90, mirrored };
+    case 180:
+      return { rotation: 180, mirrored };
+    case 270:
+      return { rotation: 270, mirrored };
+    default:
+      return { rotation: null, mirrored };
+  }
 }
 
 function emptyTrack(): MediaTrack {

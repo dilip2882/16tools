@@ -63,7 +63,7 @@ function addTurn(rotation: Turn, turn: number): Turn {
 }
 
 function idSet(ids: Iterable<string>): Set<string> {
-  return ids instanceof Set ? (ids as Set<string>) : new Set(ids);
+  return new Set(ids);
 }
 
 /** The pages that will be written: everything not marked as deleted, in order. */

@@ -129,7 +129,8 @@ export function tidyInlines(inlines: Inline[]): Inline[] {
     atLineStart = false;
   }
   while (out.length > 0) {
-    const last = out.at(-1) as Inline;
+    const last = out.at(-1);
+    if (!last) break;
     if (last.text === '\n') {
       out.pop();
       continue;

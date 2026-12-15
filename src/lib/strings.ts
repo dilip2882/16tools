@@ -44,7 +44,7 @@ export const LOCALES = ['en'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
 
-type AnyTable = Readonly<Record<string, StringValue>>;
+type AnyTable = Readonly<Record<string, StringValue | undefined>>;
 
 const NAMESPACE = /^[a-z0-9]+(?:[-/][a-z0-9]+)*$/;
 /** locale -> namespace -> replacements */
@@ -55,7 +55,7 @@ const namespaces = new Set<string>();
 let active: string = DEFAULT_LOCALE;
 
 function view<T extends StringTable>(namespace: string, english: T, locale: () => string): T {
-  const table = {} as Record<string, StringValue>;
+  const table: Record<string, StringValue> = {};
   for (const key of Object.keys(english)) {
     Object.defineProperty(table, key, {
       enumerable: true,
@@ -63,6 +63,7 @@ function view<T extends StringTable>(namespace: string, english: T, locale: () =
     });
   }
   declared.set(table, { namespace, english });
+  // SAFETY: every key of english (the type T) gets a getter above; no other key exists.
   return table as T;
 }
 
@@ -100,7 +101,7 @@ export function registerStrings<T extends StringTable>(
     translations.set(locale, forLocale);
   }
   if (translation === null) forLocale.delete(namespace);
-  else forLocale.set(namespace, translation as AnyTable);
+  else forLocale.set(namespace, translation);
 }
 
 /**
@@ -123,6 +124,7 @@ export function currentLocale(): string {
 export function stringsFor<T extends StringTable>(table: T, locale: string): T {
   const origin = declared.get(table);
   if (!origin) throw new Error('stringsFor: not a table made by defineStrings');
+  // SAFETY: declared only by defineStrings<T>, whose table type is the same T.
   return view(origin.namespace, origin.english as T, () => locale);
 }
 

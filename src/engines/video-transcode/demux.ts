@@ -10,6 +10,7 @@ import {
   type MediaTrack,
 } from '@/engines/media-container';
 import { ToolError } from '@/lib/errors';
+import { isBoolean, isNumber, isObject, isString } from '@/lib/guards';
 import { audioFamily, videoFamily } from './codecs';
 import { matrixFromFixed } from './geometry';
 import { s } from './strings';
@@ -21,6 +22,7 @@ import {
   makeTable,
   type EditEntry,
 } from './timeline';
+import type { SampleEntry } from 'mp4box';
 import type {
   AudioTrackFacts,
   ColorSpace,
@@ -225,16 +227,16 @@ async function readTables(
     const bytes = await source.read(ref.start, whole ? ref.size : 16);
     signal?.throwIfAborted();
     const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-    file.appendBuffer(MP4BoxBuffer.fromArrayBuffer(buffer as ArrayBuffer, ref.start));
+    file.appendBuffer(MP4BoxBuffer.fromArrayBuffer(buffer, ref.start));
   }
   file.flush();
   const movie = file.getInfo();
   if (failed || !movie.hasMoov) throw new ToolError(s.damaged);
   if (movie.isFragmented) return null;
   const movieTimescale = movie.timescale;
-  const videoTrack = (movie.videoTracks as unknown as LooseTrack[]).find((t) => t.nb_samples > 0);
-  const audioTrack = (movie.audioTracks as unknown as LooseTrack[]).find((t) => t.nb_samples > 0);
-  const trakOf = (track: LooseTrack) => file.getTrackById(track.id) as unknown as LooseTrak;
+  const videoTrack = movie.videoTracks.find((t) => t.nb_samples > 0);
+  const audioTrack = movie.audioTracks.find((t) => t.nb_samples > 0);
+  const trakOf = (track: LooseTrack) => file.getTrackById(track.id);
   const video = videoTrack
     ? await trackSamples(source, trakOf(videoTrack), videoTrack, movieTimescale, 'video')
     : null;
@@ -352,11 +354,34 @@ const MATRIX = new Map<number, ColorSpace['matrix']>([
   [6, 'smpte170m'],
 ]);
 
-/** The colour description of an `nclx` box, in WebCodecs names, keeping only names mp4-muxer writes. */
-export function colorSpaceOf(entry: { colr?: LooseColr; colrs?: LooseColr[] }): ColorSpace | null {
-  const colr = (entry.colrs ?? (entry.colr ? [entry.colr] : [])).find(
-    (c) => c.colour_type === 'nclx',
+function isColr(value: unknown): value is LooseColr {
+  return (
+    isObject(value) &&
+    (!('colour_type' in value) || value.colour_type === undefined || isString(value.colour_type)) &&
+    (!('colour_primaries' in value) ||
+      value.colour_primaries === undefined ||
+      isNumber(value.colour_primaries)) &&
+    (!('transfer_characteristics' in value) ||
+      value.transfer_characteristics === undefined ||
+      isNumber(value.transfer_characteristics)) &&
+    (!('matrix_coefficients' in value) ||
+      value.matrix_coefficients === undefined ||
+      isNumber(value.matrix_coefficients)) &&
+    (!('full_range_flag' in value) ||
+      value.full_range_flag === undefined ||
+      isNumber(value.full_range_flag) ||
+      isBoolean(value.full_range_flag))
   );
+}
+
+/** The colour description of an `nclx` box, in WebCodecs names, keeping only names mp4-muxer writes. */
+export function colorSpaceOf(
+  entry: { colr?: LooseColr; colrs?: LooseColr[] } | SampleEntry,
+): ColorSpace | null {
+  const rawColrs = 'colrs' in entry ? entry.colrs : undefined;
+  const rawColr = 'colr' in entry ? entry.colr : undefined;
+  const list = Array.isArray(rawColrs) ? rawColrs : rawColr !== undefined ? [rawColr] : [];
+  const colr = list.filter(isColr).find((c) => c.colour_type === 'nclx');
   if (!colr) return null;
   const primaries = PRIMARIES.get(colr.colour_primaries ?? -1);
   const transfer = TRANSFER.get(colr.transfer_characteristics ?? -1);

@@ -401,9 +401,11 @@ export function customPaths(geometry: El, w: number, h: number): ShapePath[] | n
       return x === null || y === null ? null : { x: x * sx, y: y * sy };
     };
     for (const command of pathElement.children) {
-      const pts = children(command, 'a:pt').map(point);
-      if (pts.some((pt) => pt === null)) return null;
-      const p = pts as { x: number; y: number }[];
+      const p: { x: number; y: number }[] = [];
+      for (const pt of children(command, 'a:pt').map(point)) {
+        if (!pt) return null;
+        p.push(pt);
+      }
       switch (command.name) {
         case 'a:moveTo':
           if (!p[0]) return null;

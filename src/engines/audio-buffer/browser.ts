@@ -7,6 +7,11 @@ import type { Transition } from './join';
 import type { AudioOp, RenderReport, WavOutput } from './pipeline';
 import type { AudioWorkerApi } from './process.worker';
 
+function transferable(channel: Float32Array): ArrayBuffer {
+  if (channel.buffer instanceof ArrayBuffer) return channel.buffer;
+  throw new TypeError('Audio channel is not backed by an ArrayBuffer');
+}
+
 const worker = createWorkerClient<AudioWorkerApi>(
   () => new Worker(new URL('./process.worker.ts', import.meta.url), { type: 'module' }),
 );
@@ -18,7 +23,7 @@ export async function renderInWorker(
   output: WavOutput,
   signal?: AbortSignal,
 ): Promise<{ wav: Uint8Array; report: RenderReport }> {
-  const buffers = audio.channels.map((channel) => channel.buffer as ArrayBuffer);
+  const buffers = audio.channels.map(transferable);
   return worker.run((api) => api.render(transfer(audio, buffers), ops, output), signal);
 }
 
@@ -56,9 +61,7 @@ export async function joinInWorker(
   output: WavOutput,
   signal?: AbortSignal,
 ): Promise<{ wav: Uint8Array; report: RenderReport }> {
-  const buffers = clips.flatMap((clip) =>
-    clip.channels.map((channel) => channel.buffer as ArrayBuffer),
-  );
+  const buffers = clips.flatMap((clip) => clip.channels.map(transferable));
   return worker.run((api) => api.join(transfer(clips, buffers), transition, output), signal);
 }
 

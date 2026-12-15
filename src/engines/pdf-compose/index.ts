@@ -12,6 +12,7 @@ export {
   embedImage,
   facesUsed,
   fontkitMetrics,
+  loadFontkit,
   openFont,
   MAX_CHARACTERS,
   MAX_IMAGES,

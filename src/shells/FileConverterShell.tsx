@@ -219,6 +219,7 @@ export function FileConverterShell<F extends Fields = NoFields>(props: FileConve
   const autoRun = !combineMode && Boolean(props.autoRun);
   const minFiles = combineMode ? (props.minFiles ?? runtime?.files?.minFiles ?? 1) : 1;
 
+  // SAFETY: a caller that omits fields uses the default F = NoFields; NO_FIELDS has that shape.
   const definition = (fields ?? NO_FIELDS) as F;
   const { values, set } = useFieldValues(definition, { initialValues });
   const [items, setItems] = useState<QueueItem[]>([]);

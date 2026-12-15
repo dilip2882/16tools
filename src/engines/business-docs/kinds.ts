@@ -110,5 +110,5 @@ export function profileOf(kind: DocumentKind): KindProfile {
 }
 
 export function isDocumentKind(value: unknown): value is DocumentKind {
-  return isString(value) && (DOCUMENT_KINDS as readonly string[]).includes(value);
+  return isString(value) && DOCUMENT_KINDS.some((kind) => kind === value);
 }

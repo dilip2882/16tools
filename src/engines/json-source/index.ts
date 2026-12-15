@@ -650,9 +650,9 @@ export function parseJsonSource(text: string, options: JsonParseOptions = {}): J
       return;
     }
     if (frame.kind === '[') {
-      if (keepValue) (frame.value as unknown[]).push(value);
-    } else if (keepValue) {
-      setKey(frame.value as Record<string, unknown>, frame.pendingKey, value);
+      if (keepValue && Array.isArray(frame.value)) frame.value.push(value);
+    } else if (keepValue && frame.value !== null && !Array.isArray(frame.value)) {
+      setKey(frame.value, frame.pendingKey, value);
     }
     frame.count++;
     frame.state = 'value';

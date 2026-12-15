@@ -110,7 +110,9 @@ export function slideBy(element: Element, dx: number, dy: number): Animation | n
  */
 export function fadeAway(node: Element, box: Box, options: { shrink?: boolean } = {}): void {
   if (!motionAllowed() || !isFunction(node.animate)) return;
-  const ghost = node.cloneNode(true) as HTMLElement;
+  const clone = node.cloneNode(true);
+  if (!(clone instanceof HTMLElement || clone instanceof SVGElement)) return;
+  const ghost = clone;
   // The copy is decoration on something that has already happened. Whatever
   // goes wrong in making it, the action that asked for it carries on.
   try {

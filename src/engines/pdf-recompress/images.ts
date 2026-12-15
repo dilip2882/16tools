@@ -12,7 +12,7 @@ import { inflateCapped } from './inflate';
 import { readJpegInfo } from './jpeg-info';
 import { encodedLength, undoPredictor, type PredictorParams } from './predictor';
 import { downscale, fromRgba, toRgba, type Raster } from './resample';
-import { isString } from '@/lib/guards';
+import { isNumber, isString } from '@/lib/guards';
 
 type Fflate = typeof FflateModule;
 
@@ -144,8 +144,7 @@ function contentBytes(
 ): Uint8Array | null {
   const object = context.lookup(value);
   if (object === undefined) return new Uint8Array(0);
-  const streams: PDFObject[] =
-    object instanceof lib.PDFArray ? object.asArray() : [object as PDFObject];
+  const streams: PDFObject[] = object instanceof lib.PDFArray ? object.asArray() : [object];
   const parts: Uint8Array[] = [];
   let total = 0;
   for (const item of streams) {
@@ -175,9 +174,18 @@ function matrixOf(lib: PdfLib, context: PDFContext, value: PDFObject | undefined
   const array = context.lookup(value);
   if (array === undefined) return IDENTITY;
   if (!(array instanceof lib.PDFArray) || array.size() !== 6) return null;
-  const values = array.asArray().map((item) => numberOf(lib, context, item));
-  if (values.some((v) => v === null)) return null;
-  return values as unknown as Matrix;
+  const [a, b, c, d, e, f] = array.asArray().map((item) => numberOf(lib, context, item));
+  if (
+    !isNumber(a) ||
+    !isNumber(b) ||
+    !isNumber(c) ||
+    !isNumber(d) ||
+    !isNumber(e) ||
+    !isNumber(f)
+  ) {
+    return null;
+  }
+  return [a, b, c, d, e, f];
 }
 
 export interface CollectImages {

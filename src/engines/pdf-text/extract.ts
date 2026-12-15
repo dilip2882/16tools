@@ -22,7 +22,7 @@ export interface ExtractOptions {
 
 function titleOf(info: unknown): string | null {
   if (!isObject(info)) return null;
-  const title = (info as Record<string, unknown>).Title;
+  const title = info.Title;
   return isString(title) && title.trim() !== '' ? title.trim() : null;
 }
 

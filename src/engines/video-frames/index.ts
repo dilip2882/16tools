@@ -55,7 +55,8 @@ function nextPaint(): Promise<void> {
 const browserEnv: VideoEnv = {
   createVideo: () => document.createElement('video'),
   attach(video) {
-    const element = video as HTMLVideoElement;
+    if (!(video instanceof HTMLVideoElement)) return () => undefined;
+    const element = video;
     // In the page but out of sight: some browsers decode nothing for a detached element.
     element.setAttribute('aria-hidden', 'true');
     element.tabIndex = -1;
@@ -76,9 +77,11 @@ const browserEnv: VideoEnv = {
   nextPaint,
   createCanvas,
   context: context2d,
-  draw: (context, video, x, y, w, h) => context.drawImage(video as HTMLVideoElement, x, y, w, h),
+  draw: (context, video, x, y, w, h) => {
+    if (video instanceof HTMLVideoElement) context.drawImage(video, x, y, w, h);
+  },
   setTimeout: (callback, ms) => setTimeout(callback, ms),
-  clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+  clearTimeout: (handle) => clearTimeout(handle),
 };
 
 /**

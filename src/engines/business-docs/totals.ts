@@ -306,6 +306,7 @@ export function formatUnitPrice(price: string, currency: string, locale?: string
  */
 export function formatQuantity(value: string, locale?: string): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: QUANTITY_SCALE }).format(
+    // SAFETY: FormatNumeric accepts a decimal string; lib.esnext's type still only names number/bigint.
     value as `${number}`,
   );
 }
