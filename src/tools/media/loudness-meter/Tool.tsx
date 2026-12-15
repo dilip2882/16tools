@@ -1,5 +1,6 @@
 'use client';
 
+import { arrayBufferView } from '@/lib/bytes';
 import { FileAudio, Sparkles } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { decodeAudio, probeDuration } from '@/engines/audio-buffer';
@@ -30,12 +31,6 @@ import { s } from './strings';
 const worker = createWorkerClient<LoudnessWorkerApi>(
   () => new Worker(new URL('./loudness.worker.ts', import.meta.url), { type: 'module' }),
 );
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
   return view.buffer instanceof ArrayBuffer

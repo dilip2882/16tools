@@ -1,5 +1,6 @@
 'use client';
 
+import { arrayBufferView } from '@/lib/bytes';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GifFile } from '@/engines/gif-decode';
 import { isAbortError } from '@/lib/errors';
@@ -43,12 +44,6 @@ type Job =
   | { status: 'working'; progress: number | null; label: string }
   | { status: 'done'; blob: Blob; name: string }
   | { status: 'error'; error: unknown };
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 export default function GifSpeedChanger() {
   const { values, set } = useFieldValues(fields);

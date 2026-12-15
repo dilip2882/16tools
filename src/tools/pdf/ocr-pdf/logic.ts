@@ -1,3 +1,4 @@
+import { arrayBufferView } from '@/lib/bytes';
 import { normalizeRotation, pdfFileName } from '@/engines/pdf-pages';
 import {
   cleanStampText,
@@ -148,16 +149,8 @@ export function pageView(view: readonly number[], rotate: number, drawnWidth: nu
   return { box, rotation, scale: drawnWidth / viewSize(box, rotation).width };
 }
 
-
 function list(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
-}
-
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
 }
 
 /** A box from the recogniser, inside the image, or null when it is unusable or wholly outside. */

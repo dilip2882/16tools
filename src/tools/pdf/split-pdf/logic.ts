@@ -1,13 +1,8 @@
+import { arrayBufferView } from '@/lib/bytes';
 import { ToolError } from '@/lib/errors';
 import { openPdf } from '@/lib/vendor/pdfjs';
 import { pageCopier } from './copy-pages';
 import { s } from './strings';
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 export type SplitMode = 'ranges' | 'each' | 'chunks';
 

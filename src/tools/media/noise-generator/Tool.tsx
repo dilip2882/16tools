@@ -1,5 +1,6 @@
 'use client';
 
+import { arrayBufferView } from '@/lib/bytes';
 import { useEffect, useRef, useState } from 'react';
 import { contextClock, type AudioClock } from '@/engines/tone-synth';
 import { ToolError } from '@/lib/errors';
@@ -24,12 +25,6 @@ import { s } from './strings';
 const worker = createWorkerClient<NoiseWorkerApi>(
   () => new Worker(new URL('./noise.worker.ts', import.meta.url), { type: 'module' }),
 );
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 /** Ramps that keep starts, stops and changes free of clicks. */
 const FADE_SECONDS = 0.05;

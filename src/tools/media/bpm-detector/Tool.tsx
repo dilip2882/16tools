@@ -1,5 +1,6 @@
 'use client';
 
+import { arrayBufferView } from '@/lib/bytes';
 import { FileAudio, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { isAbortError, ToolError } from '@/lib/errors';
@@ -30,12 +31,6 @@ import { isFunction } from '@/lib/guards';
 const worker = createWorkerClient<RhythmWorkerApi>(
   () => new Worker(new URL('./rhythm.worker.ts', import.meta.url), { type: 'module' }),
 );
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
   return view.buffer instanceof ArrayBuffer

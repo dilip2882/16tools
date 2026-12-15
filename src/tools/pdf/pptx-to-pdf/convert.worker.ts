@@ -1,3 +1,4 @@
+import { arrayBufferView } from '@/lib/bytes';
 import { loadVendorFont } from '@/engines/pdf-compose';
 import type { ImageFormat } from '@/engines/pptx-slides';
 import { MAX_CANVAS_SIDE, maxCanvasPixels, releaseCanvas } from '@/lib/files';
@@ -15,12 +16,6 @@ const MIME: Partial<Record<ImageFormat, string>> = {
 
 /** Most pixels a picture may have to be redrawn as PNG: past this, phones run out of memory. */
 const MAX_PIXELS = 24_000_000;
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 /**
  * GIF, BMP, WebP (and TIFF, in Safari) redrawn as PNG for pdf-lib, where the

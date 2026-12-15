@@ -1,5 +1,6 @@
 'use client';
 
+import { arrayBufferView } from '@/lib/bytes';
 import { ImageUp, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type {
@@ -50,12 +51,6 @@ import { s } from './strings';
 
 type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Picture = ImageBitmap | CanvasLike;
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 function tilePath(context: Context, size: number, tile: NonNullable<IconLayout['tile']>) {
   context.beginPath();

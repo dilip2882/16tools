@@ -1,5 +1,6 @@
 'use client';
 
+import { arrayBufferView } from '@/lib/bytes';
 import {
   decodeImage,
   drawSmooth,
@@ -25,12 +26,6 @@ const PDF_QUALITY = 88;
  * size shown.
  */
 const DECODE = { allowReduced: true } as const;
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 const describe = oneAtATime(async (file: File) => {
   const image = await decodeImage(file, DECODE);

@@ -1,3 +1,4 @@
+import { arrayBufferView } from '@/lib/bytes';
 import { clipFromEncoded, type EncodedClip } from '@/engines/video-transcode';
 import { ToolError } from '@/lib/errors';
 import { releaseCanvas, type CanvasLike } from '@/lib/files';
@@ -60,12 +61,6 @@ function toBase64(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary);
-}
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
 }
 
 function makeCanvas(): { canvas: CanvasLike; context: Context } | null {

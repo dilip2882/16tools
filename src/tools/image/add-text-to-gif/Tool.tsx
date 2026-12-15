@@ -1,5 +1,6 @@
 'use client';
 
+import { arrayBufferView } from '@/lib/bytes';
 import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { canvasMeasure } from '@/engines/image-text-layer';
@@ -80,12 +81,6 @@ type Job =
   | { status: 'error'; error: unknown };
 
 interface FrameImage { index: number; background: string; rgba: Uint8ClampedArray }
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 function attempt<T>(
   compute: () => T,

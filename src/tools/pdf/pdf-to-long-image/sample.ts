@@ -2,13 +2,8 @@
  * A four-page sample PDF, written in the browser: a small illustrated reading guide, the kind of
  * document people turn into one long picture to read on a phone.
  */
+import { arrayBufferView } from '@/lib/bytes';
 import { s } from './strings';
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 export async function samplePdf(): Promise<File> {
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');

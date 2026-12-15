@@ -4,14 +4,9 @@
  * and bullets are placeholders with no position of their own, as in real
  * decks, so the sample shows the layout and master being followed.
  */
+import { arrayBufferView } from '@/lib/bytes';
 import { buildPptx, escapeXml } from '@/engines/pptx-slides';
 import { s } from './strings';
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 const EMU = 12_700;
 

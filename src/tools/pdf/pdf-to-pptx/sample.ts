@@ -2,13 +2,8 @@
  * A three-page sample PDF, written in the browser: two wide briefing pages and a portrait handout,
  * so the sample also shows a page of another shape being fitted onto its slide.
  */
+import { arrayBufferView } from '@/lib/bytes';
 import { s } from './strings';
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 export async function samplePdf(): Promise<File> {
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');

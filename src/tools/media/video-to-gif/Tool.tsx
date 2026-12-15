@@ -1,5 +1,6 @@
 'use client';
 
+import { arrayBufferView } from '@/lib/bytes';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Film } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GifFrame } from '@/engines/gif-encode';
@@ -47,12 +48,6 @@ import { s } from './strings';
 const worker = createWorkerClient<GifWorkerApi>(
   () => new Worker(new URL('./gif.worker.ts', import.meta.url), { type: 'module' }),
 );
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 function transferableBuffer(view: ArrayBufferView): ArrayBuffer {
   return view.buffer instanceof ArrayBuffer

@@ -1,10 +1,5 @@
+import { arrayBufferView } from '@/lib/bytes';
 import { s } from './strings';
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 /*
  * A two-page project brief, made here so the editor can be tried without a

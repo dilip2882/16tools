@@ -1,5 +1,6 @@
 'use client';
 
+import { arrayBufferView } from '@/lib/bytes';
 import { useRef, useState } from 'react';
 import type { CanvasImageType as EncodeType } from '@/lib/files';
 import type { WorkerClient } from '@/lib/worker';
@@ -82,11 +83,6 @@ async function getGifWorker() {
 }
 
 /** Decodes the first frame upright, reads its pixels and has the worker write the GIF. */
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 async function toGif(file: File, options: Options, { signal, progress }: FileJobContext) {
   // The GIF writer (gif.ts and the encoder engine, about 3.5 KB gzip) loads with the first GIF:

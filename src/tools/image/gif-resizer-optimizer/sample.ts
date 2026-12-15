@@ -1,3 +1,4 @@
+import { arrayBufferView } from '@/lib/bytes';
 import { encodeIndexedAnimation, type IndexedFrame, type Palette } from '@/engines/gif-encode';
 import { code } from '@/lib/strings';
 
@@ -12,12 +13,6 @@ const PALETTE: Palette = [
   [120, 120, 130],
   [52, 104, 176],
 ];
-
-function arrayBufferView(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  return bytes.buffer instanceof ArrayBuffer
-    ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    : bytes.slice();
-}
 
 /**
  * A sample to try the tool with: a ball bouncing across a see-through background, every frame
