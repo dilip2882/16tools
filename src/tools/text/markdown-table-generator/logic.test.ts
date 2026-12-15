@@ -113,3 +113,11 @@ describe('making a table', () => {
     expect(result.output.split('\n')).toHaveLength(50_003);
   });
 });
+
+describe('displayWidth controls', () => {
+  it('counts control and normal ASCII characters, and measures non-ASCII separately', () => {
+    expect(displayWidth('a\u0000b')).toBe(3);
+    expect(displayWidth('ab')).toBe(2);
+    expect(displayWidth('é')).toBe(1);
+  });
+});

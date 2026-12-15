@@ -354,6 +354,10 @@ describe('judgeLink', () => {
       href: 'mailto:ana@example.org',
     });
     expect(judgeLink('https://bücher.example/')).toMatchObject({ kind: 'web' });
+    expect(judgeLink('\u0000 https://example.org \u001B')).toEqual({
+      kind: 'web',
+      href: 'https://example.org/',
+    });
   });
 
   it('keeps jumps within the document', () => {

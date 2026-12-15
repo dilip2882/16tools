@@ -125,6 +125,7 @@ describe('splitCsv by column value', () => {
 describe('helpers', () => {
   it('makes file-name parts safe', () => {
     expect(safeFilePart(' a:b*c?.csv ')).toBe('a_b_c_.csv');
+    expect(safeFilePart('a\u0000b\u007Fc:d')).toBe('a_b_c_d');
     expect(safeFilePart('..hidden')).toBe('_hidden');
     expect(safeFilePart('x'.repeat(100))).toHaveLength(60);
     expect(safeFilePart('😀'.repeat(70))).toBe('😀'.repeat(60));

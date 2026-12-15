@@ -351,3 +351,9 @@ describe('splitByBookmarks', () => {
     expect(await summarize(await makePdf(10, book))).toEqual({ pages: 10, topLevel: 3 });
   });
 });
+
+describe('safeTitle controls', () => {
+  it('replaces DEL and keeps normal text', () => {
+    expect(safeTitle('a\u007Fb c')).toBe('a b c');
+  });
+});

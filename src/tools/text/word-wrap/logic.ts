@@ -23,7 +23,7 @@ let segmenter: Intl.Segmenter | null | undefined;
 
 /** Splits into user-perceived characters, so a long word is never cut inside an emoji or accent. */
 function graphemes(text: string): string[] {
-  if (/^[\x00-\x7F]*$/.test(text)) return text.split('');
+  if (/^\p{ASCII}*$/u.test(text)) return text.split('');
   if (segmenter === undefined) {
     segmenter =
       typeof Intl !== 'undefined' && 'Segmenter' in Intl

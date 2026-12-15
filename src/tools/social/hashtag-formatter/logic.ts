@@ -16,7 +16,8 @@ const ENTRY_SEPARATOR = /[\n\r,;#＃\u2028\u2029]+/u;
 const APOSTROPHES = /['’ʼ`]/gu;
 // Emoji presentation selectors, joiners and the keycap enclosure are marks
 // too, but belong to emoji.
-const EMOJI_PARTS = /[\uFE00-\uFE0F\u200D\u20E3\u{1F3FB}-\u{1F3FF}\u{E0020}-\u{E007F}]/gu;
+const EMOJI_PARTS =
+  /(?:[\uFE00-\uFE0F]|\u200D|\u20E3|[\u{1F3FB}-\u{1F3FF}]|[\u{E0020}-\u{E007F}])/gu;
 const WORD = /[\p{L}\p{M}\p{N}_]+/gu;
 const HAS_LETTER = /\p{L}/u;
 

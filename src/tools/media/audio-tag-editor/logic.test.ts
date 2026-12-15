@@ -1154,3 +1154,18 @@ describe('id3 internals', () => {
     ]);
   });
 });
+
+describe('cover description encoding', () => {
+  it('uses Latin-1 when a description has controls, UTF-8 when above Latin-1', async () => {
+    const opened = await openMp3(file(AUDIO), 'a.mp3');
+    const base = readCover(png());
+    const latin = await buildTag(opened, EMPTY_FIELDS, { ...base, description: 'a\u001Bb' });
+    const latinAt = Buffer.from(latin).indexOf('APIC');
+    expect(latinAt).toBeGreaterThan(-1);
+    expect(latin[latinAt + 10]).toBe(0);
+    const unicode = await buildTag(opened, EMPTY_FIELDS, { ...base, description: 'a\u001B日' });
+    const unicodeAt = Buffer.from(unicode).indexOf('APIC');
+    expect(unicodeAt).toBeGreaterThan(-1);
+    expect(unicode[unicodeAt + 10]).toBe(1);
+  });
+});

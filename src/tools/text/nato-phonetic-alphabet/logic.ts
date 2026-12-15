@@ -15,7 +15,7 @@ let segmenter: Intl.Segmenter | null | undefined;
 
 /** A word's characters as a reader sees them, so an emoji is not split apart. */
 function characters(word: string): string[] {
-  if (/^[\x00-\x7F]*$/.test(word)) return word.split('');
+  if (/^\p{ASCII}*$/u.test(word)) return word.split('');
   if (segmenter === undefined) {
     segmenter =
       typeof Intl !== 'undefined' && isFunction(Intl.Segmenter)

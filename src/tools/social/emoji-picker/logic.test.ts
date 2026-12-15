@@ -479,3 +479,12 @@ describe('nextIndex', () => {
     expect(nextIndex(-4, 'ArrowRight', 3, 2)).toBe(1);
   });
 });
+
+describe('searchEmoji controls and pictographs', () => {
+  it('ignores control text and finds emoji by name and symbol', () => {
+    expect(searchEmoji(catalog, '\u0000')).toEqual([]);
+    expect(searchEmoji(catalog, 'smile').length).toBeGreaterThan(0);
+    expect(searchEmoji(catalog, '😀')[0]?.char).toBe('😀');
+    expect(searchEmoji(catalog, '\u20E3')).toEqual([]);
+  });
+});

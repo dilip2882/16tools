@@ -123,3 +123,10 @@ describe('names and fonts', () => {
     expect(canvasFont(12.345)).toMatch(/^12\.35px ui-sans-serif/);
   });
 });
+
+describe('XML controls', () => {
+  it('strips controls and noncharacters while keeping normal text', () => {
+    const svg = placeholderSvg({ ...defaults, label: 'a\u0000b\u001Bc\uFFFE\uFFFFd' });
+    expect(svg).toContain('>abcd</text>');
+  });
+});

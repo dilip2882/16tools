@@ -276,3 +276,13 @@ describe('review probes', () => {
     expect(esc('a.b*c', 'regex')).toBe('a\\.b\\*c');
   });
 });
+
+describe('control characters', () => {
+  it('escapes controls and keeps ordinary letters', () => {
+    const source = 'a\u0000\u001B\u007Fb';
+    expect(esc(source, 'javascript')).toBe('a\\x00\\x1b\\x7fb');
+    expect(esc(source, 'java')).toBe('a\\000\\033\\177b');
+    expect(esc('a\u0000\u001A\u007Fb', 'mysql')).toBe('a\\0\\Z\u007Fb');
+    expect(esc(source, 'regex')).toBe('a\\x00\\x1b\\x7fb');
+  });
+});

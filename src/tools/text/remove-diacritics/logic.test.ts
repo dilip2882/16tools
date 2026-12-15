@@ -104,3 +104,9 @@ describe('removeDiacritics', () => {
     expect(performance.now() - started).toBeLessThan(3000);
   });
 });
+
+describe('extra accents and controls', () => {
+  it('removes marks from extension ranges and keeps controls and letters', () => {
+    expect(strip('a\u20E1b\u0000c\uFE20d')).toBe('ab\u0000cd');
+  });
+});

@@ -222,3 +222,9 @@ describe('safeFileName and outputPath', () => {
     expect(outputPath('Invoice 7.pdf', 'data.csv')).toBe('Invoice 7/data.csv');
   });
 });
+
+describe('safeFileName controls', () => {
+  it('replaces controls and DEL but keeps normal text', () => {
+    expect(safeFileName('a\u0000b\u001Bc\u007Fd.txt', 1)).toBe('a_b_c_d.txt');
+  });
+});

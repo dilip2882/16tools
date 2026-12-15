@@ -591,7 +591,9 @@ export async function buildTag(
       type: cover.type,
       data: cover.data.slice().buffer,
       description: cover.description,
-      useUnicodeEncoding: cover.description !== '' && /[^\u0000-ÿ]/.test(cover.description),
+      useUnicodeEncoding:
+        cover.description !== '' &&
+        Array.from(cover.description).some((char) => (char.codePointAt(0) ?? 0) > 0xff),
     });
   }
   const written = new Uint8Array(writer.addTag());

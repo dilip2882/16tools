@@ -157,3 +157,12 @@ describe('branchReadout', () => {
     expect(notes).toHaveLength(2);
   });
 });
+
+describe('isValidBranchName controls', () => {
+  it('rejects control characters and accepts an ordinary name', () => {
+    expect(isValidBranchName('feature/a\u0000b')).toBe(false);
+    expect(isValidBranchName('feature/a\u001Bb')).toBe(false);
+    expect(isValidBranchName('feature/a\u007Fb')).toBe(false);
+    expect(isValidBranchName('feature/a-b')).toBe(true);
+  });
+});

@@ -89,7 +89,7 @@ async function parseEmail(value: string): Promise<SanEntry> {
   if (at <= 0 || domain === '' || /[\s@<>()[\]\\,;:"]/.test(local)) {
     throw new ToolError(s.badEmail(value));
   }
-  if (/[^\u0000-\u007F]/u.test(local)) throw new ToolError(s.emailNotAscii(value));
+  if (/\P{ASCII}/u.test(local)) throw new ToolError(s.emailNotAscii(value));
   const ascii = await toAsciiHost(domain, value, false);
   const unicode = await unicodeHost(ascii);
   return withUnicode(
@@ -99,7 +99,7 @@ async function parseEmail(value: string): Promise<SanEntry> {
 }
 
 function parseUri(value: string): SanEntry {
-  if (/[^\u0000-\u007F]/u.test(value)) throw new ToolError(s.uriNotAscii(value));
+  if (/\P{ASCII}/u.test(value)) throw new ToolError(s.uriNotAscii(value));
   if (!/^[a-z][a-z0-9+.-]*:\S+$/i.test(value)) throw new ToolError(s.badUri(value));
   return { kind: 'uri', value };
 }

@@ -160,3 +160,11 @@ describe('transform', () => {
     expect(transform('', opts())).toEqual({ output: '' });
   });
 });
+
+describe('isBlankLine controls', () => {
+  it('accepts invisible joiners and rejects NUL and normal text', () => {
+    expect(isBlankLine('\u200D')).toBe(true);
+    expect(isBlankLine('\u0000')).toBe(false);
+    expect(isBlankLine('a')).toBe(false);
+  });
+});

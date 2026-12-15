@@ -143,6 +143,7 @@ describe('encodeText', () => {
 describe('csvName', () => {
   it('names a single-sheet workbook after the file, otherwise after the sheet too', () => {
     expect(csvName('report.xlsx', 'Sheet1', true)).toBe('report.csv');
+    expect(csvName('report.xlsx', 'Sheet\u0000\u001Fname', false)).toBe('report - Sheet__name.csv');
     expect(csvName('report.final.xlsx', 'Q1 "est" <x>', false)).toBe(
       'report.final - Q1 _est_ _x_.csv',
     );

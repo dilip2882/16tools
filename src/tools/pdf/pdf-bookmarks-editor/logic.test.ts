@@ -355,3 +355,13 @@ describe('outputName', () => {
     expect(outputName('')).toBe('document-bookmarks.pdf');
   });
 });
+
+describe('title controls', () => {
+  it('replaces control runs with spaces and keeps normal text', async () => {
+    const bytes = await writeOutline(await blank(1), [entry('a\u0000b\u007Fc', 0, 1)], {
+      showPanel: true,
+    });
+    const outline = await readOutline(bytes);
+    expect(outline.entries[0]?.title).toBe('a b c');
+  });
+});

@@ -185,7 +185,7 @@ export function withTone(emoji: Emoji, tone: ToneKey, catalog: Catalog): string 
 }
 
 const CODE_POINT_QUERY = /^(?:u\+|0x|\\u\{?)?([0-9a-f]{4,6})\}?$/i;
-const PICTOGRAPH = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u20E3]/u;
+const PICTOGRAPH = /(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]|\u20E3)/u;
 
 /** Plurals that no suffix rule reaches, by the singular the emoji names use. */
 const IRREGULAR_PLURALS = new Map<string, string>([

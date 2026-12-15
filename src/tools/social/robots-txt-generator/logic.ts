@@ -94,7 +94,7 @@ export function buildRobots(drafts: GroupDraft[], sitemapText: string): string {
 
 /** Percent-encodes characters outside ASCII, as a crawler does before it compares. */
 function encodeNonAscii(text: string): string {
-  return text.replaceAll(/[^\x00-\x7F]+/g, (run) => {
+  return text.replaceAll(/[^\p{ASCII}]+/gu, (run) => {
     try {
       return encodeURI(run);
     } catch {

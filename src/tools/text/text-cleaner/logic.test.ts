@@ -215,3 +215,9 @@ describe('review probes', () => {
     expect(result.linesOut).toBe(1000);
   });
 });
+
+describe('invisible controls', () => {
+  it('removes DEL and C1 controls while keeping normal letters', () => {
+    expect(run('a\u007Fb\u0085c\u00ADd', { stripInvisible: true })).toBe('abcd');
+  });
+});

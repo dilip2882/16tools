@@ -299,3 +299,21 @@ describe('describeDecoded', () => {
     expect(rows.find((row) => row.label === s.frames)?.value).toBe(s.still);
   });
 });
+
+function detailForBadImage(text: string): string | null {
+  try {
+    decodeImageText(b64(new TextEncoder().encode(text)));
+  } catch (error) {
+    if (error instanceof ToolError) return error.detail ?? null;
+    throw error;
+  }
+  return null;
+}
+
+describe('textStart controls', () => {
+  it('treats control bytes as binary and plain letters as text', () => {
+    expect(detailForBadImage('a\u0000b')).toBe(s.notImageBinary);
+    expect(detailForBadImage('a\u001Bb')).toBe(s.notImageBinary);
+    expect(detailForBadImage('plain')).toBe(s.notImageText('plain'));
+  });
+});

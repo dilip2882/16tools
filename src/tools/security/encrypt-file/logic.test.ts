@@ -222,3 +222,9 @@ describe('convert', () => {
     expect(await decrypted.blob.text()).toBe('abc');
   });
 });
+
+describe('safeName controls', () => {
+  it('replaces ESC and DEL while keeping normal text', () => {
+    expect(safeName('a\u001Bb\u007Fc.txt', 'f')).toBe('a_b_c.txt');
+  });
+});

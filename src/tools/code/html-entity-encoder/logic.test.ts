@@ -217,7 +217,7 @@ describe('round trips', () => {
       for (const numbers of ['decimal', 'hex'] as const) {
         const encoded = enc(text, { mode, base: numbers });
         expect(dec(encoded)).toBe(text);
-        if (mode !== 'minimal') expect(/^[\x00-\x7F]*$/.test(encoded)).toBe(true);
+        if (mode !== 'minimal') expect(/^\p{ASCII}*$/u.test(encoded)).toBe(true);
       }
     }
   });
@@ -233,5 +233,12 @@ describe('round trips', () => {
       counted: 1,
       loneSurrogates: 0,
     });
+  });
+});
+
+describe('ASCII regex', () => {
+  it('accepts control and normal ASCII characters, rejects non-ASCII', () => {
+    expect(/^\p{ASCII}*$/u.test('\u0000abc')).toBe(true);
+    expect(/^\p{ASCII}*$/u.test('é')).toBe(false);
   });
 });

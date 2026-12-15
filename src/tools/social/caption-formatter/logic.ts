@@ -19,7 +19,8 @@ export const INSTAGRAM_CAPTION_LIMIT = 2200;
  * ones this tool added before), or a lone dot. Running the tool twice
  * therefore gives the same result.
  */
-const BLANK_LINE = /^[\s⠀ㅤ​‌‍⁠﻿]*\.?[\s⠀ㅤ​‌‍⁠﻿]*$/u;
+const BLANK_LINE =
+  /^(?:\s|\u2800|\u3164|\u200B|\u200C|\u200D|\u2060|\uFEFF)*\.?(?:\s|\u2800|\u3164|\u200B|\u200C|\u200D|\u2060|\uFEFF)*$/u;
 const HASHTAG_TOKEN = /^#[\p{L}\p{N}\p{M}_]+$/u;
 const INLINE_HASHTAG =
   /(^|[^\p{L}\p{N}\p{M}_&#])#[\p{L}\p{N}\p{M}_]*[\p{L}\p{M}_][\p{L}\p{N}\p{M}_]*/gu;

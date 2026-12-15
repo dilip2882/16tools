@@ -346,3 +346,9 @@ describe('readAnnotations', () => {
     expect(list[0]?.comment).toBe('c4999');
   });
 });
+
+describe('comment controls', () => {
+  it('drops controls while keeping letters and line breaks', () => {
+    expect(cleanComment({ str: 'a\u0000b\u001Bc\u0007d\ne' })).toBe('abcd\ne');
+  });
+});

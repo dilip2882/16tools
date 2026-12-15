@@ -387,3 +387,9 @@ describe('helpers', () => {
     );
   });
 });
+
+describe('safeName controls', () => {
+  it('removes controls and DEL while keeping normal text', () => {
+    expect(safeName('a\u0000b\u001Bc\u007Fd')).toBe('abcd');
+  });
+});

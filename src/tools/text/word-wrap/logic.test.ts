@@ -174,3 +174,9 @@ describe('messages', () => {
     expect(s.overflow(2, 40)).toContain('2 lines still run past 40 columns');
   });
 });
+
+describe('graphemes controls', () => {
+  it('keeps control and normal ASCII characters when breaking long words', () => {
+    expect(wrap('a\u0000bcd', { width: 3, breakLongWords: true })).toBe('a\u0000b\ncd');
+  });
+});

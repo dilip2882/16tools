@@ -149,6 +149,7 @@ describe('archiveFileName', () => {
 
   it('removes characters that are not allowed in file names', () => {
     expect(archiveFileName('q3/report: "final"?')).toBe('q3-report- -final--.zip');
+    expect(archiveFileName('a\u0000b\u001Fc.zip')).toBe('a-b-c.zip');
     expect(archiveFileName('..hidden')).toBe('hidden.zip');
     expect(archiveFileName('trailing. ')).toBe('trailing.zip');
     expect(archiveFileName('x'.repeat(300))).toHaveLength(124);
@@ -173,6 +174,7 @@ describe('sanitizeEntryName', () => {
     expect(sanitizeEntryName('C:relative.txt')).toBe('relative.txt');
     expect(sanitizeEntryName('a/./b/../c.txt')).toBe('a/b/c.txt');
     expect(sanitizeEntryName('bad\x00name\nline.txt')).toBe('badnameline.txt');
+    expect(sanitizeEntryName('a\u007Fb\u0085c.txt')).toBe('abc.txt');
     expect(sanitizeEntryName('dir/__proto__/x.txt')).toBe('dir/__proto__ (renamed)/x.txt');
     expect(sanitizeEntryName('../../')).toBe('file');
     expect(sanitizeEntryName('C:\\..')).toBe('file');

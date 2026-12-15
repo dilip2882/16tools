@@ -276,3 +276,10 @@ describe('markdownFileName', () => {
     expect(markdownFileName('Résumé 2024.pdf')).toBe('Résumé 2024.md');
   });
 });
+
+describe('cleanText controls', () => {
+  it('drops DEL and keeps normal letters', () => {
+    const pages: PdfTextPage[] = [{ number: 1, runs: [run('a\u007Fb', 700)] }];
+    expect(documentSections(pages, all)).toEqual([[{ kind: 'paragraph', text: 'ab' }]]);
+  });
+});

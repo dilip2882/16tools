@@ -243,3 +243,10 @@ describe('describeResult', () => {
     expect(describeResult(await toAscii('münchen.de')).tone).toBe('ok');
   });
 });
+
+describe('ASCII fast path', () => {
+  it('handles control characters and normal ASCII labels', async () => {
+    expect((await toAscii('a\u0000b.example')).output).toBe('a\u0000b.example');
+    expect((await toAscii('plain.example')).output).toBe('plain.example');
+  });
+});

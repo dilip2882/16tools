@@ -320,3 +320,11 @@ describe('errors', () => {
     expect(checkComment('👍'.repeat(200))).toHaveLength(400);
   });
 });
+
+describe('checkComment controls', () => {
+  it('rejects NUL and DEL and accepts normal text', () => {
+    expect(() => checkComment('a\u0000b')).toThrow(ToolError);
+    expect(() => checkComment('a\u007Fb')).toThrow(ToolError);
+    expect(checkComment('normal comment')).toBe('normal comment');
+  });
+});

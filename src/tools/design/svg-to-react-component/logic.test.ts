@@ -208,3 +208,14 @@ describe('componentFilename', () => {
     expect(componentFilename({ name: 'bell', language: 'jsx' })).toBe('Icon.jsx');
   });
 });
+
+describe('control characters in links', () => {
+  it('blocks javascript links with controls and keeps normal links', () => {
+    const { output } = svgToComponent(
+      '<svg viewBox="0 0 1 1"><a href="java\tscript:alert(1)"><text>hi</text></a><a href="https://example.com"><text>ok</text></a></svg>',
+      plain,
+    );
+    expect(output).not.toContain('javascript');
+    expect(output).toContain('https://example.com');
+  });
+});

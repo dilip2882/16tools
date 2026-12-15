@@ -10,7 +10,7 @@ export const MAX_NAME_LENGTH = 180;
  * other invisible format characters, and the line and paragraph separators.
  */
 const INVISIBLE =
-  /[\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB]/g;
+  /[\p{Cc}\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF\uFFF9-\uFFFB]/gu;
 /** Characters Windows refuses in a name; also the two path separators. */
 const FORBIDDEN = /[<>:"/\\|?*]/g;
 /** Names Windows reserves for devices, with or without an extension. */

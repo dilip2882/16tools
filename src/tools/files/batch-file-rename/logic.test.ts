@@ -346,3 +346,11 @@ describe('hostile and Unicode input', () => {
     expect(nameProblem('CONSOLE.txt')).toBeNull();
   });
 });
+
+describe('control characters in names', () => {
+  it('flags controls and accepts normal names', () => {
+    expect(nameProblem('a\u0000b.txt')).toBe(s.problemCharacters('U+0000'));
+    expect(nameProblem('a\u007Fb.txt')).toBe(s.problemCharacters('U+007F'));
+    expect(nameProblem('normal-name.txt')).toBeNull();
+  });
+});

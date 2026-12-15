@@ -83,7 +83,7 @@ export function entryNames(names: readonly string[]): string[] {
     names.map((name) => {
       const flat = name
         .replaceAll(/[\\/]+/g, '_')
-        .replaceAll(/[\u0000-\u001F\u007F-\u009F]/g, '_')
+        .replaceAll(/\p{Cc}/gu, '_')
         .replace(/^\.+$/, '_');
       return flat || code`file`;
     }),

@@ -110,7 +110,7 @@ describe('plain ASCII', () => {
     const accented = await makeBanner('Ä', options({ font: 'letter' }));
     expect(accented.missing).toEqual([]);
     expect(accented.art).toContain('Ä');
-    expect((await makeBanner('äß─', options({ font: 'letter' }))).art).toMatch(/[^\x00-\x7F]/);
+    expect((await makeBanner('äß─', options({ font: 'letter' }))).art).toMatch(/\P{ASCII}/u);
   });
 });
 
@@ -367,5 +367,12 @@ describe('describeChar and columnsOf', () => {
     expect(columnsOf('▄▄█')).toBe(3);
     expect(columnsOf('⣇⣸')).toBe(2);
     expect(columnsOf('')).toBe(0);
+  });
+});
+
+describe('non-ASCII regex', () => {
+  it('rejects control and normal ASCII, matches non-ASCII', () => {
+    expect(/\P{ASCII}/u.test('\u0000abc')).toBe(false);
+    expect(/\P{ASCII}/u.test('Ä')).toBe(true);
   });
 });

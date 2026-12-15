@@ -109,3 +109,11 @@ describe('code words to text', () => {
     expect(performance.now() - start).toBeLessThan(5000);
   });
 });
+
+describe('encodeNato controls', () => {
+  it('keeps control characters as written and still spells letters', () => {
+    const result = encodeNato('a\u0007b');
+    expect(result.output).toBe('Alfa \u0007 Bravo');
+    expect(result.kept).toEqual(['\u0007']);
+  });
+});

@@ -171,6 +171,13 @@ describe('archiveFileName', () => {
 });
 
 describe('entryNames', () => {
+  it('replaces controls, DEL and C1 while keeping normal names', () => {
+    expect(entryNames(['a\u0000b\u007Fc\u0085d.txt', 'plain.txt'])).toEqual([
+      'a_b_c_d.txt',
+      'plain.txt',
+    ]);
+  });
+
   it('numbers duplicate names instead of overwriting', () => {
     expect(entryNames(['a.txt', 'a.txt', 'A.TXT', 'b.txt'])).toEqual([
       'a.txt',

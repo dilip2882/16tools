@@ -73,7 +73,7 @@ export function cleanStampText(text: string): string {
   const stripped = text
     .normalize('NFC')
     .replaceAll(/[\u200B\u2060\uFEFF\u00AD]/g, '')
-    .replaceAll(/[\u0000-\u001F\u007F-\u009F\u2028\u2029]/g, ' ');
+    .replaceAll(/[\p{Cc}\u2028\u2029]/gu, ' ');
   return cleanJoiners(stripped).trim();
 }
 

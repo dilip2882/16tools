@@ -37,7 +37,7 @@ export function archiveFileName(input: string): string {
  * as an entry or segment name.
  */
 export function sanitizeEntryName(name: string): string {
-  const normalized = name.replaceAll(/[\u0000-\u001F\u007F-\u009F]/g, '').replaceAll('\\', '/');
+  const normalized = name.replaceAll(/\p{Cc}/gu, '').replaceAll('\\', '/');
   const segments: string[] = [];
   for (let part of normalized.split('/')) {
     if (segments.length === 0) part = part.replace(/^[a-zA-Z]:+/, '');

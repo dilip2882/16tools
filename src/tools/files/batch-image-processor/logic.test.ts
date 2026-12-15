@@ -132,6 +132,7 @@ describe('formats and names', () => {
   it('makes a safe archive name', () => {
     expect(archiveName('  my photos ')).toBe('my photos.zip');
     expect(archiveName('a/b:c.zip')).toBe('a-b-c.zip');
+    expect(archiveName('a\u0000b:c.zip')).toBe('a-b-c.zip');
     expect(archiveName('...')).toBe('processed-images.zip');
     expect(archiveName('')).toBe('processed-images.zip');
   });

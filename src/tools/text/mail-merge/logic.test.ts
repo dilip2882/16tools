@@ -176,3 +176,9 @@ describe('combine', () => {
     expect(combine([], 'page')).toBe('');
   });
 });
+
+describe('safeFileName controls', () => {
+  it('replaces NUL and DEL with hyphens and keeps normal text', () => {
+    expect(safeFileName('a\u0000b\u007Fc', 1)).toBe('a-b-c.txt');
+  });
+});

@@ -266,6 +266,7 @@ describe('names', () => {
   it('keeps only a safe last segment of a stored name', () => {
     expect(gzipStoredName(header('../../etc/passwd'))).toBe('passwd');
     expect(gzipStoredName(header('C:\\x\\a\u0007b.txt'))).toBe('ab.txt');
+    expect(gzipStoredName(header('a\u001Bb\u007Fc.txt'))).toBe('abc.txt');
     expect(gzipStoredName(header('..'))).toBeNull();
     expect(gzipStoredName(utf8('plain'))).toBeNull();
   });

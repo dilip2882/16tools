@@ -181,7 +181,7 @@ const PYTHON_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD',
 
 function pythonBytes(text: string): string {
   // requests sends a str body as Latin-1, which fails on anything else.
-  return /[^\x00-\x7F]/.test(text) ? code`${quoteJs(text)}.encode('utf-8')` : quoteJs(text);
+  return /\P{ASCII}/u.test(text) ? code`${quoteJs(text)}.encode('utf-8')` : quoteJs(text);
 }
 
 export function emitPython(request: CurlRequest): EmitResult {

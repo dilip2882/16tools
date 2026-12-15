@@ -119,6 +119,7 @@ describe('names', () => {
 
   it('keeps a chosen name but strips path separators and control characters', () => {
     expect(fileName('upload-test.dat', 1, 'MB', 'zeros')).toBe('upload-test.dat');
+    expect(fileName('a\u001Bb.txt', 1, 'MB', 'zeros')).toBe('ab.txt');
     expect(fileName('../../etc/pass\u0000wd', 1, 'MB', 'zeros')).toBe('....etcpasswd');
     expect(fileName('résumé 📄.txt', 1, 'MB', 'text')).toBe('résumé 📄.txt');
   });

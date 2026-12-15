@@ -50,7 +50,7 @@ function isWide(cp: number): boolean {
 
 /** How many columns a monospaced font gives the text, so padded tables line up. */
 export function displayWidth(text: string): number {
-  if (/^[\x00-\x7F]*$/.test(text)) return text.length;
+  if (/^\p{ASCII}*$/u.test(text)) return text.length;
   let width = 0;
   for (const cluster of graphemes(text)) {
     const cp = cluster.codePointAt(0) ?? 0;

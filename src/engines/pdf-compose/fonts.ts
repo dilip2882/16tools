@@ -76,7 +76,7 @@ const COMPLEX_SCRIPTS: readonly [name: string, pattern: RegExp][] = [
   [s.scriptSyriac, /[܀-ݏࡠ-࡯]/u],
   [s.scriptThaana, /[ހ-޿]/u],
   [s.scriptNKo, /[߀-߿]/u],
-  [s.scriptDevanagari, /[ऀ-ॿ꣠-ꣿ]/u],
+  [s.scriptDevanagari, /(?:[\u0900-\u097F]|[\uA8E0-\uA8FF])/u],
   [s.scriptBengali, /[ঀ-৿]/u],
   [s.scriptGurmukhi, /[਀-੿]/u],
   [s.scriptGujarati, /[઀-૿]/u],

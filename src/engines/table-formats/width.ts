@@ -5,7 +5,7 @@
  */
 
 const PICTOGRAPHIC = /\p{Extended_Pictographic}/u;
-const ZERO_WIDTH = /^[\p{M}​-‏⁠﻿︀-️]$/u;
+const ZERO_WIDTH = /^(?:\p{M}|[\u200B-\u200F]|\u2060|\uFEFF|[\uFE00-\uFE0F])$/u;
 
 function isWide(code: number): boolean {
   return (

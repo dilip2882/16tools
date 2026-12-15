@@ -306,3 +306,9 @@ describe('excerptAt', () => {
     expect(piece.endsWith('…')).toBe(true);
   });
 });
+
+describe('excerptAt controls', () => {
+  it('replaces control characters and keeps normal ones', () => {
+    expect(excerptAt('a\u0000b\u001Bc\u007Fd', 1)).toBe('a\uFFFDb\uFFFDc\uFFFDd');
+  });
+});

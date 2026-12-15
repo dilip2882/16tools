@@ -7,7 +7,7 @@ import type { Options } from './options';
  * The enclosing marks of U+20DD to U+20E4 are skipped: they make keycap and enclosed emoji.
  */
 const ACCENT =
-  /[\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20DC\u20E1\u20E5-\u20FF\uFE20-\uFE2F]/gu;
+  /(?:[\u0300-\u036F]|[\u1AB0-\u1AFF]|[\u1DC0-\u1DFF]|[\u20D0-\u20DC]|\u20E1|[\u20E5-\u20FF]|[\uFE20-\uFE2F])/gu;
 // Arabic maddah and hamza (U+0653-U+0655) are left out: \u0623, \u0624, \u0626 and \u0622 are letters of their own.
 const VOWEL_MARK =
   /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u064B-\u0652\u0656-\u065F\u0670]/gu;

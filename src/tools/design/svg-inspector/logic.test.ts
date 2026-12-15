@@ -282,3 +282,14 @@ describe('reportReadout', () => {
     expect(notes).toContain(s.moreFindings(20));
   });
 });
+
+describe('control characters in URLs', () => {
+  it('ignores controls inside schemes and data URL medias, and keeps normal URLs', async () => {
+    const script = await analyzeSvg(`<svg ${NS}><a href="java\u0000script:alert(1)"/></svg>`);
+    expect(kinds(script.findings)).toContain('scriptUrl');
+    const html = await analyzeSvg(`<svg ${NS}><a href="data:text/\u0000html,&lt;script&gt;"/></svg>`);
+    expect(kinds(html.findings)).toContain('htmlUrl');
+    const normal = await analyzeSvg(`<svg ${NS}><a href="https://example.com/a"/></svg>`);
+    expect(kinds(normal.findings)).toContain('link');
+  });
+});

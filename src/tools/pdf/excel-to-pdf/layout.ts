@@ -193,7 +193,8 @@ interface Measured {
 }
 
 /** Scripts that need shaping, tested with one quick pattern before the named ones. */
-const MAYBE_COMPLEX = /[֐-ࣿऀ-෿฀-࿿က-႟ក-᢯ᬀ-᭿꣠-ꣿꦀ-꧟ꩠ-ꩿיִ-﻾]/u;
+const MAYBE_COMPLEX =
+  /(?:[\u0590-\u08FF]|[\u0900-\u0DFF]|[\u0E00-\u0FFF]|[\u1000-\u109F]|[\u1780-\u18AF]|[\u1B00-\u1B7F]|[\uA8E0-\uA8FF]|[\uA980-\uA9DF]|[\uAA60-\uAA7F]|[\uFB1D-\uFEFE])/u;
 
 function cellRef(table: Table, row: TableRow, column: number): string {
   const name = table.columnNames[column] ?? String(column + 1);

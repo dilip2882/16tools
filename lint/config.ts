@@ -13,6 +13,56 @@ const UI_CODE = ["src/routes/**", "src/components/**", "src/tools/**", "src/ui/*
 const FEATURE_CODE = ["src/routes/**", "src/components/**", "src/tools/**"];
 
 /**
+ * Sanitisers that match control characters on purpose: file names, XML 1.0 text, PDF strings,
+ * terminal escapes, binary sniffing. Their regex literals name the exact ranges, which reads better
+ * than building the pattern from char codes (reviewed 2026-12-15). Exact C0/C1 or ASCII sets use
+ * \p{Cc} / \p{ASCII} instead and need no entry here.
+ */
+const CONTROL_CHARACTER_FILTERS = [
+  "src/engines/json-tree/index.ts",
+  "src/engines/media-container/bytes.ts",
+  "src/engines/pdf-compose/fonts.ts",
+  "src/engines/pdf-inspect/icc.ts",
+  "src/engines/xml-json/index.ts",
+  "src/tools/code/code-to-image/logic.test.ts",
+  "src/tools/code/code-to-image/logic.ts",
+  "src/tools/code/git-branch-name-generator/logic.ts",
+  "src/tools/code/html-validator/logic.ts",
+  "src/tools/code/string-escaper/logic.ts",
+  "src/tools/data/csv-splitter/logic.ts",
+  "src/tools/data/xlsx-to-csv/logic.ts",
+  "src/tools/design/svg-inspector/logic.ts",
+  "src/tools/design/svg-to-react-component/logic.ts",
+  "src/tools/files/batch-file-rename/logic.ts",
+  "src/tools/files/batch-image-processor/logic.ts",
+  "src/tools/files/docx-viewer/logic.ts",
+  "src/tools/files/dummy-file-generator/logic.ts",
+  "src/tools/files/encrypted-zip-creator/logic.ts",
+  "src/tools/files/gzip-tool/logic.ts",
+  "src/tools/files/notebook-viewer/logic.ts",
+  "src/tools/files/zip-maker/logic.ts",
+  "src/tools/image/base64-to-image/logic.ts",
+  "src/tools/image/placeholder-image-generator/logic.ts",
+  "src/tools/pdf/excel-to-pdf/layout.test.ts",
+  "src/tools/pdf/pdf-annotations-exporter/logic.ts",
+  "src/tools/pdf/pdf-attachment-extractor/logic.ts",
+  "src/tools/pdf/pdf-bookmarks-editor/logic.ts",
+  "src/tools/pdf/pdf-editor/logic.ts",
+  "src/tools/pdf/pdf-to-docx/logic.test.ts",
+  "src/tools/pdf/pdf-to-docx/structure.ts",
+  "src/tools/pdf/pdf-to-epub/epub.test.ts",
+  "src/tools/pdf/pdf-to-epub/logic.ts",
+  "src/tools/pdf/pdf-to-html/logic.ts",
+  "src/tools/pdf/pdf-to-markdown/logic.ts",
+  "src/tools/pdf/split-pdf-by-bookmarks/logic.ts",
+  "src/tools/security/encrypt-file/logic.ts",
+  "src/tools/security/key-pair-generator/logic.ts",
+  "src/tools/text/epub-to-text/logic.ts",
+  "src/tools/text/mail-merge/logic.ts",
+  "src/tools/text/text-cleaner/logic.ts",
+];
+
+/**
  * Folders where "shape" is the domain word: drawn and clip shapes, PowerPoint and DOCX shapes, crop
  * and frame shapes, tile and word-cloud shapes. `no-shape-in-symbol-names` targets "shape" meaning
  * the structure of data, which these folders do not use it for (reviewed 2026-12-15).
@@ -172,6 +222,10 @@ export const lintConfig = {
         "vite.config.ts",
       ],
       rules: { "eslint/no-console": "off" },
+    },
+    {
+      files: CONTROL_CHARACTER_FILTERS,
+      rules: { "eslint/no-control-regex": "off" },
     },
     {
       files: GEOMETRY_DOMAIN_FOLDERS,

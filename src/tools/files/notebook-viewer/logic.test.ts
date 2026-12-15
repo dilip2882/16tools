@@ -274,3 +274,10 @@ describe('helpers', () => {
     ]);
   });
 });
+
+describe('stripAnsi controls', () => {
+  it('removes an OSC sequence and leaves normal text alone', () => {
+    expect(stripAnsi('a\u001B]0;title\u0007b')).toBe('ab');
+    expect(stripAnsi('plain text')).toBe('plain text');
+  });
+});

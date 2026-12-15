@@ -2173,3 +2173,9 @@ describe('from an edit to the saved file', () => {
     expect(Math.abs(typed.angle)).toBeLessThan(1e-6);
   });
 });
+
+describe('cleanText controls', () => {
+  it('drops ESC and keeps normal text', () => {
+    expect(cleanText('a\u001Bb')).toBe('ab');
+  });
+});

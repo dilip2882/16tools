@@ -149,3 +149,11 @@ describe('hostile and large input', () => {
     expect(result.overLimit).toBe(49_970);
   });
 });
+
+describe('hashtagBody controls and emoji parts', () => {
+  it('splits on controls and drops joiners, keycaps and modifiers', () => {
+    expect(hashtagBody('a\u0000b', 'camel')).toBe('AB');
+    expect(hashtagBody('a\u200D\u20E3b', 'camel')).toBe('AB');
+    expect(hashtagBody('sun\u{1F3FB}fun', 'camel')).toBe('SunFun');
+  });
+});

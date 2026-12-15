@@ -154,3 +154,11 @@ describe('testUrl', () => {
     expect(testUrl(odd, '__proto__', '/x').allowed).toBe(false);
   });
 });
+
+describe('encodeNonAscii controls', () => {
+  it('keeps control and normal ASCII, and encodes non-ASCII', () => {
+    expect(pathMatches('/a\u0000b', '/a\u0000b')).toBe(true);
+    expect(pathMatches('/café/\u0000x', '/caf%C3%A9/\u0000x')).toBe(true);
+    expect(pathMatches('/plain', '/plain')).toBe(true);
+  });
+});

@@ -170,3 +170,12 @@ describe('names and titles', () => {
     expect(documentTitle('', '.pdf')).toBe('document');
   });
 });
+
+describe('cleanText controls', () => {
+  it('drops DEL and keeps normal letters', () => {
+    const sections = documentSections([{ number: 1, runs: [run('a\u007Fb', 700)] }], {
+      headings: true,
+    });
+    expect(sections[0]).toEqual([{ kind: 'paragraph', text: 'ab' }]);
+  });
+});

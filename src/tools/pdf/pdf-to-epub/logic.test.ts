@@ -564,3 +564,9 @@ describe('copy', () => {
     }
   });
 });
+
+describe('cleanText controls', () => {
+  it('drops DEL and C1 while keeping letters', () => {
+    expect(cleanText('a\u007Fb\u009Fc')).toBe('abc');
+  });
+});
