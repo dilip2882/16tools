@@ -91,7 +91,7 @@ export function ToolPage({ data }: { data: ToolPageData }) {
       </section>
 
       <div className="mt-12 grid gap-10 border-t border-border pt-10 lg:grid-cols-[minmax(0,1fr)_18.5rem] lg:gap-14">
-        <article className="max-w-3xl text-[16px] leading-[1.7] text-muted-foreground">
+        <article className="max-w-3xl text-[16px] leading-[1.7] [overflow-wrap:anywhere] text-muted-foreground">
           <div className="flex flex-col gap-4">
             {paragraphs(tool.intro).map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>

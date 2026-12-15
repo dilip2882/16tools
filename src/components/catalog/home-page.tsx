@@ -20,7 +20,7 @@ export function HomePage({ data }: { data: HomeData }) {
   return (
     <main>
       <section
-        className={`${container} grid gap-8 pt-10 pb-8 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:items-center lg:gap-12`}
+        className={`${container} grid gap-8 pt-10 pb-8 sm:pt-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)] xl:items-center xl:gap-12`}
       >
         <div>
           <p className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
