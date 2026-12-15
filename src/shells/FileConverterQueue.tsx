@@ -146,29 +146,8 @@ function OutputList({ outputs, thumbnails }: { outputs: OutputFile[]; thumbnails
   );
 }
 
-export default function FileConverterQueue({
-  items,
-  combined,
-  combineMode,
-  running,
-  minFiles,
-  thumbnails,
-  actionLabel = s.action,
-  zipName,
-  optionsChanged,
-  batch,
-  stopped,
-  startedWithFocus,
-  onStartedWithFocus,
-  onClear,
-  onMove,
-  onRemove,
-  onRetryItem,
-  onRun,
-  onCancel,
-  computeHeadline,
-  next,
-}: FileConverterQueueProps) {
+export default function FileConverterQueue(props: FileConverterQueueProps) {
+  const actionLabel = props.actionLabel ?? s.action;
   // One ref for the queue: its rows slide and fade as the list changes, and
   // the result bar finds the row with a problem through it.
   const queue = useListMotion<HTMLUListElement>();
@@ -181,34 +160,34 @@ export default function FileConverterQueue({
     row?.focus({ preventScroll: true });
   }
 
-  const allOutputs = combineMode ? combined.outputs : items.flatMap((item) => item.outputs);
-  const doneItems = items.filter((item) => item.status === 'done');
-  const canRun = items.length >= minFiles && !running;
+  const allOutputs = props.combineMode ? props.combined.outputs : props.items.flatMap((item) => item.outputs);
+  const doneItems = props.items.filter((item) => item.status === 'done');
+  const canRun = props.items.length >= props.minFiles && !props.running;
   // Ctrl or Command with Enter runs the tool from anywhere in it.
   const runKeys = useRunShortcut(
     canRun
       ? () => {
-          onStartedWithFocus(false);
-          onRun();
+          props.onStartedWithFocus(false);
+          props.onRun();
         }
       : undefined,
   );
 
   // What the result bar says. It appears when a run starts and stays while
   // there is something to save, or a failure to explain.
-  const failedCount = items.filter((item) => item.status === 'error').length;
-  const waitingCount = items.filter((item) => item.status === 'idle').length;
-  const combineFailed = combineMode && combined.status === 'error';
-  const showBar = running || allOutputs.length > 0 || combineFailed;
-  const barStatus: ResultBarStatus = running
+  const failedCount = props.items.filter((item) => item.status === 'error').length;
+  const waitingCount = props.items.filter((item) => item.status === 'idle').length;
+  const combineFailed = props.combineMode && props.combined.status === 'error';
+  const showBar = props.running || allOutputs.length > 0 || combineFailed;
+  const barStatus: ResultBarStatus = props.running
     ? 'working'
     : combineFailed
       ? 'failed'
-      : optionsChanged
+      : props.optionsChanged
         ? 'stale'
-        : combineMode
+        : props.combineMode
           ? 'done'
-          : stopped && waitingCount > 0
+          : props.stopped && waitingCount > 0
             ? 'stopped'
             : failedCount > 0
               ? 'partial'
@@ -225,8 +204,8 @@ export default function FileConverterQueue({
     if (had && !showBar && focusIsLost()) runButton.current?.focus();
   }, [showBar]);
 
-  const notRunYet = !combineMode && !optionsChanged && barStatus === 'stale';
-  const working = items.find((item) => item.status === 'working');
+  const notRunYet = !props.combineMode && !props.optionsChanged && barStatus === 'stale';
+  const working = props.items.find((item) => item.status === 'working');
   const story = sizeStory(
     doneItems.map((item) => ({
       input: item.file,
@@ -247,27 +226,27 @@ export default function FileConverterQueue({
 
   // The shell's own words for what was made, and the tool's in their place
   // where it has better ones for a run that finished whole.
-  const isStopped = !combineMode && stopped && waitingCount > 0;
-  const isPartial = !combineMode && !isStopped && failedCount > 0;
-  const ownHeadline = combineMode
-    ? s.madeFrom(combined.outputs.length, items.length)
+  const isStopped = !props.combineMode && props.stopped && waitingCount > 0;
+  const isPartial = !props.combineMode && !isStopped && failedCount > 0;
+  const ownHeadline = props.combineMode
+    ? s.madeFrom(props.combined.outputs.length, props.items.length)
     : isStopped
-      ? s.stopped(doneItems.length, items.length)
+      ? s.stopped(doneItems.length, props.items.length)
       : isPartial
-        ? s.partlyDone(doneItems.length, items.length)
+        ? s.partlyDone(doneItems.length, props.items.length)
         : s.filesDone(doneItems.length);
-  const ownDetail = combineMode
-    ? combined.outputs.length > 1
-      ? formatBytes(totalSize(combined.outputs))
+  const ownDetail = props.combineMode
+    ? props.combined.outputs.length > 1
+      ? formatBytes(totalSize(props.combined.outputs))
       : undefined
     : isPartial
       ? s.failedCount(failedCount)
       : sizes;
-  const wholeRun = combineMode || (!isStopped && !isPartial);
+  const wholeRun = props.combineMode || (!isStopped && !isPartial);
   const told =
-    computeHeadline && allOutputs.length > 0 && wholeRun && (barStatus === 'done' || optionsChanged)
-      ? computeHeadline(
-          (combineMode ? items : doneItems).map((item) => item.file),
+    props.computeHeadline && allOutputs.length > 0 && wholeRun && (barStatus === 'done' || props.optionsChanged)
+      ? props.computeHeadline(
+          (props.combineMode ? props.items : doneItems).map((item) => item.file),
           allOutputs,
         )
       : null;
@@ -280,22 +259,22 @@ export default function FileConverterQueue({
   return (
     <>
       <Pane
-        title={combineMode ? s.filesInOrderTitle(items.length) : s.filesTitle(items.length)}
+        title={props.combineMode ? s.filesInOrderTitle(props.items.length) : s.filesTitle(props.items.length)}
         flush
         actions={
           <Button
             variant="ghost"
             size="sm"
             icon={<Trash2 aria-hidden="true" />}
-            disabled={running}
-            onClick={onClear}
+            disabled={props.running}
+            onClick={props.onClear}
           >
             {s.clear}
           </Button>
         }
       >
         <ul ref={queue} className="divide-y divide-line">
-          {items.map((item, index) => {
+          {props.items.map((item, index) => {
             const outputSize = totalSize(item.outputs);
             return (
               <li
@@ -307,7 +286,7 @@ export default function FileConverterQueue({
                 tabIndex={item.status === 'error' ? -1 : undefined}
               >
                 <div className="flex items-center gap-3">
-                  {thumbnails ? <Thumb blob={item.outputs[0]?.blob ?? item.file} /> : null}
+                  {props.thumbnails ? <Thumb blob={item.outputs[0]?.blob ?? item.file} /> : null}
                   <div className="min-w-0 flex-1">
                     <FileName name={item.file.name} className="text-sm font-medium text-ink" />
                     <p className="flex flex-wrap gap-x-2 font-mono text-xs text-ink-faint tabular">
@@ -352,27 +331,27 @@ export default function FileConverterQueue({
                     {item.status === 'error' ? (
                       <CircleAlert aria-hidden="true" className="mr-1 size-4 text-danger" />
                     ) : null}
-                    {combineMode ? (
+                    {props.combineMode ? (
                       <>
                         <IconButton
                           label={s.moveUp(item.file.name)}
                           icon={<ArrowUp aria-hidden="true" />}
-                          disabled={running || index === 0}
-                          onClick={() => onMove(index, -1)}
+                          disabled={props.running || index === 0}
+                          onClick={() => props.onMove(index, -1)}
                         />
                         <IconButton
                           label={s.moveDown(item.file.name)}
                           icon={<ArrowDown aria-hidden="true" />}
-                          disabled={running || index === items.length - 1}
-                          onClick={() => onMove(index, 1)}
+                          disabled={props.running || index === props.items.length - 1}
+                          onClick={() => props.onMove(index, 1)}
                         />
                       </>
                     ) : null}
                     <IconButton
                       label={s.remove(item.file.name)}
                       icon={<X aria-hidden="true" />}
-                      disabled={running}
-                      onClick={() => onRemove(item.id)}
+                      disabled={props.running}
+                      onClick={() => props.onRemove(item.id)}
                     />
                   </div>
                 </div>
@@ -388,7 +367,7 @@ export default function FileConverterQueue({
                 {item.status === 'error' ? (
                   <ErrorNotice
                     error={item.error}
-                    onRetry={running ? undefined : () => onRetryItem(item)}
+                    onRetry={props.running ? undefined : () => props.onRetryItem(item)}
                   />
                 ) : null}
                 {item.status === 'done' && item.outputs.length > 1 ? (
@@ -397,7 +376,7 @@ export default function FileConverterQueue({
                       {s.showFiles(item.outputs.length)}
                     </summary>
                     <div className="border-t border-line">
-                      <OutputList outputs={item.outputs} thumbnails={thumbnails} />
+                      <OutputList outputs={item.outputs} thumbnails={props.thumbnails} />
                     </div>
                   </details>
                 ) : null}
@@ -420,14 +399,14 @@ export default function FileConverterQueue({
             onClick={(event) => {
               // The button goes away while the work runs: if the keyboard was
               // on it, the result bar takes the focus over.
-              onStartedWithFocus(document.activeElement === event.currentTarget);
-              onRun();
+              props.onStartedWithFocus(document.activeElement === event.currentTarget);
+              props.onRun();
             }}
           >
             {actionLabel}
           </Button>
-          {combineMode && items.length < minFiles ? (
-            <p className="text-[13px] text-ink-faint">{s.needMore(minFiles)}</p>
+          {props.combineMode && props.items.length < props.minFiles ? (
+            <p className="text-[13px] text-ink-faint">{s.needMore(props.minFiles)}</p>
           ) : null}
         </div>
       ) : null}
@@ -439,34 +418,34 @@ export default function FileConverterQueue({
           headline={headline}
           detail={detail}
           outputs={allOutputs}
-          zipName={zipName}
-          listed={!combineMode}
+          zipName={props.zipName}
+          listed={!props.combineMode}
           progress={
-            combineMode
-              ? combined.progress
-              : batch && batch.of > 1
-                ? (batch.at - 1 + (working?.progress ?? 0)) / batch.of
+            props.combineMode
+              ? props.combined.progress
+              : props.batch && props.batch.of > 1
+                ? (props.batch.at - 1 + (working?.progress ?? 0)) / props.batch.of
                 : (working?.progress ?? null)
           }
           progressLabel={
-            combineMode
-              ? (combined.label ?? s.working)
-              : batch && batch.of > 1
-                ? s.workingOn(batch.at, batch.of)
+            props.combineMode
+              ? (props.combined.label ?? s.working)
+              : props.batch && props.batch.of > 1
+                ? s.workingOn(props.batch.at, props.batch.of)
                 : (working?.label ?? s.working)
           }
-          onCancel={onCancel}
-          error={combined.error}
-          onRunAgain={canRun ? onRun : undefined}
+          onCancel={props.onCancel}
+          error={props.combined.error}
+          onRunAgain={canRun ? props.onRun : undefined}
           runAgainLabel={notRunYet ? actionLabel : s.again(actionLabel)}
           runShortcut={runKeys}
           staleNote={notRunYet ? s.notRunYet(waitingCount) : undefined}
           onShowProblem={showProblem}
-          takeFocus={startedWithFocus}
-          next={next}
+          takeFocus={props.startedWithFocus}
+          next={props.next}
         >
-          {combineMode && combined.outputs.length > 1 ? (
-            <OutputList outputs={combined.outputs} thumbnails={thumbnails} />
+          {props.combineMode && props.combined.outputs.length > 1 ? (
+            <OutputList outputs={props.combined.outputs} thumbnails={props.thumbnails} />
           ) : null}
         </LazyResultBar>
       ) : null}

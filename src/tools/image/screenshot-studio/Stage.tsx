@@ -41,29 +41,17 @@ export interface StageProps {
  * The picture as it will be saved, at a size that fits the page. It is redrawn by the code that
  * draws the saved file, from the same numbers, so the two cannot differ.
  */
-export function Stage({
-  bitmap,
-  name,
-  layout,
-  backdrop,
-  bar,
-  redact,
-  marks,
-  metrics,
-  painter,
-  onError,
-  children,
-}: StageProps) {
+export function Stage(props: StageProps) {
   const well = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   /** The screenshot at stage size, made once per picture. */
   const shrunk = useRef<Shrunk | null>(null);
   const [room, setRoom] = useState<Size | null>(null);
 
-  const shown = room ? stageSize(layout.canvas, room) : null;
+  const shown = room ? stageSize(props.layout.canvas, room) : null;
   const shownWidth = shown?.width ?? 0;
   const shownHeight = shown?.height ?? 0;
-  const fail = useEffectEvent(onError);
+  const fail = useEffectEvent(props.onError);
 
   // The room the picture has: the well's width, and most of the window's height.
   useEffect(() => {
@@ -100,25 +88,25 @@ export function Stage({
         drawStudio(
           context,
           {
-            layout,
-            backdrop,
-            bar,
-            redact,
-            marks,
-            metrics,
-            screen: previewOf(bitmap, shrunk),
+            layout: props.layout,
+            backdrop: props.backdrop,
+            bar: props.bar,
+            redact: props.redact,
+            marks: props.marks,
+            metrics: props.metrics,
+            screen: previewOf(props.bitmap, shrunk),
             flatten: null,
           },
-          width / layout.canvas.width,
-          height / layout.canvas.height,
-          painter,
+          width / props.layout.canvas.width,
+          height / props.layout.canvas.height,
+          props.painter,
         );
       } catch (error) {
         fail(error);
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [bitmap, layout, backdrop, bar, redact, marks, metrics, painter, shownWidth, shownHeight]);
+  }, [props.bitmap, props.layout, props.backdrop, props.bar, props.redact, props.marks, props.metrics, props.painter, shownWidth, shownHeight]);
 
   // The canvases made here are this component's to release.
   useEffect(() => {
@@ -146,7 +134,7 @@ export function Stage({
             : // One frame, before the well has been measured.
               {
                 width: '100%',
-                aspectRatio: `${layout.canvas.width} / ${layout.canvas.height}`,
+                aspectRatio: `${props.layout.canvas.width} / ${props.layout.canvas.height}`,
                 visibility: 'hidden',
               }
         }
@@ -154,10 +142,10 @@ export function Stage({
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label={s.stageLabel(name, marks.length)}
+          aria-label={s.stageLabel(props.name, props.marks.length)}
           className="absolute inset-0 block size-full"
         />
-        {children}
+        {props.children}
       </div>
     </div>
   );

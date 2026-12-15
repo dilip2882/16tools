@@ -45,32 +45,26 @@ export interface NoticeProps {
 }
 
 /** An inline message: guidance, a warning, an error. */
-export function Notice({
-  tone = 'neutral',
-  title,
-  actions,
-  role,
-  className,
-  children,
-}: NoticeProps) {
+export function Notice(props: NoticeProps) {
+  const tone = props.tone ?? 'neutral';
   return (
     <div
-      role={role}
+      role={props.role}
       className={cx(
         'flex gap-2.5 rounded-md border px-3 py-2.5 text-sm',
         // A notice with a role is news: it arrives. Static guidance is simply there.
-        role && 'animate-fade',
+        props.role && 'animate-fade',
         TONE_STYLES[tone],
-        className,
+        props.className,
       )}
     >
       <ToneIcon tone={tone} />
       <div className="min-w-0 flex-1">
-        {title ? <p className="font-medium text-ink">{title}</p> : null}
-        {children ? (
-          <div className={cx('break-words text-ink-soft', title && 'mt-0.5')}>{children}</div>
+        {props.title ? <p className="font-medium text-ink">{props.title}</p> : null}
+        {props.children ? (
+          <div className={cx('break-words text-ink-soft', props.title && 'mt-0.5')}>{props.children}</div>
         ) : null}
-        {actions ? <div className="mt-2 flex flex-wrap gap-2">{actions}</div> : null}
+        {props.actions ? <div className="mt-2 flex flex-wrap gap-2">{props.actions}</div> : null}
       </div>
     </div>
   );

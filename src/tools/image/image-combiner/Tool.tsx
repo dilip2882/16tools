@@ -52,14 +52,7 @@ function Combiner({ fields }: { fields: typeof allFields }) {
       describe={describe}
       combine={async (files, options, { signal, progress }) => {
         const [
-          {
-            checkOutputSize,
-            decodeImage,
-            drawSmooth,
-            encodeCanvas,
-            maxCanvasPixels,
-            releaseCanvas,
-          },
+          imageCanvas,
           { context2d, createCanvas },
           { backgroundFor, outputName, outputType, planFor },
         ] = await Promise.all([
@@ -72,12 +65,12 @@ function Combiner({ fields }: { fields: typeof allFields }) {
         const sizes = [];
         for (const [index, file] of files.entries()) {
           progress((index / total) * 0.3, s.measuring(index + 1, total));
-          const image = await decodeImage(file, { signal });
+          const image = await imageCanvas.decodeImage(file, { signal });
           sizes.push({ width: image.width, height: image.height });
           image.close();
         }
         const plan = planFor(sizes, options);
-        checkOutputSize(plan, maxCanvasPixels());
+        imageCanvas.checkOutputSize(plan, imageCanvas.maxCanvasPixels());
         let canvas: CanvasLike | null = null;
         try {
           canvas = createCanvas(plan.width, plan.height);
@@ -91,22 +84,22 @@ function Combiner({ fields }: { fields: typeof allFields }) {
           context.imageSmoothingQuality = 'high';
           for (const [index, file] of files.entries()) {
             progress(0.3 + (index / total) * 0.6, s.drawing(index + 1, total));
-            const image = await decodeImage(file, { signal });
+            const image = await imageCanvas.decodeImage(file, { signal });
             const place = plan.placements[index]!;
             try {
               // Halves a large photo first, so it is not aliased in Firefox.
-              drawSmooth(context, image.bitmap, place.x, place.y, place.width, place.height);
+              imageCanvas.drawSmooth(context, image.bitmap, place.x, place.y, place.width, place.height);
             } finally {
               image.close();
             }
           }
           progress(0.9, s.saving);
           const type = outputType(options.format);
-          const blob = await encodeCanvas(canvas, { type, quality: options.quality });
+          const blob = await imageCanvas.encodeCanvas(canvas, { type, quality: options.quality });
           signal.throwIfAborted();
           return { name: outputName(options.layout, options.format), blob };
         } finally {
-          if (canvas) releaseCanvas(canvas);
+          if (canvas) imageCanvas.releaseCanvas(canvas);
         }
       }}
     />

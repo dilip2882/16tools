@@ -461,20 +461,19 @@ export async function writeDocx(
 ): Promise<Uint8Array<ArrayBuffer>> {
   if (model.textCharacters === 0) throw new ToolError(s.noText, { detail: s.noTextHelp });
   const docx = await import('docx');
-  const { Document, HeadingLevel, ImageRun, Packer, PageOrientation, Paragraph, TextRun } = docx;
   const width = clamp(model.pageWidth, MIN_PAGE_POINTS, MAX_PAGE_POINTS);
   const height = clamp(model.pageHeight, MIN_PAGE_POINTS, MAX_PAGE_POINTS);
   const margin = marginFor(width, height);
   const contentWidth = width - margin * 2;
   const contentHeight = height - margin * 2;
   const landscape = width > height;
-  const headingStyles = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3];
+  const headingStyles = [docx.HeadingLevel.HEADING_1, docx.HeadingLevel.HEADING_2, docx.HeadingLevel.HEADING_3];
   const body = model.bodySize > 0 ? clamp(model.bodySize, 6, 36) : 11;
 
   const paragraph = (block: ParagraphBlock) => {
     const heading = block.heading > 0 ? headingStyles[Math.min(3, block.heading) - 1] : undefined;
     const size = heading ? undefined : runSize(block.size, body);
-    return new Paragraph({
+    return new docx.Paragraph({
       heading,
       pageBreakBefore: block.pageBreak || undefined,
       bidirectional: block.rtl || undefined,
@@ -482,7 +481,7 @@ export async function writeDocx(
       indent: block.list === 'number' ? { left: 360, hanging: 360 } : undefined,
       children: block.spans.map(
         (span) =>
-          new TextRun({
+          new docx.TextRun({
             text: cleanText(span.text),
             bold: (span.bold && !heading) || undefined,
             italics: span.italic || undefined,
@@ -499,10 +498,10 @@ export async function writeDocx(
     if (!image || !(block.width > 0) || !(block.height > 0)) return [];
     const scale = Math.min(1, contentWidth / block.width, contentHeight / block.height);
     return [
-      new Paragraph({
+      new docx.Paragraph({
         pageBreakBefore: block.pageBreak || undefined,
         children: [
-          new ImageRun({
+          new docx.ImageRun({
             type: image.type,
             data: image.data,
             transformation: {
@@ -520,7 +519,7 @@ export async function writeDocx(
     ];
   });
 
-  const document = new Document({
+  const document = new docx.Document({
     title: cleanText(title),
     creator: '',
     lastModifiedBy: '',
@@ -533,7 +532,7 @@ export async function writeDocx(
               // With landscape set, the library swaps the two.
               width: Math.round((landscape ? height : width) * TWIPS_PER_POINT),
               height: Math.round((landscape ? width : height) * TWIPS_PER_POINT),
-              orientation: landscape ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT,
+              orientation: landscape ? docx.PageOrientation.LANDSCAPE : docx.PageOrientation.PORTRAIT,
             },
             margin: {
               top: Math.round(margin * TWIPS_PER_POINT),
@@ -543,9 +542,9 @@ export async function writeDocx(
             },
           },
         },
-        children: children.length > 0 ? children : [new Paragraph({})],
+        children: children.length > 0 ? children : [new docx.Paragraph({})],
       },
     ],
   });
-  return new Uint8Array(await Packer.toArrayBuffer(document));
+  return new Uint8Array(await docx.Packer.toArrayBuffer(document));
 }

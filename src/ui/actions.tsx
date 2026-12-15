@@ -32,15 +32,8 @@ export interface CopyButtonProps {
   className?: string;
 }
 
-export function CopyButton({
-  text,
-  label,
-  what,
-  variant,
-  size = 'sm',
-  disabled,
-  className,
-}: CopyButtonProps) {
+export function CopyButton(props: CopyButtonProps) {
+  const size = props.size ?? 'sm';
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -50,7 +43,7 @@ export function CopyButton({
   }, [copied]);
 
   async function onClick() {
-    const value = isFunction(text) ? text() : text;
+    const value = isFunction(props.text) ? props.text() : props.text;
     if (await copyText(value)) {
       setCopied(true);
       toast(s.copied, { tone: 'ok' });
@@ -60,30 +53,30 @@ export function CopyButton({
   }
 
   const icon = copied ? <DrawnCheck /> : <Copy aria-hidden="true" />;
-  if (!label) {
+  if (!props.label) {
     return (
       <IconButton
-        label={what ?? s.copy}
+        label={props.what ?? s.copy}
         icon={icon}
-        variant={variant ?? 'ghost'}
+        variant={props.variant ?? 'ghost'}
         size={size === 'sm' ? 'sm' : 'md'}
-        disabled={disabled}
+        disabled={props.disabled}
         onClick={onClick}
-        className={className}
+        className={props.className}
       />
     );
   }
   return (
     <Button
-      variant={variant ?? 'secondary'}
+      variant={props.variant ?? 'secondary'}
       size={size}
       icon={icon}
-      aria-label={nameWith(label, what)}
-      disabled={disabled}
+      aria-label={nameWith(props.label, props.what)}
+      disabled={props.disabled}
       onClick={onClick}
-      className={className}
+      className={props.className}
     >
-      {label}
+      {props.label}
     </Button>
   );
 }
@@ -104,52 +97,44 @@ export interface DownloadButtonProps {
   className?: string;
 }
 
-export function DownloadButton({
-  filename,
-  content,
-  type = 'text/plain',
-  label,
-  what,
-  variant,
-  size = 'sm',
-  disabled,
-  className,
-}: DownloadButtonProps) {
+export function DownloadButton(props: DownloadButtonProps) {
+  const type = props.type ?? 'text/plain';
+  const size = props.size ?? 'sm';
   async function onClick() {
     try {
-      const value = isFunction(content) ? await content() : content;
-      if (isString(value)) downloadText(value, filename, type);
-      else downloadBlob(value, filename);
+      const value = isFunction(props.content) ? await props.content() : props.content;
+      if (isString(value)) downloadText(value, props.filename, type);
+      else downloadBlob(value, props.filename);
     } catch {
       toast(s.downloadFailed, { tone: 'danger' });
     }
   }
 
   const icon = <Download aria-hidden="true" />;
-  if (!label) {
+  if (!props.label) {
     return (
       <IconButton
-        label={what ?? s.download(filename)}
+        label={props.what ?? s.download(props.filename)}
         icon={icon}
-        variant={variant ?? 'ghost'}
+        variant={props.variant ?? 'ghost'}
         size={size === 'sm' ? 'sm' : 'md'}
-        disabled={disabled}
+        disabled={props.disabled}
         onClick={onClick}
-        className={className}
+        className={props.className}
       />
     );
   }
   return (
     <Button
-      variant={variant ?? 'secondary'}
+      variant={props.variant ?? 'secondary'}
       size={size}
       icon={icon}
-      aria-label={nameWith(label, what)}
-      disabled={disabled}
+      aria-label={nameWith(props.label, props.what)}
+      disabled={props.disabled}
       onClick={onClick}
-      className={className}
+      className={props.className}
     >
-      {label}
+      {props.label}
     </Button>
   );
 }

@@ -52,7 +52,14 @@ type PositionProps = Omit<
  * then holds a number in range; Escape puts back the value in use. A step
  * with the arrow keys is applied at once, kept in range.
  */
-function PositionInput({ value, min, max, outside, onCommit, className, ...rest }: PositionProps) {
+function omit<T extends NonNullable<unknown>, K extends keyof T>(object: T, ...keys: K[]): Omit<T, K> {
+  const copy = { ...object };
+  for (const key of keys) Reflect.deleteProperty(copy, key);
+  return copy;
+}
+
+function PositionInput(props: PositionProps) {
+  const rest = omit(props, 'value', 'min', 'max', 'outside', 'onCommit', 'className');
   const [typed, setTyped] = useState<number | null>(null);
   const [refused, setRefused] = useState(false);
   const stepping = useRef(false);
@@ -62,15 +69,15 @@ function PositionInput({ value, min, max, outside, onCommit, className, ...rest 
     setTyped(null);
     // Empty or not a number: the field goes back to the value in use.
     if (pending === null || parsed.kind !== 'number') return;
-    if (parsed.value < min || parsed.value > max) {
+    if (parsed.value < props.min || parsed.value > props.max) {
       setRefused(true);
       return;
     }
-    onCommit(parsed.value);
+    props.onCommit(parsed.value);
   };
   return (
     <div
-      className={className}
+      className={props.className}
       onKeyDownCapture={(event) => {
         stepping.current = event.key === 'ArrowUp' || event.key === 'ArrowDown';
         if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
@@ -87,16 +94,16 @@ function PositionInput({ value, min, max, outside, onCommit, className, ...rest 
     >
       <NumberInput
         {...rest}
-        min={min}
-        max={max}
-        error={refused ? outside : undefined}
-        value={typed ?? value}
+        min={props.min}
+        max={props.max}
+        error={refused ? props.outside : undefined}
+        value={typed ?? props.value}
         onChange={(next) => {
           setRefused(false);
           if (stepping.current) {
             stepping.current = false;
             setTyped(null);
-            onCommit(next);
+            props.onCommit(next);
           } else {
             setTyped(next);
           }
@@ -117,15 +124,7 @@ const down = (v: number) => Math.floor(v * 10) / 10;
  * typed, stepped with the arrow keys or nudged with buttons. Every change
  * redraws the preview and the outline on the page.
  */
-export function TableCard({
-  page,
-  index,
-  state,
-  base,
-  rowsFor,
-  onChange,
-  onRemove,
-}: {
+export function TableCard(props: {
   page: PageResult;
   index: number;
   state: TableState;
@@ -134,19 +133,19 @@ export function TableCard({
   onChange: (table: Table) => void;
   onRemove: () => void;
 }) {
-  const { table } = state;
+  const { table } = props.state;
   const { grid } = table;
-  const { cells, rowLines } = cellsOf(page.lines, grid);
-  const setGrid = (next: Table['grid']) => onChange({ ...table, grid: next });
+  const { cells, rowLines } = cellsOf(props.page.lines, grid);
+  const setGrid = (next: Table['grid']) => props.onChange({ ...table, grid: next });
   // A removed guide takes its buttons with it; focus goes on to the add button.
   const addGuideRef = useRef<HTMLButtonElement>(null);
   const edgeRange = (edge: Edge): [number, number] => {
     const first = grid.columns[0] ?? grid.right;
     const last = grid.columns.at(-1) ?? grid.left;
     if (edge === 'left') return [0, down(first - MIN_CELL)];
-    if (edge === 'right') return [up(last + MIN_CELL), down(page.width)];
+    if (edge === 'right') return [up(last + MIN_CELL), down(props.page.width)];
     if (edge === 'top') return [0, down(grid.bottom - MIN_CELL)];
-    return [up(grid.top + MIN_CELL), down(page.height)];
+    return [up(grid.top + MIN_CELL), down(props.page.height)];
   };
   const guideRange = (column: number): [number, number] => [
     up((grid.columns[column - 1] ?? grid.left) + MIN_CELL),
@@ -156,17 +155,17 @@ export function TableCard({
   const shown = cells.slice(0, PREVIEW_ROWS);
   const header = table.header && cells.length > 1;
   let origin = s.aligned;
-  if (state.manual) origin = s.byHand;
+  if (props.state.manual) origin = s.byHand;
   else if (table.ruled) origin = s.ruled;
 
   return (
     <Pane
-      title={s.tableTitle(index, columns, cells.length)}
+      title={s.tableTitle(props.index, columns, cells.length)}
       actions={
         <>
           <DownloadButton
-            filename={tableFileName(base, page.number, index, 'csv')}
-            content={() => toCsv(rowsFor(cells))}
+            filename={tableFileName(props.base, props.page.number, props.index, 'csv')}
+            content={() => toCsv(props.rowsFor(cells))}
             type="text/csv;charset=utf-8"
           />
           <IconButton
@@ -174,7 +173,7 @@ export function TableCard({
             icon={<Trash2 aria-hidden="true" />}
             variant="ghost"
             size="sm"
-            onClick={onRemove}
+            onClick={props.onRemove}
           />
         </>
       }
@@ -187,21 +186,21 @@ export function TableCard({
       </div>
       {table.columnsFound ? (
         <Notice tone="warn" className="mx-3 mt-3">
-          {s.cutNote(index, table.columnsFound, MAX_COLUMNS + 1)}
+          {s.cutNote(props.index, table.columnsFound, MAX_COLUMNS + 1)}
         </Notice>
       ) : null}
       {/* What a change to the grid did, for someone who cannot see the preview redraw. */}
       <p role="status" className="sr-only">
-        {s.gridStatus(index, columns, cells.length, grid.columns.map(roundPoints))}
+        {s.gridStatus(props.index, columns, cells.length, grid.columns.map(roundPoints))}
       </p>
       <div
         className="m-3 max-h-[28rem] scrollbar-slim overflow-auto rounded-md border border-line"
         tabIndex={0}
         role="region"
-        aria-label={s.tableCaption(page.number, index)}
+        aria-label={s.tableCaption(props.page.number, props.index)}
       >
         <table className="w-full text-sm">
-          <caption className="sr-only">{s.tableCaption(page.number, index)}</caption>
+          <caption className="sr-only">{s.tableCaption(props.page.number, props.index)}</caption>
           <thead className="sticky top-0 bg-sunken text-left text-xs text-ink-soft">
             <tr>
               <th scope="col" className="px-2 py-1.5 font-medium">
@@ -292,7 +291,7 @@ export function TableCard({
                       : s.positionOutside(low, high)
                   }
                   value={roundPoints(grid[edge])}
-                  onCommit={(value) => setGrid(setEdge(grid, edge, value, page))}
+                  onCommit={(value) => setGrid(setEdge(grid, edge, value, props.page))}
                 />
               );
             })}

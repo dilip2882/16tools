@@ -266,38 +266,31 @@ export function pageRange(cursor: number, size: number, pageSize: number) {
 }
 
 /** The readout for one page: the dump with the selection marked, and the values at the cursor. */
-export function pageReadout({
-  bytes,
-  start,
-  size,
-  cursor,
-  selectionLength,
-  options,
-}: PageRequest): Readout {
-  if (size === 0) return { summary: { tone: 'neutral', text: s.emptyFile }, sections: [] };
-  const pageSize = Number(options.pageSize);
-  const columns = Number(options.columns);
-  const page = bytes.subarray(0, Math.min(pageSize, size - start));
-  const last = start + page.length - 1;
-  const atCursor = bytes.subarray(cursor - start, cursor - start + INSPECT_BYTES);
+export function pageReadout(props: PageRequest): Readout {
+  if (props.size === 0) return { summary: { tone: 'neutral', text: s.emptyFile }, sections: [] };
+  const pageSize = Number(props.options.pageSize);
+  const columns = Number(props.options.columns);
+  const page = props.bytes.subarray(0, Math.min(pageSize, props.size - props.start));
+  const last = props.start + page.length - 1;
+  const atCursor = props.bytes.subarray(props.cursor - props.start, props.cursor - props.start + INSPECT_BYTES);
   return {
     summary: {
       tone: 'info',
-      text: s.pageSummary(hexOffset(start, size), hexOffset(last, size), formatBytes(size)),
+      text: s.pageSummary(hexOffset(props.start, props.size), hexOffset(last, props.size), formatBytes(props.size)),
     },
     sections: [
       {
         kind: 'segments',
-        title: s.dump(hexOffset(start, size)),
-        segments: dumpSegments(page, start, size, columns, {
-          from: cursor,
-          length: Math.max(1, selectionLength),
+        title: s.dump(hexOffset(props.start, props.size)),
+        segments: dumpSegments(page, props.start, props.size, columns, {
+          from: props.cursor,
+          length: Math.max(1, props.selectionLength),
         }),
       },
       {
         kind: 'rows',
-        title: s.dataAt(hexOffset(cursor, size)),
-        rows: inspectValues(atCursor, options.endian === 'little'),
+        title: s.dataAt(hexOffset(props.cursor, props.size)),
+        rows: inspectValues(atCursor, props.options.endian === 'little'),
       },
     ],
   };

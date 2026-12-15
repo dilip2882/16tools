@@ -143,23 +143,18 @@ const NO_FIELDS: Fields = {};
  * Text over the tool's `limits.maxTextBytes` and a file over
  * `limits.maxInputBytes` are turned away with a message before `inspect` runs.
  */
-export function InspectorShell<F extends Fields = NoFields>({
-  inspect,
-  fields,
-  initialValues,
-  source = 'text',
-  input = {},
-  file: fileOptions = {},
-  resultTitle = s.resultTitle,
-  report = {},
-  emptyHint,
-  optionsPlacement = 'bar',
-  layout = 'split',
-  delayMs = 140,
-}: InspectorShellProps<F>) {
+export function InspectorShell<F extends Fields = NoFields>(props: InspectorShellProps<F>) {
+  const source = props.source ?? 'text';
+  const input = props.input ?? {};
+  const fileOptions = props.file ?? {};
+  const resultTitle = props.resultTitle ?? s.resultTitle;
+  const report = props.report ?? {};
+  const optionsPlacement = props.optionsPlacement ?? 'bar';
+  const layout = props.layout ?? 'split';
+  const delayMs = props.delayMs ?? 140;
   // SAFETY: a caller that omits fields uses the default F = NoFields; NO_FIELDS has that shape.
-  const definition = (fields ?? NO_FIELDS) as F;
-  const { values, set } = useFieldValues(definition, { initialValues });
+  const definition = (props.fields ?? NO_FIELDS) as F;
+  const { values, set } = useFieldValues(definition, { initialValues: props.initialValues });
   const runtime = useToolRuntime();
   const { checkText, checkFile, warnFile } = useInputLimits();
   const [text, setText] = useState('');
@@ -210,7 +205,7 @@ export function InspectorShell<F extends Fields = NoFields>({
     async (current, signal) => {
       if (!current.file && !current.text) return null;
       try {
-        return await inspect(
+        return await props.inspect(
           { text: current.file ? '' : current.text, file: current.file },
           current.values,
           {
@@ -240,7 +235,7 @@ export function InspectorShell<F extends Fields = NoFields>({
       : firstFigure
         ? s.headline(firstFigure.label, firstFigure.value)
         : s.reportReady;
-  const hasFields = Boolean(fields && Object.keys(fields).length > 0);
+  const hasFields = Boolean(props.fields && Object.keys(props.fields).length > 0);
   const inputLabel = input.label ?? s.inputLabel;
   const options = hasFields ? (
     <FieldsForm
@@ -459,7 +454,7 @@ export function InspectorShell<F extends Fields = NoFields>({
               ) : null
             ) : (
               <EmptyState icon={<ScanSearch aria-hidden="true" />} title={s.emptyTitle}>
-                {emptyHint ?? s.emptyHint}
+                {props.emptyHint ?? s.emptyHint}
               </EmptyState>
             )}
           </Pane>

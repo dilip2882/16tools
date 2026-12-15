@@ -50,96 +50,79 @@ interface Props {
   onRetry: () => void;
 }
 
-export function ReceiptCard({
-  receipt,
-  index,
-  draft,
-  items,
-  onEdit,
-  onOrder,
-  onItems,
-  onRemove,
-  onRetry,
-}: Props) {
-  const name = receipt.file.name;
+export function ReceiptCard(props: Props) {
+  const name = props.receipt.file.name;
   return (
     <Pane
-      title={s.receiptTitle(index + 1, name)}
+      title={s.receiptTitle(props.index + 1, name)}
       actions={
         <IconButton
           size="sm"
           variant="ghost"
           label={s.removeReceipt(name)}
           icon={<Trash2 aria-hidden="true" />}
-          onClick={onRemove}
+          onClick={props.onRemove}
         />
       }
     >
-      {receipt.status === 'waiting' ? <p className="text-sm text-ink-soft">{s.waiting}</p> : null}
-      {receipt.status === 'reading' ? (
+      {props.receipt.status === 'waiting' ? <p className="text-sm text-ink-soft">{s.waiting}</p> : null}
+      {props.receipt.status === 'reading' ? (
         <p className="text-sm text-ink-soft">{s.readingNow}</p>
       ) : null}
-      {receipt.status === 'failed' || receipt.status === 'stopped' ? (
+      {props.receipt.status === 'failed' || props.receipt.status === 'stopped' ? (
         <div className="flex flex-col items-start gap-3">
-          {receipt.status === 'failed' ? (
-            <ErrorNotice error={receipt.error} />
+          {props.receipt.status === 'failed' ? (
+            <ErrorNotice error={props.receipt.error} />
           ) : (
             <Notice tone="neutral">{s.stopped}</Notice>
           )}
-          <Button size="sm" icon={<RotateCcw aria-hidden="true" />} onClick={onRetry}>
+          <Button size="sm" icon={<RotateCcw aria-hidden="true" />} onClick={props.onRetry}>
             {s.readAgain}
           </Button>
         </div>
       ) : null}
-      {receipt.status === 'done' && draft ? (
+      {props.receipt.status === 'done' && props.draft ? (
         <Figures
-          receipt={receipt}
-          draft={draft}
-          items={items}
-          onEdit={onEdit}
-          onOrder={onOrder}
-          onItems={onItems}
+          receipt={props.receipt}
+          draft={props.draft}
+          items={props.items}
+          onEdit={props.onEdit}
+          onOrder={props.onOrder}
+          onItems={props.onItems}
         />
       ) : null}
     </Pane>
   );
 }
 
-function Figures({
-  receipt,
-  draft,
-  items,
-  onEdit,
-  onOrder,
-  onItems,
-}: Pick<Props, 'receipt' | 'draft' | 'items' | 'onEdit' | 'onOrder' | 'onItems'> & {
+function Figures(props: Pick<Props, 'receipt' | 'draft' | 'items' | 'onEdit' | 'onOrder' | 'onItems'> & {
   draft: ReceiptDraft;
 }) {
-  const confidence = Math.round(receipt.confidence);
-  const date = draft.date;
+  const confidence = Math.round(props.receipt.confidence);
+  const date = props.draft.date;
   const other = date ? otherOrder(date.order) : null;
-  const nextKey = items.reduce((max, item) => Math.max(max, item.key), -1) + 1;
-  const checks = checksFor(draft, currentValues(draft, receipt.edits), items);
+  const nextKey = props.items.reduce((max, item) => Math.max(max, item.key), -1) + 1;
+  const checks = checksFor(props.draft, currentValues(props.draft, props.receipt.edits), props.items);
   const changeItem = (key: number, change: Partial<EditableItem>) =>
-    onItems(items.map((item) => (item.key === key ? { ...item, ...change } : item)));
+    props.onItems(props.items.map((item) => (item.key === key ? { ...item, ...change } : item)));
 
   return (
     <div className="flex flex-col gap-5">
-      {draft.looksLikeReceipt ? (
+      {props.draft.looksLikeReceipt ? (
         <p className="text-sm text-ink-soft">{s.confidence(confidence)}</p>
       ) : (
         <Notice tone="warn" title={s.notAReceiptTitle}>
           {s.notAReceipt}
         </Notice>
       )}
-      {draft.looksLikeReceipt && confidence < 60 ? (
+      {props.draft.looksLikeReceipt && confidence < 60 ? (
         <Notice tone="warn">{s.lowConfidence}</Notice>
       ) : null}
 
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         {FIELD_KEYS.map((key) => {
-          const found = draft.fields[key];
-          const edited = receipt.edits[key];
+          const found = props.draft.fields[key];
+          const edited = props.receipt.edits[key];
           const value = edited ?? found?.value ?? '';
           const amount = AMOUNT_FIELDS.has(key);
           const invalid = amount && value.trim() !== '' && parseAmount(value) === null;
@@ -148,7 +131,7 @@ function Figures({
               key={key}
               label={FIELD_LABELS[key]}
               value={value}
-              onChange={(next) => onEdit(key, next)}
+              onChange={(next) => props.onEdit(key, next)}
               mono={amount || key === 'date'}
               inputMode={amount ? 'decimal' : undefined}
               placeholder={key === 'date' ? s.datePlaceholder : undefined}
@@ -167,12 +150,12 @@ function Figures({
         })}
       </div>
 
-      {date?.ambiguous && other && receipt.edits.date === undefined ? (
+      {date?.ambiguous && other && props.receipt.edits.date === undefined ? (
         <Notice
           tone="warn"
           title={s.ambiguousDateTitle}
           actions={
-            <Button size="sm" onClick={() => onOrder(other)}>
+            <Button size="sm" onClick={() => props.onOrder(other)}>
               {other === 'dmy' ? s.readDayFirst : s.readMonthFirst}
             </Button>
           }
@@ -183,8 +166,8 @@ function Figures({
         </Notice>
       ) : null}
 
-      {draft.taxLines.length > 1 ? (
-        <Notice tone="info">{s.taxLines(draft.taxLines.map((line) => line.amount))}</Notice>
+      {props.draft.taxLines.length > 1 ? (
+        <Notice tone="info">{s.taxLines(props.draft.taxLines.map((line) => line.amount))}</Notice>
       ) : null}
 
       {checks.map((check) => (
@@ -204,9 +187,9 @@ function Figures({
       ))}
 
       <section aria-label={s.lineItems} className="flex flex-col gap-3">
-        <h3 className="text-sm font-semibold text-ink">{s.lineItemsCount(items.length)}</h3>
-        {items.length === 0 ? <p className="text-sm text-ink-soft">{s.noItems}</p> : null}
-        {items.map((item, row) => (
+        <h3 className="text-sm font-semibold text-ink">{s.lineItemsCount(props.items.length)}</h3>
+        {props.items.length === 0 ? <p className="text-sm text-ink-soft">{s.noItems}</p> : null}
+        {props.items.map((item, row) => (
           <div key={item.key} className="flex flex-col gap-1">
             <div className="flex items-start gap-2">
               <TextInput
@@ -247,7 +230,7 @@ function Figures({
                 variant="ghost"
                 label={s.removeItem(row + 1)}
                 icon={<Trash2 aria-hidden="true" />}
-                onClick={() => onItems(items.filter((other) => other.key !== item.key))}
+                onClick={() => props.onItems(props.items.filter((other) => other.key !== item.key))}
               />
             </div>
             {item.source ? (
@@ -262,8 +245,8 @@ function Figures({
             size="sm"
             icon={<Plus aria-hidden="true" />}
             onClick={() =>
-              onItems([
-                ...items,
+              props.onItems([
+                ...props.items,
                 { key: nextKey, description: '', quantity: '', amount: '', source: null },
               ])
             }
@@ -278,18 +261,18 @@ function Figures({
           {s.recognisedText}
         </summary>
         <div className="border-t border-line p-3">
-          {receipt.text.trim() ? (
+          {props.receipt.text.trim() ? (
             <>
               <pre
                 tabIndex={0}
                 className="max-h-80 scrollbar-slim overflow-auto font-mono text-xs whitespace-pre text-ink"
               >
-                {numberedLines(receipt.text)}
+                {numberedLines(props.receipt.text)}
               </pre>
               <CopyButton
                 className="mt-2"
                 size="sm"
-                text={receipt.text}
+                text={props.receipt.text}
                 label={s.copyText}
                 what={s.recognisedText}
               />

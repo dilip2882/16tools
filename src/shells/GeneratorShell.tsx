@@ -67,21 +67,17 @@ const LIST_LIMIT = 24;
  * per-item copy, and under the values the result bar: Save, Copy, and Share
  * where the browser has a share sheet.
  */
-export function GeneratorShell<F extends Fields = NoFields>({
-  generate,
-  fields,
-  initialValues,
-  noun = s.defaultNoun,
-  nounPlural,
-  bulk = { default: 1, max: 500 },
-  filename = 'generated.txt',
-  detail,
-  headline,
-  persist = 'none',
-}: GeneratorShellProps<F>) {
+export function GeneratorShell<F extends Fields = NoFields>(props: GeneratorShellProps<F>) {
+  const noun = props.noun ?? s.defaultNoun;
+  const bulk = props.bulk ?? { default: 1, max: 500 };
+  const filename = props.filename ?? 'generated.txt';
+  const persist = props.persist ?? 'none';
   // SAFETY: a caller that omits fields uses the default F = NoFields; NO_FIELDS has that shape.
-  const definition = (fields ?? NO_FIELDS) as F;
-  const { values, set } = useFieldValues(definition, { persist, initialValues });
+  const definition = (props.fields ?? NO_FIELDS) as F;
+  const { values, set } = useFieldValues(definition, {
+    persist,
+    initialValues: props.initialValues,
+  });
   const runtime = useToolRuntime();
   const maxCount = bulk ? (bulk.max ?? 500) : 1;
   const [count, setCount] = useState(bulk ? (bulk.default ?? 1) : 1);
@@ -95,7 +91,7 @@ export function GeneratorShell<F extends Fields = NoFields>({
       const results: string[] = [];
       for (let index = 0; index < current.amount; index += 1) {
         signal.throwIfAborted();
-        const value = await generate(current.values, index);
+        const value = await props.generate(current.values, index);
         signal.throwIfAborted();
         results.push(value);
       }
@@ -107,13 +103,13 @@ export function GeneratorShell<F extends Fields = NoFields>({
   const results = outcome?.ok ? outcome.value : [];
   const error = outcome && !outcome.ok ? outcome.error : undefined;
   const joined = results.join('\n');
-  const plural = nounPlural ?? s.pluralOf(noun);
+  const plural = props.nounPlural ?? s.pluralOf(noun);
   const first = results[0];
-  const hasFields = Boolean(fields && Object.keys(fields).length > 0);
+  const hasFields = Boolean(props.fields && Object.keys(props.fields).length > 0);
   const generateLabel = amount === 1 ? s.generateOne(noun) : s.generateMany(amount, plural);
   const hasResult = results.length > 0 && error === undefined;
-  const barHeadline = headline
-    ? headline(results, values)
+  const barHeadline = props.headline
+    ? props.headline(results, values)
     : s.announce(results.length, noun, plural);
 
   function regenerate() {
@@ -181,7 +177,7 @@ export function GeneratorShell<F extends Fields = NoFields>({
               >
                 {first ?? ''}
               </output>
-              {first !== undefined && detail ? detail(first, values) : null}
+              {first !== undefined && props.detail ? props.detail(first, values) : null}
             </div>
           ) : results.length <= LIST_LIMIT ? (
             <ol className="divide-y divide-line">

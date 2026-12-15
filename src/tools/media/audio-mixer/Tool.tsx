@@ -537,17 +537,7 @@ export default function AudioMixer() {
   );
 }
 
-function TrackCard({
-  track,
-  position,
-  count,
-  label,
-  heard,
-  disabled,
-  onChange,
-  onMove,
-  onRemove,
-}: {
+function TrackCard(props: {
   track: Held;
   position: number;
   count: number;
@@ -558,14 +548,14 @@ function TrackCard({
   onMove: (by: -1 | 1) => void;
   onRemove: () => void;
 }) {
-  const { audio, settings } = track;
+  const { audio, settings } = props.track;
   return (
     <li>
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <h3 className="text-sm font-medium break-words text-ink">
-              {s.trackHeading(position, track.name)}
+              {s.trackHeading(props.position, props.track.name)}
             </h3>
             <p className="text-xs text-ink-soft tabular">
               {s.trackFacts(
@@ -574,89 +564,89 @@ function TrackCard({
                 rateLabel(audio.sampleRate),
               )}
             </p>
-            {heard ? null : <Badge className="mt-1">{s.notHeard}</Badge>}
+            {props.heard ? null : <Badge className="mt-1">{s.notHeard}</Badge>}
           </div>
           <div className="flex gap-1">
             <IconButton
-              label={s.moveUp(label)}
+              label={s.moveUp(props.label)}
               icon={<ArrowUp aria-hidden="true" className="size-4" />}
-              data-track={track.id}
+              data-track={props.track.id}
               data-move="up"
-              disabled={disabled || position === 1}
-              onClick={() => onMove(-1)}
+              disabled={props.disabled || props.position === 1}
+              onClick={() => props.onMove(-1)}
             />
             <IconButton
-              label={s.moveDown(label)}
+              label={s.moveDown(props.label)}
               icon={<ArrowDown aria-hidden="true" className="size-4" />}
-              data-track={track.id}
+              data-track={props.track.id}
               data-move="down"
-              disabled={disabled || position === count}
-              onClick={() => onMove(1)}
+              disabled={props.disabled || props.position === props.count}
+              onClick={() => props.onMove(1)}
             />
             <IconButton
-              label={s.remove(label)}
+              label={s.remove(props.label)}
               icon={<Trash2 aria-hidden="true" className="size-4" />}
-              disabled={disabled}
-              onClick={onRemove}
+              disabled={props.disabled}
+              onClick={props.onRemove}
             />
           </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <NumberInput
-            label={s.offsetOf(position)}
+            label={s.offsetOf(props.position)}
             value={settings.offset}
-            onChange={(offset) => onChange({ offset })}
+            onChange={(offset) => props.onChange({ offset })}
             min={-MAX_OFFSET_SECONDS}
             max={MAX_OFFSET_SECONDS}
             step={0.1}
             unit={s.secondsUnit}
             hint={s.offsetHelp}
-            disabled={disabled}
+            disabled={props.disabled}
           />
           <NumberInput
-            label={s.gainOf(position)}
+            label={s.gainOf(props.position)}
             value={settings.gainDb}
-            onChange={(gainDb) => onChange({ gainDb })}
+            onChange={(gainDb) => props.onChange({ gainDb })}
             min={MIN_GAIN_DB}
             max={MAX_GAIN_DB}
             step={0.5}
             unit={s.dbUnit}
             hint={s.gainHelp}
-            disabled={disabled}
+            disabled={props.disabled}
           />
           <NumberInput
-            label={s.fadeInOf(position)}
+            label={s.fadeInOf(props.position)}
             value={settings.fadeIn}
-            onChange={(fadeIn) => onChange({ fadeIn })}
+            onChange={(fadeIn) => props.onChange({ fadeIn })}
             min={0}
             max={MAX_FADE_SECONDS}
             step={0.1}
             unit={s.secondsUnit}
-            disabled={disabled}
+            disabled={props.disabled}
           />
           <NumberInput
-            label={s.fadeOutOf(position)}
+            label={s.fadeOutOf(props.position)}
             value={settings.fadeOut}
-            onChange={(fadeOut) => onChange({ fadeOut })}
+            onChange={(fadeOut) => props.onChange({ fadeOut })}
             min={0}
             max={MAX_FADE_SECONDS}
             step={0.1}
             unit={s.secondsUnit}
-            disabled={disabled}
+            disabled={props.disabled}
           />
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <Toggle
-            label={s.muteOf(position)}
+            label={s.muteOf(props.position)}
             checked={settings.mute}
-            onChange={(mute) => onChange({ mute })}
-            disabled={disabled}
+            onChange={(mute) => props.onChange({ mute })}
+            disabled={props.disabled}
           />
           <Toggle
-            label={s.soloOf(position)}
+            label={s.soloOf(props.position)}
             checked={settings.solo}
-            onChange={(solo) => onChange({ solo })}
-            disabled={disabled}
+            onChange={(solo) => props.onChange({ solo })}
+            disabled={props.disabled}
           />
         </div>
       </Card>

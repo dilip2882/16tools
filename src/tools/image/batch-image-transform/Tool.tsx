@@ -52,14 +52,7 @@ function Transformer({ fields }: { fields: typeof allFields }) {
       convert={async (file, options, { signal, progress }) => {
         progress(null, s.decoding);
         const [
-          {
-            checkOutputSize,
-            decodeImage,
-            encodeCanvas,
-            maxCanvasPixels,
-            releaseCanvas,
-            supportedEncodeTypes,
-          },
+          imageCanvas,
           { context2d, createCanvas },
           { fillFor, outputName, outputType, planTransform, qualityFor },
         ] = await Promise.all([
@@ -67,12 +60,12 @@ function Transformer({ fields }: { fields: typeof allFields }) {
           import('@/lib/files'),
           import('./logic'),
         ]);
-        const image = await decodeImage(file, { signal });
+        const image = await imageCanvas.decodeImage(file, { signal });
         let canvas: CanvasLike | null = null;
         try {
-          const type = outputType(options, image.format, await supportedEncodeTypes());
+          const type = outputType(options, image.format, await imageCanvas.supportedEncodeTypes());
           const plan = planTransform(image, options);
-          checkOutputSize(plan, maxCanvasPixels());
+          imageCanvas.checkOutputSize(plan, imageCanvas.maxCanvasPixels());
           canvas = createCanvas(plan.width, plan.height);
           const context = context2d(canvas);
           const fill = fillFor(plan, options, type);
@@ -87,12 +80,12 @@ function Transformer({ fields }: { fields: typeof allFields }) {
           context.setTransform(1, 0, 0, 1, 0, 0);
           signal.throwIfAborted();
           progress(null, s.encoding);
-          const blob = await encodeCanvas(canvas, { type, quality: qualityFor(options) });
+          const blob = await imageCanvas.encodeCanvas(canvas, { type, quality: qualityFor(options) });
           signal.throwIfAborted();
           return { name: outputName(file.name, type), blob };
         } finally {
           image.close();
-          if (canvas) releaseCanvas(canvas);
+          if (canvas) imageCanvas.releaseCanvas(canvas);
         }
       }}
     />

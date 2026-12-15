@@ -323,23 +323,22 @@ function drawLaptop(
   const parts = plan.layout.laptop;
   if (!parts) return;
   const bodyColor = look.bodyColor ?? '#1f2328';
-  const { lid, lidX, lidY, lidHeight, topScale, base, notch } = parts;
-  const tilted = topScale < 1;
-  const topInset = (lid.width * (1 - topScale)) / 2;
+  const tilted = parts.topScale < 1;
+  const topInset = (parts.lid.width * (1 - parts.topScale)) / 2;
 
   withShadow(context, plan, () => {
     if (tilted) {
       context.beginPath();
-      context.moveTo(lidX + topInset, lidY);
-      context.lineTo(lidX + lid.width - topInset, lidY);
-      context.lineTo(lidX + lid.width, lidY + lidHeight);
-      context.lineTo(lidX, lidY + lidHeight);
+      context.moveTo(parts.lidX + topInset, parts.lidY);
+      context.lineTo(parts.lidX + parts.lid.width - topInset, parts.lidY);
+      context.lineTo(parts.lidX + parts.lid.width, parts.lidY + parts.lidHeight);
+      context.lineTo(parts.lidX, parts.lidY + parts.lidHeight);
       context.closePath();
     } else {
       const r = parts.lidRadius;
       traceRoundRect(
         context,
-        { x: lidX, y: lidY, width: lid.width, height: lid.height },
+        { x: parts.lidX, y: parts.lidY, width: parts.lid.width, height: parts.lid.height },
         {
           tl: r,
           tr: r,
@@ -350,46 +349,66 @@ function drawLaptop(
     }
     context.fillStyle = bodyColor;
     context.fill();
-    traceRoundRect(context, base, { tl: 0, tr: 0, br: base.height * 0.6, bl: base.height * 0.6 });
+    traceRoundRect(context, parts.base, {
+      tl: 0,
+      tr: 0,
+      br: parts.base.height * 0.6,
+      bl: parts.base.height * 0.6,
+    });
     context.fill();
   });
   // The front lip is a shade darker than the deck, which gives the base its depth.
   context.save();
-  traceRoundRect(context, base, { tl: 0, tr: 0, br: base.height * 0.6, bl: base.height * 0.6 });
+  traceRoundRect(context, parts.base, {
+    tl: 0,
+    tr: 0,
+    br: parts.base.height * 0.6,
+    bl: parts.base.height * 0.6,
+  });
   context.clip();
   context.fillStyle = 'rgba(255, 255, 255, 0.12)';
-  context.fillRect(base.x, base.y, base.width, base.height * 0.45);
+  context.fillRect(parts.base.x, parts.base.y, parts.base.width, parts.base.height * 0.45);
   context.fillStyle = 'rgba(0, 0, 0, 0.22)';
-  context.fillRect(base.x, base.y + base.height * 0.45, base.width, base.height * 0.55);
-  traceRoundRect(context, notch, { tl: 0, tr: 0, br: notch.height, bl: notch.height });
+  context.fillRect(
+    parts.base.x,
+    parts.base.y + parts.base.height * 0.45,
+    parts.base.width,
+    parts.base.height * 0.55,
+  );
+  traceRoundRect(context, parts.notch, {
+    tl: 0,
+    tr: 0,
+    br: parts.notch.height,
+    bl: parts.notch.height,
+  });
   context.fillStyle = 'rgba(0, 0, 0, 0.25)';
   context.fill();
   context.restore();
 
   if (!tilted) {
-    drawLid(context, plan, look, paint, { x: lidX, y: lidY });
+    drawLid(context, plan, look, paint, { x: parts.lidX, y: parts.lidY });
     return;
   }
 
   // A tilted lid is drawn flat off screen, then copied row by row at its perspective width.
   const scale = plan.scale;
-  const flatW = Math.max(1, Math.round(lid.width * scale));
-  const flatH = Math.max(1, Math.round(lid.height * scale));
+  const flatW = Math.max(1, Math.round(parts.lid.width * scale));
+  const flatH = Math.max(1, Math.round(parts.lid.height * scale));
   const flat = env.createCanvas(flatW, flatH);
   try {
     const flatContext = flat.getContext('2d');
     if (!flatContext) return;
     flatContext.setTransform(scale, 0, 0, scale, 0, 0);
     drawLid(flatContext, plan, look, paint, { x: 0, y: 0 });
-    const rows = Math.max(1, Math.round(lidHeight * scale));
-    const step = lidHeight / rows;
-    const centre = lidX + lid.width / 2;
+    const rows = Math.max(1, Math.round(parts.lidHeight * scale));
+    const step = parts.lidHeight / rows;
+    const centre = parts.lidX + parts.lid.width / 2;
     for (let row = 0; row < rows; row += 1) {
-      const a = lidRow(row * step, lid.height, parts.tilt, parts.distance);
-      const b = lidRow((row + 1) * step, lid.height, parts.tilt, parts.distance);
+      const a = lidRow(row * step, parts.lid.height, parts.tilt, parts.distance);
+      const b = lidRow((row + 1) * step, parts.lid.height, parts.tilt, parts.distance);
       const sourceY = a.sourceY * scale;
       const sourceH = Math.max(1 / scale, b.sourceY - a.sourceY) * scale;
-      const width = lid.width * a.scale;
+      const width = parts.lid.width * a.scale;
       context.drawImage(
         flat,
         0,
@@ -397,7 +416,7 @@ function drawLaptop(
         flatW,
         Math.min(flatH, sourceH),
         centre - width / 2,
-        lidY + row * step,
+        parts.lidY + row * step,
         width,
         step + 0.5 / scale,
       );

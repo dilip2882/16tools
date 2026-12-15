@@ -38,20 +38,11 @@ export interface PageWorkspaceProps {
  * and the tool's way out. It is the heavy half of the area, so `PageDesk`
  * loads it when the first file arrives, not with the page.
  */
-export default function PageWorkspace({
-  desk,
-  features,
-  announce,
-  onFiles,
-  accept,
-  onReset,
-  notices,
-  children,
-}: PageWorkspaceProps) {
+export default function PageWorkspace(props: PageWorkspaceProps) {
   const [size, setSize] = useStoredState<GridSize>('ui/pdf-pages:size', 'md');
   const [hideRemoved, setHideRemoved] = useState(false);
-  const many = features.manyFiles === true;
-  const mark = features.tap === 'mark';
+  const many = props.features.manyFiles === true;
+  const mark = props.features.tap === 'mark';
 
   /*
    * Undo and redo answer wherever the keys land, not only inside the desk:
@@ -70,14 +61,14 @@ export default function PageWorkspace({
     if (target && surface && !surface.contains(target) && !target.contains(surface)) return;
     if (document.querySelector('dialog[open]')) return;
     const key = event.key.toLowerCase();
-    if (key === 'z' && !event.shiftKey && desk.canUndo) {
+    if (key === 'z' && !event.shiftKey && props.desk.canUndo) {
       event.preventDefault();
-      desk.undo();
-      announce(s.undone);
-    } else if (((key === 'z' && event.shiftKey) || key === 'y') && desk.canRedo) {
+      props.desk.undo();
+      props.announce(s.undone);
+    } else if (((key === 'z' && event.shiftKey) || key === 'y') && props.desk.canRedo) {
       event.preventDefault();
-      desk.redo();
-      announce(s.redone);
+      props.desk.redo();
+      props.announce(s.redone);
     }
   });
   useEffect(() => {
@@ -90,7 +81,7 @@ export default function PageWorkspace({
     <div ref={root} className="flex flex-col gap-4" data-page-desk>
       <div className="flex flex-wrap items-center gap-2">
         <ul aria-label={s.filesGroup} className="flex min-w-0 flex-1 flex-wrap gap-2">
-          {desk.sources.map((source) => {
+          {props.desk.sources.map((source) => {
             const hueStyle: CSSProperties & { '--hue'?: number } = { '--hue': source.hue };
             return (
             <li key={source.id} className="min-w-0">
@@ -100,9 +91,9 @@ export default function PageWorkspace({
                 title={mark ? undefined : s.selectFile(source.name)}
                 onClick={() => {
                   // Copies, deletions and hidden pages make this differ from the file's page count.
-                  const next = selectSource(desk.list, source.id, hideRemoved ? 'live' : 'all');
-                  desk.apply(() => next);
-                  announce(s.selectedCount(next.selected.size));
+                  const next = selectSource(props.desk.list, source.id, hideRemoved ? 'live' : 'all');
+                  props.desk.apply(() => next);
+                  props.announce(s.selectedCount(next.selected.size));
                 }}
                 className="flex h-9 max-w-full items-center gap-2 rounded-md border border-line bg-surface px-2.5 text-[13px] text-ink enabled:hover:bg-sunken disabled:cursor-default pointer-coarse:h-11"
               >
@@ -127,8 +118,8 @@ export default function PageWorkspace({
           variant="ghost"
           icon={<RotateCcw aria-hidden="true" />}
           onClick={() => {
-            desk.reset();
-            onReset();
+            props.desk.reset();
+            props.onReset();
           }}
           className="pointer-coarse:h-11"
         >
@@ -136,29 +127,29 @@ export default function PageWorkspace({
         </Button>
       </div>
       {many ? (
-        <Dropzone accept={accept} multiple onFiles={onFiles} title={s.addAnother} compact />
+        <Dropzone accept={props.accept} multiple onFiles={props.onFiles} title={s.addAnother} compact />
       ) : null}
-      {notices}
+      {props.notices}
       <SelectionBar
-        desk={desk}
-        features={features}
+        desk={props.desk}
+        features={props.features}
         hideRemoved={hideRemoved}
-        announce={announce}
+        announce={props.announce}
         size={size}
         onSize={setSize}
         onHideRemoved={setHideRemoved}
       />
       <div className="flex flex-col rounded-lg border border-line bg-sunken">
-        <ActionBar desk={desk} features={features} hideRemoved={hideRemoved} announce={announce} />
+        <ActionBar desk={props.desk} features={props.features} hideRemoved={hideRemoved} announce={props.announce} />
         <PageGrid
-          desk={desk}
-          features={features}
+          desk={props.desk}
+          features={props.features}
           size={size}
           hideRemoved={hideRemoved}
-          announce={announce}
+          announce={props.announce}
         />
       </div>
-      {children}
+      {props.children}
     </div>
   );
 }

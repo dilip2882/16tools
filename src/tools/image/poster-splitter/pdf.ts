@@ -34,25 +34,16 @@ export async function writePosterPdf(
   slice: (request: SliceRequest) => Promise<Uint8Array>,
   hooks: WriteHooks = {},
 ): Promise<Uint8Array> {
-  const {
-    PDFDocument,
-    StandardFonts,
-    clip,
-    endPath,
-    popGraphicsState,
-    pushGraphicsState,
-    rectangle,
-    rgb,
-  } = await import('pdf-lib');
+  const pdfLib = await import('pdf-lib');
   hooks.signal?.throwIfAborted();
-  const doc = await PDFDocument.create();
+  const doc = await pdfLib.PDFDocument.create();
   doc.setTitle(s.guideTitle);
   doc.setCreator('');
   doc.setProducer('');
-  const font = await doc.embedFont(StandardFonts.Helvetica);
-  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-  const black = rgb(0, 0, 0);
-  const grey = rgb(0.45, 0.45, 0.45);
+  const font = await doc.embedFont(pdfLib.StandardFonts.Helvetica);
+  const bold = await doc.embedFont(pdfLib.StandardFonts.HelveticaBold);
+  const black = pdfLib.rgb(0, 0, 0);
+  const grey = pdfLib.rgb(0.45, 0.45, 0.45);
   const total = plan.tiles.length + (guide ? 1 : 0);
   let done = 0;
   const { width: pageWidth, height: pageHeight } = plan.sheet;
@@ -132,7 +123,7 @@ export async function writePosterPdf(
         y: flipY(cy + size * 0.6),
         width: textWidthAt + 4,
         height: size * 1.2,
-        color: rgb(1, 1, 1),
+        color: pdfLib.rgb(1, 1, 1),
         opacity: 0.85,
       });
       page.drawText(tile.code, {
@@ -154,10 +145,10 @@ export async function writePosterPdf(
     const { area, draw } = tile;
     // Whole pixels cover a little more than the sheet's share; the clip keeps them inside it.
     page.pushOperators(
-      pushGraphicsState(),
-      rectangle(area.x, flipY(area.y, area.height), area.width, area.height),
-      clip(),
-      endPath(),
+      pdfLib.pushGraphicsState(),
+      pdfLib.rectangle(area.x, flipY(area.y, area.height), area.width, area.height),
+      pdfLib.clip(),
+      pdfLib.endPath(),
     );
     page.drawImage(image, {
       x: draw.x,
@@ -165,7 +156,7 @@ export async function writePosterPdf(
       width: draw.width,
       height: draw.height,
     });
-    page.pushOperators(popGraphicsState());
+    page.pushOperators(pdfLib.popGraphicsState());
     for (const mark of sheetMarks(plan, tile)) {
       const line: Parameters<typeof page.drawLine>[0] = {
         start: { x: mark.x1, y: flipY(mark.y1) },

@@ -157,23 +157,13 @@ const FORMAT_NAME: Record<ImageFormat, string> = {
  * it can share one. For a CSS preview: Save, Copy and Share for the first
  * code snippet.
  */
-export function VisualShell<F extends Fields>({
-  fields,
-  initialValues,
-  canvas,
-  preview,
-  source,
-  code,
-  exports,
-  footer,
-  headline,
-  persist = 'hash',
-  controlsTitle = s.controlsTitle,
-  previewTitle = s.previewTitle,
-}: VisualShellProps<F>) {
-  const { values, set, reset, pristine } = useFieldValues(fields, { persist, initialValues });
+export function VisualShell<F extends Fields>(props: VisualShellProps<F>) {
+  const persist = props.persist ?? 'hash';
+  const controlsTitle = props.controlsTitle ?? s.controlsTitle;
+  const previewTitle = props.previewTitle ?? s.previewTitle;
+  const { values, set, reset, pristine } = useFieldValues(props.fields, { persist, initialValues: props.initialValues });
   // Asked only where a format some browsers cannot write is on offer.
-  const writable = useEncodeTypes(canvas?.formats?.includes('webp') ?? false);
+  const writable = useEncodeTypes(props.canvas?.formats?.includes('webp') ?? false);
   const runtime = useToolRuntime();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [bitmap, setBitmap] = useState<ImageBitmap | null>(null);
@@ -186,22 +176,22 @@ export function VisualShell<F extends Fields>({
   // Counts finished paintings. The result bar makes the picture's file anew for each.
   const [painted, setPainted] = useState(0);
 
-  const sourceAccept = source?.accept ?? runtime?.files?.accept ?? ['image/*'];
+  const sourceAccept = props.source?.accept ?? runtime?.files?.accept ?? ['image/*'];
   // Register immediately while VisualSourceControl's chunk loads so FileLauncher / #handoff=
   // delivery never misses a source-capable VisualShell tool on a cold cache.
   useToolFileTarget({
     accept: sourceAccept,
     multiple: false,
-    disabled: !source || !canvas || Boolean(bitmap) || sourceReady,
+    disabled: !props.source || !props.canvas || Boolean(bitmap) || sourceReady,
     receive: ([file]) => {
       if (file) setPendingFile(file);
     },
   });
 
-  const needsSource = Boolean(canvas && source && source.required !== false);
+  const needsSource = Boolean(props.canvas && props.source && props.source.required !== false);
   const waitingForSource = needsSource && !bitmap;
-  const hasCanvas = Boolean(canvas) && !waitingForSource;
-  const size = hasCanvas ? canvas!.size(values, bitmap) : null;
+  const hasCanvas = Boolean(props.canvas) && !waitingForSource;
+  const size = hasCanvas ? props.canvas!.size(values, bitmap) : null;
   const width = size ? Math.max(1, Math.round(size.width)) : 0;
   const height = size ? Math.max(1, Math.round(size.height)) : 0;
   // Avoid allocating an oversized GPU backing store before `draw` validates and throws.
@@ -214,19 +204,19 @@ export function VisualShell<F extends Fields>({
 
   const paint = useEffectEvent(async (signal: AbortSignal) => {
     const element = canvasRef.current;
-    if (!canvas || !element || signal.aborted) return;
+    if (!props.canvas || !element || signal.aborted) return;
     try {
       if (element.width !== surfaceWidth) element.width = surfaceWidth;
       if (element.height !== surfaceHeight) element.height = surfaceHeight;
       // Settled by the first call for the life of the element; later calls return the same context.
       const context = element.getContext(
         '2d',
-        canvas.readsPixels ? { willReadFrequently: true } : undefined,
+        props.canvas.readsPixels ? { willReadFrequently: true } : undefined,
       );
       if (!context) throw new ToolError(s.noDrawingSurface);
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, element.width, element.height);
-      await canvas.draw(context, values, {
+      await props.canvas.draw(context, values, {
         width,
         height,
         source: bitmap,
@@ -246,7 +236,7 @@ export function VisualShell<F extends Fields>({
   });
 
   useEffect(() => {
-    if (!canvas || waitingForSource) return;
+    if (!props.canvas || waitingForSource) return;
     const controller = new AbortController();
     // One repaint per frame is plenty while a slider is being dragged.
     const frame = requestAnimationFrame(() => void paint(controller.signal));
@@ -254,7 +244,7 @@ export function VisualShell<F extends Fields>({
       controller.abort();
       cancelAnimationFrame(frame);
     };
-  }, [canvas, waitingForSource, values, bitmap, width, height]);
+  }, [props.canvas, waitingForSource, values, bitmap, width, height]);
 
   useEffect(() => {
     if (!hasCanvas) return;
@@ -270,7 +260,7 @@ export function VisualShell<F extends Fields>({
 
   function baseName(): string {
     const name =
-      isFunction(canvas?.filename) ? canvas.filename(values) : canvas?.filename;
+      isFunction(props.canvas?.filename) ? props.canvas.filename(values) : props.canvas?.filename;
     return name ?? 'image';
   }
 
@@ -295,17 +285,17 @@ export function VisualShell<F extends Fields>({
 
   // Only what this browser really writes (Safari cannot write WebP). Until that is known, the
   // formats every browser writes.
-  const formats = (canvas?.formats ?? ['png']).filter((format) =>
+  const formats = (props.canvas?.formats ?? ['png']).filter((format) =>
     writable ? writable.includes(MIME[format]) : format !== 'webp',
   );
   const mainFormat = formats[0] ?? 'png';
-  const snippets = code ? code(values) : [];
-  const extraExports = exports ? exports(values) : [];
+  const snippets = props.code ? props.code(values) : [];
+  const extraExports = props.exports ? props.exports(values) : [];
   const alt =
-    isFunction(canvas?.alt) ? canvas.alt(values) : (canvas?.alt ?? s.defaultAlt);
-  const hasImage = Boolean(canvas) && !waitingForSource && !failure;
+    isFunction(props.canvas?.alt) ? props.canvas.alt(values) : (props.canvas?.alt ?? s.defaultAlt);
+  const hasImage = Boolean(props.canvas) && !waitingForSource && !failure;
   // With no canvas, the first snippet is the result: the bar is its way out.
-  const mainSnippet = canvas ? undefined : snippets[0];
+  const mainSnippet = props.canvas ? undefined : snippets[0];
   // Everything else that can be saved sits under the caret beside Save.
   const exportChoices: SaveAlternative[] = extraExports.map((item) => ({
     label: item.label,
@@ -324,7 +314,7 @@ export function VisualShell<F extends Fields>({
   return (
     <ToolLayout className="lg:grid lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:items-start">
       <div className="flex min-w-0 flex-col gap-4 max-lg:order-2">
-        {source && canvas ? (
+        {props.source && props.canvas ? (
           <Suspense
             fallback={
               <div
@@ -334,7 +324,7 @@ export function VisualShell<F extends Fields>({
             }
           >
             <VisualSourceControl
-              source={source}
+              source={props.source}
               accept={sourceAccept}
               bitmap={bitmap}
               sourceName={sourceName}
@@ -369,7 +359,7 @@ export function VisualShell<F extends Fields>({
             />
           }
         >
-          <FieldsForm fields={fields} values={values} onChange={set} layout="stack" />
+          <FieldsForm fields={props.fields} values={values} onChange={set} layout="stack" />
         </Pane>
       </div>
 
@@ -395,7 +385,7 @@ export function VisualShell<F extends Fields>({
             <EmptyState icon={<ImageUp aria-hidden="true" />} title={s.emptyTitle}>
               {s.emptyHint}
             </EmptyState>
-          ) : canvas ? (
+          ) : props.canvas ? (
             <div className="checker flex max-h-[34rem] min-h-48 items-center justify-center overflow-auto p-4">
               <canvas
                 ref={canvasRef}
@@ -406,9 +396,9 @@ export function VisualShell<F extends Fields>({
                 className="h-auto max-h-[30rem] w-auto max-w-full rounded-xs shadow-lift"
               />
             </div>
-          ) : preview ? (
+          ) : props.preview ? (
             <div className="checker flex min-h-48 items-center justify-center p-4">
-              {preview(values)}
+              {props.preview(values)}
             </div>
           ) : null}
         </Pane>
@@ -417,7 +407,7 @@ export function VisualShell<F extends Fields>({
           <LazyResultBar
             status="done"
             label={s.resultBar}
-            headline={headline ? headline(values) : s.imageReady}
+            headline={props.headline ? props.headline(values) : s.imageReady}
             image={{
               filename: `${baseName()}.${EXTENSION[mainFormat]}`,
               blob: () => encode(mainFormat),
@@ -429,7 +419,7 @@ export function VisualShell<F extends Fields>({
             // bar's code is fetched.
             fallback={
               <StandingResult
-                headline={headline ? headline(values) : s.imageReady}
+                headline={props.headline ? props.headline(values) : s.imageReady}
                 name={`${baseName()}.${EXTENSION[mainFormat]}`}
               >
                 <Button
@@ -448,7 +438,7 @@ export function VisualShell<F extends Fields>({
           <LazyResultBar
             status="done"
             label={s.resultBar}
-            headline={headline ? headline(values) : s.codeReady(mainSnippet.label)}
+            headline={props.headline ? props.headline(values) : s.codeReady(mainSnippet.label)}
             text={{
               value: mainSnippet.text,
               filename: mainSnippet.filename ?? 'snippet.txt',
@@ -458,7 +448,7 @@ export function VisualShell<F extends Fields>({
             next={runtime?.next}
             fallback={
               <StandingResult
-                headline={headline ? headline(values) : s.codeReady(mainSnippet.label)}
+                headline={props.headline ? props.headline(values) : s.codeReady(mainSnippet.label)}
                 name={mainSnippet.filename ?? 'snippet.txt'}
               >
                 <DownloadButton
@@ -478,7 +468,7 @@ export function VisualShell<F extends Fields>({
               </StandingResult>
             }
           />
-        ) : !canvas && extraExports.length > 0 ? (
+        ) : !props.canvas && extraExports.length > 0 ? (
           // Nothing to preview as a file and no code: the exports are the result.
           <div className="flex flex-wrap items-center gap-2">
             {extraExports.map((item) => (
@@ -494,7 +484,7 @@ export function VisualShell<F extends Fields>({
           </div>
         ) : null}
 
-        {footer ? footer(values) : null}
+        {props.footer ? props.footer(values) : null}
 
         {snippets.map((snippet) => (
           <Pane

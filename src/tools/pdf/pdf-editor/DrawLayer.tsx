@@ -36,14 +36,7 @@ const TAP_SLOP = 4;
 
 const fraction = (value: number) => Math.min(1, Math.max(0, value));
 
-export function DrawLayer({
-  kind,
-  options,
-  shown,
-  measure,
-  onDone,
-  onTap,
-}: {
+export function DrawLayer(props: {
   kind: Kind;
   options: Options;
   shown: Size;
@@ -67,30 +60,30 @@ export function DrawLayer({
 
   /** The edit the drag so far would make, ending at `to`. */
   function draftAt(active: Stroke, to: Point, straight: boolean): Draft | null {
-    if (kind === 'text') return null;
-    if (kind === 'ink') return draftInk(active.samples, shown, options);
-    if (kind === 'line' || kind === 'arrow') {
-      const end = straight ? snapEnd(active.from, to, shown) : to;
-      return draftSegment(kind, active.from, end, shown, options);
+    if (props.kind === 'text') return null;
+    if (props.kind === 'ink') return draftInk(active.samples, props.shown, props.options);
+    if (props.kind === 'line' || props.kind === 'arrow') {
+      const end = straight ? snapEnd(active.from, to, props.shown) : to;
+      return draftSegment(props.kind, active.from, end, props.shown, props.options);
     }
-    return draftBox(kind, active.from, to, options);
+    return draftBox(props.kind, active.from, to, props.options);
   }
 
   function show(active: Stroke, to: Point, straight: boolean) {
-    if (kind === 'text') return;
-    if (kind === 'ink') {
+    if (props.kind === 'text') return;
+    if (props.kind === 'ink') {
       // While the pen is down the raw line is shown; it is smoothed once, when the pen lifts.
       const points = active.samples.map((sample) => ({
-        x: sample.x * shown.width,
-        y: sample.y * shown.height,
+        x: sample.x * props.shown.width,
+        y: sample.y * props.shown.height,
       }));
       setPreview([
         {
           type: 'path',
           steps: inkSteps(points),
           fill: null,
-          stroke: options.penColor,
-          strokeWidth: options.penWidth,
+          stroke: props.options.penColor,
+          strokeWidth: props.options.penWidth,
           opacity: 1,
           multiply: false,
         },
@@ -98,7 +91,7 @@ export function DrawLayer({
       return;
     }
     const draft = draftAt(active, to, straight);
-    setPreview(draft ? drawingOf(draft, shown, measure) : []);
+    setPreview(draft ? drawingOf(draft, props.shown, props.measure) : []);
   }
 
   function end() {
@@ -110,7 +103,7 @@ export function DrawLayer({
     if (stroke.current) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     // A drag draws, so it must not also scroll; a tap that places text leaves scrolling alone.
-    if (kind !== 'text') event.preventDefault();
+    if (props.kind !== 'text') event.preventDefault();
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
@@ -130,7 +123,7 @@ export function DrawLayer({
   function move(event: ReactPointerEvent<HTMLDivElement>) {
     const active = stroke.current;
     if (!active || active.pointer !== event.pointerId) return;
-    if (kind === 'ink') {
+    if (props.kind === 'ink') {
       const native = event.nativeEvent;
       // Every position the device reported since the last frame, not only the last one.
       const events = native.getCoalescedEvents?.() ?? [];
@@ -146,17 +139,17 @@ export function DrawLayer({
     if (!active || active.pointer !== event.pointerId) return;
     // A press the system took away keeps a line as far as it got, and makes no box.
     const cancelled = event.type !== 'pointerup';
-    if (kind === 'text') {
+    if (props.kind === 'text') {
       const still =
         Math.hypot(event.clientX - active.pressed.x, event.clientY - active.pressed.y) < TAP_SLOP;
       end();
-      if (!cancelled && still) onTap(pointOf(event));
+      if (!cancelled && still) props.onTap(pointOf(event));
       return;
     }
     const draft =
-      cancelled && kind !== 'ink' ? null : draftAt(active, pointOf(event), event.shiftKey);
+      cancelled && props.kind !== 'ink' ? null : draftAt(active, pointOf(event), event.shiftKey);
     end();
-    if (draft) onDone(draft);
+    if (draft) props.onDone(draft);
   }
 
   // Escape lets go of an edit that is still being dragged out.
@@ -167,12 +160,12 @@ export function DrawLayer({
   return (
     <div
       ref={layer}
-      data-draw-layer={kind}
+      data-draw-layer={props.kind}
       // For a pointer only: "Add to page" makes the same edits from the keyboard.
       aria-hidden="true"
       className={cx(
         'absolute inset-px overflow-hidden',
-        kind === 'text' ? 'cursor-text touch-pan-x touch-pan-y' : 'cursor-crosshair touch-none',
+        props.kind === 'text' ? 'cursor-text touch-pan-x touch-pan-y' : 'cursor-crosshair touch-none',
       )}
       onPointerDown={down}
       onPointerMove={move}
@@ -180,7 +173,7 @@ export function DrawLayer({
       onPointerCancel={up}
       onLostPointerCapture={up}
     >
-      <Artwork items={preview} view={{ x: 0, y: 0, width: shown.width, height: shown.height }} />
+      <Artwork items={preview} view={{ x: 0, y: 0, width: props.shown.width, height: props.shown.height }} />
     </div>
   );
 }

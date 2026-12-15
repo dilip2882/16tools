@@ -19,31 +19,23 @@ export interface PaneProps {
  * The basic container of a tool: a bordered surface with a compact header bar
  * and an optional status line, like a panel in an editor.
  */
-export function Pane({
-  title,
-  actions,
-  footer,
-  flush,
-  className,
-  bodyClassName,
-  children,
-}: PaneProps) {
+export function Pane(props: PaneProps) {
   return (
     <section
-      aria-label={title}
+      aria-label={props.title}
       className={cx(
         'flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-lift',
-        className,
+        props.className,
       )}
     >
       <header className="flex min-h-10 items-center justify-between gap-2 border-b border-line bg-sunken/60 py-1 pr-1.5 pl-3">
-        <h3 className="label-caps min-w-0 truncate">{title}</h3>
-        {actions ? <div className="flex shrink-0 items-center gap-0.5">{actions}</div> : null}
+        <h3 className="label-caps min-w-0 truncate">{props.title}</h3>
+        {props.actions ? <div className="flex shrink-0 items-center gap-0.5">{props.actions}</div> : null}
       </header>
-      <div className={cx('min-h-0 flex-1', !flush && 'p-4', bodyClassName)}>{children}</div>
-      {footer ? (
+      <div className={cx('min-h-0 flex-1', !props.flush && 'p-4', props.bodyClassName)}>{props.children}</div>
+      {props.footer ? (
         <footer className="flex min-h-8 flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-3 py-1.5 font-mono text-2xs text-ink-faint tabular">
-          {footer}
+          {props.footer}
         </footer>
       ) : null}
     </section>

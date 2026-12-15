@@ -267,16 +267,14 @@ function Studio({ fields }: { fields: typeof allFields }) {
   const marks = history.present;
   const width = picture?.bitmap.width ?? 1;
   const height = picture?.bitmap.height ?? 1;
-  const { aspect, padding, radius, shadow, inset, bar } = values;
   const layout = useMemo(
-    () => layoutStudio({ width, height }, { aspect, padding, radius, shadow, inset, bar }),
-    [width, height, aspect, padding, radius, shadow, inset, bar],
+    () => layoutStudio({ width, height }, { aspect: values.aspect, padding: values.padding, radius: values.radius, shadow: values.shadow, inset: values.inset, bar: values.bar }),
+    [width, height, values.aspect, values.padding, values.radius, values.shadow, values.inset, values.bar],
   );
   const metrics = useMemo(() => metricsOf({ width, height }), [width, height]);
-  const { background, preset, solid, from, to, angle } = values;
   const backdrop = useMemo(
-    () => backdropOf({ background, preset, solid, from, to, angle }),
-    [background, preset, solid, from, to, angle],
+    () => backdropOf({ background: values.background, preset: values.preset, solid: values.solid, from: values.from, to: values.to, angle: values.angle }),
+    [values.background, values.preset, values.solid, values.from, values.to, values.angle],
   );
 
   // The result bar makes the file ahead of a tap on a phone. Not while a drag is under way.

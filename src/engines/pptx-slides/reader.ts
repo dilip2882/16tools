@@ -232,7 +232,13 @@ function rawBox(xfrm: El | undefined): RawBox | null {
 
 /** Maps a box from a group's child space out through every enclosing group, to points. */
 export function place(box: RawBox, frames: readonly Frame[]): Placement {
-  let { x, y, w, h, rotation, flipH, flipV } = box;
+  let x = box.x;
+  let y = box.y;
+  let w = box.w;
+  let h = box.h;
+  let rotation = box.rotation;
+  let flipH = box.flipH;
+  let flipV = box.flipV;
   for (const frame of frames) {
     x = frame.offX + (x - frame.chOffX) * frame.scaleX;
     y = frame.offY + (y - frame.chOffY) * frame.scaleY;

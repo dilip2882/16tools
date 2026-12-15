@@ -174,23 +174,12 @@ export interface PixelCanvasProps {
   onFocusChange: (focused: boolean) => void;
 }
 
-export function PixelCanvas({
-  drawing,
-  grid,
-  cursor,
-  anchor,
-  describedBy,
-  onDown,
-  onMove,
-  onUp,
-  onKeyDown,
-  onFocusChange,
-}: PixelCanvasProps) {
+export function PixelCanvas(props: PixelCanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const displayRef = useRef<HTMLCanvasElement | null>(null);
   const scratchRef = useRef<ScratchSurface | null>(null);
   const checkerRef = useRef<CheckerCache | null>(null);
-  const cell = cellSize(drawing);
+  const cell = cellSize(props.drawing);
 
   useUnmount(() => {
     releaseCanvas(displayRef.current);
@@ -204,13 +193,13 @@ export function PixelCanvas({
     ref,
     (canvas) => {
       displayRef.current = canvas;
-      const displayWidth = drawing.width * cell;
-      const displayHeight = drawing.height * cell;
+      const displayWidth = props.drawing.width * cell;
+      const displayHeight = props.drawing.height * cell;
       if (canvas.width !== displayWidth) canvas.width = displayWidth;
       if (canvas.height !== displayHeight) canvas.height = displayHeight;
       const context = canvas.getContext('2d');
       if (!context) return;
-      const scratch = getScratch(scratchRef.current, drawing.width, drawing.height);
+      const scratch = getScratch(scratchRef.current, props.drawing.width, props.drawing.height);
       scratchRef.current = scratch;
       if (!scratch) return;
       if (checkerRef.current?.context !== context || checkerRef.current.cell !== cell) {
@@ -219,53 +208,53 @@ export function PixelCanvas({
       }
       paint(
         context,
-        drawing,
+        props.drawing,
         cell,
-        grid,
-        cursor,
-        anchor,
+        props.grid,
+        props.cursor,
+        props.anchor,
         scratch,
         checkerRef.current?.pattern ?? null,
       );
     },
-    [drawing, cell, grid, cursor, anchor],
+    [props.drawing, cell, props.grid, props.cursor, props.anchor],
   );
 
   const cellAt = (event: PointerEvent<HTMLCanvasElement>): Cell => {
     const box = event.currentTarget.getBoundingClientRect();
-    const x = Math.floor(((event.clientX - box.left) / Math.max(1, box.width)) * drawing.width);
-    const y = Math.floor(((event.clientY - box.top) / Math.max(1, box.height)) * drawing.height);
+    const x = Math.floor(((event.clientX - box.left) / Math.max(1, box.width)) * props.drawing.width);
+    const y = Math.floor(((event.clientY - box.top) / Math.max(1, box.height)) * props.drawing.height);
     return [
-      Math.min(drawing.width - 1, Math.max(0, x)),
-      Math.min(drawing.height - 1, Math.max(0, y)),
+      Math.min(props.drawing.width - 1, Math.max(0, x)),
+      Math.min(props.drawing.height - 1, Math.max(0, y)),
     ];
   };
 
   return (
     <canvas
       ref={ref}
-      width={drawing.width * cell}
-      height={drawing.height * cell}
+      width={props.drawing.width * cell}
+      height={props.drawing.height * cell}
       tabIndex={0}
       role="application"
-      aria-label={s.canvasLabel(drawing.width, drawing.height)}
-      aria-describedby={describedBy}
+      aria-label={s.canvasLabel(props.drawing.width, props.drawing.height)}
+      aria-describedby={props.describedBy}
       className="mx-auto block h-auto w-full cursor-crosshair touch-none rounded-sm border border-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      style={{ maxWidth: drawing.width * cell, imageRendering: 'pixelated' }}
+      style={{ maxWidth: props.drawing.width * cell, imageRendering: 'pixelated' }}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
         event.currentTarget.setPointerCapture(event.pointerId);
-        onDown(cellAt(event));
+        props.onDown(cellAt(event));
       }}
       onPointerMove={(event) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) onMove(cellAt(event));
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) props.onMove(cellAt(event));
       }}
-      onPointerUp={onUp}
-      onPointerCancel={onUp}
-      onLostPointerCapture={onUp}
-      onKeyDown={onKeyDown}
-      onFocus={() => onFocusChange(true)}
-      onBlur={() => onFocusChange(false)}
+      onPointerUp={props.onUp}
+      onPointerCancel={props.onUp}
+      onLostPointerCapture={props.onUp}
+      onKeyDown={props.onKeyDown}
+      onFocus={() => props.onFocusChange(true)}
+      onBlur={() => props.onFocusChange(false)}
     />
   );
 }

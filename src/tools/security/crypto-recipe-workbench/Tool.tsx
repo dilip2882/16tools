@@ -676,27 +676,14 @@ interface StepCardProps {
   onParam: (name: string, value: ParamValue) => void;
 }
 
-function StepCard({
-  step,
-  index,
-  count,
-  result,
-  stale,
-  hasInput,
-  failure,
-  view,
-  onMove,
-  onRemove,
-  onEnabled,
-  onParam,
-}: StepCardProps) {
-  const operation = getOperation(step.op);
+function StepCard(props: StepCardProps) {
+  const operation = getOperation(props.step.op);
   if (!operation) return null;
-  const number = index + 1;
-  const headingId = `recipe-step-${step.key}`;
+  const number = props.index + 1;
+  const headingId = `recipe-step-${props.step.key}`;
   return (
     <li
-      data-step-key={step.key}
+      data-step-key={props.step.key}
       aria-labelledby={headingId}
       className="rounded-lg border border-line bg-surface p-3"
     >
@@ -710,45 +697,45 @@ function StepCard({
             label={s.moveUp(number)}
             icon={<ArrowUp aria-hidden="true" />}
             data-action="up"
-            disabled={index === 0}
-            onClick={() => onMove(-1)}
+            disabled={props.index === 0}
+            onClick={() => props.onMove(-1)}
           />
           <IconButton
             label={s.moveDown(number)}
             icon={<ArrowDown aria-hidden="true" />}
             data-action="down"
-            disabled={index === count - 1}
-            onClick={() => onMove(1)}
+            disabled={props.index === props.count - 1}
+            onClick={() => props.onMove(1)}
           />
           <IconButton
             label={s.remove(number)}
             icon={<Trash2 aria-hidden="true" />}
-            onClick={onRemove}
+            onClick={props.onRemove}
           />
         </div>
       </div>
       <p className="mt-1 text-[13px] text-ink-soft">{operation.summary}</p>
       <div className="mt-2">
-        <Toggle label={s.useStep} checked={step.enabled} onChange={onEnabled} />
+        <Toggle label={s.useStep} checked={props.step.enabled} onChange={props.onEnabled} />
       </div>
       {operation.params.length > 0 ? (
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           {operation.params
-            .filter((param) => paramApplies(param, step.params))
+            .filter((param) => paramApplies(param, props.step.params))
             .map((param) => (
               <ParamControl
                 key={param.name}
                 operation={operation}
                 param={param}
-                values={step.params}
-                onChange={(value) => onParam(param.name, value)}
+                values={props.step.params}
+                onChange={(value) => props.onParam(param.name, value)}
               />
             ))}
         </div>
       ) : null}
-      <div className={stale ? 'mt-3 opacity-60' : 'mt-3'} aria-busy={stale}>
-        {hasInput ? (
-          <StepOutput number={number} result={result} failure={failure} view={view} />
+      <div className={props.stale ? 'mt-3 opacity-60' : 'mt-3'} aria-busy={props.stale}>
+        {props.hasInput ? (
+          <StepOutput number={number} result={props.result} failure={props.failure} view={props.view} />
         ) : null}
       </div>
     </li>

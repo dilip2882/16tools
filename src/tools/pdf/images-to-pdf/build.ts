@@ -8,9 +8,8 @@ export async function buildImagesPdf(
   plan: readonly PagePlan[],
   onProgress?: (fraction: number) => void,
 ): Promise<Uint8Array> {
-  const { PDFDocument, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } =
-    await import('pdf-lib');
-  const pdf = await PDFDocument.create();
+  const pdfLib = await import('pdf-lib');
+  const pdf = await pdfLib.PDFDocument.create();
   const embedded = new Map<number, Awaited<ReturnType<typeof embedImage>>>();
   for (const [index, pagePlan] of plan.entries()) {
     const page = pdf.addPage([pagePlan.width, pagePlan.height]);
@@ -25,14 +24,14 @@ export async function buildImagesPdf(
       const orientation = block.format === 'jpeg' ? (block.orientation ?? 1) : 1;
       if (item.clip) {
         page.pushOperators(
-          pushGraphicsState(),
-          rectangle(item.clip.x, item.clip.y, item.clip.width, item.clip.height),
-          clip(),
-          endPath(),
+          pdfLib.pushGraphicsState(),
+          pdfLib.rectangle(item.clip.x, item.clip.y, item.clip.width, item.clip.height),
+          pdfLib.clip(),
+          pdfLib.endPath(),
         );
       }
       await drawImageInBox(page, image, item, orientation);
-      if (item.clip) page.pushOperators(popGraphicsState());
+      if (item.clip) page.pushOperators(pdfLib.popGraphicsState());
     }
     onProgress?.((index + 1) / plan.length);
   }

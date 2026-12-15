@@ -84,29 +84,29 @@ function edgePoints(
 
 /** The layers, back first. Each is a filled path from the wave to the chosen edge. */
 export function waveLayers(options: Options): WaveLayer[] {
-  const { width, height, layers, amplitude, frequency, seed } = settingsOf(options);
-  const random = seededRandom(seed);
-  const crest = amplitude * height;
+  const settings = settingsOf(options);
+  const random = seededRandom(settings.seed);
+  const crest = settings.amplitude * settings.height;
   const top = options.edge === 'top';
   const result: WaveLayer[] = [];
 
-  for (let i = 0; i < layers; i += 1) {
+  for (let i = 0; i < settings.layers; i += 1) {
     const phase = random() * Math.PI * 2;
     // Every layer but the front one varies a little in height, so the stack looks natural.
-    const scale = i === layers - 1 ? 1 : 0.7 + random() * 0.3;
-    const centre = crest / 2 + ((height - crest) * (i + 1)) / (layers + 1);
+    const scale = i === settings.layers - 1 ? 1 : 0.7 + random() * 0.3;
+    const centre = crest / 2 + ((settings.height - crest) * (i + 1)) / (settings.layers + 1);
     const half = (crest * scale) / 2;
     const y = (x: number) => {
-      const value = centre + half * Math.sin((2 * Math.PI * frequency * x) / width + phase);
-      return top ? height - value : value;
+      const value = centre + half * Math.sin((2 * Math.PI * settings.frequency * x) / settings.width + phase);
+      return top ? settings.height - value : value;
     };
-    const points = edgePoints(options.shape, width, frequency, y, phase);
+    const points = edgePoints(options.shape, settings.width, settings.frequency, y, phase);
     const edge =
       options.shape === 'smooth'
         ? smoothPath(points, { digits: 1 })
         : polylinePath(points, false, 1);
-    const close = top ? `L${width} 0 L0 0 Z` : `L${width} ${height} L0 ${height} Z`;
-    const color = layers === 1 ? options.front : mix(options.back, options.front, i / (layers - 1));
+    const close = top ? `L${settings.width} 0 L0 0 Z` : `L${settings.width} ${settings.height} L0 ${settings.height} Z`;
+    const color = settings.layers === 1 ? options.front : mix(options.back, options.front, i / (settings.layers - 1));
     result.push({ color, d: `${edge} ${close}` });
   }
   return result;

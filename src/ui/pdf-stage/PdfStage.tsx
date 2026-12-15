@@ -119,22 +119,7 @@ function capture(event: ReactPointerEvent<HTMLElement>) {
  * stage holds no boxes of its own: it shows the ones it is given and reports
  * every change, so the tool decides what a box is.
  */
-export function PdfStage({
-  pdf,
-  pageNumber,
-  label,
-  marks,
-  selected,
-  onSelect,
-  onChange,
-  onRemove,
-  onDraw,
-  onPlace,
-  renderMark,
-  onShown,
-  onError,
-  className,
-}: PdfStageProps) {
+export function PdfStage(props: PdfStageProps) {
   const frame = useRef<HTMLDivElement>(null);
   const paper = useRef<HTMLCanvasElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -145,9 +130,9 @@ export function PdfStage({
   const [ghost, setGhost] = useState<Mark | null>(null);
   const [said, setSaid] = useState('');
   // The callbacks as they are now, for effects that must not restart when a parent re-renders.
-  const latest = useRef({ onShown, onError });
+  const latest = useRef({ onShown: props.onShown, onError: props.onError });
   useEffect(() => {
-    latest.current = { onShown, onError };
+    latest.current = { onShown: props.onShown, onError: props.onError };
   });
 
   // The column's width decides how many pixels the page is drawn with.
@@ -169,8 +154,8 @@ export function PdfStage({
     const timer = setTimeout(() => {
       const ratio = Math.min(MOST_DEVICE_PIXELS, window.devicePixelRatio || 1);
       drawPage(
-        pdf,
-        pageNumber,
+        props.pdf,
+        props.pageNumber,
         (size) => {
           setShown(size);
           latest.current.onShown?.(size);
@@ -187,7 +172,7 @@ export function PdfStage({
             target.width = canvas.width;
             target.height = canvas.height;
             context.drawImage(canvas, 0, 0);
-            setDrawn({ pdf, page: pageNumber });
+            setDrawn({ pdf: props.pdf, page: props.pageNumber });
           }
           releaseCanvas(canvas);
         },
@@ -202,7 +187,7 @@ export function PdfStage({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [pdf, pageNumber, width]);
+  }, [props.pdf, props.pageNumber, width]);
 
   // The visible canvas is this component's to release.
   useEffect(() => {
@@ -222,7 +207,7 @@ export function PdfStage({
   function startMove(event: ReactPointerEvent<HTMLElement>, item: StageMark) {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     capture(event);
-    onSelect(item.id);
+    props.onSelect(item.id);
     drag.current = {
       kind: 'move',
       id: item.id,
@@ -250,7 +235,7 @@ export function PdfStage({
   function startPaper(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    if (onDraw) {
+    if (props.onDraw) {
       // A drag on paper draws, so it must not also scroll or select text.
       event.preventDefault();
       capture(event);
@@ -273,16 +258,16 @@ export function PdfStage({
         Math.hypot(event.clientX - active.fromClient.x, event.clientY - active.fromClient.y) >
         TAP_SLOP;
       if (far) active.moved = true;
-      if (onDraw && active.moved) setGhost(markBetween(active.from, at));
+      if (props.onDraw && active.moved) setGhost(markBetween(active.from, at));
       return;
     }
     const dx = at.x - active.from.x;
     const dy = at.y - active.from.y;
     if (active.kind === 'move') {
-      onChange(active.id, moveMark(active.start, dx, dy));
+      props.onChange(active.id, moveMark(active.start, dx, dy));
     } else {
-      const item = marks.find((each) => each.id === active.id);
-      onChange(active.id, resizeMark(active.start, active.handle, dx, dy, { ratio: item?.ratio }));
+      const item = props.marks.find((each) => each.id === active.id);
+      props.onChange(active.id, resizeMark(active.start, active.handle, dx, dy, { ratio: item?.ratio }));
     }
   }
 
@@ -294,14 +279,14 @@ export function PdfStage({
     setGhost(null);
     if (event.type !== 'pointerup') return;
     const at = pointOf(event);
-    if (active.moved && onDraw) {
+    if (active.moved && props.onDraw) {
       const made = markBetween(active.from, at);
-      if (isUsable(made)) onDraw(made);
+      if (isUsable(made)) props.onDraw(made);
       return;
     }
     if (!active.moved) {
-      if (onPlace) onPlace(at);
-      else onSelect(null);
+      if (props.onPlace) props.onPlace(at);
+      else props.onSelect(null);
     }
   }
 
@@ -309,13 +294,13 @@ export function PdfStage({
     if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
       setSaid(s.markRemoved(item.label));
-      onRemove(item.id);
+      props.onRemove(item.id);
       // The button is about to go; the keyboard stays on the page it was on.
       frame.current?.focus();
       return;
     }
     if (event.key === 'Escape') {
-      onSelect(null);
+      props.onSelect(null);
       return;
     }
     const direction = ARROWS.get(event.key);
@@ -325,14 +310,14 @@ export function PdfStage({
     const next = event.altKey
       ? growMark(item.mark, direction, step, { ratio: item.ratio })
       : nudgeMark(item.mark, direction, step);
-    onChange(item.id, next);
+    props.onChange(item.id, next);
     setSaid(
       s.markAt(item.label, whole(next.x), whole(next.y), whole(next.width), whole(next.height)),
     );
   }
 
   const aspect = shown ? `${shown.width} / ${shown.height}` : '210 / 297';
-  const readyPage = drawn && drawn.pdf === pdf ? drawn.page : null;
+  const readyPage = drawn && drawn.pdf === props.pdf ? drawn.page : null;
 
   return (
     <div
@@ -340,32 +325,32 @@ export function PdfStage({
       tabIndex={-1}
       data-stage=""
       data-stage-page={readyPage ?? undefined}
-      aria-busy={readyPage !== pageNumber}
+      aria-busy={readyPage !== props.pageNumber}
       className={cx(
         'relative mx-auto w-full overflow-hidden rounded-sm border border-line-strong shadow-lift select-none',
-        className,
+        props.className,
       )}
       style={{ aspectRatio: aspect, background: PAPER, WebkitTouchCallout: 'none' }}
     >
       <canvas
         ref={paper}
         role="img"
-        aria-label={label}
+        aria-label={props.label}
         className="absolute inset-0 block size-full"
       />
       {/* Pointer moves and lifts from a mark or a handle bubble here, so one place follows every drag. */}
       <div
         ref={layer}
         data-stage-layer=""
-        className={cx('absolute inset-0', onDraw ? 'cursor-crosshair touch-none' : 'touch-pan-y')}
+        className={cx('absolute inset-0', props.onDraw ? 'cursor-crosshair touch-none' : 'touch-pan-y')}
         onPointerDown={startPaper}
         onPointerMove={move}
         onPointerUp={finish}
         onPointerCancel={finish}
         onLostPointerCapture={finish}
       >
-        {marks.map((item) => {
-          const active = item.id === selected;
+        {props.marks.map((item) => {
+          const active = item.id === props.selected;
           const handles = item.handles === 'all' ? ALL_HANDLES : CORNER_HANDLES;
           return (
             <div
@@ -391,7 +376,7 @@ export function PdfStage({
                 aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Delete"
                 className="peer absolute top-1/2 left-1/2 block size-full min-h-6 min-w-6 -translate-x-1/2 -translate-y-1/2 cursor-move touch-none p-0 outline-none"
                 onPointerDown={(event) => startMove(event, item)}
-                onFocus={() => onSelect(item.id)}
+                onFocus={() => props.onSelect(item.id)}
                 onKeyDown={(event) => keys(event, item)}
               />
               <span
@@ -402,7 +387,7 @@ export function PdfStage({
                   boxShadow: active ? `0 0 0 2px ${FRAME}` : undefined,
                 }}
               >
-                {renderMark(item, active)}
+                {props.renderMark(item, active)}
               </span>
               {active
                 ? handles.map((handle) => (

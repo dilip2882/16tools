@@ -90,7 +90,10 @@ async function encryptedPdf(
     xmpText?: string;
   } = {},
 ): Promise<Uint8Array> {
-  const { lang = true, xmp: withXmp = true, clearXmp = false, info, v = 4, xmpText } = parts;
+  const lang = parts.lang ?? true;
+  const withXmp = parts.xmp ?? true;
+  const clearXmp = parts.clearXmp ?? false;
+  const v = parts.v ?? 4;
   const doc = await PDFDocument.create({ updateMetadata: false });
   doc.addPage();
   const { context } = doc;
@@ -102,12 +105,12 @@ async function encryptedPdf(
   if (withXmp) {
     doc.catalog.set(
       PDFName.of('Metadata'),
-      context.register(context.stream(xmpText ?? xmp, { Type: 'Metadata', Subtype: 'XML' })),
+      context.register(context.stream(parts.xmpText ?? xmp, { Type: 'Metadata', Subtype: 'XML' })),
     );
   }
   await doc.attach(new Uint8Array(11), 'data.txt');
-  if (info) {
-    const entries = Object.entries(info).map(([key, value]) => [key, PDFString.of(value)]);
+  if (parts.info) {
+    const entries = Object.entries(parts.info).map(([key, value]) => [key, PDFString.of(value)]);
     context.trailerInfo.Info = context.register(context.obj(Object.fromEntries(entries)));
   }
   context.trailerInfo.Encrypt = context.register(

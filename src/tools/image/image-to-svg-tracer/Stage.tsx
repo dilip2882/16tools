@@ -33,18 +33,17 @@ const chip =
 
 /** The preview: the SVG alone, against the original, beside it, or as bare outlines. */
 export function Stage(props: StageProps) {
-  const { view, checker, name, originalUrl, svgUrl, width, height } = props;
-  const backdrop = checker ? 'checker' : 'bg-sunken';
-  const aspect = code`${width} / ${height}`;
+  const backdrop = props.checker ? 'checker' : 'bg-sunken';
+  const aspect = code`${props.width} / ${props.height}`;
   // A tall picture is kept within the window: its width is capped so its height fits.
-  const box = { aspectRatio: aspect, maxWidth: code`min(100%, calc(62vh * ${width / height}))` };
+  const box = { aspectRatio: aspect, maxWidth: code`min(100%, calc(62vh * ${props.width / props.height}))` };
 
-  if (view === 'side') {
+  if (props.view === 'side') {
     return (
       <div className="grid gap-3 p-3 sm:grid-cols-2 sm:p-4">
         {[
-          { url: originalUrl, label: s.original, alt: s.originalAlt(name) },
-          { url: svgUrl, label: s.traced, alt: s.svgAlt(name) },
+          { url: props.originalUrl, label: s.original, alt: s.originalAlt(props.name) },
+          { url: props.svgUrl, label: s.traced, alt: s.svgAlt(props.name) },
         ].map((side) => (
           <figure key={side.label} className="flex min-w-0 flex-col gap-1.5">
             <figcaption className="label-caps">{side.label}</figcaption>
@@ -65,12 +64,12 @@ export function Stage(props: StageProps) {
 
   return (
     <div className={cx('flex items-center justify-center p-3 sm:p-4', backdrop)}>
-      <div data-trace-stage={view} className="relative w-full shadow-lift" style={box}>
-        {view === 'outline' ? (
+      <div data-trace-stage={props.view} className="relative w-full shadow-lift" style={box}>
+        {props.view === 'outline' ? (
           <svg
-            viewBox={code`0 0 ${width} ${height}`}
+            viewBox={code`0 0 ${props.width} ${props.height}`}
             role="img"
-            aria-label={s.outlineAlt(name, props.paths)}
+            aria-label={s.outlineAlt(props.name, props.paths)}
             className="absolute inset-0 block size-full bg-surface text-ink"
           >
             <path
@@ -84,14 +83,14 @@ export function Stage(props: StageProps) {
           </svg>
         ) : (
           <img
-            src={svgUrl}
-            alt={s.svgAlt(name)}
+            src={props.svgUrl}
+            alt={s.svgAlt(props.name)}
             draggable={false}
             className="absolute inset-0 block size-full"
           />
         )}
-        {view === 'split' ? (
-          <SplitLayer originalUrl={originalUrl} split={props.split} onSplit={props.onSplit} />
+        {props.view === 'split' ? (
+          <SplitLayer originalUrl={props.originalUrl} split={props.split} onSplit={props.onSplit} />
         ) : null}
       </div>
     </div>

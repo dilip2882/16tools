@@ -104,31 +104,24 @@ async function share() {
  * sheet, and Print, which prints the inputs and the result without the page
  * around them.
  */
-export function CalculatorShell<F extends Fields>({
-  fields,
-  compute,
-  initialValues,
-  formTitle = s.formTitle,
-  resultTitle = s.resultTitle,
-  persist = 'hash',
-  layout = 'side',
-  formExtra,
-  resultExtra,
-  headline: toolHeadline,
-}: CalculatorShellProps<F>) {
-  const state = useFieldValues(fields, { persist, initialValues });
+export function CalculatorShell<F extends Fields>(props: CalculatorShellProps<F>) {
+  const formTitle = props.formTitle ?? s.formTitle;
+  const resultTitle = props.resultTitle ?? s.resultTitle;
+  const persist = props.persist ?? 'hash';
+  const layout = props.layout ?? 'side';
+  const state = useFieldValues(props.fields, { persist, initialValues: props.initialValues });
   const { values, set, reset, pristine } = state;
   const runtime = useToolRuntime();
 
   const outcome = (() => {
     try {
-      return { ok: true as const, value: compute(values) };
+      return { ok: true as const, value: props.compute(values) };
     } catch (error) {
       return { ok: false as const, error };
     }
   })();
 
-  const inputs = inputLines(fields, values);
+  const inputs = inputLines(props.fields, values);
 
   /** The calculation as plain text. Read when it is asked for, so the link is the current one. */
   function summary(): string {
@@ -143,8 +136,8 @@ export function CalculatorShell<F extends Fields>({
 
   const shownHeadline = !outcome.ok
     ? ''
-    : toolHeadline
-      ? toolHeadline(values, outcome.value)
+    : props.headline
+      ? props.headline(values, outcome.value)
       : barHeadline(outcome.value);
 
   return (
@@ -170,7 +163,7 @@ export function CalculatorShell<F extends Fields>({
         }
       >
         <FieldsForm
-          fields={fields}
+          fields={props.fields}
           values={values}
           onChange={(key, value) => {
             // Somebody is using the form: the bar under the result is fetched now.
@@ -179,7 +172,7 @@ export function CalculatorShell<F extends Fields>({
           }}
           layout={layout === 'side' ? 'stack' : 'grid'}
         />
-        {formExtra ? <div className="mt-4">{formExtra(state)}</div> : null}
+        {props.formExtra ? <div className="mt-4">{props.formExtra(state)}</div> : null}
       </Pane>
 
       <div className="flex min-w-0 flex-col gap-4">
@@ -202,8 +195,8 @@ export function CalculatorShell<F extends Fields>({
           {outcome.ok ? (
             <>
               <Readout data={{ ...outcome.value, summary: undefined }} marksChanges />
-              {resultExtra ? (
-                <div className="mt-5">{resultExtra(values, outcome.value)}</div>
+              {props.resultExtra ? (
+                <div className="mt-5">{props.resultExtra(values, outcome.value)}</div>
               ) : null}
             </>
           ) : (

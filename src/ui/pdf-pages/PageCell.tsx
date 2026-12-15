@@ -64,65 +64,50 @@ export interface PageCellProps {
  * page's size (`--aspect`, set by the renderer; the file's first page until
  * then), and a turn is shown by rotating the canvas, not by drawing it again.
  */
-export const PageCell = function PageCell({
-  entry,
-  number,
-  total,
-  was,
-  source,
-  showFile,
-  mark,
-  selected,
-  tabStop,
-  carried,
-  lifted,
-  part,
-  failed,
-  thumbnails,
-}: PageCellProps) {
-  const sideways = entry.rotation === 90 || entry.rotation === 270;
-  const blank = entry.source === null;
-  const sourceId = entry.source;
-  const pageIndex = entry.pageIndex;
+export const PageCell = function PageCell(props: PageCellProps) {
+  const sideways = props.entry.rotation === 90 || props.entry.rotation === 270;
+  const blank = props.entry.source === null;
+  const sourceId = props.entry.source;
+  const pageIndex = props.entry.pageIndex;
 
   const attach = (cell: HTMLDivElement | null) => {
     if (!cell || sourceId === null) return undefined;
-    thumbnails.watch(cell, { source: sourceId, pageIndex });
-    return () => thumbnails.unwatch(cell);
+    props.thumbnails.watch(cell, { source: sourceId, pageIndex });
+    return () => props.thumbnails.unwatch(cell);
   };
 
   const aspect = blank
-    ? (entry.blank?.width ?? 612) / (entry.blank?.height ?? 792)
-    : (source?.aspect ?? 0.707);
+    ? (props.entry.blank?.width ?? 612) / (props.entry.blank?.height ?? 792)
+    : (props.source?.aspect ?? 0.707);
   const fallbackStyle: CSSProperties & { '--fallback-aspect'?: number } = {
     '--fallback-aspect': aspect,
   };
-  const hueStyle: CSSProperties & { '--hue'?: number } = { '--hue': source?.hue };
+  const hueStyle: CSSProperties & { '--hue'?: number } = { '--hue': props.source?.hue };
 
   return (
     <div
       ref={attach}
       role="option"
-      aria-selected={selected}
+      aria-selected={props.selected}
       aria-label={s.pageName({
-        number,
-        total,
-        was,
-        file: showFile ? source?.name : undefined,
-        letter: showFile ? source?.letter : undefined,
+        number: props.number,
+        total: props.total,
+        was: props.was,
+        file: props.showFile ? props.source?.name : undefined,
+        letter: props.showFile ? props.source?.letter : undefined,
         blank,
-        removed: entry.removed,
-        rotation: entry.rotation,
-        part,
-        failed,
-        carried,
+        removed: props.entry.removed,
+        rotation: props.entry.rotation,
+        part: props.part,
+        failed: props.failed,
+        carried: props.carried,
       })}
-      tabIndex={tabStop ? 0 : -1}
-      data-page-id={entry.id}
-      data-removed={entry.removed || undefined}
+      tabIndex={props.tabStop ? 0 : -1}
+      data-page-id={props.entry.id}
+      data-removed={props.entry.removed || undefined}
       data-sideways={sideways || undefined}
-      data-split={part !== undefined || undefined}
-      data-carried={carried || undefined}
+      data-split={props.part !== undefined || undefined}
+      data-carried={props.carried || undefined}
       style={fallbackStyle}
       className={cx(
         'group/page relative flex cursor-pointer touch-manipulation flex-col items-center gap-1 rounded-md p-1.5 -outline-offset-2 select-none',
@@ -130,7 +115,7 @@ export const PageCell = function PageCell({
         '[--a:var(--aspect,var(--fallback-aspect))] [--fa:var(--a)] data-sideways:[--fa:calc(1/var(--a))]',
         'data-carried:bg-accent-soft data-carried:outline-2 data-carried:outline-accent data-carried:outline-dashed',
         'data-split:before:absolute data-split:before:inset-y-1 data-split:before:-left-[7px] data-split:before:border-l-2 data-split:before:border-dashed data-split:before:border-accent',
-        lifted && 'opacity-30',
+        props.lifted && 'opacity-30',
       )}
     >
       <div
@@ -142,7 +127,7 @@ export const PageCell = function PageCell({
           className={cx(
             'relative overflow-hidden rounded-xs bg-white shadow-lift',
             '[aspect-ratio:var(--fa)] [width:min(100cqw,calc(100cqh*var(--fa)))]',
-            selected && !mark ? 'ring-[3px] ring-accent' : 'ring-1 ring-line-strong',
+            props.selected && !props.mark ? 'ring-[3px] ring-accent' : 'ring-1 ring-line-strong',
             'group-data-removed/page:shadow-none',
           )}
         >
@@ -163,7 +148,7 @@ export const PageCell = function PageCell({
               style={{
                 width: sideways ? code`calc(var(--a) * 100%)` : code`100%`,
                 height: sideways ? code`calc(100% / var(--a))` : code`100%`,
-                rotate: code`${entry.rotation}deg`,
+                rotate: code`${props.entry.rotation}deg`,
               }}
             />
           )}
@@ -177,12 +162,12 @@ export const PageCell = function PageCell({
           >
             <ImageOff aria-hidden="true" className="size-4" />
           </span>
-          {entry.removed ? (
+          {props.entry.removed ? (
             <span aria-hidden="true" className="absolute inset-0" style={STRIKE} />
           ) : null}
-          {part !== undefined ? (
+          {props.part !== undefined ? (
             <span
-              data-label={s.partStarts(part)}
+              data-label={s.partStarts(props.part)}
               className={cx(
                 'absolute top-1 left-1 flex h-5 items-center gap-1 rounded-xs px-1 text-2xs font-medium text-white',
                 PRINTED,
@@ -192,9 +177,9 @@ export const PageCell = function PageCell({
               <Scissors aria-hidden="true" className="size-3" />
             </span>
           ) : null}
-          {showFile && source ? (
+          {props.showFile && props.source ? (
             <span
-              data-label={source.letter}
+              data-label={props.source.letter}
               className={cx(
                 'cat-tint absolute bottom-1 left-1 flex h-5 min-w-5 items-center justify-center rounded-xs px-1 font-mono text-2xs font-semibold',
                 PRINTED,
@@ -206,20 +191,20 @@ export const PageCell = function PageCell({
             aria-hidden="true"
             className={cx(
               'absolute top-1 right-1 flex size-5 items-center justify-center rounded-full border',
-              selected && !mark && 'border-accent bg-accent text-on-accent',
-              selected && mark && 'border-transparent text-white',
-              !selected && 'bg-white/90',
+              props.selected && !props.mark && 'border-accent bg-accent text-on-accent',
+              props.selected && props.mark && 'border-transparent text-white',
+              !props.selected && 'bg-white/90',
             )}
             style={
-              selected
-                ? mark
+              props.selected
+                ? props.mark
                   ? { background: ON_PAPER.strike }
                   : undefined
                 : { borderColor: ON_PAPER.rim }
             }
           >
-            {selected ? (
-              mark ? (
+            {props.selected ? (
+              props.mark ? (
                 <Trash2 className="size-3" />
               ) : (
                 <Check className="size-3.5" strokeWidth={3} />
@@ -232,10 +217,10 @@ export const PageCell = function PageCell({
         aria-hidden="true"
         className={cx(
           'h-4 max-w-full truncate font-mono text-2xs text-ink-soft tabular group-data-removed/page:text-ink-faint',
-          mark && 'group-data-removed/page:line-through',
+          props.mark && 'group-data-removed/page:line-through',
         )}
       >
-        {s.caption({ number, was, letter: showFile ? source?.letter : undefined, blank })}
+        {s.caption({ number: props.number, was: props.was, letter: props.showFile ? props.source?.letter : undefined, blank })}
       </span>
     </div>
   );

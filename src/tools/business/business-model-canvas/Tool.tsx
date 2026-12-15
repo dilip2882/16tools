@@ -371,17 +371,7 @@ export default function BusinessModelCanvas() {
   );
 }
 
-function SectionCard({
-  section,
-  notes,
-  className,
-  focusId,
-  onAdd,
-  onEdit,
-  onMove,
-  onRemove,
-  onFocused,
-}: {
+function SectionCard(props: {
   section: SectionDef;
   notes: Note[];
   className: string | undefined;
@@ -392,60 +382,60 @@ function SectionCard({
   onMove: (index: number, by: number) => void;
   onRemove: (id: number) => void;
 }) {
-  const headingId = `section-${section.key}`;
-  const full = notes.length >= MAX_NOTES;
+  const headingId = `section-${props.section.key}`;
+  const full = props.notes.length >= MAX_NOTES;
   return (
     <section
       aria-labelledby={headingId}
       className={cx(
         'flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface p-3',
-        className,
+        props.className,
       )}
     >
       <div>
         <h3 id={headingId} className="text-sm font-semibold text-ink">
-          {section.heading}
+          {props.section.heading}
         </h3>
-        <p className="text-xs text-ink-faint">{section.hint}</p>
+        <p className="text-xs text-ink-faint">{props.section.hint}</p>
       </div>
-      {notes.length > 0 ? (
+      {props.notes.length > 0 ? (
         <ol className="flex flex-col gap-2">
-          {notes.map((note, index) => (
+          {props.notes.map((note, index) => (
             <li key={note.id} className="rounded-md bg-sunken p-1.5">
               <TextArea
-                label={s.note(section.heading, index + 1)}
+                label={s.note(props.section.heading, index + 1)}
                 hideLabel
                 mono={false}
                 rows={2}
                 maxLength={MAX_NOTE_CHARS}
                 value={note.text}
                 ref={
-                  note.id === focusId
+                  note.id === props.focusId
                     ? (element: HTMLTextAreaElement | null) => {
                         element?.focus();
-                        onFocused();
+                        props.onFocused();
                       }
                     : undefined
                 }
-                onChange={(text) => onEdit(note.id, text)}
+                onChange={(text) => props.onEdit(note.id, text)}
               />
               <div className="mt-1 flex justify-end gap-0.5">
                 <IconButton
-                  label={s.moveUp(section.heading, index + 1)}
+                  label={s.moveUp(props.section.heading, index + 1)}
                   icon={<ArrowUp aria-hidden="true" />}
                   disabled={index === 0}
-                  onClick={() => onMove(index, -1)}
+                  onClick={() => props.onMove(index, -1)}
                 />
                 <IconButton
-                  label={s.moveDown(section.heading, index + 1)}
+                  label={s.moveDown(props.section.heading, index + 1)}
                   icon={<ArrowDown aria-hidden="true" />}
-                  disabled={index === notes.length - 1}
-                  onClick={() => onMove(index, 1)}
+                  disabled={index === props.notes.length - 1}
+                  onClick={() => props.onMove(index, 1)}
                 />
                 <IconButton
-                  label={s.removeNote(section.heading, index + 1)}
+                  label={s.removeNote(props.section.heading, index + 1)}
                   icon={<Trash2 aria-hidden="true" />}
-                  onClick={() => onRemove(note.id)}
+                  onClick={() => props.onRemove(note.id)}
                 />
               </div>
             </li>
@@ -457,9 +447,9 @@ function SectionCard({
           size="sm"
           variant="ghost"
           icon={<Plus aria-hidden="true" />}
-          aria-label={s.addNoteTo(section.heading)}
+          aria-label={s.addNoteTo(props.section.heading)}
           disabled={full}
-          onClick={onAdd}
+          onClick={props.onAdd}
         >
           {s.addNote}
         </Button>

@@ -457,38 +457,15 @@ function RenameForm({
  *
  * Render nothing until there is a run to speak of; the bar has no empty state.
  */
-export function ResultBar({
-  status,
-  headline,
-  detail,
-  outputs = NO_OUTPUTS,
-  text,
-  image,
-  readout,
-  alternatives,
-  onPrint,
-  printLabel,
-  onSaved,
-  zipName = 'files.zip',
-  listed = false,
-  progress = null,
-  progressLabel,
-  onCancel,
-  error,
-  onRunAgain,
-  runAgainLabel,
-  runShortcut,
-  staleNote,
-  onShowProblem,
-  next,
-  onNext,
-  takeFocus = false,
-  finishedBeforeMount = false,
-  label = s.title,
-  region = false,
-  children,
-  className,
-}: ResultBarProps) {
+export function ResultBar(props: ResultBarProps) {
+  const outputs = props.outputs ?? NO_OUTPUTS;
+  const zipName = props.zipName ?? 'files.zip';
+  const listed = props.listed ?? false;
+  const progress = props.progress === undefined ? null : props.progress;
+  const takeFocus = props.takeFocus ?? false;
+  const finishedBeforeMount = props.finishedBeforeMount ?? false;
+  const label = props.label ?? s.title;
+  const region = props.region ?? false;
   const mounted = useMounted();
   const [noteSeen, setNoteSeen] = useStoredState<boolean>('result.share-note-seen', false);
   const [busy, setBusy] = useState<'save' | 'share' | null>(null);
@@ -518,15 +495,15 @@ export function ResultBar({
   const sharing = useRef(false);
   const zip = useRef<ZipCacheEntry | null>(null);
 
-  const working = status === 'working';
-  const stale = status === 'stale';
+  const working = props.status === 'working';
+  const stale = props.status === 'stale';
   const single = files.length === 1 ? files[0] : undefined;
   const several = files.length > 1;
 
-  const original = text
-    ? text.filename
-    : image
-      ? image.filename
+  const original = props.text
+    ? props.text.filename
+    : props.image
+      ? props.image.filename
       : single
         ? fileNameOf(single.name)
         : several
@@ -534,13 +511,13 @@ export function ResultBar({
           : '';
   const name = renamed?.from === original ? renamed.to : original;
 
-  const textValue = text?.value;
+  const textValue = props.text?.value;
   const textBytes = useMemo(
     () => (textValue === undefined ? 0 : byteLength(textValue)),
     [textValue],
   );
   const totalBytes = useMemo(() => files.reduce((sum, file) => sum + file.blob.size, 0), [files]);
-  const size = text
+  const size = props.text
     ? formatBytes(textBytes)
     : single
       ? formatBytes(single.blob.size)
@@ -558,9 +535,9 @@ export function ResultBar({
       ),
     [files, name],
   );
-  const asText = Boolean(text || readout);
-  const asImage = Boolean(image);
-  const failed = status === 'failed';
+  const asText = Boolean(props.text || props.readout);
+  const asImage = Boolean(props.image);
+  const failed = props.status === 'failed';
   const shareKind = useMemo<'text' | 'image' | 'files' | 'zip' | null>(() => {
     if (!mounted || working || failed) return null;
     if (asText) return canShare() ? 'text' : null;
@@ -572,11 +549,11 @@ export function ResultBar({
   }, [mounted, working, failed, asText, asImage, name, shareable]);
 
   const canCopy =
-    Boolean(text) ||
+    Boolean(props.text) ||
     (mounted &&
       canCopyImage() &&
-      (Boolean(image) || (single !== undefined && isRasterImage(single))));
-  const canSave = Boolean(text || image) || files.length > 0;
+      (Boolean(props.image) || (single !== undefined && isRasterImage(single))));
+  const canSave = Boolean(props.text || props.image) || files.length > 0;
   const draggable = mounted && single !== undefined && !editing && canDragOut();
 
   // On an iPhone or iPad a download opens the file in the tab, over the tool.
@@ -588,12 +565,12 @@ export function ResultBar({
     isAppleTouchDevice();
   const keys = mounted && likelyHasKeyboard();
 
-  const imageVersion = image?.version;
+  const imageVersion = props.image?.version;
   const prepares = shareKind === 'image' && imageVersion !== undefined;
   const imageReady = !prepares || (prepared !== null && prepared.version === imageVersion);
   const encode = useEffectEvent(async () => {
-    if (!image) throw new Error('no image');
-    return image.blob();
+    if (!props.image) throw new Error('no image');
+    return props.image.blob();
   });
   useEffect(() => {
     if (!prepares || imageVersion === undefined) return;
@@ -617,14 +594,14 @@ export function ResultBar({
 
   useEffect(() => {
     const was = before.current;
-    before.current = status;
-    if (was === status) return;
-    if (status === 'working') {
+    before.current = props.status;
+    if (was === props.status) return;
+    if (props.status === 'working') {
       if (wantsFocus.current || takeFocus) main.current?.focus({ preventScroll: true });
       wantsFocus.current = false;
       return;
     }
-    if (status === 'failed') {
+    if (props.status === 'failed') {
       // Cancel went away with the bar: the keyboard is put on the way out
       // rather than left on the page itself.
       if (was === 'working' && focusIsLost()) retry.current?.focus();
@@ -641,7 +618,7 @@ export function ResultBar({
       heading.current?.focus({ preventScroll: true });
     }
     reveal(root.current);
-  }, [status, takeFocus, finishedBeforeMount]);
+  }, [props.status, takeFocus, finishedBeforeMount]);
 
   useEffect(() => {
     if (editing || !backToPencil.current) return;
@@ -660,10 +637,10 @@ export function ResultBar({
   // Release any cached ZIP (and abort in-flight packing) as soon as a new run
   // begins, the run fails, outputs drop to <= 1 file, or the output list changes.
   useEffect(() => {
-    if (working || status === 'failed' || files.length <= 1 || zip.current?.of !== files) {
+    if (working || props.status === 'failed' || files.length <= 1 || zip.current?.of !== files) {
       releaseZip(zip);
     }
-  }, [working, status, files]);
+  }, [working, props.status, files]);
 
   // The ZIP an iPhone will be handed is packed ahead of the tap, for the same
   // reason the picture is.
@@ -677,7 +654,7 @@ export function ResultBar({
   // Ctrl or Command with S saves the result, from anywhere on the page, for
   // as long as there is one. With several bars on a page, the one holding the
   // focus answers, or else the first.
-  const savesByKey = canSave && !working && status !== 'failed';
+  const savesByKey = canSave && !working && props.status !== 'failed';
   const onSaveKey = useEffectEvent((event: globalThis.KeyboardEvent) => {
     if (!isShortcut(event, 's') || event.defaultPrevented) return;
     const target = event.target instanceof Element ? event.target : null;
@@ -725,14 +702,14 @@ export function ResultBar({
 
   async function save() {
     try {
-      if (text) downloadText(text.value, name, text.mime);
-      else if (image) downloadBlob(await image.blob(), name);
+      if (props.text) downloadText(props.text.value, name, props.text.mime);
+      else if (props.image) downloadBlob(await props.image.blob(), name);
       else if (single) downloadBlob(single.blob, name);
       else if (several) {
         setBusy('save');
         downloadBlob(await archive(), name);
       }
-      onSaved?.();
+      props.onSaved?.();
     } catch (error) {
       if (isAbortError(error)) return;
       toast(plainReason(error) ?? (several ? s.zipFailed : s.saveFailed), { tone: 'danger' });
@@ -778,12 +755,12 @@ export function ResultBar({
   }
 
   function copy() {
-    if (text || readout) {
-      const value = text
-        ? text.value
-        : isFunction(readout?.summary)
-          ? readout.summary()
-          : (readout?.summary ?? '');
+    if (props.text || props.readout) {
+      const value = props.text
+        ? props.text.value
+        : isFunction(props.readout?.summary)
+          ? props.readout.summary()
+          : (props.readout?.summary ?? '');
       void copyText(value).then((ok) =>
         toast(ok ? actionStrings.copied : actionStrings.copyBlocked, {
           tone: ok ? 'ok' : 'danger',
@@ -791,7 +768,7 @@ export function ResultBar({
       );
       return;
     }
-    const source = image ? image.blob : single?.blob;
+    const source = props.image ? props.image.blob : single?.blob;
     if (!source) return;
     // Kept, so a picture that could not be made is not blamed on the clipboard.
     let failure: unknown;
@@ -831,12 +808,12 @@ export function ResultBar({
    * is awaited between the tap and the sheet, which is what Safari asks for.
    */
   function readyToShare(): ShareData | null {
-    if (text) return { text: text.value };
-    if (readout) {
-      return { text: isFunction(readout.summary) ? readout.summary() : readout.summary };
+    if (props.text) return { text: props.text.value };
+    if (props.readout) {
+      return { text: isFunction(props.readout.summary) ? props.readout.summary() : props.readout.summary };
     }
-    if (image) {
-      const made = prepared && prepared.version === image.version ? prepared.blob : null;
+    if (props.image) {
+      const made = prepared && prepared.version === props.image.version ? prepared.blob : null;
       return made ? asPicture(made) : null;
     }
     if (shareKind === 'zip') {
@@ -852,7 +829,7 @@ export function ResultBar({
     let packedNow = false;
     try {
       data = readyToShare();
-      if (!data && image) data = asPicture(await image.blob());
+      if (!data && props.image) data = asPicture(await props.image.blob());
       else if (!data) {
         // An archive made now may take longer than the browser lets a tap stand for.
         setBusy('share');
@@ -880,7 +857,7 @@ export function ResultBar({
 
   function runAgain() {
     wantsFocus.current = true;
-    onRunAgain?.();
+    props.onRunAgain?.();
   }
 
   function onDragStart(event: DragEvent<HTMLElement>) {
@@ -896,13 +873,13 @@ export function ResultBar({
     if (release) window.setTimeout(release, 30_000);
   }
 
-  if (status === 'failed') {
+  if (props.status === 'failed') {
     return (
       <ErrorNotice
-        error={error}
-        className={className}
+        error={props.error}
+        className={props.className}
         actions={
-          onRunAgain ? (
+          props.onRunAgain ? (
             <Button
               ref={retry}
               size="md"
@@ -920,7 +897,7 @@ export function ResultBar({
 
   const offerEach = several && files.length <= MAX_SEPARATE_DOWNLOADS;
   const offerSaveAs = several && mounted && canSaveAs();
-  const copyOnly = !canSave && Boolean(readout);
+  const copyOnly = !canSave && Boolean(props.readout);
   const menu = working
     ? []
     : [
@@ -933,7 +910,7 @@ export function ResultBar({
         ...(offerSaveAs
           ? [{ key: 'as', label: s.saveAs, onSelect: () => void saveWithDialog() }]
           : []),
-        ...(canSave ? (alternatives ?? []) : []).map((alternative, index) => ({
+        ...(canSave ? (props.alternatives ?? []) : []).map((alternative, index) => ({
           key: `other-${index}`,
           label: alternative.label,
           onSelect: () => void saveAlternative(alternative),
@@ -945,7 +922,7 @@ export function ResultBar({
   const mainVariant = working || stale ? 'secondary' : 'primary';
   const split = menu.length > 0;
   const mainButton = working
-    ? { text: s.cancel, name: undefined, icon: <Square aria-hidden="true" />, act: onCancel }
+    ? { text: s.cancel, name: undefined, icon: <Square aria-hidden="true" />, act: props.onCancel }
     : copyOnly
       ? { text: s.copySummary, name: undefined, icon: <Copy aria-hidden="true" />, act: copy }
       : shareFirst
@@ -972,7 +949,7 @@ export function ResultBar({
               busy === 'save' ? <Spinner className="size-4" /> : <Download aria-hidden="true" />,
             act: () => void save(),
           };
-  const showMain = working ? Boolean(onCancel) : canSave || copyOnly;
+  const showMain = working ? Boolean(props.onCancel) : canSave || copyOnly;
   const savesHere = !working && !copyOnly && canSave;
   const mainDisabled = busy !== null || (savesHere && shareFirst && !imageReady);
 
@@ -1002,23 +979,23 @@ export function ResultBar({
       role={region ? undefined : 'group'}
       aria-label={label}
       data-result-bar=""
-      data-status={status}
+      data-status={props.status}
       data-saves={savesByKey ? '' : undefined}
       className={cx(
         'animate-fade rounded-lg border p-3 sm:p-4',
         stale ? 'border-line bg-sunken' : 'border-accent-line bg-surface shadow-lift',
-        className,
+        props.className,
       )}
     >
       <div className="flex items-start gap-2.5">
         <span className="mt-px flex size-5 shrink-0 items-center justify-center">
           {working ? (
             <Spinner />
-          ) : status === 'done' ? (
+          ) : props.status === 'done' ? (
             <Tick />
-          ) : status === 'partial' ? (
+          ) : props.status === 'partial' ? (
             <TriangleAlert aria-hidden="true" className="size-[18px] text-warn" />
-          ) : status === 'stopped' ? (
+          ) : props.status === 'stopped' ? (
             <CircleStop aria-hidden="true" className="size-[18px] text-ink-soft" />
           ) : (
             <RotateCw aria-hidden="true" className="size-4 text-ink-faint" />
@@ -1031,19 +1008,19 @@ export function ResultBar({
             className="rounded-xs text-[15px] leading-snug font-semibold text-ink"
           >
             {working ? (
-              (progressLabel ?? s.working)
+              (props.progressLabel ?? s.working)
             ) : (
               <>
                 {stale ? (
-                  <span className="font-normal text-ink-soft">{staleNote ?? s.staleNote} </span>
+                  <span className="font-normal text-ink-soft">{props.staleNote ?? s.staleNote} </span>
                 ) : null}
-                <span>{headline}</span>
-                {detail ? (
+                <span>{props.headline}</span>
+                {props.detail ? (
                   <>
                     <span aria-hidden="true" className="font-normal text-ink-faint">
                       {' · '}
                     </span>
-                    <span className="font-normal text-ink-soft">{detail}</span>
+                    <span className="font-normal text-ink-soft">{props.detail}</span>
                   </>
                 ) : null}
               </>
@@ -1112,10 +1089,10 @@ export function ResultBar({
             </p>
           ) : null}
 
-          {status === 'partial' && onShowProblem ? (
+          {props.status === 'partial' && props.onShowProblem ? (
             <button
               type="button"
-              onClick={onShowProblem}
+              onClick={props.onShowProblem}
               className="mt-1 flex min-h-6 items-center rounded-xs text-[13px] font-medium text-accent-text underline underline-offset-4 max-sm:min-h-11 pointer-coarse:min-h-11"
             >
               {s.showProblem}
@@ -1124,9 +1101,9 @@ export function ResultBar({
         </div>
       </div>
 
-      {!working && children ? (
+      {!working && props.children ? (
         <div className="mt-3 overflow-hidden rounded-md border border-line bg-surface">
-          {children}
+          {props.children}
         </div>
       ) : null}
 
@@ -1162,7 +1139,7 @@ export function ResultBar({
           <Button
             size="lg"
             icon={<Copy aria-hidden="true" />}
-            aria-label={text ? (text.copyLabel ?? s.copy) : s.copyImage}
+            aria-label={props.text ? (props.text.copyLabel ?? s.copy) : s.copyImage}
             onClick={copy}
             className="max-sm:h-12 max-sm:flex-1"
           >
@@ -1187,31 +1164,31 @@ export function ResultBar({
             {s.share}
           </Button>
         ) : null}
-        {!working && onPrint ? (
+        {!working && props.onPrint ? (
           <Button
             // Where printing is the only way out, it is the filled button.
             variant={showMain ? 'secondary' : 'primary'}
             size="lg"
             icon={<Printer aria-hidden="true" />}
-            onClick={onPrint}
+            onClick={props.onPrint}
             className="max-sm:h-12 max-sm:flex-1"
           >
-            {printLabel ?? s.print}
+            {props.printLabel ?? s.print}
           </Button>
         ) : null}
-        {!working && onRunAgain ? (
+        {!working && props.onRunAgain ? (
           <Button
             variant={stale ? 'primary' : 'secondary'}
             size="lg"
             icon={<RotateCw aria-hidden="true" />}
-            aria-keyshortcuts={runShortcut ? 'Control+Enter Meta+Enter' : undefined}
+            aria-keyshortcuts={props.runShortcut ? 'Control+Enter Meta+Enter' : undefined}
             title={
-              runShortcut ? s.withShortcut(runAgainLabel ?? s.runAgain, runShortcut) : undefined
+              props.runShortcut ? s.withShortcut(props.runAgainLabel ?? s.runAgain, props.runShortcut) : undefined
             }
             onClick={runAgain}
             className="max-sm:h-12 max-sm:basis-full sm:ml-auto"
           >
-            {runAgainLabel ?? s.runAgain}
+            {props.runAgainLabel ?? s.runAgain}
           </Button>
         ) : null}
       </div>
@@ -1233,15 +1210,15 @@ export function ResultBar({
         </div>
       ) : null}
 
-      {!working && next && next.length > 0 ? (
+      {!working && props.next && props.next.length > 0 ? (
         <div className="-mx-3 mt-3 flex scrollbar-slim items-center gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
           <span className="label-caps shrink-0">{s.next}</span>
-          {next.slice(0, 3).map((tool) => (
+          {props.next.slice(0, 3).map((tool) => (
             <a
               key={tool.id}
               href={toolPath(tool.id)}
               aria-label={s.sendTo(tool.action, name, tool.title)}
-              onClick={(event) => onNext?.(tool, event)}
+              onClick={(event) => props.onNext?.(tool, event)}
               className={buttonClass('secondary', 'md', 'max-sm:h-11 pointer-coarse:h-11')}
             >
               {tool.action}

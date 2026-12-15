@@ -221,7 +221,9 @@ export default function Workbench({
   values: Options;
   set: <K extends keyof Options>(key: K, value: Options[K]) => void;
 }) {
-  const { pages, texts, scans, status, stop, resume } = useComparison(a, b);
+  const comparison = useComparison(a, b);
+  const status = comparison.status;
+  const texts = comparison.texts;
   const [page, setPage] = useState(1);
   const [text, setText] = useState<TextComparison | null>(null);
   const [textError, setTextError] = useState<unknown>(null);
@@ -252,7 +254,7 @@ export default function Workbench({
   const verdicts = pageVerdicts(
     a.pageCount,
     b.pageCount,
-    scans,
+    comparison.scans,
     text?.pages ?? null,
     tolerance,
   );
@@ -269,12 +271,12 @@ export default function Workbench({
     summary,
     working ? 'working' : status.phase === 'done' ? 'done' : 'stopped',
   );
-  const scanned = pages - summary.visualPending;
+  const scanned = comparison.pages - summary.visualPending;
   const fraction =
     status.phase === 'reading'
       ? (status.done / Math.max(1, status.total)) * READING_SHARE
       : status.phase === 'scanning'
-        ? READING_SHARE + ((status.page - 1) / Math.max(1, pages)) * (1 - READING_SHARE)
+        ? READING_SHARE + ((status.page - 1) / Math.max(1, comparison.pages)) * (1 - READING_SHARE)
         : 1;
 
   return (
@@ -296,9 +298,9 @@ export default function Workbench({
               <span className="min-w-0 flex-1 text-xs text-ink-faint tabular sm:flex-none">
                 {status.phase === 'reading'
                   ? s.readingText(status.done, status.total)
-                  : s.comparingPage(status.page, pages)}
+                  : s.comparingPage(status.page, comparison.pages)}
               </span>
-              <Button size="sm" onClick={stop}>
+              <Button size="sm" onClick={comparison.stop}>
                 {s.stop}
               </Button>
             </div>
@@ -307,15 +309,15 @@ export default function Workbench({
             <Notice
               tone="warn"
               actions={
-                <Button size="sm" onClick={resume}>
+                <Button size="sm" onClick={comparison.resume}>
                   {s.resume}
                 </Button>
               }
             >
-              {s.stopped(scanned, pages)}
+              {s.stopped(scanned, comparison.pages)}
             </Notice>
           ) : null}
-          {status.phase === 'failed' ? <ErrorNotice error={status.error} onRetry={resume} /> : null}
+          {status.phase === 'failed' ? <ErrorNotice error={status.error} onRetry={comparison.resume} /> : null}
           <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">
             <Stat
               wide
@@ -371,7 +373,7 @@ export default function Workbench({
               data-page-indicator=""
               className="min-w-24 px-1 text-center font-mono text-xs text-ink-soft tabular"
             >
-              {s.pageOf(page, pages)}
+              {s.pageOf(page, comparison.pages)}
             </p>
             <IconButton
               label={s.nextPage}

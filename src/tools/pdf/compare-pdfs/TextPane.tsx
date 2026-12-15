@@ -181,16 +181,7 @@ function Rows({ rows, side }: { rows: readonly ViewRow[]; side: boolean }) {
 
 const sum = (lines: readonly number[]) => lines.reduce((whole, part) => whole + part, 0);
 
-export function TextPane({
-  a,
-  b,
-  page,
-  values,
-  set,
-  text,
-  error,
-  verdicts,
-}: {
+export function TextPane(props: {
   a: OpenedPdf;
   b: OpenedPdf;
   page: number;
@@ -200,77 +191,77 @@ export function TextPane({
   error: unknown;
   verdicts: readonly PageVerdict[];
 }) {
-  const all = values.scope === 'all';
+  const all = props.values.scope === 'all';
   const { rows, total } = capRows(
-    !text
+    !props.text
       ? []
       : all
-        ? documentRows(text, values.changesOnly)
-        : pageRows(text, page, values.changesOnly),
+        ? documentRows(props.text, props.values.changesOnly)
+        : pageRows(props.text, props.page, props.values.changesOnly),
   );
-  const totals = text ? textTotals(text) : null;
-  const count = all ? totals : (text?.pages[page - 1] ?? null);
+  const totals = props.text ? textTotals(props.text) : null;
+  const count = all ? totals : (props.text?.pages[props.page - 1] ?? null);
   const identical = count !== null && count.added + count.removed + count.changed === 0;
-  const ignoring = values.ignoreCase || values.ignoreWhitespace;
-  const noText = text !== null && sum(text.linesA) + sum(text.linesB) === 0;
+  const ignoring = props.values.ignoreCase || props.values.ignoreWhitespace;
+  const noText = props.text !== null && sum(props.text.linesA) + sum(props.text.linesB) === 0;
   const blankPage =
-    text !== null && !all && (text.linesA[page - 1] ?? 0) + (text.linesB[page - 1] ?? 0) === 0;
+    props.text !== null && !all && (props.text.linesA[props.page - 1] ?? 0) + (props.text.linesB[props.page - 1] ?? 0) === 0;
 
   const report = (format: 'md' | 'txt') =>
     buildReport(
       {
         format,
-        nameA: a.file.name,
-        nameB: b.file.name,
-        verdicts,
+        nameA: props.a.file.name,
+        nameB: props.b.file.name,
+        verdicts: props.verdicts,
         totals,
-        sensitivity: values.sensitivity,
-        options: { ignoreCase: values.ignoreCase, ignoreWhitespace: values.ignoreWhitespace },
-        scope: all ? 'all' : page,
+        sensitivity: props.values.sensitivity,
+        options: { ignoreCase: props.values.ignoreCase, ignoreWhitespace: props.values.ignoreWhitespace },
+        scope: all ? 'all' : props.page,
         rows,
         totalRows: total,
       },
-      text?.pages ?? null,
+      props.text?.pages ?? null,
     );
 
   return (
-    <Pane title={all ? s.textTitleAll : s.textTitlePage(page)}>
+    <Pane title={all ? s.textTitleAll : s.textTitlePage(props.page)}>
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
           <Segmented
             label={fields.scope.label}
-            value={values.scope}
+            value={props.values.scope}
             options={fields.scope.options}
-            onChange={(scope) => set('scope', scope)}
+            onChange={(scope) => props.set('scope', scope)}
           />
           <Segmented
             label={fields.layout.label}
-            value={values.layout}
+            value={props.values.layout}
             options={fields.layout.options}
-            onChange={(layout) => set('layout', layout)}
+            onChange={(layout) => props.set('layout', layout)}
           />
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
           <Toggle
             label={fields.ignoreCase.label}
-            checked={values.ignoreCase}
-            onChange={(on) => set('ignoreCase', on)}
+            checked={props.values.ignoreCase}
+            onChange={(on) => props.set('ignoreCase', on)}
           />
           <Toggle
             label={fields.ignoreWhitespace.label}
-            checked={values.ignoreWhitespace}
-            onChange={(on) => set('ignoreWhitespace', on)}
+            checked={props.values.ignoreWhitespace}
+            onChange={(on) => props.set('ignoreWhitespace', on)}
           />
           <Toggle
             label={fields.changesOnly.label}
-            checked={values.changesOnly}
-            onChange={(on) => set('changesOnly', on)}
+            checked={props.values.changesOnly}
+            onChange={(on) => props.set('changesOnly', on)}
           />
         </div>
 
-        {error ? (
-          <ErrorNotice error={error} />
-        ) : !text || !count ? (
+        {props.error ? (
+          <ErrorNotice error={props.error} />
+        ) : !props.text || !count ? (
           <div role="status">
             <ProgressBar label={s.comparingText} />
           </div>
@@ -293,8 +284,8 @@ export function TextPane({
                       : s.textSummary(count.added, count.removed, count.changed)}
               </Notice>
             </div>
-            {all && !text.document && !identical ? <Notice>{s.pagedFallback}</Notice> : null}
-            {rows.length > 0 ? <Rows rows={rows} side={values.layout === 'side'} /> : null}
+            {all && !props.text.document && !identical ? <Notice>{s.pagedFallback}</Notice> : null}
+            {rows.length > 0 ? <Rows rows={rows} side={props.values.layout === 'side'} /> : null}
             {total > rows.length ? (
               <Notice tone="warn">{s.truncated(rows.length, total)}</Notice>
             ) : null}
@@ -302,13 +293,13 @@ export function TextPane({
               <CopyButton label={s.copyReport} text={() => report('md')} />
               <DownloadButton
                 label={s.downloadMd}
-                filename={reportName(a.file.name, b.file.name, 'md')}
+                filename={reportName(props.a.file.name, props.b.file.name, 'md')}
                 type="text/markdown"
                 content={() => report('md')}
               />
               <DownloadButton
                 label={s.downloadTxt}
-                filename={reportName(a.file.name, b.file.name, 'txt')}
+                filename={reportName(props.a.file.name, props.b.file.name, 'txt')}
                 content={() => report('txt')}
               />
             </div>

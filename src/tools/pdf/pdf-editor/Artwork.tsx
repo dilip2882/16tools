@@ -99,14 +99,7 @@ const FIELD_PIXELS = 16;
  * face, size and colour as the finished text; when typing ends the box is
  * painted from its layout like every other edit.
  */
-export function TextField({
-  note,
-  label,
-  scale,
-  room,
-  onText,
-  onDone,
-}: {
+export function TextField(props: {
   note: TextNote;
   label: string;
   /** CSS pixels in one point of the page as it is shown now. */
@@ -117,7 +110,7 @@ export function TextField({
   onDone: (how: 'blur' | 'escape') => void;
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
-  const pixels = note.size * scale;
+  const pixels = props.note.size * props.scale;
   // Drawn at 16 px or more and scaled down to size, so a phone does not zoom in on it.
   const drawn = Math.max(FIELD_PIXELS, pixels);
   const shrink = pixels / drawn;
@@ -134,45 +127,45 @@ export function TextField({
       element.style.height = code`auto`;
       element.style.height = code`${element.scrollHeight}px`;
     },
-    [note.text, drawn, room, note.face, note.bold],
+    [props.note.text, drawn, props.room, props.note.face, props.note.bold],
   );
 
   return (
     <textarea
       ref={field}
       data-text-field=""
-      aria-label={s.textField(label)}
+      aria-label={s.textField(props.label)}
       placeholder={s.textPlaceholder}
-      value={note.text}
+      value={props.note.text}
       rows={1}
       maxLength={MOST_TEXT}
       spellCheck={false}
       autoCapitalize="off"
       autoCorrect="off"
-      onChange={(event) => onText(event.target.value)}
-      onBlur={() => onDone('blur')}
+      onChange={(event) => props.onText(event.target.value)}
+      onBlur={() => props.onDone('blur')}
       onKeyDown={(event) => {
         // Keys typed here are text: they must not move, remove or undo anything on the page.
         event.stopPropagation();
         if (event.key === 'Escape') {
           event.preventDefault();
-          onDone('escape');
+          props.onDone('escape');
         }
       }}
       className="pointer-events-auto absolute top-0 left-0 block resize-none overflow-hidden border-0 bg-transparent outline-none placeholder:opacity-50"
       style={{
-        width: (room * scale) / shrink,
+        width: (props.room * props.scale) / shrink,
         transform: code`scale(${shrink})`,
         transformOrigin: code`0 0`,
-        padding: code`${(TEXT_PAD.y * scale) / shrink}px ${(TEXT_PAD.x * scale) / shrink}px`,
-        fontFamily: FAMILIES[note.face],
+        padding: code`${(TEXT_PAD.y * props.scale) / shrink}px ${(TEXT_PAD.x * props.scale) / shrink}px`,
+        fontFamily: FAMILIES[props.note.face],
         fontSize: drawn,
-        fontWeight: note.bold ? 700 : 400,
+        fontWeight: props.note.bold ? 700 : 400,
         lineHeight: LINE_HEIGHT,
         fontKerning: 'none',
         letterSpacing: 0,
-        color: note.color,
-        caretColor: note.color,
+        color: props.note.color,
+        caretColor: props.note.color,
         userSelect: 'text',
         WebkitUserSelect: 'text',
       }}

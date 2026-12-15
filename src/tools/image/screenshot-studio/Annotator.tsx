@@ -118,20 +118,7 @@ const percent = (rect: { left: number; top: number; width: number; height: numbe
  * own: it lays a control over each one it is given and reports every drag and key as a new list.
  * The marks themselves are drawn on the canvas under it, by the code that draws the saved file.
  */
-export function Annotator({
-  bounds,
-  layout,
-  marks,
-  metrics,
-  selected,
-  tool,
-  color,
-  focusOn,
-  onMarks,
-  onSelect,
-  onRemove,
-  onAnnounce,
-}: AnnotatorProps) {
+export function Annotator(props: AnnotatorProps) {
   const surface = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   /** The mark a run of arrow keys is moving: one step of history for the whole run. */
@@ -139,25 +126,25 @@ export function Annotator({
   const [overMark, setOverMark] = useState(false);
 
   useElementEffect(surface, (element) => {
-    if (!focusOn) return;
-    element.querySelector<HTMLElement>(`[data-mark="${focusOn.id}"]`)?.focus();
-  }, [focusOn]);
+    if (!props.focusOn) return;
+    element.querySelector<HTMLElement>(`[data-mark="${props.focusOn.id}"]`)?.focus();
+  }, [props.focusOn]);
 
   function pointOf(event: { clientX: number; clientY: number }): Point {
     const box = surface.current?.getBoundingClientRect();
     if (!box) return { x: 0, y: 0 };
-    return toSourcePoint({ x: event.clientX, y: event.clientY }, box, layout);
+    return toSourcePoint({ x: event.clientX, y: event.clientY }, box, props.layout);
   }
 
   /** A length on screen as a length of the screenshot. */
   function reach(pixels: number): number {
     const shown = surface.current?.getBoundingClientRect().width ?? 0;
-    return shown > 0 ? (pixels * layout.canvas.width) / shown : pixels;
+    return shown > 0 ? (pixels * props.layout.canvas.width) / shown : pixels;
   }
 
 
   function emit(active: Drag, mark: Mark) {
-    onMarks(putMark(active.base, mark), active.recorded ? 'amend' : 'record');
+    props.onMarks(putMark(active.base, mark), active.recorded ? 'amend' : 'record');
     active.recorded = true;
   }
 
@@ -166,37 +153,37 @@ export function Annotator({
     nudging.current = null;
     const at = pointOf(event);
     const pointer = event.pointerId;
-    if (tool === 'select') {
-      const hit = hitTest(marks, at, metrics, reach(event.pointerType === 'mouse' ? 5 : 14));
-      const mark = marks.find((other) => other.id === hit);
-      onSelect(mark ? mark.id : null);
+    if (props.tool === 'select') {
+      const hit = hitTest(props.marks, at, props.metrics, reach(event.pointerType === 'mouse' ? 5 : 14));
+      const mark = props.marks.find((other) => other.id === hit);
+      props.onSelect(mark ? mark.id : null);
       if (!mark) return;
       event.preventDefault();
       capture(event);
-      drag.current = { kind: 'move', pointer, from: at, mark, base: marks, recorded: false };
+      drag.current = { kind: 'move', pointer, from: at, mark, base: props.marks, recorded: false };
       return;
     }
     // A drag with a drawing tool draws, so it must not also scroll or select text.
     event.preventDefault();
     capture(event);
-    const id = nextId(marks);
-    if (tool === 'badge') {
-      const mark: Mark = { id, kind: 'badge', at: clampPoint(at, bounds), color };
-      const base = putMark(marks, mark);
-      onMarks(base, 'record');
-      onSelect(id);
+    const id = nextId(props.marks);
+    if (props.tool === 'badge') {
+      const mark: Mark = { id, kind: 'badge', at: clampPoint(at, props.bounds), color: props.color };
+      const base = putMark(props.marks, mark);
+      props.onMarks(base, 'record');
+      props.onSelect(id);
       // Still held, the new badge follows the pointer to where it belongs.
       drag.current = { kind: 'move', pointer, from: at, mark, base, recorded: true };
       return;
     }
     drag.current = {
       kind: 'draw',
-      tool,
+      tool: props.tool,
       id,
       pointer,
       from: at,
       fromClient: { x: event.clientX, y: event.clientY },
-      base: marks,
+      base: props.marks,
       recorded: false,
     };
   }
@@ -217,7 +204,7 @@ export function Annotator({
       handle,
       grip,
       mark,
-      base: marks,
+      base: props.marks,
       recorded: false,
     };
   }
@@ -227,22 +214,22 @@ export function Annotator({
       return {
         id: active.id,
         kind: 'arrow',
-        from: clampPoint(active.from, bounds),
-        to: clampPoint(to, bounds),
-        color,
+        from: clampPoint(active.from, props.bounds),
+        to: clampPoint(to, props.bounds),
+        color: props.color,
       };
     }
-    const rect = rectBetween(active.from, to, bounds);
+    const rect = rectBetween(active.from, to, props.bounds);
     return active.tool === 'box'
-      ? { id: active.id, kind: 'box', rect, color }
+      ? { id: active.id, kind: 'box', rect, color: props.color }
       : { id: active.id, kind: 'redact', rect };
   }
 
   function move(event: ReactPointerEvent<HTMLElement>) {
     const active = drag.current;
     if (!active) {
-      if (tool === 'select' && event.pointerType === 'mouse') {
-        const over = hitTest(marks, pointOf(event), metrics, reach(5)) !== null;
+      if (props.tool === 'select' && event.pointerType === 'mouse') {
+        const over = hitTest(props.marks, pointOf(event), props.metrics, reach(5)) !== null;
         if (over !== overMark) setOverMark(over);
       }
       return;
@@ -250,11 +237,11 @@ export function Annotator({
     if (active.pointer !== event.pointerId) return;
     const at = pointOf(event);
     if (active.kind === 'move') {
-      const next = moveMark(active.mark, at.x - active.from.x, at.y - active.from.y, bounds);
+      const next = moveMark(active.mark, at.x - active.from.x, at.y - active.from.y, props.bounds);
       if (active.recorded || !sameMark(next, active.mark)) emit(active, next);
     } else if (active.kind === 'resize') {
       const to = { x: at.x - active.grip.x, y: at.y - active.grip.y };
-      const next = resizeMark(active.mark, active.handle, to, bounds);
+      const next = resizeMark(active.mark, active.handle, to, props.bounds);
       if (active.recorded || !sameMark(next, active.mark)) emit(active, next);
     } else {
       const far =
@@ -263,7 +250,7 @@ export function Annotator({
       if (!far && !active.recorded) return;
       const first = !active.recorded;
       emit(active, drawn(active, at));
-      if (first) onSelect(active.id);
+      if (first) props.onSelect(active.id);
     }
   }
 
@@ -275,38 +262,38 @@ export function Annotator({
     // A tap, not a drag: leave a mark of a sensible size where it landed.
     const mark: Mark =
       active.tool === 'arrow'
-        ? { id: active.id, kind: 'arrow', ...arrowTo(active.from, bounds, metrics), color }
+        ? { id: active.id, kind: 'arrow', ...arrowTo(active.from, props.bounds, props.metrics), color: props.color }
         : active.tool === 'box'
-          ? { id: active.id, kind: 'box', rect: rectAround(active.from, bounds), color }
-          : { id: active.id, kind: 'redact', rect: rectAround(active.from, bounds) };
+          ? { id: active.id, kind: 'box', rect: rectAround(active.from, props.bounds), color: props.color }
+          : { id: active.id, kind: 'redact', rect: rectAround(active.from, props.bounds) };
     emit(active, mark);
-    onSelect(active.id);
+    props.onSelect(active.id);
   }
 
   function keys(event: KeyboardEvent<HTMLButtonElement>, mark: Mark) {
     if (event.ctrlKey || event.metaKey) return;
     if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
-      onRemove(mark.id);
+      props.onRemove(mark.id);
       return;
     }
     if (event.key === 'Escape') {
-      onSelect(null);
+      props.onSelect(null);
       return;
     }
     const arrow = ARROWS[event.key];
     if (!arrow) return;
     event.preventDefault();
     const step = event.shiftKey ? 10 : 1;
-    const next = nudgeMark(mark, arrow[0] * step, arrow[1] * step, bounds, event.altKey);
+    const next = nudgeMark(mark, arrow[0] * step, arrow[1] * step, props.bounds, event.altKey);
     if (!sameMark(next, mark)) {
-      onMarks(putMark(marks, next), nudging.current === mark.id ? 'amend' : 'record');
+      props.onMarks(putMark(props.marks, next), nudging.current === mark.id ? 'amend' : 'record');
       nudging.current = mark.id;
     }
-    onAnnounce(markPlace(next));
+    props.onAnnounce(markPlace(next));
   }
 
-  const chosen = marks.find((mark) => mark.id === selected) ?? null;
+  const chosen = props.marks.find((mark) => mark.id === props.selected) ?? null;
 
   return (
     <>
@@ -316,7 +303,7 @@ export function Annotator({
         data-studio-surface=""
         className={cx(
           'absolute inset-0 touch-none',
-          tool === 'select' ? (overMark ? 'cursor-move' : 'cursor-default') : 'cursor-crosshair',
+          props.tool === 'select' ? (overMark ? 'cursor-move' : 'cursor-default') : 'cursor-crosshair',
         )}
         onPointerDown={press}
         onPointerMove={move}
@@ -324,9 +311,9 @@ export function Annotator({
         onPointerCancel={finish}
         onLostPointerCapture={finish}
       >
-        {marks.map((mark) => {
-          const box = toStagePercent(markBounds(mark, metrics), layout);
-          const what = markName(mark, marks);
+        {props.marks.map((mark) => {
+          const box = toStagePercent(markBounds(mark, props.metrics), props.layout);
+          const what = markName(mark, props.marks);
           const place = markPlace(mark);
           return (
             <button
@@ -334,7 +321,7 @@ export function Annotator({
               type="button"
               data-mark={mark.id}
               data-mark-kind={mark.kind}
-              aria-pressed={mark.id === selected}
+              aria-pressed={mark.id === props.selected}
               aria-label={
                 mark.kind === 'badge' ? s.badgeLabel(what, place) : s.markLabel(what, place)
               }
@@ -348,11 +335,11 @@ export function Annotator({
                 width: `${box.width}%`,
                 height: `${box.height}%`,
               }}
-              onFocus={() => onSelect(mark.id)}
+              onFocus={() => props.onSelect(mark.id)}
               onBlur={() => {
                 nudging.current = null;
               }}
-              onClick={() => onSelect(mark.id)}
+              onClick={() => props.onSelect(mark.id)}
               onKeyDown={(event) => keys(event, mark)}
             />
           );
@@ -366,7 +353,7 @@ export function Annotator({
               chosen.kind === 'badge' && 'rounded-full',
             )}
             style={{
-              ...percent(toStagePercent(markBounds(chosen, metrics), layout)),
+              ...percent(toStagePercent(markBounds(chosen, props.metrics), props.layout)),
               ...OUTLINE_STYLE,
             }}
           />
@@ -374,7 +361,7 @@ export function Annotator({
         {chosen
           ? handlesOf(chosen).map((handle) => {
               const at = handlePoint(chosen, handle);
-              const spot = toStagePercent({ ...at, width: 0, height: 0 }, layout);
+              const spot = toStagePercent({ ...at, width: 0, height: 0 }, props.layout);
               return (
                 <span
                   key={handle}

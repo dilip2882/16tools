@@ -189,9 +189,8 @@ function rsaPublic(key: RsaKey): Uint8Array {
 }
 
 function rsaPrivate(key: RsaKey): Uint8Array {
-  const { d, p, q, dp, dq, qi } = key;
-  if (!d || !p || !q || !dp || !dq || !qi) throw new ToolError(s.rsaNeedsPrimes);
-  return sequence(small(0), ...[key.n, key.e, d, p, q, dp, dq, qi].map((part) => unsigned(part)));
+  if (!key.d || !key.p || !key.q || !key.dp || !key.dq || !key.qi) throw new ToolError(s.rsaNeedsPrimes);
+  return sequence(small(0), ...[key.n, key.e, key.d, key.p, key.q, key.dp, key.dq, key.qi].map((part) => unsigned(part)));
 }
 
 export function spki(key: Key): Uint8Array {

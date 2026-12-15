@@ -75,30 +75,22 @@ export async function copyImage(
 
 async function toPng(blob: Blob): Promise<Blob> {
   if (blob.type === 'image/png') return blob;
-  const {
-    canvasToBlob,
-    context2d,
-    createCanvas,
-    decodeImage,
-    MAX_CANVAS_SIDE,
-    maxCanvasPixels,
-    releaseCanvas,
-  } = await import('./files');
-  const bitmap = await decodeImage(blob);
-  let canvas: ReturnType<typeof createCanvas> | null = null;
+  const files = await import('./files');
+  const bitmap = await files.decodeImage(blob);
+  let canvas: ReturnType<typeof files.createCanvas> | null = null;
   try {
     if (
-      bitmap.width > MAX_CANVAS_SIDE ||
-      bitmap.height > MAX_CANVAS_SIDE ||
-      bitmap.width * bitmap.height > maxCanvasPixels()
+      bitmap.width > files.MAX_CANVAS_SIDE ||
+      bitmap.height > files.MAX_CANVAS_SIDE ||
+      bitmap.width * bitmap.height > files.maxCanvasPixels()
     ) {
       throw new RangeError('Image exceeds maximum canvas size');
     }
-    canvas = createCanvas(bitmap.width, bitmap.height);
-    context2d(canvas).drawImage(bitmap, 0, 0);
-    return await canvasToBlob(canvas, 'image/png');
+    canvas = files.createCanvas(bitmap.width, bitmap.height);
+    files.context2d(canvas).drawImage(bitmap, 0, 0);
+    return await files.canvasToBlob(canvas, 'image/png');
   } finally {
-    releaseCanvas(canvas);
+    files.releaseCanvas(canvas);
     bitmap.close();
   }
 }

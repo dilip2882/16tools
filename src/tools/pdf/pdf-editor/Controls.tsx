@@ -156,20 +156,11 @@ export interface OptionsBarProps {
   onRemove: () => void;
 }
 
-export function OptionsBar({
-  kind,
-  values,
-  onStyle,
-  selected,
-  disabled,
-  onAdd,
-  onEditText,
-  onRemove,
-}: OptionsBarProps) {
-  const outline = kind === 'rect' || kind === 'ellipse';
-  const segment = kind === 'line' || kind === 'arrow';
+export function OptionsBar(props: OptionsBarProps) {
+  const outline = props.kind === 'rect' || props.kind === 'ellipse';
+  const segment = props.kind === 'line' || props.kind === 'arrow';
   // A shape that exists can become its sibling, not something of another build.
-  const shapes = selected
+  const shapes = props.selected
     ? SHAPE_OPTIONS.filter((option) =>
         outline
           ? option.value === 'rect' || option.value === 'ellipse'
@@ -180,85 +171,85 @@ export function OptionsBar({
     <div
       role="group"
       aria-label={s.optionsLabel}
-      data-options={kind ?? 'none'}
+      data-options={props.kind ?? 'none'}
       // Under the page until there is room for it in one row: what it offers changes with every
       // selection, and above the page that would move the page under the pointer.
       className="order-3 flex min-h-[53px] flex-wrap items-center gap-x-3 gap-y-2 border-t border-line px-3 py-2 lg:order-2 lg:border-t-0 lg:border-b"
     >
-      {selected ? (
+      {props.selected ? (
         <p className="label-caps shrink-0" data-selected-label="">
-          {selected}
+          {props.selected}
         </p>
       ) : null}
 
-      {kind === null ? (
+      {props.kind === null ? (
         <>
           <p className="text-[13px] text-ink-soft touch:hidden">{s.hintSelect}</p>
           <p className="hidden text-[13px] text-ink-soft touch:block">{s.hintSelectTouch}</p>
         </>
       ) : null}
 
-      {kind === 'text' ? (
+      {props.kind === 'text' ? (
         <>
           <Select
             hideLabel
             label={s.font}
-            value={values.font}
-            onChange={(next) => onStyle('font', next)}
+            value={props.values.font}
+            onChange={(next) => props.onStyle('font', next)}
             options={FONT_OPTIONS}
             className="w-32"
           />
           <Select
             hideLabel
             label={s.fontSize}
-            value={String(values.fontSize)}
-            onChange={(next) => onStyle('fontSize', Number(next))}
-            options={sizeOptions(TEXT_SIZES, values.fontSize)}
+            value={String(props.values.fontSize)}
+            onChange={(next) => props.onStyle('fontSize', Number(next))}
+            options={sizeOptions(TEXT_SIZES, props.values.fontSize)}
             className="w-24"
           />
           <IconButton
             label={s.bold}
             icon={<Bold aria-hidden="true" />}
-            variant={values.bold ? 'secondary' : 'ghost'}
-            aria-pressed={values.bold}
-            onClick={() => onStyle('bold', !values.bold)}
+            variant={props.values.bold ? 'secondary' : 'ghost'}
+            aria-pressed={props.values.bold}
+            onClick={() => props.onStyle('bold', !props.values.bold)}
           />
           <Swatches
             custom
             label={s.textColor}
-            value={values.textColor}
+            value={props.values.textColor}
             choices={INK_CHOICES}
-            onChange={(next) => onStyle('textColor', next)}
+            onChange={(next) => props.onStyle('textColor', next)}
           />
         </>
       ) : null}
 
-      {kind === 'highlight' ? (
+      {props.kind === 'highlight' ? (
         <Swatches
           label={s.highlightColor}
-          value={values.highlightColor}
+          value={props.values.highlightColor}
           choices={HIGHLIGHT_CHOICES}
           onChange={(next) => {
-            if (isHighlightColor(next)) onStyle('highlightColor', next);
+            if (isHighlightColor(next)) props.onStyle('highlightColor', next);
           }}
         />
       ) : null}
 
-      {kind === 'ink' ? (
+      {props.kind === 'ink' ? (
         <>
           <Swatches
             custom
             label={s.penColor}
-            value={values.penColor}
+            value={props.values.penColor}
             choices={INK_CHOICES}
-            onChange={(next) => onStyle('penColor', next)}
+            onChange={(next) => props.onStyle('penColor', next)}
           />
           <Select
             hideLabel
             label={s.penWidth}
-            value={String(values.penWidth)}
-            onChange={(next) => onStyle('penWidth', Number(next))}
-            options={sizeOptions(LINE_WIDTHS, values.penWidth)}
+            value={String(props.values.penWidth)}
+            onChange={(next) => props.onStyle('penWidth', Number(next))}
+            options={sizeOptions(LINE_WIDTHS, props.values.penWidth)}
             className="w-24"
           />
         </>
@@ -269,23 +260,23 @@ export function OptionsBar({
           <Segmented
             hideLabel
             label={s.shape}
-            value={values.shape}
-            onChange={(next) => onStyle('shape', next)}
+            value={props.values.shape}
+            onChange={(next) => props.onStyle('shape', next)}
             options={shapes}
           />
           <Swatches
             custom
             label={s.strokeColor}
-            value={values.strokeColor}
+            value={props.values.strokeColor}
             choices={INK_CHOICES}
-            onChange={(next) => onStyle('strokeColor', next)}
+            onChange={(next) => props.onStyle('strokeColor', next)}
           />
           <Select
             hideLabel
             label={s.strokeWidth}
-            value={String(values.strokeWidth)}
-            onChange={(next) => onStyle('strokeWidth', Number(next))}
-            options={sizeOptions(LINE_WIDTHS, values.strokeWidth)}
+            value={String(props.values.strokeWidth)}
+            onChange={(next) => props.onStyle('strokeWidth', Number(next))}
+            options={sizeOptions(LINE_WIDTHS, props.values.strokeWidth)}
             className="w-24"
           />
           {outline ? (
@@ -293,17 +284,17 @@ export function OptionsBar({
               <IconButton
                 label={s.fill}
                 icon={<PaintBucket aria-hidden="true" />}
-                variant={values.fill ? 'secondary' : 'ghost'}
-                aria-pressed={values.fill}
-                onClick={() => onStyle('fill', !values.fill)}
+                variant={props.values.fill ? 'secondary' : 'ghost'}
+                aria-pressed={props.values.fill}
+                onClick={() => props.onStyle('fill', !props.values.fill)}
               />
-              {values.fill ? (
+              {props.values.fill ? (
                 <Swatches
                   custom
                   label={s.fillColor}
-                  value={values.fillColor}
+                  value={props.values.fillColor}
                   choices={COVER_CHOICES}
-                  onChange={(next) => onStyle('fillColor', next)}
+                  onChange={(next) => props.onStyle('fillColor', next)}
                 />
               ) : null}
             </>
@@ -311,25 +302,25 @@ export function OptionsBar({
         </>
       ) : null}
 
-      {kind === 'whiteout' ? (
+      {props.kind === 'whiteout' ? (
         <Swatches
           custom
           label={s.whiteoutColor}
-          value={values.whiteoutColor}
+          value={props.values.whiteoutColor}
           choices={COVER_CHOICES}
-          onChange={(next) => onStyle('whiteoutColor', next)}
+          onChange={(next) => props.onStyle('whiteoutColor', next)}
         />
       ) : null}
 
       <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
-        {selected ? (
+        {props.selected ? (
           <>
-            {kind === 'text' ? (
+            {props.kind === 'text' ? (
               <Button
                 size="sm"
                 icon={<Pencil aria-hidden="true" />}
-                disabled={disabled}
-                onClick={onEditText}
+                disabled={props.disabled}
+                onClick={props.onEditText}
               >
                 {s.editText}
               </Button>
@@ -338,22 +329,22 @@ export function OptionsBar({
               size="sm"
               variant="danger"
               icon={<Trash2 aria-hidden="true" />}
-              aria-label={s.removeItem(selected)}
-              disabled={disabled}
-              onClick={onRemove}
+              aria-label={s.removeItem(props.selected)}
+              disabled={props.disabled}
+              onClick={props.onRemove}
             >
               {s.remove}
             </Button>
           </>
-        ) : kind === 'ink' ? (
+        ) : props.kind === 'ink' ? (
           <p className="text-[13px] text-ink-soft">{s.hintDraw}</p>
-        ) : kind !== null ? (
+        ) : props.kind !== null ? (
           // The same edit without a pointer: it lands mid-page, then the keyboard moves it.
           <Button
             size="sm"
             icon={<SquarePlus aria-hidden="true" />}
-            disabled={disabled}
-            onClick={onAdd}
+            disabled={props.disabled}
+            onClick={props.onAdd}
           >
             {s.addToPage}
           </Button>

@@ -96,35 +96,27 @@ export type SelectionBarProps = BarProps & {
  * range read by the same parser as the range tools. Also where the thumbnail
  * size is set and deleted pages are hidden.
  */
-export function SelectionBar({
-  desk,
-  features,
-  hideRemoved,
-  announce,
-  size,
-  onSize,
-  onHideRemoved,
-}: SelectionBarProps) {
-  const mark = features.tap === 'mark';
-  const scope = hideRemoved ? 'live' : 'all';
+export function SelectionBar(props: SelectionBarProps) {
+  const mark = props.features.tap === 'mark';
+  const scope = props.hideRemoved ? 'live' : 'all';
   const [range, setRange] = useState('');
   const [rangeError, setRangeError] = useState<string>();
-  const removedCount = desk.list.pages.length - livePages(desk.list).length;
+  const removedCount = props.desk.list.pages.length - livePages(props.desk.list).length;
 
   function choose(change: (list: PageList) => PageList) {
-    const next = change(desk.list);
-    desk.apply(() => next);
-    announce(next.selected.size > 0 ? s.selectedCount(next.selected.size) : s.selectionCleared);
+    const next = change(props.desk.list);
+    props.desk.apply(() => next);
+    props.announce(next.selected.size > 0 ? s.selectedCount(next.selected.size) : s.selectionCleared);
   }
 
   function applyRange(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
       if (mark) {
-        const picked = selectTyped(desk.list, range, 'original');
+        const picked = selectTyped(props.desk.list, range, 'original');
         const ids = [...picked.selected];
-        desk.apply((list) => removeEntries(list, ids));
-        announce(s.deletedCount(ids.length));
+        props.desk.apply((list) => removeEntries(list, ids));
+        props.announce(s.deletedCount(ids.length));
       } else {
         choose((list) => selectTyped(list, range, 'position'));
       }
@@ -185,7 +177,7 @@ export function SelectionBar({
           <Button
             className={quick}
             aria-label={s.selectNoneName}
-            disabled={desk.list.selected.size === 0}
+            disabled={props.desk.list.selected.size === 0}
             onClick={() => choose(selectNone)}
           >
             {s.selectNone}
@@ -196,17 +188,17 @@ export function SelectionBar({
         {removedCount > 0 ? (
           <Button
             className={quick}
-            aria-pressed={hideRemoved}
-            icon={hideRemoved ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
-            onClick={() => onHideRemoved(!hideRemoved)}
+            aria-pressed={props.hideRemoved}
+            icon={props.hideRemoved ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
+            onClick={() => props.onHideRemoved(!props.hideRemoved)}
           >
-            {hideRemoved ? s.showDeleted(removedCount) : s.hideDeleted(removedCount)}
+            {props.hideRemoved ? s.showDeleted(removedCount) : s.hideDeleted(removedCount)}
           </Button>
         ) : null}
         <Segmented
           label={s.thumbnailSize}
-          value={size}
-          onChange={onSize}
+          value={props.size}
+          onChange={props.onSize}
           options={[
             { value: 'sm', label: s.sizeSmall },
             { value: 'md', label: s.sizeMedium },

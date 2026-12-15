@@ -67,17 +67,7 @@ export default function ImageCompressor() {
         }}
         convert={async (file, options, { signal }) => {
           const [
-            {
-              assertDecodedCovers,
-              decodeImage,
-              ENCODE_INFO,
-              encodeCanvas,
-              LARGE_CANVAS_PIXELS,
-              releaseCanvas,
-              renderToCanvas,
-              sniffBlob,
-              supportedEncodeTypes,
-            },
+            imageCanvas,
             { throwIfAborted },
             { chosenFormat, fitLongestSide, FORMATS, outputName },
           ] = await Promise.all([
@@ -89,31 +79,31 @@ export default function ImageCompressor() {
             options.format === 'same'
               ? chosenFormat(
                   'same',
-                  (await sniffBlob(file))?.format ?? null,
-                  await supportedEncodeTypes(),
+                  (await imageCanvas.sniffBlob(file))?.format ?? null,
+                  await imageCanvas.supportedEncodeTypes(),
                 )
               : options.format;
-          const image = await decodeImage(file, {
+          const image = await imageCanvas.decodeImage(file, {
             allowReduced: true,
-            maxPixels: LARGE_CANVAS_PIXELS,
+            maxPixels: imageCanvas.LARGE_CANVAS_PIXELS,
             signal,
           });
           let canvas = null;
           try {
             const type = FORMATS[target].mime;
             const size = fitLongestSide(image.reducedFrom ?? image, options.maxSide);
-            assertDecodedCovers(image, size);
-            canvas = renderToCanvas(image.bitmap, {
+            imageCanvas.assertDecodedCovers(image, size);
+            canvas = imageCanvas.renderToCanvas(image.bitmap, {
               width: size.width,
               height: size.height,
-              background: ENCODE_INFO[type].alpha ? undefined : options.background,
+              background: imageCanvas.ENCODE_INFO[type].alpha ? undefined : options.background,
             });
             throwIfAborted(signal);
-            const blob = await encodeCanvas(canvas, { type, quality: options.quality });
+            const blob = await imageCanvas.encodeCanvas(canvas, { type, quality: options.quality });
             return { name: outputName(file.name, target), blob };
           } finally {
             image.close();
-            if (canvas) releaseCanvas(canvas);
+            if (canvas) imageCanvas.releaseCanvas(canvas);
           }
         }}
       />

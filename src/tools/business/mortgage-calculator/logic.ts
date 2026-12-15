@@ -60,31 +60,30 @@ export function downPaymentOf(input: Inputs): number {
 }
 
 export function calculateMortgage(input: Inputs): Mortgage {
-  const { homePrice, annualRate, years, propertyTax, insurance, pmiRate, hoa } = input;
-  if (!(homePrice > 0)) throw new ToolError(s.enterAPrice);
+  if (!(input.homePrice > 0)) throw new ToolError(s.enterAPrice);
   const downPayment = downPaymentOf(input);
   if (!(downPayment >= 0)) throw new ToolError(s.negativeDown);
-  if (downPayment >= homePrice) throw new ToolError(s.downTooLarge);
-  if (!(annualRate >= 0)) throw new ToolError(s.negativeRate);
-  if (annualRate > 100) throw new ToolError(s.rateTooHigh);
-  if (!(years >= 1)) throw new ToolError(s.enterATerm);
-  if (years > 50) throw new ToolError(s.termTooLong);
-  if (![propertyTax, insurance, pmiRate, hoa].every((value) => value >= 0)) {
+  if (downPayment >= input.homePrice) throw new ToolError(s.downTooLarge);
+  if (!(input.annualRate >= 0)) throw new ToolError(s.negativeRate);
+  if (input.annualRate > 100) throw new ToolError(s.rateTooHigh);
+  if (!(input.years >= 1)) throw new ToolError(s.enterATerm);
+  if (input.years > 50) throw new ToolError(s.termTooLong);
+  if (![input.propertyTax, input.insurance, input.pmiRate, input.hoa].every((value) => value >= 0)) {
     throw new ToolError(s.negativeCost);
   }
-  if (pmiRate > 10) throw new ToolError(s.pmiTooHigh);
+  if (input.pmiRate > 10) throw new ToolError(s.pmiTooHigh);
 
-  const loan = homePrice - downPayment;
-  const months = Math.round(years * 12);
-  const rate = annualRate / 100 / 12;
+  const loan = input.homePrice - downPayment;
+  const months = Math.round(input.years * 12);
+  const rate = input.annualRate / 100 / 12;
   const payment = annuityPayment(loan, rate, months);
   const balance = (paid: number) => balanceAfter(loan, rate, months, paid);
 
-  const needsPmi = pmiRate > 0 && loan > PMI_NEEDED_ABOVE * homePrice;
-  const pmi = needsPmi ? (loan * pmiRate) / 100 / 12 : 0;
+  const needsPmi = input.pmiRate > 0 && loan > PMI_NEEDED_ABOVE * input.homePrice;
+  const pmi = needsPmi ? (loan * input.pmiRate) / 100 / 12 : 0;
   let pmiMonths = 0;
   if (needsPmi) {
-    const floor = PMI_ENDS_AT * homePrice;
+    const floor = PMI_ENDS_AT * input.homePrice;
     while (pmiMonths < months && balance(pmiMonths) > floor) pmiMonths += 1;
   }
 
@@ -103,11 +102,11 @@ export function calculateMortgage(input: Inputs): Mortgage {
     });
   }
 
-  const tax = propertyTax / 12;
-  const insure = insurance / 12;
+  const tax = input.propertyTax / 12;
+  const insure = input.insurance / 12;
   const totalInterest = payment * months - loan;
   const totalPmi = pmi * pmiMonths;
-  const totalPaid = payment * months + totalPmi + (tax + insure + hoa) * months;
+  const totalPaid = payment * months + totalPmi + (tax + insure + input.hoa) * months;
   if (![payment, totalInterest, totalPaid].every(Number.isFinite)) {
     throw new ToolError(s.tooLarge);
   }
@@ -119,7 +118,7 @@ export function calculateMortgage(input: Inputs): Mortgage {
     tax,
     insurance: insure,
     pmi,
-    hoa,
+    hoa: input.hoa,
     pmiMonths,
     totalInterest,
     totalPmi,

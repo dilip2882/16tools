@@ -123,20 +123,14 @@ function StatLine({ text }: { text: string }) {
  * Input over the tool's `limits.maxTextBytes` is turned away with a message,
  * however it arrives, before `transform` ever sees it.
  */
-export function TextTransformShell<F extends Fields = NoFields>({
-  transform,
-  fields,
-  initialValues,
-  sample,
-  input = {},
-  output = {},
-  swap,
-  runOnEmpty = false,
-  delayMs = 120,
-}: TextTransformShellProps<F>) {
+export function TextTransformShell<F extends Fields = NoFields>(props: TextTransformShellProps<F>) {
+  const input = props.input ?? {};
+  const output = props.output ?? {};
+  const runOnEmpty = props.runOnEmpty ?? false;
+  const delayMs = props.delayMs ?? 120;
   // SAFETY: a caller that omits fields uses the default F = NoFields; NO_FIELDS has that shape.
-  const definition = (fields ?? NO_FIELDS) as F;
-  const { values, set, patch } = useFieldValues(definition, { initialValues });
+  const definition = (props.fields ?? NO_FIELDS) as F;
+  const { values, set, patch } = useFieldValues(definition, { initialValues: props.initialValues });
   const runtime = useToolRuntime();
   const { checkText, checkTextFile, warnFile } = useInputLimits();
   const [text, setText] = useState('');
@@ -161,7 +155,7 @@ export function TextTransformShell<F extends Fields = NoFields>({
     job,
     async (current, signal) => {
       if (!current.text && !runOnEmpty) return { output: '' };
-      const result = await transform(current.text, current.values, signal);
+      const result = await props.transform(current.text, current.values, signal);
       return isString(result) ? { output: result } : result;
     },
     delayMs,
@@ -224,10 +218,10 @@ export function TextTransformShell<F extends Fields = NoFields>({
   }
 
   function doSwap() {
-    if (!swap || !outputText) return;
+    if (!props.swap || !outputText) return;
     // All or nothing: reversed options with the old input would run that input
     // the other way, while the refusal says nothing was changed.
-    if (take(outputText)) patch(swap(values));
+    if (take(outputText)) patch(props.swap(values));
   }
 
   const filename =
@@ -254,7 +248,7 @@ export function TextTransformShell<F extends Fields = NoFields>({
 
   return (
     <ToolLayout>
-      {fields && Object.keys(fields).length > 0 ? (
+      {props.fields && Object.keys(props.fields).length > 0 ? (
         <Card className="py-3">
           <FieldsForm fields={definition} values={values} onChange={set} layout="row" />
         </Card>
@@ -279,12 +273,14 @@ export function TextTransformShell<F extends Fields = NoFields>({
             className={dragging ? 'border-accent ring-2 ring-accent/30' : undefined}
             actions={
               <>
-                {sample ? (
+                {props.sample ? (
                   <IconButton
                     label={s.loadSample}
                     caption={s.sample}
                     icon={<Sparkles aria-hidden="true" />}
-                    onClick={() => take(sample)}
+                    onClick={() => {
+                      if (props.sample) take(props.sample);
+                    }}
                   />
                 ) : null}
                 <IconButton
@@ -351,7 +347,7 @@ export function TextTransformShell<F extends Fields = NoFields>({
             className="lg:min-h-56 lg:flex-1"
             bodyClassName="relative"
             actions={
-              swap ? (
+              props.swap ? (
                 <IconButton
                   label={s.swap}
                   icon={<ArrowLeftRight aria-hidden="true" />}

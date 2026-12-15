@@ -47,23 +47,22 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   ref?: Ref<HTMLButtonElement>;
 };
 
-export function Button({
-  variant = 'secondary',
-  size = 'md',
-  icon,
-  className,
-  children,
-  type = 'button',
-  ...rest
-}: ButtonProps) {
+function omit<T extends NonNullable<unknown>, K extends keyof T>(object: T, ...keys: K[]): Omit<T, K> {
+  const copy = { ...object };
+  for (const key of keys) Reflect.deleteProperty(copy, key);
+  return copy;
+}
+
+export function Button(props: ButtonProps) {
+  const variant = props.variant ?? 'secondary';
+  const size = props.size ?? 'md';
+  const type = props.type ?? 'button';
+  const { children } = props;
+  const rest = omit(props, 'variant', 'size', 'icon', 'className', 'children', 'type');
   return (
-    <button type={type} className={buttonClass(variant, size, className)} {...rest}>
-      {icon ? <span className="-ml-0.5 flex [&>svg]:size-4">{icon}</span> : null}
-      {isString(children) || isNumber(children) ? (
-        <span>{children}</span>
-      ) : (
-        children
-      )}
+    <button type={type} className={buttonClass(variant, size, props.className)} {...rest}>
+      {props.icon ? <span className="-ml-0.5 flex [&>svg]:size-4">{props.icon}</span> : null}
+      {isString(children) || isNumber(children) ? <span>{children}</span> : children}
     </button>
   );
 }
@@ -87,21 +86,25 @@ export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'chi
  * A square button that shows only an icon. `label` is its accessible name.
  * With a `caption` it carries its word too, where the screen is wide enough.
  */
-export function IconButton({
-  label,
-  icon,
-  caption,
-  variant = 'ghost',
-  size = 'sm',
-  className,
-  type = 'button',
-  ...rest
-}: IconButtonProps) {
+export function IconButton(props: IconButtonProps) {
+  const variant = props.variant ?? 'ghost';
+  const size = props.size ?? 'sm';
+  const type = props.type ?? 'button';
+  const rest = omit(
+    props,
+    'label',
+    'icon',
+    'caption',
+    'variant',
+    'size',
+    'className',
+    'type',
+  );
   return (
     <button
       type={type}
-      aria-label={label}
-      title={label}
+      aria-label={props.label}
+      title={props.label}
       className={cx(
         BASE,
         'press-small',
@@ -109,14 +112,14 @@ export function IconButton({
         size === 'sm' ? 'size-8' : 'size-9',
         TOUCH_SQUARE,
         // Important, so that the touch square above does not hold the width at 44 px.
-        caption && 'text-[13px] lg:w-auto! lg:px-2.5',
+        props.caption && 'text-[13px] lg:w-auto! lg:px-2.5',
         '[&>svg]:size-4',
-        className,
+        props.className,
       )}
       {...rest}
     >
-      {icon}
-      {caption ? <span className="max-lg:hidden">{caption}</span> : null}
+      {props.icon}
+      {props.caption ? <span className="max-lg:hidden">{props.caption}</span> : null}
     </button>
   );
 }

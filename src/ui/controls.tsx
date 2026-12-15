@@ -34,27 +34,23 @@ export interface FieldShellProps {
 }
 
 /** Lays out a label, its control, and an optional hint or error. */
-export function FieldShell({
-  label,
-  htmlFor,
-  hint,
-  hintId,
-  error,
-  errorId,
-  aside,
-  className,
-  children,
-}: FieldShellProps) {
+function omit<T extends NonNullable<unknown>, K extends keyof T>(object: T, ...keys: K[]): Omit<T, K> {
+  const copy = { ...object };
+  for (const key of keys) Reflect.deleteProperty(copy, key);
+  return copy;
+}
+
+export function FieldShell(props: FieldShellProps) {
   return (
-    <div className={cx('flex min-w-0 flex-col gap-1.5', className)}>
+    <div className={cx('flex min-w-0 flex-col gap-1.5', props.className)}>
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={htmlFor} className="text-[13px] font-medium text-ink">
-          {label}
+        <label htmlFor={props.htmlFor} className="text-[13px] font-medium text-ink">
+          {props.label}
         </label>
-        {aside ? <span className="text-xs text-ink-faint tabular">{aside}</span> : null}
+        {props.aside ? <span className="text-xs text-ink-faint tabular">{props.aside}</span> : null}
       </div>
-      {children}
-      <FieldNote hint={hint} hintId={hintId} error={error} errorId={errorId} />
+      {props.children}
+      <FieldNote hint={props.hint} hintId={props.hintId} error={props.error} errorId={props.errorId} />
     </div>
   );
 }
@@ -110,68 +106,75 @@ export type TextInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'onChan
   ref?: Ref<HTMLInputElement>;
 };
 
-export function TextInput({
-  label,
-  value,
-  onChange,
-  hint,
-  error,
-  mono,
-  suffix,
-  hideLabel,
-  className,
-  id: explicitId,
-  ...rest
-}: TextInputProps) {
-  const { id, hintId, errorId } = useFieldIds(explicitId);
+export function TextInput(props: TextInputProps) {
+  const rest = omit(
+    props,
+    'label',
+    'value',
+    'onChange',
+    'hint',
+    'error',
+    'mono',
+    'suffix',
+    'hideLabel',
+    'className',
+    'id',
+  );
+  const { id, hintId, errorId } = useFieldIds(props.id);
   const input = (
     <div className="relative">
       <input
         id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-label={hideLabel ? label : undefined}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : hint ? hintId : undefined}
-        spellCheck={mono ? false : undefined}
-        autoCapitalize={mono ? 'off' : undefined}
-        autoCorrect={mono ? 'off' : undefined}
+        value={props.value}
+        onChange={(event) => props.onChange(event.target.value)}
+        aria-label={props.hideLabel ? props.label : undefined}
+        aria-invalid={props.error ? true : undefined}
+        aria-describedby={props.error ? errorId : props.hint ? hintId : undefined}
+        spellCheck={props.mono ? false : undefined}
+        autoCapitalize={props.mono ? 'off' : undefined}
+        autoCorrect={props.mono ? 'off' : undefined}
         autoComplete="off"
         className={cx(
           CONTROL,
           CONTROL_TEXT,
           CONTROL_HEIGHT,
           'px-3',
-          mono && 'font-mono',
-          suffix && 'pr-12',
+          props.mono && 'font-mono',
+          props.suffix && 'pr-12',
         )}
         {...rest}
       />
-      {suffix ? (
+      {props.suffix ? (
         <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-ink-faint">
-          {suffix}
+          {props.suffix}
         </span>
       ) : null}
     </div>
   );
   // Only the label is hidden: an error or hint is still shown and described.
-  if (hideLabel) {
+  if (props.hideLabel) {
     return (
-      <div className={className}>
+      <div className={props.className}>
         {input}
-        <FieldNote hint={hint} hintId={hintId} error={error} errorId={errorId} className="mt-1.5" />
+        <FieldNote
+          hint={props.hint}
+          hintId={hintId}
+          error={props.error}
+          errorId={errorId}
+          className="mt-1.5"
+        />
       </div>
     );
   }
   return (
     <FieldShell
-      label={label}
+      label={props.label}
       htmlFor={id}
-      hint={hint}
+      hint={props.hint}
       hintId={hintId}
-      error={error}
+      error={props.error}
       errorId={errorId}
-      className={className}
+      className={props.className}
     >
       {input}
     </FieldShell>
@@ -210,56 +213,43 @@ export interface NumberInputProps {
  * negative values gets a sign button on touch screens, whose keypads have no
  * minus key on some phones.
  */
-export function NumberInput({
-  label,
-  value,
-  onChange,
-  min,
-  max,
-  step,
-  unit,
-  hint,
-  error,
-  disabled,
-  className,
-  id: explicitId,
-}: NumberInputProps) {
-  const { id, hintId, errorId } = useFieldIds(explicitId);
+export function NumberInput(props: NumberInputProps) {
+  const { id, hintId, errorId } = useFieldIds(props.id);
   const [draft, setDraft] = useState<{ text: string; from: number; invalid: boolean } | null>(null);
   // Show what was typed until the value changes from somewhere else.
-  const shown = draft && draft.from === value ? draft : null;
-  const text = shown ? shown.text : numberText(value);
-  const signed = min === undefined || min < 0;
+  const shown = draft && draft.from === props.value ? draft : null;
+  const text = shown ? shown.text : numberText(props.value);
+  const signed = props.min === undefined || props.min < 0;
 
   const outOfRange =
-    (min !== undefined && value < min) || (max !== undefined && value > max)
-      ? min !== undefined && max !== undefined
-        ? s.rangeBetween(min, max)
-        : min !== undefined
-          ? s.rangeAtLeast(min)
-          : s.rangeAtMost(max ?? 0)
+    (props.min !== undefined && props.value < props.min) || (props.max !== undefined && props.value > props.max)
+      ? props.min !== undefined && props.max !== undefined
+        ? s.rangeBetween(props.min, props.max)
+        : props.min !== undefined
+          ? s.rangeAtLeast(props.min)
+          : s.rangeAtMost(props.max ?? 0)
       : undefined;
-  const message = error ?? (shown?.invalid ? s.notANumber : outOfRange);
+  const message = props.error ?? (shown?.invalid ? s.notANumber : outOfRange);
 
   function take(next: string) {
     const parsed = parseNumberText(next);
     if (parsed.kind === 'number') {
       setDraft({ text: next, from: parsed.value, invalid: false });
-      onChange(parsed.value);
+      props.onChange(parsed.value);
     } else {
-      setDraft({ text: next, from: value, invalid: parsed.kind === 'invalid' });
+      setDraft({ text: next, from: props.value, invalid: parsed.kind === 'invalid' });
     }
   }
 
   return (
     <FieldShell
-      label={label}
+      label={props.label}
       htmlFor={id}
-      hint={hint}
+      hint={props.hint}
       hintId={hintId}
       error={message}
       errorId={errorId}
-      className={className}
+      className={props.className}
     >
       <div className="relative">
         <input
@@ -267,13 +257,13 @@ export function NumberInput({
           type="text"
           inputMode="decimal"
           value={text}
-          disabled={disabled}
+          disabled={props.disabled}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
           spellCheck={false}
           aria-invalid={message ? true : undefined}
-          aria-describedby={message ? errorId : hint ? hintId : undefined}
+          aria-describedby={message ? errorId : props.hint ? hintId : undefined}
           onChange={(event) => take(event.target.value)}
           // Leaving the field shows the value in use, as the tool reads it.
           onBlur={() => setDraft(null)}
@@ -281,19 +271,19 @@ export function NumberInput({
             if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
             event.preventDefault();
             const delta =
-              (step ?? 1) * (event.shiftKey ? 10 : 1) * (event.key === 'ArrowUp' ? 1 : -1);
-            let next = Number((value + delta).toFixed(10));
-            if (min !== undefined) next = Math.max(min, next);
-            if (max !== undefined) next = Math.min(max, next);
+              (props.step ?? 1) * (event.shiftKey ? 10 : 1) * (event.key === 'ArrowUp' ? 1 : -1);
+            let next = Number((props.value + delta).toFixed(10));
+            if (props.min !== undefined) next = Math.max(props.min, next);
+            if (props.max !== undefined) next = Math.min(props.max, next);
             setDraft(null);
-            onChange(next);
+            props.onChange(next);
           }}
           className={cx(
             CONTROL,
             CONTROL_TEXT,
             CONTROL_HEIGHT,
             'px-3 font-mono tabular',
-            unit && 'pr-14',
+            props.unit && 'pr-14',
             signed && 'pointer-coarse:pl-11',
           )}
         />
@@ -302,7 +292,7 @@ export function NumberInput({
             type="button"
             aria-label={s.toggleSign}
             aria-controls={id}
-            disabled={disabled}
+            disabled={props.disabled}
             // Keeps the focus, and the keyboard, in the field.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
@@ -317,9 +307,9 @@ export function NumberInput({
             <Diff aria-hidden="true" className="size-4" />
           </button>
         ) : null}
-        {unit ? (
+        {props.unit ? (
           <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-ink-faint">
-            {unit}
+            {props.unit}
           </span>
         ) : null}
       </div>
@@ -347,28 +337,32 @@ export type TextAreaProps = Omit<
   ref?: Ref<HTMLTextAreaElement>;
 };
 
-export function TextArea({
-  label,
-  value,
-  onChange,
-  hideLabel,
-  mono = true,
-  hint,
-  bare,
-  className,
-  id: explicitId,
-  rows = 10,
-  ...rest
-}: TextAreaProps) {
-  const { id, hintId } = useFieldIds(explicitId);
+export function TextArea(props: TextAreaProps) {
+  const mono = props.mono ?? true;
+  const rows = props.rows ?? 10;
+  const onChange = props.onChange;
+  const rest = omit(
+    props,
+    'label',
+    'value',
+    'onChange',
+    'hideLabel',
+    'mono',
+    'hint',
+    'bare',
+    'className',
+    'id',
+    'rows',
+  );
+  const { id, hintId } = useFieldIds(props.id);
   const area = (
     <textarea
       id={id}
-      value={value}
+      value={props.value}
       rows={rows}
       onChange={onChange ? (event) => onChange(event.target.value) : undefined}
-      aria-label={hideLabel ? label : undefined}
-      aria-describedby={hint ? hintId : undefined}
+      aria-label={props.hideLabel ? props.label : undefined}
+      aria-describedby={props.hint ? hintId : undefined}
       spellCheck={mono ? false : undefined}
       autoCapitalize={mono ? 'off' : undefined}
       autoCorrect={mono ? 'off' : undefined}
@@ -377,10 +371,10 @@ export function TextArea({
         'block w-full scrollbar-slim text-ink placeholder:text-ink-faint',
         CONTROL_TEXT,
         mono ? 'font-mono leading-relaxed sm:text-[13px]' : 'leading-relaxed',
-        bare
+        props.bare
           ? 'resize-none bg-transparent p-3 focus-visible:-outline-offset-2'
           : cx(CONTROL, 'resize-y px-3 py-2.5'),
-        hideLabel && !hint && className,
+        props.hideLabel && !props.hint && props.className,
       )}
       {...rest}
     />
@@ -388,18 +382,24 @@ export function TextArea({
   // Only the label is hidden. With a hint to show, the area and the hint share
   // a wrapper that takes the layout classes; without one, the markup is the
   // bare area it has always been.
-  if (hideLabel) {
-    return hint ? (
-      <div className={cx('flex min-w-0 flex-col', className)}>
+  if (props.hideLabel) {
+    return props.hint ? (
+      <div className={cx('flex min-w-0 flex-col', props.className)}>
         {area}
-        <FieldNote hint={hint} hintId={hintId} className="mt-1.5" />
+        <FieldNote hint={props.hint} hintId={hintId} className="mt-1.5" />
       </div>
     ) : (
       area
     );
   }
   return (
-    <FieldShell label={label} htmlFor={id} hint={hint} hintId={hintId} className={className}>
+    <FieldShell
+      label={props.label}
+      htmlFor={id}
+      hint={props.hint}
+      hintId={hintId}
+      className={props.className}
+    >
       {area}
     </FieldShell>
   );
@@ -421,33 +421,34 @@ export type SelectProps<V extends string> = Omit<
   hideLabel?: boolean;
 };
 
-export function Select<V extends string>({
-  label,
-  value,
-  onChange,
-  options,
-  hint,
-  hideLabel,
-  className,
-  id: explicitId,
-  ...rest
-}: SelectProps<V>) {
-  const { id, hintId } = useFieldIds(explicitId);
+export function Select<V extends string>(props: SelectProps<V>) {
+  const rest = omit(
+    props,
+    'label',
+    'value',
+    'onChange',
+    'options',
+    'hint',
+    'hideLabel',
+    'className',
+    'id',
+  );
+  const { id, hintId } = useFieldIds(props.id);
   const select = (
     <div className="relative">
       <select
         id={id}
-        value={value}
+        value={props.value}
         onChange={(event) => {
-          const choice = options.find((option) => option.value === event.target.value);
-          if (choice) onChange(choice.value);
+          const choice = props.options.find((option) => option.value === event.target.value);
+          if (choice) props.onChange(choice.value);
         }}
-        aria-label={hideLabel ? label : undefined}
-        aria-describedby={hint ? hintId : undefined}
+        aria-label={props.hideLabel ? props.label : undefined}
+        aria-describedby={props.hint ? hintId : undefined}
         className={cx(CONTROL, CONTROL_TEXT, CONTROL_HEIGHT, 'appearance-none truncate pr-9 pl-3')}
         {...rest}
       >
-        {options.map((option) => (
+        {props.options.map((option) => (
           <option key={option.value} value={option.value} disabled={option.disabled}>
             {option.label}
           </option>
@@ -459,16 +460,22 @@ export function Select<V extends string>({
       />
     </div>
   );
-  if (hideLabel) {
+  if (props.hideLabel) {
     return (
-      <div className={className}>
+      <div className={props.className}>
         {select}
-        <FieldNote hint={hint} hintId={hintId} className="mt-1.5" />
+        <FieldNote hint={props.hint} hintId={hintId} className="mt-1.5" />
       </div>
     );
   }
   return (
-    <FieldShell label={label} htmlFor={id} hint={hint} hintId={hintId} className={className}>
+    <FieldShell
+      label={props.label}
+      htmlFor={id}
+      hint={props.hint}
+      hintId={hintId}
+      className={props.className}
+    >
       {select}
     </FieldShell>
   );
@@ -489,30 +496,22 @@ export interface SegmentedProps<V extends string> {
 }
 
 /** A row of mutually exclusive choices, built on native radio buttons. */
-export function Segmented<V extends string>({
-  label,
-  value,
-  onChange,
-  options,
-  hint,
-  hideLabel,
-  className,
-}: SegmentedProps<V>) {
+export function Segmented<V extends string>(props: SegmentedProps<V>) {
   const { id, hintId } = useFieldIds();
-  const choices = useSlidingThumb<HTMLDivElement>(value);
+  const choices = useSlidingThumb<HTMLDivElement>(props.value);
   return (
     <fieldset
-      className={cx('flex min-w-0 flex-col gap-1.5 max-sm:w-full', className)}
-      aria-describedby={hint ? hintId : undefined}
+      className={cx('flex min-w-0 flex-col gap-1.5 max-sm:w-full', props.className)}
+      aria-describedby={props.hint ? hintId : undefined}
     >
-      <legend className={cx('mb-1.5 text-[13px] font-medium text-ink', hideLabel && 'sr-only')}>
-        {label}
+      <legend className={cx('mb-1.5 text-[13px] font-medium text-ink', props.hideLabel && 'sr-only')}>
+        {props.label}
       </legend>
       <div
         ref={choices}
         className="relative isolate inline-flex w-full rounded-md border border-field bg-sunken p-0.5 inset-shadow-well sm:w-auto sm:self-start"
       >
-        {options.map((option) => (
+        {props.options.map((option) => (
           <label
             key={option.value}
             data-choice={option.value}
@@ -522,9 +521,9 @@ export function Segmented<V extends string>({
               type="radio"
               name={id}
               value={option.value}
-              checked={option.value === value}
+              checked={option.value === props.value}
               disabled={option.disabled}
-              onChange={() => onChange(option.value)}
+              onChange={() => props.onChange(option.value)}
               className="peer sr-only"
             />
             {/* The highlight. It belongs to the chosen label and, when the choice
@@ -538,9 +537,9 @@ export function Segmented<V extends string>({
           </label>
         ))}
       </div>
-      {hint ? (
+      {props.hint ? (
         <p id={hintId} className="text-xs text-ink-faint">
-          {hint}
+          {props.hint}
         </p>
       ) : null}
     </fieldset>
@@ -560,15 +559,15 @@ export interface ToggleProps {
   className?: string;
 }
 
-export function Toggle({ label, checked, onChange, hint, disabled, className }: ToggleProps) {
+export function Toggle(props: ToggleProps) {
   const { id, hintId } = useFieldIds();
   return (
-    <div className={cx('flex min-w-0 flex-col gap-1', className)}>
+    <div className={cx('flex min-w-0 flex-col gap-1', props.className)}>
       <label
         htmlFor={id}
         className={cx(
           'flex min-h-9 items-center gap-2.5 text-[13px] font-medium text-ink max-sm:min-h-11 pointer-coarse:min-h-11',
-          disabled && 'cursor-not-allowed opacity-50',
+          props.disabled && 'cursor-not-allowed opacity-50',
         )}
       >
         <span className="relative inline-flex h-5 w-9 shrink-0">
@@ -576,10 +575,10 @@ export function Toggle({ label, checked, onChange, hint, disabled, className }: 
             id={id}
             type="checkbox"
             role="switch"
-            checked={checked}
-            disabled={disabled}
-            aria-describedby={hint ? hintId : undefined}
-            onChange={(event) => onChange(event.target.checked)}
+            checked={props.checked}
+            disabled={props.disabled}
+            aria-describedby={props.hint ? hintId : undefined}
+            onChange={(event) => props.onChange(event.target.checked)}
             className="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-full bg-field inset-shadow-well shade checked:bg-accent focus-visible:outline-offset-2 disabled:cursor-not-allowed"
           />
           <span
@@ -587,11 +586,11 @@ export function Toggle({ label, checked, onChange, hint, disabled, className }: 
             className="pointer-events-none absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-lift glide peer-checked:translate-x-4"
           />
         </span>
-        <span className="min-w-0">{label}</span>
+        <span className="min-w-0">{props.label}</span>
       </label>
-      {hint ? (
+      {props.hint ? (
         <p id={hintId} className="pl-[2.875rem] text-xs text-ink-faint">
-          {hint}
+          {props.hint}
         </p>
       ) : null}
     </div>
@@ -614,42 +613,33 @@ export interface SliderProps {
   className?: string;
 }
 
-export function Slider({
-  label,
-  value,
-  onChange,
-  min,
-  max,
-  step = 1,
-  unit,
-  hint,
-  className,
-}: SliderProps) {
+export function Slider(props: SliderProps) {
+  const step = props.step ?? 1;
   const { id, hintId } = useFieldIds();
   return (
     <FieldShell
-      label={label}
+      label={props.label}
       htmlFor={id}
-      hint={hint}
+      hint={props.hint}
       hintId={hintId}
-      className={className}
+      className={props.className}
       aside={
         <output htmlFor={id} className="font-mono text-ink-soft">
-          {value}
-          {unit ? ` ${unit}` : ''}
+          {props.value}
+          {props.unit ? ` ${props.unit}` : ''}
         </output>
       }
     >
       <input
         id={id}
         type="range"
-        min={min}
-        max={max}
+        min={props.min}
+        max={props.max}
         step={step}
-        value={value}
-        aria-describedby={hint ? hintId : undefined}
-        aria-valuetext={unit ? `${value} ${unit}` : undefined}
-        onChange={(event) => onChange(Number(event.target.value))}
+        value={props.value}
+        aria-describedby={props.hint ? hintId : undefined}
+        aria-valuetext={props.unit ? `${props.value} ${props.unit}` : undefined}
+        onChange={(event) => props.onChange(Number(event.target.value))}
         className="h-9 w-full cursor-pointer max-sm:h-11 pointer-coarse:h-11"
       />
     </FieldShell>

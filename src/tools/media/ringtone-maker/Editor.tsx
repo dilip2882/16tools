@@ -128,18 +128,10 @@ export async function openSample(): Promise<AudioData> {
  * its own first 30 seconds with nothing left over from the track before. The fades, the format
  * and the other options are the page's, and stay as they were set.
  */
-export function Editor({
-  track,
-  options,
-  accept,
-  loading,
-  loadError,
-  onOpen,
-  onRemove,
-}: EditorProps) {
-  const { values, set } = options;
+export function Editor(props: EditorProps) {
+  const { values, set } = props.options;
   const runtime = useToolRuntime();
-  const duration = durationOf(track.audio);
+  const duration = durationOf(props.track.audio);
   const [peaks, setPeaks] = useState<Peaks | null>(null);
   const [selection, setSelection] = useState<Selection>(() => startingSelection(duration));
   const [error, setError] = useState<unknown>(null);
@@ -183,7 +175,7 @@ export function Editor({
   // The waveform is worked out after the track is on the page, a stretch at a time.
   useEffect(() => {
     const controller = new AbortController();
-    trackPeaks(track.audio, PEAK_BUCKETS, nextTurn, controller.signal).then(
+    trackPeaks(props.track.audio, PEAK_BUCKETS, nextTurn, controller.signal).then(
       (made) => {
         if (!controller.signal.aborted) setPeaks(made);
       },
@@ -192,7 +184,7 @@ export function Editor({
       },
     );
     return () => controller.abort();
-  }, [track]);
+  }, [props.track]);
 
   function cancel() {
     job.current?.abort();
@@ -203,10 +195,10 @@ export function Editor({
   // With a track open there is no drop area on the page, and a dropped or pasted file still has
   // to land somewhere: it replaces the track.
   useToolFileTarget({
-    accept,
+    accept: props.accept,
     multiple: false,
     paused: progress !== null,
-    receive: ([file]) => onOpen(file),
+    receive: ([file]) => props.onOpen(file),
   });
 
   const length = lengthOf(selection);
@@ -216,7 +208,7 @@ export function Editor({
     [length, fadeIn, fadeOut],
   );
   const runKey = [
-    track.id,
+    props.track.id,
     selection.start,
     selection.end,
     fadeIn,
@@ -244,8 +236,8 @@ export function Editor({
     stopPreview();
     setPreviewError(null);
     try {
-      const gain = values.normalize ? normalizeGain(selectionPeak(track.audio, selection)) : 1;
-      const started: Preview = playSelection(track.audio, {
+      const gain = values.normalize ? normalizeGain(selectionPeak(props.track.audio, selection)) : 1;
+      const started: Preview = playSelection(props.track.audio, {
         start: selection.start,
         end: selection.end,
         gain,
@@ -284,12 +276,12 @@ export function Editor({
     setRanWith(runKey);
     setProgress({ fraction: null, label: s.cutting });
     const { format } = values;
-    const name = outputName(track.name, format);
+    const name = outputName(props.track.name, format);
     try {
       // The words above are painted before the samples are copied.
       await nextTurn();
       signal.throwIfAborted();
-      const clip = cutClip(track.audio, selection);
+      const clip = cutClip(props.track.audio, selection);
       const seconds = durationOf(clip);
       const ops = finishingOps(values);
       let bytes: Uint8Array;
@@ -359,41 +351,41 @@ export function Editor({
   const chosenLength = matchingLength(selection);
   const estimate = estimateBytes(length, values.format, {
     bitrateKbps: Number(values.bitrate),
-    sampleRate: track.audio.sampleRate,
-    channels: track.audio.channels.length,
+    sampleRate: props.track.audio.sampleRate,
+    channels: props.track.audio.channels.length,
   });
 
   return (
     <ToolLayout className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:grid-rows-[auto_1fr] lg:items-start">
       <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
         {/* A dropped or pasted file is on its way in; the track on the stage stays until it is. */}
-        {loading ? (
+        {props.loading ? (
           <p role="status" className="flex items-center gap-2 text-sm text-ink-soft">
             <Spinner />
-            {loading}
+            {props.loading}
           </p>
         ) : null}
-        {loadError ? <ErrorNotice error={loadError} /> : null}
-        {track.warning ? (
+        {props.loadError ? <ErrorNotice error={props.loadError} /> : null}
+        {props.track.warning ? (
           <Notice tone="warn" role="status" title={s.warningTitle}>
-            {track.warning}
+            {props.track.warning}
           </Notice>
         ) : null}
         <Pane
           title={s.trimPane}
           flush
           actions={
-            <IconButton label={s.removeAudio} icon={<X aria-hidden="true" />} onClick={onRemove} />
+            <IconButton label={s.removeAudio} icon={<X aria-hidden="true" />} onClick={props.onRemove} />
           }
           footer={
             <>
-              <span className="min-w-0 truncate">{track.name}</span>
-              <span>{describeTrack(track.audio)}</span>
+              <span className="min-w-0 truncate">{props.track.name}</span>
+              <span>{describeTrack(props.track.audio)}</span>
             </>
           }
         >
           <Waveform
-            name={track.name}
+            name={props.track.name}
             peaks={peaks}
             duration={duration}
             selection={selection}

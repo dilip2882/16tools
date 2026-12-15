@@ -134,16 +134,7 @@ export interface StageProps {
  * The picture with the area to keep marked on it. It holds no selection of its own: it shows the
  * one it is given and reports every drag, drawn box and key as a new one.
  */
-export function Stage({
-  bitmap,
-  name,
-  orientation,
-  rect,
-  ratio,
-  onChange,
-  onAnnounce,
-  onError,
-}: StageProps) {
+export function Stage(props: StageProps) {
   const well = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -151,10 +142,10 @@ export function Stage({
   const [room, setRoom] = useState<Size | null>(null);
   const [dragging, setDragging] = useState(false);
 
-  const bounds = orientedSize(bitmap, orientation);
+  const bounds = orientedSize(props.bitmap, props.orientation);
   const shown = room ? stageSize(bounds, room) : null;
-  const { quarters, flipH, flipV } = orientation;
-  const fail = useEffectEvent(onError);
+  const { quarters, flipH, flipV } = props.orientation;
+  const fail = useEffectEvent(props.onError);
 
   // The room the picture has: the well's width, and most of the window's height.
   useEffect(() => {
@@ -181,8 +172,8 @@ export function Stage({
       if (!canvas) return;
       let drawn: ReturnType<typeof renderToCanvas> | null = null;
       try {
-        const size = previewSize(orientedSize(bitmap, { quarters, flipH, flipV }), PREVIEW_SIDE);
-        drawn = renderToCanvas(bitmap, { ...size, rotate: quarters * 90, flipH, flipV });
+        const size = previewSize(orientedSize(props.bitmap, { quarters, flipH, flipV }), PREVIEW_SIDE);
+        drawn = renderToCanvas(props.bitmap, { ...size, rotate: quarters * 90, flipH, flipV });
         canvas.width = size.width;
         canvas.height = size.height;
         const context = canvas.getContext('2d');
@@ -195,7 +186,7 @@ export function Stage({
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [bitmap, quarters, flipH, flipV]);
+  }, [props.bitmap, quarters, flipH, flipV]);
 
   // The visible canvas is this component's to release.
   useEffect(() => {
@@ -221,19 +212,19 @@ export function Stage({
 
   function report(next: Rect) {
     if (
-      next.x !== rect.x ||
-      next.y !== rect.y ||
-      next.width !== rect.width ||
-      next.height !== rect.height
+      next.x !== props.rect.x ||
+      next.y !== props.rect.y ||
+      next.width !== props.rect.width ||
+      next.height !== props.rect.height
     ) {
-      onChange(next);
+      props.onChange(next);
     }
   }
 
   function startMove(event: ReactPointerEvent<HTMLElement>) {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     capture(event);
-    drag.current = { kind: 'move', pointer: event.pointerId, from: pointOf(event), start: rect };
+    drag.current = { kind: 'move', pointer: event.pointerId, from: pointOf(event), start: props.rect };
     setDragging(true);
   }
 
@@ -243,10 +234,10 @@ export function Stage({
     event.preventDefault();
     capture(event);
     const at = pointOf(event);
-    const on = handlePoint(rect, handle);
+    const on = handlePoint(props.rect, handle);
     // Where on the handle it was taken hold of, so the selection does not jump to the pointer.
     const grip = { x: at.x - on.x, y: at.y - on.y };
-    drag.current = { kind: 'resize', pointer: event.pointerId, handle, grip, start: rect };
+    drag.current = { kind: 'resize', pointer: event.pointerId, handle, grip, start: props.rect };
     setDragging(true);
   }
 
@@ -273,7 +264,7 @@ export function Stage({
       report(moveRect(active.start, at.x - active.from.x, at.y - active.from.y, bounds));
     } else if (active.kind === 'resize') {
       const to = { x: at.x - active.grip.x, y: at.y - active.grip.y };
-      report(resizeRect(active.start, active.handle, to, bounds, ratio));
+      report(resizeRect(active.start, active.handle, to, bounds, props.ratio));
     } else {
       const far =
         Math.hypot(event.clientX - active.fromClient.x, event.clientY - active.fromClient.y) >
@@ -282,7 +273,7 @@ export function Stage({
         active.moved = true;
         setDragging(true);
       }
-      if (active.moved) report(drawRect(active.from, at, bounds, ratio));
+      if (active.moved) report(drawRect(active.from, at, bounds, props.ratio));
     }
   }
 
@@ -300,15 +291,15 @@ export function Stage({
     const step = event.shiftKey ? 10 : 1;
     const [dx, dy] = arrow;
     const next = !event.altKey
-      ? moveRect(rect, dx * step, dy * step, bounds)
+      ? moveRect(props.rect, dx * step, dy * step, bounds)
       : dx !== 0
-        ? setRectField(rect, 'width', rect.width + dx * step, bounds, ratio)
-        : setRectField(rect, 'height', rect.height + dy * step, bounds, ratio);
+        ? setRectField(props.rect, 'width', props.rect.width + dx * step, bounds, props.ratio)
+        : setRectField(props.rect, 'height', props.rect.height + dy * step, bounds, props.ratio);
     report(next);
-    onAnnounce(describeRect(next));
+    props.onAnnounce(describeRect(next));
   }
 
-  const percent = rectPercent(rect, bounds);
+  const percent = rectPercent(props.rect, bounds);
   const box: CSSProperties = {
     left: `${percent.left}%`,
     top: `${percent.top}%`,
@@ -316,8 +307,8 @@ export function Stage({
     height: `${percent.height}%`,
   };
   // On screen, in CSS pixels: decides which handles there is room for.
-  const across = shown ? toScreenLength(rect.width, shown.width, bounds.width) : 0;
-  const down = shown ? toScreenLength(rect.height, shown.height, bounds.height) : 0;
+  const across = shown ? toScreenLength(props.rect.width, shown.width, bounds.width) : 0;
+  const down = shown ? toScreenLength(props.rect.height, shown.height, bounds.height) : 0;
   const tight = Math.min(across, down) < TIGHT;
   const visible = HANDLES.filter((handle) => {
     if (handle.length === 2) return true;
@@ -350,7 +341,7 @@ export function Stage({
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label={s.stageLabel(name)}
+          aria-label={s.stageLabel(props.name)}
           className={cx(
             'absolute inset-0 block size-full',
             enlarged && '[image-rendering:pixelated]',
@@ -377,7 +368,7 @@ export function Stage({
             */}
             <button
               type="button"
-              aria-label={s.cropLabel(describeRect(rect))}
+              aria-label={s.cropLabel(describeRect(props.rect))}
               aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown"
               className="peer absolute top-1/2 left-1/2 block size-full min-h-6 min-w-6 -translate-x-1/2 -translate-y-1/2 cursor-move touch-none p-0 outline-none"
               onPointerDown={startMove}

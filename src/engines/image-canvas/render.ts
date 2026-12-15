@@ -36,38 +36,28 @@ export async function prepareSvgBlob(
 ): Promise<Blob> {
   const text = await blob.text();
   try {
-    const {
-      attributeOf,
-      intrinsicSize,
-      isSvgRoot,
-      needsNamespace,
-      parseLength,
-      parseViewBox,
-      readRootTag,
-      setRootAttributes,
-      SVG_NAMESPACE,
-    } = await import('@/engines/svg-document');
-    const root = readRootTag(text);
-    if (!isSvgRoot(root)) return new Blob([text], { type: 'image/svg+xml' });
-    const intrinsic = intrinsicSize(root);
-    const hasWidth = parseLength(attributeOf(root, 'width')) !== null;
-    const hasHeight = parseLength(attributeOf(root, 'height')) !== null;
+    const svg = await import('@/engines/svg-document');
+    const root = svg.readRootTag(text);
+    if (!svg.isSvgRoot(root)) return new Blob([text], { type: 'image/svg+xml' });
+    const intrinsic = svg.intrinsicSize(root);
+    const hasWidth = svg.parseLength(svg.attributeOf(root, 'width')) !== null;
+    const hasHeight = svg.parseLength(svg.attributeOf(root, 'height')) !== null;
     const changes: Record<string, string> = {};
     if (target) {
       changes.width = String(Math.max(1, Math.round(target.width)));
       changes.height = String(Math.max(1, Math.round(target.height)));
-      if (!parseViewBox(attributeOf(root, 'viewBox'))) {
+      if (!svg.parseViewBox(svg.attributeOf(root, 'viewBox'))) {
         changes.viewBox = `0 0 ${attributeNumber(intrinsic.width)} ${attributeNumber(intrinsic.height)}`;
       }
     } else if (!hasWidth || !hasHeight) {
       changes.width = String(Math.max(1, Math.round(intrinsic.width)));
       changes.height = String(Math.max(1, Math.round(intrinsic.height)));
-      if (!parseViewBox(attributeOf(root, 'viewBox'))) {
+      if (!svg.parseViewBox(svg.attributeOf(root, 'viewBox'))) {
         changes.viewBox = `0 0 ${attributeNumber(intrinsic.width)} ${attributeNumber(intrinsic.height)}`;
       }
     }
-    if (needsNamespace(root)) changes.xmlns = SVG_NAMESPACE;
-    const markup = Object.keys(changes).length > 0 ? setRootAttributes(text, root, changes) : text;
+    if (svg.needsNamespace(root)) changes.xmlns = svg.SVG_NAMESPACE;
+    const markup = Object.keys(changes).length > 0 ? svg.setRootAttributes(text, root, changes) : text;
     return new Blob([markup], { type: 'image/svg+xml' });
   } catch {
     return new Blob([text], { type: 'image/svg+xml' });

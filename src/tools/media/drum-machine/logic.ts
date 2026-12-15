@@ -175,11 +175,10 @@ const CHOKE_SECONDS = 0.004;
  */
 export function renderPattern(request: RenderRequest): Render {
   checkRequest(request);
-  const { pattern, bpm, swing, bars, sampleRate, loop } = request;
-  const hits = synthesizeKit(request.kit, sampleRate);
-  const length = Math.round(bars * barSeconds(bpm) * sampleRate);
+  const hits = synthesizeKit(request.kit, request.sampleRate);
+  const length = Math.round(request.bars * barSeconds(request.bpm) * request.sampleRate);
   const longest = Math.max(...INSTRUMENTS.map((instrument) => hits[instrument].length));
-  const total = loop ? length : length + longest;
+  const total = request.loop ? length : length + longest;
   const left = new Float32Array(total);
   const right = new Float32Array(total);
   const openIndex = INSTRUMENTS.indexOf('openHat');
@@ -187,11 +186,11 @@ export function renderPattern(request: RenderRequest): Render {
 
   interface Event { at: number; row: number }
   const events: Event[] = [];
-  for (let bar = 0; bar < bars; bar += 1) {
+  for (let bar = 0; bar < request.bars; bar += 1) {
     for (let step = 0; step < STEPS; step += 1) {
-      const time = bar * barSeconds(bpm) + stepTime(step, bpm, swing);
-      const at = Math.round(time * sampleRate);
-      pattern.forEach((row, index) => {
+      const time = bar * barSeconds(request.bpm) + stepTime(step, request.bpm, request.swing);
+      const at = Math.round(time * request.sampleRate);
+      request.pattern.forEach((row, index) => {
         if (row[step]) events.push({ at, row: index });
       });
     }
@@ -202,10 +201,10 @@ export function renderPattern(request: RenderRequest): Render {
     const next = closedTimes.find((time) => time > at);
     if (next !== undefined) return next;
     const first = closedTimes[0];
-    return loop && first !== undefined ? first + length : null;
+    return request.loop && first !== undefined ? first + length : null;
   };
 
-  const fade = Math.max(1, Math.round(CHOKE_SECONDS * sampleRate));
+  const fade = Math.max(1, Math.round(CHOKE_SECONDS * request.sampleRate));
   for (const event of events) {
     const instrument = INSTRUMENTS[event.row];
     if (!instrument) continue;
@@ -220,7 +219,7 @@ export function renderPattern(request: RenderRequest): Render {
         if (into >= fade) break;
         value *= 1 - into / fade;
       }
-      const index = loop ? position % total : position;
+      const index = request.loop ? position % total : position;
       if (index >= total) break;
       left[index] = (left[index] ?? 0) + value * gainLeft;
       right[index] = (right[index] ?? 0) + value * gainRight;

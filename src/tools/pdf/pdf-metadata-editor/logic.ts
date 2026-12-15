@@ -76,13 +76,12 @@ interface DateParts {
 }
 
 function isReal(parts: DateParts): boolean {
-  const { year, month, day, hour, minute, second, offset } = parts;
-  if (month !== undefined && (month < 1 || month > 12)) return false;
-  if (day !== undefined && (day < 1 || day > daysInMonth(year, month ?? 1))) return false;
-  if (hour !== undefined && hour > 23) return false;
-  if (minute !== undefined && minute > 59) return false;
-  if (second !== undefined && second > 59) return false;
-  return offset === undefined || Math.abs(offset) < 24 * 60;
+  if (parts.month !== undefined && (parts.month < 1 || parts.month > 12)) return false;
+  if (parts.day !== undefined && (parts.day < 1 || parts.day > daysInMonth(parts.year, parts.month ?? 1))) return false;
+  if (parts.hour !== undefined && parts.hour > 23) return false;
+  if (parts.minute !== undefined && parts.minute > 59) return false;
+  if (parts.second !== undefined && parts.second > 59) return false;
+  return parts.offset === undefined || Math.abs(parts.offset) < 24 * 60;
 }
 
 /** Minutes east of UTC, or NaN when the minutes part is not a real one. */

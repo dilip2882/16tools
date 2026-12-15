@@ -83,23 +83,22 @@ export type Geometry = SheetSpec & {
 export function sheetGeometry(options: Options): Geometry {
   let spec: SheetSpec;
   if (options.sheet === 'custom') {
-    const { columns, rows, labelWidth, labelHeight, gapX, gapY } = options;
     if (
-      !(Number.isInteger(columns) && Number.isInteger(rows) && columns >= 1 && rows >= 1) ||
-      !(labelWidth > 0 && labelHeight > 0 && gapX >= 0 && gapY >= 0) ||
-      columns > 10 ||
-      rows > 40
+      !(Number.isInteger(options.columns) && Number.isInteger(options.rows) && options.columns >= 1 && options.rows >= 1) ||
+      !(options.labelWidth > 0 && options.labelHeight > 0 && options.gapX >= 0 && options.gapY >= 0) ||
+      options.columns > 10 ||
+      options.rows > 40
     ) {
       throw new ToolError(s.badSize);
     }
     spec = {
       paper: options.paper,
-      columns,
-      rows,
-      width: labelWidth * MM,
-      height: labelHeight * MM,
-      gapX: gapX * MM,
-      gapY: gapY * MM,
+      columns: options.columns,
+      rows: options.rows,
+      width: options.labelWidth * MM,
+      height: options.labelHeight * MM,
+      gapX: options.gapX * MM,
+      gapY: options.gapY * MM,
     };
   } else spec = SHEETS[options.sheet];
   if (!(Math.abs(options.offsetX) <= 20 && Math.abs(options.offsetY) <= 20)) {

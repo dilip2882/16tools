@@ -66,18 +66,7 @@ export default function ImageResizer() {
         }}
         convert={async (file, options, { signal }) => {
           const [
-            {
-              assertDecodedCovers,
-              checkOutputSize,
-              decodeImage,
-              encodeCanvas,
-              hasTransparency,
-              LARGE_CANVAS_PIXELS,
-              maxCanvasPixels,
-              releaseCanvas,
-              renderToCanvas,
-              supportedEncodeTypes,
-            },
+            imageCanvas,
             { context2d, createCanvas },
             { background, outputFormat, outputName, placement, targetSize },
           ] = await Promise.all([
@@ -85,16 +74,16 @@ export default function ImageResizer() {
             import('@/lib/files'),
             import('./logic'),
           ]);
-          const writable = await supportedEncodeTypes();
-          const image = await decodeImage(file, {
+          const writable = await imageCanvas.supportedEncodeTypes();
+          const image = await imageCanvas.decodeImage(file, {
             allowReduced: true,
-            maxPixels: LARGE_CANVAS_PIXELS,
+            maxPixels: imageCanvas.LARGE_CANVAS_PIXELS,
             signal,
           });
           let canvas: CanvasLike | null = null;
           try {
             const size = targetSize(image.reducedFrom ?? image, options);
-            assertDecodedCovers(image, size);
+            imageCanvas.assertDecodedCovers(image, size);
             const asked = outputFormat(file.type, options.format, writable, () => false);
             // A JPEG chosen by the person is laid on white; one that stands in for a format this
             // browser cannot write is chosen only for a picture with no transparency.
@@ -102,31 +91,31 @@ export default function ImageResizer() {
             canvas =
               options.mode === 'exact' && options.fit !== 'stretch'
                 ? drawPlaced(image.bitmap, size, fallback ? 'image/png' : asked.mime, options, {
-                    checkOutputSize,
-                    maxCanvasPixels,
+                    checkOutputSize: imageCanvas.checkOutputSize,
+                    maxCanvasPixels: imageCanvas.maxCanvasPixels,
                     createCanvas,
                     context2d,
                     placement,
                     background,
                   })
-                : renderToCanvas(image.bitmap, {
+                : imageCanvas.renderToCanvas(image.bitmap, {
                     width: size.width,
                     height: size.height,
                     background: asked.mime === 'image/jpeg' && !fallback ? '#ffffff' : undefined,
                   });
             const drawn = canvas;
             const resolved = outputFormat(file.type, options.format, writable, () =>
-              hasTransparency(drawn),
+              imageCanvas.hasTransparency(drawn),
             );
             signal.throwIfAborted();
-            const blob = await encodeCanvas(canvas, {
+            const blob = await imageCanvas.encodeCanvas(canvas, {
               type: resolved.mime,
               quality: options.quality,
             });
             return { name: outputName(file.name, size, resolved.extension), blob };
           } finally {
             image.close();
-            if (canvas) releaseCanvas(canvas);
+            if (canvas) imageCanvas.releaseCanvas(canvas);
           }
         }}
       />

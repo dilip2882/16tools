@@ -67,19 +67,18 @@ function costAt(quantity: number, demand: number, orderCost: number, holdingCost
 }
 
 export function eoqPlan(inputs: Inputs): EoqResult {
-  const { annualDemand, orderCost, holdingCost, daysPerYear, leadTime, demandSd } = inputs;
-  if (!(annualDemand > 0)) throw new ToolError(s.enterDemand);
-  if (!(orderCost > 0)) throw new ToolError(s.enterOrderCost);
-  if (!(holdingCost > 0)) throw new ToolError(s.enterHoldingCost);
-  if (!(daysPerYear >= 1 && daysPerYear <= 366)) throw new ToolError(s.enterDays);
-  if (!(leadTime >= 0 && leadTime <= 3650)) throw new ToolError(s.enterLeadTime);
-  if (!(demandSd >= 0)) throw new ToolError(s.enterSd);
-  if (Math.max(annualDemand, orderCost, holdingCost, demandSd) > MAX_AMOUNT) {
+  if (!(inputs.annualDemand > 0)) throw new ToolError(s.enterDemand);
+  if (!(inputs.orderCost > 0)) throw new ToolError(s.enterOrderCost);
+  if (!(inputs.holdingCost > 0)) throw new ToolError(s.enterHoldingCost);
+  if (!(inputs.daysPerYear >= 1 && inputs.daysPerYear <= 366)) throw new ToolError(s.enterDays);
+  if (!(inputs.leadTime >= 0 && inputs.leadTime <= 3650)) throw new ToolError(s.enterLeadTime);
+  if (!(inputs.demandSd >= 0)) throw new ToolError(s.enterSd);
+  if (Math.max(inputs.annualDemand, inputs.orderCost, inputs.holdingCost, inputs.demandSd) > MAX_AMOUNT) {
     throw new ToolError(s.tooLarge);
   }
   const z = Z_SCORES[inputs.serviceLevel] ?? Z_SCORES['95'];
 
-  const eoq = Math.sqrt((2 * annualDemand * orderCost) / holdingCost);
+  const eoq = Math.sqrt((2 * inputs.annualDemand * inputs.orderCost) / inputs.holdingCost);
   // A tiny holding cost can push the quotient past the largest double.
   if (!Number.isFinite(eoq)) throw new ToolError(s.tooLarge);
   // Total cost is convex in the order size, so the cheaper of the two whole neighbours is the
@@ -87,29 +86,29 @@ export function eoqPlan(inputs: Inputs): EoqResult {
   const low = Math.max(1, Math.floor(eoq));
   const high = Math.max(1, Math.ceil(eoq));
   const quantity =
-    costAt(low, annualDemand, orderCost, holdingCost).total <=
-    costAt(high, annualDemand, orderCost, holdingCost).total
+    costAt(low, inputs.annualDemand, inputs.orderCost, inputs.holdingCost).total <=
+    costAt(high, inputs.annualDemand, inputs.orderCost, inputs.holdingCost).total
       ? low
       : high;
-  const cost = costAt(quantity, annualDemand, orderCost, holdingCost);
+  const cost = costAt(quantity, inputs.annualDemand, inputs.orderCost, inputs.holdingCost);
 
-  const ordersPerYear = annualDemand / quantity;
-  const dailyDemand = annualDemand / daysPerYear;
-  const leadTimeDemand = dailyDemand * leadTime;
-  const safetyStockExact = z * demandSd * Math.sqrt(leadTime);
+  const ordersPerYear = inputs.annualDemand / quantity;
+  const dailyDemand = inputs.annualDemand / inputs.daysPerYear;
+  const leadTimeDemand = dailyDemand * inputs.leadTime;
+  const safetyStockExact = z * inputs.demandSd * Math.sqrt(inputs.leadTime);
   const safetyStock = ceilUnits(safetyStockExact);
   const reorderPoint = ceilUnits(leadTimeDemand + safetyStockExact);
 
   const table = SHARES.map((share) => {
     const size = Math.max(1, Math.round(eoq * share));
-    return { share, quantity: size, ...costAt(size, annualDemand, orderCost, holdingCost) };
+    return { share, quantity: size, ...costAt(size, inputs.annualDemand, inputs.orderCost, inputs.holdingCost) };
   });
 
   return {
     eoq,
     quantity,
     ordersPerYear,
-    daysBetweenOrders: daysPerYear / ordersPerYear,
+    daysBetweenOrders: inputs.daysPerYear / ordersPerYear,
     dailyDemand,
     leadTimeDemand,
     z,
@@ -118,7 +117,7 @@ export function eoqPlan(inputs: Inputs): EoqResult {
     reorderPoint,
     annualOrdering: cost.ordering,
     annualHolding: cost.holding,
-    safetyHolding: safetyStock * holdingCost,
+    safetyHolding: safetyStock * inputs.holdingCost,
     totalCost: cost.total,
     averageStock: quantity / 2 + safetyStock,
     table,

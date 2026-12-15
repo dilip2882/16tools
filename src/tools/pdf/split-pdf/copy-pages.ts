@@ -24,20 +24,8 @@ export type PageCopier = (target: PDFDocument, indices: readonly number[]) => PD
  * import from another tool. Keep the two copies identical.
  */
 export async function pageCopier(source: PDFDocument): Promise<PageCopier> {
-  const {
-    PDFArray,
-    PDFCatalog,
-    PDFDict,
-    PDFHexString,
-    PDFName,
-    PDFNull,
-    PDFPage,
-    PDFPageLeaf,
-    PDFPageTree,
-    PDFRef,
-    PDFStream,
-    PDFString,
-  } = await import('pdf-lib');
+  const pdfLib = await import('pdf-lib');
+  const { PDFArray, PDFDict, PDFName, PDFNull, PDFRef } = pdfLib;
   const key = PDFName.of;
   const { context, catalog } = source;
   await source.flush();
@@ -69,7 +57,7 @@ export async function pageCopier(source: PDFDocument): Promise<PageCopier> {
   }
 
   const nameOf = (object: PDFObject | undefined): string | undefined =>
-    object instanceof PDFName || object instanceof PDFString || object instanceof PDFHexString
+    object instanceof PDFName || object instanceof pdfLib.PDFString || object instanceof pdfLib.PDFHexString
       ? object.decodeText()
       : undefined;
 
@@ -190,9 +178,9 @@ export async function pageCopier(source: PDFDocument): Promise<PageCopier> {
     const isElsewhere = (ref: PDFObject, value: PDFObject): boolean =>
       // Another page, or the tree that holds them all. (The pages asked for
       // were given their places above and never get this far.)
-      value instanceof PDFPageLeaf ||
-      value instanceof PDFPageTree ||
-      value instanceof PDFCatalog ||
+      value instanceof pdfLib.PDFPageLeaf ||
+      value instanceof pdfLib.PDFPageTree ||
+      value instanceof pdfLib.PDFCatalog ||
       structure.has(value) ||
       // An annotation that sits only on pages that were not asked for.
       (listedOn.get(ref)?.every((index) => !wanted.has(index)) ?? false);
@@ -234,7 +222,7 @@ export async function pageCopier(source: PDFDocument): Promise<PageCopier> {
         for (let at = 0; at < original.size(); at += 1) clone.set(at, copy(original.get(at)));
         return clone;
       }
-      if (original instanceof PDFStream) {
+      if (original instanceof pdfLib.PDFStream) {
         const clone = original.clone(target.context);
         copies.set(original, clone);
         fill(clone.dict, original.dict);
@@ -247,7 +235,7 @@ export async function pageCopier(source: PDFDocument): Promise<PageCopier> {
       const leaf = page.node.clone();
       // Settings a page inherits from the page tree have to be written onto it,
       // because the tree is not copied.
-      for (const inherited of PDFPageLeaf.InheritableEntries) {
+      for (const inherited of pdfLib.PDFPageLeaf.InheritableEntries) {
         const value = leaf.getInheritableAttribute(key(inherited));
         if (value && !leaf.get(key(inherited))) leaf.set(key(inherited), value);
       }
@@ -263,7 +251,7 @@ export async function pageCopier(source: PDFDocument): Promise<PageCopier> {
       const place = places.get(index) ?? target.context.nextRef();
       places.delete(index);
       target.context.assign(place, copied);
-      return PDFPage.of(copied, place, target);
+      return pdfLib.PDFPage.of(copied, place, target);
     });
   };
 }

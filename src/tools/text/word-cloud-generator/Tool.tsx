@@ -54,10 +54,9 @@ export default function WordCloudGenerator() {
   const [exportError, setExportError] = useState<unknown>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const { source, stopWords, numbers, minCount, maxWords, exclude } = values;
   const countJob = useMemo(
-    () => ({ text, options: { source, stopWords, numbers, minCount, maxWords, exclude } }),
-    [text, source, stopWords, numbers, minCount, maxWords, exclude],
+    () => ({ text, options: { source: values.source, stopWords: values.stopWords, numbers: values.numbers, minCount: values.minCount, maxWords: values.maxWords, exclude: values.exclude } }),
+    [text, values.source, values.stopWords, values.numbers, values.minCount, values.maxWords, values.exclude],
   );
   const counting = useLiveResult(
     countJob,
@@ -69,14 +68,13 @@ export default function WordCloudGenerator() {
   );
   const counted = counting.outcome?.ok ? counting.outcome.value : null;
 
-  const { shape, rotation, scale, largest, palette, font, bold, size } = values;
   const layoutJob = useMemo(
     () => ({
       words: counted?.words ?? [],
-      options: { shape, rotation, scale, largest, palette, font, bold, size },
+      options: { shape: values.shape, rotation: values.rotation, scale: values.scale, largest: values.largest, palette: values.palette, font: values.font, bold: values.bold, size: values.size },
       seed,
     }),
-    [counted, shape, rotation, scale, largest, palette, font, bold, size, seed],
+    [counted, values.shape, values.rotation, values.scale, values.largest, values.palette, values.font, values.bold, values.size, seed],
   );
   const placing = useLiveResult(
     layoutJob,

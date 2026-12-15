@@ -43,15 +43,7 @@ const WORDS = {
   b: { title: s.slotB, drop: s.dropB, replace: s.replaceB, remove: s.removeB },
 };
 
-function Slot({
-  side,
-  entry,
-  accept,
-  warning,
-  onFiles,
-  onRemove,
-  onOpened,
-}: {
+function Slot(props: {
   side: Side;
   entry: Entry | null;
   accept: readonly string[] | undefined;
@@ -60,37 +52,28 @@ function Slot({
   onRemove: () => void;
   onOpened: (id: number, opened: OpenedPdf | null) => void;
 }) {
-  const words = WORDS[side];
+  const words = WORDS[props.side];
   return (
     <Pane title={words.title} className="min-w-0">
-      {entry ? (
+      {props.entry ? (
         <Loaded
-          entry={entry}
-          accept={accept}
-          warning={warning}
+          entry={props.entry}
+          accept={props.accept}
+          warning={props.warning}
           replaceLabel={words.replace}
           removeLabel={words.remove}
-          onFiles={onFiles}
-          onRemove={onRemove}
-          onOpened={onOpened}
+          onFiles={props.onFiles}
+          onRemove={props.onRemove}
+          onOpened={props.onOpened}
         />
       ) : (
-        <Dropzone multiple accept={accept} title={words.drop} hint={s.dropHint} onFiles={onFiles} />
+        <Dropzone multiple accept={props.accept} title={words.drop} hint={s.dropHint} onFiles={props.onFiles} />
       )}
     </Pane>
   );
 }
 
-function Loaded({
-  entry,
-  accept,
-  warning,
-  replaceLabel,
-  removeLabel,
-  onFiles,
-  onRemove,
-  onOpened,
-}: {
+function Loaded(props: {
   entry: Entry;
   accept: readonly string[] | undefined;
   warning: string | null;
@@ -100,33 +83,33 @@ function Loaded({
   onRemove: () => void;
   onOpened: (id: number, opened: OpenedPdf | null) => void;
 }) {
-  const { state, unlock } = usePdfFile(entry.file);
+  const { state, unlock } = usePdfFile(props.entry.file);
   const picker = useRef<HTMLInputElement>(null);
-  const report = useEffectEvent(onOpened);
+  const report = useEffectEvent(props.onOpened);
 
   // The open document belongs to this slot: it is handed up while it is readable and taken back
   // the moment it is not, so the comparison never draws from a document that was let go.
   useEffect(() => {
     if (state.status !== 'ready') return;
-    report(entry.id, state);
-    return () => report(entry.id, null);
-  }, [entry.id, state]);
+    report(props.entry.id, state);
+    return () => report(props.entry.id, null);
+  }, [props.entry.id, state]);
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-1 basis-40 flex-col gap-0.5">
-          <FileName name={entry.file.name} className="text-sm font-medium text-ink" />
+          <FileName name={props.entry.file.name} className="text-sm font-medium text-ink" />
           <p className="flex items-center gap-2 font-mono text-2xs text-ink-faint tabular">
             {state.status === 'ready' ? (
-              s.fileFacts(state.pageCount, formatBytes(entry.file.size))
+              s.fileFacts(state.pageCount, formatBytes(props.entry.file.size))
             ) : state.status === 'opening' ? (
               <>
                 <Spinner />
                 {s.opening}
               </>
             ) : (
-              formatBytes(entry.file.size)
+              formatBytes(props.entry.file.size)
             )}
           </p>
         </div>
@@ -135,24 +118,24 @@ function Loaded({
             ref={picker}
             type="file"
             hidden
-            accept={accept && accept.length > 0 ? accept.join(',') : undefined}
+            accept={props.accept && props.accept.length > 0 ? props.accept.join(',') : undefined}
             onChange={(event) => {
-              onFiles([...(event.target.files ?? [])].slice(0, 1));
+              props.onFiles([...(event.target.files ?? [])].slice(0, 1));
               // Allow choosing the same file again.
               event.target.value = '';
             }}
           />
-          <Button size="sm" aria-label={replaceLabel} onClick={() => picker.current?.click()}>
+          <Button size="sm" aria-label={props.replaceLabel} onClick={() => picker.current?.click()}>
             {s.replace}
           </Button>
-          <Button size="sm" variant="ghost" aria-label={removeLabel} onClick={onRemove}>
+          <Button size="sm" variant="ghost" aria-label={props.removeLabel} onClick={props.onRemove}>
             {s.remove}
           </Button>
         </div>
       </div>
       {state.status === 'locked' ? (
         <PasswordPrompt
-          name={entry.file.name}
+          name={props.entry.file.name}
           note={s.passwordNote}
           wrongPassword={state.wrongPassword}
           trying={state.trying}
@@ -160,7 +143,7 @@ function Loaded({
         />
       ) : null}
       {state.status === 'failed' ? <ErrorNotice error={state.error} /> : null}
-      {warning ? <Notice tone="warn">{warning}</Notice> : null}
+      {props.warning ? <Notice tone="warn">{props.warning}</Notice> : null}
     </div>
   );
 }

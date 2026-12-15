@@ -47,38 +47,38 @@ export interface ResultsProps {
   set: <K extends keyof Options>(key: K, value: Options[K]) => void;
 }
 
-export default function Results({ name, doc, found, update, values, set }: ResultsProps) {
+export default function Results(props: ResultsProps) {
   const [current, setCurrent] = useState(() =>
     Math.max(
       0,
-      found.pages.findIndex((page) => page.detected.length > 0),
+      props.found.pages.findIndex((page) => page.detected.length > 0),
     ),
   );
-  const base = baseNameOf(name);
-  const page = found.pages[current] ?? null;
-  const pageTables = page ? (found.tables[page.number] ?? []) : [];
-  const tableCount = found.pages.reduce((sum, p) => sum + (found.tables[p.number]?.length ?? 0), 0);
-  const pageOptions = found.pages.map((p, index) => ({
+  const base = baseNameOf(props.name);
+  const page = props.found.pages[current] ?? null;
+  const pageTables = page ? (props.found.tables[page.number] ?? []) : [];
+  const tableCount = props.found.pages.reduce((sum, p) => sum + (props.found.tables[p.number]?.length ?? 0), 0);
+  const pageOptions = props.found.pages.map((p, index) => ({
     value: String(index),
-    label: s.pageOption(p.number, found.tables[p.number]?.length ?? 0),
+    label: s.pageOption(p.number, props.found.tables[p.number]?.length ?? 0),
   }));
 
   function updateTables(number: number, change: (list: TableState[]) => TableState[]) {
-    update((previous) => ({
+    props.update((previous) => ({
       ...previous,
       tables: { ...previous.tables, [number]: change(previous.tables[number] ?? []) },
     }));
   }
 
   async function saveAll(): Promise<Blob> {
-    const tables = found.pages.flatMap((p) =>
-      (found.tables[p.number] ?? []).map((state, index) => ({
+    const tables = props.found.pages.flatMap((p) =>
+      (props.found.tables[p.number] ?? []).map((state, index) => ({
         page: p.number,
         index: index + 1,
-        rows: exportRows(cellsOf(p.lines, state.table.grid).cells, values),
+        rows: exportRows(cellsOf(p.lines, state.table.grid).cells, props.values),
       })),
     );
-    if (values.output === 'xlsx') {
+    if (props.values.output === 'xlsx') {
       const data = await toXlsx(
         tables.map((t) => ({ name: s.sheetName(t.page, t.index), rows: t.rows })),
       );
@@ -94,7 +94,7 @@ export default function Results({ name, doc, found, update, values, set }: Resul
 
   let saveName = s.zipName(base);
   let saveLabel = s.downloadCsvMany(tableCount);
-  if (values.output === 'xlsx') {
+  if (props.values.output === 'xlsx') {
     saveName = `${base}.xlsx`;
     saveLabel = s.downloadXlsx(tableCount);
   } else if (tableCount === 1) {
@@ -108,17 +108,17 @@ export default function Results({ name, doc, found, update, values, set }: Resul
         <div className="flex flex-col gap-3">
           <FieldsForm
             fields={SAVE_FIELDS}
-            values={values}
+            values={props.values}
             onChange={(key, value: string) => {
               switch (key) {
                 case 'output':
-                  if (value === 'csv' || value === 'xlsx') set('output', value);
+                  if (value === 'csv' || value === 'xlsx') props.set('output', value);
                   break;
                 case 'wrap':
-                  if (value === 'newline' || value === 'space') set('wrap', value);
+                  if (value === 'newline' || value === 'space') props.set('wrap', value);
                   break;
                 case 'formulas':
-                  if (value === 'protect' || value === 'keep') set('formulas', value);
+                  if (value === 'protect' || value === 'keep') props.set('formulas', value);
                   break;
               }
             }}
@@ -158,8 +158,8 @@ export default function Results({ name, doc, found, update, values, set }: Resul
             <IconButton
               label={s.nextPage}
               icon={<ChevronRight aria-hidden="true" />}
-              disabled={current >= found.pages.length - 1}
-              onClick={() => setCurrent((index) => Math.min(found.pages.length - 1, index + 1))}
+              disabled={current >= props.found.pages.length - 1}
+              onClick={() => setCurrent((index) => Math.min(props.found.pages.length - 1, index + 1))}
             />
           </div>
           <h2 id="table-page-heading" className="text-lg font-semibold text-ink">
@@ -192,7 +192,7 @@ export default function Results({ name, doc, found, update, values, set }: Resul
               {s.resetPage}
             </Button>
           </div>
-          <PagePreview doc={doc} page={page} tables={pageTables.map((t) => t.table)} />
+          <PagePreview doc={props.doc} page={page} tables={pageTables.map((t) => t.table)} />
           {pageTables.map((state, index) => (
             <TableCard
               key={state.id}
@@ -200,7 +200,7 @@ export default function Results({ name, doc, found, update, values, set }: Resul
               index={index + 1}
               state={state}
               base={base}
-              rowsFor={(cells) => exportRows(cells, { ...values, output: 'csv' })}
+              rowsFor={(cells) => exportRows(cells, { ...props.values, output: 'csv' })}
               onChange={(table) =>
                 updateTables(page.number, (list) =>
                   list.map((item) => (item.id === state.id ? { ...item, table } : item)),

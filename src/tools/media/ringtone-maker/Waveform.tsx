@@ -105,15 +105,8 @@ function capture(event: ReactPointerEvent<HTMLElement>) {
  * The track as a waveform with the ringtone marked on it. It holds no selection of its own: it
  * shows the one it is given and reports every drag and key as a new one.
  */
-export function Waveform({
-  name,
-  peaks,
-  duration,
-  selection,
-  envelope,
-  onChange,
-  position,
-}: WaveformProps) {
+export function Waveform(props: WaveformProps) {
+  const position = props.position;
   const track = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const playhead = useRef<HTMLDivElement>(null);
@@ -133,8 +126,8 @@ export function Waveform({
   }, []);
 
   const bars = size ? Math.max(1, Math.floor((size.width + GAP) / (BAR + GAP))) : 0;
-  const levels = useMemo(() => (peaks && bars > 0 ? barLevels(peaks, bars) : null), [peaks, bars]);
-  const { start, end } = selection;
+  const levels = useMemo(() => (props.peaks && bars > 0 ? barLevels(props.peaks, bars) : null), [props.peaks, bars]);
+  const { start, end } = props.selection;
 
   useEffect(() => {
     const element = canvasRef.current;
@@ -158,7 +151,7 @@ export function Waveform({
       const bar = (index: number, half: number) =>
         context.fillRect(index * (BAR + GAP), middle - half, BAR, half * 2);
       for (let index = 0; index < levels.length; index += 1) {
-        const time = ((index + 0.5) / levels.length) * duration;
+        const time = ((index + 0.5) / levels.length) * props.duration;
         const half = Math.max(1, (levels[index] ?? 0) * tallest);
         if (time < start || time > end) {
           context.globalAlpha = 0.5;
@@ -169,7 +162,7 @@ export function Waveform({
         }
         context.fillStyle = FALLBACK.accent;
         context.fillStyle = palette.accent;
-        const volume = envelopeAt(envelope, (time - start) / Math.max(end - start, 0.001));
+        const volume = envelopeAt(props.envelope, (time - start) / Math.max(end - start, 0.001));
         if (volume < 0.995) {
           // What a fade takes away stays as a ghost, so the cut is still seen whole.
           context.globalAlpha = 0.26;
@@ -181,7 +174,7 @@ export function Waveform({
       context.globalAlpha = 1;
     });
     return () => cancelAnimationFrame(frame);
-  }, [levels, size, palette, duration, start, end, envelope]);
+  }, [levels, size, palette, props.duration, start, end, props.envelope]);
 
   // The playhead is moved straight in the DOM: React need not re-render 60 times a second.
   useEffect(() => {
@@ -193,7 +186,7 @@ export function Waveform({
     }
     let frame = 0;
     const draw = () => {
-      const x = (position() / duration) * size.width;
+      const x = (position() / props.duration) * size.width;
       line.style.visibility = 'visible';
       line.style.transform = code`translateX(${x.toFixed(1)}px)`;
       frame = requestAnimationFrame(draw);
@@ -203,12 +196,12 @@ export function Waveform({
       cancelAnimationFrame(frame);
       line.style.visibility = 'hidden';
     };
-  }, [position, duration, size]);
+  }, [position, props.duration, size]);
 
   function timeAt(event: { clientX: number }): number {
     const box = track.current?.getBoundingClientRect();
     if (!box || box.width <= 0) return 0;
-    return ((event.clientX - box.left) / box.width) * duration;
+    return ((event.clientX - box.left) / box.width) * props.duration;
   }
 
 
@@ -224,7 +217,7 @@ export function Waveform({
     capture(event);
     event.currentTarget.focus({ preventScroll: true });
     // Where on the handle it was taken hold of, so the edge does not jump to the pointer.
-    begin({ kind, pointer: event.pointerId, grip: timeAt(event) - selection[kind] });
+    begin({ kind, pointer: event.pointerId, grip: timeAt(event) - props.selection[kind] });
   }
 
   function grabTrack(event: ReactPointerEvent<HTMLDivElement>) {
@@ -243,14 +236,14 @@ export function Waveform({
   }
 
   function report(kind: Drag['kind'], at: number) {
-    const time = dragTime(at, duration);
+    const time = dragTime(at, props.duration);
     const next =
       kind === 'start'
-        ? moveStart(selection, time, duration)
+        ? moveStart(props.selection, time, props.duration)
         : kind === 'end'
-          ? moveEnd(selection, time, duration)
-          : slideSelection(selection, time, duration);
-    if (next.start !== start || next.end !== end) onChange(next);
+          ? moveEnd(props.selection, time, props.duration)
+          : slideSelection(props.selection, time, props.duration);
+    if (next.start !== start || next.end !== end) props.onChange(next);
   }
 
   function move(event: ReactPointerEvent<HTMLElement>) {
@@ -268,17 +261,17 @@ export function Waveform({
 
   function keys(event: KeyboardEvent<HTMLDivElement>, kind: 'start' | 'end') {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    const next = nudged(selection[kind], event.key, event.shiftKey, { min: 0, max: duration });
+    const next = nudged(props.selection[kind], event.key, event.shiftKey, { min: 0, max: props.duration });
     if (next === null) return;
     event.preventDefault();
     report(kind, next);
   }
 
-  const percent = (time: number) => code`${((time / duration) * 100).toFixed(4)}%`;
-  const trackLength = clockText(duration);
+  const percent = (time: number) => code`${((time / props.duration) * 100).toFixed(4)}%`;
+  const trackLength = clockText(props.duration);
   // Two handles close together overlap. The one that still has somewhere to go stays on top.
-  const startOnTop = start + end > duration;
-  const ticks = rulerTicks(duration, size && size.width < 420 ? 4 : 7);
+  const startOnTop = start + end > props.duration;
+  const ticks = rulerTicks(props.duration, size && size.width < 420 ? 4 : 7);
 
   const handle = (kind: 'start' | 'end') => {
     const isStart = kind === 'start';
@@ -291,14 +284,14 @@ export function Waveform({
         aria-label={isStart ? s.startHandle : s.endHandle}
         aria-orientation="horizontal"
         aria-valuemin={0}
-        aria-valuemax={Math.round(duration * 10) / 10}
-        aria-valuenow={Math.round(selection[kind] * 10) / 10}
-        aria-valuetext={s.handleValue(clockText(selection[kind]), trackLength)}
+        aria-valuemax={Math.round(props.duration * 10) / 10}
+        aria-valuenow={Math.round(props.selection[kind] * 10) / 10}
+        aria-valuetext={s.handleValue(clockText(props.selection[kind]), trackLength)}
         className={cx(
           'group absolute inset-y-0 w-11 cursor-ew-resize touch-none outline-none',
           isStart === startOnTop ? 'z-20' : 'z-10',
         )}
-        style={{ left: percent(selection[kind]), marginLeft: isStart ? -OUTSIDE : OUTSIDE - 44 }}
+        style={{ left: percent(props.selection[kind]), marginLeft: isStart ? -OUTSIDE : OUTSIDE - 44 }}
         onPointerDown={(event) => grabHandle(event, kind)}
         onKeyDown={(event) => keys(event, kind)}
       >
@@ -356,10 +349,10 @@ export function Waveform({
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label={s.waveformLabel(name)}
+          aria-label={s.waveformLabel(props.name)}
           className="pointer-events-none absolute inset-0 block size-full"
         />
-        {peaks ? null : (
+        {props.peaks ? null : (
           <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-[13px] text-ink-faint">
             {s.drawing}
           </p>

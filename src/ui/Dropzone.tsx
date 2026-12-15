@@ -68,31 +68,23 @@ export interface DropzoneProps {
  * A file it cannot take is offered back to the launcher, which knows a tool
  * that can.
  */
-export function Dropzone({
-  accept = [],
-  multiple = true,
-  onFiles,
-  title,
-  hint,
-  compact,
-  disabled,
-  paste = true,
-  onDragEnter: onDragEnterProp,
-  className,
-}: DropzoneProps) {
+export function Dropzone(props: DropzoneProps) {
+  const accept = props.accept ?? [];
+  const multiple = props.multiple ?? true;
+  const paste = props.paste ?? true;
   const runtime = useToolRuntime();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const depth = useRef(0);
   const [dragging, setDragging] = useState(false);
-  const [wasDisabled, setWasDisabled] = useState(Boolean(disabled));
-  if (wasDisabled !== Boolean(disabled)) {
-    setWasDisabled(Boolean(disabled));
-    if (disabled) setDragging(false);
+  const [wasDisabled, setWasDisabled] = useState(Boolean(props.disabled));
+  if (wasDisabled !== Boolean(props.disabled)) {
+    setWasDisabled(Boolean(props.disabled));
+    if (props.disabled) setDragging(false);
   }
   useEffect(() => {
-    if (disabled) depth.current = 0;
-  }, [disabled]);
+    if (props.disabled) depth.current = 0;
+  }, [props.disabled]);
   const [refused, setRefused] = useState<RefusalBatch | null>(null);
   const [RefusalView, setRefusalView] = useState<ComponentType<DropzoneRefusalProps> | null>(
     () => cachedRefusal,
@@ -117,7 +109,7 @@ export function Dropzone({
   }
 
   function take(incoming: File[]) {
-    if (disabled || incoming.length === 0) return;
+    if (props.disabled || incoming.length === 0) return;
     const accepted = incoming.filter((file) => matchesAccept(file, accept));
     const rejected = incoming.filter((file) => !matchesAccept(file, accept));
     const chosen = multiple ? accepted : accepted.slice(0, 1);
@@ -125,7 +117,7 @@ export function Dropzone({
     const ticket = intake.current;
     setRefused(null);
     if (rejected.length > 0) explain(rejected, ticket);
-    if (chosen.length > 0) onFiles(chosen);
+    if (chosen.length > 0) props.onFiles(chosen);
   }
 
   function clearRefusal() {
@@ -143,19 +135,19 @@ export function Dropzone({
   // from the launcher all arrive through here, already matched to `accept`.
   // A drop area that is switched off still says what the tool takes: files
   // given to the page meanwhile are kept ready, not turned away.
-  useToolFileTarget({ accept, multiple, paste, paused: disabled, receive: take });
+  useToolFileTarget({ accept, multiple, paste, paused: props.disabled, receive: take });
 
   function onDragEnter(event: DragEvent) {
     if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
-    if (disabled) return;
+    if (props.disabled) return;
     depth.current += 1;
     setDragging(true);
-    onDragEnterProp?.();
+    props.onDragEnter?.();
   }
 
   function onDragLeave() {
-    if (disabled) {
+    if (props.disabled) {
       depth.current = 0;
       setDragging(false);
       return;
@@ -184,35 +176,35 @@ export function Dropzone({
         onDragLeave={onDragLeave}
         onDrop={onDrop}
         data-dropzone=""
-        data-dragging={(!disabled && dragging) || undefined}
+        data-dragging={(!props.disabled && dragging) || undefined}
         className={cx(
           'group relative rounded-xl border-[1.5px] border-dashed border-field bg-surface shade',
           'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent',
           // A file held over the zone: it lights up and its icon lifts to meet it.
           'data-dragging:border-solid data-dragging:border-accent data-dragging:bg-accent-soft data-dragging:ring-4 data-dragging:ring-accent/15',
           // Pointed at, it warms to the accent: the same answer as a held file, said quietly.
-          disabled ? 'opacity-50' : 'hover:border-accent hover:bg-accent-soft/40',
-          className,
+          props.disabled ? 'opacity-50' : 'hover:border-accent hover:bg-accent-soft/40',
+          props.className,
         )}
       >
         <label
           htmlFor={inputId}
           className={cx(
             'flex cursor-pointer items-center text-center',
-            compact
+            props.compact
               ? 'min-h-12 justify-center gap-2 px-4 py-2.5'
               : 'flex-col justify-center gap-1 px-6 py-10 [@media(hover:none)_and_(pointer:coarse)]:px-4 [@media(hover:none)_and_(pointer:coarse)]:py-4',
-            disabled && 'cursor-not-allowed',
+            props.disabled && 'cursor-not-allowed',
           )}
         >
-          {compact ? (
+          {props.compact ? (
             <>
               <Upload
                 aria-hidden="true"
                 className="size-4 text-ink-faint glide group-data-dragging:-translate-y-1 group-data-dragging:text-accent-text"
               />
               <span className="text-sm font-medium text-ink">
-                {title ?? (multiple ? s.addMoreFiles : s.addDifferentFile)}
+                {props.title ?? (multiple ? s.addMoreFiles : s.addDifferentFile)}
               </span>
             </>
           ) : (
@@ -223,7 +215,7 @@ export function Dropzone({
                 <span
                   className={cx(
                     'mb-2.5 flex size-11 items-center justify-center rounded-lg border border-line bg-sunken text-ink-soft shadow-lift inset-shadow-lit shade group-data-dragging:border-accent-line group-data-dragging:bg-surface',
-                    !disabled &&
+                    !props.disabled &&
                       'group-hover:border-accent-line group-hover:bg-surface group-hover:text-accent-text',
                   )}
                 >
@@ -233,10 +225,10 @@ export function Dropzone({
                   />
                 </span>
                 <span className="text-[15px] font-semibold text-ink">
-                  {title ?? (multiple ? s.dropFilesHere : s.dropFileHere)}
+                  {props.title ?? (multiple ? s.dropFilesHere : s.dropFileHere)}
                 </span>
                 <span className="text-[13px] text-ink-faint">
-                  {hint ?? (multiple ? s.chooseFilesHint : s.chooseFileHint)}
+                  {props.hint ?? (multiple ? s.chooseFilesHint : s.chooseFileHint)}
                 </span>
               </span>
               {/* On a touch screen with no hover: one large button that opens the picker. */}
@@ -262,7 +254,7 @@ export function Dropzone({
             id={inputId}
             type="file"
             multiple={multiple}
-            disabled={disabled}
+            disabled={props.disabled}
             accept={accept.length > 0 ? accept.join(',') : undefined}
             className="sr-only"
             onChange={(event) => {
