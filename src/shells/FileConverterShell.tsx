@@ -210,7 +210,6 @@ function throttledProgress(apply: (fraction: number | null, label?: string) => v
  */
 export function FileConverterShell<F extends Fields = NoFields>(props: FileConverterShellProps<F>) {
   const { fields, initialValues, actionLabel, zipName = 'files.zip' } = props;
-  const { describe, thumbnails } = props;
   const runtime = useToolRuntime();
   const { admit } = useInputLimits();
   const accept = props.accept ?? runtime?.files?.accept ?? [];
@@ -435,6 +434,7 @@ export function FileConverterShell<F extends Fields = NoFields>(props: FileConve
     preloadResultBar();
     if (combineMode) setCombined(IDLE_COMBINED);
     if (!multiple) abortDescribeTasks(describeQueue.current, describeActive.current);
+    const describe = props.describe;
     if (describe) {
       for (const item of incoming) {
         describeQueue.current.push({
@@ -535,7 +535,7 @@ export function FileConverterShell<F extends Fields = NoFields>(props: FileConve
             combineMode={combineMode}
             running={running}
             minFiles={minFiles}
-            thumbnails={thumbnails}
+            thumbnails={props.thumbnails}
             actionLabel={actionLabel}
             zipName={zipName}
             optionsChanged={optionsChanged}

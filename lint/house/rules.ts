@@ -99,10 +99,32 @@ export const noOverzealousDestructuringRule = defineRule({
     messages: {
       tooMany:
         "This destructures {{count}} names (more than {{max}}). Keep the object and read `object.field` where it is used, so each value's origin stays visible.",
+      split:
+        "`{{name}}` is destructured {{count}} names in total across several patterns in this block (more than {{max}}). Splitting a pattern does not help: read `{{name}}.field` where it is used.",
     },
   },
   create(context) {
+    // Names taken so far from each identifier, per enclosing block.
+    const taken = new Map<ESTree.Node, Map<string, number>>();
     return {
+      VariableDeclarator(node) {
+        if (node.id.type !== "ObjectPattern" || node.init?.type !== "Identifier") return;
+        const block = node.parent.parent;
+        if (!block) return;
+        const counts = taken.get(block) ?? new Map<string, number>();
+        taken.set(block, counts);
+        const name = node.init.name;
+        const own = node.id.properties.length;
+        const total = (counts.get(name) ?? 0) + own;
+        counts.set(name, total);
+        if (total > MAX_DESTRUCTURED && own <= MAX_DESTRUCTURED) {
+          context.report({
+            node: node.id,
+            messageId: "split",
+            data: { name, count: String(total), max: String(MAX_DESTRUCTURED) },
+          });
+        }
+      },
       ObjectPattern(node) {
         const count = node.properties.length;
         if (count > MAX_DESTRUCTURED) {

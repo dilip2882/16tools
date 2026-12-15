@@ -40,11 +40,19 @@ tester.run("no-type-assertion", noTypeAssertionRule, {
 });
 
 tester.run("no-overzealous-destructuring", noOverzealousDestructuringRule, {
-  valid: ["const { id, title, url, tags, status } = bookmark;"],
+  valid: [
+    "const { id, title, url, tags, status } = bookmark;",
+    "const { id, title, url } = bookmark; function f() { const { tags, status, createdAt } = bookmark; }",
+    "const { a, b, c } = one; const { d, e, f } = two;",
+  ],
   invalid: [
     {
       code: "const { id, title, url, tags, status, createdAt } = bookmark;",
       errors: [{ messageId: "tooMany" }],
+    },
+    {
+      code: "const { id, title, url } = bookmark; const { tags, status, createdAt } = bookmark;",
+      errors: [{ messageId: "split" }],
     },
   ],
 });
