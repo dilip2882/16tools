@@ -3,6 +3,8 @@ import { Link } from "#/i18n/link";
 import { m } from "#/i18n/messages";
 import { SITE } from "#/site";
 
+import { SidebarSaved } from "./sidebar-saved";
+
 export interface SidebarCategory {
   id: string;
   name: string;
@@ -40,6 +42,8 @@ export function Sidebar({ categories, total }: SidebarProps) {
           <span className="text-[13px] tabular-nums text-muted-foreground">{total}</span>
         </Link>
       </nav>
+
+      <SidebarSaved itemClass={navBase} />
 
       <div className="px-2.5 pb-1 pt-4 text-[12.5px] text-muted-foreground">
         {m.nav__categories()}
