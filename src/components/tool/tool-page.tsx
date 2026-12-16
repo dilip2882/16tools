@@ -93,7 +93,7 @@ export function ToolPage({ data }: { data: ToolPageData }) {
         <ToolHost host={tool.host} runtime={runtime} size={data.size} />
       </section>
 
-      <div className="mt-12 grid gap-10 border-t border-border pt-10 lg:grid-cols-[minmax(0,1fr)_18.5rem] lg:gap-14">
+      <div className="mt-12 grid gap-10 border-t border-border pt-10 xl:grid-cols-[minmax(0,1fr)_18.5rem] xl:gap-14">
         <article className="max-w-3xl text-[16px] leading-[1.7] [overflow-wrap:anywhere] text-muted-foreground">
           <div className="flex flex-col gap-4">
             {paragraphs(tool.intro).map((paragraph) => (
@@ -143,7 +143,7 @@ export function ToolPage({ data }: { data: ToolPageData }) {
         {related.length > 0 && (
           <aside
             aria-labelledby="related-title"
-            className="min-w-0 lg:sticky lg:top-[calc(var(--topbar-h)+24px)] lg:self-start"
+            className="min-w-0 xl:sticky xl:top-[calc(var(--topbar-h)+24px)] xl:self-start"
           >
             <h2
               id="related-title"
@@ -151,7 +151,7 @@ export function ToolPage({ data }: { data: ToolPageData }) {
             >
               {m.tool__related()}
             </h2>
-            <ul data-rail-list="" className="-mx-4 flex flex-col gap-0.5 px-4 lg:mx-0 lg:px-0">
+            <ul data-rail-list="" className="-mx-4 flex flex-col gap-0.5 px-4 xl:mx-0 xl:px-0">
               {related.map((entry) => (
                 <li key={entry.slug} className="rounded-[10px]">
                   <Link
@@ -165,7 +165,7 @@ export function ToolPage({ data }: { data: ToolPageData }) {
                       aria-hidden="true"
                     />
                     <span className="text-[14.5px] font-[550] text-foreground">{entry.title}</span>
-                    <span className="col-start-2 line-clamp-2 text-[13px] leading-snug text-muted-foreground">
+                    <span className="col-start-2 line-clamp-2 self-start text-[13px] leading-snug text-muted-foreground">
                       {entry.description}
                     </span>
                   </Link>

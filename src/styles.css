@@ -340,8 +340,9 @@ html {
   rotate: 45deg;
 }
 
-/* Related tools: a sticky rail on desktop, a shelf below 1024 px. */
-@media (width < 64rem) {
+/* Related tools: a sticky rail beside the article from 1280 px, a shelf below (at 1024 px the
+   rail would leave the article about 45 characters a line). */
+@media (width < 80rem) {
   [data-rail-list] {
     display: grid;
     grid-auto-flow: column;
