@@ -62,7 +62,8 @@ function icoFromPng(bytes, size) {
 }
 
 const FONT = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
-const ogSvg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+const ogSvg =
+  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="${PAPER}"/>
   <g transform="translate(96 96)">${mark({ size: 120, background: INK, cell: PAPER, radius: 28 })}</g>
   <text x="240" y="176" font-family="${FONT}" font-size="56" font-weight="600" fill="${INK}" letter-spacing="-1">16tools</text>
@@ -77,4 +78,6 @@ await writeFile(new URL("apple-touch-icon.png", OUT), await png(180, false));
 await writeFile(new URL("icon-192.png", OUT), await png(192));
 await writeFile(new URL("icon-512.png", OUT), await png(512));
 await writeFile(new URL("og.png", OUT), await sharp(ogSvg).png({ palette: true }).toBuffer());
-console.log("wrote favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png, og.png");
+console.log(
+  "wrote favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png, og.png",
+);

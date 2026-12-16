@@ -35,7 +35,10 @@ export function TopBar({ total }: { total: number }) {
         <span className="hidden truncate text-[14.5px] sm:inline">
           {m.nav__search_placeholder({ count: total })}
         </span>
-        <kbd aria-hidden="true" className="ml-auto hidden rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline-flex">
+        <kbd
+          aria-hidden="true"
+          className="ml-auto hidden rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline-flex"
+        >
           {m.nav__search_kbd()}
         </kbd>
       </Link>

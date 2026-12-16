@@ -9,7 +9,7 @@ const base: Options = {
   from: 'auto',
   to: 'markdown',
   header: true,
-  jsonShape: 'objects',
+  jsonRows: 'objects',
   pad: true,
 };
 const run = (input: string, options: Partial<Options> = {}) =>
@@ -65,7 +65,7 @@ describe('convertTable', () => {
     expect(JSON.parse(run('1,2', { to: 'json', header: false }).output)).toEqual([
       { column_1: '1', column_2: '2' },
     ]);
-    expect(JSON.parse(run('a,b\n1,2', { to: 'json', jsonShape: 'arrays' }).output)).toEqual([
+    expect(JSON.parse(run('a,b\n1,2', { to: 'json', jsonRows: 'arrays' }).output)).toEqual([
       ['a', 'b'],
       ['1', '2'],
     ]);

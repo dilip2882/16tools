@@ -13,12 +13,12 @@ export const fields = {
   spans: field.segmented(s.spans, { repeat: s.repeat, blank: s.blank }, 'repeat', {
     help: s.spansHelp,
   }),
-  jsonShape: field.segmented(s.jsonShape, { objects: s.objects, arrays: s.arrays }, 'objects', {
+  jsonRows: field.segmented(s.jsonRows, { objects: s.objects, arrays: s.arrays }, 'objects', {
     when: (values) => values.format === 'json',
   }),
   header: field.toggle(s.header, true, {
     help: s.headerHelp,
-    when: (values) => values.format === 'json' && values.jsonShape === 'objects',
+    when: (values) => values.format === 'json' && values.jsonRows === 'objects',
   }),
   nested: field.toggle(s.nested, true),
 } satisfies Fields;

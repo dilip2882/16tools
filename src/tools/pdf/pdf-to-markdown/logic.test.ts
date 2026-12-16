@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { extractPdfText, type PdfTextPage, type TextRun } from '@/engines/pdf-text';
 import { ToolError } from '@/lib/errors';
 import {
@@ -11,16 +11,14 @@ import {
   markdownFileName,
 } from './logic';
 
-vi.mock('@/lib/vendor/pdfjs', () => ({
-  openPdf: async (data: Uint8Array | ArrayBuffer) => {
-    // eslint-disable-next-line no-restricted-syntax -- Node cannot start the vendor loader's browser worker.
-    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    return pdfjs.getDocument({
-      data: data instanceof Uint8Array ? data : new Uint8Array(data),
-      useSystemFonts: false,
-    }).promise;
-  },
-}));
+async function openWithPdfJs(data: Uint8Array | ArrayBuffer) {
+  // eslint-disable-next-line no-restricted-syntax -- Node cannot start the vendor loader's browser worker.
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  return pdfjs.getDocument({
+    data: data instanceof Uint8Array ? data : new Uint8Array(data),
+    useSystemFonts: false,
+  }).promise;
+}
 
 function run(text: string, y: number, size = 10, x = 72): TextRun {
   return {
@@ -261,7 +259,7 @@ describe('documentMarkdown', () => {
     page.drawText('Bring what you need for three days away.', { x: 72, y: 730, size: 11, font });
     page.drawText('- Water bottle', { x: 72, y: 712, size: 11, font });
     page.drawText('- Rain jacket', { x: 72, y: 698, size: 11, font });
-    const text = await extractPdfText(await pdf.save());
+    const text = await extractPdfText(await pdf.save(), { openPdf: openWithPdfJs });
     expect(documentMarkdown(text.pages, all)).toBe(
       '# Packing list\n\nBring what you need for three days away.\n\n- Water bottle\n- Rain jacket\n',
     );

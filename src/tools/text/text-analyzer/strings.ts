@@ -70,7 +70,7 @@ export const s = defineStrings('text/text-analyzer', {
     'Readability formulas were designed for English. Syllables are counted by rule, so treat every score as an estimate.',
   noReadability: 'Readability needs at least one sentence with a word in it.',
 
-  shapeTitle: 'Shape',
+  structureTitle: 'Shape',
   wordsPerSentence: 'Average words per sentence',
   syllablesPerWord: 'Average syllables per word',
   averageWordLength: 'Average word length',

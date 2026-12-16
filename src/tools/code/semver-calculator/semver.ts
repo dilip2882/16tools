@@ -33,7 +33,7 @@ function numberPart(text: string, part: string, original: string): number {
 }
 
 function invalidVersion(text: string): ToolError {
-  return new ToolError(s.notAVersion(text), { detail: s.expectedShape });
+  return new ToolError(s.notAVersion(text), { detail: s.expectedVersion });
 }
 
 function identifiers(text: string, part: string): string[] {
@@ -289,7 +289,7 @@ function partialPart(text: string | undefined, part: string, original: string): 
 }
 
 function rangeError(part: string): ToolError {
-  return new ToolError(s.notARange(part), { detail: s.rangeShape });
+  return new ToolError(s.notARange(part), { detail: s.rangeForm });
 }
 
 function parsePartial(input: string): PartialVersion {

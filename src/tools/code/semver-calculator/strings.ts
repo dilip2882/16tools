@@ -32,7 +32,7 @@ export const s = defineStrings('code/semver-calculator', {
   enterAVersion: 'Enter a version.',
   tooLong: (max: number) => `A version can be at most ${max} characters long.`,
   notAVersion: (text: string) => `“${text}” is not a valid semantic version.`,
-  expectedShape:
+  expectedVersion:
     'A version is three numbers separated by dots, such as 1.4.2, optionally followed by -prerelease and +build parts.',
   leadingZero: (part: string) =>
     `The ${part} number has a leading zero, which semantic versioning does not allow.`,
@@ -54,7 +54,7 @@ export const s = defineStrings('code/semver-calculator', {
   enterARange: 'Enter a range.',
   rangeTooLong: (max: number) => `A range can be at most ${max} characters long.`,
   notARange: (part: string) => `“${part}” is not something a version range can contain.`,
-  rangeShape:
+  rangeForm:
     'A range is made of comparators such as >=1.2.0, a caret or tilde range such as ^1.2.0, an x-range such as 1.x, or a hyphen range such as 1.0.0 - 2.0.0, joined with spaces (and) or || (or).',
   tooManyVersions: (max: number) => `Test at most ${max} versions at once.`,
 

@@ -16,14 +16,14 @@ export interface ExtractResult { output: string; summary: string; notes: string[
 function toWrite(table: HtmlTable, options: Options): TableToWrite {
   const header =
     table.headerRows > 0 ||
-    (options.format === 'json' && options.jsonShape === 'objects' && options.header);
+    (options.format === 'json' && options.jsonRows === 'objects' && options.header);
   if (!header || table.rows.length === 0) return { headers: null, rows: table.rows };
   return { headers: table.rows[0] ?? [], rows: table.rows.slice(1) };
 }
 
 function jsonValue(table: HtmlTable, options: Options): JsonValue {
   const written = toWrite(table, options);
-  if (options.jsonShape === 'arrays') return JSON.parse(writeJson(written, 'arrays', 0));
+  if (options.jsonRows === 'arrays') return JSON.parse(writeJson(written, 'arrays', 0));
   const width = table.rows[0]?.length ?? 0;
   const headers = uniqueHeaders(written.headers ?? Array.from({ length: width }, () => ''));
   return JSON.parse(writeJson({ headers, rows: written.rows }, 'objects', 0));

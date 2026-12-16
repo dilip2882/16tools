@@ -185,7 +185,7 @@ function fullReport(text: string, options: Options): Readout {
     ...readabilitySections(tokens, sentences),
     {
       kind: 'rows',
-      title: s.shapeTitle,
+      title: s.structureTitle,
       rows: [
         {
           label: s.averageWordLength,

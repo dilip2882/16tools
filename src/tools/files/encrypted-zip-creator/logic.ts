@@ -98,7 +98,7 @@ export function levelFor(name: string, compression: Options['compression']): num
 
 type ZipModule = typeof ZipJs;
 
-async function loadZip(): Promise<ZipModule> {
+export async function loadZip(): Promise<ZipModule> {
   // The documented entry point. Its deflate is WebAssembly carried inline as a
   // data: URL, which the content security policy allows: nothing leaves the
   // page. This module already runs in the tool's worker, so zip.js starts none.
@@ -118,12 +118,13 @@ export async function buildEncryptedZip(
   options: BuildOptions,
   onProgress?: (fraction: number, label: string) => void | Promise<void>,
   signal?: AbortSignal,
+  load: () => Promise<ZipModule> = () => loadZip(),
 ): Promise<Blob> {
   checkPassword(options.password);
   if (!isFunction(globalThis.crypto?.subtle?.deriveBits)) {
     throw new ToolError(s.noWebCrypto);
   }
-  const zip = await loadZip();
+  const zip = await load();
   signal?.throwIfAborted();
 
   const names = entryNames(entries.map((entry) => entry.name));

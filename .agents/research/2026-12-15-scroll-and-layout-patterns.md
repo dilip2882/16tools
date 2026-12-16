@@ -46,27 +46,27 @@ Method: live public pages fetched 2026-12-15 (snapshot; JS-only pages that did n
 
 ### Pattern summary
 
-| Pattern | Where it wins | Scroll behaviour | Notes |
-| --- | --- | --- | --- |
-| Titled horizontal shelves | Canva, Play Store, Notion, OpenJellyKit popular | Horizontal native scroll, snap to card start, next-card peek; arrows on desktop, swipe on touch | Keeps home short while exposing breadth |
-| Sticky chip row | iLovePDF, Notion, Play Store category tabs | Sticks under the top bar; scrolls sideways when it overflows | Active state needs non-colour cue |
-| Category grid | OpenJellyKit, Notion categories, iLovePDF cards | Normal vertical flow, no snapping | Grid for the 12 fixed categories; cards for tool lists |
-| Drop-a-file hero | OpenJellyKit, iLovePDF, Smallpdf | Above the fold, static | The one action the site exists for |
-| Long-form tool page | OpenJellyKit, Smallpdf | Normal vertical scroll; optional sticky related rail on desktop | Tool first, explanation after |
+| Pattern                   | Where it wins                                   | Scroll behaviour                                                                                | Notes                                                  |
+| ------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Titled horizontal shelves | Canva, Play Store, Notion, OpenJellyKit popular | Horizontal native scroll, snap to card start, next-card peek; arrows on desktop, swipe on touch | Keeps home short while exposing breadth                |
+| Sticky chip row           | iLovePDF, Notion, Play Store category tabs      | Sticks under the top bar; scrolls sideways when it overflows                                    | Active state needs non-colour cue                      |
+| Category grid             | OpenJellyKit, Notion categories, iLovePDF cards | Normal vertical flow, no snapping                                                               | Grid for the 12 fixed categories; cards for tool lists |
+| Drop-a-file hero          | OpenJellyKit, iLovePDF, Smallpdf                | Above the fold, static                                                                          | The one action the site exists for                     |
+| Long-form tool page       | OpenJellyKit, Smallpdf                          | Normal vertical scroll; optional sticky related rail on desktop                                 | Tool first, explanation after                          |
 
 ## 2. CSS mechanics, gotchas and support
 
-| Mechanism | Behaviour / gotcha | Support (MDN BCD, 2026-12-15) | Verdict for 16tools |
-| --- | --- | --- | --- |
-| `scroll-snap-type: x mandatory` + `scroll-snap-align: start` on children | Native, compositor-driven snapping, no JS; snap also applies after programmatic scroll. Avoid mandatory where snap points are far apart; web.dev recommends `proximity` there. `scroll-snap-stop: always` makes each gesture stop at one card. | Snap type/align Baseline widely available since April 2022; `scroll-snap-stop` Chrome 75 / Firefox 103 / Safari 15. ([MDN scroll-snap-type](https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-snap-type), [web.dev](https://web.dev/articles/css-scroll-snap)) | Yes on horizontal shelves only (`x mandatory` with evenly sized cards). Never `y` snap on the page. |
-| `scroll-padding` (container) vs `scroll-margin-top` (target) | Both affect **all** scroll operations, including `scrollIntoView()` and anchor jumps, not just snap. Put `scroll-padding-top` on `html` for the sticky bar + chip row; put `scroll-margin-top` on headings/sections targeted by `#hash`. For shelves, `scroll-padding-inline` keeps the first/last card aligned to the content edge. | Baseline widely available since April 2021 (Chrome 69, Firefox 68, Safari 14.1). ([MDN scroll-padding](https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-padding), [MDN scroll-margin-top](https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-margin-top)) | Yes: `html { scroll-padding-top: … }` and `[id] { scroll-margin-top: … }`. |
-| `scrollbar-gutter: stable` | Reserves the gutter when classic scrollbars are used so short and long pages do not shift width; overlay scrollbars (macOS/iOS default) ignore it. Put it on `html`. | Baseline newly available Dec 2024 (Chrome 94, Firefox 97, Safari 18.2). ([MDN scrollbar-gutter](https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-gutter)) | Yes on `html`. |
-| `overscroll-behavior-x: contain` on a shelf | Stops a horizontal swipe at the shelf end from navigating back / chaining, while leaving vertical page scroll alone. **Do not use the shorthand** — it also contains the vertical axis and stops the page scrolling when the pointer is over the shelf. | Chrome 63, Firefox 59, Safari 16; MDN still marks it "Limited availability" (not Baseline in some widely used browsers). ([MDN overscroll-behavior](https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior), [Modern Web Guidance carousel](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-components/carousel)) | Yes, progressive enhancement, one axis only. |
-| `content-visibility: auto` + `contain-intrinsic-size: auto <h>` | Skips style/layout/paint for off-screen blocks; content stays in the DOM and accessibility tree (so `display:none` children inside still need `aria-hidden`). Without an intrinsic-size estimate the scrollbar jumps as blocks enter. Don't call layout-forcing DOM APIs on skipped subtrees. | Baseline newly available (Chrome 85, Firefox 125, Safari 18; web.dev now dates Baseline to Sept 2025). ([web.dev content-visibility](https://web.dev/articles/content-visibility), [MDN BCD](https://github.com/mdn/browser-compat-data)) | Only on long below-fold blocks (long category lists); not on hero, shelves or the tool panel. |
-| Scroll-driven hairline (`animation-timeline: scroll(root block)`) | Animates a pseudo-element (e.g. `transform: scaleX()` or opacity) in step with page scroll, off the main thread. `animation-timeline` must be declared **after** the `animation` shorthand (the shorthand resets it) and duration is `auto`. Wrap in `@supports`; default state is the un-scrolled one. | Chrome/Edge 115, Firefox 159, Safari 26 — recent in Firefox/Safari, so feature-detect. ([Chrome scroll-driven animations](https://developer.chrome.com/docs/css-ui/scroll-driven-animations), [MDN BCD](https://github.com/mdn/browser-compat-data)) | Yes for the top-bar hairline, with no-hairline fallback. No JS listener. |
-| `position: sticky` | Needs an inset (`top`). Sticks to the nearest ancestor with a "scrolling mechanism" — `overflow` `hidden`/`auto`/`scroll`/`overlay` — **even if it does not actually scroll**, and is constrained to its containing block. So no `overflow: hidden` on `body`/wrapper ancestors of the top bar, chip row or tool rail; use `overflow-x: clip` (not a scroll container) if page overflow must be clipped, and give grid/flex children `min-width: 0`. Sticky creates a stacking context. | Baseline widely available since 2013. ([MDN position](https://developer.mozilla.org/en-US/docs/Web/CSS/position)) | Yes: sidebar, top bar, chip row, tool rail. Each sticky element's parent must be tall enough / not overflow-clipped. |
-| `::scroll-button()` / `::scroll-marker()` | CSS-generated carousel arrows and markers; Chrome/Edge 135 only (no Firefox/Safari). Chrome's own Modern Web Guidance says to use HTML `<button>` controls in every browser, not these, for now. | Chrome/Edge 135; Firefox and Safari not supported (BCD, [Chrome blog](https://developer.chrome.com/blog/carousels-with-css)). | Not as the sole arrow mechanism. |
-| `prefers-reduced-motion` | Cuts decorative motion and smooth scroll; keep `scroll-behavior: smooth` only inside `no-preference`, and only on programmatic shelf scroll. | Widely supported. ([MDN prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion)) | Wrap smooth scrolling and scroll-driven motion. |
+| Mechanism                                                                | Behaviour / gotcha                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Support (MDN BCD, 2026-12-15)                                                                                                                                                                                                                                                                                                                   | Verdict for 16tools                                                                                                  |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `scroll-snap-type: x mandatory` + `scroll-snap-align: start` on children | Native, compositor-driven snapping, no JS; snap also applies after programmatic scroll. Avoid mandatory where snap points are far apart; web.dev recommends `proximity` there. `scroll-snap-stop: always` makes each gesture stop at one card.                                                                                                                                                                                                                                          | Snap type/align Baseline widely available since April 2022; `scroll-snap-stop` Chrome 75 / Firefox 103 / Safari 15. ([MDN scroll-snap-type](https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-snap-type), [web.dev](https://web.dev/articles/css-scroll-snap))                                                                            | Yes on horizontal shelves only (`x mandatory` with evenly sized cards). Never `y` snap on the page.                  |
+| `scroll-padding` (container) vs `scroll-margin-top` (target)             | Both affect **all** scroll operations, including `scrollIntoView()` and anchor jumps, not just snap. Put `scroll-padding-top` on `html` for the sticky bar + chip row; put `scroll-margin-top` on headings/sections targeted by `#hash`. For shelves, `scroll-padding-inline` keeps the first/last card aligned to the content edge.                                                                                                                                                    | Baseline widely available since April 2021 (Chrome 69, Firefox 68, Safari 14.1). ([MDN scroll-padding](https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-padding), [MDN scroll-margin-top](https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-margin-top))                                                                           | Yes: `html { scroll-padding-top: … }` and `[id] { scroll-margin-top: … }`.                                           |
+| `scrollbar-gutter: stable`                                               | Reserves the gutter when classic scrollbars are used so short and long pages do not shift width; overlay scrollbars (macOS/iOS default) ignore it. Put it on `html`.                                                                                                                                                                                                                                                                                                                    | Baseline newly available Dec 2024 (Chrome 94, Firefox 97, Safari 18.2). ([MDN scrollbar-gutter](https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-gutter))                                                                                                                                                                             | Yes on `html`.                                                                                                       |
+| `overscroll-behavior-x: contain` on a shelf                              | Stops a horizontal swipe at the shelf end from navigating back / chaining, while leaving vertical page scroll alone. **Do not use the shorthand** — it also contains the vertical axis and stops the page scrolling when the pointer is over the shelf.                                                                                                                                                                                                                                 | Chrome 63, Firefox 59, Safari 16; MDN still marks it "Limited availability" (not Baseline in some widely used browsers). ([MDN overscroll-behavior](https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior), [Modern Web Guidance carousel](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-components/carousel)) | Yes, progressive enhancement, one axis only.                                                                         |
+| `content-visibility: auto` + `contain-intrinsic-size: auto <h>`          | Skips style/layout/paint for off-screen blocks; content stays in the DOM and accessibility tree (so `display:none` children inside still need `aria-hidden`). Without an intrinsic-size estimate the scrollbar jumps as blocks enter. Don't call layout-forcing DOM APIs on skipped subtrees.                                                                                                                                                                                           | Baseline newly available (Chrome 85, Firefox 125, Safari 18; web.dev now dates Baseline to Sept 2025). ([web.dev content-visibility](https://web.dev/articles/content-visibility), [MDN BCD](https://github.com/mdn/browser-compat-data))                                                                                                       | Only on long below-fold blocks (long category lists); not on hero, shelves or the tool panel.                        |
+| Scroll-driven hairline (`animation-timeline: scroll(root block)`)        | Animates a pseudo-element (e.g. `transform: scaleX()` or opacity) in step with page scroll, off the main thread. `animation-timeline` must be declared **after** the `animation` shorthand (the shorthand resets it) and duration is `auto`. Wrap in `@supports`; default state is the un-scrolled one.                                                                                                                                                                                 | Chrome/Edge 115, Firefox 159, Safari 26 — recent in Firefox/Safari, so feature-detect. ([Chrome scroll-driven animations](https://developer.chrome.com/docs/css-ui/scroll-driven-animations), [MDN BCD](https://github.com/mdn/browser-compat-data))                                                                                            | Yes for the top-bar hairline, with no-hairline fallback. No JS listener.                                             |
+| `position: sticky`                                                       | Needs an inset (`top`). Sticks to the nearest ancestor with a "scrolling mechanism" — `overflow` `hidden`/`auto`/`scroll`/`overlay` — **even if it does not actually scroll**, and is constrained to its containing block. So no `overflow: hidden` on `body`/wrapper ancestors of the top bar, chip row or tool rail; use `overflow-x: clip` (not a scroll container) if page overflow must be clipped, and give grid/flex children `min-width: 0`. Sticky creates a stacking context. | Baseline widely available since 2013. ([MDN position](https://developer.mozilla.org/en-US/docs/Web/CSS/position))                                                                                                                                                                                                                               | Yes: sidebar, top bar, chip row, tool rail. Each sticky element's parent must be tall enough / not overflow-clipped. |
+| `::scroll-button()` / `::scroll-marker()`                                | CSS-generated carousel arrows and markers; Chrome/Edge 135 only (no Firefox/Safari). Chrome's own Modern Web Guidance says to use HTML `<button>` controls in every browser, not these, for now.                                                                                                                                                                                                                                                                                        | Chrome/Edge 135; Firefox and Safari not supported (BCD, [Chrome blog](https://developer.chrome.com/blog/carousels-with-css)).                                                                                                                                                                                                                   | Not as the sole arrow mechanism.                                                                                     |
+| `prefers-reduced-motion`                                                 | Cuts decorative motion and smooth scroll; keep `scroll-behavior: smooth` only inside `no-preference`, and only on programmatic shelf scroll.                                                                                                                                                                                                                                                                                                                                            | Widely supported. ([MDN prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion))                                                                                                                                                                                             | Wrap smooth scrolling and scroll-driven motion.                                                                      |
 
 ### Accessibility notes
 
@@ -99,8 +99,13 @@ Constraints applied: static prerendered HTML, window is the only page scroller, 
 
 ```css
 .topbar::after {
-  content: ""; position: absolute; inset: auto 0 0; height: 1px;
-  background: var(--border); transform: scaleX(0); transform-origin: 0 50%;
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--border);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
 }
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -111,10 +116,15 @@ Constraints applied: static prerendered HTML, window is the only page scroller, 
     }
   }
 }
-@keyframes topbar-hairline { to { transform: scaleX(1); } }
+@keyframes topbar-hairline {
+  to {
+    transform: scaleX(1);
+  }
+}
 ```
 
-  Where `animation-timeline` is unsupported the hairline simply stays hidden — no fallback script. If a fallback is wanted later, a single `IntersectionObserver`/sentinel is the only acceptable JS.
+Where `animation-timeline` is unsupported the hairline simply stays hidden — no fallback script. If a fallback is wanted later, a single `IntersectionObserver`/sentinel is the only acceptable JS.
+
 - **Footer**: one hairline row (about, how it works, licences, source, privacy), normal flow. No JS.
 
 ### Home `/`
@@ -149,28 +159,41 @@ JS on home: existing palette/file launcher plus the shelf-arrow delegate. Sticky
 
 ```css
 .tool-below {
-  display: grid; grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 48px; align-items: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 48px;
+  align-items: start;
 }
-.tool-rail { position: sticky; top: calc(var(--topbar-h) + 24px); align-self: start; }
-@media (max-width: 1023px) { .tool-below { grid-template-columns: 1fr; } .tool-rail { position: static; } }
+.tool-rail {
+  position: sticky;
+  top: calc(var(--topbar-h) + 24px);
+  align-self: start;
+}
+@media (max-width: 1023px) {
+  .tool-below {
+    grid-template-columns: 1fr;
+  }
+  .tool-rail {
+    position: static;
+  }
+}
 ```
 
-  - Main: intro (16–17 px, section spacing 40–48 px), **How it works** with CSS-counter numbered circles, **Questions** as `<details>/<summary>` accordion (chevron rotates via `[open]`, no JS; add `name="faq"` only if exclusive-open is desired — native and optional), limits note.
-  - Rail: heading "Related tools", list of dot + name + two-line description, then "All <category> tools". It sticks only inside its grid column (its containing block is the section) and stops before the footer. No ancestor may have `overflow: hidden/auto`; use `overflow-x: clip` on the page wrapper if clipping is needed. If the rail is taller than the viewport, give it `max-height: calc(100dvh - var(--topbar-h) - 48px); overflow-y: auto; overscroll-behavior: contain;` (still no nested scroll when content fits).
-  - **Mobile (<1024 px)**: rail becomes a static **horizontal shelf** using the home shelf classes ("Related tools") after the FAQ, same snap/peek/edge fade; arrows hidden, swipe only.
+- Main: intro (16–17 px, section spacing 40–48 px), **How it works** with CSS-counter numbered circles, **Questions** as `<details>/<summary>` accordion (chevron rotates via `[open]`, no JS; add `name="faq"` only if exclusive-open is desired — native and optional), limits note.
+- Rail: heading "Related tools", list of dot + name + two-line description, then "All <category> tools". It sticks only inside its grid column (its containing block is the section) and stops before the footer. No ancestor may have `overflow: hidden/auto`; use `overflow-x: clip` on the page wrapper if clipping is needed. If the rail is taller than the viewport, give it `max-height: calc(100dvh - var(--topbar-h) - 48px); overflow-y: auto; overscroll-behavior: contain;` (still no nested scroll when content fits).
+- **Mobile (<1024 px)**: rail becomes a static **horizontal shelf** using the home shelf classes ("Related tools") after the FAQ, same snap/peek/edge fade; arrows hidden, swipe only.
 
 ### What needs JS (budget check)
 
-| Feature | JS? | Rough cost |
-| --- | --- | --- |
-| Sticky top bar, sidebar, chip row, tool rail | No | 0 |
-| Top-bar hairline on scroll | No (CSS scroll timeline, `@supports`) | 0 |
-| Shelf snap, peek, edge fade, overscroll containment | No | 0 |
-| FAQ accordion | No (`<details>`) | 0 |
-| Shelf arrow buttons | Yes, delegated click handler | ~0.6–1 KB gzip |
-| Palette, file launcher/drop, search filter, favourites/recent | Already planned lazy/after-click (P03) | unchanged |
-| Category list `content-visibility` | No | 0 |
+| Feature                                                       | JS?                                    | Rough cost     |
+| ------------------------------------------------------------- | -------------------------------------- | -------------- |
+| Sticky top bar, sidebar, chip row, tool rail                  | No                                     | 0              |
+| Top-bar hairline on scroll                                    | No (CSS scroll timeline, `@supports`)  | 0              |
+| Shelf snap, peek, edge fade, overscroll containment           | No                                     | 0              |
+| FAQ accordion                                                 | No (`<details>`)                       | 0              |
+| Shelf arrow buttons                                           | Yes, delegated click handler           | ~0.6–1 KB gzip |
+| Palette, file launcher/drop, search filter, favourites/recent | Already planned lazy/after-click (P03) | unchanged      |
+| Category list `content-visibility`                            | No                                     | 0              |
 
 Everything CSS-only above is well inside the ~14 KB headroom; the only new shared script is the shelf arrows, and it can load with the shell only if the measured size on `/tools/word-counter/` stays ≤ 128,000 B, otherwise lazy-load it on `pointer: fine` desktops.
 

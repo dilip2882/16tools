@@ -18,7 +18,7 @@ export const s = defineStrings('text/word-counter', {
   sentences: 'Sentences',
   paragraphs: 'Paragraphs',
   lines: 'Lines',
-  timeAndShape: 'Time and shape',
+  timeAndStructure: 'Time and shape',
   readingTime: 'Reading time',
   atWordsPerMinute: (READING_WPM: number) => `At ${READING_WPM} words per minute`,
   speakingTime: 'Speaking time',

@@ -71,10 +71,10 @@ export function formatRemaining(ms: number, format: ClockFormat = {}): string {
  */
 export function parseClock(text: string, bare: 'seconds' | 'minutes' = 'seconds'): number {
   const trimmed = text.trim();
-  if (!trimmed) throw new ToolError(s.enterADuration, { detail: s.durationShape });
+  if (!trimmed) throw new ToolError(s.enterADuration, { detail: s.durationFormat });
   // Only the last part may carry a fraction: "2:03.5", never "1.5:30".
   const match = /^(\d{1,7})(?::(\d{1,2}))?(?::(\d{1,2}))?(\.\d{1,9})?$/.exec(trimmed);
-  if (!match) throw new ToolError(s.notADuration(trimmed), { detail: s.durationShape });
+  if (!match) throw new ToolError(s.notADuration(trimmed), { detail: s.durationFormat });
   const numbers = [match[1], match[2], match[3]].flatMap((part) =>
     part !== undefined ? [Number(part)] : [],
   );

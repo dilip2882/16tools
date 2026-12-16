@@ -146,15 +146,15 @@ function Section({ section, marksChanges }: { section: ReadoutSection; marksChan
       return (
         <div>
           {section.title ? <SectionTitle>{section.title}</SectionTitle> : null}
-          <dl className="divide-y divide-line rounded-md border border-line">
+          <dl className="@container divide-y divide-line rounded-md border border-line">
             {section.rows.map((row) => (
               <div
                 key={row.label}
-                className="grid min-h-10 grid-cols-1 items-center gap-x-4 gap-y-0.5 px-3 py-1.5 sm:grid-cols-[minmax(7rem,14rem)_1fr]"
+                className="grid min-h-10 grid-cols-1 items-center gap-x-4 gap-y-0.5 px-3 py-1.5 @md:grid-cols-[minmax(7rem,14rem)_minmax(0,1fr)]"
               >
                 <dt className="text-[13px] text-ink-soft">{row.label}</dt>
                 <dd className="flex min-w-0 items-center justify-between gap-2">
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex-1">
                     <span
                       className={cx(
                         'block text-sm break-words',

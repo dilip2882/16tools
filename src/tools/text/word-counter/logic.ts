@@ -179,7 +179,7 @@ export function wordCounterReadout(text: string, options: { includeCommon: boole
       },
       {
         kind: 'rows',
-        title: s.timeAndShape,
+        title: s.timeAndStructure,
         rows: [
           {
             label: s.readingTime,

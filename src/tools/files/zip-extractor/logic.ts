@@ -279,6 +279,7 @@ function unpack(
 export async function extractZip(
   archive: Uint8Array,
   limits: ExtractLimits = DEFAULT_LIMITS,
+  loadFflate: () => Promise<typeof Fflate> = () => import('fflate'),
 ): Promise<ExtractedFile[]> {
   if (archive.length < END_RECORD_SIZE || archive[0] !== 0x50 || archive[1] !== 0x4b) {
     throw new ToolError(s.thisIsNotAZip, {
@@ -296,7 +297,7 @@ export async function extractZip(
   }
   if (entries.length === 0) throw new ToolError(s.thisArchiveIsEmpty);
 
-  const { inflateSync } = await import('fflate');
+  const { inflateSync } = await loadFflate();
   try {
     return entries
       .map((entry) => ({ path: entry.path, data: unpack(inflateSync, archive, entry) }))

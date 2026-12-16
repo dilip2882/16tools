@@ -6,14 +6,8 @@ import {
   Uint8ArrayWriter,
   ZipReader,
 } from '@zip.js/zip.js/index-native.js';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-// docs/DEPENDENCIES.md gives one import form for zip.js; the tool must load that one.
-const documented = vi.hoisted(() => ({ loads: 0 }));
-vi.mock('@zip.js/zip.js', async (importOriginal) => {
-  documented.loads += 1;
-  return importOriginal();
-});
 import { ToolError } from '@/lib/errors';
 import {
   INNER_NAME,
@@ -23,6 +17,7 @@ import {
   checkPassword,
   entryNames,
   levelFor,
+  loadZip,
   type BuildOptions,
   type EntryInput,
 } from './logic';
@@ -479,7 +474,17 @@ describe('copy', () => {
 
 describe('loading zip.js', () => {
   it('uses the import form docs/DEPENDENCIES.md documents', async () => {
-    await buildEncryptedZip([entry('a.txt', 'x')], options());
-    expect(documented.loads).toBe(1);
+    let loads = 0;
+    await buildEncryptedZip(
+      [entry('a.txt', 'x')],
+      options(),
+      undefined,
+      undefined,
+      () => {
+        loads += 1;
+        return loadZip();
+      },
+    );
+    expect(loads).toBe(1);
   });
 });

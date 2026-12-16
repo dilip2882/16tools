@@ -16,7 +16,7 @@ export const s = defineStrings('data/table-format-converter', {
   header: 'First row is a header',
   headerHelp:
     'Markdown tables, HTML tables with heading cells and JSON objects already say which row is the header.',
-  jsonShape: 'JSON rows as',
+  jsonRows: 'JSON rows as',
   objects: 'Objects',
   arrays: 'Arrays',
   pad: 'Line up columns',

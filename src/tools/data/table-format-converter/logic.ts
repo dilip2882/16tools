@@ -101,7 +101,7 @@ function write(table: TableToWrite, read: Read, options: Options): string {
         alignments: read.alignments,
       });
     case 'json':
-      if (options.jsonShape === 'arrays') return writeJson(table, 'arrays');
+      if (options.jsonRows === 'arrays') return writeJson(table, 'arrays');
       return writeJson(
         {
           // Object keys must be unique and not blank, or a column would vanish.

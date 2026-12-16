@@ -56,20 +56,20 @@
   --surface: var(--background);
   --sunken: var(--muted);
   --line: var(--border);
-  --line-strong: color-mix(in oklch, var(--border), var(--foreground) 18%);
+  --line-strong: color-mix(in oklab, var(--border), var(--foreground) 18%);
   --field: var(--input);
   --ink: var(--foreground);
-  --ink-soft: color-mix(in oklch, var(--foreground) 80%, var(--background));
+  --ink-soft: color-mix(in oklab, var(--foreground) 80%, var(--background));
   --ink-faint: var(--muted-foreground);
-  --accent-strong: color-mix(in oklch, var(--primary) 85%, var(--foreground));
-  --accent-soft: color-mix(in oklch, var(--primary) 10%, var(--background));
-  --accent-line: color-mix(in oklch, var(--primary) 45%, var(--background));
+  --accent-strong: color-mix(in oklab, var(--primary) 85%, var(--foreground));
+  --accent-soft: color-mix(in oklab, var(--primary) 10%, var(--background));
+  --accent-line: color-mix(in oklab, var(--primary) 45%, var(--background));
   --accent-text: var(--primary);
   --on-accent: var(--primary-foreground);
   --ok: var(--success);
-  --ok-soft: color-mix(in oklch, var(--success) 12%, var(--background));
+  --ok-soft: color-mix(in oklab, var(--success) 12%, var(--background));
   --danger: var(--destructive);
-  --danger-soft: color-mix(in oklch, var(--destructive) 12%, var(--background));
+  --danger-soft: color-mix(in oklab, var(--destructive) 12%, var(--background));
 }
 
 .dark {

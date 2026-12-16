@@ -14,9 +14,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToolError } from '@/lib/errors';
 import { countPages, listNote, mergedFileName, mergePdfs } from './logic';
 
-// pdf.js needs a browser for its worker, so these tests stand in for it.
-const pdfjs = vi.hoisted(() => ({ openPdf: vi.fn() }));
-vi.mock('@/lib/vendor/pdfjs', () => pdfjs);
+// pdf.js needs a browser for its worker, so the encrypted-file tests inject a reader.
+const openPdf = vi.fn();
 
 /** A PDF whose pages have distinct widths, so their order can be checked. */
 async function makePdf(widths: number[], label = 'doc'): Promise<Uint8Array> {
@@ -239,7 +238,7 @@ const refusal = async (data: Uint8Array): Promise<ToolError> => {
     { name: 'open.pdf', data: await makePdf([100]) },
     { name: 'locked.pdf', data },
   ];
-  const failure: unknown = await mergePdfs(inputs).catch((error) => error);
+  const failure: unknown = await mergePdfs(inputs, { openPdf }).catch((error) => error);
   expect(failure).toBeInstanceOf(ToolError);
   if (!(failure instanceof ToolError)) throw failure;
   return failure;
@@ -257,14 +256,14 @@ async function makeEncrypted(): Promise<Uint8Array> {
 
 describe('mergePdfs and encrypted files', () => {
   beforeEach(() => {
-    pdfjs.openPdf.mockReset();
+    openPdf.mockReset();
   });
 
   it('asks for the password to be removed when a PDF needs one to open', async () => {
     const needsPassword = Object.assign(new Error('No password given'), {
       name: 'PasswordException',
     });
-    pdfjs.openPdf.mockRejectedValueOnce(
+    openPdf.mockRejectedValueOnce(
       new ToolError('This PDF is password protected.', { cause: needsPassword }),
     );
     const failure = await refusal(await makeEncrypted());
@@ -274,7 +273,7 @@ describe('mergePdfs and encrypted files', () => {
 
   it('does not send people looking for a password when the PDF opens without one', async () => {
     const destroy = vi.fn(async () => undefined);
-    pdfjs.openPdf.mockResolvedValueOnce({ loadingTask: { destroy } });
+    openPdf.mockResolvedValueOnce({ loadingTask: { destroy } });
     const data = await makeEncrypted();
     const failure = await refusal(data);
     expect(failure.message).toBe('“locked.pdf” is encrypted.');
@@ -283,13 +282,13 @@ describe('mergePdfs and encrypted files', () => {
     );
     expect(destroy).toHaveBeenCalledOnce();
     // The reader takes over the buffer it is handed, so it must get a copy.
-    const [given] = pdfjs.openPdf.mock.calls[0] ?? [];
+    const [given] = openPdf.mock.calls[0] ?? [];
     expect(given).toEqual(data);
     expect(given).not.toBe(data);
   });
 
   it('claims no more than it knows when the reader cannot tell', async () => {
-    pdfjs.openPdf.mockRejectedValueOnce(new ToolError('That file could not be read as a PDF.'));
+    openPdf.mockRejectedValueOnce(new ToolError('That file could not be read as a PDF.'));
     const failure = await refusal(await makeEncrypted());
     expect(failure.message).toBe('“locked.pdf” is encrypted.');
     expect(failure.detail).toBe(
@@ -308,13 +307,13 @@ describe('mergePdfs and encrypted files', () => {
     expect(failure.detail).toBe(
       'This tool cannot read encrypted PDFs. Remove the protection from that file, then try again.',
     );
-    expect(pdfjs.openPdf).not.toHaveBeenCalled();
+    expect(openPdf).not.toHaveBeenCalled();
   });
 
   it('does not start the reader for a file that is simply not a PDF', async () => {
     const failure = await refusal(new TextEncoder().encode('this is not a pdf'));
     expect(failure.message).toBe('“locked.pdf” could not be read as a PDF.');
-    expect(pdfjs.openPdf).not.toHaveBeenCalled();
+    expect(openPdf).not.toHaveBeenCalled();
   });
 });
 
@@ -325,25 +324,27 @@ const needsPassword = () =>
 
 describe('an encrypted file is marked when added and left out of the merge', () => {
   beforeEach(() => {
-    pdfjs.openPdf.mockReset();
+    openPdf.mockReset();
   });
 
   it('marks the row with the kind of protection, before anything is merged', async () => {
     const locked = { name: 'locked.pdf', data: await makeEncrypted() };
-    pdfjs.openPdf.mockRejectedValueOnce(needsPassword());
-    expect(await listNote(locked)).toBe('Password-protected. It will be left out.');
-    pdfjs.openPdf.mockResolvedValueOnce({ loadingTask: { destroy: async () => undefined } });
-    expect(await listNote(locked)).toBe('Encrypted with restrictions. It will be left out.');
-    pdfjs.openPdf.mockRejectedValueOnce(new ToolError('That file could not be read as a PDF.'));
-    expect(await listNote(locked)).toBe('Encrypted. It will be left out.');
+    openPdf.mockRejectedValueOnce(needsPassword());
+    expect(await listNote(locked, openPdf)).toBe('Password-protected. It will be left out.');
+    openPdf.mockResolvedValueOnce({ loadingTask: { destroy: async () => undefined } });
+    expect(await listNote(locked, openPdf)).toBe('Encrypted with restrictions. It will be left out.');
+    openPdf.mockRejectedValueOnce(new ToolError('That file could not be read as a PDF.'));
+    expect(await listNote(locked, openPdf)).toBe('Encrypted. It will be left out.');
   });
 
   it('gives an ordinary file its page count, and no note for a broken one', async () => {
-    expect(await listNote({ name: 'a.pdf', data: await makePdf([100, 100]) })).toBe('2 pages');
+    expect(await listNote({ name: 'a.pdf', data: await makePdf([100, 100]) }, openPdf)).toBe(
+      '2 pages',
+    );
     await expect(
-      listNote({ name: 'x.pdf', data: new TextEncoder().encode('not a pdf') }),
+      listNote({ name: 'x.pdf', data: new TextEncoder().encode('not a pdf') }, openPdf),
     ).rejects.toBeInstanceOf(ToolError);
-    expect(pdfjs.openPdf).not.toHaveBeenCalled();
+    expect(openPdf).not.toHaveBeenCalled();
   });
 
   it('merges the rest and reports what it left out, in one go', async () => {
@@ -354,13 +355,18 @@ describe('an encrypted file is marked when added and left out of the merge', () 
         { name: 'locked.pdf', data: await makeEncrypted() },
         { name: 'b.pdf', data: await makePdf([200, 210]) },
       ],
-      { leaveOutEncrypted: true, minFiles: 2, onLeftOut: (name) => leftOut.push(name) },
+      {
+        leaveOutEncrypted: true,
+        minFiles: 2,
+        onLeftOut: (name) => leftOut.push(name),
+        openPdf,
+      },
     );
     const result = await PDFDocument.load(merged);
     expect(result.getPages().map((page) => page.getWidth())).toEqual([100, 200, 210]);
     expect(leftOut).toEqual(['locked.pdf']);
     // Leaving out never asks the reader anything: the row already said why.
-    expect(pdfjs.openPdf).not.toHaveBeenCalled();
+    expect(openPdf).not.toHaveBeenCalled();
   });
 
   it('says that two readable files are needed when leaving one out leaves too few', async () => {
@@ -369,7 +375,7 @@ describe('an encrypted file is marked when added and left out of the merge', () 
         { name: 'a.pdf', data: await makePdf([100]) },
         { name: 'locked.pdf', data: await makeEncrypted() },
       ],
-      { leaveOutEncrypted: true, minFiles: 2 },
+      { leaveOutEncrypted: true, minFiles: 2, openPdf },
     ).catch((error) => error);
     expect(failure).toBeInstanceOf(ToolError);
     if (!(failure instanceof ToolError)) throw failure;
@@ -385,7 +391,7 @@ describe('an encrypted file is marked when added and left out of the merge', () 
         { name: 'a.pdf', data: await makePdf([100]) },
         { name: 'broken.pdf', data: new TextEncoder().encode('not a pdf') },
       ],
-      { leaveOutEncrypted: true, minFiles: 2 },
+      { leaveOutEncrypted: true, minFiles: 2, openPdf },
     ).catch((error) => error);
     expect(failure).toBeInstanceOf(ToolError);
     if (!(failure instanceof ToolError)) throw failure;

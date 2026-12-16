@@ -28,9 +28,9 @@ export function Pane(props: PaneProps) {
         props.className,
       )}
     >
-      <header className="flex min-h-10 items-center justify-between gap-2 border-b border-line bg-sunken/60 py-1 pr-1.5 pl-3">
+      <header className="flex min-h-10 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-b border-line bg-sunken/60 py-1 pr-1.5 pl-3">
         <h3 className="label-caps min-w-0 truncate">{props.title}</h3>
-        {props.actions ? <div className="flex shrink-0 items-center gap-0.5">{props.actions}</div> : null}
+        {props.actions ? <div className="ml-auto flex flex-wrap items-center justify-end gap-0.5">{props.actions}</div> : null}
       </header>
       <div className={cx('min-h-0 flex-1', !props.flush && 'p-4', props.bodyClassName)}>{props.children}</div>
       {props.footer ? (

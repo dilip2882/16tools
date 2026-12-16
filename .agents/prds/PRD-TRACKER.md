@@ -17,6 +17,7 @@ Status: `draft` → `ready` → `building` → `shipped` → `archived`. Tool co
 | E07 | draft   | engines  | Files: ZIP, streaming hash, file-type, hex viewer, folder input                                 | ~12   | (spec to write)                                                      |
 | E08 | draft   | engines  | Media: WebCodecs + Mediabunny, Web Audio, recorders                                             | ~40   | (spec to write)                                                      |
 | A01 | draft   | platform | Agent access: WebMCP in the page; Claude/ChatGPT connector that runs tools on the user's device | —     | [platform/A01-agent-access](platform/A01-agent-access/README.md)     |
+| A02 | draft   | platform | Home chat: bring your own key, our tools as model tools, MCP connectors, all in the browser     | —     | [platform/A02-home-chat](platform/A02-home-chat/README.md)           |
 
 ## Deferred (owner decision needed)
 

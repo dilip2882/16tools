@@ -1,3 +1,4 @@
+import type * as PdfJs from 'pdfjs-dist';
 import { loadPdfJs, type PDFPageProxy } from '@/lib/vendor/pdfjs';
 import { isNumber } from '@/lib/guards';
 import { findRules, placeRuns, type Matrix, type PlacedRun, type Rule } from './geometry';
@@ -26,9 +27,13 @@ export interface PageLayout {
  */
 export async function readPageLayout(
   page: PDFPageProxy,
-  options: { signal?: AbortSignal } = {},
+  options: {
+    signal?: AbortSignal;
+    loadPdfJs?: () => Promise<Pick<typeof PdfJs, 'AnnotationMode' | 'OPS'>>;
+  } = {},
 ): Promise<PageLayout> {
-  const pdfjs = await loadPdfJs();
+  const load = options.loadPdfJs ?? loadPdfJs;
+  const pdfjs = await load();
   options.signal?.throwIfAborted();
   const viewport = page.getViewport({ scale: 1 });
   const [a, b, c, d, e, f] = viewport.transform;

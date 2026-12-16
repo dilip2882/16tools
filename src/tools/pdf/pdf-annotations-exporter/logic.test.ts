@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { openPdf } from '@/lib/vendor/pdfjs';
 import {
   annotationsOnPage,
   cleanComment,
@@ -15,8 +14,6 @@ import {
   typeLabel,
   type Annotation,
 } from './logic';
-
-vi.mock('@/lib/vendor/pdfjs', () => ({ openPdf: vi.fn() }));
 
 interface RawAnnotationFields {
   id?: string;
@@ -317,20 +314,23 @@ function fakePdf(pages: unknown[][]) {
     loadingTask: { destroy },
   };
   // SAFETY: test double for the opened PDF document; only the members readAnnotations reads are present.
-  vi.mocked(openPdf).mockResolvedValueOnce(document as never);
-  return { document, destroy };
+  const open = () => Promise.resolve(document as never);
+  return { document, destroy, open };
 }
 
 describe('readAnnotations', () => {
 
   it('reads every page, reports progress and closes the document', async () => {
-    const { destroy } = fakePdf([
+    const { destroy, open } = fakePdf([
       [raw({ contentsObj: { str: 'one' } }), raw({ subtype: 'Link' })],
       [],
       [raw({ subtype: 'Text', contentsObj: { str: 'three' } })],
     ]);
     const pages: number[] = [];
-    const list = await readAnnotations(new Uint8Array(1), { onPage: (page) => pages.push(page) });
+    const list = await readAnnotations(new Uint8Array(1), {
+      onPage: (page) => pages.push(page),
+      openPdf: open,
+    });
     expect(list.map((item) => [item.page, item.comment])).toEqual([
       [1, 'one'],
       [3, 'three'],
@@ -340,11 +340,11 @@ describe('readAnnotations', () => {
   });
 
   it('stops when cancelled and still closes the document', async () => {
-    const { destroy } = fakePdf([[raw({})]]);
+    const { destroy, open } = fakePdf([[raw({})]]);
     const controller = new AbortController();
     controller.abort();
     await expect(
-      readAnnotations(new Uint8Array(1), { signal: controller.signal }),
+      readAnnotations(new Uint8Array(1), { signal: controller.signal, openPdf: open }),
     ).rejects.toThrow();
     expect(destroy).toHaveBeenCalled();
   });
@@ -353,8 +353,8 @@ describe('readAnnotations', () => {
     const many = Array.from({ length: 5000 }, (_, index) =>
       raw({ rect: [0, index, 10, index + 5], contentsObj: { str: `c${index}` } }),
     );
-    fakePdf([many]);
-    const list = await readAnnotations(new Uint8Array(1));
+    const { open } = fakePdf([many]);
+    const list = await readAnnotations(new Uint8Array(1), { openPdf: open });
     expect(list).toHaveLength(5000);
     expect(list[0]?.comment).toBe('c4999');
   });

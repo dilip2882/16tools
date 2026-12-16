@@ -354,9 +354,14 @@ export function exportAnnotations(
  */
 export async function readAnnotations(
   data: Uint8Array | ArrayBuffer,
-  hooks: { signal?: AbortSignal; onPage?: (page: number, total: number) => void } = {},
+  hooks: {
+    signal?: AbortSignal;
+    onPage?: (page: number, total: number) => void;
+    /** Tests can pass another pdf.js reader. */
+    openPdf?: typeof openPdf;
+  } = {},
 ): Promise<Annotation[]> {
-  const pdf = await openPdf(data);
+  const pdf = await (hooks.openPdf ?? openPdf)(data);
   try {
     const found: Annotation[] = [];
     for (let number = 1; number <= pdf.numPages; number += 1) {

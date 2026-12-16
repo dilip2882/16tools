@@ -39,7 +39,7 @@ import {
   splitInputs,
 } from './logic';
 import { fields } from './options';
-import type { Clip, createPainter } from './render';
+import type * as Render from './render';
 import { s } from './strings';
 
 /*
@@ -51,7 +51,7 @@ import { s } from './strings';
 type Loading =
   | { status: 'none' }
   | { status: 'reading' }
-  | { status: 'ready'; clip: Clip; createPainter: typeof createPainter }
+  | { status: 'ready'; clip: Render.Clip; createPainter: typeof Render.createPainter }
   | { status: 'error'; error: unknown };
 
 type Job =
@@ -60,7 +60,23 @@ type Job =
   | { status: 'done'; blob: Blob; report: RenderReport }
   | { status: 'error'; error: unknown };
 
-export default function AudiogramVideoMaker() {
+export interface AudiogramDependencies {
+  probeRenderCapabilities: typeof probeRenderCapabilities;
+  loadRender: () => Promise<typeof Render>;
+}
+
+const DEFAULT_DEPENDENCIES: AudiogramDependencies = {
+  probeRenderCapabilities,
+  loadRender: () => import('./render'),
+};
+
+export interface AudiogramProps {
+  dependencies?: AudiogramDependencies;
+}
+
+export default function AudiogramVideoMaker(props: AudiogramProps) {
+  const dependencies = props.dependencies ?? DEFAULT_DEPENDENCIES;
+  const { probeRenderCapabilities: probeCapabilities, loadRender } = dependencies;
   const { values, set } = useFieldValues(fields);
   const { admit } = useInputLimits();
   const runtime = useToolRuntime();
@@ -83,7 +99,7 @@ export default function AudiogramVideoMaker() {
     const reading = new AbortController();
     void (async () => {
       try {
-        const { readClip, createPainter } = await import('./render');
+        const { readClip, createPainter } = await loadRender();
         const clip = await readClip(audioFile, reading.signal);
         if (!reading.signal.aborted) {
           setRead({ file: audioFile, result: { status: 'ready', clip, createPainter } });
@@ -95,7 +111,7 @@ export default function AudiogramVideoMaker() {
       }
     })();
     return () => reading.abort();
-  }, [audioFile]);
+  }, [audioFile, loadRender]);
   const loading: Loading = !audioFile
     ? { status: 'none' }
     : read?.file === audioFile
@@ -108,7 +124,7 @@ export default function AudiogramVideoMaker() {
   useEffect(() => {
     if (!hasInput) return;
     let live = true;
-    void probeRenderCapabilities({ width, height, frameRate, channels: 2 })
+    void probeCapabilities({ width, height, frameRate, channels: 2 })
       .catch(() => NO_RENDER_CAPABILITIES)
       .then((found) => {
         if (live) setCaps(found);
@@ -116,7 +132,7 @@ export default function AudiogramVideoMaker() {
     return () => {
       live = false;
     };
-  }, [hasInput, width, height, frameRate]);
+  }, [hasInput, width, height, frameRate, probeCapabilities]);
 
   const captions = useMemo(() => {
     try {
@@ -156,7 +172,7 @@ export default function AudiogramVideoMaker() {
     let held: HTMLCanvasElement | null = null;
     void (async () => {
       try {
-        const { readCover } = await import('./render');
+        const { readCover } = await loadRender();
         const canvas = await readCover(coverFile, coverSide, controller.signal);
         if (controller.signal.aborted) {
           releaseCanvas(canvas);
@@ -181,7 +197,7 @@ export default function AudiogramVideoMaker() {
         setCoverRead((current) => (current?.canvas === released ? null : current));
       }
     };
-  }, [coverFile, coverSide]);
+  }, [coverFile, coverSide, loadRender]);
   const coverNow =
     coverFile && coverRead?.file === coverFile && coverRead.side === coverSide ? coverRead : null;
   const cover = coverNow?.canvas ?? null;
@@ -250,7 +266,7 @@ export default function AudiogramVideoMaker() {
     let label = s.checking;
     update({ status: 'working', progress: null, label });
     try {
-      const { makeAudiogram } = await import('./render');
+      const { makeAudiogram } = await loadRender();
       run.signal.throwIfAborted();
       const result = await makeAudiogram(
         { clip, coverFile, cues: captions.cues, options: values },

@@ -1,27 +1,26 @@
-import { zipSync } from 'fflate';
-import type * as Fflate from 'fflate';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as fflate from 'fflate';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { ToolError } from '@/lib/errors';
-import { decodeEntryName, extractZip, isClutter, safeEntryPath } from './logic';
+import { DEFAULT_LIMITS, decodeEntryName, extractZip, isClutter, safeEntryPath } from './logic';
+
+const { zipSync } = fflate;
 
 /** Calls made to the parts of fflate that start workers of their own. */
-const workerCalls = vi.hoisted((): string[] => []);
+const workerCalls: string[] = [];
 
-function recorded<Args extends unknown[], Result>(name: string, call: (...args: Args) => Result) {
-  return (...args: Args): Result => {
+function recorded(name: string): () => never {
+  return () => {
     workerCalls.push(name);
-    return call(...args);
+    throw new Error(`unexpected fflate.${name} call`);
   };
 }
 
-vi.mock('fflate', async (importOriginal) => {
-  const actual = await importOriginal<typeof Fflate>();
-  return {
-    ...actual,
-    unzip: recorded('unzip', actual.unzip),
-    inflate: recorded('inflate', actual.inflate),
-  };
-});
+const loadRecordedFflate = () =>
+  Promise.resolve({
+    ...fflate,
+    unzip: recorded('unzip'),
+    inflate: recorded('inflate'),
+  });
 
 beforeEach(() => {
   workerCalls.length = 0;
@@ -356,7 +355,7 @@ describe('extractZip', () => {
     const archive = zipSync({ 'one.txt': large(1), 'two.txt': large(2), 'small.txt': text('s') });
     const original = archive.slice();
 
-    const files = await extractZip(archive);
+    const files = await extractZip(archive, DEFAULT_LIMITS, loadRecordedFflate);
     expect(files.map((file) => file.path)).toEqual(['one.txt', 'small.txt', 'two.txt']);
     expect(files[0]?.data).toEqual(large(1));
     expect(files[2]?.data).toEqual(large(2));

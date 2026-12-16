@@ -17,7 +17,7 @@ export const s = defineStrings('data/html-table-to-csv', {
   header: 'First row is a header',
   headerHelp:
     'Used for JSON objects. Rows of <th> cells or inside <thead> always count as headers.',
-  jsonShape: 'JSON rows as',
+  jsonRows: 'JSON rows as',
   objects: 'Objects',
   arrays: 'Arrays',
   nested: 'Include nested tables',

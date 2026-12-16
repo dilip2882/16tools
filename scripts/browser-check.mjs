@@ -115,6 +115,28 @@ async function layout(width) {
           }).length,
       );
       if (stretched > 0) errors.push(`${stretched} clamped text boxes show a cut-off line`);
+      // A control wider than its column draws over its neighbour without overflowing the page.
+      const spilled = await page.evaluate(() =>
+        [...document.querySelectorAll("[data-tool] *")].flatMap((element) => {
+          // A `display: contents` wrapper draws no box: measure against the box it sits in.
+          let parent = element.parentElement;
+          while (parent && getComputedStyle(parent).display === "contents") {
+            parent = parent.parentElement;
+          }
+          const style = getComputedStyle(element);
+          if (!parent || getComputedStyle(parent).overflowX !== "visible") return [];
+          if (style.position === "absolute" || style.position === "fixed") return [];
+          if (style.transform !== "none" || element.closest("svg")) return [];
+          if (Number.parseFloat(style.marginLeft) < 0 || Number.parseFloat(style.marginRight) < 0) {
+            return [];
+          }
+          const box = element.getBoundingClientRect();
+          const room = parent.getBoundingClientRect();
+          const out = box.width > 0 && (box.right > room.right + 2 || box.left < room.left - 2);
+          return out ? [(element.textContent ?? "").trim().slice(0, 30)] : [];
+        }),
+      );
+      if (spilled.length > 0) errors.push(`spills out of its column: ${spilled.join(" / ")}`);
       if (over > 1 || errors.length > 0) problems.push({ path, over, errors });
     } catch (error) {
       problems.push({ path, over: 0, errors: [String(error).slice(0, 160)] });

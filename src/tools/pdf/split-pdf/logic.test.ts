@@ -13,9 +13,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToolError } from '@/lib/errors';
 import { parseRanges, planSplit, splitPdf, type SplitOptions } from './logic';
 
-// pdf.js needs a browser for its worker, so these tests stand in for it.
-const pdfjs = vi.hoisted(() => ({ openPdf: vi.fn() }));
-vi.mock('@/lib/vendor/pdfjs', () => pdfjs);
+// pdf.js needs a browser for its worker, so the encrypted-file tests inject a reader.
+const openPdf = vi.fn();
 
 const ranges = (text: string, combine = false): SplitOptions => ({
   mode: 'ranges',
@@ -266,7 +265,9 @@ async function makeEncrypted(): Promise<Uint8Array> {
 }
 
 const refusal = async (data: Uint8Array): Promise<ToolError> => {
-  const failure: unknown = await splitPdf(data, 'a.pdf', ranges('1')).catch((error) => error);
+  const failure: unknown = await splitPdf(data, 'a.pdf', ranges('1'), { openPdf }).catch(
+    (error) => error,
+  );
   expect(failure).toBeInstanceOf(ToolError);
   if (!(failure instanceof ToolError)) throw failure;
   return failure;
@@ -274,7 +275,7 @@ const refusal = async (data: Uint8Array): Promise<ToolError> => {
 
 describe('splitPdf and encrypted files', () => {
   beforeEach(() => {
-    pdfjs.openPdf.mockReset();
+    openPdf.mockReset();
   });
 
 
@@ -283,7 +284,7 @@ describe('splitPdf and encrypted files', () => {
     const needsPassword = Object.assign(new Error('No password given'), {
       name: 'PasswordException',
     });
-    pdfjs.openPdf.mockRejectedValueOnce(
+    openPdf.mockRejectedValueOnce(
       new ToolError('This PDF is password protected.', { cause: needsPassword }),
     );
     const failure = await refusal(await makeEncrypted());
@@ -293,7 +294,7 @@ describe('splitPdf and encrypted files', () => {
 
   it('does not send people looking for a password when the PDF opens without one', async () => {
     const destroy = vi.fn(async () => undefined);
-    pdfjs.openPdf.mockResolvedValueOnce({ loadingTask: { destroy } });
+    openPdf.mockResolvedValueOnce({ loadingTask: { destroy } });
     const data = await makeEncrypted();
     const failure = await refusal(data);
     expect(failure.message).toBe('This PDF is encrypted.');
@@ -302,13 +303,13 @@ describe('splitPdf and encrypted files', () => {
     );
     expect(destroy).toHaveBeenCalledOnce();
     // The reader takes over the buffer it is handed, so it must get a copy.
-    const [given] = pdfjs.openPdf.mock.calls[0] ?? [];
+    const [given] = openPdf.mock.calls[0] ?? [];
     expect(given).toEqual(data);
     expect(given).not.toBe(data);
   });
 
   it('claims no more than it knows when the reader cannot tell', async () => {
-    pdfjs.openPdf.mockRejectedValueOnce(new ToolError('That file could not be read as a PDF.'));
+    openPdf.mockRejectedValueOnce(new ToolError('That file could not be read as a PDF.'));
     const failure = await refusal(await makeEncrypted());
     expect(failure.message).toBe('This PDF is encrypted.');
     expect(failure.detail).toBe(
@@ -319,7 +320,7 @@ describe('splitPdf and encrypted files', () => {
   it('does not start the reader for a file that is simply not a PDF', async () => {
     const failure = await refusal(new TextEncoder().encode('nope'));
     expect(failure.message).toBe('That file could not be read as a PDF.');
-    expect(pdfjs.openPdf).not.toHaveBeenCalled();
+    expect(openPdf).not.toHaveBeenCalled();
   });
 });
 

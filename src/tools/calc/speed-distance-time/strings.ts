@@ -64,7 +64,7 @@ export const s = defineStrings('calc/speed-distance-time', {
   enterDistance: 'Enter a distance greater than zero.',
   enterTime: 'Enter a time.',
   notATime: (text: string) => `“${text}” is not a time.`,
-  timeShape: 'Write it as h:mm:ss, m:ss, or a plain number such as 1.5.',
+  timeFormat: 'Write it as h:mm:ss, m:ss, or a plain number such as 1.5.',
   zeroTime: 'The time must be more than zero.',
   timeTooLong: 'Use a time up to 10 billion seconds (about 317 years).',
   inputTooLarge: 'Use a speed or distance up to 1,000,000,000.',

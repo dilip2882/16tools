@@ -509,13 +509,13 @@ export function Segmented<V extends string>(props: SegmentedProps<V>) {
       </legend>
       <div
         ref={choices}
-        className="relative isolate inline-flex w-full rounded-md border border-field bg-sunken p-0.5 inset-shadow-well sm:w-auto sm:self-start"
+        className="relative isolate inline-flex w-full max-w-full flex-wrap rounded-md border border-field bg-sunken p-0.5 inset-shadow-well sm:w-auto sm:self-start"
       >
         {props.options.map((option) => (
           <label
             key={option.value}
             data-choice={option.value}
-            className="relative flex min-w-0 flex-auto items-center justify-center rounded-[5px] px-2.5 py-1.5 text-center text-[13px] font-medium text-ink-soft shade hover:text-ink has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-accent has-disabled:cursor-not-allowed has-disabled:opacity-60 max-sm:min-h-11 sm:flex-none pointer-coarse:min-h-11"
+            className="relative flex flex-auto items-center justify-center rounded-[5px] px-2.5 py-1.5 text-center text-[13px] font-medium text-ink-soft shade hover:text-ink has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-accent has-disabled:cursor-not-allowed has-disabled:opacity-60 max-sm:min-h-11 sm:flex-initial pointer-coarse:min-h-11"
           >
             <input
               type="radio"
@@ -533,7 +533,7 @@ export function Segmented<V extends string>(props: SegmentedProps<V>) {
               data-thumb
               className="absolute inset-0 hidden rounded-[5px] bg-surface shadow-lift inset-shadow-lit peer-checked:block"
             />
-            <span className="relative z-10 truncate">{option.label}</span>
+            <span className="relative z-10 text-balance">{option.label}</span>
           </label>
         ))}
       </div>

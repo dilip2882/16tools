@@ -6,14 +6,14 @@ Status: draft (2026-12-15). Owner asked for it after comparing our pages with Op
 
 The owner's verdict on the live site: the home page is basic and the tool pages look bad. The complaint is **structure and layout, not theme**: our quiet monochrome look ([DESIGN.md](../../../../DESIGN.md), [mockup-v2](../P01-design-system/mockup-v2.html)) stays. What is missing is what OpenJellyKit's pages do with the same content:
 
-| Today (16tools)                                               | What the better structure does                                                            |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Home is a single list of 12 categories                        | A hero that says what the site is, one "drop anything" entry, category grid, popular tools |
-| No way in from a file: you must know which tool to open       | Drop or paste any file on the home page and get the tools that open it                    |
-| Top bar is empty apart from search at the far right           | Search in the middle, and "Open a file", Favorites, Recent next to it                    |
-| Tool title is 20 px, body 14 px; the page reads as cramped    | A clear H1, 16–17 px body copy, room between sections                                     |
-| FAQ is a flat list; related tools have a blank indent         | FAQ as an accordion (`<details>`, no JS); related tools as a sticky rail with descriptions |
-| No favorites, no recent tools, no footer                      | Star a tool; recent tools on home; a footer with about, licences and privacy             |
+| Today (16tools)                                            | What the better structure does                                                             |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Home is a single list of 12 categories                     | A hero that says what the site is, one "drop anything" entry, category grid, popular tools |
+| No way in from a file: you must know which tool to open    | Drop or paste any file on the home page and get the tools that open it                     |
+| Top bar is empty apart from search at the far right        | Search in the middle, and "Open a file", Favorites, Recent next to it                      |
+| Tool title is 20 px, body 14 px; the page reads as cramped | A clear H1, 16–17 px body copy, room between sections                                      |
+| FAQ is a flat list; related tools have a blank indent      | FAQ as an accordion (`<details>`, no JS); related tools as a sticky rail with descriptions |
+| No favorites, no recent tools, no footer                   | Star a tool; recent tools on home; a footer with about, licences and privacy               |
 
 ## Decisions
 

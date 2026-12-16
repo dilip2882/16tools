@@ -1,6 +1,6 @@
 import { crc32, deflateSync } from 'node:zlib';
 import { PDFDocument, PDFName, PDFRawStream, StandardFonts, degrees, type PDFObject } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { openPdf, savePdf } from '@/engines/pdf-pages';
 import { extractPdfText } from '@/engines/pdf-text';
 import { writeInvisibleText, type InvisibleWord } from '@/engines/pdf-text-overlay';
@@ -34,16 +34,14 @@ import { isNumber } from '@/lib/guards';
 
 // The site loads pdf.js from its own vendor folder in a browser worker; these
 // tests read files back with the build of the same package that runs in Node.
-vi.mock('@/lib/vendor/pdfjs', () => ({
-  openPdf: async (data: Uint8Array | ArrayBuffer) => {
-    // eslint-disable-next-line no-restricted-syntax -- Node cannot start the vendor loader's browser worker.
-    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    return pdfjs.getDocument({
-      data: data instanceof Uint8Array ? data : new Uint8Array(data),
-      useSystemFonts: false,
-    }).promise;
-  },
-}));
+async function openWithPdfJs(data: Uint8Array | ArrayBuffer) {
+  // eslint-disable-next-line no-restricted-syntax -- Node cannot start the vendor loader's browser worker.
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  return pdfjs.getDocument({
+    data: data instanceof Uint8Array ? data : new Uint8Array(data),
+    useSystemFonts: false,
+  }).promise;
+}
 
 const chunk = (type: string, data: Buffer) => {
   const length = Buffer.alloc(4);
@@ -208,7 +206,7 @@ describe('page counts and existing text', () => {
       width: 612,
       height: 792,
     });
-    const text = await extractPdfText(await document.save());
+    const text = await extractPdfText(await document.save(), { openPdf: openWithPdfJs });
     const counts = text.pages.map((page) => textLayerCharacters(page.runs.map((run) => run.text)));
     expect(counts).toEqual([26, 0]);
     expect(choosePages(counts, 'skip')).toEqual({ read: [1], kept: [0] });
@@ -449,7 +447,7 @@ async function roundTrip(
   const document = await openPdf(original);
   const report = await writeInvisibleText(document, 0, placeWords(lines, view));
   const output = await savePdf(document);
-  const text = await extractPdfText(output.slice());
+  const text = await extractPdfText(output.slice(), { openPdf: openWithPdfJs });
   const runs = (text.pages[0]?.runs ?? []).filter((run) => run.text.trim() !== '');
   return { original, output, report, runs };
 }

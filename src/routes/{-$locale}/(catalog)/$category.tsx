@@ -56,7 +56,10 @@ export const Route = createFileRoute("/{-$locale}/(catalog)/$category")({
             name: category.pageTitle,
             description: category.description,
             path,
-            items: tools.map((tool) => ({ name: tool.title, path: `/tools/${tool.slug}/` as const })),
+            items: tools.map((tool) => ({
+              name: tool.title,
+              path: `/tools/${tool.slug}/` as const,
+            })),
           },
           [
             { name: m.nav__home({}, { locale }), path: "/" },
@@ -93,7 +96,10 @@ function CategoryPage() {
       <CategoryChips categories={data.categories} />
       <ul className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 px-4 pt-6 sm:grid-cols-2 sm:px-6 xl:grid-cols-3">
         {data.tools.map((tool) => (
-          <li key={tool.slug} className="[content-visibility:auto] [contain-intrinsic-size:auto_124px]">
+          <li
+            key={tool.slug}
+            className="[content-visibility:auto] [contain-intrinsic-size:auto_124px]"
+          >
             <ToolCard tool={tool} />
           </li>
         ))}

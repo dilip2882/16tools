@@ -198,9 +198,9 @@ export function formatTime(time: ClockTime): string {
 /** Reads "2026-07-01" (also with / or . between the parts). */
 export function parseDate(text: string): CalendarDate {
   const trimmed = text.trim();
-  if (!trimmed) throw new ToolError(s.enterADate, { detail: s.dateShape });
+  if (!trimmed) throw new ToolError(s.enterADate, { detail: s.dateFormat });
   const match = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(trimmed);
-  if (!match) throw new ToolError(s.notADate(trimmed), { detail: s.dateShape });
+  if (!match) throw new ToolError(s.notADate(trimmed), { detail: s.dateFormat });
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
   if (year < 1000) throw new ToolError(s.yearRange);
   const check = new Date(utcMs(year, month, day));
@@ -219,12 +219,12 @@ export function parseDate(text: string): CalendarDate {
 /** Reads "14:30", "9:05" or "0930" on a 24-hour clock. */
 export function parseTime(text: string): ClockTime {
   const trimmed = text.trim();
-  if (!trimmed) throw new ToolError(s.enterATime, { detail: s.timeShape });
+  if (!trimmed) throw new ToolError(s.enterATime, { detail: s.timeFormat });
   const match = /^(\d{1,2}):?(\d{2})$/.exec(trimmed);
-  if (!match) throw new ToolError(s.notATime(trimmed), { detail: s.timeShape });
+  if (!match) throw new ToolError(s.notATime(trimmed), { detail: s.timeFormat });
   const hour = Number(match[1]);
   const minute = Number(match[2]);
-  if (hour > 23 || minute > 59) throw new ToolError(s.notATime(trimmed), { detail: s.timeShape });
+  if (hour > 23 || minute > 59) throw new ToolError(s.notATime(trimmed), { detail: s.timeFormat });
   return { hour, minute };
 }
 

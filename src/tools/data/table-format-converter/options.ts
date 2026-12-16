@@ -31,7 +31,7 @@ export const fields = {
     'markdown',
   ),
   header: field.toggle(s.header, true, { help: s.headerHelp }),
-  jsonShape: field.segmented(s.jsonShape, { objects: s.objects, arrays: s.arrays }, 'objects', {
+  jsonRows: field.segmented(s.jsonRows, { objects: s.objects, arrays: s.arrays }, 'objects', {
     when: (values) => values.to === 'json',
   }),
   pad: field.toggle(s.pad, true, { when: (values) => values.to === 'markdown' }),

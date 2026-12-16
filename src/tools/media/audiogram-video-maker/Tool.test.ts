@@ -3,9 +3,9 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type * as VideoRender from '@/engines/video-render';
+import { NO_RENDER_CAPABILITIES, type RenderCapabilities } from '@/engines/video-render';
 import { ToolRuntimeProvider, type ToolRuntime } from '@/ui';
-import Tool from './Tool';
+import Tool, { type AudiogramDependencies } from './Tool';
 
 /*
  * A preset of this tool can open it on MP4 (a page whose title promises MP4). Started that way,
@@ -14,39 +14,38 @@ import Tool from './Tool';
  */
 
 interface Probe {
-  caps: VideoRender.RenderCapabilities | null;
+  caps: RenderCapabilities | null;
 }
 interface Covers {
   read: ((file: File, side: number) => Promise<HTMLCanvasElement>) | null;
   // The width of the cover each preview was painted with, at the moment it was painted.
   painted: Array<number | null>;
 }
-const probe = vi.hoisted((): Probe => ({ caps: null }));
-const covers = vi.hoisted((): Covers => ({ read: null, painted: [] }));
+const probe: Probe = { caps: null };
+const covers: Covers = { read: null, painted: [] };
 
-vi.mock('@/engines/video-render', async (original) => ({
-  ...(await original<typeof VideoRender>()),
-  probeRenderCapabilities: () => Promise.resolve(probe.caps),
-}));
-
-vi.mock('./render', () => ({
-  readClip: () =>
+const dependencies: AudiogramDependencies = {
+  probeRenderCapabilities: () => Promise.resolve(probe.caps ?? NO_RENDER_CAPABILITIES),
+  loadRender: () =>
     Promise.resolve({
-      audio: { sampleRate: 48_000, channels: [new Float32Array(48_000 * 4)] },
-      seconds: 4,
-      levels: new Float32Array(120).fill(0.5),
+      readClip: () =>
+        Promise.resolve({
+          audio: { sampleRate: 48_000, channels: [new Float32Array(48_000 * 4)] },
+          seconds: 4,
+          levels: new Float32Array(120).fill(0.5),
+        }),
+      readCover: (file: File, side: number) =>
+        covers.read ? covers.read(file, side) : Promise.reject(new Error('no cover in this test')),
+      createPainter: (input: { cover: HTMLCanvasElement | null }) => {
+        covers.painted.push(input.cover ? input.cover.width : null);
+        return () => undefined;
+      },
+      makeAudiogram: () => Promise.reject(new Error('not made in this test')),
     }),
-  readCover: (file: File, side: number) =>
-    covers.read ? covers.read(file, side) : Promise.reject(new Error('no cover in this test')),
-  createPainter: (input: { cover: HTMLCanvasElement | null }) => {
-    covers.painted.push(input.cover ? input.cover.width : null);
-    return () => undefined;
-  },
-  makeAudiogram: () => Promise.reject(new Error('not made in this test')),
-}));
+};
 
 const H264 = { avc: 'avc1.640028', vp9: 'vp09.00.40.08', vp8: 'vp8' };
-const EVERYTHING: VideoRender.RenderCapabilities = {
+const EVERYTHING: RenderCapabilities = {
   video: H264,
   audio: {
     aac: { codec: 'mp4a.40.2', sampleRate: 48_000 },
@@ -54,7 +53,7 @@ const EVERYTHING: VideoRender.RenderCapabilities = {
   },
   recorder: { withSound: [], silent: [] },
 };
-const NO_AAC: VideoRender.RenderCapabilities = {
+const NO_AAC: RenderCapabilities = {
   video: H264,
   audio: { opus: { codec: 'opus', sampleRate: 48_000 } },
   recorder: { withSound: ['video/webm;codecs=vp8,opus'], silent: ['video/webm;codecs=vp8'] },
@@ -70,11 +69,14 @@ const onMp4: ToolRuntime = {
 let root: Root;
 let container: HTMLElement;
 
-async function open(runtime: ToolRuntime, caps: VideoRender.RenderCapabilities) {
+async function open(runtime: ToolRuntime, caps: RenderCapabilities) {
   probe.caps = caps;
   await act(async () => {
     root.render(
-      createElement(ToolRuntimeProvider, { value: runtime, children: createElement(Tool) }),
+      createElement(ToolRuntimeProvider, {
+        value: runtime,
+        children: createElement(Tool, { dependencies }),
+      }),
     );
   });
   const input = container.querySelector<HTMLInputElement>('input[type="file"]');
@@ -141,7 +143,7 @@ describe('opened with MP4 as its starting format', () => {
   });
 
   it('says it is the sound, not the picture, that sends a video encoder to real time', async () => {
-    const noSoundEncoder: VideoRender.RenderCapabilities = {
+    const noSoundEncoder: RenderCapabilities = {
       video: { avc: 'avc1.42E028' },
       audio: {},
       recorder: { withSound: ['video/mp4;codecs=avc1,mp4a.40.2'], silent: ['video/mp4'] },
@@ -157,7 +159,7 @@ describe('opened with MP4 as its starting format', () => {
 
   it('says the same, truthfully, where the picture encodes in one format and the sound in the other', async () => {
     // H.264 (MP4 only) and Opus (WebM only): the sound can be encoded, just not beside the picture.
-    const split: VideoRender.RenderCapabilities = {
+    const split: RenderCapabilities = {
       video: { avc: 'avc1.42E028' },
       audio: { opus: { codec: 'opus', sampleRate: 48_000 } },
       recorder: { withSound: ['video/webm;codecs=vp8,opus'], silent: ['video/webm'] },

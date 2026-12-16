@@ -1,4 +1,4 @@
-import { openPdf } from '@/lib/vendor/pdfjs';
+import { openPdf, type PDFDocumentProxy } from '@/lib/vendor/pdfjs';
 import { toRuns, type TextRun } from './layout';
 import { isObject, isString } from '@/lib/guards';
 
@@ -18,6 +18,8 @@ export interface ExtractOptions {
   signal?: AbortSignal;
   /** Called before each page is read: (pages done, page count). */
   onPage?: (done: number, total: number) => void;
+  /** Opens the PDF bytes with pdf.js; tests can pass another pdf.js build. */
+  openPdf?: (data: Uint8Array | ArrayBuffer) => Promise<PDFDocumentProxy>;
 }
 
 /**
@@ -30,8 +32,8 @@ export async function extractPdfText(
   data: Uint8Array | ArrayBuffer,
   options: ExtractOptions = {},
 ): Promise<PdfText> {
-  const { signal, onPage } = options;
-  const pdf = await openPdf(data);
+  const { signal, onPage, openPdf: open = openPdf } = options;
+  const pdf = await open(data);
   try {
     signal?.throwIfAborted();
     let title: string | null = null;

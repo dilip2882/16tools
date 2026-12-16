@@ -7,9 +7,8 @@ import {
   type PDFFont,
   type PDFPage,
 } from 'pdf-lib';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { readPageLayout } from '@/engines/pdf-text';
-import { openPdf } from '@/lib/vendor/pdfjs';
 import { analysePage, cellsOf, checkHasText, type PageResult } from './logic';
 import { buildSamplePdf } from './sample';
 import { s } from './strings';
@@ -20,20 +19,18 @@ function load() {
 }
 
 // pdf.js in Node: the same package the site serves, in its Node build.
-vi.mock('@/lib/vendor/pdfjs', () => {
-  return {
-    loadPdfJs: load,
-    openPdf: async (data: Uint8Array) =>
-      (await load()).getDocument({ data, useSystemFonts: false }).promise,
-  };
-});
+async function openWithPdfJs(data: Uint8Array) {
+  return (await load()).getDocument({ data, useSystemFonts: false }).promise;
+}
 
 async function read(data: Uint8Array): Promise<PageResult[]> {
-  const doc = await openPdf(data);
+  const doc = await openWithPdfJs(data);
   try {
     const pages: PageResult[] = [];
     for (let number = 1; number <= doc.numPages; number += 1) {
-      pages.push(analysePage(await readPageLayout(await doc.getPage(number))));
+      pages.push(
+        analysePage(await readPageLayout(await doc.getPage(number), { loadPdfJs: load })),
+      );
     }
     return pages;
   } finally {

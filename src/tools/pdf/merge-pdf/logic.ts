@@ -30,8 +30,12 @@ function describeLoadFailure(name: string, cause: unknown): ToolError {
  * would send the person looking for one that does not exist. pdf.js can open
  * that kind, which is how the two are told apart.
  */
-async function describeEncrypted(input: PdfInput, cause: unknown): Promise<ToolError> {
-  const kind = await encryptionKind(input);
+async function describeEncrypted(
+  input: PdfInput,
+  cause: unknown,
+  open: typeof openPdf,
+): Promise<ToolError> {
+  const kind = await encryptionKind(input, open);
   if (kind === 'password') {
     return new ToolError(s.isPasswordProtected(input.name), {
       detail: s.removeThePasswordFrom,
@@ -51,10 +55,11 @@ async function describeEncrypted(input: PdfInput, cause: unknown): Promise<ToolE
  */
 export async function encryptionKind(
   input: PdfInput,
+  open: typeof openPdf = openPdf,
 ): Promise<'password' | 'restricted' | 'unknown'> {
   try {
     // openPdf takes over the buffer it is given, so it gets a copy.
-    const pdf = await openPdf(input.data.slice(0));
+    const pdf = await open(input.data.slice(0));
     await pdf.loadingTask.destroy();
   } catch (error) {
     const reason = error instanceof Error ? error.cause : undefined;
@@ -68,12 +73,15 @@ export async function encryptionKind(
  * because it is encrypted, that it will be left out, so nobody finds out only on Merge.
  * Rejects for any other unreadable file, which the merge then names.
  */
-export async function listNote(input: PdfInput): Promise<string> {
+export async function listNote(
+  input: PdfInput,
+  open: typeof openPdf = openPdf,
+): Promise<string> {
   try {
     return s.pageCount(await countPages(input));
   } catch (error) {
     if (!(error instanceof ToolError) || !isEncryptionError(error.cause)) throw error;
-    const kind = await encryptionKind(input);
+    const kind = await encryptionKind(input, open);
     return kind === 'password'
       ? s.passwordLeftOut
       : kind === 'restricted'
@@ -108,9 +116,12 @@ export async function mergePdfs(
     onLeftOut?: (name: string) => void;
     /** Fewest readable files worth merging; fewer is an error that says how many were left out. */
     minFiles?: number;
+    /** Tests can pass another pdf.js reader. */
+    openPdf?: typeof openPdf;
   } = {},
 ): Promise<Uint8Array<ArrayBuffer>> {
   if (inputs.length === 0) throw new ToolError(s.addAtLeastOnePdf);
+  const open = options.openPdf ?? openPdf;
   const { PDFDocument } = await import('pdf-lib');
   const merged = await PDFDocument.create();
   let included = 0;
@@ -129,7 +140,7 @@ export async function mergePdfs(
         continue;
       }
       throw isEncryptionError(error)
-        ? await describeEncrypted(input, error)
+        ? await describeEncrypted(input, error, open)
         : describeLoadFailure(input.name, error);
     }
     const copyPages = await pageCopier(source);

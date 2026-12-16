@@ -24,7 +24,12 @@ const arrow =
  */
 export function Shelf(props: ShelfProps) {
   return (
-    <section id={props.id} aria-labelledby={`${props.id}-title`} data-shelf-root="" className="pt-9">
+    <section
+      id={props.id}
+      aria-labelledby={`${props.id}-title`}
+      data-shelf-root=""
+      className="pt-9"
+    >
       <div className="mb-3.5 flex items-center gap-3">
         <h2
           id={`${props.id}-title`}

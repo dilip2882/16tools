@@ -13,7 +13,7 @@ export const s = defineStrings('business/vat-number-validator', {
   status: 'Status',
   country: 'Country',
   number: 'Number',
-  expectedShape: 'Expected form',
+  expectedForm: 'Expected form',
   checkDigit: 'Check digit',
   results: 'Results',
   columnNumber: 'VAT number',

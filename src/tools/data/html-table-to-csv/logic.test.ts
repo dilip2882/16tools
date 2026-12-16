@@ -10,7 +10,7 @@ const base: Options = {
   which: 'all',
   table: 1,
   spans: 'repeat',
-  jsonShape: 'objects',
+  jsonRows: 'objects',
   header: true,
   nested: true,
 };
@@ -61,7 +61,7 @@ describe('extractTables', () => {
       { Item: 'Book', 'Per day': '€0.20' },
       { Item: 'DVD', 'Per day': '€0.50' },
     ]);
-    const all = JSON.parse(run(s.sample, { format: 'json', jsonShape: 'arrays' }).output);
+    const all = JSON.parse(run(s.sample, { format: 'json', jsonRows: 'arrays' }).output);
     expect(all).toHaveLength(2);
     expect(all[0]).toMatchObject({ table: 1, caption: 'Branch libraries' });
     expect(all[1].rows[0]).toEqual(['Item', 'Per day']);

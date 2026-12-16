@@ -148,7 +148,10 @@ export function websiteJsonLd(description: string, locale: string): TanStackStar
         inLanguage: locale,
         potentialAction: {
           "@type": "SearchAction",
-          target: { "@type": "EntryPoint", urlTemplate: `${SITE.origin}/tools/?q={search_term_string}` },
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${SITE.origin}/tools/?q={search_term_string}`,
+          },
           "query-input": "required name=search_term_string",
         },
       },

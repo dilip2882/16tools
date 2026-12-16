@@ -387,7 +387,7 @@
   }
 
   ::selection {
-    background: color-mix(in oklch, var(--accent) 28%, transparent);
+    background: color-mix(in oklab, var(--accent) 28%, transparent);
   }
 
   button,
@@ -596,7 +596,7 @@
     background-image:
       radial-gradient(
         ellipse 46rem 24rem at 50% 58%,
-        color-mix(in oklch, var(--accent) 9%, transparent),
+        color-mix(in oklab, var(--accent) 9%, transparent),
         transparent 70%
       ),
       linear-gradient(
@@ -621,8 +621,8 @@
   .well-wash {
     background-image: linear-gradient(
       to bottom,
-      color-mix(in oklch, var(--accent-soft) 70%, transparent),
-      color-mix(in oklch, var(--accent-soft) 22%, transparent)
+      color-mix(in oklab, var(--accent-soft) 70%, transparent),
+      color-mix(in oklab, var(--accent-soft) 22%, transparent)
     );
   }
 
@@ -655,7 +655,7 @@
       background-image: repeating-linear-gradient(
         -45deg,
         transparent 0 5px,
-        color-mix(in oklch, var(--surface) 60%, transparent) 5px 10px
+        color-mix(in oklab, var(--surface) 60%, transparent) 5px 10px
       );
     }
   }
@@ -665,7 +665,7 @@
     background-image: repeating-linear-gradient(
       -45deg,
       transparent 0 5px,
-      color-mix(in oklch, var(--surface) 60%, transparent) 5px 10px
+      color-mix(in oklab, var(--surface) 60%, transparent) 5px 10px
     );
   }
 

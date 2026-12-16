@@ -107,10 +107,11 @@ export interface SplitOutput { name: string; data: Uint8Array<ArrayBuffer>; page
 async function describeEncrypted(
   data: Uint8Array | ArrayBuffer,
   cause: unknown,
+  open: typeof openPdf,
 ): Promise<ToolError> {
   try {
     // openPdf takes over the buffer it is given, so it gets a copy.
-    const pdf = await openPdf(data.slice(0));
+    const pdf = await open(data.slice(0));
     await pdf.loadingTask.destroy();
   } catch (error) {
     const reason = error instanceof Error ? error.cause : undefined;
@@ -137,7 +138,12 @@ export async function splitPdf(
   data: Uint8Array | ArrayBuffer,
   fileName: string,
   options: SplitOptions,
-  hooks: { signal?: AbortSignal; onProgress?: (done: number, total: number) => void } = {},
+  hooks: {
+    signal?: AbortSignal;
+    onProgress?: (done: number, total: number) => void;
+    /** Tests can pass another pdf.js reader. */
+    openPdf?: typeof openPdf;
+  } = {},
 ): Promise<SplitOutput[]> {
   const { PDFDocument } = await import('pdf-lib');
   let source;
@@ -145,7 +151,7 @@ export async function splitPdf(
     source = await PDFDocument.load(data, { updateMetadata: false });
   } catch (error) {
     if (error instanceof Error && /encrypt/i.test(error.message)) {
-      throw await describeEncrypted(data, error);
+      throw await describeEncrypted(data, error, hooks.openPdf ?? openPdf);
     }
     throw new ToolError(s.thatFileCouldNot, {
       detail: s.itMayBeDamaged,

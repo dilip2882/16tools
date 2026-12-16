@@ -122,13 +122,13 @@ export function showClock(seconds: number): string {
  */
 export function parseTime(text: string, unit: TimeUnit): number {
   const trimmed = text.trim();
-  if (!trimmed) throw new ToolError(s.enterTime, { detail: s.timeShape });
+  if (!trimmed) throw new ToolError(s.enterTime, { detail: s.timeFormat });
   let seconds: number;
   if (trimmed.includes(':')) {
     seconds = parseClock(trimmed) / SECOND;
   } else {
     if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed)) {
-      throw new ToolError(s.notATime(trimmed), { detail: s.timeShape });
+      throw new ToolError(s.notATime(trimmed), { detail: s.timeFormat });
     }
     seconds = Number(trimmed) * TIME_IN_S[unit];
   }
