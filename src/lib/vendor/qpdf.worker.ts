@@ -9,6 +9,7 @@
  */
 import { executeQpdf } from './qpdf-jobs';
 import type { QpdfFactory, QpdfWorkerMessage, QpdfWorkerRequest } from './qpdf-jobs';
+import { isWorkerScope } from '@/lib/guards';
 
 /**
  * The script is Emscripten's classic wrapper, which hands its factory to
@@ -19,26 +20,27 @@ import type { QpdfFactory, QpdfWorkerMessage, QpdfWorkerRequest } from './qpdf-j
 async function loadFactory(scriptUrl: string): Promise<QpdfFactory> {
   let factory: QpdfFactory | undefined;
   const define = Object.assign(
-    (_dependencies: unknown, make: () => QpdfFactory) => {
+    (_dependencies: readonly string[], make: () => QpdfFactory) => {
       factory = make();
     },
     { amd: true },
   );
-  const scope = globalThis as { define?: unknown };
-  scope.define = define;
+  Reflect.set(globalThis, 'define', define);
   try {
     await import(
       /* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ scriptUrl
     );
   } finally {
-    delete scope.define;
+    Reflect.deleteProperty(globalThis, 'define');
   }
   if (!factory) throw new Error(`${scriptUrl} did not provide the qpdf program`);
   return factory;
 }
 
 function post(message: QpdfWorkerMessage, transfer: Transferable[] = []): void {
-  (self as unknown as Worker).postMessage(message, transfer);
+  const scope: unknown = self;
+  if (!isWorkerScope(scope)) throw new Error('qpdf worker is not running in a worker scope');
+  scope.postMessage(message, transfer);
 }
 
 self.onmessage = (event: MessageEvent<QpdfWorkerRequest>) => {

@@ -1,6 +1,7 @@
 import type { IFD } from 'utif';
 import { ToolError } from '@/lib/errors';
 import { baseName } from '@/lib/files';
+import { isFunction, isObject } from '@/lib/guards';
 import { s } from './strings';
 
 /** Most pages this tool reads from one file. */
@@ -534,6 +535,18 @@ async function decompress(
   return out.subarray(0, size);
 }
 
+interface DecoderInstance {
+  B?: number;
+}
+
+interface DecoderConstructor {
+  new (): DecoderInstance;
+}
+
+function isDecoderConstructor(value: unknown): value is DecoderConstructor {
+  return isFunction(value) && isObject(value.prototype);
+}
+
 /** CCITT fax and JPEG strips, through utif, given only the chunk so it cannot read past it. */
 async function viaUtif(
   page: TiffPage,
@@ -566,30 +579,27 @@ async function viaUtif(
   if (page.compression === CCITT_T4) {
     // utif guesses from the first line whether lines carry a 1D/2D tag bit, and keeps the guess
     // between files. The T4Options tag says it; set it for this strip.
-    // SAFETY: utif keeps its T.4 decoder state on its decode function as an undocumented field.
-    const g3 = (
-      UTIF.decode as typeof UTIF.decode & { _decodeG3?: { allow2D?: boolean | null } }
-    )._decodeG3;
-    if (g3) g3.allow2D = (page.t4Options & 1) === 1;
+    const decodeState: unknown = UTIF.decode;
+    if (isFunction(decodeState) && '_decodeG3' in decodeState) {
+      const g3 = decodeState._decodeG3;
+      if (isFunction(g3)) Reflect.set(g3, 'allow2D', (page.t4Options & 1) === 1);
+    }
   }
   // The JPEG data of an RGB page holds RGB. libtiff writes it with no marker saying so, and utif's
   // decoder then guesses YCbCr and converts the colours. Its colour-transform switch is the field
   // `B` (-1: guess, 0: never); set it for this page only.
-  // SAFETY: utif exposes its JPEG decoder class only as an undocumented field.
-  const holder = UTIF as typeof UTIF & { JpegDecoder: new () => { B: number } };
-  const Decoder = holder.JpegDecoder;
+  if (!('JpegDecoder' in UTIF)) throw new Error('utif JpegDecoder is unavailable');
+  const Decoder = UTIF.JpegDecoder;
+  if (!isDecoderConstructor(Decoder)) throw new Error('utif JpegDecoder is unavailable');
   if (page.compression === JPEG && page.photometric === 2) {
-    holder.JpegDecoder = class extends Decoder {
-      constructor() {
-        super();
-        this.B = 0;
-      }
+    UTIF.JpegDecoder = class extends Decoder {
+      B = 0;
     };
   }
   try {
     UTIF.decodeImage(buffer, ifd);
   } finally {
-    holder.JpegDecoder = Decoder;
+    UTIF.JpegDecoder = Decoder;
   }
   const data = ifd.data;
   if (!(data instanceof Uint8Array) || data.length < size) throw new Error('utif');

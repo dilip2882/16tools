@@ -24,11 +24,12 @@ export function parseCssColor(input: string): Srgba {
   const parsed: Color | undefined =
     parse(text) ?? (/^[0-9a-f]{3,8}$/i.test(text) ? parse(`#${text}`) : undefined);
   if (!parsed) throw new ToolError(s.notAColor(text), { detail: s.examples });
-  // SAFETY: culori leaves `none` channels undefined; the spread keeps the mode and its channel names.
-  const filled = { ...parsed } as Color & Record<string, number | string | undefined>;
-  for (const key of Object.keys(filled)) {
-    filled[key] ??= 0;
-  }
+  // culori leaves `none` channels undefined; fill them on a copy while keeping the mode and channels.
+  const filled: Color = { ...parsed };
+  Object.assign(
+    filled,
+    Object.fromEntries(Object.entries(filled).map(([key, value]) => [key, value ?? 0])),
+  );
   if (/\/\s*none\s*\)$/i.test(text)) filled.alpha = 0;
   const alpha = clamp01(isNumber(filled.alpha) ? filled.alpha : 1);
   const rgb = toRgb(filled);

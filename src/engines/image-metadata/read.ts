@@ -11,7 +11,7 @@ import {
 } from './containers';
 import { s } from './strings';
 import { readOrientation } from './tiff';
-import { isBoolean, isFiniteNumber, isNumber, isObject, isString } from '@/lib/guards';
+import { isBoolean, isFiniteNumber, isNumber, isObject, isRecord, isString } from '@/lib/guards';
 import type { JsonValue } from '@/lib/json-value';
 
 export type TagGroup = 'ifd0' | 'exif' | 'gps' | 'ifd1' | 'xmp' | 'iptc' | 'png' | 'jpeg';
@@ -133,6 +133,27 @@ function jpegCommentTags(bytes: Uint8Array, blocks: Block[]): Tag[] {
 type ExifrValue = JsonValue | Uint8Array | ArrayBuffer | undefined;
 type ExifrOutput = Partial<Record<TagGroup, Record<string, ExifrValue>>>;
 
+function isExifrValue(value: unknown): value is ExifrValue {
+  if (value === undefined || value === null) return true;
+  if (isString(value) || isNumber(value) || isBoolean(value)) return true;
+  if (value instanceof Uint8Array || value instanceof ArrayBuffer) return true;
+  if (Array.isArray(value)) return value.every(isExifrValue);
+  if (isObject(value)) return Object.values(value).every(isExifrValue);
+  return false;
+}
+
+function isExifrSection(value: unknown): value is Record<string, ExifrValue> {
+  return isRecord(value) && Object.values(value).every(isExifrValue);
+}
+
+function isExifrOutput(value: unknown): value is ExifrOutput {
+  if (!isRecord(value)) return false;
+  return GROUPS.every((group) => {
+    const section = value[group];
+    return section === undefined || isExifrSection(section);
+  });
+}
+
 async function parseWithExifr(input: Uint8Array): Promise<ExifrOutput> {
   const { default: exifr } = await import('exifr');
   try {
@@ -156,8 +177,9 @@ async function parseWithExifr(input: Uint8Array): Promise<ExifrOutput> {
       reviveValues: false,
       sanitize: true,
     });
-    // SAFETY: exifr returns the requested tag groups as a plain object; its types are untyped.
-    return (output ?? {}) as ExifrOutput;
+    const parsed: unknown = output ?? {};
+    if (!isExifrOutput(parsed)) throw new ToolError(s.unreadable);
+    return parsed;
   } catch {
     throw new ToolError(s.unreadable);
   }

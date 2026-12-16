@@ -2,6 +2,8 @@
  * Same-origin URLs of the engine assets that scripts/copy-vendor.mjs places in
  * public/vendor/. This is the only file that knows these paths.
  */
+import { plainBytes } from '@/lib/guards';
+
 const BASE = '/vendor';
 
 export const vendorUrls = {
@@ -61,7 +63,7 @@ export async function fetchAsBlobUrl(
       if (signal?.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError');
       const { done, value } = await reader.read();
       if (done) break;
-      chunks.push(value as Uint8Array<ArrayBuffer>);
+      chunks.push(plainBytes(value));
       received += value.length;
       if (total > 0) onProgress?.(Math.min(1, received / total));
     }

@@ -75,10 +75,7 @@ function isUpdater<T>(value: T | ((current: T) => T)): value is (current: T) => 
 export function createStore<T>(
   name: string,
   fallback: T,
-  validate: (value: JsonValue) => T = (value) => {
-    // SAFETY: the default store keeps no shape: callers without a validator trust the stored JSON.
-    return value as T;
-  },
+  validate: (value: JsonValue) => T,
 ): Store<T> {
   const key = storageKey(name);
   const listeners = new Set<() => void>();
@@ -195,12 +192,11 @@ export function createStore<T>(
 export function sameLayoutAs<T>(fallback: T): (value: JsonValue) => T {
   return (value) => {
     if (!fits(value, fallback)) return fallback;
-    // SAFETY: fits proved value has fallback's runtime type and, for objects, its keys' types.
-    return value as T;
+    return value;
   };
 }
 
-function fits<M>(value: JsonValue | undefined, model: M): boolean {
+function fits<M>(value: JsonValue | undefined, model: M): value is M & JsonValue {
   if (model === null || model === undefined) return true;
   if (value === null) return false;
   if (Array.isArray(model)) return Array.isArray(value);

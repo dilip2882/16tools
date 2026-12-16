@@ -8,6 +8,7 @@
  * The site never imports the npm package: its scripts carry the same binary
  * inline, which would put LAME inside the site's own bundles.
  */
+import { isFunction } from '@/lib/guards';
 import { makeStreamTag } from './mp3-format';
 import { s } from '@/strings/vendor/mp3';
 
@@ -49,6 +50,32 @@ export type LameSettings = {
   outputSampleRate: number;
 } & ({ bitrateKbps: number; quality?: undefined } | { quality: number; bitrateKbps?: undefined });
 
+function lameExportsOf(raw: WebAssembly.Exports): LameExports {
+  const memory = raw.memory;
+  if (!(memory instanceof WebAssembly.Memory)) {
+    throw new LameError('start', 'mp3.wasm did not export its memory');
+  }
+  const fn = (name: string) => {
+    const value = raw[name];
+    if (!isFunction(value)) throw new LameError('start', `mp3.wasm is missing ${name}`);
+    return (...args: number[]): number => Number(value(...args));
+  };
+  return {
+    memory,
+    _initialize: fn('_initialize'),
+    malloc: fn('malloc'),
+    free: fn('free'),
+    version: fn('version'),
+    mime_type: fn('mime_type'),
+    enc_init: fn('enc_init'),
+    enc_get_pcm: fn('enc_get_pcm'),
+    enc_get_out_buf: fn('enc_get_out_buf'),
+    enc_encode: fn('enc_encode'),
+    enc_flush: fn('enc_flush'),
+    enc_free: fn('enc_free'),
+  };
+}
+
 /** Compiles the encoder. `binary` is the bytes of mp3.wasm or a module made from them. */
 export async function loadLame(binary: BufferSource | WebAssembly.Module): Promise<LameEncoder> {
   const imports = {
@@ -64,7 +91,7 @@ export async function loadLame(binary: BufferSource | WebAssembly.Module): Promi
       binary instanceof WebAssembly.Module
         ? await WebAssembly.instantiate(binary, imports)
         : (await WebAssembly.instantiate(binary, imports)).instance;
-    return new LameEncoder(instance.exports as unknown as LameExports);
+    return new LameEncoder(lameExportsOf(instance.exports));
   } catch (error) {
     if (error instanceof LameError) throw error;
     throw new LameError('start', error instanceof Error ? error.message : String(error));

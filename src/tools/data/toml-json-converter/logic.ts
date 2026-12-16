@@ -61,8 +61,10 @@ export function toJsonText(value: JsonTextValue, indent: string, counts: Counts,
 function isTomlError(error: unknown): error is Error & { line: number; column: number } {
   return (
     error instanceof Error &&
-    isNumber((error as { line?: unknown }).line) &&
-    isNumber((error as { column?: unknown }).column)
+    'line' in error &&
+    isNumber(error.line) &&
+    'column' in error &&
+    isNumber(error.column)
   );
 }
 

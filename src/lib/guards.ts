@@ -45,3 +45,21 @@ export function isRecord<T extends Record<PropertyKey, unknown>>(value: unknown)
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** A worker's global scope, which posts to the page with a transfer list. */
+export interface WorkerScope {
+  postMessage<T>(message: T, transfer: Transferable[]): void;
+}
+
+/** A worker global scope: it posts messages directly and has no DOM document. */
+export function isWorkerScope(value: unknown): value is WorkerScope {
+  return isObject(value) && isFunction(value.postMessage) && !('document' in value);
+}
+
+/** A view of the same bytes over a plain ArrayBuffer; copies only when it sits on a SharedArrayBuffer. */
+export function plainBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  if (bytes.buffer instanceof ArrayBuffer) {
+    return new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  }
+  return new Uint8Array(bytes);
+}
+

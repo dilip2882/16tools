@@ -15,7 +15,7 @@ import { ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import { code } from '@/lib/strings';
 import { s } from './strings';
-import { isString } from '@/lib/guards';
+import { isFunction, isNumber, isObject, isRecord, isString } from '@/lib/guards';
 
 export type WorkbookFormat = 'xlsx' | 'ods' | 'xls';
 
@@ -373,13 +373,45 @@ function pad(value: number, width = 2): string {
 
 interface DateCode { y: number; m: number; d: number; H: number; M: number; S: number }
 
+interface Ssf {
+  parseDateCode(serial: number, date1904: boolean): DateCode | null;
+  isDate(format: string): boolean;
+}
+
+function isDateCode(value: unknown): value is DateCode {
+  return (
+    isRecord(value) &&
+    isNumber(value.y) &&
+    isNumber(value.m) &&
+    isNumber(value.d) &&
+    isNumber(value.H) &&
+    isNumber(value.M) &&
+    isNumber(value.S)
+  );
+}
+
+function ssfOf(xlsx: Xlsx): Ssf {
+  const raw: unknown = xlsx.SSF;
+  if (!isObject(raw)) throw new Error('SheetJS SSF is unavailable');
+  const parseDateCode = raw.parse_date_code;
+  const isDateFormat = raw.is_date;
+  if (!isFunction(parseDateCode) || !isFunction(isDateFormat)) {
+    throw new Error('SheetJS SSF is unavailable');
+  }
+  return {
+    parseDateCode(serial, date1904) {
+      const code: unknown = parseDateCode(serial, { date1904 });
+      return isDateCode(code) ? code : null;
+    },
+    isDate(format) {
+      return Boolean(isDateFormat(format));
+    },
+  };
+}
+
 /** A date serial to ISO 8601, keeping only the parts the value has. */
 function isoFromSerial(xlsx: Xlsx, serial: number, date1904: boolean): string | null {
-  // SAFETY: SheetJS types SSF as any; parse_date_code returns its DateCode record or null.
-  const ssf = xlsx.SSF as {
-    parse_date_code: (value: number, options?: { date1904?: boolean }) => DateCode | null;
-  };
-  const code = ssf.parse_date_code(serial, { date1904 });
+  const code = ssfOf(xlsx).parseDateCode(serial, date1904);
   if (!code) return null;
   const date = `${pad(code.y, 4)}-${pad(code.m)}-${pad(code.d)}`;
   const time = `${pad(code.H)}:${pad(code.M)}:${pad(code.S)}`;
@@ -396,9 +428,7 @@ function isoFromDate(date: Date): string {
 
 function isDateFormat(xlsx: Xlsx, format: CellObject['z']): boolean {
   if (!isString(format) || format === 'General') return false;
-  // SAFETY: SheetJS types SSF as any; is_date answers whether a number format is a date format.
-  const ssf = xlsx.SSF as { is_date: (format: string) => boolean };
-  return ssf.is_date(format);
+  return ssfOf(xlsx).isDate(format);
 }
 
 function cellText(xlsx: Xlsx, cell: CellObject, values: CellValues, date1904: boolean): string {

@@ -7,6 +7,7 @@
  * from checked options, so nothing a person types becomes an option.
  */
 import { ToolError } from '@/lib/errors';
+import { isBoolean, isNumber, isRecord, isString } from '@/lib/guards';
 import { s } from '@/strings/vendor/qpdf';
 
 /** What a reader of an encrypted PDF may do without the owner password. */
@@ -24,6 +25,15 @@ export interface QpdfPermissions {
   /** Insert, delete, rotate and reorder pages. */
   assembling: boolean;
 }
+
+const PERMISSION_KEYS = [
+  'printing',
+  'copying',
+  'editing',
+  'annotating',
+  'fillingForms',
+  'assembling',
+] as const satisfies readonly (keyof QpdfPermissions)[];
 
 export const ALL_PERMISSIONS: Readonly<QpdfPermissions> = Object.freeze({
   printing: 'full',
@@ -100,9 +110,7 @@ export function encrypt(options: {
   }
   const permissions = Object.freeze({ ...ALL_PERMISSIONS, ...options.permissions });
   // The open password would then be the owner password too, which lifts every restriction.
-  const restricted = (Object.keys(ALL_PERMISSIONS) as (keyof QpdfPermissions)[]).some(
-    (key) => permissions[key] !== ALL_PERMISSIONS[key],
-  );
+  const restricted = PERMISSION_KEYS.some((key) => permissions[key] !== ALL_PERMISSIONS[key]);
   if (restricted && options.ownerPassword === options.userPassword) {
     throw new ToolError(s.ownerPasswordSame, { detail: s.ownerPasswordSameDetail });
   }
@@ -291,27 +299,31 @@ export function checkResult(job: QpdfCheckJob, run: QpdfRun, password?: string):
   } catch (error) {
     throw new ToolError(s.failed, { cause: error });
   }
-  const encryptKey = (parsed as { encrypt?: unknown } | null)?.encrypt as
-    | {
-        encrypted?: boolean;
-        ownerpasswordmatched?: boolean;
-        userpasswordmatched?: boolean;
-        capabilities?: Capabilities;
-        parameters?: { bits?: number; method?: string };
-      }
-    | undefined;
-  if (!encryptKey || typeof encryptKey.encrypted !== 'boolean') throw new ToolError(s.failed);
+  const encryptKey = isRecord(parsed) ? parsed.encrypt : undefined;
+  if (!isRecord(encryptKey) || !isBoolean(encryptKey.encrypted)) {
+    throw new ToolError(s.failed);
+  }
   const encrypted = encryptKey.encrypted;
+  const parameters = isRecord(encryptKey.parameters) ? encryptKey.parameters : undefined;
+  const capabilities: Capabilities = isRecord(encryptKey.capabilities)
+    ? {
+        extract: encryptKey.capabilities.extract === true,
+        modifyother: encryptKey.capabilities.modifyother === true,
+        modifyannotations: encryptKey.capabilities.modifyannotations === true,
+        modifyforms: encryptKey.capabilities.modifyforms === true,
+        modifyassembly: encryptKey.capabilities.modifyassembly === true,
+        printhigh: encryptKey.capabilities.printhigh === true,
+        printlow: encryptKey.capabilities.printlow === true,
+      }
+    : {};
   return {
     encrypted,
     passwordRequired: false,
     ownerPasswordMatched: encrypted && encryptKey.ownerpasswordmatched === true,
     userPasswordMatched: encrypted && encryptKey.userpasswordmatched === true,
-    bits: encrypted ? (encryptKey.parameters?.bits ?? 0) : 0,
-    method: encrypted ? (encryptKey.parameters?.method ?? 'unknown') : 'none',
-    permissions: encrypted
-      ? permissionsFrom(encryptKey.capabilities ?? {})
-      : { ...ALL_PERMISSIONS },
+    bits: encrypted ? (isNumber(parameters?.bits) ? parameters.bits : 0) : 0,
+    method: encrypted ? (isString(parameters?.method) ? parameters.method : 'unknown') : 'none',
+    permissions: encrypted ? permissionsFrom(capabilities) : { ...ALL_PERMISSIONS },
     warnings: run.code === 3,
   };
 }
@@ -341,8 +353,8 @@ export interface QpdfModule {
 }
 export type QpdfFactory = (options: { locateFile: () => string }) => Promise<QpdfModule>;
 
-const messageOf = (error: unknown) =>
-  error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+const messageOf = (cause: unknown) =>
+  cause instanceof Error ? `${cause.name}: ${cause.message}` : String(cause);
 
 /**
  * Runs one job in a fresh instance of the engine and reports what happened.

@@ -32,7 +32,7 @@ let report: (fraction: number, label: string) => void = () => undefined;
 
 function getEngine(makeWorker: NonNullable<ReceiptDeps['createOcrWorker']>): Promise<OcrWorkerLike> {
   engine ??= makeWorker({ onProgress: (fraction, label) => report(fraction, label) }).catch(
-    (error: unknown) => {
+    (error) => {
       engine = null;
       throw error;
     },
@@ -100,6 +100,7 @@ export async function readReceipt(
   try {
     // Bytes go to the engine's worker at once; a Blob would first be read there,
     // and stopping during that read throws where nothing can catch it.
+    // SAFETY: tesseract.js types the bytes only by the Node name Buffer, but accepts them as-is.
     const { data } = await worker.recognize(image as Buffer);
     signal.throwIfAborted();
     return { text: data.text, confidence: data.confidence };

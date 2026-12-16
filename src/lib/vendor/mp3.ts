@@ -81,8 +81,8 @@ export function lameSettings(options: EncodeMp3Options): LameSettings {
     throw new ToolError(s.badSampleRate(sampleRate));
   }
   if ((bitrateKbps === undefined) === (quality === undefined)) throw new ToolError(s.badSetting);
-  const base = {
-    channels: channels.length as 1 | 2,
+  const base: Pick<LameSettings, 'channels' | 'inputSampleRate' | 'outputSampleRate'> = {
+    channels: channels.length === 2 ? 2 : 1,
     inputSampleRate: Math.round(sampleRate),
     outputSampleRate: mp3SampleRate(Math.round(sampleRate)),
   };

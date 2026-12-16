@@ -304,9 +304,11 @@ export function formatUnitPrice(price: string, currency: string, locale?: string
  * The decimal string goes to Intl as it is, which formats it exactly: a total
  * of many large quantities can carry more digits than a double holds.
  */
+function isDecimalText(value: string): value is `${number}` {
+  return /^-?(?:\d+\.?\d*|\.\d+)$/.test(value);
+}
+
 export function formatQuantity(value: string, locale?: string): string {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: QUANTITY_SCALE }).format(
-    // SAFETY: FormatNumeric accepts a decimal string; lib.esnext's type still only names number/bigint.
-    value as `${number}`,
-  );
+  const formatter = new Intl.NumberFormat(locale, { maximumFractionDigits: QUANTITY_SCALE });
+  return isDecimalText(value) ? formatter.format(value) : formatter.format(Number(value));
 }

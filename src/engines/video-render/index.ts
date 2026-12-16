@@ -13,6 +13,7 @@ import {
   videoBitrate,
   type RenderCapabilities,
 } from './plan';
+import { plainBytes } from '@/lib/guards';
 import type { RenderReport, RenderRequest, RenderResult } from './types';
 
 export {
@@ -154,8 +155,7 @@ export async function renderVideo(request: RenderRequest): Promise<RenderResult>
       onProgress: request.onProgress,
     });
     const type = fileTypeOf(decision.container);
-    // SAFETY: the muxers' slices are views over plain ArrayBuffer-backed Uint8Arrays.
-    const blob = new Blob(parts as Uint8Array<ArrayBuffer>[], { type: type.mimeType });
+    const blob = new Blob(parts.map(plainBytes), { type: type.mimeType });
     const report: RenderReport = {
       method: 'encode',
       container: decision.container,

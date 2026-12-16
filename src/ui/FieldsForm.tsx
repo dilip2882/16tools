@@ -13,6 +13,10 @@ import {
   Toggle,
 } from './controls';
 
+type FieldsOnChange = {
+  bivarianceHack(key: string, value: FieldValue): void;
+}['bivarianceHack'];
+
 export interface FieldsFormProps<F extends Fields> {
   fields: F;
   values: FieldValues<F>;
@@ -35,8 +39,7 @@ export function FieldsForm<F extends Fields>({
   className,
 }: FieldsFormProps<F>) {
   const record: Record<string, FieldValue> = values;
-  // SAFETY: keys come from `fields`, so each key/value pair is a valid FieldValues<F> entry.
-  const change = onChange as (key: string, value: FieldValue) => void;
+  const change: FieldsOnChange = onChange;
   const visible = Object.entries(fields).filter(([, definition]) => isVisible(definition, record));
   if (visible.length === 0) return null;
 

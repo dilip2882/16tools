@@ -106,7 +106,7 @@ function startEngine(): Promise<OcrWorker> {
         onProgress: (fraction, label) => listener(fraction, label),
       }),
     )
-    .catch((error: unknown) => {
+    .catch((error) => {
       if (engine === pending) engine = null;
       throw error;
     });

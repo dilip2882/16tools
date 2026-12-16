@@ -10,6 +10,7 @@ import {
 } from '@/engines/image-canvas';
 import { readMetadata } from '@/engines/image-metadata';
 import { readBytes } from '@/lib/files';
+import { plainBytes } from '@/lib/guards';
 import type { ImageBlock } from './model';
 
 /** Lossy sources go to JPEG, which keeps them small; the rest to PNG, which loses nothing. */
@@ -59,8 +60,7 @@ export async function imageBlock(data: Uint8Array, input: ImageInput = {}): Prom
     };
   }
   const jpeg = sniffed ? TO_JPEG.has(sniffed.format) : false;
-  // SAFETY: callers pass ordinary byte arrays; SharedArrayBuffer views are not used here.
-  const converted = await convertImage(new Blob([data as Uint8Array<ArrayBuffer>]), {
+  const converted = await convertImage(new Blob([plainBytes(data)]), {
     type: jpeg ? 'image/jpeg' : 'image/png',
     quality: 92,
     signal: input.signal,

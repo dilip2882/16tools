@@ -1,7 +1,7 @@
 /** Saving results to disk. Everything is a local Blob; nothing is uploaded. */
 import { fileNameOf, type OutputFile, uniqueNames } from './files';
 import { code } from './strings';
-import { isFunction, isObject } from '@/lib/guards';
+import { isFunction, isObject, plainBytes } from '@/lib/guards';
 
 /** Triggers a browser download for a Blob. */
 export function downloadBlob(blob: Blob, filename: string): void {
@@ -54,8 +54,7 @@ export async function zipFiles(
       return;
     }
     if (data.byteLength > 0) {
-      // SAFETY: fflate hands back a fresh Uint8Array over a plain ArrayBuffer.
-      chunks.push(data as Uint8Array<ArrayBuffer>);
+      chunks.push(plainBytes(data));
     }
   });
 

@@ -1,4 +1,5 @@
 import { blobSource } from '@/engines/media-container';
+import { plainBytes } from '@/lib/guards';
 import { exposeWorker } from '@/lib/worker';
 import { probeCapabilities } from './capabilities';
 import {
@@ -94,8 +95,7 @@ const api = {
         pcm: pcm ?? undefined,
       },
     );
-    // SAFETY: the muxer's slices are views over plain ArrayBuffer-backed Uint8Arrays.
-    return new Blob(parts as BlobPart[], { type: plan.mime });
+    return new Blob(parts.map(plainBytes), { type: plan.mime });
   },
   capabilities(
     facts: SourceFacts,
@@ -140,8 +140,7 @@ const api = {
     }
     const parts = await runPlan(source, facts, demuxed, plan, io);
     await Promise.all(reported);
-    // SAFETY: the muxer's slices are views over plain ArrayBuffer-backed Uint8Arrays.
-    return new Blob(parts as BlobPart[], { type: plan.mime });
+    return new Blob(parts.map(plainBytes), { type: plan.mime });
   },
 };
 

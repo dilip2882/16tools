@@ -1,5 +1,6 @@
 import type { PDFDocument } from 'pdf-lib';
 import { ToolError } from '@/lib/errors';
+import { plainBytes } from '@/lib/guards';
 import { openPdf as openWithReader } from '@/lib/vendor/pdfjs';
 import { s } from './strings';
 
@@ -95,8 +96,7 @@ export function normalizeRotation(angle: number): number {
 
 /** Writes a document out as PDF bytes. */
 export async function savePdf(document: PDFDocument): Promise<Uint8Array<ArrayBuffer>> {
-  // SAFETY: pdf-lib returns a plain ArrayBuffer-backed Uint8Array; its type keeps the generic open.
-  return (await document.save()) as Uint8Array<ArrayBuffer>;
+  return plainBytes(await document.save());
 }
 
 export interface PageFacts {

@@ -19,6 +19,7 @@ import {
   type RasterText,
   type TextRasterizer,
 } from '@/engines/pdf-stamp';
+import type * as PdfLib from 'pdf-lib';
 import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
@@ -148,6 +149,23 @@ function isFontKey(value: string): value is FontKey {
   return Object.hasOwn(STANDARD_NAMES, value);
 }
 
+function standardFontOf(lib: typeof PdfLib, key: FontKey): PdfLib.StandardFonts {
+  switch (key) {
+    case 'sans':
+      return lib.StandardFonts.Helvetica;
+    case 'sans-bold':
+      return lib.StandardFonts.HelveticaBold;
+    case 'serif':
+      return lib.StandardFonts.TimesRoman;
+    case 'serif-bold':
+      return lib.StandardFonts.TimesRomanBold;
+    case 'mono':
+      return lib.StandardFonts.Courier;
+    case 'mono-bold':
+      return lib.StandardFonts.CourierBold;
+  }
+}
+
 const FONT_KEYS = Object.keys(STANDARD_NAMES).filter(isFontKey);
 
 export const fontKey = (face: Face, bold: boolean): FontKey => (bold ? `${face}-bold` : face);
@@ -161,8 +179,8 @@ const LAST_STANDARD = 0x2122;
  * measured with this table ends exactly where it will end in the PDF.
  */
 export async function readFontTable(): Promise<FontTable> {
-  const { PDFDocument } = await import('pdf-lib');
-  const document = await PDFDocument.create();
+  const lib = await import('pdf-lib');
+  const document = await lib.PDFDocument.create();
   const table: FontTable = {
     sans: { widths: {} },
     'sans-bold': { widths: {} },
@@ -172,8 +190,7 @@ export async function readFontTable(): Promise<FontTable> {
     'mono-bold': { widths: {} },
   };
   for (const key of FONT_KEYS) {
-    // SAFETY: pdf-lib types the standard font as its enum; the enum's values are these strings.
-    const font = document.embedStandardFont(STANDARD_NAMES[key] as never);
+    const font = document.embedStandardFont(standardFontOf(lib, key));
     const widths: Record<string, number> = {};
     for (let point = 0x20; point <= LAST_STANDARD; point += 1) {
       // Control codes between the two Latin blocks are not characters.
@@ -1411,8 +1428,7 @@ export async function editPdf(
   const fontFor = (key: FontKey) => {
     let font = fonts.get(key);
     if (!font) {
-      // SAFETY: pdf-lib types the standard font as its enum; the enum's values are these strings.
-      font = document.embedStandardFont(STANDARD_NAMES[key] as never);
+      font = document.embedStandardFont(standardFontOf(lib, key));
       fonts.set(key, font);
     }
     return font;

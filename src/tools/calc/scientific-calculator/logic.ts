@@ -1,10 +1,10 @@
-import type { Complex } from 'mathjs';
+import type { Complex, MathType } from 'mathjs';
 import { formatComplex, formatReal } from '@/engines/number-display';
 import { isToolError, ToolError } from '@/lib/errors';
 import { lazyLib } from '@/lib/lazy';
 import type { AngleUnit } from './options';
 import { s } from './strings';
-import { isNumber, isString } from '@/lib/guards';
+import { isFunction, isNumber, isString } from '@/lib/guards';
 
 export const MAX_LENGTH = 300;
 /** Significant digits shown, as on a desk calculator: enough to hide binary noise. */
@@ -155,15 +155,15 @@ class Evaluator {
 
   private degreesOnly = () => new ToolError(s.complexDegrees, { detail: s.complexDegreesDetail });
 
-  private settle(result: unknown): Value {
+  private settle(result: MathType): Value {
     if (isNumber(result)) return result;
     if (this.math.isComplex(result)) return result;
     throw new ToolError(s.notAllowed, { detail: s.notAllowedDetail });
   }
 
   private call(name: string, ...args: Value[]): Value {
-    const fn = (this.math as unknown as Record<string, (...values: Value[]) => Value>)[name];
-    if (!fn) throw new ToolError(s.unknownName(name));
+    const fn: unknown = Object.getOwnPropertyDescriptor(this.math, name)?.value;
+    if (!isFunction(fn)) throw new ToolError(s.unknownName(name));
     return this.settle(fn(...args));
   }
 
@@ -307,7 +307,7 @@ export async function evaluateExpression(
   const math = await loadMath();
   let tree: Node;
   try {
-    tree = math.parse(source) as unknown as Node;
+    tree = math.parse(source);
   } catch (error) {
     const position = error instanceof Error && 'char' in error ? error.char : undefined;
     throw new ToolError(s.syntax, {

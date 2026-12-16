@@ -54,8 +54,12 @@ const declared = new WeakMap<AnyTable, { namespace: string; english: AnyTable }>
 const namespaces = new Set<string>();
 let active: string = DEFAULT_LOCALE;
 
-function view<T extends StringTable>(namespace: string, english: T, locale: () => string): T {
-  const table: Record<string, StringValue> = {};
+function fillView<T extends StringTable>(
+  table: T,
+  namespace: string,
+  english: AnyTable,
+  locale: () => string,
+): T {
   for (const key of Object.keys(english)) {
     Object.defineProperty(table, key, {
       enumerable: true,
@@ -63,8 +67,11 @@ function view<T extends StringTable>(namespace: string, english: T, locale: () =
     });
   }
   declared.set(table, { namespace, english });
-  // SAFETY: every key of english (the type T) gets a getter above; no other key exists.
-  return table as T;
+  return table;
+}
+
+function view<T extends StringTable>(namespace: string, english: T, locale: () => string): T {
+  return fillView({ ...english }, namespace, english, locale);
 }
 
 /**
@@ -124,8 +131,7 @@ export function currentLocale(): string {
 export function stringsFor<T extends StringTable>(table: T, locale: string): T {
   const origin = declared.get(table);
   if (!origin) throw new Error('stringsFor: not a table made by defineStrings');
-  // SAFETY: declared only by defineStrings<T>, whose table type is the same T.
-  return view(origin.namespace, origin.english as T, () => locale);
+  return fillView({ ...table }, origin.namespace, origin.english, () => locale);
 }
 
 const PLURAL_RULES = new Map<string, Intl.PluralRules>();

@@ -13,7 +13,6 @@
  * worker client sends only once `loadComlink()` has resolved.
  */
 import type * as ComlinkModule from 'comlink';
-import type { ProxyMarked } from 'comlink';
 
 type Comlink = typeof ComlinkModule;
 
@@ -43,7 +42,7 @@ export function loadComlink(): Promise<Comlink> {
       provideComlink(comlink);
       return comlink;
     },
-    (error: unknown) => {
+    (error) => {
       loading = null;
       throw error;
     },
@@ -68,9 +67,9 @@ export function transfer<T>(value: T, transferables: Transferable[]): T {
 }
 
 /** Wrap a callback (such as a progress reporter) so it can be passed to a worker. */
-export function workerCallback<T extends (...args: never[]) => void>(callback: T): T & ProxyMarked {
+export function workerCallback<T extends (...args: never[]) => void>(callback: T): T {
   whenLoaded((comlink) => comlink.proxy(callback));
-  // SAFETY: Comlink's proxy() adds the ProxyMarked symbol to the same callback object
-  // before the worker client sends anything (see the module comment).
-  return callback as T & ProxyMarked;
+  // Comlink's proxy() adds its marker to the same callback object before the worker client sends
+  // anything (see the module comment).
+  return callback;
 }

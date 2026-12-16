@@ -107,16 +107,12 @@ function isRawNode(value: unknown): value is RawNode {
   return isObject(value) && 'type' in value && isString(value.type);
 }
 
-function rawNodeOf(value: unknown): RawNode | null {
-  return isRawNode(value) ? value : null;
+function rawNodeOf(value: RawNode | null | undefined): RawNode | null {
+  return value ?? null;
 }
 
-function rawNodesOf(value: unknown): RawNode[] {
-  return Array.isArray(value) ? value.filter(isRawNode) : [];
-}
-
-function listOf(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : [];
+function rawNodesOf(value: readonly RawNode[] | undefined): RawNode[] {
+  return value ? value.filter(isRawNode) : [];
 }
 
 function isCharNode(value: RawNode): value is CharNode {
@@ -127,8 +123,8 @@ function isCharNode(value: RawNode): value is CharNode {
   );
 }
 
-function charNodeOf(value: unknown): CharNode | null {
-  if (!isRawNode(value)) return null;
+function charNodeOf(value: RawNode | null | undefined): CharNode | null {
+  if (!value) return null;
   return isCharNode(value) ? value : null;
 }
 
@@ -237,7 +233,7 @@ function restoreTyped(root: RawNode | null, ctx: Context): void {
   while (stack.length > 0) {
     const next = stack.pop();
     if (!isObject(next)) continue;
-    const raw = rawNodeOf(next);
+    const raw = isRawNode(next) ? next : null;
     if (raw?.type === 'Char' && raw.kind === 'unicode' && !sourceOf(raw, ctx).startsWith('\\')) {
       raw.kind = 'simple';
       raw.value = raw.symbol;
@@ -271,7 +267,7 @@ function groupsOf(root: RawNode | null): Groups {
   while (stack.length > 0) {
     const next = stack.pop();
     if (!isObject(next)) continue;
-    const raw = rawNodeOf(next);
+    const raw = isRawNode(next) ? next : null;
     if (raw?.type === 'Group' && raw.capturing === true) {
       const number = Number(raw.number);
       count = Math.max(count, number);
@@ -286,7 +282,10 @@ function groupsOf(root: RawNode | null): Groups {
   return { count, names };
 }
 
-function span(first: unknown, last: unknown): Loc | undefined {
+function span(
+  first: RawNode | null | undefined,
+  last: RawNode | null | undefined,
+): Loc | undefined {
   const startNode = rawNodeOf(first);
   const endNode = rawNodeOf(last);
   return startNode?.loc && endNode?.loc
@@ -294,7 +293,7 @@ function span(first: unknown, last: unknown): Loc | undefined {
     : undefined;
 }
 
-function isChar(node: unknown, symbol: string): node is CharNode {
+function isChar(node: RawNode | null | undefined, symbol: string): node is CharNode {
   const char = charNodeOf(node);
   return char?.type === 'Char' && char.symbol === symbol;
 }
@@ -304,7 +303,7 @@ function isChar(node: unknown, symbol: string): node is CharNode {
  * its group comes out as a character or as text, and a quantifier after such text holds the whole
  * list of characters. The browser looks at the whole pattern: do the same.
  */
-function resolveSequence(nodes: unknown[], groups: Groups): RawNode[] {
+function resolveSequence(nodes: readonly RawNode[], groups: Groups): RawNode[] {
   const out: RawNode[] = [];
   for (let index = 0; index < nodes.length; index += 1) {
     const node = nodes[index];
@@ -351,9 +350,9 @@ function resolveSequence(nodes: unknown[], groups: Groups): RawNode[] {
 }
 
 function resolveNode(node: RawNode, groups: Groups): RawNode {
-  const child = (value: unknown): RawNode | null => {
-    const childNode = rawNodeOf(value);
-    return childNode ? resolveNode(childNode, groups) : null;
+  const child = (value: RawNode | RawNode[] | null | undefined): RawNode | null => {
+    if (!value || Array.isArray(value)) return null;
+    return resolveNode(value, groups);
   };
   if (Array.isArray(node)) {
     const items = resolveSequence(node, groups);
@@ -375,7 +374,7 @@ function resolveNode(node: RawNode, groups: Groups): RawNode {
       return node;
     }
     case 'Alternative':
-      return { ...node, expressions: resolveSequence(listOf(node.expressions), groups) };
+      return { ...node, expressions: resolveSequence(node.expressions ?? [], groups) };
     case 'Group':
       return { ...node, expression: child(node.expression) };
     case 'Disjunction':
@@ -559,8 +558,7 @@ function explainProperty(node: RawNode): string {
   return s.propertyValue(name, value, negative);
 }
 
-function quantifierOf(value: unknown) {
-  const q = rawNodeOf(value);
+function quantifierOf(q: RawNode | undefined) {
   if (!q) return { text: '', min: 0, max: null, greedy: true };
   const greedy = q.greedy !== false;
   const kind = q.kind ?? '';
@@ -621,7 +619,7 @@ function explainNode(node: RawNode, ctx: Context): Token[] {
       );
     }
     case 'Group': {
-      const inner = rawNodeOf(node.expression);
+      const inner = Array.isArray(node.expression) ? null : rawNodeOf(node.expression);
       const children = inner
         ? explainNode(inner, ctx)
         : [{ source: '', text: s.emptyGroupContent, children: [] }];
@@ -639,7 +637,7 @@ function explainNode(node: RawNode, ctx: Context): Token[] {
           : s.backreference(Number(node.number)),
       );
     case 'Repetition': {
-      const inner = rawNodeOf(node.expression);
+      const inner = Array.isArray(node.expression) ? null : rawNodeOf(node.expression);
       return one(
         quantifierOf(node.quantifier).text,
         inner ? explainNode(inner, ctx) : [],
@@ -735,7 +733,7 @@ function diagramOf(node: RawNode, ctx: Context): DiagramNode {
         ),
       };
     case 'Group': {
-      const inner = rawNodeOf(node.expression);
+      const inner = Array.isArray(node.expression) ? null : rawNodeOf(node.expression);
       const item = inner ? diagramOf(inner, ctx) : box(s.boxNothing, 'assert');
       if (node.capturing !== true) return item;
       const number = Number(node.number);
@@ -753,7 +751,7 @@ function diagramOf(node: RawNode, ctx: Context): DiagramNode {
       return box(s.boxBackreference(String(node.reference)), 'ref');
     case 'Repetition': {
       const { min, max, greedy } = quantifierOf(node.quantifier);
-      const inner = rawNodeOf(node.expression);
+      const inner = Array.isArray(node.expression) ? null : rawNodeOf(node.expression);
       const item: DiagramNode = inner ? diagramOf(inner, ctx) : { kind: 'seq', items: [] };
       if (min === 1 && max === 1) return item;
       const plainOptional = min === 0 && max === 1 && greedy;
@@ -813,7 +811,7 @@ function hasGroupNamed(root: RawNode | null, name: string): boolean {
   while (stack.length > 0) {
     const next = stack.pop();
     if (!isObject(next)) continue;
-    const raw = rawNodeOf(next);
+    const raw = isRawNode(next) ? next : null;
     if (raw?.type === 'Group' && raw.name === name) return true;
     for (const [key, value] of Object.entries(next)) {
       if (key !== 'loc' && isObject(value)) stack.push(value);
@@ -828,7 +826,7 @@ function highestGroup(root: RawNode | null): number {
   while (stack.length > 0) {
     const next = stack.pop();
     if (!isObject(next)) continue;
-    const raw = rawNodeOf(next);
+    const raw = isRawNode(next) ? next : null;
     if (raw?.type === 'Group' && raw.capturing === true) {
       highest = Math.max(highest, Number(raw.number));
     }
@@ -853,10 +851,12 @@ export async function explainRegex(source: string, flags: string): Promise<Expla
   const { default: regexpTree } = await import('regexp-tree');
   let tree: RawNode;
   try {
-    tree = regexpTree.parse(`/${text}/${parseFlags}`, {
+    const parsedTree: unknown = regexpTree.parse(`/${text}/${parseFlags}`, {
       captureLocations: true,
       allowGroupNameDuplicates: true,
-    }) as unknown as RawNode;
+    });
+    if (!isRawNode(parsedTree)) throw new Error('regexp-tree returned an unexpected tree');
+    tree = parsedTree;
   } catch (error) {
     throw new ToolError(s.cannotExplain, { detail: s.cannotExplainDetail, cause: error });
   }

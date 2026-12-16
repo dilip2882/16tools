@@ -28,7 +28,7 @@ function getEngine(): Promise<OcrWorker> {
   if (engine) return engine;
   const pending = createOcrWorker({
     onProgress: (fraction, label) => report(fraction, label),
-  }).catch((error: unknown) => {
+  }).catch((error) => {
     if (engine === pending) engine = null;
     throw error;
   });

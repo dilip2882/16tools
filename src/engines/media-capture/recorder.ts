@@ -168,8 +168,61 @@ export function shouldOmitTimeslice(mimeType: string, userAgent?: string): boole
 }
 
 function browserRecorder(stream: MediaStream, options: MediaRecorderOptions): MediaRecorderLike {
-  // SAFETY: MediaRecorder's event handler types use the DOM this/event types; the members it uses match.
-  return new MediaRecorder(stream, options) as MediaRecorderLike;
+  const recorder = new MediaRecorder(stream, options);
+  let ondataavailable: MediaRecorderLike['ondataavailable'] = null;
+  let onstop: MediaRecorderLike['onstop'] = null;
+  let onerror: MediaRecorderLike['onerror'] = null;
+  const adapter: MediaRecorderLike = {
+    get state() {
+      return recorder.state;
+    },
+    get mimeType() {
+      return recorder.mimeType;
+    },
+    get ondataavailable() {
+      return ondataavailable;
+    },
+    set ondataavailable(handler: MediaRecorderLike['ondataavailable']) {
+      ondataavailable = handler;
+      if (handler === null) {
+        recorder.ondataavailable = null;
+        return;
+      }
+      recorder.ondataavailable = (event) => handler(event);
+    },
+    get onstop() {
+      return onstop;
+    },
+    set onstop(handler: MediaRecorderLike['onstop']) {
+      onstop = handler;
+      if (handler === null) {
+        recorder.onstop = null;
+        return;
+      }
+      recorder.onstop = () => handler();
+    },
+    get onerror() {
+      return onerror;
+    },
+    set onerror(handler: MediaRecorderLike['onerror']) {
+      onerror = handler;
+      if (handler === null) {
+        recorder.onerror = null;
+        return;
+      }
+      recorder.onerror = (event) => handler(event);
+    },
+    start(timeslice?: number) {
+      if (timeslice === undefined) recorder.start();
+      else recorder.start(timeslice);
+    },
+    stop() {
+      recorder.stop();
+    },
+  };
+  if (isFunction(recorder.pause)) adapter.pause = () => recorder.pause();
+  if (isFunction(recorder.resume)) adapter.resume = () => recorder.resume();
+  return adapter;
 }
 
 async function headOf(chunks: readonly Blob[]): Promise<Uint8Array> {
