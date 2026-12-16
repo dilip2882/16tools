@@ -319,6 +319,7 @@ html {
 /* FAQ: native <details>; the marker becomes a plus that turns into a cross. */
 [data-faq] summary {
   list-style: none;
+  gap: 12px;
 }
 [data-faq] summary::-webkit-details-marker {
   display: none;
@@ -326,7 +327,9 @@ html {
 [data-faq] summary::after {
   content: "+";
   margin-left: auto;
-  padding-left: 12px;
+  /* A square box around the glyph: the rotation then pivots on the glyph itself. */
+  width: 1em;
+  text-align: center;
   font-size: 20px;
   font-weight: 300;
   line-height: 1;
