@@ -159,8 +159,17 @@ export function searchTools(query: string, options: SearchToolsOptions = {}): To
 }
 
 const HOST_BY_SLUG = new Map<string, ToolEntry>();
+const HOST_BY_NAME = new Map<string, ToolEntry>();
 for (const entry of TOOLS) {
-  if (isHostEntry(entry)) HOST_BY_SLUG.set(entry.slug, entry);
+  if (!isHostEntry(entry)) continue;
+  HOST_BY_SLUG.set(entry.slug, entry);
+  HOST_BY_NAME.set(toolName(entry.slug), entry);
+}
+
+/** Resolves a model-facing tool name (or its slug) to its host tool descriptor. */
+export function findHostTool(nameOrSlug: string): ToolDescriptor | null {
+  const entry = HOST_BY_NAME.get(nameOrSlug) ?? HOST_BY_SLUG.get(nameOrSlug);
+  return entry ? describeTool(entry) : null;
 }
 
 /** Lazily loads a host tool's option fields and generated flat schema; null when it has none. */
