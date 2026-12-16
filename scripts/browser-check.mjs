@@ -104,6 +104,17 @@ async function layout(width) {
       const over = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
+      // A clamped text box stretched by its grid or flex parent shows part of the next line.
+      const stretched = await page.evaluate(
+        () =>
+          [...document.querySelectorAll('[class*="line-clamp-"]')].filter((element) => {
+            const style = getComputedStyle(element);
+            const lines = Number(style.webkitLineClamp);
+            const box = element.getBoundingClientRect().height;
+            return lines > 0 && box > lines * Number.parseFloat(style.lineHeight) + 1;
+          }).length,
+      );
+      if (stretched > 0) errors.push(`${stretched} clamped text boxes show a cut-off line`);
       if (over > 1 || errors.length > 0) problems.push({ path, over, errors });
     } catch (error) {
       problems.push({ path, over: 0, errors: [String(error).slice(0, 160)] });
