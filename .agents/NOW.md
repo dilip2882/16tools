@@ -23,7 +23,7 @@ Read first. Rewrite at the end of every slice or session.
 ## Resume here
 
 1. **P03 leftovers** ([plan](prds/platform/P03-pages/PLAN.md)): `bun run check:browser` (`scripts/browser-check.mjs`, also in CI) covers layout at 390 px, axe, and the favourites / recent / file-launcher flows; owner review at 1440 / 1024 / 390 px.
-2. **Keep improving:** tool-page UI per category; ratchet rules still listed (no-deprecated execCommand/returnValue/XMLValidator, pdf-editor `react/purity`, virtual-piano tabindex, fetch-code-generator `no-thenable`).
+2. **Keep improving:** tool-page UI per category. Ratchet at 284 entries (`bb60782`, `4cc723e` cleared no-unknown-parameters in 60 files and type assertions in 29). Mostly kept on purpose now: effects (71) and memos (92) the compiler needs, `||` fallbacks (41), `new Array` (13), media captions (19). Still worth doing: no-shape-in-symbol-names (13), no-module-mocking (10 tests), no-deprecated (9), the last `as` in the generic shells / `fields.ts` / `hooks.ts` / tesseract `Buffer` / markdown-formatter.
 3. **Owner decisions pending:** GitHub deploy secrets; Kaspersky exclusion; which shared-JS budget is the rule (110 KB in `dependencies.md` vs the 128,000 B gate); keep `allowInTypeGuards`.
 
 ## Now
