@@ -2,6 +2,7 @@
 //   node scripts/browser-check.mjs layout [width]   every page: no horizontal overflow, no page error
 //   node scripts/browser-check.mjs a11y [path...]   axe in light and dark; default: every non-tool page
 //                                                   plus a sample of tools
+//   node scripts/browser-check.mjs flows            favourites, recent tools, and opening a file from home
 //   node scripts/browser-check.mjs heights          writes src/catalog/tool-heights.json: each tool's
 //                                                   first-render height at 390 and 1280 px, which
 //                                                   sizes its loading placeholder (rerun after
@@ -194,15 +195,83 @@ async function heights() {
   return true;
 }
 
+function expect(condition, message) {
+  if (!condition) throw new Error(`flows: ${message}`);
+}
+
+/** The features that only exist in a browser: saved tools and the home page file launcher. */
+async function flows() {
+  const site = await serve();
+  const browser = await launch();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+
+  // Favourites and Recent survive a reload and show on home and in the sidebar.
+  await page.goto(`${site.origin}/tools/merge-pdf/`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect(
+    (await page.getByRole("button", { name: "Saved" }).getAttribute("aria-pressed")) === "true",
+    "the Save button does not turn into Saved",
+  );
+  await page.goto(`${site.origin}/tools/word-counter/`, { waitUntil: "networkidle" });
+  await page.goto(`${site.origin}/`, { waitUntil: "networkidle" });
+  const recent = await page.locator('#recent a[href^="/tools/"]').allTextContents();
+  expect(recent.length >= 2, `home shows ${recent.length} recent tools, expected 2`);
+  const favorites = await page.locator('#favorites a[href^="/tools/"]').count();
+  expect(favorites === 1, `home shows ${favorites} favourites, expected 1`);
+  const sidebar = await page.locator("aside nav[aria-label=Favorites] a").count();
+  expect(sidebar === 1, `the sidebar shows ${sidebar} favourites, expected 1`);
+
+  // A file chosen on home opens the launcher, and the picked tool receives the file.
+  const png = await readFile(join(root, "icon-192.png"));
+  await page.setInputFiles("[data-file-input]", {
+    name: "photo.png",
+    mimeType: "image/png",
+    buffer: png,
+  });
+  const dialog = page.locator("dialog[data-file-launcher]");
+  await dialog.waitFor({ state: "visible", timeout: 8000 });
+  await dialog.locator("li").first().locator("a,button").first().click();
+  await page.waitForURL(/\/tools\//, { timeout: 8000 });
+  await page.waitForSelector('[data-tool] [aria-busy="true"]', { state: "detached" });
+  await page.waitForTimeout(1500);
+  const delivered = (await page.locator("[data-tool]").innerText()).includes("photo.png");
+  expect(delivered, `the file did not reach ${page.url()}`);
+
+  // A drop on home after client-side navigation still opens the launcher; Escape closes it.
+  await page
+    .getByRole("link", { name: /^Home$/ })
+    .first()
+    .click();
+  await page.waitForSelector("[data-file-drop]");
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(['{"a":1}'], "data.json", { type: "application/json" }));
+    globalThis.dispatchEvent(new DragEvent("dragover", { dataTransfer: data, cancelable: true }));
+    globalThis.dispatchEvent(new DragEvent("drop", { dataTransfer: data, cancelable: true }));
+  });
+  await dialog.waitFor({ state: "visible", timeout: 8000 });
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden", timeout: 2000 });
+
+  expect(errors.length === 0, `page errors: ${errors.join(" | ")}`);
+  await browser.close();
+  site.close();
+  console.log("flows: favourites, recent, file launcher and drop all work");
+  return true;
+}
+
 const MODES = new Map([
   ["layout", () => layout(Number(rest[0] ?? 390))],
   ["a11y", () => a11y(rest)],
+  ["flows", () => flows()],
   ["heights", () => heights()],
 ]);
 const [mode = "", ...rest] = process.argv.slice(2);
 const run = MODES.get(mode);
 if (run) process.exitCode = (await run()) ? 0 : 1;
 else {
-  console.error("usage: browser-check.mjs layout [width] | a11y [path...] | heights");
+  console.error("usage: browser-check.mjs layout [width] | a11y [path...] | flows | heights");
   process.exitCode = 1;
 }

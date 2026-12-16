@@ -22,7 +22,7 @@ Read first. Rewrite at the end of every slice or session.
 
 ## Resume here
 
-1. **P03 leftovers** ([plan](prds/platform/P03-pages/PLAN.md)): `bun run check:browser` (`scripts/browser-check.mjs`, also in CI) now covers layout at 390 px and axe; drop and favourites flows are still scratch-only; owner review at 1440 / 1024 / 390 px.
+1. **P03 leftovers** ([plan](prds/platform/P03-pages/PLAN.md)): `bun run check:browser` (`scripts/browser-check.mjs`, also in CI) covers layout at 390 px, axe, and the favourites / recent / file-launcher flows; owner review at 1440 / 1024 / 390 px.
 2. **Keep improving:** tool-page UI per category; ratchet rules still listed (no-deprecated execCommand/returnValue/XMLValidator, pdf-editor `react/purity`, virtual-piano tabindex, fetch-code-generator `no-thenable`).
 3. **Owner decisions pending:** GitHub deploy secrets; Kaspersky exclusion; which shared-JS budget is the rule (110 KB in `dependencies.md` vs the 128,000 B gate); keep `allowInTypeGuards`.
 

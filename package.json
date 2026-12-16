@@ -17,7 +17,7 @@
     "format": "vp fmt",
     "test": "vp test",
     "deploy": "node scripts/copy-vendor.mjs && vp build && node scripts/check-dist.mjs && wrangler deploy",
-    "check:browser": "node scripts/browser-check.mjs layout 390 && node scripts/browser-check.mjs a11y",
+    "check:browser": "node scripts/browser-check.mjs layout 390 && node scripts/browser-check.mjs a11y && node scripts/browser-check.mjs flows",
     "deploy:check": "node scripts/copy-vendor.mjs && vp build && node scripts/check-dist.mjs && wrangler deploy --dry-run",
     "prepare": "node .agents/scripts/link-skills.mjs && node src/i18n/scripts/ensure.mjs",
     "skills:link": "node .agents/scripts/link-skills.mjs",
