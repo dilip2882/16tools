@@ -8,6 +8,11 @@ import { TOOLS, liveCategories } from "./index";
 // Paraglide has compiled anything.
 const RULE: LocaleRule = { locales: settings.locales, base: settings.baseLocale };
 
+/** Site path of a tool page, without the locale segment. Always ends in a slash. */
+export function toolPath(slug: string): `/${string}` {
+  return `/tools/${slug}/`;
+}
+
 /** Every indexable page, locale-stripped, with its trailing slash. */
 export function pagePaths(): `/${string}`[] {
   return [
@@ -17,7 +22,7 @@ export function pagePaths(): `/${string}`[] {
     "/privacy/",
     "/licences/",
     ...liveCategories().map((category) => `/${category.id}/` as const),
-    ...TOOLS.map((tool) => `/tools/${tool.slug}/` as const),
+    ...TOOLS.map((tool) => toolPath(tool.slug)),
   ];
 }
 

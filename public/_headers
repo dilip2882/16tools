@@ -1,9 +1,9 @@
-# Cloudflare static-asset headers. Tools process files locally, so the policy names no other
-# origin: connect-src is 'self' plus blob:/data: (tools read their own object URLs). Values follow
-# OpenJellyKit's production policy (vercel.json), which these same tools were built against.
+# Cloudflare static-asset headers. Tools process files locally; the home chat calls the visitor's chosen AI provider.
+# connect-src keeps local blob:/data: reads working and allows https plus loopback for local models.
+# Values follow OpenJellyKit's production policy (vercel.json), which these same tools were built against.
 # Camera, microphone and screen capture stay allowed on this origin for the media tools.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: data: https: http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin

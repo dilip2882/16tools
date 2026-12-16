@@ -367,7 +367,193 @@ html[data-dragging] [data-file-drop] {
   background: var(--sel);
 }
 
-/* The file launcher dialog sits above the page on a quiet dark scrim. */
-dialog[data-file-launcher]::backdrop {
+/* The file launcher and chat settings dialogs sit above the page on a quiet dark scrim. */
+dialog[data-file-launcher]::backdrop,
+dialog[data-chat-settings]::backdrop {
   background: oklch(0 0 0 / 0.4);
+}
+
+/* Home chat composer and controls, shared by the prerendered shell and the lazy chat app. */
+.chat-heading {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--foreground);
+}
+.chat-lede {
+  margin: 8px auto 0;
+  max-width: 42rem;
+  text-align: center;
+  font-size: 15.5px;
+  text-wrap: pretty;
+  color: var(--muted-foreground);
+}
+.chat-composer {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 760px;
+  border: 1px solid var(--input);
+  border-radius: 16px;
+  background: var(--background);
+  box-shadow:
+    0 1px 2px hsl(var(--shadow-color) / 0.07),
+    0 1px 1px hsl(var(--shadow-color) / 0.04);
+}
+.chat-composer-input {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  resize: none;
+  border-radius: 16px 16px 0 0;
+  background: transparent;
+  padding: 16px 16px 6px;
+  font-size: 16px;
+  line-height: 1.625;
+  color: var(--foreground);
+}
+.chat-composer-input::placeholder {
+  color: var(--muted-foreground);
+}
+.chat-composer-input:focus-visible {
+  outline-offset: -2px;
+}
+.chat-composer-input-followup {
+  min-height: 44px;
+  padding: 12px 16px 4px;
+}
+.chat-composer-bar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 10px;
+}
+.chat-icon-button,
+.chat-send-button {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+.chat-icon-button {
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted-foreground);
+}
+.chat-icon-button:hover {
+  border-color: var(--input);
+  color: var(--foreground);
+}
+.chat-send-button {
+  border: 0;
+  background: var(--foreground);
+  color: var(--background);
+}
+.chat-send-button:hover {
+  opacity: 0.9;
+}
+.chat-send-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.chat-model-chip {
+  display: inline-flex;
+  height: 36px;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.chat-model-chip:hover {
+  border-color: var(--input);
+  color: var(--foreground);
+}
+.chat-chip {
+  display: inline-flex;
+  min-height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.chat-chip:hover {
+  border-color: var(--input);
+  color: var(--foreground);
+}
+.chat-suggestions {
+  display: flex;
+  margin: 14px auto 0;
+  max-width: 760px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.chat-privacy {
+  margin: 12px auto 0;
+  max-width: 760px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+.chat-model-chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-glyph {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: var(--chat-glyph) center / contain no-repeat;
+}
+.chat-glyph-attach {
+  --chat-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48'/></svg>");
+}
+.chat-glyph-up {
+  --chat-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19V5M5 12l7-7 7 7'/></svg>");
+}
+.chat-glyph-chevron {
+  --chat-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  width: 14px;
+  height: 14px;
+}
+@media (width >= 40rem) {
+  .chat-heading {
+    font-size: 34px;
+  }
+  .chat-lede {
+    font-size: 16px;
+  }
+}
+@media (width < 40rem), (pointer: coarse) {
+  .chat-icon-button,
+  .chat-send-button {
+    width: 44px;
+    height: 44px;
+  }
+  .chat-model-chip {
+    min-height: 44px;
+  }
+  .chat-chip {
+    min-height: 44px;
+  }
 }

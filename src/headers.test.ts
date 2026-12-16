@@ -28,12 +28,13 @@ function header(name: string): string {
   return match[1].trim();
 }
 
-test("CSP lets the page talk to no other origin", () => {
+test("CSP lets connect-src reach the visitor's chosen AI provider and loopback servers", () => {
   const csp = header("Content-Security-Policy");
   const connectSrc = csp.match(/connect-src[^;]*/)?.[0] ?? "";
 
-  expect(connectSrc).toBe("connect-src 'self' blob: data:");
-  expect(csp).not.toMatch(/https?:/);
+  expect(connectSrc).toBe(
+    "connect-src 'self' blob: data: https: http://localhost:* http://127.0.0.1:*",
+  );
 });
 
 test("CSP sets object-src to 'none'", () => {

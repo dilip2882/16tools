@@ -113,7 +113,7 @@ describe("runAgent", () => {
     ]);
 
     const events: AgentUiEvent[] = [];
-    await runAgent({
+    const addedMessages = await runAgent({
       client: { provider: "openrouter", apiKey: "sk-test", model: "openrouter/free" },
       userText: "compress my pdf",
       shelf,
@@ -178,7 +178,20 @@ describe("runAgent", () => {
     expect(finished[2]?.summary).toBe("Compressed report.pdf to 0.1 MB.");
     expect(finished[2]?.outputs?.[0]?.id).toBe("f2");
     expect(finished[2]?.argsSummary).toContain("strong");
+    expect(finished[2]?.target).toEqual({ slug: "compress-pdf", category: "pdf" });
+    expect(finished[2]?.fileIds).toEqual(["f1"]);
     expect(events.at(-1)).toEqual({ type: "done", reason: "complete" });
+    expect(addedMessages.map((message) => message.role)).toEqual([
+      "user",
+      "assistant",
+      "tool",
+      "assistant",
+      "tool",
+      "assistant",
+      "tool",
+      "assistant",
+    ]);
+    expect(addedMessages.at(-1)).toEqual({ role: "assistant", content: "Done: compressed." });
   });
 
   test("returns option validation problems to the model without running the tool", async () => {
@@ -412,5 +425,59 @@ describe("runAgent", () => {
       message: "The provider rejected the API key.",
     });
     expect(events.at(-1)).toEqual({ type: "done", reason: "error" });
+  });
+
+  test("passes prior conversation history and returns only the new messages", async () => {
+    const shelf = shelfWithPdf();
+    const priorHistory: ChatMessage[] = [
+      { role: "user", content: "first question" },
+      { role: "assistant", content: "first answer" },
+    ];
+    const first = scriptedChat([
+      [
+        { type: "text", delta: "second answer" },
+        { type: "finish", reason: "stop" },
+      ],
+    ]);
+    const added = await runAgent({
+      client: { provider: "openai", apiKey: "sk-test", model: "gpt-4.1-mini" },
+      userText: "second question",
+      shelf,
+      runTool: openedRunTool,
+      history: priorHistory,
+      chatStream: first.chatStream,
+    });
+    expect(first.calls[0]?.messages.slice(1)).toEqual([
+      ...priorHistory,
+      { role: "user", content: "second question" },
+    ]);
+    expect(added).toEqual([
+      { role: "user", content: "second question" },
+      { role: "assistant", content: "second answer" },
+    ]);
+    expect(priorHistory).toHaveLength(2);
+
+    const second = scriptedChat([
+      [
+        { type: "text", delta: "third answer" },
+        { type: "finish", reason: "stop" },
+      ],
+    ]);
+    const more = await runAgent({
+      client: { provider: "openai", apiKey: "sk-test", model: "gpt-4.1-mini" },
+      userText: "third question",
+      shelf,
+      runTool: openedRunTool,
+      history: added,
+      chatStream: second.chatStream,
+    });
+    expect(second.calls[0]?.messages.slice(1)).toEqual([
+      ...added,
+      { role: "user", content: "third question" },
+    ]);
+    expect(more).toEqual([
+      { role: "user", content: "third question" },
+      { role: "assistant", content: "third answer" },
+    ]);
   });
 });

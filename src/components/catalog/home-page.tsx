@@ -3,6 +3,7 @@ import { Link } from "#/i18n/link";
 import { m } from "#/i18n/messages";
 import { useUserTools } from "#/lib/user-tools";
 
+import { ComposerShell } from "#/components/chat/composer-shell";
 import { FileDropBox } from "#/components/home/file-drop-box";
 
 import { HomeChips } from "./category-chips";
@@ -19,6 +20,12 @@ export function HomePage({ data }: { data: HomeData }) {
   );
   return (
     <main>
+      <section className={`${container} pt-10 pb-0 sm:pt-14`}>
+        <ComposerShell total={data.total} />
+      </section>
+      <div className={container} aria-hidden="true">
+        <div className="mt-8 border-t border-border sm:mt-9" />
+      </div>
       <section
         className={`${container} grid gap-8 pt-10 pb-8 sm:pt-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)] xl:items-center xl:gap-12`}
       >

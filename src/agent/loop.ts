@@ -50,11 +50,18 @@ export type RunToolResult =
 
 export type RunTool = (request: RunToolRequest) => Promise<RunToolResult> | RunToolResult;
 
+export interface AgentToolTarget {
+  slug: string;
+  category: string;
+}
+
 interface AgentToolEventBase {
   id: string;
   name: string;
   title: string;
   argsSummary: string;
+  target?: AgentToolTarget;
+  fileIds?: string[];
 }
 
 export interface AgentTextDeltaEvent {
@@ -104,6 +111,7 @@ export interface RunAgentOptions {
   maxSteps?: number;
   fetchImpl?: FetchLike;
   chatStream?: ChatStream;
+  history?: readonly ChatMessage[];
 }
 
 interface ExecuteContext {
@@ -476,21 +484,54 @@ function callArgsSummary(raw: string, args: Record<string, JsonValue> | null): s
   return args ? shortText(jsonText(args)) : shortText(raw);
 }
 
+function callTarget(
+  callName: string,
+  args: Record<string, JsonValue> | null,
+): AgentToolTarget | undefined {
+  if ((callName !== "run_tool" && callName !== "open_tool") || !args) return undefined;
+  const target = stringArg(args, "name");
+  if (!target) return undefined;
+  const found = findHostTool(target.trim());
+  return found ? { slug: found.slug, category: found.category } : undefined;
+}
+
+function callFileIds(args: Record<string, JsonValue> | null): string[] | undefined {
+  if (!args) return undefined;
+  const files = fileIdsArg(args);
+  return "files" in files && files.files.length > 0 ? files.files : undefined;
+}
+
 function isAborted(signal: AbortSignal | undefined): boolean {
   return signal?.aborted === true;
 }
 
-export async function runAgent(options: RunAgentOptions): Promise<void> {
+export async function runAgent(options: RunAgentOptions): Promise<ChatMessage[]> {
   const emit = (event: AgentUiEvent): void => {
     options.onEvent?.(event);
   };
   const chatStream: ChatStream = options.chatStream ?? streamChat;
   const maxSteps = options.maxSteps ?? 8;
-  const history: ChatMessage[] = [{ role: "user", content: options.userText }];
+  const userMessage: ChatMessage = { role: "user", content: options.userText };
+  const history: ChatMessage[] = [...(options.history ?? []), userMessage];
+  const added: ChatMessage[] = [userMessage];
+
+  function remember(message: ChatMessage): void {
+    history.push(message);
+    added.push(message);
+  }
+
+  function stopWithAbortedTools(calls: readonly ToolCall[], from: number): ChatMessage[] {
+    for (const pendingCall of calls.slice(from)) {
+      const content = capToolResult(jsonText({ ok: false, error: "Stopped." }));
+      remember({ role: "tool", toolCallId: pendingCall.id, content });
+    }
+    emit({ type: "done", reason: "aborted" });
+    return added;
+  }
 
   if (isAborted(options.signal)) {
     emit({ type: "done", reason: "aborted" });
-    return;
+    return added;
   }
 
   for (let step = 0; step < maxSteps; step += 1) {
@@ -516,7 +557,7 @@ export async function runAgent(options: RunAgentOptions): Promise<void> {
     for await (const event of chatStream(streamOptions)) {
       if (isAborted(options.signal)) {
         emit({ type: "done", reason: "aborted" });
-        return;
+        return added;
       }
       if (event.type === "text") {
         streamed = true;
@@ -537,64 +578,65 @@ export async function runAgent(options: RunAgentOptions): Promise<void> {
 
     if (isAborted(options.signal)) {
       emit({ type: "done", reason: "aborted" });
-      return;
+      return added;
     }
     if (errored) {
       emit({ type: "done", reason: "error" });
-      return;
+      return added;
     }
     if (!streamed) {
       emit({ type: "error", message: "The provider returned no response." });
       emit({ type: "done", reason: "error" });
-      return;
+      return added;
     }
     if (toolCalls.length === 0) {
+      remember({ role: "assistant", content: assistantText });
       emit({ type: "done", reason: "complete" });
-      return;
+      return added;
     }
 
-    history.push({ role: "assistant", content: assistantText, toolCalls });
+    remember({ role: "assistant", content: assistantText, toolCalls });
     const context: ExecuteContext = {
       shelf: options.shelf,
       runTool: options.runTool,
       signal: options.signal,
     };
-    for (const call of toolCalls) {
-      if (isAborted(options.signal)) {
-        emit({ type: "done", reason: "aborted" });
-        return;
-      }
+    for (const [index, call] of toolCalls.entries()) {
+      if (isAborted(options.signal)) return stopWithAbortedTools(toolCalls, index);
       const parsed = parseCallArguments(call.arguments);
       const args = "args" in parsed ? parsed.args : null;
       const title = callTitle(call.name, args);
       const argsSummary = callArgsSummary(call.arguments, args);
+      const target = callTarget(call.name, args);
+      const fileIds = callFileIds(args);
       emit({
         type: "tool_started",
         id: call.id,
         name: call.name,
         title,
         argsSummary,
+        target,
+        fileIds,
       });
       const outcome =
         "error" in parsed
           ? asDone(failure(parsed.error))
           : await dispatchToolCall(call.name, parsed.args, context);
-      if (outcome.kind === "aborted") {
-        emit({ type: "done", reason: "aborted" });
-        return;
-      }
+      if (outcome.kind === "aborted") return stopWithAbortedTools(toolCalls, index);
       emit({
         type: "tool_finished",
         id: call.id,
         name: call.name,
         title,
         argsSummary,
+        target,
+        fileIds,
         ok: outcome.ok,
         summary: outcome.summary,
         error: outcome.error,
         outputs: outcome.outputs,
       });
-      history.push({ role: "tool", toolCallId: call.id, content: outcome.content });
+      remember({ role: "tool", toolCallId: call.id, content: outcome.content });
     }
   }
 
@@ -603,4 +645,5 @@ export async function runAgent(options: RunAgentOptions): Promise<void> {
     message: `Stopped after ${maxSteps} steps without a final answer.`,
   });
   emit({ type: "done", reason: "max_steps" });
+  return added;
 }
