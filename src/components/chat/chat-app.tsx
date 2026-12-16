@@ -12,6 +12,7 @@ import type {
 import { providerPreset } from "#/agent/providers";
 import type { ToolDescriptor } from "#/agent/registry";
 import { m } from "#/i18n/messages";
+import { Button } from "#/ui/Button";
 import type { JsonValue } from "#/lib/json-value";
 import type { FieldValue } from "#/lib/fields";
 
@@ -275,6 +276,61 @@ function statusAnnouncement(status: ChatStatus, entries: readonly ChatEntry[]): 
   }
 }
 
+/** Asks for the passphrase of a key saved on this device; the key never leaves the browser. */
+function UnlockForm(props: { onUnlocked: (key: string) => void; onUseAnother: () => void }) {
+  const [passphrase, setPassphrase] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [working, setWorking] = useState(false);
+  async function unlock() {
+    if (passphrase.length === 0 || working) return;
+    setWorking(true);
+    setFailed(false);
+    let key: string | null = null;
+    try {
+      key = await keyStore.load(passphrase);
+    } catch {
+      key = null;
+    }
+    setWorking(false);
+    if (key) props.onUnlocked(key);
+    else setFailed(true);
+  }
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void unlock();
+      }}
+      className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-muted/50 p-3"
+    >
+      <label className="flex min-w-0 flex-1 flex-col gap-1 text-[13px] font-medium text-foreground">
+        {m.chat__unlock_label()}
+        <input
+          type="password"
+          autoComplete="current-password"
+          autoFocus
+          value={passphrase}
+          onChange={(event) => setPassphrase(event.target.value)}
+          aria-invalid={failed}
+          aria-describedby={failed ? "chat-unlock-error" : undefined}
+          className="min-h-10 rounded-md border border-input bg-background px-3 text-[14px] font-normal"
+        />
+      </label>
+      <Button type="submit" variant="primary" size="md" disabled={working}>
+        {m.chat__unlock()}
+      </Button>
+      <Button variant="ghost" size="md" onClick={props.onUseAnother}>
+        {m.chat__unlock_use_another()}
+      </Button>
+      {failed ? (
+        <p id="chat-unlock-error" role="alert" className="w-full text-[13px] text-destructive">
+          {m.chat__unlock_failed()}
+        </p>
+      ) : null}
+    </form>
+  );
+}
+
 function UserBubble({ entry }: { entry: UserEntry }) {
   return (
     <div className="max-w-[85%] self-end rounded-xl bg-muted px-3.5 py-2.5 text-[14.5px] leading-relaxed text-foreground">
@@ -325,6 +381,7 @@ export default function ChatApp(props: ChatAppProps) {
   const [settings, setSettings] = useState<AgentSettings>(() => loadSettings());
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(props.initialSettingsOpen === true);
+  const [unlockOpen, setUnlockOpen] = useState(false);
 
   const busy = status === "streaming" || status === "running-tool";
   const hasContent = text.trim().length > 0 || pendingFiles.length > 0;
@@ -499,7 +556,8 @@ export default function ChatApp(props: ChatAppProps) {
     if (currentPreset.needsKey && !key) {
       busyRef.current = false;
       setStatus("needs-key");
-      setSettingsOpen(true);
+      if (await keyStore.hasDeviceKey()) setUnlockOpen(true);
+      else setSettingsOpen(true);
       return;
     }
 
@@ -681,6 +739,19 @@ export default function ChatApp(props: ChatAppProps) {
       </p>
 
       {errorMessage ? <ChatErrorNotice message={errorMessage} /> : null}
+      {unlockOpen ? (
+        <UnlockForm
+          onUnlocked={(key) => {
+            setApiKey(key);
+            setUnlockOpen(false);
+            setStatus("idle");
+          }}
+          onUseAnother={() => {
+            setUnlockOpen(false);
+            setSettingsOpen(true);
+          }}
+        />
+      ) : null}
 
       <div className="mt-4">
         <div

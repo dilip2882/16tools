@@ -312,6 +312,16 @@ export async function loadKey(passphrase?: string): Promise<string | null> {
   return decryptKey(record, passphrase);
 }
 
+/** True when an encrypted key is saved on this device and waits for its passphrase. */
+export async function hasDeviceKey(): Promise<boolean> {
+  if (keyMode() !== "device") return false;
+  try {
+    return (await readDeviceRecord()) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export async function forgetKey(): Promise<void> {
   memoryKey = null;
   clearSessionKey();
@@ -323,4 +333,5 @@ export const keyStore = {
   load: loadKey,
   forget: forgetKey,
   mode: keyMode,
+  hasDeviceKey,
 };

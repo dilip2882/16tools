@@ -25,6 +25,19 @@ const RUNNERS = {
   "password-generator": () => import("./password-generator").then((module) => module.default),
   "case-converter": () => import("./case-converter").then((module) => module.default),
   "markdown-to-html": () => import("./markdown-to-html").then((module) => module.default),
+  "audio-to-mp3": () => import("./audio-to-mp3").then((module) => module.default),
+  "extract-audio-from-video": () =>
+    import("./extract-audio-from-video").then((module) => module.default),
+  "audio-trimmer": () => import("./audio-trimmer").then((module) => module.default),
+  "audio-volume": () => import("./audio-volume").then((module) => module.default),
+  "normalize-audio": () => import("./normalize-audio").then((module) => module.default),
+  "reverse-audio": () => import("./reverse-audio").then((module) => module.default),
+  "audio-joiner": () => import("./audio-joiner").then((module) => module.default),
+  "mute-video": () => import("./mute-video").then((module) => module.default),
+  "video-converter": () => import("./video-converter").then((module) => module.default),
+  "trim-video": () => import("./trim-video").then((module) => module.default),
+  "compress-video": () => import("./compress-video").then((module) => module.default),
+  "video-speed-changer": () => import("./video-speed-changer").then((module) => module.default),
 } satisfies Record<string, RunnerLoader>;
 
 const LOADERS = new Map<string, RunnerLoader>(Object.entries(RUNNERS));
