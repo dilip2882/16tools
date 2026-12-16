@@ -143,13 +143,16 @@ const RESTRICTED: SecurityState = {
   repaired: false,
 };
 
-async function failureOf(promise: Promise<unknown>): Promise<ToolError> {
-  const error = await promise.then(
-    () => null,
-    (error: unknown) => error,
-  );
-  if (!isToolError(error)) throw new Error(`expected a ToolError, got ${String(error)}`);
-  return error;
+async function failureOf<T>(promise: Promise<T>): Promise<ToolError> {
+  try {
+    await promise;
+  } catch (error) {
+    if (!isToolError(error)) {
+      throw new Error(`expected a ToolError, got ${String(error)}`, { cause: error });
+    }
+    return error;
+  }
+  throw new Error('expected a ToolError, got null');
 }
 
 describe('which mode fits which file', () => {

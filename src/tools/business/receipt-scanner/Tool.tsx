@@ -53,22 +53,27 @@ export default function ReceiptScanner() {
     running.current = { id: next.id, controller };
     update(next.id, { status: 'reading' });
     setProgress({ fraction: null, label: s.preparingPhoto });
-    readReceipt(next.file, controller.signal, (fraction, label) => setProgress({ fraction, label }))
-      .then(
-        ({ text, confidence }) => update(next.id, { status: 'done', text, confidence }),
-        (error: unknown) =>
-          update(
-            next.id,
-            isAbortError(error) || controller.signal.aborted
-              ? { status: 'stopped' }
-              : { status: 'failed', error },
-          ),
-      )
-      .finally(() => {
+    void (async () => {
+      try {
+        const { text, confidence } = await readReceipt(
+          next.file,
+          controller.signal,
+          (fraction, label) => setProgress({ fraction, label }),
+        );
+        update(next.id, { status: 'done', text, confidence });
+      } catch (error) {
+        update(
+          next.id,
+          isAbortError(error) || controller.signal.aborted
+            ? { status: 'stopped' }
+            : { status: 'failed', error },
+        );
+      } finally {
         running.current = null;
         setProgress(null);
         pump();
-      });
+      }
+    })();
   }
 
   function enqueue(items: { id: number; file: File }[]) {

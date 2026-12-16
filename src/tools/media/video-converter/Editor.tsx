@@ -80,18 +80,20 @@ export default function VideoConverterEditor({ initialFile }: { initialFile: Fil
   useEffect(() => {
     if (!file) return;
     const reading = new AbortController();
-    (async () => {
-      const facts = await inspectVideo(file, { signal: reading.signal });
-      const caps = await videoCapabilities(file, facts, makeRequest({ reencode: true }), {
-        signal: reading.signal,
-      }).catch(() => NO_CAPABILITIES);
-      const choices = outputChoices(facts, makeRequest(), caps);
-      if (!reading.signal.aborted) {
-        setLoaded({ facts, caps, choices, copyable: copiesToMp4(facts) });
+    void (async () => {
+      try {
+        const facts = await inspectVideo(file, { signal: reading.signal });
+        const caps = await videoCapabilities(file, facts, makeRequest({ reencode: true }), {
+          signal: reading.signal,
+        }).catch(() => NO_CAPABILITIES);
+        const choices = outputChoices(facts, makeRequest(), caps);
+        if (!reading.signal.aborted) {
+          setLoaded({ facts, caps, choices, copyable: copiesToMp4(facts) });
+        }
+      } catch (error) {
+        if (!reading.signal.aborted) setLoadError(error);
       }
-    })().catch((error: unknown) => {
-      if (!reading.signal.aborted) setLoadError(error);
-    });
+    })();
     return () => {
       reading.abort();
       controller.current?.abort();

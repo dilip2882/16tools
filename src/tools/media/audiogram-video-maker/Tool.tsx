@@ -81,18 +81,19 @@ export default function AudiogramVideoMaker() {
   useEffect(() => {
     if (!audioFile) return;
     const reading = new AbortController();
-    import('./render')
-      .then(async ({ readClip, createPainter }) => {
+    void (async () => {
+      try {
+        const { readClip, createPainter } = await import('./render');
         const clip = await readClip(audioFile, reading.signal);
         if (!reading.signal.aborted) {
           setRead({ file: audioFile, result: { status: 'ready', clip, createPainter } });
         }
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         if (!reading.signal.aborted) {
           setRead({ file: audioFile, result: { status: 'error', error } });
         }
-      });
+      }
+    })();
     return () => reading.abort();
   }, [audioFile]);
   const loading: Loading = !audioFile
@@ -153,21 +154,22 @@ export default function AudiogramVideoMaker() {
     if (!coverFile || !coverSide) return;
     const controller = new AbortController();
     let held: HTMLCanvasElement | null = null;
-    import('./render')
-      .then(({ readCover }) => readCover(coverFile, coverSide, controller.signal))
-      .then((canvas) => {
+    void (async () => {
+      try {
+        const { readCover } = await import('./render');
+        const canvas = await readCover(coverFile, coverSide, controller.signal);
         if (controller.signal.aborted) {
           releaseCanvas(canvas);
           return;
         }
         held = canvas;
         setCoverRead({ file: coverFile, side: coverSide, canvas, error: null });
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         if (!controller.signal.aborted) {
           setCoverRead({ file: coverFile, side: coverSide, canvas: null, error });
         }
-      });
+      }
+    })();
     return () => {
       controller.abort();
       if (held) {

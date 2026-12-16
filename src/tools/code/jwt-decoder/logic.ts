@@ -117,7 +117,7 @@ function formatDate(seconds: number): string {
 export interface Validity { tone: 'ok' | 'warn' | 'danger'; text: string }
 
 /** Why a time claim that is present cannot be read as a time. */
-function unreadable(name: 'exp' | 'nbf', value: unknown): string {
+function unreadable(name: 'exp' | 'nbf', value: JsonValue): string {
   // From 1e11 up, a count of seconds is past the year 5000, while a count of
   // milliseconds is a date since 1973: the usual result of passing Date.now().
   return isNumber(value) && value >= 1e11 && value < 1e14

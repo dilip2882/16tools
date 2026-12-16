@@ -126,17 +126,19 @@ export default function AddTextEditor({
   useEffect(() => {
     controller.current?.abort();
     const reading = new AbortController();
-    (async () => {
-      const facts = await inspectVideo(file, { signal: reading.signal });
-      checkLength(facts.duration);
-      if (!facts.video) throw new ToolError(s.noPicture);
-      const caps = await videoCapabilities(file, facts, planningRequest(), {
-        signal: reading.signal,
-      }).catch(() => NO_CAPABILITIES);
-      if (!reading.signal.aborted) setLoaded({ facts, caps });
-    })().catch((error: unknown) => {
-      if (!reading.signal.aborted) setLoadError(error);
-    });
+    void (async () => {
+      try {
+        const facts = await inspectVideo(file, { signal: reading.signal });
+        checkLength(facts.duration);
+        if (!facts.video) throw new ToolError(s.noPicture);
+        const caps = await videoCapabilities(file, facts, planningRequest(), {
+          signal: reading.signal,
+        }).catch(() => NO_CAPABILITIES);
+        if (!reading.signal.aborted) setLoaded({ facts, caps });
+      } catch (error) {
+        if (!reading.signal.aborted) setLoadError(error);
+      }
+    })();
     let video: OpenedVideo | null = null;
     void (async () => {
       try {
@@ -147,7 +149,7 @@ export default function AddTextEditor({
           video = next;
           setOpened(next);
         }
-      } catch (error: unknown) {
+      } catch (error) {
         if (!reading.signal.aborted) setPreviewError(error);
       }
     })();
@@ -209,29 +211,31 @@ export default function AddTextEditor({
     const size = placed.frame;
     let stale = false;
     const key = `${previewTime}:${size.width}x${size.height}`;
-    (async () => {
-      let picture = lastFrame.current?.key === key ? lastFrame.current.canvas : null;
-      if (!picture) {
-        picture = await opened.frameAt(previewTime, { width: size.width, height: size.height });
-        if (stale) {
-          releaseCanvas(picture);
-          return;
+    void (async () => {
+      try {
+        let picture = lastFrame.current?.key === key ? lastFrame.current.canvas : null;
+        if (!picture) {
+          picture = await opened.frameAt(previewTime, { width: size.width, height: size.height });
+          if (stale) {
+            releaseCanvas(picture);
+            return;
+          }
+          releaseCanvas(lastFrame.current?.canvas);
+          lastFrame.current = { key, canvas: picture };
         }
-        releaseCanvas(lastFrame.current?.canvas);
-        lastFrame.current = { key, canvas: picture };
+        target.width = size.width;
+        target.height = size.height;
+        const context = target.getContext('2d');
+        if (!context) return;
+        context.drawImage(picture, 0, 0, size.width, size.height);
+        const showing = onShow(placed.layouts, previewTime);
+        const images = captionImages.current;
+        if (images) drawOver(context, showing, images);
+        setShownAt({ time: previewTime, count: showing.length });
+      } catch (error) {
+        if (!stale) setPreviewError(error);
       }
-      target.width = size.width;
-      target.height = size.height;
-      const context = target.getContext('2d');
-      if (!context) return;
-      context.drawImage(picture, 0, 0, size.width, size.height);
-      const showing = onShow(placed.layouts, previewTime);
-      const images = captionImages.current;
-      if (images) drawOver(context, showing, images);
-      setShownAt({ time: previewTime, count: showing.length });
-    })().catch((error: unknown) => {
-      if (!stale) setPreviewError(error);
-    });
+    })();
     return () => {
       stale = true;
     };

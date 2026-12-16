@@ -305,7 +305,7 @@ function fromBinary(text: string): Uint8Array<ArrayBuffer> {
 }
 
 /** An EXIF text value: UTF-8 if it is valid UTF-8 (as phones write it), else Latin-1. */
-function readText(value: unknown): string {
+function readText(value: JsonValue | undefined): string {
   if (isNumber(value)) return String(value);
   if (!isString(value)) return '';
   let text: string;
@@ -392,7 +392,11 @@ export function toDms(value: number): [Rational, Rational, Rational] {
   ];
 }
 
-function fromDms(value: unknown, ref: unknown, negative: string): number | null {
+function fromDms(
+  value: JsonValue | undefined,
+  ref: JsonValue | undefined,
+  negative: string,
+): number | null {
   if (!Array.isArray(value) || value.length === 0) return null;
   let total = 0;
   for (let i = 0; i < Math.min(3, value.length); i += 1) {

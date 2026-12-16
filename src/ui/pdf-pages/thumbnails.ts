@@ -140,15 +140,19 @@ export function createThumbnails(options: {
         page.cleanup();
       }
     };
-    const done = work().catch((error: unknown) => {
-      if (stopped || isCancelled(error) || !cells.has(cell)) {
+    const done = (async () => {
+      try {
+        await work();
+      } catch (error) {
+        if (stopped || isCancelled(error) || !cells.has(cell)) {
+          release(cell);
+          return;
+        }
         release(cell);
-        return;
+        cell.dataset.thumb = 'failed';
+        options.onFailure?.(cell);
       }
-      release(cell);
-      cell.dataset.thumb = 'failed';
-      options.onFailure?.(cell);
-    });
+    })();
     return {
       done,
       cancel() {

@@ -175,14 +175,21 @@ export function Editor(props: EditorProps) {
   // The waveform is worked out after the track is on the page, a stretch at a time.
   useEffect(() => {
     const controller = new AbortController();
-    trackPeaks(props.track.audio, PEAK_BUCKETS, nextTurn, controller.signal).then(
-      (made) => {
-        if (!controller.signal.aborted) setPeaks(made);
-      },
-      (error: unknown) => {
+    void (async () => {
+      let made: Awaited<ReturnType<typeof trackPeaks>>;
+      try {
+        made = await trackPeaks(
+          props.track.audio,
+          PEAK_BUCKETS,
+          nextTurn,
+          controller.signal,
+        );
+      } catch (error) {
         if (!controller.signal.aborted && !isAbortError(error)) setError(error);
-      },
-    );
+        return;
+      }
+      if (!controller.signal.aborted) setPeaks(made);
+    })();
     return () => controller.abort();
   }, [props.track]);
 

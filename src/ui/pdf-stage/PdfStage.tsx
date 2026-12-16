@@ -153,7 +153,7 @@ export function PdfStage(props: PdfStageProps) {
     const controller = new AbortController();
     const timer = setTimeout(() => {
       const ratio = Math.min(MOST_DEVICE_PIXELS, window.devicePixelRatio || 1);
-      drawPage(
+      const drawing = drawPage(
         props.pdf,
         props.pageNumber,
         (size) => {
@@ -164,23 +164,27 @@ export function PdfStage(props: PdfStageProps) {
           return { width: across, height: across * aspect };
         },
         controller.signal,
-      ).then(
-        ({ canvas }) => {
-          const target = paper.current;
-          const context = target?.getContext('2d');
-          if (target && context && !controller.signal.aborted) {
-            target.width = canvas.width;
-            target.height = canvas.height;
-            context.drawImage(canvas, 0, 0);
-            setDrawn({ pdf: props.pdf, page: props.pageNumber });
-          }
-          releaseCanvas(canvas);
-        },
-        (error: unknown) => {
+      );
+      void (async () => {
+        let page: Awaited<typeof drawing>;
+        try {
+          page = await drawing;
+        } catch (error) {
           if (controller.signal.aborted || isAbortError(error)) return;
           latest.current.onError?.(error);
-        },
-      );
+          return;
+        }
+        const { canvas } = page;
+        const target = paper.current;
+        const context = target?.getContext('2d');
+        if (target && context && !controller.signal.aborted) {
+          target.width = canvas.width;
+          target.height = canvas.height;
+          context.drawImage(canvas, 0, 0);
+          setDrawn({ pdf: props.pdf, page: props.pageNumber });
+        }
+        releaseCanvas(canvas);
+      })();
       // A resize settles before the page is drawn again; a new page is drawn at once.
     }, 60);
     return () => {

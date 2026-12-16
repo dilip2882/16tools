@@ -184,18 +184,21 @@ export function Workbench({ request, dropzone, onSample }: WorkbenchProps) {
     const controller = new AbortController();
     const { signal } = controller;
     const { id, file } = request;
-    (file ? openFile(file, warnFile(file), signal) : makeSample()).then(
-      (made) => {
-        if (signal.aborted) return;
-        setPicture({ ...made, id });
-        setSettled(id);
-      },
-      (error: unknown) => {
+    const opening = file ? openFile(file, warnFile(file), signal) : makeSample();
+    void (async () => {
+      let made: Awaited<typeof opening>;
+      try {
+        made = await opening;
+      } catch (error) {
         if (signal.aborted || isAbortError(error)) return;
         setFailure({ of: id, error });
         setSettled(id);
-      },
-    );
+        return;
+      }
+      if (signal.aborted) return;
+      setPicture({ ...made, id });
+      setSettled(id);
+    })();
     return () => controller.abort();
   }, [request, refusal, warnFile]);
 

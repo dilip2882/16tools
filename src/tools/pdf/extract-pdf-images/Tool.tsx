@@ -52,7 +52,8 @@ function resolveImage(
     signal.addEventListener('abort', onAbort, { once: true });
     store.get(
       id,
-      (value: unknown) => finish(isDecodedImage(value) ? value : null),
+      (value: DecodedImage | ImageBitmap | null | undefined) =>
+        finish(isDecodedImage(value) ? value : null),
       () => finish(null),
     );
   });

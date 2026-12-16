@@ -38,30 +38,32 @@ export function loadFont(id: FontId): Promise<BannerFont> {
   let pending = loaded.get(id);
   if (!pending) {
     pending = (async (): Promise<BannerFont> => {
-      const [figlet, source] = await Promise.all([loadFiglet(), FONTS[id].load()]);
-      const metadata = figlet.parseFont(id, source.default);
-      const glyphs = figlet.figFonts[id];
-      const hardBlank = metadata.hardBlank ?? '$';
-      const height = metadata.height ?? 1;
-      return {
-        height,
-        hasGlyph: (codePoint) => glyphHasInk(glyphs?.[codePoint], hardBlank),
-        draw: (line, layout, width) => {
-          const textOptions: NonNullable<Parameters<typeof figlet.textSync>[1]> = {
-            font: id,
-            horizontalLayout: HORIZONTAL[layout],
-          };
-          if (width !== undefined) {
-            textOptions.width = width;
-            textOptions.whitespaceBreak = true;
-          }
-          return figlet.textSync(line, textOptions);
-        },
-      };
-    })().catch((error: unknown) => {
-      loaded.delete(id);
-      throw new ToolError(s.fontFailed, { cause: error });
-    });
+      try {
+        const [figlet, source] = await Promise.all([loadFiglet(), FONTS[id].load()]);
+        const metadata = figlet.parseFont(id, source.default);
+        const glyphs = figlet.figFonts[id];
+        const hardBlank = metadata.hardBlank ?? '$';
+        const height = metadata.height ?? 1;
+        return {
+          height,
+          hasGlyph: (codePoint) => glyphHasInk(glyphs?.[codePoint], hardBlank),
+          draw: (line, layout, width) => {
+            const textOptions: NonNullable<Parameters<typeof figlet.textSync>[1]> = {
+              font: id,
+              horizontalLayout: HORIZONTAL[layout],
+            };
+            if (width !== undefined) {
+              textOptions.width = width;
+              textOptions.whitespaceBreak = true;
+            }
+            return figlet.textSync(line, textOptions);
+          },
+        };
+      } catch (error) {
+        loaded.delete(id);
+        throw new ToolError(s.fontFailed, { cause: error });
+      }
+    })();
     loaded.set(id, pending);
   }
   return pending;

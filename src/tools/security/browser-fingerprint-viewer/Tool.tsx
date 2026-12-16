@@ -16,20 +16,19 @@ export default function BrowserFingerprintViewer() {
 
   const settle = (work: Promise<ReadoutData>) => {
     const token = ++runToken.current;
-    work
-      .then((value) => {
+    void (async () => {
+      try {
+        const value = await work;
         if (!mounted.current || runToken.current !== token) return;
         setReadout(value);
         setError(null);
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         if (!mounted.current || runToken.current !== token) return;
         setError(error);
-      })
-      .finally(() => {
-        if (!mounted.current || runToken.current !== token) return;
-        setBusy(false);
-      });
+      } finally {
+        if (mounted.current && runToken.current === token) setBusy(false);
+      }
+    })();
   };
 
   const readOnMount = useEffectEvent(() => settle(collectSignals().then(fingerprintReadout)));

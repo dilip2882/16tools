@@ -65,15 +65,17 @@ export default function VideoLooperEditor({ initialFile }: { initialFile: File }
   useEffect(() => {
     if (!file) return;
     const reading = new AbortController();
-    (async () => {
-      const facts = await inspectVideo(file, { signal: reading.signal });
-      const caps = await videoCapabilities(file, facts, makeRequest({ boomerang: true }), {
-        signal: reading.signal,
-      }).catch(() => NO_CAPABILITIES);
-      if (!reading.signal.aborted) setLoaded({ facts, caps });
-    })().catch((error: unknown) => {
-      if (!reading.signal.aborted) setLoadError(error);
-    });
+    void (async () => {
+      try {
+        const facts = await inspectVideo(file, { signal: reading.signal });
+        const caps = await videoCapabilities(file, facts, makeRequest({ boomerang: true }), {
+          signal: reading.signal,
+        }).catch(() => NO_CAPABILITIES);
+        if (!reading.signal.aborted) setLoaded({ facts, caps });
+      } catch (error) {
+        if (!reading.signal.aborted) setLoadError(error);
+      }
+    })();
     return () => {
       reading.abort();
       controller.current?.abort();

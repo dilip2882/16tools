@@ -108,18 +108,19 @@ export default function PosterSplitter() {
     if (!file) return;
     const reading = new AbortController();
     let opened: DecodedImage | null = null;
-    decodeImage(file, { signal: reading.signal })
-      .then((decoded) => {
+    void (async () => {
+      try {
+        const decoded = await decodeImage(file, { signal: reading.signal });
         if (reading.signal.aborted) {
           decoded.close();
           return;
         }
         opened = decoded;
         setImage(decoded);
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         if (!reading.signal.aborted) setLoadError(error);
-      });
+      }
+    })();
     return () => {
       reading.abort();
       controller.current?.abort();

@@ -93,15 +93,16 @@ export default function TextToPdf() {
     (target) => {
       if (!built) return;
       const abort = new AbortController();
-      void import('./preview')
-        .then(({ drawFirstPage }) =>
-          abort.signal.aborted
-            ? undefined
-            : drawFirstPage(built.bytes, target, PREVIEW_WIDTH, abort.signal),
-        )
-        .catch((error: unknown) => {
+      void (async () => {
+        try {
+          const { drawFirstPage } = await import('./preview');
+          if (!abort.signal.aborted) {
+            await drawFirstPage(built.bytes, target, PREVIEW_WIDTH, abort.signal);
+          }
+        } catch (error) {
           if (!abort.signal.aborted && !isAbortError(error)) setPreviewFailed(built);
-        });
+        }
+      })();
       return () => {
         abort.abort();
         releaseCanvas(target);

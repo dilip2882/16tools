@@ -46,10 +46,15 @@ const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest(
 const options = { trackers: true };
 
 async function rejects(bytes: Uint8Array, message: string) {
-  const error = await parseTorrent(bytes).catch((error: unknown) => error);
-  expect(error).toBeInstanceOf(ToolError);
-  if (!(error instanceof ToolError)) throw error;
-  expect(error.message).toBe(message);
+  let thrown: unknown;
+  try {
+    thrown = await parseTorrent(bytes);
+  } catch (error) {
+    thrown = error;
+  }
+  expect(thrown).toBeInstanceOf(ToolError);
+  if (!(thrown instanceof ToolError)) throw thrown;
+  expect(thrown.message).toBe(message);
 }
 
 describe('decodeBencode', () => {

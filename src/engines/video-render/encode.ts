@@ -183,7 +183,13 @@ async function encodeSound(
         audio.close();
       }
     }
-    if (!failure) await encoder.flush().catch((error: unknown) => fail(error));
+    if (!failure) {
+      try {
+        await encoder.flush();
+      } catch (error) {
+        fail(error);
+      }
+    }
   } finally {
     signal?.removeEventListener('abort', onExternalAbort);
     if (encoder && encoder.state !== 'closed') encoder.close();
@@ -361,7 +367,13 @@ export async function encodeVideoFile(job: EncodeJob): Promise<Uint8Array[]> {
       }
       job.onProgress?.((index + 1) / job.frames);
     }
-    if (!failure) await encoder.flush().catch((error: unknown) => fail(error));
+    if (!failure) {
+      try {
+        await encoder.flush();
+      } catch (error) {
+        fail(error);
+      }
+    }
   } finally {
     signal?.removeEventListener('abort', onExternalAbort);
     if (encoder && encoder.state !== 'closed') encoder.close();

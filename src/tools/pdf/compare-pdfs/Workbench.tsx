@@ -232,21 +232,22 @@ export default function Workbench({
   useEffect(() => {
     if (!texts) return;
     const controller = new AbortController();
-    textWorker
-      .run(
-        (api) => api.compareTexts(texts.a, texts.b, { ignoreCase, ignoreWhitespace }),
-        controller.signal,
-      )
-      .then(
-        (result) => {
-          if (controller.signal.aborted) return;
-          setText(result);
-          setTextError(null);
-        },
-        (error: unknown) => {
-          if (!controller.signal.aborted && !isAbortError(error)) setTextError(error);
-        },
-      );
+    const compared = textWorker.run(
+      (api) => api.compareTexts(texts.a, texts.b, { ignoreCase, ignoreWhitespace }),
+      controller.signal,
+    );
+    void (async () => {
+      let result: TextComparison;
+      try {
+        result = await compared;
+      } catch (error) {
+        if (!controller.signal.aborted && !isAbortError(error)) setTextError(error);
+        return;
+      }
+      if (controller.signal.aborted) return;
+      setText(result);
+      setTextError(null);
+    })();
     return () => controller.abort();
   }, [texts, ignoreCase, ignoreWhitespace]);
 

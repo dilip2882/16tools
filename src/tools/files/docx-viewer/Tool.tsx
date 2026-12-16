@@ -120,12 +120,17 @@ export default function DocxViewer() {
     controller.current = next;
     const signal = next.signal;
     const layout: Options = { pageBreaks, headersFooters, notes, zoom: 'fit' };
-    renderDocx(opened.unpacked.bytes, layout, {
-      signal,
-      progress: (label) => setWork({ label, fraction: null }),
-      labels: { reading: s.reading, layingOut: s.layingOut, failed: s.renderFailed(opened.name) },
-    })
-      .then(({ nodes, report }) => {
+    void (async () => {
+      try {
+        const { nodes, report } = await renderDocx(opened.unpacked.bytes, layout, {
+          signal,
+          progress: (label) => setWork({ label, fraction: null }),
+          labels: {
+            reading: s.reading,
+            layingOut: s.layingOut,
+            failed: s.renderFailed(opened.name),
+          },
+        });
         if (signal.aborted) return;
         const first = nodes
           .flatMap((node) =>
@@ -142,8 +147,10 @@ export default function DocxViewer() {
             : undefined,
         });
         setWork(null);
-      })
-      .catch((error: unknown) => fail(error, signal));
+      } catch (error) {
+        fail(error, signal);
+      }
+    })();
   }, [opened, pageBreaks, headersFooters, notes]);
 
   // Puts the laid-out pages in the page, measures them for "fit width", and keeps print to them.

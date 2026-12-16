@@ -161,17 +161,30 @@ export function createWorkerClient<T>(
             fail(asError(error));
             return;
           }
-          pending.then(
-            (value) => finish(() => resolve(value)),
-            (error: unknown) => fail(asError(error)),
-          );
+          void (async () => {
+            let value: R;
+            try {
+              value = await pending;
+            } catch (error) {
+              fail(asError(error));
+              return;
+            }
+            finish(() => resolve(value));
+          })();
         };
         const comlink = comlinkNow();
         if (comlink) send(comlink);
         else {
-          loadComlink().then(send, (error: unknown) =>
-            fail(new ToolError(s.notLoaded, { detail: s.notLoadedDetail, cause: error })),
-          );
+          void (async () => {
+            let loaded: NonNullable<ReturnType<typeof comlinkNow>>;
+            try {
+              loaded = await loadComlink();
+            } catch (error) {
+              fail(new ToolError(s.notLoaded, { detail: s.notLoadedDetail, cause: error }));
+              return;
+            }
+            send(loaded);
+          })();
         }
       });
     },

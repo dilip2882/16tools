@@ -43,12 +43,14 @@ let routeList: Promise<RouteTool[]> | null = null;
 /** The tools list, imported once per visit. A failed load is not remembered. */
 function loadRoutes(): Promise<RouteTool[]> {
   routeList ??= (async () => {
-    const { default: routes } = await import('@/catalog/file-routes.json');
-    return routes;
-  })().catch((error: unknown) => {
-    routeList = null;
-    throw error;
-  });
+    try {
+      const { default: routes } = await import('@/catalog/file-routes.json');
+      return routes;
+    } catch (error) {
+      routeList = null;
+      throw error;
+    }
+  })();
   return routeList;
 }
 

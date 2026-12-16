@@ -369,10 +369,15 @@ async function inspect(bytes: Uint8Array) {
 }
 
 async function failure(bytes: Uint8Array): Promise<ToolError> {
-  const error = await inspect(bytes).catch((error: unknown) => error);
-  expect(error).toBeInstanceOf(ToolError);
-  if (!(error instanceof ToolError)) throw error;
-  return error;
+  let thrown: unknown;
+  try {
+    thrown = await inspect(bytes);
+  } catch (error) {
+    thrown = error;
+  }
+  expect(thrown).toBeInstanceOf(ToolError);
+  if (!(thrown instanceof ToolError)) throw thrown;
+  return thrown;
 }
 
 describe('binary XML', () => {
@@ -542,13 +547,18 @@ describe('review probes', () => {
     expect(patched).toBe(true);
     let largest = 0;
     const reader = bytesReader(apk);
-    const error = await inspectApk(async (offset, length) => {
-      largest = Math.max(largest, length);
-      return reader(offset, length);
-    }, apk.length).catch((error: unknown) => error);
-    expect(error).toBeInstanceOf(ToolError);
-    if (!(error instanceof ToolError)) throw error;
-    expect(error.message).toBe(s.badEntry('AndroidManifest.xml'));
+    let thrown: unknown;
+    try {
+      thrown = await inspectApk(async (offset, length) => {
+        largest = Math.max(largest, length);
+        return reader(offset, length);
+      }, apk.length);
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(ToolError);
+    if (!(thrown instanceof ToolError)) throw thrown;
+    expect(thrown.message).toBe(s.badEntry('AndroidManifest.xml'));
     expect(largest).toBeLessThan(1024 * 1024);
   });
 

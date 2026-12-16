@@ -1,3 +1,4 @@
+import type { Font } from '@pdf-lib/fontkit';
 import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
 import type { JsonValue } from '@/lib/json-value';
@@ -91,13 +92,13 @@ export function detectFormat(bytes: Uint8Array): FontFormat {
   throw new ToolError(s.unknownFormat);
 }
 
-const finite = (value: unknown): number =>
+const finite = (value: JsonValue | undefined): number =>
   isFiniteNumber(value) ? value : 0;
 
 
 /** The English entry of a name record, or the first entry in any language. */
-function pickName(record: unknown): string | null {
-  if (!isObject(record)) return null;
+function pickName(record: JsonValue | undefined): string | null {
+  if (!isObject<Record<string, JsonValue>>(record)) return null;
   const entries = record;
   const english = entries.en;
   const value =
@@ -110,7 +111,7 @@ function pickName(record: unknown): string | null {
   return clean.length > MAX_NAME_LENGTH ? `${clean.slice(0, MAX_NAME_LENGTH)}…` : clean;
 }
 
-function read(object: unknown, key: string): JsonValue | undefined {
+function read(object: JsonValue | Font | undefined, key: string): JsonValue | undefined {
   if (!isObject<Record<string, JsonValue>>(object)) return undefined;
   try {
     return object[key];
@@ -124,7 +125,7 @@ function read(object: unknown, key: string): JsonValue | undefined {
 export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
   const format = detectFormat(bytes);
   const fontkit = (await import('@pdf-lib/fontkit')).default;
-  let font: unknown;
+  let font: Font;
   try {
     font = fontkit.create(bytes);
   } catch (error) {
@@ -163,7 +164,7 @@ export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
 
   const rawAxes = read(font, 'variationAxes');
   const axes: FontAxis[] = [];
-  if (isObject(rawAxes)) {
+  if (isObject<Record<string, JsonValue>>(rawAxes)) {
     for (const [tag, axis] of Object.entries(rawAxes)) {
       const name = read(axis, 'name');
       axes.push({
@@ -207,9 +208,9 @@ export async function inspectFont(bytes: Uint8Array): Promise<FontReport> {
 }
 
 /** fontkit decodes fsType either as a number or as an object of named flags. */
-function fsTypeBits(value: unknown): number | null {
+function fsTypeBits(value: JsonValue | undefined): number | null {
   if (isNumber(value)) return value;
-  if (!isObject(value)) return null;
+  if (!isObject<Record<string, JsonValue>>(value)) return null;
   const flag = (key: string) => read(value, key) === true;
   return (
     (flag('noEmbedding') ? 0x2 : 0) |

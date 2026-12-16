@@ -91,16 +91,18 @@ export default function VideoToGif() {
     if (!file) return;
     const opening = new AbortController();
     let opened: OpenedVideo | null = null;
-    openVideo(file, { signal: opening.signal }).then(
-      (result) => {
-        opened = result;
-        if (opening.signal.aborted) result.close();
-        else setVideo(result);
-      },
-      (error: unknown) => {
+    void (async () => {
+      let result: OpenedVideo;
+      try {
+        result = await openVideo(file, { signal: opening.signal });
+      } catch (error) {
         if (!opening.signal.aborted) setOpenError(error);
-      },
-    );
+        return;
+      }
+      opened = result;
+      if (opening.signal.aborted) result.close();
+      else setVideo(result);
+    })();
     return () => {
       opening.abort();
       opened?.close();
@@ -124,21 +126,22 @@ export default function VideoToGif() {
     if (!video || !size || working) return;
     const seek = new AbortController();
     const timer = setTimeout(() => {
-      video.seek(position, seek.signal).then(
-        () => {
-          const canvas = preview.current;
-          if (seek.signal.aborted || !canvas) return;
-          if (canvas.width !== size.width) canvas.width = size.width;
-          if (canvas.height !== size.height) canvas.height = size.height;
-          const context = canvas.getContext('2d');
-          if (!context) return;
-          video.draw(context, 0, 0, canvas.width, canvas.height);
-          setPreviewError(null);
-        },
-        (error: unknown) => {
+      void (async () => {
+        try {
+          await video.seek(position, seek.signal);
+        } catch (error) {
           if (!seek.signal.aborted && !isAbortError(error)) setPreviewError(error);
-        },
-      );
+          return;
+        }
+        const canvas = preview.current;
+        if (seek.signal.aborted || !canvas) return;
+        if (canvas.width !== size.width) canvas.width = size.width;
+        if (canvas.height !== size.height) canvas.height = size.height;
+        const context = canvas.getContext('2d');
+        if (!context) return;
+        video.draw(context, 0, 0, canvas.width, canvas.height);
+        setPreviewError(null);
+      })();
     }, 60);
     return () => {
       seek.abort();

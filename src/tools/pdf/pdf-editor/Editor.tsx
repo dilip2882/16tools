@@ -115,18 +115,21 @@ const fontReader = createWorkerClient<EditWorkerApi>(
 let fontTable: Promise<FontTable> | null = null;
 /** The standard fonts' measures, read once for the life of the page. */
 function loadFonts(): Promise<FontTable> {
-  fontTable ??= fontReader
-    .run((api) => api.fonts())
-    .then(
-      (table) => table,
-      (error: unknown) => {
-        // Forgotten, so the next document asks again.
-        fontTable = null;
-        throw error;
-      },
-    )
-    .finally(() => fontReader.terminate());
-  return fontTable;
+  if (fontTable) return fontTable;
+  const pending = fontReader.run((api) => api.fonts());
+  const started = (async () => {
+    try {
+      return await pending;
+    } catch (error) {
+      // Forgotten, so the next document asks again.
+      fontTable = null;
+      throw error;
+    } finally {
+      fontReader.terminate();
+    }
+  })();
+  fontTable = started;
+  return started;
 }
 
 /** The resolution a protected file's pages are drawn at when they must be saved as pictures. */

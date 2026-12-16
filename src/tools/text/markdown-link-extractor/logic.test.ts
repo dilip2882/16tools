@@ -131,7 +131,12 @@ describe('extractLinks', () => {
 
   it('copes with deep nesting', async () => {
     const md = `${'> '.repeat(3000)}[deep](/d)\n`;
-    const result = await extractLinks(md).catch((error: unknown) => error);
+    let result: unknown;
+    try {
+      result = await extractLinks(md);
+    } catch (error) {
+      result = error;
+    }
     if (result instanceof ToolError) {
       expect(result.message).toBe(s.couldNotRead);
       expect(result.detail).toBe(s.tooDeep);

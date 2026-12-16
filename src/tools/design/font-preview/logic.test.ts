@@ -227,10 +227,12 @@ describe('hostile and boundary input', () => {
 
   it('reads a font cut short after its tables are listed without crashing outside a ToolError', async () => {
     const half = regularTtf.slice(0, regularTtf.length >> 1);
-    const outcome = await inspectFont(half).then(
-      (report) => report.format,
-      (error: unknown) => (error instanceof Error ? error.constructor.name : 'other'),
-    );
+    let outcome: string;
+    try {
+      outcome = (await inspectFont(half)).format;
+    } catch (error) {
+      outcome = error instanceof Error ? error.constructor.name : 'other';
+    }
     expect(['ttf', 'ToolError']).toContain(outcome);
   });
 

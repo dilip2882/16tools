@@ -61,14 +61,15 @@ export default function GifSpeedChanger() {
   useEffect(() => {
     if (!file) return;
     let current = true;
-    readBytes(file)
-      .then((bytes) => {
+    void (async () => {
+      try {
+        const bytes = await readBytes(file);
         const gif = openGif(bytes);
         if (current) setLoaded({ bytes, gif });
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         if (current) setLoadError(error);
-      });
+      }
+    })();
     return () => {
       current = false;
       controller.current?.abort();

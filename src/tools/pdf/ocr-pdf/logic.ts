@@ -7,10 +7,11 @@ import {
   type Box,
   type InvisibleWord,
 } from '@/engines/pdf-text-overlay';
-import type { PDFDict as PdfDict, PDFDocument } from 'pdf-lib';
+import type { PDFDict as PdfDict, PDFDocument, PDFObject } from 'pdf-lib';
 import { ToolError } from '@/lib/errors';
 import { MAX_CANVAS_SIDE } from '@/lib/files';
 import { formatNumber } from '@/lib/format';
+import type { JsonValue } from '@/lib/json-value';
 import type { Readout, ReadoutSection } from '@/lib/readout';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
@@ -149,13 +150,13 @@ export function pageView(view: readonly number[], rotate: number, drawnWidth: nu
   return { box, rotation, scale: drawnWidth / viewSize(box, rotation).width };
 }
 
-function list(value: unknown): unknown[] {
+function list(value: JsonValue | undefined): JsonValue[] {
   return Array.isArray(value) ? value : [];
 }
 
 /** A box from the recogniser, inside the image, or null when it is unusable or wholly outside. */
-export function readBox(value: unknown, image: ImageSize): PixelBox | null {
-  if (!isObject(value)) return null;
+export function readBox(value: JsonValue | undefined, image: ImageSize): PixelBox | null {
+  if (!isObject<Record<string, JsonValue>>(value)) return null;
   const { x0, y0, x1, y1 } = value;
   if (!isFiniteNumber(x0) || !isFiniteNumber(y0) || !isFiniteNumber(x1) || !isFiniteNumber(y1)) {
     return null;
@@ -169,8 +170,8 @@ export function readBox(value: unknown, image: ImageSize): PixelBox | null {
   return box.x1 > box.x0 && box.y1 > box.y0 ? box : null;
 }
 
-function readBaseline(value: unknown): PixelBox | null {
-  if (!isObject(value)) return null;
+function readBaseline(value: JsonValue | undefined): PixelBox | null {
+  if (!isObject<Record<string, JsonValue>>(value)) return null;
   const { x0, y0, x1, y1 } = value;
   if (!isFiniteNumber(x0) || !isFiniteNumber(y0) || !isFiniteNumber(x1) || !isFiniteNumber(y1)) {
     return null;
@@ -195,20 +196,20 @@ function union(boxes: readonly PixelBox[]): PixelBox {
  * or wholly outside it. Text is kept in the order the recogniser gave it,
  * right-to-left words included.
  */
-export function readRecognition(data: unknown, image: ImageSize): OcrLine[] {
+export function readRecognition<T>(data: T, image: ImageSize): OcrLine[] {
   const lines: OcrLine[] = [];
   let count = 0;
-  if (!isObject(data)) return lines;
+  if (!isObject<Record<string, JsonValue>>(data)) return lines;
   for (const block of list(data.blocks)) {
-    if (!isObject(block)) continue;
+    if (!isObject<Record<string, JsonValue>>(block)) continue;
     for (const paragraph of list(block.paragraphs)) {
-      if (!isObject(paragraph)) continue;
+      if (!isObject<Record<string, JsonValue>>(paragraph)) continue;
       for (const line of list(paragraph.lines)) {
-        if (!isObject(line)) continue;
+        if (!isObject<Record<string, JsonValue>>(line)) continue;
         const words: OcrWord[] = [];
         for (const word of list(line.words)) {
           if (count >= MAX_WORDS_PER_PAGE) break;
-          if (!isObject(word) || !isString(word.text)) continue;
+          if (!isObject<Record<string, JsonValue>>(word) || !isString(word.text)) continue;
           // Bidirectional marks and zero-width characters say nothing a search needs.
           const text = cleanStampText(word.text.replaceAll(/\p{Cf}/gu, ''));
           const box = readBox(word.bbox, image);
@@ -349,8 +350,9 @@ export async function hasSignatures(document: PDFDocument): Promise<boolean> {
   const form = context.lookup(document.catalog.get(key(code`AcroForm`)));
   if (!(form instanceof PDFDict)) return false;
   const seen = new Set<PdfDict>();
-  const pending: { node: unknown; type: unknown; depth: number }[] = [];
-  const queue = (list: unknown, type: unknown, depth: number) => {
+  const pending: { node: PDFObject | undefined; type: PDFObject | undefined; depth: number }[] =
+    [];
+  const queue = (list: PDFObject | undefined, type: PDFObject | undefined, depth: number) => {
     if (!(list instanceof PDFObject)) return;
     const array = context.lookup(list);
     if (!(array instanceof PDFArray) || depth > MAX_FIELD_DEPTH) return;

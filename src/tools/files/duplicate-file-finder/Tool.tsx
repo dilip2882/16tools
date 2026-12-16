@@ -109,8 +109,9 @@ export default function DuplicateFileFinder() {
     walkController.current = controller;
     setWalking(true);
     setWalkError(false);
-    walkEntries(entries, controller.signal)
-      .then((found) => {
+    void (async () => {
+      try {
+        const found = await walkEntries(entries, controller.signal);
         if (
           walkController.current !== controller ||
           controller.signal.aborted ||
@@ -119,8 +120,7 @@ export default function DuplicateFileFinder() {
           return;
         }
         add(found);
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         if (
           walkController.current !== controller ||
           controller.signal.aborted ||
@@ -130,13 +130,13 @@ export default function DuplicateFileFinder() {
           return;
         }
         setWalkError(true);
-      })
-      .finally(() => {
+      } finally {
         if (walkController.current === controller) {
           walkController.current = null;
           if (mounted.current) setWalking(false);
         }
-      });
+      }
+    })();
   }
 
   const job = { items, values };

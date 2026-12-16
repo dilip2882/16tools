@@ -575,10 +575,16 @@ describe('a whole join, as the page runs it', () => {
   });
 
   it('refuses clips that differ where nothing can re-encode them, in words', async () => {
-    const refused = await run([
+    const clips = [
       await clipBytes({ frames: 30 }),
       await clipBytes({ frames: 30, width: 320, height: 240 }),
-    ]).catch((error: unknown) => wordRefusal(error));
+    ];
+    let refused: unknown;
+    try {
+      refused = await run(clips);
+    } catch (error) {
+      refused = wordRefusal(error);
+    }
     expect(refused).toMatchObject({
       name: 'ToolError',
       message:

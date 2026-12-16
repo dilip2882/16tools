@@ -5,6 +5,7 @@
  */
 import { ToolError } from '@/lib/errors';
 import { baseName, replaceExtension } from '@/lib/files';
+import type { JsonValue } from '@/lib/json-value';
 import { code } from '@/lib/strings';
 import { cleanText, pageList, type DocumentModel, type ParagraphBlock } from './structure';
 import { s } from './strings';
@@ -58,12 +59,12 @@ export function compose(outer: Matrix, inner: Matrix): Matrix {
 }
 
 
-function isArrayLike(value: unknown): value is ArrayLike<unknown> {
+function isArrayLike<T>(value: T): value is T & ArrayLike<JsonValue> {
   if (!isObject(value) || !('length' in value)) return false;
   return isNumber(value.length);
 }
 
-function asMatrix(value: unknown): Matrix | null {
+function asMatrix<T>(value: T): Matrix | null {
   if (!isArrayLike(value) || value.length !== 6) return null;
   const numbers: number[] = [];
   for (let index = 0; index < 6; index += 1) {
@@ -103,10 +104,10 @@ export function unitSquareBox(m: Matrix): Box {
  * page with its text drawn turned and a rotation applied when it is shown;
  * read as stored, all of its text would look like one margin note.
  */
-export function textQuarterTurns(items: readonly unknown[]): number {
+export function textQuarterTurns<T>(items: readonly T[]): number {
   const weights = [0, 0, 0, 0];
   for (const item of items) {
-    if (!isObject(item)) continue;
+    if (!isObject<Record<string, JsonValue>>(item)) continue;
     const str = item.str;
     const matrix = asMatrix(item.transform);
     if (!isString(str) || !matrix) continue;
@@ -178,9 +179,9 @@ export type ImageDraw =
  * transparency groups. Unbalanced restores are ignored; at most `limit`
  * images are returned.
  */
-export function findImageDraws(
+export function findImageDraws<T>(
   fnArray: ArrayLike<number>,
-  argsArray: ArrayLike<unknown>,
+  argsArray: ArrayLike<T>,
   ops: OpCodes,
   limit = MAX_IMAGES,
 ): ImageDraw[] {
@@ -217,7 +218,7 @@ export function findImageDraws(
         break;
       case ops.beginGroup: {
         const group = list[0];
-        push(isObject(group) ? asMatrix(group.matrix) : null);
+        push(isObject<Record<string, JsonValue>>(group) ? asMatrix(group.matrix) : null);
         break;
       }
       case ops.paintImageXObject:

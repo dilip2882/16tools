@@ -851,14 +851,15 @@ describe('what the page says', () => {
       expect(copy).toMatch(/Chinese/);
     }
     const book = await readBook(utf8('Name\nمريم\n'), 'names.csv');
-    const error = await convertBook(book, 'names.csv', opts(), { loadFont }).then(
-      (): FailureDetail => ({}),
-      (error: unknown): FailureDetail => {
-        if (!isToolError(error)) throw error;
-        return { detail: error.detail };
-      },
-    );
-    expect(error.detail).toMatch(/delete or replace that text/);
+    let failure: FailureDetail;
+    try {
+      await convertBook(book, 'names.csv', opts(), { loadFont });
+      failure = {};
+    } catch (error) {
+      if (!isToolError(error)) throw error;
+      failure = { detail: error.detail };
+    }
+    expect(failure.detail).toMatch(/delete or replace that text/);
   });
 });
 

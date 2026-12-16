@@ -189,13 +189,14 @@ export default function ShortVideoSafeZones() {
     const video = frame?.video;
     if (!video) return;
     const controller = new AbortController();
-    seekVideo(video.video, settledTime, controller.signal)
-      .then(() => {
+    void (async () => {
+      try {
+        await seekVideo(video.video, settledTime, controller.signal);
         if (!controller.signal.aborted) setDrawn((n) => n + 1);
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         if (!controller.signal.aborted) setError(error);
-      });
+      }
+    })();
     return () => controller.abort();
   }, [frame, settledTime]);
 

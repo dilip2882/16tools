@@ -171,20 +171,20 @@ export function SignaturePanel({
   useEffect(() => {
     if (!source) return;
     const controller = new AbortController();
-    uploadedPicture(source, values.removeBackground, controller.signal)
-      .then((picture) => {
+    void (async () => {
+      try {
+        const picture = await uploadedPicture(source, values.removeBackground, controller.signal);
         if (controller.signal.aborted) return;
         setUploaded({ picture, blob: bytesToBlob(picture.png, 'image/png') });
         setProblem(null);
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         if (controller.signal.aborted || isAbortError(error)) return;
         setUploaded(null);
         setProblem(error);
-      })
-      .finally(() => {
+      } finally {
         if (!controller.signal.aborted) setReading(false);
-      });
+      }
+    })();
     return () => controller.abort();
   }, [source, values.removeBackground]);
 

@@ -192,14 +192,16 @@ export function Workbench({ request }: { request: JoinRequest }) {
     // cancelling would stop the worker under a clip that is being read.
     let stale = false;
     const { key, files, clips, request: asked } = joinable;
-    prepareConcat(files, clips, asked, { signal: life.current?.signal }).then(
-      (plan) => {
-        if (!stale) setPlanned({ key, plan });
-      },
-      (error: unknown) => {
+    void (async () => {
+      let plan: Awaited<ReturnType<typeof prepareConcat>>;
+      try {
+        plan = await prepareConcat(files, clips, asked, { signal: life.current?.signal });
+      } catch (error) {
         if (!stale && !isAbortError(error)) setPlanned({ key, error });
-      },
-    );
+        return;
+      }
+      if (!stale) setPlanned({ key, plan });
+    })();
     return () => {
       stale = true;
     };

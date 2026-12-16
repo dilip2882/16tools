@@ -1,6 +1,6 @@
 import { quoteShell, splitCommand } from '@/engines/curl-command';
 import { ToolError } from '@/lib/errors';
-import type { JsonValue } from '@/lib/json-value';
+import { isJsonValue, type JsonValue } from '@/lib/json-value';
 import { lazyLib } from '@/lib/lazy';
 import { code } from '@/lib/strings';
 import { s } from './strings';
@@ -13,21 +13,21 @@ export const MAX_YAML_DEPTH = 100;
 type Record_ = Record<string, JsonValue>;
 
 
-function text(value: unknown): string | undefined {
+function text(value: JsonValue | undefined): string | undefined {
   if (isString(value)) return value;
   if (isNumber(value) || isBoolean(value)) return String(value);
   return undefined;
 }
 
-function texts(value: unknown): string[] {
+function texts(value: JsonValue | undefined): string[] {
   if (Array.isArray(value)) return value.map(text).filter((item) => item !== undefined);
   const single = text(value);
   return single === undefined ? [] : [single];
 }
 
 /** Compose writes many settings as either a list of "k=v" or a mapping; docker run wants "k=v". */
-function pairs(value: unknown, separator: string): string[] {
-  if (isRecord(value)) {
+function pairs(value: JsonValue | undefined, separator: string): string[] {
+  if (isRecord<Record<string, JsonValue>>(value)) {
     return Object.entries(value).map(([key, item]) =>
       item === null || item === undefined ? key : `${key}${separator}${text(item) ?? ''}`,
     );
@@ -35,8 +35,8 @@ function pairs(value: unknown, separator: string): string[] {
   return texts(value);
 }
 
-function portSpec(value: unknown): string | undefined {
-  if (!isRecord(value)) return text(value);
+function portSpec(value: JsonValue | undefined): string | undefined {
+  if (!isRecord<Record<string, JsonValue>>(value)) return text(value);
   const target = text(value.target);
   if (target === undefined) return undefined;
   const published = text(value.published);
@@ -76,7 +76,7 @@ export function durationSeconds(value: string): number | undefined {
 }
 
 /** The words a Compose command or entrypoint stands for: a list as it is, a string split as a shell would. */
-function words(value: unknown): string[] {
+function words(value: JsonValue | undefined): string[] {
   if (Array.isArray(value)) return texts(value);
   const single = text(value);
   return single === undefined ? [] : splitCommand(single).words;
@@ -100,14 +100,14 @@ function serviceToRun(
   const image = text(service.image);
   if (image === undefined) throw new ToolError(s.noImageFor(name));
   const options: Option[] = [[code`-d`]];
-  const add = (option: string, value?: unknown) => {
+  const add = (option: string, value?: JsonValue) => {
     const item = text(value);
     if (item !== undefined) options.push([option, item]);
   };
   const addAll = (option: string, values: string[]) => {
     for (const value of values) options.push([option, value]);
   };
-  const flagIf = (option: string, value: unknown) => {
+  const flagIf = (option: string, value: JsonValue | undefined) => {
     if (value === true) options.push([option]);
   };
 
@@ -165,13 +165,13 @@ function serviceToRun(
   addAll(code`--volumes-from`, texts(service.volumes_from));
   addAll(code`--sysctl`, pairs(service.sysctls, '='));
   addAll(code`--storage-opt`, pairs(service.storage_opt, '='));
-  if (isRecord(service.logging)) {
+  if (isRecord<Record<string, JsonValue>>(service.logging)) {
     add(code`--log-driver`, service.logging.driver);
     addAll(code`--log-opt`, pairs(service.logging.options, '='));
   }
-  if (isRecord(service.ulimits)) {
+  if (isRecord<Record<string, JsonValue>>(service.ulimits)) {
     for (const [limit, value] of Object.entries(service.ulimits)) {
-      if (isRecord(value)) {
+      if (isRecord<Record<string, JsonValue>>(value)) {
         options.push([
           code`--ulimit`,
           `${limit}=${text(value.soft) ?? ''}:${text(value.hard) ?? ''}`,
@@ -198,7 +198,7 @@ function serviceToRun(
     if (seconds === undefined) notes.push(s.durationNote(name, grace));
     else options.push([code`--stop-timeout`, String(seconds)]);
   }
-  if (isRecord(service.healthcheck)) {
+  if (isRecord<Record<string, JsonValue>>(service.healthcheck)) {
     const check = service.healthcheck;
     const test = check.test;
     if (check.disable === true || (Array.isArray(test) && test[0] === 'NONE')) {
@@ -251,11 +251,11 @@ function serviceToRun(
   return lines.join(' \\\n  ');
 }
 
-function nameMap(section: unknown): Map<string, string> {
+function nameMap(section: JsonValue | undefined): Map<string, string> {
   const names = new Map<string, string>();
-  if (!isRecord(section)) return names;
+  if (!isRecord<Record<string, JsonValue>>(section)) return names;
   for (const [key, value] of Object.entries(section)) {
-    const real = isRecord(value) ? text(value.name) : undefined;
+    const real = isRecord<Record<string, JsonValue>>(value) ? text(value.name) : undefined;
     if (real !== undefined) names.set(key, real);
   }
   return names;
@@ -285,8 +285,11 @@ export async function composeToDockerRun(
         : undefined;
     throw new ToolError(s.notYaml, { detail, cause: error });
   }
-  if (!isRecord(document) || !isRecord(document.services)) throw new ToolError(s.noServices);
-  const services = Object.entries(document.services).filter(
+  if (!isJsonValue(document)) throw new ToolError(s.notYaml);
+  if (!isRecord<Record<string, JsonValue>>(document)) throw new ToolError(s.noServices);
+  const servicesValue = document.services;
+  if (!isRecord<Record<string, JsonValue>>(servicesValue)) throw new ToolError(s.noServices);
+  const services = Object.entries(servicesValue).filter(
     (entry): entry is [string, Record_] => isRecord(entry[1]),
   );
   if (services.length === 0) throw new ToolError(s.noServices);

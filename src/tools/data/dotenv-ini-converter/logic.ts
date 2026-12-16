@@ -1,6 +1,7 @@
 import { parseJsonSource } from '@/engines/json-source';
 import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
+import { isJsonValue, type JsonValue } from '@/lib/json-value';
 import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
@@ -265,10 +266,10 @@ export function parseIni(text: string, types: boolean): Parsed {
 // ── JSON and YAML ───────────────────────────────────────────────────────────
 
 /** Copies parsed data into prototype-free objects, counting values and checking depth. */
-function normalize(root: unknown) {
+function normalize(root: JsonValue | undefined) {
   let values = 0;
   let leaves = 0;
-  const copy = (value: unknown, depth: number): Value => {
+  const copy = (value: JsonValue | undefined, depth: number): Value => {
     values += 1;
     if (values > MAX_VALUES) throw new ToolError(s.tooMany(formatNumber(MAX_VALUES, 0)));
     if (depth > MAX_DEPTH) throw new ToolError(s.tooDeep(MAX_DEPTH));
@@ -280,7 +281,6 @@ function normalize(root: unknown) {
     }
     leaves += 1;
     if (value === undefined) return null;
-    if (value instanceof Date) return value.toISOString();
     if (isString(value) || isNumber(value) || isBoolean(value)) {
       return value;
     }
@@ -334,6 +334,7 @@ async function parseYaml(text: string): Promise<Parsed> {
     throw new ToolError(s.invalidYaml, { detail });
   }
   if (loaded === undefined || loaded === null) throw new ToolError(s.nothing);
+  if (!isJsonValue(loaded)) throw new ToolError(s.invalidYaml);
   const { data, count } = normalize(loaded);
   return { data: asSettings(data), count, warnings: [], comments: /(^|\s)#/m.test(text) };
 }

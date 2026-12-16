@@ -235,14 +235,17 @@ export function VisualPane({
 
   useEffect(() => {
     const controller = new AbortController();
-    drawPair(a.pdf, b.pdf, page, controller.signal).then(
-      (drawn) => {
-        if (!controller.signal.aborted) setPair(drawn);
-      },
-      (error: unknown) => {
+    const drawn = drawPair(a.pdf, b.pdf, page, controller.signal);
+    void (async () => {
+      let pair: PagePair;
+      try {
+        pair = await drawn;
+      } catch (error) {
         if (!controller.signal.aborted && !isAbortError(error)) setFailure({ page, error });
-      },
-    );
+        return;
+      }
+      if (!controller.signal.aborted) setPair(pair);
+    })();
     return () => controller.abort();
   }, [a, b, page]);
 
@@ -252,26 +255,27 @@ export function VisualPane({
     // Copies go to the worker, so the pixels on show survive for the next sensitivity.
     const first = pair.a.slice();
     const second = pair.b.slice();
-    pixelWorker
-      .run((api) =>
-        api.map(
-          transfer(first, [first.buffer]),
-          transfer(second, [second.buffer]),
-          pair.plan.width,
-          pair.plan.height,
-          tolerance,
-        ),
-      )
-      .then(
-        (result) => {
-          if (!controller.signal.aborted) setMap({ pair, result });
-        },
-        (error: unknown) => {
-          if (!controller.signal.aborted && !isAbortError(error)) {
-            setFailure({ page: pair.page, error });
-          }
-        },
-      );
+    const mapped = pixelWorker.run((api) =>
+      api.map(
+        transfer(first, [first.buffer]),
+        transfer(second, [second.buffer]),
+        pair.plan.width,
+        pair.plan.height,
+        tolerance,
+      ),
+    );
+    void (async () => {
+      let result: DiffResult;
+      try {
+        result = await mapped;
+      } catch (error) {
+        if (!controller.signal.aborted && !isAbortError(error)) {
+          setFailure({ page: pair.page, error });
+        }
+        return;
+      }
+      if (!controller.signal.aborted) setMap({ pair, result });
+    })();
     return () => {
       controller.abort();
     };

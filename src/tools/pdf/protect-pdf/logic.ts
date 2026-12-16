@@ -225,12 +225,13 @@ async function refuseOldPassword(
     (candidate) => candidate === job.userPassword || candidate === job.ownerPassword,
   );
   if (reused) return;
-  const opened = await engine.check(bytes, old, signal).then(
-    () => true,
-    (error: unknown) => {
-      if (isAbortError(error) || !isToolError(error)) throw error;
-      return false;
-    },
-  );
+  let opened: boolean;
+  try {
+    await engine.check(bytes, old, signal);
+    opened = true;
+  } catch (error) {
+    if (isAbortError(error) || !isToolError(error)) throw error;
+    opened = false;
+  }
   if (opened) throw new ToolError(s.oldStillOpens);
 }

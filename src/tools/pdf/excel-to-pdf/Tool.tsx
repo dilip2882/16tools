@@ -107,23 +107,26 @@ export default function ExcelToPdf() {
     const startedAt = ++inspectRun.current;
     // Do not pass an AbortSignal to inspect: it shares the workbook-caching worker with convert,
     // so aborting inspect on a delimiter change would terminate an in-flight conversion.
-    worker
-      .run((api) => api.inspect(chosen.key, chosen.bytes, chosen.file.name, delimiter))
-      .then(
-        (summary) => {
-          if (current && mounted.current) setInspected({ of: wanted, state: 'done', summary });
-        },
-        (error: unknown) => {
-          if (!current || !mounted.current) return;
-          if (convertAbortedAt.current >= startedAt) {
-            setInspectNonce((n) => n + 1);
-            return;
-          }
-          if (!isAbortError(error)) {
-            setInspected({ of: wanted, state: 'error', error });
-          }
-        },
-      );
+    const inspectedRun = worker.run((api) =>
+      api.inspect(chosen.key, chosen.bytes, chosen.file.name, delimiter),
+    );
+    void (async () => {
+      let summary: BookSummary;
+      try {
+        summary = await inspectedRun;
+      } catch (error) {
+        if (!current || !mounted.current) return;
+        if (convertAbortedAt.current >= startedAt) {
+          setInspectNonce((n) => n + 1);
+          return;
+        }
+        if (!isAbortError(error)) {
+          setInspected({ of: wanted, state: 'error', error });
+        }
+        return;
+      }
+      if (current && mounted.current) setInspected({ of: wanted, state: 'done', summary });
+    })();
     return () => {
       current = false;
     };

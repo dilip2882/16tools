@@ -31,14 +31,16 @@ function listing(bytes: Uint8Array) {
   return readZipListing(bytesReader(bytes), bytes.length);
 }
 
-async function expectToolError(promise: Promise<unknown>, message: string) {
-  const error = await promise.then(
-    () => null,
-    (error: unknown) => error,
-  );
-  expect(error).toBeInstanceOf(ToolError);
-  if (!(error instanceof ToolError)) throw error;
-  expect(error.message).toBe(message);
+async function expectToolError<T>(promise: Promise<T>, message: string) {
+  try {
+    await promise;
+  } catch (error) {
+    expect(error).toBeInstanceOf(ToolError);
+    if (!(error instanceof ToolError)) throw error;
+    expect(error.message).toBe(message);
+    return;
+  }
+  expect(null).toBeInstanceOf(ToolError);
 }
 
 interface HandEntry {
@@ -415,10 +417,15 @@ describe('readEntry', () => {
     const entry = (await listing(bytes)).entries[0]!;
     const dataStart = 30 + 1;
     for (let i = dataStart; i < dataStart + entry.compressedSize; i++) bytes[i] = 0xff;
-    const error = await readEntry(bytesReader(bytes), bytes.length, entry).catch((error: unknown) => error);
-    expect(error).toBeInstanceOf(ToolError);
-    if (!(error instanceof ToolError)) throw error;
-    expect([s.corruptData, s.sizeMismatch, s.crcMismatch]).toContain(error.message);
+    let thrown: unknown;
+    try {
+      thrown = await readEntry(bytesReader(bytes), bytes.length, entry);
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(ToolError);
+    if (!(thrown instanceof ToolError)) throw thrown;
+    expect([s.corruptData, s.sizeMismatch, s.crcMismatch]).toContain(thrown.message);
   });
 
   it('refuses entries over the preview limit and unknown methods', async () => {

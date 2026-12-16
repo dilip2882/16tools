@@ -102,9 +102,14 @@ export default function ChecksumFileTool() {
       setListError(tooLarge);
       return;
     }
-    readText(file)
-      .then((text) => takeListText(text, file.name))
-      .catch((error: unknown) => setListError(error));
+    void (async () => {
+      try {
+        const text = await readText(file);
+        takeListText(text, file.name);
+      } catch (error) {
+        setListError(error);
+      }
+    })();
   }
 
   function addFiles(incoming: File[]) {

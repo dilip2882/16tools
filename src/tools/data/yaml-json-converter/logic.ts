@@ -2,7 +2,7 @@ import type * as JsYaml from 'js-yaml';
 import type { Document as YamlDocument } from 'js-yaml';
 import { ToolError } from '@/lib/errors';
 import { formatNumber } from '@/lib/format';
-import type { JsonValue } from '@/lib/json-value';
+import { isJsonValue, type JsonValue } from '@/lib/json-value';
 import { lazyLib } from '@/lib/lazy';
 import type { Options } from './options';
 import { s } from './strings';
@@ -20,7 +20,7 @@ export interface ConversionResult { output: string; summary: string; warnings: s
 
 type Container = Record<string, JsonValue> | JsonValue[];
 
-function isContainer(value: unknown): value is Container {
+function isContainer<T>(value: T): value is T & Container {
   return isObject(value);
 }
 
@@ -30,7 +30,7 @@ function children(value: Container): JsonValue[] {
 
 interface Measure { size: number; height: number; nonFinite: number; unsafe: number }
 
-const leaf = (value: unknown): Measure => ({
+const leaf = <T>(value: T): Measure => ({
   size: 1,
   height: 1,
   nonFinite: isNumber(value) && !Number.isFinite(value) ? 1 : 0,
@@ -43,7 +43,7 @@ const leaf = (value: unknown): Measure => ({
  * copying anything. A YAML file can make a few lines of aliases stand for
  * billions of values, or refer to itself, and JSON has no aliases.
  */
-export function measure(roots: unknown[]): Measure {
+export function measure<T>(roots: readonly T[]): Measure {
   const memo = new Map<Container, Measure>();
   const active = new Set<Container>();
   const total: Measure = { size: 0, height: 0, nonFinite: 0, unsafe: 0 };
@@ -61,7 +61,7 @@ export function measure(roots: unknown[]): Measure {
       add(total, leaf(root));
       continue;
     }
-    const stack: { node: Container; kids: unknown[]; next: number; m: Measure }[] = [];
+    const stack: { node: Container; kids: JsonValue[]; next: number; m: Measure }[] = [];
     const open = (node: Container) => {
       if (active.has(node)) throw new ToolError(s.cycle);
       if (stack.length >= MAX_HEIGHT) throw new ToolError(s.tooDeep(MAX_HEIGHT));
@@ -102,7 +102,7 @@ function compareKeys(a: string, b: string): number {
 }
 
 /** A copy with every mapping's keys in code-point order. Keys such as __proto__ stay plain keys. */
-function sortedCopy(value: unknown): JsonValue {
+function sortedCopy(value: JsonValue | undefined): JsonValue {
   if (!isContainer(value)) {
     if (value === null || isString(value) || isNumber(value) || isBoolean(value)) return value;
     return null;
@@ -160,15 +160,20 @@ function mightHaveComments(text: string): boolean {
 
 export async function convert(input: string, options: Options): Promise<ConversionResult> {
   const yaml = await loadYaml();
-  let documents: unknown[];
+  let loaded: unknown[];
   try {
     // YAML 1.2 dropped << merge keys, but CI files and Compose files depend on them.
-    documents = yaml.loadAll(input, {
+    loaded = yaml.loadAll(input, {
       maxDepth: MAX_PARSE_DEPTH,
       schema: yaml.CORE_SCHEMA.withTags(yaml.mergeTag),
     });
   } catch (error) {
     throw parseError(error);
+  }
+  const documents: JsonValue[] = [];
+  for (const document of loaded) {
+    if (!isJsonValue(document)) throw new ToolError(s.invalid);
+    documents.push(document);
   }
   if (documents.every((document) => document === null)) {
     throw new ToolError(s.noDocuments);

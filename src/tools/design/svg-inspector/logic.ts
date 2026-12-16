@@ -138,10 +138,11 @@ function cssImports(css: string): string[] {
   return [...css.matchAll(/@import\s+(?:url\(\s*)?(['"]?)([^'")\s;]+)\1/gi)].map((m) => m[2] ?? '');
 }
 
-function textOf(children: unknown): string {
+function textOf(children: JsonValue | undefined): string {
   if (!Array.isArray(children)) return '';
   let out = '';
   for (const child of children) {
+    if (!isObject<Record<string, JsonValue>>(child)) continue;
     const text = child['#text'];
     if (isString(text) || isNumber(text)) out += String(text);
     const cdata = child['#cdata'];

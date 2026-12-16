@@ -104,18 +104,22 @@ export default function ImageViewer() {
     const controller = new AbortController();
     let held: DecodedImage | null = null;
     // Only shown, never saved: a phone's reduced decode of a very large photo is fine to look at.
-    decodeImage(file, { signal: controller.signal, allowReduced: true })
-      .then((decoded) => {
+    void (async () => {
+      try {
+        const decoded = await decodeImage(file, {
+          signal: controller.signal,
+          allowReduced: true,
+        });
         if (controller.signal.aborted) {
           decoded.close();
           return;
         }
         held = decoded;
         setOpened({ file, image: decoded, error: null });
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         if (!isAbortError(error)) setOpened({ file, image: null, error });
-      });
+      }
+    })();
     return () => {
       controller.abort();
       held?.close();

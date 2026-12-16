@@ -167,18 +167,21 @@ export default function ParquetViewer({
     if (!opened || !pageKey) return;
     const controller = new AbortController();
     pageJob.current = controller;
-    reader
-      .run((api) => api.page(opened.id, opened.blob, start, size), controller.signal)
-      .then((page) => {
+    void (async () => {
+      try {
+        const page = await reader.run(
+          (api) => api.page(opened.id, opened.blob, start, size),
+          controller.signal,
+        );
         if (!controller.signal.aborted) {
           setLoaded({ key: pageKey, state: { status: 'ready', page } });
         }
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         if (!controller.signal.aborted && !isAbortError(error)) {
           setLoaded({ key: pageKey, state: { status: 'error', error } });
         }
-      });
+      }
+    })();
     return () => {
       controller.abort();
       if (pageJob.current === controller) pageJob.current = null;

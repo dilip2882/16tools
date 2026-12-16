@@ -42,20 +42,24 @@ function useTotp(config: TotpConfig | null) {
     if (!config) return;
     let alive = true;
     const tick = () => {
-      totpAt(config, Date.now()).then(
-        (value) => {
-          if (!alive) return;
-          setError(null);
-          setState((previous) =>
-            previous?.config === config &&
-            previous.value.code === value.code &&
-            previous.value.secondsLeft === value.secondsLeft
-              ? previous
-              : { config, value },
-          );
-        },
-        (error: unknown) => alive && setError(error),
-      );
+      void (async () => {
+        let value: Awaited<ReturnType<typeof totpAt>>;
+        try {
+          value = await totpAt(config, Date.now());
+        } catch (error) {
+          if (alive) setError(error);
+          return;
+        }
+        if (!alive) return;
+        setError(null);
+        setState((previous) =>
+          previous?.config === config &&
+          previous.value.code === value.code &&
+          previous.value.secondsLeft === value.secondsLeft
+            ? previous
+            : { config, value },
+        );
+      })();
     };
     tick();
     const timer = setInterval(tick, TICK_MS);

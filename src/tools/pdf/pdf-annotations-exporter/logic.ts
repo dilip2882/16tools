@@ -1,6 +1,7 @@
 import { looksLikeFormula } from '@/engines/csv';
 import { ToolError } from '@/lib/errors';
 import { baseName } from '@/lib/files';
+import type { JsonValue } from '@/lib/json-value';
 import { code } from '@/lib/strings';
 import { openPdf } from '@/lib/vendor/pdfjs';
 import type { Options } from './options';
@@ -82,7 +83,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
  * the file leaves out are left out; a time zone of Z is written UTC. Text that
  * is not a PDF date comes back trimmed, as the file gave it.
  */
-export function formatPdfDate(raw: unknown): string | null {
+export function formatPdfDate(raw: JsonValue | undefined): string | null {
   if (!isString(raw)) return null;
   const text = raw.trim().slice(0, 64);
   if (text === '') return null;
@@ -104,9 +105,9 @@ export function formatPdfDate(raw: unknown): string | null {
 }
 
 
-function textOf(value: unknown): string | null {
+function textOf(value: JsonValue | undefined): string | null {
   if (isString(value)) return value;
-  if (isObject(value) && 'str' in value) {
+  if (isObject<Record<string, JsonValue>>(value) && 'str' in value) {
     const str = value.str;
     if (isString(str)) return str;
   }
@@ -114,7 +115,7 @@ function textOf(value: unknown): string | null {
 }
 
 /** A comment's text: line ends unified, trailing spaces and blank edges trimmed. */
-export function cleanComment(value: unknown): string | null {
+export function cleanComment(value: JsonValue | undefined): string | null {
   const text = textOf(value);
   if (text === null) return null;
   const clean = text
@@ -130,7 +131,7 @@ export function cleanComment(value: unknown): string | null {
 }
 
 /** Highlighted text reads as one passage: words split at a line end are joined, spacing collapsed. */
-export function cleanHighlighted(value: unknown): string | null {
+export function cleanHighlighted(value: JsonValue | undefined): string | null {
   const text = textOf(value);
   if (text === null) return null;
   const clean = text
@@ -140,12 +141,12 @@ export function cleanHighlighted(value: unknown): string | null {
   return clean === '' ? null : clean;
 }
 
-function isArrayLike(value: unknown): value is ArrayLike<unknown> {
+function isArrayLike<T>(value: T): value is T & ArrayLike<JsonValue> {
   if (typeof value !== 'object' || value === null || !('length' in value)) return false;
   return isNumber(value.length);
 }
 
-function numberAt(list: unknown, index: number): number {
+function numberAt(list: JsonValue | undefined, index: number): number {
   if (!isArrayLike(list)) return 0;
   const value = list[index];
   return isFiniteNumber(value) ? value : 0;
@@ -156,8 +157,8 @@ function numberAt(list: unknown, index: number): number {
  * or null for what is not a comment: links, form fields, popups (which only
  * show their parent's text), grouped replies and shapes nobody commented on.
  */
-export function toAnnotation(raw: unknown, page: number): Annotation | null {
-  if (!isObject(raw)) return null;
+export function toAnnotation(raw: JsonValue | undefined, page: number): Annotation | null {
+  if (!isObject<Record<string, JsonValue>>(raw)) return null;
   const record = raw;
   const subtype = isString(record.subtype) ? record.subtype : '';
   if (!TEXT_MARKUP.has(subtype) && !NOTES.has(subtype) && !SHAPES.has(subtype)) return null;
@@ -234,7 +235,7 @@ export function orderAnnotations(list: readonly Annotation[]): Annotation[] {
   return out;
 }
 
-export function annotationsOnPage(raw: unknown, page: number): Annotation[] {
+export function annotationsOnPage(raw: JsonValue | undefined, page: number): Annotation[] {
   if (!Array.isArray(raw)) return [];
   const out: Annotation[] = [];
   for (const item of raw) {

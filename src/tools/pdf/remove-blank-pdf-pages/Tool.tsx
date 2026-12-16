@@ -65,20 +65,25 @@ function BlankCheck({ desk }: { desk: PageDeskState }) {
     if (!reader) return;
     const controller = new AbortController();
     let done = 0;
-    scanPages(reader, {
+    const measuring = scanPages(reader, {
       signal: controller.signal,
       onPage: (count, total) => {
         done = count;
         setCheck({ status: 'measuring', done: count, total });
       },
-    }).then(
-      (scans) => setCheck({ status: 'done', scans }),
-      (error: unknown) => {
+    });
+    void (async () => {
+      let scans: Awaited<typeof measuring>;
+      try {
+        scans = await measuring;
+      } catch (error) {
         if (controller.signal.aborted || isAbortError(error)) {
           setCheck({ status: 'stopped', done, total: reader.numPages });
         } else setCheck({ status: 'failed', error });
-      },
-    );
+        return;
+      }
+      setCheck({ status: 'done', scans });
+    })();
     stopper.current = () => controller.abort();
     return () => controller.abort();
   }, [reader, run]);
