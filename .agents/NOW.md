@@ -2,6 +2,15 @@
 
 Read first. Rewrite at the end of every slice or session.
 
+## Progress (2026-12-17)
+
+- **Home chat is live** (deploy `11822435`, code `62dd5a6`; [PRD A02](prds/platform/A02-home-chat/README.md), [mockup](prds/platform/A02-home-chat/mockup.html)). Visitors bring their own key; the browser calls the provider directly (CSP `connect-src` now allows `https:` and loopback). Code in `src/agent/` (registry, schemas from fields, FileShelf, providers, SSE client, loop, keys) and `src/components/chat/` (composer shell prerendered, chat app and settings lazy). 20 runners in `src/agent/runners/` mirror their Tool.tsx; they do not share code with the page yet. Not yet tried against a real provider key: the owner tests with OpenRouter.
+  - OpenCode Go refuses browser origins (CORS); Figma and Google Drive MCP need a server, so not offered. YouTube download or transcript fetch is impossible browser-only and against YouTube's terms: offer local transcription instead.
+- **Tool UI fixes** (`2bc17ec`, deploy `2c3e857c`): choice bars never spill (labels shrink to their longest word, options wrap last); Readout rows lay out by pane width (`@container`); pane header actions wrap; theme `color-mix` in oklab (oklch hue interpolation with white tinted success and accent surfaces pink). `check:browser` layout now fails on any element spilling out of its column; it passed at 390, 1024 and 1280 px.
+- Research: [browser ML models](research/2026-12-16-browser-ml-models.md) (bg0.dev uses BiRefNet via transformers.js; top 10 model tools), [browser AI chat, BYOK, MCP](research/2026-12-16-browser-ai-chat-byok-mcp.md).
+- In flight (delegates): media runners for the chat; new `remove-background` tool (BiRefNet on device).
+- Shared JS: tool page 120.7 KB, home 122.8 KB (gate 128,000 B). Ratchet 261 entries after the shape-name and module-mock slice.
+
 ## Progress (2026-12-16)
 
 - **P03 Tasks 1–7 are live** (last deploy `5c96636b`, code at `1d4ef2b`):
@@ -22,9 +31,10 @@ Read first. Rewrite at the end of every slice or session.
 
 ## Resume here
 
-1. **P03 leftovers** ([plan](prds/platform/P03-pages/PLAN.md)): `bun run check:browser` (`scripts/browser-check.mjs`, also in CI) covers layout at 390 px, axe, and the favourites / recent / file-launcher flows; owner review at 1440 / 1024 / 390 px.
-2. **Keep improving:** tool-page UI per category. Ratchet at 284 entries (`bb60782`, `4cc723e` cleared no-unknown-parameters in 60 files and type assertions in 29). Mostly kept on purpose now: effects (71) and memos (92) the compiler needs, `||` fallbacks (41), `new Array` (13), media captions (19). Still worth doing: no-shape-in-symbol-names (13), no-module-mocking (10 tests), no-deprecated (9), the last `as` in the generic shells / `fields.ts` / `hooks.ts` / tesseract `Buffer` / markdown-formatter.
-3. **Owner decisions pending:** GitHub deploy secrets; Kaspersky exclusion; which shared-JS budget is the rule (110 KB in `dependencies.md` vs the 128,000 B gate); keep `allowInTypeGuards`.
+1. **Home chat next:** owner tests a real key; fix what breaks; media runners; background remover; an unlock prompt for device-saved keys; make Tool.tsx call its runner; MCP connectors (P2).
+2. **P03 leftovers** ([plan](prds/platform/P03-pages/PLAN.md)): `bun run check:browser` (`scripts/browser-check.mjs`, also in CI) covers layout at 390 px, axe, and the favourites / recent / file-launcher flows; owner review at 1440 / 1024 / 390 px.
+3. **Keep improving:** tool-page UI per category. Ratchet at 261 entries (`bb60782`, `4cc723e` cleared no-unknown-parameters in 60 files and type assertions in 29). Mostly kept on purpose now: effects (71) and memos (92) the compiler needs, `||` fallbacks (41), `new Array` (13), media captions (19). Still worth doing: no-shape-in-symbol-names (13), no-module-mocking (10 tests), no-deprecated (9), the last `as` in the generic shells / `fields.ts` / `hooks.ts` / tesseract `Buffer` / markdown-formatter.
+4. **Owner decisions pending:** GitHub deploy secrets; Kaspersky exclusion; which shared-JS budget is the rule (110 KB in `dependencies.md` vs the 128,000 B gate); keep `allowInTypeGuards`.
 
 ## Now
 
