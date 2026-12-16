@@ -90,7 +90,7 @@ export function ToolPage({ data }: { data: ToolPageData }) {
       >
         {/* Panels inside the tool use h3: this keeps the outline h1 → h2 → h3. */}
         <h2 className="sr-only">{tool.title}</h2>
-        <ToolHost host={tool.host} runtime={runtime} />
+        <ToolHost host={tool.host} runtime={runtime} size={data.size} />
       </section>
 
       <div className="mt-12 grid gap-10 border-t border-border pt-10 lg:grid-cols-[minmax(0,1fr)_18.5rem] lg:gap-14">

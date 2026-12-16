@@ -1,11 +1,15 @@
 // Loads the built site (dist/client) in the installed Chrome and checks what unit tests cannot:
 //   node scripts/browser-check.mjs layout [width]   every page: no horizontal overflow, no page error
 //   node scripts/browser-check.mjs a11y [path...]   axe in light and dark; default: every non-tool page
-//                                                   plus one tool per category
+//                                                   plus a sample of tools
+//   node scripts/browser-check.mjs heights          writes src/catalog/tool-heights.json: each tool's
+//                                                   first-render height at 390 and 1280 px, which
+//                                                   sizes its loading placeholder (rerun after
+//                                                   changing a tool's first screen)
 // Build first (`bun run build`). Chrome comes from the system (playwright-core downloads nothing);
 // set CHROME_PATH to use another Chromium.
 import { createServer } from "node:http";
-import { readFile, stat } from "node:fs/promises";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { extname, join } from "node:path";
 import { chromium } from "playwright-core";
@@ -153,11 +157,52 @@ async function a11y(requested) {
   return failed === 0;
 }
 
-const [mode, ...rest] = process.argv.slice(2);
-const ok =
-  mode === "layout"
-    ? await layout(Number(rest[0] ?? 390))
-    : mode === "a11y"
-      ? await a11y(rest)
-      : (console.error("usage: browser-check.mjs layout [width] | a11y [path...]"), false);
-process.exitCode = ok ? 0 : 1;
+// Taller than any phone or laptop viewport: growth past it moves nothing on screen.
+const MAX_RESERVED = 1000;
+
+async function measure(browser, origin, path, width) {
+  const page = await browser.newPage({ viewport: { width, height: 844 } });
+  await page.goto(origin + path, { waitUntil: "networkidle" });
+  await page.waitForSelector('[data-tool] [aria-busy="true"]', { state: "detached" });
+  await page.waitForTimeout(400);
+  const height = await page.evaluate(
+    () => document.querySelector("[data-tool]")?.getBoundingClientRect().height ?? 0,
+  );
+  await page.close();
+  return Math.min(Math.round(height), MAX_RESERVED);
+}
+
+async function heights() {
+  const tools = (await sitePaths()).filter((path) => /^\/tools\/[^/]+\/$/.test(path));
+  const site = await serve();
+  const browser = await launch();
+  const sizes = new Map();
+  await pool(tools, 6, async (path) => {
+    const narrow = await measure(browser, site.origin, path, 390);
+    const wide = await measure(browser, site.origin, path, 1280);
+    sizes.set(path.split("/")[2], [narrow, wide]);
+  });
+  await browser.close();
+  site.close();
+  // One tool per line, as the formatter writes it, so a rerun diffs by tool.
+  const lines = [...sizes]
+    .toSorted(([a], [b]) => a.localeCompare(b))
+    .map(([slug, [narrow, wide]]) => `  "${slug}": [${narrow}, ${wide}]`);
+  const out = join(import.meta.dirname, "..", "src", "catalog", "tool-heights.json");
+  await writeFile(out, `{\n${lines.join(",\n")}\n}\n`);
+  console.log(`heights: ${sizes.size} tools -> ${out}`);
+  return true;
+}
+
+const MODES = new Map([
+  ["layout", () => layout(Number(rest[0] ?? 390))],
+  ["a11y", () => a11y(rest)],
+  ["heights", () => heights()],
+]);
+const [mode = "", ...rest] = process.argv.slice(2);
+const run = MODES.get(mode);
+if (run) process.exitCode = (await run()) ? 0 : 1;
+else {
+  console.error("usage: browser-check.mjs layout [width] | a11y [path...] | heights");
+  process.exitCode = 1;
+}

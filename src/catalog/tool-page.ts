@@ -4,6 +4,7 @@ import type { ToolRuntime } from "#/ui/tool-runtime";
 
 import { TOOLS, findLiveCategory, findTool, toolsIn, type LiveCategory } from "./index";
 import { loadMeta } from "./loaders";
+import measured from "./tool-heights.json";
 import type { ToolEntry } from "./types";
 
 const RELATED_LIMIT = 6;
@@ -13,7 +14,12 @@ export interface ToolPageData {
   runtime: ToolRuntime;
   category: LiveCategory;
   related: ToolEntry[];
+  /** First-render height in px at 390 and 1280 px wide, for the loading placeholder. */
+  size?: readonly [narrow: number, wide: number];
 }
+
+// Written by `node scripts/browser-check.mjs heights` from the built site.
+const SIZES = new Map(Object.entries(measured));
 
 /** What a tool page hands its tool: plain data from meta.ts, file kinds already expanded. */
 function toolRuntime(tool: ResolvedTool): ToolRuntime {
@@ -54,5 +60,13 @@ export async function loadToolPage(slug: string): Promise<ToolPageData | undefin
   const meta = entry && (await loadMeta(`${entry.category}/${entry.slug}`));
   if (!meta || !category) return undefined;
   const tool = resolveTool(meta, meta.preset ? await loadMeta(meta.preset.of) : undefined);
-  return { tool, runtime: toolRuntime(tool), category, related: relatedTo(tool) };
+  const data: ToolPageData = {
+    tool,
+    runtime: toolRuntime(tool),
+    category,
+    related: relatedTo(tool),
+  };
+  const [narrow, wide] = SIZES.get(slug) ?? [];
+  if (narrow !== undefined && wide !== undefined) data.size = [narrow, wide];
+  return data;
 }

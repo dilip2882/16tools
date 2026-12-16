@@ -35,20 +35,28 @@ function Skeleton({ className }: { className: string }) {
   return <div aria-hidden="true" className={`animate-pulse rounded-md bg-sunken ${className}`} />;
 }
 
-// Sized from measured first-render heights so the copy below moves little when the tool replaces
-// the skeleton. File tools often open as a short drop area; the others are taller (at 390 px:
-// file tools p25 596 / median 828, others p10 724 / median 1244; at 1440: 386 / 516 vs 565 / 693).
-function ToolSkeleton({ files }: { files: boolean }) {
-  const height = files ? "min-h-[30rem] lg:min-h-[28rem]" : "min-h-[40rem] lg:min-h-[36rem]";
+type Size = readonly [narrow: number, wide: number];
+
+// Sized to the tool's own measured first render (`size`, from tool-heights.json) so the copy below
+// does not move when the tool replaces it. Without a measurement: file tools often open as a short
+// drop area; the others are taller (medians at 390 px: 828 vs 1244; at 1440: 516 vs 693).
+function ToolSkeleton({ files, size }: { files: boolean; size: Size | undefined }) {
+  const fallback = files ? "min-h-[30rem] lg:min-h-[28rem]" : "min-h-[40rem] lg:min-h-[36rem]";
+  // A measured size is exact, even when it is shorter than the placeholder blocks would be.
+  const height = size ? "h-(--tool-narrow) overflow-hidden lg:h-(--tool-wide)" : fallback;
+  const block = size ? "min-h-0" : "min-h-64";
+  const style: Record<`--${string}`, string> | undefined = size
+    ? { "--tool-narrow": `${size[0]}px`, "--tool-wide": `${size[1]}px` }
+    : undefined;
   return (
-    <div className={`flex flex-col gap-4 ${height}`} aria-busy="true">
+    <div className={`flex flex-col gap-4 ${height}`} style={style} aria-busy="true">
       <span className="sr-only" role="status">
         {m.tool__loading()}
       </span>
-      <Skeleton className="h-14" />
-      <div className="grid flex-1 gap-4 lg:grid-cols-2">
-        <Skeleton className="min-h-64" />
-        <Skeleton className="min-h-64 max-lg:hidden" />
+      <Skeleton className="h-14 shrink-0" />
+      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
+        <Skeleton className={block} />
+        <Skeleton className={`${block} max-lg:hidden`} />
       </div>
     </div>
   );
@@ -107,16 +115,24 @@ class ToolBoundary extends Component<BoundaryProps, BoundaryState> {
  * Mounts the tool whose code `host` names, after hydration: tools use browser APIs while they
  * render, so the prerendered page carries a placeholder of the same size instead.
  */
-export function ToolHost({ host, runtime }: { host: string; runtime: ToolRuntime }) {
+export function ToolHost({
+  host,
+  runtime,
+  size,
+}: {
+  host: string;
+  runtime: ToolRuntime;
+  size: Size | undefined;
+}) {
   const tool = toolElement(host);
   const files = runtime.files !== undefined;
   // A drop on the home page can arrive with the route: when the inbox is empty this is one check
   // and the delivery chunk is never loaded.
   useIncomingDelivery(runtime.id, hasIncoming());
   return (
-    <ClientOnly fallback={<ToolSkeleton files={files} />}>
+    <ClientOnly fallback={<ToolSkeleton files={files} size={size} />}>
       <ToolBoundary key={host}>
-        <Suspense fallback={<ToolSkeleton files={files} />}>
+        <Suspense fallback={<ToolSkeleton files={files} size={size} />}>
           <ToolRuntimeProvider value={runtime}>{tool}</ToolRuntimeProvider>
         </Suspense>
       </ToolBoundary>
