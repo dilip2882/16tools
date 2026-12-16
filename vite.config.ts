@@ -8,6 +8,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 
 import { lintConfig } from "./lint/config";
+import { ONNX_WASM_URLS } from "./src/engines/background-removal/runtime";
 import { TOOLS } from "./src/catalog";
 import { prerenderPages } from "./src/catalog/paths";
 import { llmsFullTxt, llmsTxt, toolMarkdown } from "./src/seo/llms";
@@ -24,6 +25,28 @@ const paraglideOptions = { ...(await compilerConfig()), project: PROJECT_DIR, ou
 // Pages prerendered at once. The default matches TanStack's (one per CPU); set
 // PRERENDER_CONCURRENCY=1 where an antivirus kills a busy build (exit code 5 on Windows).
 const PRERENDER_CONCURRENCY = Number(process.env.PRERENDER_CONCURRENCY) || availableParallelism();
+
+// ONNX Runtime Web's bundle keeps a fallback `new URL("ort-wasm-...wasm", import.meta.url)`, which
+// Vite would copy into dist/assets even though the worker sets wasmPaths to the pinned jsDelivr URL.
+// That wasm is 25.6 MiB, over Cloudflare's 25 MiB limit, so point the fallback at jsDelivr too.
+function onnxWasmFallbackPlugin(): Plugin {
+  const fallback =
+    /new URL\((["`])ort-wasm-simd-threaded\.asyncify\.wasm\1,\s*import\.meta\.url\)\.href/g;
+  return {
+    name: "16tools:onnx-wasm-url",
+    enforce: "pre",
+    transform(code, id) {
+      if (
+        !id.includes("onnxruntime-web") ||
+        !code.includes("ort-wasm-simd-threaded.asyncify.wasm")
+      ) {
+        return null;
+      }
+      const replaced = code.replaceAll(fallback, JSON.stringify(ONNX_WASM_URLS.wasm));
+      return replaced === code ? null : { code: replaced, map: null };
+    },
+  };
+}
 
 /** Emits `/llms.txt`, `/llms-full.txt` and every tool's `/tools/<slug>/index.md`, so none of them
  * can list a tool the site lacks. */
@@ -106,7 +129,11 @@ export default defineConfig({
     "*.{js,ts,jsx,tsx,json,jsonc,css,md}": "vp check --fix",
   },
   resolve: { tsconfigPaths: true },
+  worker: {
+    plugins: () => [onnxWasmFallbackPlugin()],
+  },
   plugins: lazyPlugins(() => [
+    onnxWasmFallbackPlugin(),
     devtools(),
     paraglideVitePlugin(paraglideOptions),
     tailwindcss(),

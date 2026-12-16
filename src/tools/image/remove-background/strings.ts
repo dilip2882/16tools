@@ -1,0 +1,48 @@
+import { defineStrings } from '@/lib/strings';
+
+export const s = defineStrings('image/remove-background', {
+  model: 'Model',
+  modelAuto: 'Auto',
+  modelLite: 'Lite 94 MB',
+  modelFull: 'Full 452 MB',
+  modelHelp: 'Auto uses Full when WebGPU can run it, and Lite on the CPU otherwise.',
+  background: 'Background',
+  transparent: 'Transparent',
+  white: 'White',
+  custom: 'Custom colour',
+  backgroundHelp: 'The colour behind the cut-out in the preview and in the downloaded PNG.',
+  color: 'Background colour',
+  modelName: (tier: 'lite' | 'full') => (tier === 'lite' ? 'Lite' : 'Full'),
+  backendName: (backend: 'webgpu' | 'wasm') => (backend === 'webgpu' ? 'WebGPU' : 'WebAssembly'),
+  optionsTitle: 'Options',
+  dropTitle: 'Drop an image here',
+  dropHint: 'A photo, product shot or portrait. PNG, JPG, WebP or HEIC. Nothing is uploaded.',
+  replaceImage: 'Replace image',
+  firstUseTitle: 'The model downloads once from Hugging Face',
+  firstUseBody:
+    'Lite is about 94 MB and Full about 452 MB. Your browser caches the model for next time. Your photo never leaves this device: it is decoded and processed here.',
+  preparing: 'Preparing the image',
+  downloading: (loaded: string, total: string | undefined) =>
+    total ? `Downloading the model: ${loaded} of ${total}` : `Downloading the model: ${loaded} received`,
+  loading: (model: string, backend: string) => `Loading ${model} on ${backend}`,
+  running: (model: string, backend: string) =>
+    `Removing the background with ${model} on ${backend}`,
+  done: (model: string, backend: string) => `Background removed with ${model} on ${backend}`,
+  action: 'Remove background',
+  again: 'Remove again',
+  cancel: 'Cancel',
+  progressLabel: 'Removing the background',
+  previewTitle: 'Preview',
+  originalTitle: 'Original',
+  resultTitle: 'Result',
+  originalAlt: 'Original photo',
+  resultAlt: 'Photo with the background removed',
+  pixels: (width: number, height: number) => `${width} × ${height} px`,
+  fileSize: (size: string) => `File size: ${size}`,
+  download: 'Download PNG',
+  downloadNamed: (name: string) => `Download ${name}`,
+  emptyTitle: 'Your cut-out appears here',
+  emptyHint:
+    'Choose an image, then remove the background. When the background is transparent, the preview sits over a checkerboard.',
+  withShortcut: (action: string, keys: string) => `${action} (${keys})`,
+});

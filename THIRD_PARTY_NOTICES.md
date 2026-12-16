@@ -34,6 +34,12 @@ SOFTWARE.
 
 Apache-2.0, © SheetJS LLC. Vendored as the tarball SheetJS publishes on its own CDN (the npm `xlsx` package stops at 0.18.5), exactly as OpenJellyKit vendors it. The licence text ships inside the tarball (`package/LICENSE`).
 
+## On-device background removal (`image/remove-background`)
+
+- **@huggingface/transformers 4.3.2** — Apache-2.0, © Hugging Face, Inc. Loaded lazily inside a Web Worker when a background removal starts. Its licence is in the installed package at `node_modules/@huggingface/transformers/LICENSE`.
+- **onnxruntime-web 1.31.0-dev.20260914-8d85527a0** — MIT, © Microsoft Corporation. The ONNX Runtime Web backend bundled with Transformers.js. Its SIMD WebAssembly runtime and factory module are fetched at run time from the pinned jsDelivr package URL and cached by the browser.
+- **BiRefNet model weights** — MIT. The site fetches `studioludens/birefnet-lite-512` (revision `4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7`) and `naddy24/birefnet-512-webgpu` (revision `ca02a86c094927479e2be583abe87f8ea73fcfda`) directly from Hugging Face when the visitor starts a removal; no weights are bundled in the site.
+
 ## Vendored engine payloads (`public/vendor/`)
 
 These packages are copied unchanged from npm by `scripts/copy-vendor.mjs` and served from our own origin. Each package's own licence file is placed beside the payload (as `LICENSE.txt`), with a `SOURCE.txt` naming the package and version; `vendor-manifest.json` records every file's size and SHA-256.

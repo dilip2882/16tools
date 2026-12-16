@@ -902,6 +902,18 @@
   ]
  },
  {
+  "href": "/tools/remove-background/",
+  "title": "AI Background Remover",
+  "action": "Remove background",
+  "relevance": 55,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png"
+  ]
+ },
+ {
   "href": "/tools/app-icon-generator/",
   "title": "App Icon Generator",
   "action": "Make app icons",

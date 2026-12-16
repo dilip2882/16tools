@@ -15,6 +15,7 @@ const RUNNERS = {
   "image-compressor": () => import("./image-compressor").then((module) => module.default),
   "image-resizer": () => import("./image-resizer").then((module) => module.default),
   "image-converter": () => import("./image-converter").then((module) => module.default),
+  "remove-background": () => import("./remove-background").then((module) => module.default),
   "word-counter": () => import("./word-counter").then((module) => module.default),
   "json-formatter": () => import("./json-formatter").then((module) => module.default),
   "csv-json-converter": () => import("./csv-json-converter").then((module) => module.default),

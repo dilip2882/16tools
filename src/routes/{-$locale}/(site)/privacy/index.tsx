@@ -33,6 +33,12 @@ function Privacy() {
       <InfoSection title={m.privacy__devices_title()}>
         <p>{m.privacy__devices_body()}</p>
       </InfoSection>
+      <InfoSection title={m.privacy__chat_title()}>
+        <p>{m.privacy__chat_body()}</p>
+      </InfoSection>
+      <InfoSection title={m.privacy__models_title()}>
+        <p>{m.privacy__models_body()}</p>
+      </InfoSection>
       <InfoSection title={m.privacy__hosting_title()}>
         <p>{m.privacy__hosting_body()}</p>
       </InfoSection>

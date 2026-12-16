@@ -1693,6 +1693,26 @@
   "host": "image/add-text-to-image"
  },
  {
+  "slug": "remove-background",
+  "category": "image",
+  "title": "AI Background Remover",
+  "description": "Cut the subject out of a photo with on-device AI, keep the original size, and download a transparent PNG.",
+  "keywords": [
+   "remove bg",
+   "transparent png",
+   "cut out",
+   "remove background",
+   "background remover",
+   "background removal",
+   "ai background remover",
+   "transparent background",
+   "cut out subject",
+   "birefnet",
+   "remove photo background"
+  ],
+  "host": "image/remove-background"
+ },
+ {
   "slug": "app-icon-generator",
   "category": "image",
   "title": "App Icon Generator",
