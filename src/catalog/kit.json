@@ -3186,6 +3186,27 @@
   "host": "image/photo-collage-maker"
  },
  {
+  "slug": "photo-editor",
+  "category": "image",
+  "title": "Photo Editor",
+  "description": "Crop, straighten and colour-grade a photo, add text, shapes and paint, then export a full-resolution PNG, JPEG or WebP, all in your browser.",
+  "keywords": [
+   "photo editor",
+   "edit photo online",
+   "image editor",
+   "crop photo",
+   "straighten photo",
+   "adjust exposure",
+   "photo filters",
+   "add text to photo",
+   "draw on photo",
+   "annotate image",
+   "free photo editor",
+   "browser photo editor"
+  ],
+  "host": "image/photo-editor"
+ },
+ {
   "slug": "image-filters",
   "category": "image",
   "title": "Photo Filters",

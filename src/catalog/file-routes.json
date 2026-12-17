@@ -1585,6 +1585,20 @@
   ]
  },
  {
+  "href": "/tools/photo-editor/",
+  "title": "Photo Editor",
+  "action": "Edit a photo",
+  "relevance": 55,
+  "accepts": [
+   "image:raster"
+  ],
+  "produces": [
+   "image/png",
+   "image/jpeg",
+   "image/webp"
+  ]
+ },
+ {
   "href": "/tools/poster-splitter/",
   "title": "Poster Splitter for Home Printers",
   "action": "Print as a poster",
