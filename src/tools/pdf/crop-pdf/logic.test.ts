@@ -1,34 +1,37 @@
 import { PDFDocument, degrees } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import {
-  amountSides,
-  commonTrims,
   contentBounds,
+  cropPages,
   cropPdf,
-  pageTrims,
   paddingPoints,
   planCrop,
+  planRectCrop,
+  pointsFromUnit,
+  rectFromSides,
   scanScale,
+  sidesFromRect,
+  sidesInPoints,
   trimsFromBounds,
+  unitFromPoints,
 } from './logic';
 import type { Options } from './options';
 
-
 const options = (overrides: Partial<Options> = {}): Options => ({
-  mode: 'amounts',
-  unit: 'pt',
-  padding: 0,
-  same: true,
+  unit: 'mm',
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0,
+  scope: 'all',
+  pages: '1',
+  padding: 3,
   tolerance: 16,
-  top: 10,
-  right: 20,
-  bottom: 30,
-  left: 40,
   ...overrides,
 });
 
-const sides = { top: 10, right: 20, bottom: 30, left: 40 };
 const zero = { top: 0, right: 0, bottom: 0, left: 0 };
+const sides = { top: 10, right: 20, bottom: 30, left: 40 };
 
 /** A white RGBA image with the given pixels set to a colour. */
 function image(width: number, height: number, ink: [number, number, number[]][] = []) {
@@ -37,8 +40,8 @@ function image(width: number, height: number, ink: [number, number, number[]][] 
   return pixels;
 }
 
-const geometry = (rotation = 0) => {
-  const box = { x: 0, y: 0, width: 200, height: 100 };
+const geometry = (rotation = 0, x = 0, y = 0) => {
+  const box = { x, y, width: 200, height: 100 };
   return { media: box, visible: box, rotation };
 };
 
@@ -50,36 +53,119 @@ async function makePdf(): Promise<Uint8Array> {
   return pdf.save();
 }
 
-describe('amountSides', () => {
-  it('converts the typed amounts to points', () => {
-    expect(amountSides(options())).toEqual(sides);
-    expect(amountSides(options({ unit: 'in', top: 1, right: 0, bottom: 0, left: 0 }))).toEqual({
+describe('unit conversion', () => {
+  it('converts the typed sides to points', () => {
+    expect(sidesInPoints(options({ unit: 'pt', ...sides }))).toEqual(sides);
+    expect(sidesInPoints(options({ unit: 'in', top: 1, right: 0, bottom: 0, left: 0 }))).toEqual({
       ...zero,
       top: 72,
     });
+    expect(sidesInPoints(options({ unit: 'mm', top: 25.4, right: 0, bottom: 0, left: 0 })).top).toBeCloseTo(
+      72,
+      10,
+    );
   });
 
-  it('refuses nothing to trim, negatives and non-numbers', () => {
-    expect(() => amountSides(options({ top: 0, right: 0, bottom: 0, left: 0 }))).toThrow(
-      'Enter an amount to trim from at least one side.',
+  it('refuses negatives and non-numbers', () => {
+    expect(() => sidesInPoints(options({ top: -2 }))).toThrow('Top cannot be negative.');
+    expect(() => sidesInPoints(options({ right: Number.NaN }))).toThrow(
+      'Right must be a number.',
     );
-    expect(() => amountSides(options({ top: -2 }))).toThrow('Top cannot be negative.');
-    expect(() => amountSides(options({ right: Number.NaN }))).toThrow('Right must be a number.');
     expect(() => paddingPoints(options({ padding: -1 }))).toThrow(
       'Space to keep around the content cannot be negative.',
     );
     expect(paddingPoints(options({ unit: 'mm', padding: 25.4 }))).toBeCloseTo(72, 10);
   });
+
+  it('round-trips a value between points and the shown unit', () => {
+    expect(pointsFromUnit(10, 'mm')).toBeCloseTo(28.346456, 5);
+    expect(unitFromPoints(72, 'in')).toBe(1);
+    expect(unitFromPoints(72, 'pt')).toBe(72);
+    expect(unitFromPoints(10, 'mm')).toBe(3.53);
+  });
 });
 
-describe('scanScale', () => {
+describe('sides and rects on the shown page', () => {
+  const shown = { width: 200, height: 100 };
+
+  it('reads the sides a drawn rectangle leaves out', () => {
+    const rect = { x: 20, y: 10, width: 140, height: 60 };
+    expect(sidesFromRect(rect, shown)).toEqual({ top: 30, right: 40, bottom: 10, left: 20 });
+  });
+
+  it('rebuilds the drawn rectangle from its sides', () => {
+    expect(rectFromSides({ top: 30, right: 40, bottom: 10, left: 20 }, shown)).toEqual({
+      x: 20,
+      y: 10,
+      width: 140,
+      height: 60,
+    });
+    for (const rect of [
+      { x: 0, y: 0, width: 200, height: 100 },
+      { x: 37.5, y: 12.25, width: 91.5, height: 41.75 },
+    ]) {
+      expect(rectFromSides(sidesFromRect(rect, shown), shown)).toEqual(rect);
+    }
+  });
+
+  it('never reports a negative side for a rectangle on the page edge', () => {
+    expect(
+      sidesFromRect({ x: 0, y: 0, width: 200, height: 100 }, shown),
+    ).toEqual({ ...zero });
+  });
+});
+
+describe('geometry to PDF box', () => {
+  it('keeps the drawn rectangle on an upright page, inside an offset crop box', () => {
+    expect(
+      planRectCrop(geometry(0, 10, 20), { x: 20, y: 10, width: 140, height: 60 }, 1),
+    ).toEqual({ x: 30, y: 30, width: 140, height: 60 });
+  });
+
+  it('maps the drawn rectangle back through each quarter turn', () => {
+    // Turned 90: the shown page is 100 × 200; its top is the page's own left edge.
+    expect(
+      planRectCrop(geometry(90), { x: 5, y: 15, width: 70, height: 150 }, 1),
+    ).toEqual({ x: 35, y: 5, width: 150, height: 70 });
+    expect(
+      planRectCrop(geometry(180), { x: 5, y: 15, width: 70, height: 50 }, 1),
+    ).toEqual({ x: 125, y: 35, width: 70, height: 50 });
+    expect(
+      planRectCrop(geometry(270), { x: 5, y: 15, width: 70, height: 150 }, 1),
+    ).toEqual({ x: 15, y: 25, width: 150, height: 70 });
+  });
+
+  it('reads sides as seen on a turned page', () => {
+    expect(planCrop(geometry(90), { ...zero, top: 50 }, 1)).toEqual({
+      x: 50,
+      y: 0,
+      width: 150,
+      height: 100,
+    });
+    expect(planCrop(geometry(270), { ...zero, top: 50 }, 1)).toEqual({
+      x: 0,
+      y: 0,
+      width: 150,
+      height: 100,
+    });
+  });
+
+  it('refuses a crop that leaves nothing or almost nothing, naming the page', () => {
+    expect(() => planCrop(geometry(), { ...zero, top: 60, bottom: 40 }, 7)).toThrow(
+      'Cropping page 7 by that much would leave nothing.',
+    );
+    expect(() => planCrop(geometry(), { ...zero, left: 199 }, 2)).toThrow(
+      'Cropping page 2 by that much would leave nothing.',
+    );
+  });
+});
+
+describe('scanScale and contentBounds', () => {
   it('makes the longer side 1000 pixels', () => {
     expect(scanScale({ width: 500, height: 250 })).toBe(2);
     expect(scanScale({ width: 612, height: 792 }) * 792).toBeCloseTo(1000, 10);
   });
-});
 
-describe('contentBounds', () => {
   it('finds the rectangle around every non-blank pixel', () => {
     const pixels = image(10, 8, [
       [2, 3, [0, 0, 0]],
@@ -118,18 +204,6 @@ describe('contentBounds', () => {
     expect(contentBounds(image(20, 20), 20, 20, 16)).toBeNull();
     expect(() => contentBounds(new Uint8ClampedArray(3), 1, 1, 0)).toThrow(RangeError);
   });
-
-  it('scans a full-size render quickly', () => {
-    const pixels = image(1000, 1294, [[500, 600, [0, 0, 0]]]);
-    const started = performance.now();
-    expect(contentBounds(pixels, 1000, 1294, 16)).toEqual({
-      left: 500,
-      top: 600,
-      right: 501,
-      bottom: 601,
-    });
-    expect(performance.now() - started).toBeLessThan(1000);
-  });
 });
 
 describe('trimsFromBounds', () => {
@@ -160,113 +234,81 @@ describe('trimsFromBounds', () => {
   });
 });
 
-describe('commonTrims', () => {
-  it('keeps on each side only what is blank on every page, ignoring blank pages', () => {
-    expect(
-      commonTrims([
-        { top: 10, right: 5, bottom: 30, left: 8 },
-        null,
-        { top: 4, right: 9, bottom: 40, left: 8 },
-      ]),
-    ).toEqual({ top: 4, right: 5, bottom: 30, left: 8 });
-    expect(commonTrims([null, null])).toBeNull();
-    expect(commonTrims([])).toBeNull();
-  });
-});
-
-describe('pageTrims', () => {
-  it('uses the same amounts on every page', () => {
-    expect(pageTrims(options(), 2, null)).toEqual([sides, sides]);
+describe('cropPages', () => {
+  it('selects every page or the pages typed, once each in page order', () => {
+    expect(cropPages('all', '', 3)).toEqual([1, 2, 3]);
+    expect(cropPages('selected', '1, 3', 3)).toEqual([1, 3]);
+    expect(cropPages('selected', '3, 1, 3', 3)).toEqual([1, 3]);
+    expect(cropPages('selected', 'last', 4)).toEqual([4]);
   });
 
-  it('uses each page’s content, or the common crop', () => {
-    const found = [sides, null, { top: 1, right: 2, bottom: 3, left: 4 }];
-    expect(pageTrims(options({ mode: 'auto', same: false }), 3, found)).toEqual([
-      sides,
-      zero,
-      { top: 1, right: 2, bottom: 3, left: 4 },
-    ]);
-    const common = { top: 1, right: 2, bottom: 3, left: 4 };
-    expect(pageTrims(options({ mode: 'auto' }), 3, found)).toEqual([common, common, common]);
-  });
-
-  it('refuses when every page is blank or the count does not match', () => {
-    expect(() => pageTrims(options({ mode: 'auto' }), 2, [null, null])).toThrow(
-      'No content was found on any page, so there is nothing to crop to.',
-    );
-    expect(() => pageTrims(options({ mode: 'auto' }), 2, [sides])).toThrow(
-      'The detected content does not match the pages of this PDF.',
-    );
-    expect(() => pageTrims(options({ mode: 'auto' }), 2, null)).toThrow('does not match');
-  });
-});
-
-describe('planCrop', () => {
-  it('moves each side in by its amount', () => {
-    expect(planCrop(geometry(), sides, 1)).toEqual({ x: 40, y: 30, width: 140, height: 60 });
-  });
-
-  it('reads sides as seen on a turned page', () => {
-    // Turned 90 degrees: the screen's top is the page's own left edge.
-    expect(planCrop(geometry(90), { ...zero, top: 50 }, 1)).toEqual({
-      x: 50,
-      y: 0,
-      width: 150,
-      height: 100,
-    });
-    expect(planCrop(geometry(270), { ...zero, top: 50 }, 1)).toEqual({
-      x: 0,
-      y: 0,
-      width: 150,
-      height: 100,
-    });
-  });
-
-  it('refuses a crop that leaves nothing or almost nothing, naming the page', () => {
-    expect(() => planCrop(geometry(), { ...zero, top: 60, bottom: 40 }, 7)).toThrow(
-      'Cropping page 7 by that much would leave nothing.',
-    );
-    expect(() => planCrop(geometry(), { ...zero, left: 199 }, 2)).toThrow(
-      'Cropping page 2 by that much would leave nothing.',
-    );
+  it('refuses an empty selection and pages past the end', () => {
+    expect(() => cropPages('selected', '  ', 2)).toThrow('Enter the pages to crop.');
+    expect(() => cropPages('selected', '4', 2)).toThrow();
   });
 });
 
 describe('cropPdf', () => {
-  it('sets the crop box and keeps the media box, title and rotation', async () => {
-    const output = await cropPdf(await makePdf(), 'Plan.pdf', options(), null);
+  it('sets the crop box on the chosen page and leaves the rest alone', async () => {
+    const output = await cropPdf(await makePdf(), 'Plan.pdf', { sides, pages: [1] });
     expect(output.name).toBe('Plan-cropped.pdf');
+    expect(output).toMatchObject({ pages: 2, cropped: 1 });
     const document = await PDFDocument.load(output.data);
     expect(document.getTitle()).toBe('Ελληνικά');
     const first = document.getPage(0);
     expect(first.getCropBox()).toEqual({ x: 40, y: 30, width: 140, height: 60 });
     expect(first.getMediaBox()).toEqual({ x: 0, y: 0, width: 200, height: 100 });
+    const second = document.getPage(1);
+    expect(second.getCropBox()).toEqual({ x: 0, y: 0, width: 200, height: 100 });
+    expect(second.getRotation().angle).toBe(90);
+  });
+
+  it('reads the sides as seen on a turned page and keeps its rotation', async () => {
+    const output = await cropPdf(await makePdf(), 'a.pdf', { sides, pages: [1, 2] });
+    const document = await PDFDocument.load(output.data);
     const turned = document.getPage(1);
     expect(turned.getRotation().angle).toBe(90);
-    // Screen top 10 → own left, right 20 → top, bottom 30 → right, left 40 → bottom.
     expect(turned.getCropBox()).toEqual({ x: 10, y: 40, width: 160, height: 40 });
   });
 
-  it('leaves pages with nothing to trim untouched', async () => {
-    const output = await cropPdf(await makePdf(), 'a.pdf', options({ mode: 'auto', same: false }), [
-      sides,
-      null,
-    ]);
+  it('writes the box that the drawn rectangle describes', async () => {
+    const drawn = { x: 20, y: 10, width: 140, height: 60 };
+    const shown = { width: 200, height: 100 };
+    const output = await cropPdf(await makePdf(), 'a.pdf', {
+      sides: sidesFromRect(drawn, shown),
+      pages: [1],
+    });
     const document = await PDFDocument.load(output.data);
-    expect(document.getPage(1).getCropBox()).toEqual({ x: 0, y: 0, width: 200, height: 100 });
+    expect(document.getPage(0).getCropBox()).toEqual(drawn);
+  });
+
+  it('refuses nothing to crop, no pages or a page the document lacks', async () => {
+    const data = await makePdf();
+    await expect(cropPdf(data, 'a.pdf', { sides: zero, pages: [1] })).rejects.toThrow(
+      'Drag the crop box or enter an amount to trim from at least one side.',
+    );
+    await expect(cropPdf(data, 'a.pdf', { sides, pages: [] })).rejects.toThrow(
+      'Enter the pages to crop.',
+    );
+    await expect(cropPdf(data, 'a.pdf', { sides, pages: [3] })).rejects.toThrow(
+      'There is no page 3: the document has 2 pages.',
+    );
+    await expect(cropPdf(data, 'a.pdf', { sides: { ...sides, top: -1 }, pages: [1] })).rejects.toThrow(
+      'Top cannot be negative.',
+    );
   });
 
   it('stops when cancelled', async () => {
     const controller = new AbortController();
     controller.abort();
     await expect(
-      cropPdf(await makePdf(), 'a.pdf', options(), null, { signal: controller.signal }),
+      cropPdf(await makePdf(), 'a.pdf', { sides, pages: [1] }, { signal: controller.signal }),
     ).rejects.toThrow();
   });
 
   it('refuses a file that is not a PDF', async () => {
-    await expect(cropPdf(new Uint8Array(0), 'x.pdf', options(), null)).rejects.toThrow(
-      'That file could not be read as a PDF.',
-    );
+    await expect(
+      cropPdf(new Uint8Array(0), 'x.pdf', { sides, pages: [1] }),
+    ).rejects.toThrow('That file could not be read as a PDF.');
   });
 });

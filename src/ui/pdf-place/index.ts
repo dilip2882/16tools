@@ -15,13 +15,16 @@ export { PlaceLayout } from "./PlaceLayout";
 export type { PlaceLayoutProps } from "./PlaceLayout";
 
 export {
+  ALL_HANDLES,
   ANCHORS,
+  CORNER_HANDLES,
   anchorToRect,
   clampRect,
   clampRectToPage,
   denormalizeRect,
   describeRect,
   displayedSize,
+  EDGE_HANDLES,
   marginForRect,
   moveRect,
   neighborAnchor,
@@ -42,6 +45,8 @@ export type {
   Anchor,
   AnchorSpec,
   Corner,
+  EdgeHandle,
+  Handle,
   NudgeDirection,
   NormalizedRect,
   PageBox,

@@ -15,7 +15,9 @@ import { ErrorNotice } from "@/ui/feedback";
 import { Spinner } from "@/ui/primitives";
 import { PageNav, drawPage, releaseCanvas } from "@/ui/pdf-stage";
 import {
+  ALL_HANDLES,
   ANCHORS,
+  CORNER_HANDLES,
   anchorToRect,
   describeRect,
   moveRect,
@@ -27,7 +29,7 @@ import {
   snapToAnchor,
   type Anchor,
   type AnchorSpec,
-  type Corner,
+  type Handle,
   type NudgeDirection,
   type PageBox,
   type Point,
@@ -73,6 +75,8 @@ export interface PagePlacerProps {
   ratio?: number;
   lockRatio?: boolean;
   resizable?: boolean;
+  /** Which handles resize the box: its corners only, or its edges too. Default: the corners. */
+  handles?: "corners" | "all";
   /** Snap dragging to the nearest anchor slot instead of free movement. */
   anchorOnly?: boolean;
   anchors?: readonly Anchor[];
@@ -92,7 +96,7 @@ interface Drag {
   pointer: number;
   start: Rect;
   from: Point;
-  handle: Corner;
+  handle: Handle;
   area: Size;
 }
 
@@ -111,12 +115,15 @@ const NUDGE_DIRECTION = new Map<string, NudgeDirection>([
   ["ArrowUp", "up"],
   ["ArrowDown", "down"],
 ]);
-const CORNERS: readonly Corner[] = ["nw", "ne", "se", "sw"];
-const CORNER_PLACE: Readonly<Record<Corner, string>> = {
+const HANDLE_PLACE: Readonly<Record<Handle, string>> = {
   nw: "top-0 left-0 -translate-x-1/2 -translate-y-1/2 cursor-nwse-resize",
+  n: "top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 cursor-ns-resize",
   ne: "top-0 right-0 translate-x-1/2 -translate-y-1/2 cursor-nesw-resize",
+  e: "top-1/2 right-0 translate-x-1/2 -translate-y-1/2 cursor-ew-resize",
   se: "right-0 bottom-0 translate-x-1/2 translate-y-1/2 cursor-nwse-resize",
+  s: "bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 cursor-ns-resize",
   sw: "bottom-0 left-0 -translate-x-1/2 translate-y-1/2 cursor-nesw-resize",
+  w: "top-1/2 left-0 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize",
 };
 const GRID_STYLE: CSSProperties = {
   backgroundImage:
@@ -421,7 +428,7 @@ export function PagePlacer(props: PagePlacerProps) {
 
   function startResize(
     event: ReactPointerEvent<HTMLSpanElement>,
-    handle: Corner,
+    handle: Handle,
   ): void {
     if (props.disabled || !rect || !shown) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -540,33 +547,35 @@ export function PagePlacer(props: PagePlacerProps) {
           <div
             ref={paper}
             data-page-paper=""
-            className="relative touch-none overflow-hidden rounded-sm border border-line-strong bg-white shadow-lift select-none"
+            className="relative touch-none rounded-sm border border-line-strong bg-white shadow-lift select-none"
             style={{ width: pageWidth, height: pageHeight }}
           >
-            <PageCanvas
-              key={`canvas-${props.page}-${Math.round(pageWidth)}`}
-              pdf={props.pdf}
-              pageNumber={props.page}
-              width={pageWidth}
-              shown={ready.shown}
-              label={labelForPage}
-              onDrawn={setDrawnPage}
-              onError={(cause) => setProblem(cause)}
-            />
-            {!drawn ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-white/70 text-xs text-ink-soft">
-                <Spinner />
-                <span className="sr-only">{s.drawingPage(props.page)}</span>
-              </div>
-            ) : null}
-            {drawn && props.renderOverlay ? (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 overflow-hidden"
-              >
-                {props.renderOverlay({ shown: ready.shown, scale })}
-              </div>
-            ) : null}
+            <div className="absolute inset-0 overflow-hidden rounded-sm">
+              <PageCanvas
+                key={`canvas-${props.page}-${Math.round(pageWidth)}`}
+                pdf={props.pdf}
+                pageNumber={props.page}
+                width={pageWidth}
+                shown={ready.shown}
+                label={labelForPage}
+                onDrawn={setDrawnPage}
+                onError={(cause) => setProblem(cause)}
+              />
+              {!drawn ? (
+                <div className="absolute inset-0 flex items-center justify-center bg-white/70 text-xs text-ink-soft">
+                  <Spinner />
+                  <span className="sr-only">{s.drawingPage(props.page)}</span>
+                </div>
+              ) : null}
+              {drawn && props.renderOverlay ? (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 overflow-hidden"
+                >
+                  {props.renderOverlay({ shown: ready.shown, scale })}
+                </div>
+              ) : null}
+            </div>
             {drawn && rect && props.page === ready.page ? (
               <>
                 {guides?.x !== null && guides?.x !== undefined ? (
@@ -619,17 +628,17 @@ export function PagePlacer(props: PagePlacerProps) {
                     )}
                   </span>
                   {props.resizable !== false && !props.anchorOnly && !props.disabled
-                    ? CORNERS.map((corner) => (
+                    ? (props.handles === "all" ? ALL_HANDLES : CORNER_HANDLES).map((handle) => (
                         <span
-                          key={corner}
+                          key={handle}
                           aria-hidden="true"
-                          data-placement-handle={corner}
+                          data-placement-handle={handle}
                           title={s.resize}
                           className={cx(
                             "absolute size-3 touch-none rounded-full border-2 border-accent bg-surface shadow-lift before:absolute before:-inset-2 before:content-['']",
-                            CORNER_PLACE[corner],
+                            HANDLE_PLACE[handle],
                           )}
-                          onPointerDown={(event) => startResize(event, corner)}
+                          onPointerDown={(event) => startResize(event, handle)}
                         />
                       ))
                     : null}

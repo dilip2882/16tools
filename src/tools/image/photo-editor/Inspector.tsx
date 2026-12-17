@@ -226,8 +226,8 @@ export function Inspector(props: InspectorProps) {
   return (
     <Pane
       title={TOOL_TITLES[tool]}
-      className="min-h-0 shrink-0 rounded-none! border-x-0! border-t-0! shadow-none!"
-      bodyClassName="max-h-64 overflow-y-auto"
+      className="min-h-0 shrink-0 max-h-64 rounded-none! border-x-0! border-t-0! shadow-none! md:max-h-[30%]"
+      bodyClassName="overflow-y-auto"
     >
       <div className="flex min-w-0 flex-col gap-4">
         <p className="text-xs leading-relaxed text-ink-faint">{TOOL_HINTS[tool]}</p>

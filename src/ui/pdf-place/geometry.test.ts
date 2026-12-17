@@ -342,6 +342,56 @@ describe("resizeRect", () => {
     expect(fromWest.x + fromWest.width).toBeCloseTo(200, 6);
     expect(fromWest.y).toBeCloseTo(100, 6);
   });
+
+  it("resizes from the middle of a side, keeping the opposite side fixed", () => {
+    const start = { x: 100, y: 100, width: 100, height: 50 };
+    expect(resizeRect(start, "e", 20, 0, area)).toEqual({
+      x: 100,
+      y: 100,
+      width: 120,
+      height: 50,
+    });
+    expect(resizeRect(start, "w", -20, 0, area)).toEqual({
+      x: 80,
+      y: 100,
+      width: 120,
+      height: 50,
+    });
+    expect(resizeRect(start, "n", 0, 10, area)).toEqual({
+      x: 100,
+      y: 100,
+      width: 100,
+      height: 60,
+    });
+    expect(resizeRect(start, "s", 0, -10, area)).toEqual({
+      x: 100,
+      y: 90,
+      width: 100,
+      height: 60,
+    });
+  });
+
+  it("stops an edge at the page edge and keeps the ratio when asked", () => {
+    const start = { x: 100, y: 100, width: 100, height: 50 };
+    expect(resizeRect(start, "e", 900, 0, area)).toEqual({
+      x: 100,
+      y: 100,
+      width: 500,
+      height: 50,
+    });
+    expect(resizeRect(start, "s", 0, -500, area)).toEqual({
+      x: 100,
+      y: 0,
+      width: 100,
+      height: 150,
+    });
+    expect(resizeRect(start, "e", 40, 0, area, { keepRatio: true, ratio: 2 })).toEqual({
+      x: 100,
+      y: 100,
+      width: 140,
+      height: 70,
+    });
+  });
 });
 
 describe("neighborAnchor", () => {

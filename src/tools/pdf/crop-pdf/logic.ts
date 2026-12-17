@@ -8,10 +8,11 @@ import {
   toPoints,
   unrotateSides,
   type Box,
+  type LengthUnit,
   type PageGeometry,
   type Sides,
 } from '@/engines/pdf-page-geometry';
-import { openPdf, pdfFileName, savePdf } from '@/engines/pdf-pages';
+import { openPdf, parsePageRanges, pdfFileName, savePdf } from '@/engines/pdf-pages';
 import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
@@ -19,29 +20,77 @@ import { s } from './strings';
 /** The longest side, in pixels, a page is rendered at to look for content. */
 export const SCAN_SIDE = 1000;
 
-const NO_TRIM: Sides = { top: 0, right: 0, bottom: 0, left: 0 };
+/** The smallest crop box side, in points, a page may be left with. */
+export const MIN_CROP_SIDE = 3;
 
-/** The amounts typed for "By amounts", in points, as the page is seen. */
-export function amountSides(options: Options): Sides {
-  const sides = {
-    top: toPoints(checkLength(options.top, s.top), options.unit),
-    right: toPoints(checkLength(options.right, s.right), options.unit),
-    bottom: toPoints(checkLength(options.bottom, s.bottom), options.unit),
-    left: toPoints(checkLength(options.left, s.left), options.unit),
+export interface Size {
+  width: number;
+  height: number;
+}
+
+/** A rectangle on the shown page, in points, from its bottom-left corner. */
+export interface CropRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The four sides of a page as it is shown, in points. */
+export function sidesInPoints(
+  values: Pick<Options, 'unit' | 'top' | 'right' | 'bottom' | 'left'>,
+): Sides {
+  return {
+    top: toPoints(checkLength(values.top, s.top), values.unit),
+    right: toPoints(checkLength(values.right, s.right), values.unit),
+    bottom: toPoints(checkLength(values.bottom, s.bottom), values.unit),
+    left: toPoints(checkLength(values.left, s.left), values.unit),
   };
-  if (sides.top + sides.right + sides.bottom + sides.left === 0) {
-    throw new ToolError(s.nothingToCrop);
-  }
-  return sides;
+}
+
+/** A length in points, as the number shown in the chosen unit. */
+export function unitFromPoints(points: number, unit: LengthUnit): number {
+  const per = toPoints(1, unit);
+  return Math.round((points / per) * 100) / 100;
+}
+
+/** A number in the chosen unit, in points. */
+export function pointsFromUnit(value: number, unit: LengthUnit): number {
+  return toPoints(value, unit);
+}
+
+/** The sides of a page the shown rectangle leaves out, in points. */
+export function sidesFromRect(rect: CropRect, shown: Size): Sides {
+  return {
+    top: Math.max(0, shown.height - (rect.y + rect.height)),
+    right: Math.max(0, shown.width - (rect.x + rect.width)),
+    bottom: Math.max(0, rect.y),
+    left: Math.max(0, rect.x),
+  };
+}
+
+/** The rectangle on the shown page that the four sides leave in, in points. */
+export function rectFromSides(sides: Sides, shown: Size): CropRect {
+  return {
+    x: sides.left,
+    y: sides.bottom,
+    width: shown.width - sides.left - sides.right,
+    height: shown.height - sides.top - sides.bottom,
+  };
 }
 
 /** The render scale that makes a page's longer side SCAN_SIDE pixels. */
-export function scanScale(shown: { width: number; height: number }): number {
+export function scanScale(shown: Size): number {
   return SCAN_SIDE / Math.max(shown.width, shown.height);
 }
 
 /** Pixel rows and columns that hold content: left and top inclusive, right and bottom exclusive. */
-export interface PixelBounds { left: number; top: number; right: number; bottom: number }
+export interface PixelBounds {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
 
 /**
  * The smallest rectangle holding every pixel that is not blank, in an RGBA
@@ -80,6 +129,8 @@ export function contentBounds(
   return bottom < 0 ? null : { left, top, right: right + 1, bottom: bottom + 1 };
 }
 
+const NO_TRIM: Sides = { top: 0, right: 0, bottom: 0, left: 0 };
+
 /**
  * Turns content bounds found in a render of `pixelWidth` × `pixelHeight` into
  * amounts to trim from each side of a page shown `shownWidth` × `shownHeight`
@@ -87,8 +138,8 @@ export function contentBounds(
  */
 export function trimsFromBounds(
   bounds: PixelBounds | null,
-  pixels: { width: number; height: number },
-  shown: { width: number; height: number },
+  pixels: Size,
+  shown: Size,
   padding: number,
 ): Sides {
   if (!bounds) return { ...NO_TRIM };
@@ -103,19 +154,9 @@ export function trimsFromBounds(
   };
 }
 
-/**
- * One crop for every page: on each side, only what is blank on all pages. The
- * blank pages (null) do not count. Null when every page is blank.
- */
-export function commonTrims(trims: readonly (Sides | null)[]): Sides | null {
-  const found = trims.filter((sides): sides is Sides => sides !== null);
-  if (found.length === 0) return null;
-  return {
-    top: Math.min(...found.map((sides) => sides.top)),
-    right: Math.min(...found.map((sides) => sides.right)),
-    bottom: Math.min(...found.map((sides) => sides.bottom)),
-    left: Math.min(...found.map((sides) => sides.left)),
-  };
+/** The padding to keep around detected content, in points. */
+export function paddingPoints(options: Pick<Options, 'padding' | 'unit'>): number {
+  return toPoints(checkLength(options.padding, s.padding), options.unit);
 }
 
 /** The new crop box of one page, from amounts seen on screen. */
@@ -132,64 +173,76 @@ export function planCrop(geometry: PageGeometry, trims: Sides, pageNumber: numbe
   return box;
 }
 
-/**
- * What to crop from each page, seen on screen. "By amounts" is the same for
- * every page. "To the content" takes what a page render found (`found`: one
- * entry per page, null for a blank page) and either keeps each page's own crop
- * or the crop common to all.
- */
-export function pageTrims(
-  options: Options,
+/** The crop box of one page from a rectangle drawn on its shown page. */
+export function planRectCrop(
+  geometry: PageGeometry,
+  rect: CropRect,
+  pageNumber: number,
+): Box {
+  const shown = displayedSize(geometry.visible, geometry.rotation);
+  return planCrop(geometry, sidesFromRect(rect, shown), pageNumber);
+}
+
+/** The one-based pages a crop applies to, ascending and without repeats. */
+export function cropPages(
+  scope: Options['scope'],
+  pages: string,
   pageCount: number,
-  found: readonly (Sides | null)[] | null,
-): Sides[] {
-  if (options.mode === 'amounts') {
-    return Array.from({ length: pageCount }, () => amountSides(options));
+): number[] {
+  if (scope === 'all') {
+    return Array.from({ length: pageCount }, (_unused, index) => index + 1);
   }
-  if (!found || found.length !== pageCount) throw new ToolError(s.wrongCount);
-  if (found.every((sides) => sides === null)) {
-    throw new ToolError(s.allBlank, { detail: s.allBlankDetail });
-  }
-  if (options.same) {
-    const common = commonTrims(found) ?? NO_TRIM;
-    return found.map(() => ({ ...common }));
-  }
-  return found.map((sides) => sides ?? { ...NO_TRIM });
+  if (pages.trim() === '') throw new ToolError(s.enterPages);
+  const selected = parsePageRanges(pages, pageCount, { allowDuplicates: true });
+  return [...new Set(selected.map((index) => index + 1))].toSorted((a, b) => a - b);
 }
 
-/** Checks the "To the content" options before any page is rendered. */
-export function paddingPoints(options: Options): number {
-  return toPoints(checkLength(options.padding, s.padding), options.unit);
-}
-
-export async function countPages(data: Uint8Array | ArrayBuffer): Promise<number> {
-  return (await openPdf(data)).getPageCount();
+export interface CropRequest {
+  /** Sides to trim, seen on the shown page, in points. */
+  sides: Sides;
+  /** One-based pages to crop. */
+  pages: readonly number[];
 }
 
 /**
- * Sets each page's crop box. Viewers and printers show only the cropped area;
- * the content outside stays in the file, hidden, and nothing is redrawn.
+ * Sets the crop box of the chosen pages. Viewers and printers show only the
+ * cropped area; the content outside stays in the file, hidden, and nothing is
+ * redrawn. Pages left out keep their own crop box.
  */
 export async function cropPdf(
   data: Uint8Array | ArrayBuffer,
   fileName: string,
-  options: Options,
-  found: readonly (Sides | null)[] | null,
+  request: CropRequest,
   hooks: { signal?: AbortSignal } = {},
-): Promise<{ name: string; data: Uint8Array<ArrayBuffer>; pages: number }> {
+): Promise<{ name: string; data: Uint8Array<ArrayBuffer>; pages: number; cropped: number }> {
   const document = await openPdf(data);
   hooks.signal?.throwIfAborted();
   const pages = document.getPages();
-  const trims = pageTrims(options, pages.length, found);
+  const { sides } = request;
+  checkLength(sides.top, s.top);
+  checkLength(sides.right, s.right);
+  checkLength(sides.bottom, s.bottom);
+  checkLength(sides.left, s.left);
+  if (!(sides.top + sides.right + sides.bottom + sides.left > 0)) {
+    throw new ToolError(s.nothingToCrop);
+  }
+  const chosen = new Set<number>();
+  for (const number of request.pages) {
+    if (!Number.isInteger(number) || number < 1 || number > pages.length) {
+      throw new ToolError(s.noSuchPage(number, pages.length));
+    }
+    chosen.add(number);
+  }
+  if (chosen.size === 0) throw new ToolError(s.enterPages);
   for (const [index, page] of pages.entries()) {
+    if (!chosen.has(index + 1)) continue;
     hooks.signal?.throwIfAborted();
-    const sides = trims[index] ?? NO_TRIM;
-    if (sides.top + sides.right + sides.bottom + sides.left === 0) continue;
     await setCropBox(page, planCrop(readGeometry(page), sides, index + 1));
   }
   return {
     name: pdfFileName(fileName, s.suffix),
     data: await savePdf(document),
     pages: pages.length,
+    cropped: chosen.size,
   };
 }

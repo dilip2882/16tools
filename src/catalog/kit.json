@@ -173,7 +173,7 @@
   "slug": "crop-pdf",
   "category": "pdf",
   "title": "Crop PDF",
-  "description": "Trim the white margins off PDF pages automatically, or cut a set amount from each side, without redrawing them.",
+  "description": "Drag a crop box on a PDF page to trim its margins or cut it to size, or fit the box to the content automatically, without redrawing it.",
   "keywords": [
    "trim margins",
    "remove white space",
@@ -182,7 +182,8 @@
    "cut pdf",
    "crop box",
    "e-reader",
-   "shrink margins"
+   "shrink margins",
+   "crop pdf pages"
   ],
   "host": "pdf/crop-pdf"
  },

@@ -4,6 +4,7 @@ import { Eraser, Search, SquarePlus, Trash2, Undo2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import type { Mark } from '@/engines/page-marks';
 import { placeRuns } from '@/engines/pdf-text';
+import { cx } from '@/lib/cx';
 import { isAbortError, ToolError } from '@/lib/errors';
 import { bytesToBlob, canvasToBlob, context2d, createCanvas } from '@/lib/files';
 import { code } from '@/lib/strings';
@@ -547,6 +548,53 @@ export default function RedactEditor({
           {locked ? <Notice tone="warn">{s.protectedNotice}</Notice> : null}
           <div className="grid gap-4 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:items-start">
             <div className="flex min-w-0 flex-col gap-4 max-lg:order-2">
+              <Pane title={s.boxesTitle} bodyClassName="max-h-52 overflow-y-auto">
+                {boxes.length === 0 ? (
+                  <p className="text-sm text-ink-soft">{s.boxesEmpty}</p>
+                ) : (
+                  <ol className="flex flex-col gap-1">
+                    {numbered.map(({ box, label }) => {
+                      const active = box.id === selected;
+                      return (
+                        <li key={box.id}>
+                          <div
+                            className={cx(
+                              'flex items-center gap-0.5 rounded-md border border-line bg-surface p-0.5',
+                              active && 'border-accent-line! bg-accent-soft!',
+                            )}
+                          >
+                            <button
+                              type="button"
+                              aria-pressed={active}
+                              aria-label={s.selectBox(label, box.page)}
+                              onClick={() => {
+                                setPage(Math.min(pageCount, Math.max(1, box.page)));
+                                setSelected(box.id);
+                              }}
+                              className={cx(
+                                'flex min-w-0 flex-1 items-center gap-2 rounded px-2 py-1 text-left hover:bg-sunken',
+                                active && 'text-accent-text',
+                              )}
+                            >
+                              <span className="truncate text-[13px] font-medium">{label}</span>
+                              <span className="ml-auto shrink-0 font-mono text-2xs text-ink-faint tabular">
+                                {s.onPage(box.page)}
+                              </span>
+                            </button>
+                            <IconButton
+                              label={s.removeBox(label)}
+                              icon={<Trash2 aria-hidden="true" />}
+                              disabled={busy}
+                              onClick={() => remove(box.id)}
+                            />
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+              </Pane>
+
               <Pane title={s.searchTitle}>
                 <form
                   className="flex flex-col gap-4"

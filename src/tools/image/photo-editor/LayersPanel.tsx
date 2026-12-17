@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { cx } from "#/lib/cx";
-import { IconButton, Pane, Select, Slider } from "#/ui";
+import { IconButton, Pane, Select } from "#/ui";
 import {
   BLEND_LABELS,
   BLEND_MODES,
@@ -63,33 +63,46 @@ export function LayersPanel(props: LayersPanelProps) {
   return (
     <Pane
       title={s.layersPanelTitle}
-      className="min-h-0 shrink-0 rounded-none! border-x-0! border-t-0! shadow-none!"
-      bodyClassName="max-h-52 overflow-y-auto"
+      className="min-h-0 rounded-none! border-x-0! border-t-0! shadow-none! md:flex-1"
+      flush
+      bodyClassName="flex min-h-0 flex-col gap-2 overflow-y-auto p-3 md:flex-1 md:overflow-hidden"
     >
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-2 md:min-h-0 md:flex-1">
         {chosen ? (
-          <div className="flex flex-col gap-3">
+          <div className="flex shrink-0 items-center gap-2">
             <Select
               label={s.blendMode}
+              hideLabel
               value={chosen.blendMode}
               options={BLEND_OPTIONS}
               onChange={(mode) => props.onSetBlend(chosen.id, mode)}
+              className="min-w-0 flex-1"
             />
-            <Slider
-              label={s.layerOpacity}
-              value={Math.round(chosen.opacity)}
-              min={0}
-              max={100}
-              step={1}
-              unit="%"
-              onChange={(opacity) => props.onSetOpacity(chosen.id, opacity)}
-            />
+            <div className="flex shrink-0 items-center gap-1.5">
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={Math.round(chosen.opacity)}
+                aria-label={s.layerOpacity}
+                aria-valuetext={s.layerOpacityValue(Math.round(chosen.opacity))}
+                onChange={(event) => props.onSetOpacity(chosen.id, Number(event.target.value))}
+                className="h-8 w-20 cursor-pointer max-sm:h-11 pointer-coarse:h-11"
+              />
+              <span
+                aria-hidden="true"
+                className="w-9 text-right font-mono text-2xs text-ink-soft tabular"
+              >
+                {s.layerOpacityValue(Math.round(chosen.opacity))}
+              </span>
+            </div>
           </div>
         ) : null}
         {props.layers.length === 0 ? (
           <p className="text-sm text-ink-soft">{s.layersEmpty}</p>
         ) : (
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col gap-1 md:min-h-0 md:flex-1 md:overflow-y-auto md:pr-1">
             {props.layers.toReversed().map((layer, displayIndex) => {
               const index = props.layers.length - 1 - displayIndex;
               const kindText = layerKindText(layer);

@@ -17,6 +17,11 @@ export const s = defineStrings('pdf/redact-pdf', {
 
   // The document.
   documentTitle: 'Document',
+  boxesTitle: 'Redaction boxes',
+  boxesEmpty: 'No boxes yet. Drag across the page or search to place one.',
+  onPage: (page: number) => `Page ${page}`,
+  selectBox: (label: string, page: number) => `Select ${label} on page ${page}`,
+  removeBox: (label: string) => `Remove ${label}`,
   pageLabel: (page: number, total: number) => `Page ${page} of ${total}`,
   boxLabel: (number: number) => `Redaction ${number}`,
   drawHint: 'Drag across the page to draw a box over what must go.',

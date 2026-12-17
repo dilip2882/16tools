@@ -51,6 +51,26 @@ export type Anchor = (typeof ANCHORS)[number];
 
 export type Corner = "nw" | "ne" | "se" | "sw";
 
+export type EdgeHandle = "n" | "e" | "s" | "w";
+
+/** A corner or the middle of a side of a rectangle. */
+export type Handle = Corner | EdgeHandle;
+
+export const CORNER_HANDLES: readonly Corner[] = ["nw", "ne", "se", "sw"];
+
+export const EDGE_HANDLES: readonly EdgeHandle[] = ["n", "e", "s", "w"];
+
+export const ALL_HANDLES: readonly Handle[] = [
+  "nw",
+  "n",
+  "ne",
+  "e",
+  "se",
+  "s",
+  "sw",
+  "w",
+];
+
 export type NudgeDirection = "left" | "right" | "up" | "down";
 
 type Vertical = "top" | "middle" | "bottom";
@@ -221,10 +241,10 @@ export interface ResizeOptions {
   min?: Partial<Size>;
 }
 
-/** Resizes a rectangle by one corner, keeping the opposite corner fixed. */
+/** Resizes a rectangle by one corner or side, keeping the opposite side fixed. */
 export function resizeRect(
   rect: Rect,
-  handle: Corner,
+  handle: Handle,
   dx: number,
   dy: number,
   area: Size,
@@ -236,8 +256,10 @@ export function resizeRect(
   const startRight = clampNumber(rect.x + rect.width, 0, area.width);
   const startBottom = clampNumber(rect.y, 0, area.height);
   const startTop = clampNumber(rect.y + rect.height, 0, area.height);
-  const west = handle === "nw" || handle === "sw";
-  const south = handle === "sw" || handle === "se";
+  const west = handle === "nw" || handle === "sw" || handle === "w";
+  const east = handle === "ne" || handle === "se" || handle === "e";
+  const south = handle === "sw" || handle === "se" || handle === "s";
+  const north = handle === "nw" || handle === "ne" || handle === "n";
   const moveX = Number.isFinite(dx) ? dx : 0;
   const moveY = Number.isFinite(dy) ? dy : 0;
 
@@ -248,13 +270,21 @@ export function resizeRect(
 
   const ratio = options.ratio;
   if (options.keepRatio === true && ratio !== undefined && ratio > 0 && Number.isFinite(ratio)) {
-    const askedWidth = Math.max(1, right - left + (west ? -moveX : moveX));
-    const askedHeight = Math.max(1, top - bottom + (south ? -moveY : moveY));
+    const sideways = west || east;
+    const upright = north || south;
+    const askedWidth = Math.max(1, right - left + (west ? -moveX : east ? moveX : 0));
+    const askedHeight = Math.max(1, top - bottom + (south ? -moveY : north ? moveY : 0));
     const roomWidth = west ? right : area.width - left;
     const roomHeight = south ? top : area.height - bottom;
     const most = Math.min(roomWidth, roomHeight * ratio);
     const least = Math.min(Math.max(minWidth, minHeight * ratio), most);
-    const width = most > 0 ? clampNumber(Math.max(askedWidth, askedHeight * ratio), least, most) : 0;
+    const wanted =
+      sideways && upright
+        ? Math.max(askedWidth, askedHeight * ratio)
+        : sideways
+          ? askedWidth
+          : askedHeight * ratio;
+    const width = most > 0 ? clampNumber(wanted, least, most) : 0;
     const height = width / ratio;
     if (west) left = right - width;
     else right = left + width;
@@ -262,9 +292,9 @@ export function resizeRect(
     else top = bottom + height;
   } else {
     if (west) left = clampNumber(left + moveX, 0, right - minWidth);
-    else right = clampNumber(right + moveX, left + minWidth, area.width);
+    if (east) right = clampNumber(right + moveX, left + minWidth, area.width);
     if (south) bottom = clampNumber(bottom + moveY, 0, top - minHeight);
-    else top = clampNumber(top + moveY, bottom + minHeight, area.height);
+    if (north) top = clampNumber(top + moveY, bottom + minHeight, area.height);
   }
 
   return { x: left, y: bottom, width: right - left, height: top - bottom };

@@ -325,17 +325,18 @@
   }
  },
  "crop-pdf": {
-  "description": "Trim the white margins off PDF pages automatically, or cut a set amount from each side, without redrawing them.",
-  "intro": "Cut away wide margins so a document reads better on a phone or e-reader, or trim scanner borders and printer marks. Choose To the content and each page is looked at for where its text and pictures are, then cropped to them with a little space left around; or choose By amounts and type how much to cut from the top, right, bottom and left.\n\nCropping sets the area viewers and printers show. Nothing is redrawn, so text stays selectable and sharp. The cut-off parts are hidden, not deleted: they stay in the file and could be shown again, so do not use cropping to remove anything private.",
+  "description": "Drag a crop box on a PDF page to trim its margins or cut it to size, or fit the box to the content automatically, without redrawing it.",
+  "intro": "Open a PDF and its page is drawn on the screen. Drag the crop box to move it, pull a corner or edge handle to resize it, and its edges snap to the page; the top, right, bottom and left fields stay in step with what you draw, in millimetres, inches or points. Choose whether the crop applies to every page or only the pages you type.\n\nFit to content looks for where the text and pictures are on the page and sets the box around them, keeping the space you ask for. Cropping sets the area viewers and printers show: nothing is redrawn, so text stays selectable and sharp. The cut-off parts are hidden, not deleted, so do not use cropping to remove anything private.",
   "howItWorks": [
-   "Each PDF is opened in your browser; nothing is uploaded. Finding the content loads the PDF engine the first time.",
-   "To the content draws every page at about 1000 pixels on its longer side and finds the smallest rectangle holding everything that is not white, then keeps the space you asked for around it.",
-   "The crop is written as each page’s crop box. Sides are read as you see the page, even on pages stored turned. Several files come back together as a zip."
+   "Each PDF is opened in your browser; nothing is uploaded. The current page is drawn with the site’s own copy of pdf.js.",
+   "Drag the crop box or type the four sides in the inspector. Edges snap to the page, and the arrow keys nudge the box. Pages stored turned are shown turned, so the sides are read as you see them.",
+   "Fit to content draws the page at about 1000 pixels on its longer side and finds the smallest rectangle holding everything that is not white, then keeps the space you asked for around it.",
+   "The crop is written as the crop box of each chosen page. The rest of the file is kept as it was, and text stays selectable."
   ],
   "faq": [
    {
     "q": "Can I drag a box to choose the crop?",
-    "a": "Not yet. Crop to the content finds the edges for you, and By amounts trims exact distances from each side. Pages with nothing on them are left as they are."
+    "a": "Yes. Drag the box or its edges across the page, or type exact distances in the inspector. Edges snap to the page edges and centre, and Fit to content finds the edges for you. Choose All pages or type a page range such as 1-3, 5 to apply the same crop to several pages."
    },
    {
     "q": "Is the cropped-off part deleted?",
@@ -343,7 +344,7 @@
    },
    {
     "q": "Why are some pages cropped less than I expected?",
-    "a": "With Same crop on every page, each side is trimmed only by what is blank on all pages, so one wide page holds the others back. Switch it off to crop every page to its own content. Grey scanner backgrounds count as content until you raise the blank tolerance."
+    "a": "The same four distances are applied to every page you chose, measured as you see each page. If pages have different sizes or turns, the crop box is mapped to each page’s own edges. Fit to content looks at the page on screen, so run it on each page you want to fit separately."
    },
    {
     "q": "How precise is the automatic crop?",
@@ -351,13 +352,12 @@
    },
    {
     "q": "Are there limits?",
-    "a": "Each PDF can be up to 500 MB, with up to 20 files at once. Password-protected PDFs are refused with a message. Printer trim and bleed boxes are removed from cropped pages, since they no longer match."
+    "a": "Each PDF can be up to 500 MB, one file at a time. Password-protected PDFs are refused with a message. Printer trim and bleed boxes are removed from cropped pages, since they no longer match."
    }
   ],
   "limits": {
    "maxInputBytes": 524288000,
-   "warnBytes": 104857600,
-   "maxFiles": 20
+   "warnBytes": 104857600
   }
  },
  "csv-to-pdf": {
