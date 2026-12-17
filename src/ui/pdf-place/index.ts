@@ -1,0 +1,59 @@
+/**
+ * Visual placement area: one PDF page that fills its stage, with one box on it
+ * that can be dragged, resized and nudged. Coordinates are PDF points with the
+ * origin at the bottom-left of the displayed page, plus anchor and offset
+ * helpers for tools whose options are anchor based.
+ */
+export { PagePlacer } from "./PagePlacer";
+export type {
+  PageInfo,
+  PagePlacerProps,
+  PlacementChange,
+  PreviewContext,
+} from "./PagePlacer";
+export { PlaceLayout } from "./PlaceLayout";
+export type { PlaceLayoutProps } from "./PlaceLayout";
+
+export {
+  ANCHORS,
+  anchorToRect,
+  clampRect,
+  clampRectToPage,
+  denormalizeRect,
+  describeRect,
+  displayedSize,
+  marginForRect,
+  moveRect,
+  neighborAnchor,
+  normalizeRect,
+  normalizeRotation,
+  pageToScreenPoint,
+  pageToViewPoint,
+  rectFromSpec,
+  resizeRect,
+  screenToPagePoint,
+  screenToViewPoint,
+  snapRect,
+  snapToAnchor,
+  viewToPagePoint,
+  viewToScreenPoint,
+} from "./geometry";
+export type {
+  Anchor,
+  AnchorSpec,
+  Corner,
+  NudgeDirection,
+  NormalizedRect,
+  PageBox,
+  Point,
+  Rect,
+  ResizeOptions,
+  Rotation,
+  Size,
+  SnapAnchorResult,
+  SnapOptions,
+  SnapResult,
+} from "./geometry";
+
+export { faceCss, fitLine, measureLine, rotatedBounds } from "./measure";
+export type { FittedLine, MeasuredLine, TextFace } from "./measure";

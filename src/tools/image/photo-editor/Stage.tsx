@@ -13,6 +13,8 @@ import {
   appendStroke,
   aspectRatioOf,
   CROP_HANDLES,
+  DEFAULT_BLEND_MODE,
+  DEFAULT_LAYER_OPACITY,
   handlesFor,
   handlePosition,
   hitLayer,
@@ -157,6 +159,8 @@ function updateDrawLayer(
         id: layer.id,
         kind: layer.kind,
         visible: layer.visible,
+        opacity: layer.opacity,
+        blendMode: layer.blendMode,
         x: Math.min(start.x, point.x),
         y: Math.min(start.y, point.y),
         width: Math.max(1, Math.abs(point.x - start.x)),
@@ -171,6 +175,8 @@ function updateDrawLayer(
         id: layer.id,
         kind: layer.kind,
         visible: layer.visible,
+        opacity: layer.opacity,
+        blendMode: layer.blendMode,
         from: layer.from,
         to: point,
         stroke: layer.stroke,
@@ -194,6 +200,8 @@ function defaultDrawLayer(
         id: layer.id,
         kind: layer.kind,
         visible: layer.visible,
+        opacity: layer.opacity,
+        blendMode: layer.blendMode,
         x: clamp(start.x, 0, Math.max(0, size.width - defaultW)),
         y: clamp(start.y, 0, Math.max(0, size.height - defaultH)),
         width: Math.min(defaultW, size.width),
@@ -208,6 +216,8 @@ function defaultDrawLayer(
         id: layer.id,
         kind: layer.kind,
         visible: layer.visible,
+        opacity: layer.opacity,
+        blendMode: layer.blendMode,
         from: layer.from,
         to: { x: clamp(start.x + reach, 0, size.width), y: start.y },
         stroke: layer.stroke,
@@ -258,6 +268,7 @@ export interface StageProps {
   selected: number | null;
   cropAspect: CropAspect;
   cropMode: boolean;
+  checkerboard: boolean;
   display: Size;
   scale: number;
   zoom: number | "fit";
@@ -534,7 +545,14 @@ export function Stage(props: StageProps) {
         return;
       }
       const id = nextLayerId(base.layers);
-      const created: PaintLayer = { id, kind: "paint", visible: true, strokes: [] };
+      const created: PaintLayer = {
+        id,
+        kind: "paint",
+        visible: true,
+        opacity: DEFAULT_LAYER_OPACITY,
+        blendMode: DEFAULT_BLEND_MODE,
+        strokes: [],
+      };
       base = { ...base, layers: [...base.layers, created] };
       target = created;
       props.onAnnounce(s.paintLayerAdded);
@@ -595,6 +613,8 @@ export function Stage(props: StageProps) {
         id,
         kind: "text",
         visible: true,
+        opacity: DEFAULT_LAYER_OPACITY,
+        blendMode: DEFAULT_BLEND_MODE,
         text: props.textDraft.text.trim() === "" ? s.textPlaceholder : props.textDraft.text,
         x: point.x,
         y: point.y,
@@ -620,6 +640,8 @@ export function Stage(props: StageProps) {
           id,
           kind: tool,
           visible: true,
+          opacity: DEFAULT_LAYER_OPACITY,
+          blendMode: DEFAULT_BLEND_MODE,
           x: point.x,
           y: point.y,
           width: 1,
@@ -633,6 +655,8 @@ export function Stage(props: StageProps) {
           id,
           kind: tool,
           visible: true,
+          opacity: DEFAULT_LAYER_OPACITY,
+          blendMode: DEFAULT_BLEND_MODE,
           from: point,
           to: point,
           stroke: props.markDraft.stroke,
@@ -823,7 +847,7 @@ export function Stage(props: StageProps) {
 
   return (
     <div ref={attachWell} className="relative min-h-0 flex-1 overflow-hidden bg-sunken">
-      <div className="checker absolute inset-0 overflow-auto">
+      <div className={cx("absolute inset-0 overflow-auto", props.checkerboard && "checker")}>
         {props.display.width > 0 && props.display.height > 0 ? (
           <div className="flex h-max min-h-full w-max min-w-full items-center justify-center p-4">
             <div

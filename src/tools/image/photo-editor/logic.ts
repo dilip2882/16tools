@@ -111,6 +111,120 @@ export const FILTER_IDS = [
 
 export type FilterId = (typeof FILTER_IDS)[number];
 
+export const ADJUSTMENT_LABELS: Record<AdjustmentKey, string> = {
+  exposure: s.exposure,
+  brightness: s.brightness,
+  contrast: s.contrast,
+  highlights: s.highlights,
+  shadows: s.shadows,
+  saturation: s.saturation,
+  vibrance: s.vibrance,
+  temperature: s.temperature,
+  tint: s.tint,
+  sharpness: s.sharpness,
+  vignette: s.vignette,
+};
+
+export const FILTER_LABELS: Record<FilterId, string> = {
+  none: s.filterNone,
+  mono: s.filterMono,
+  sepia: s.filterSepia,
+  vivid: s.filterVivid,
+  warm: s.filterWarm,
+  cool: s.filterCool,
+  fade: s.filterFade,
+  "high-contrast": s.filterContrast,
+};
+
+export const BLEND_MODES = [
+  "normal",
+  "multiply",
+  "screen",
+  "overlay",
+  "darken",
+  "lighten",
+  "color-dodge",
+  "color-burn",
+  "hard-light",
+  "soft-light",
+  "difference",
+] as const;
+
+export type BlendMode = (typeof BLEND_MODES)[number];
+
+export const DEFAULT_LAYER_OPACITY = 100;
+export const DEFAULT_BLEND_MODE: BlendMode = "normal";
+
+export const BLEND_LABELS: Record<BlendMode, string> = {
+  normal: s.blendNormal,
+  multiply: s.blendMultiply,
+  screen: s.blendScreen,
+  overlay: s.blendOverlay,
+  darken: s.blendDarken,
+  lighten: s.blendLighten,
+  "color-dodge": s.blendColorDodge,
+  "color-burn": s.blendColorBurn,
+  "hard-light": s.blendHardLight,
+  "soft-light": s.blendSoftLight,
+  difference: s.blendDifference,
+};
+
+export interface AutoEnhanceSettings {
+  exposure: number;
+  contrast: number;
+  saturation: number;
+}
+
+export function autoEnhance(pixels: Pixels): AutoEnhanceSettings {
+  const { data, width, height } = pixels;
+  if (data.length !== width * height * 4) {
+    throw new ToolError(s.noPixels);
+  }
+  const histogram = Array.from({ length: 256 }, () => 0);
+  let count = 0;
+  let chromaSum = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const alpha = data[i + 3] ?? 0;
+    if (alpha === 0) continue;
+    const r = data[i] ?? 0;
+    const g = data[i + 1] ?? 0;
+    const b = data[i + 2] ?? 0;
+    const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const bin = clamp(Math.round(luma), 0, 255);
+    histogram[bin] = (histogram[bin] ?? 0) + 1;
+    count += 1;
+    chromaSum += (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
+  }
+  if (count === 0) return { exposure: 0, contrast: 0, saturation: 0 };
+  let lumaSum = 0;
+  for (const [bin, binCount] of histogram.entries()) {
+    lumaSum += bin * binCount;
+  }
+  const mean = lumaSum / count / 255;
+  const percentile = (share: number): number => {
+    const target = count * share;
+    let cumulative = 0;
+    for (const [bin, binCount] of histogram.entries()) {
+      cumulative += binCount;
+      if (cumulative >= target) return bin / 255;
+    }
+    return 1;
+  };
+  const spread = percentile(0.98) - percentile(0.02);
+  const meanChroma = chromaSum / count;
+  const exposure =
+    Math.abs(mean - 0.5) <= 0.04
+      ? 0
+      : clamp(Math.round(50 * Math.log2(0.5 / Math.max(mean, 0.02))), -50, 50);
+  const contrast =
+    Math.abs(0.85 - spread) <= 0.1 ? 0 : clamp(Math.round((0.85 - spread) * 80), -25, 40);
+  const saturation =
+    Math.abs(0.28 - meanChroma) <= 0.05
+      ? 0
+      : clamp(Math.round((0.28 - meanChroma) * 150), -20, 35);
+  return { exposure, contrast, saturation };
+}
+
 export const FILTER_PRESETS: Record<FilterId, Adjustments> = {
   none: { ...DEFAULT_ADJUSTMENTS },
   mono: {
@@ -330,6 +444,8 @@ export interface TextLayer {
   id: number;
   kind: "text";
   visible: boolean;
+  opacity: number;
+  blendMode: BlendMode;
   text: string;
   x: number;
   y: number;
@@ -342,6 +458,8 @@ export interface BoxLayer {
   id: number;
   kind: "rect" | "ellipse";
   visible: boolean;
+  opacity: number;
+  blendMode: BlendMode;
   x: number;
   y: number;
   width: number;
@@ -355,6 +473,8 @@ export interface LineLayer {
   id: number;
   kind: "line" | "arrow";
   visible: boolean;
+  opacity: number;
+  blendMode: BlendMode;
   from: Point;
   to: Point;
   stroke: string;
@@ -372,6 +492,8 @@ export interface PaintLayer {
   id: number;
   kind: "paint";
   visible: boolean;
+  opacity: number;
+  blendMode: BlendMode;
   strokes: readonly Stroke[];
 }
 
@@ -623,6 +745,34 @@ export function nextLayerId(layers: readonly Layer[]): number {
   return max + 1;
 }
 
+export function duplicateLayer(layers: readonly Layer[], id: number): readonly Layer[] {
+  const index = layers.findIndex((layer) => layer.id === id);
+  if (index === -1) return layers;
+  const original = layers[index];
+  if (!original) return layers;
+  const copy: Layer = { ...original, id: nextLayerId(layers) };
+  const next = [...layers];
+  next.splice(index + 1, 0, copy);
+  return next;
+}
+
+export function moveLayerTo(
+  layers: readonly Layer[],
+  id: number,
+  targetIndex: number,
+): readonly Layer[] {
+  const index = layers.findIndex((layer) => layer.id === id);
+  if (index === -1) return layers;
+  const last = layers.length - 1;
+  const target = clamp(Math.round(targetIndex), 0, last);
+  if (target === index) return layers;
+  const next = [...layers];
+  const [item] = next.splice(index, 1);
+  if (!item) return layers;
+  next.splice(target, 0, item);
+  return next;
+}
+
 function mapPoints(points: readonly Point[], map: (point: Point) => Point): Point[] {
   return points.map(map);
 }
@@ -690,6 +840,50 @@ export function appendStroke(
   return replaceLayer(layers, { ...layer, strokes: [...layer.strokes, stroke] });
 }
 
+export function scalePoint(point: Point, sx: number, sy: number): Point {
+  return { x: point.x * sx, y: point.y * sy };
+}
+
+export function scaleLayer(layer: Layer, sx: number, sy: number): Layer {
+  const scalar = (sx + sy) / 2;
+  switch (layer.kind) {
+    case "text":
+      return {
+        ...layer,
+        x: Math.round(layer.x * sx),
+        y: Math.round(layer.y * sy),
+        size: Math.max(1, Math.round(layer.size * scalar)),
+      };
+    case "rect":
+    case "ellipse":
+      return {
+        ...layer,
+        x: Math.round(layer.x * sx),
+        y: Math.round(layer.y * sy),
+        width: Math.max(1, Math.round(layer.width * sx)),
+        height: Math.max(1, Math.round(layer.height * sy)),
+        strokeWidth: Math.max(1, Math.round(layer.strokeWidth * scalar)),
+      };
+    case "line":
+    case "arrow":
+      return {
+        ...layer,
+        from: scalePoint(layer.from, sx, sy),
+        to: scalePoint(layer.to, sx, sy),
+        strokeWidth: Math.max(1, Math.round(layer.strokeWidth * scalar)),
+      };
+    case "paint":
+      return {
+        ...layer,
+        strokes: layer.strokes.map((stroke) => ({
+          ...stroke,
+          width: Math.max(1, Math.round(stroke.width * scalar)),
+          points: mapPoints(stroke.points, (point) => scalePoint(point, sx, sy)),
+        })),
+      };
+  }
+}
+
 export function replaceStroke(
   layers: readonly Layer[],
   layerId: number,
@@ -723,11 +917,17 @@ export interface Geometry {
 
 export const UPRIGHT: Geometry = { quarters: 0, flipH: false, flipV: false };
 
+export interface DocScale {
+  x: number;
+  y: number;
+}
+
 export interface PhotoDoc {
   source: Size;
   geometry: Geometry;
   crop: Rect;
   straighten: number;
+  scale: DocScale;
   adjust: Adjustments;
   filter: FilterId;
   layers: readonly Layer[];
@@ -972,6 +1172,7 @@ export function initialDoc(source: Size): PhotoDoc {
     geometry: UPRIGHT,
     crop: fullCrop(source, UPRIGHT),
     straighten: 0,
+    scale: { x: 1, y: 1 },
     adjust: { ...DEFAULT_ADJUSTMENTS },
     filter: "none",
     layers: [],
@@ -980,8 +1181,23 @@ export function initialDoc(source: Size): PhotoDoc {
 
 export function outputSize(doc: PhotoDoc): Size {
   return {
-    width: Math.max(1, Math.round(doc.crop.width)),
-    height: Math.max(1, Math.round(doc.crop.height)),
+    width: Math.max(1, Math.round(doc.crop.width * doc.scale.x)),
+    height: Math.max(1, Math.round(doc.crop.height * doc.scale.y)),
+  };
+}
+
+export const MAX_RESIZE_SIDE = MAX_SIDE;
+
+export function resizeDocument(doc: PhotoDoc, width: number, height: number): PhotoDoc {
+  const current = outputSize(doc);
+  const targetW = clamp(Math.round(width), 1, MAX_RESIZE_SIDE);
+  const targetH = clamp(Math.round(height), 1, MAX_RESIZE_SIDE);
+  const sx = targetW / Math.max(1, current.width);
+  const sy = targetH / Math.max(1, current.height);
+  return {
+    ...doc,
+    scale: { x: doc.scale.x * sx, y: doc.scale.y * sy },
+    layers: doc.layers.map((layer) => scaleLayer(layer, sx, sy)),
   };
 }
 
@@ -1125,7 +1341,13 @@ export function rotateDocument(doc: PhotoDoc, source: Size, direction: "cw" | "c
   const geometry: Geometry = { ...doc.geometry, quarters };
   const crop = direction === "cw" ? rotateRectCW(doc.crop, bounds) : rotateRectCCW(doc.crop, bounds);
   const layers = doc.layers.map((layer) => rotateLayer(layer, out, direction));
-  return { ...doc, geometry, crop: clampCrop(crop, orientedSize(source, geometry)), layers };
+  return {
+    ...doc,
+    geometry,
+    crop: clampCrop(crop, orientedSize(source, geometry)),
+    scale: { x: doc.scale.y, y: doc.scale.x },
+    layers,
+  };
 }
 
 export function flipDocument(doc: PhotoDoc, source: Size, axis: "h" | "v"): PhotoDoc {
@@ -1150,31 +1372,66 @@ export interface History {
   past: readonly PhotoDoc[];
   present: PhotoDoc;
   future: readonly PhotoDoc[];
+  pastLabels: readonly string[];
+  presentLabel: string;
+  futureLabels: readonly string[];
+}
+
+export interface HistoryEntry {
+  label: string;
+  index: number;
+  current: boolean;
+  future: boolean;
 }
 
 export const HISTORY_LIMIT = 100;
 
-export function initialHistory(doc: PhotoDoc): History {
-  return { past: [], present: doc, future: [] };
+export function initialHistory(doc: PhotoDoc, label: string = s.historyOriginal): History {
+  return {
+    past: [],
+    present: doc,
+    future: [],
+    pastLabels: [],
+    presentLabel: label,
+    futureLabels: [],
+  };
 }
 
 function sameDoc(a: PhotoDoc, b: PhotoDoc): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-export function commitDoc(history: History, next: PhotoDoc): History {
+export function commitDoc(
+  history: History,
+  next: PhotoDoc,
+  label: string = s.historyEdit,
+): History {
   if (sameDoc(history.present, next)) return history;
   const past = [...history.past, history.present];
+  const pastLabels = [...history.pastLabels, history.presentLabel];
   return {
     past: past.length > HISTORY_LIMIT ? past.slice(past.length - HISTORY_LIMIT) : past,
     present: next,
     future: [],
+    pastLabels:
+      pastLabels.length > HISTORY_LIMIT
+        ? pastLabels.slice(pastLabels.length - HISTORY_LIMIT)
+        : pastLabels,
+    presentLabel: label,
+    futureLabels: [],
   };
 }
 
-export function amendDoc(history: History, next: PhotoDoc): History {
+export function amendDoc(history: History, next: PhotoDoc, label?: string): History {
   if (sameDoc(history.present, next)) return history;
-  return { past: history.past, present: next, future: history.future };
+  return {
+    past: history.past,
+    present: next,
+    future: history.future,
+    pastLabels: history.pastLabels,
+    presentLabel: label ?? history.presentLabel,
+    futureLabels: history.futureLabels,
+  };
 }
 
 export function canUndo(history: History): boolean {
@@ -1192,6 +1449,9 @@ export function undoDoc(history: History): History {
     past: history.past.slice(0, -1),
     present: previous,
     future: [history.present, ...history.future],
+    pastLabels: history.pastLabels.slice(0, -1),
+    presentLabel: history.pastLabels.at(-1) ?? s.historyEdit,
+    futureLabels: [history.presentLabel, ...history.futureLabels],
   };
 }
 
@@ -1202,7 +1462,146 @@ export function redoDoc(history: History): History {
     past: [...history.past, history.present],
     present: next,
     future: history.future.slice(1),
+    pastLabels: [...history.pastLabels, history.presentLabel],
+    presentLabel: history.futureLabels[0] ?? s.historyEdit,
+    futureLabels: history.futureLabels.slice(1),
   };
+}
+
+export function jumpToHistory(history: History, index: number): History {
+  const current = history.past.length;
+  const total = current + 1 + history.future.length;
+  if (!Number.isInteger(index) || index < 0 || index >= total || index === current) {
+    return history;
+  }
+  const docs = [...history.past, history.present, ...history.future];
+  const labels = [...history.pastLabels, history.presentLabel, ...history.futureLabels];
+  const present = docs[index];
+  if (!present) return history;
+  const nextPast = docs.slice(0, index);
+  const nextPastLabels = labels.slice(0, index);
+  while (nextPast.length > HISTORY_LIMIT) {
+    nextPast.shift();
+    nextPastLabels.shift();
+  }
+  return {
+    past: nextPast,
+    present,
+    future: docs.slice(index + 1),
+    pastLabels: nextPastLabels,
+    presentLabel: labels[index] ?? s.historyEdit,
+    futureLabels: labels.slice(index + 1),
+  };
+}
+
+export function historyEntries(history: History): HistoryEntry[] {
+  const labels = [...history.pastLabels, history.presentLabel, ...history.futureLabels];
+  const current = history.past.length;
+  return labels.map((label, index) => ({
+    label,
+    index,
+    current: index === current,
+    future: index > current,
+  }));
+}
+
+function addedLayerLabel(layer: Layer): string {
+  if (layer.kind === "text") return s.historyAddText;
+  if (layer.kind === "paint") return s.historyAddPaint;
+  return s.historyAddMark;
+}
+
+export function describeDocChange(before: PhotoDoc, after: PhotoDoc): string {
+  for (const key of ADJUSTMENT_KEYS) {
+    if (before.adjust[key] !== after.adjust[key]) {
+      return s.historyAdjust(ADJUSTMENT_LABELS[key], after.adjust[key]);
+    }
+  }
+  if (before.filter !== after.filter) {
+    return s.historyFilter(FILTER_LABELS[after.filter]);
+  }
+  if (before.straighten !== after.straighten) {
+    return s.historyStraighten(after.straighten);
+  }
+  if (
+    before.crop.x !== after.crop.x ||
+    before.crop.y !== after.crop.y ||
+    before.crop.width !== after.crop.width ||
+    before.crop.height !== after.crop.height
+  ) {
+    return s.historyCrop;
+  }
+  if (before.geometry.quarters !== after.geometry.quarters) return s.historyRotate;
+  if (
+    before.geometry.flipH !== after.geometry.flipH ||
+    before.geometry.flipV !== after.geometry.flipV
+  ) {
+    return s.historyFlip;
+  }
+  if (before.scale.x !== after.scale.x || before.scale.y !== after.scale.y) {
+    const size = outputSize(after);
+    return s.historyResize(size.width, size.height);
+  }
+  if (after.layers.length !== before.layers.length) {
+    if (after.layers.length > before.layers.length) {
+      const added = after.layers.find(
+        (layer) => !before.layers.some((previous) => previous.id === layer.id),
+      );
+      return added ? addedLayerLabel(added) : s.historyEdit;
+    }
+    return s.historyDeleteLayer;
+  }
+  if (
+    before.layers.some((layer, index) => after.layers[index]?.id !== layer.id)
+  ) {
+    return s.historyReorderLayer;
+  }
+  for (let index = 0; index < before.layers.length; index += 1) {
+    const previous = before.layers[index];
+    const next = after.layers[index];
+    if (!previous || !next || previous === next) continue;
+    if (previous.opacity !== next.opacity) return s.historyOpacity(Math.round(next.opacity));
+    if (previous.blendMode !== next.blendMode) {
+      return s.historyBlend(BLEND_LABELS[next.blendMode]);
+    }
+    if (previous.visible !== next.visible) {
+      return previous.visible ? s.historyHideLayer : s.historyShowLayer;
+    }
+    if (previous.kind === "text" && next.kind === "text" && previous.text !== next.text) {
+      return s.historyEditText;
+    }
+    if (
+      (previous.kind === "rect" || previous.kind === "ellipse") &&
+      (next.kind === "rect" || next.kind === "ellipse") &&
+      (previous.x !== next.x ||
+        previous.y !== next.y ||
+        previous.width !== next.width ||
+        previous.height !== next.height ||
+        previous.stroke !== next.stroke ||
+        previous.fill !== next.fill ||
+        previous.strokeWidth !== next.strokeWidth)
+    ) {
+      return s.historyEditMark;
+    }
+    if (
+      (previous.kind === "line" || previous.kind === "arrow") &&
+      (next.kind === "line" || next.kind === "arrow") &&
+      (previous.from.x !== next.from.x ||
+        previous.from.y !== next.from.y ||
+        previous.to.x !== next.to.x ||
+        previous.to.y !== next.to.y ||
+        previous.stroke !== next.stroke ||
+        previous.strokeWidth !== next.strokeWidth)
+    ) {
+      return s.historyEditMark;
+    }
+    if (previous.kind === "paint" && next.kind === "paint") {
+      return s.historyEditPaint;
+    }
+    if (previous.kind === "text" && next.kind === "text") return s.historyEditText;
+    return s.historyEditLayer;
+  }
+  return s.historyEdit;
 }
 
 /* -------------------------------------------------------------------------- */

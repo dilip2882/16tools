@@ -49,4 +49,14 @@ export const s = defineStrings('pdf/add-pdf-page-numbers', {
   romanRangeDetail: 'Start from 1 or more, or choose 1, 2, 3.',
   onlyOnePage: 'This PDF has only one page, so there is nothing after the first to number.',
   badStart: 'The first number must be a whole number from 0 to 99999.',
+  opening: 'Opening the PDF…',
+  lockedPdf: 'This PDF is password protected. Remove its password first.',
+  optionsTitle: 'Page number settings',
+  placementHint:
+    'Drag the page numbers along the top or bottom edge. Arrow keys step through the six positions.',
+  done: (files: number, pages: number) =>
+    `Numbered ${pluralize(files, 'file')} (${pluralize(pages, 'page')})`,
+  remove: 'Remove',
+  removeFile: (name: string) => `Remove ${name}`,
+  fileCount: (count: number) => `${pluralize(count, 'PDF')}`,
 });

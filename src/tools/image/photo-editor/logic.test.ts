@@ -3,6 +3,7 @@ import {
   appendStroke,
   applyAdjustments,
   applyPoint,
+  autoEnhance,
   baseMatrix,
   canRedo,
   canUndo,
@@ -11,6 +12,8 @@ import {
   commitDoc,
   cropWithField,
   DEFAULT_ADJUSTMENTS,
+  describeDocChange,
+  duplicateLayer,
   effectiveAdjustments,
   exportName,
   exportSize,
@@ -20,13 +23,16 @@ import {
   fitScaleFor,
   flipDocument,
   handlesFor,
+  historyEntries,
   hitLayer,
   initialDoc,
   initialHistory,
+  jumpToHistory,
   layerBounds,
   layerContains,
   moveCrop,
   moveLayer,
+  moveLayerTo,
   nextLayerId,
   orientedSize,
   outputSize,
@@ -34,8 +40,10 @@ import {
   removeLayer,
   reorderLayer,
   resizeCrop,
+  resizeDocument,
   resizeLayer,
   rotateDocument,
+  scaleLayer,
   straightenZoom,
   textWidth,
   toggleLayerVisible,
@@ -68,9 +76,9 @@ const SOURCE: Size = { width: 200, height: 100 };
 
 function sampleLayers(): readonly Layer[] {
   return [
-    { id: 1, kind: "rect", visible: true, x: 10, y: 20, width: 30, height: 40, stroke: "#fff", fill: null, strokeWidth: 2 },
-    { id: 2, kind: "line", visible: true, from: { x: 10, y: 20 }, to: { x: 50, y: 60 }, stroke: "#fff", strokeWidth: 4 },
-    { id: 3, kind: "text", visible: true, text: "Hi", x: 5, y: 6, size: 20, color: "#fff", weight: 700 },
+    { id: 1, kind: "rect", visible: true, opacity: 100, blendMode: "normal", x: 10, y: 20, width: 30, height: 40, stroke: "#fff", fill: null, strokeWidth: 2 },
+    { id: 2, kind: "line", visible: true, opacity: 100, blendMode: "normal", from: { x: 10, y: 20 }, to: { x: 50, y: 60 }, stroke: "#fff", strokeWidth: 4 },
+    { id: 3, kind: "text", visible: true, opacity: 100, blendMode: "normal", text: "Hi", x: 5, y: 6, size: 20, color: "#fff", weight: 700 },
   ];
 }
 
@@ -378,6 +386,198 @@ describe("orientation, crop and layers", () => {
   });
 });
 
+function solidPixels(r: number, g: number, b: number, count = 16): Pixels {
+  const data = new Uint8ClampedArray(count * 4);
+  for (let index = 0; index < count; index += 1) {
+    data[index * 4] = r;
+    data[index * 4 + 1] = g;
+    data[index * 4 + 2] = b;
+    data[index * 4 + 3] = 255;
+  }
+  return { data, width: count, height: 1 };
+}
+
+describe("autoEnhance", () => {
+  test("flat mid grey gains contrast and saturation but no exposure", () => {
+    const out = autoEnhance(solidPixels(128, 128, 128));
+    expect(out.exposure).toBe(0);
+    expect(out.contrast).toBeGreaterThan(10);
+    expect(out.saturation).toBeGreaterThan(10);
+  });
+
+  test("dark photos brighten and bright photos darken", () => {
+    const dark = autoEnhance(solidPixels(30, 30, 30));
+    const bright = autoEnhance(solidPixels(230, 230, 230));
+    expect(dark.exposure).toBeGreaterThan(20);
+    expect(bright.exposure).toBeLessThan(-20);
+    expect(dark.exposure).toBe(50);
+    expect(bright.exposure).toBeGreaterThanOrEqual(-50);
+  });
+
+  test("a wide histogram lowers contrast and vivid colour lowers saturation", () => {
+    const data = new Uint8ClampedArray(8 * 4);
+    data.set([0, 0, 0, 255], 0);
+    data.set([255, 255, 255, 255], 4);
+    for (let index = 2; index < 8; index += 1) {
+      data.set([255, 0, 0, 255], index * 4);
+    }
+    const out = autoEnhance({ data, width: 8, height: 1 });
+    expect(out.contrast).toBeLessThan(0);
+    expect(out.saturation).toBeLessThan(0);
+  });
+
+  test("transparent pixels are ignored and empty images are neutral", () => {
+    const transparent: Pixels = {
+      data: new Uint8ClampedArray([255, 255, 255, 0]),
+      width: 1,
+      height: 1,
+    };
+    expect(autoEnhance(transparent)).toEqual({ exposure: 0, contrast: 0, saturation: 0 });
+    expect(() => autoEnhance(pixels(2, 2, [1, 2, 3]))).toThrow();
+  });
+});
+
+describe("history labels and jumping", () => {
+  test("labels follow undo, redo, amend and jumping keeps the future stack", () => {
+    const first = initialDoc(SOURCE);
+    let history = initialHistory(first, "Opened");
+    const second = { ...first, straighten: 5 };
+    history = commitDoc(history, second, "Straighten +5");
+    const third = rotateDocument(second, SOURCE, "cw");
+    history = commitDoc(history, third, "Rotate right");
+    expect(history.pastLabels).toEqual(["Opened", "Straighten +5"]);
+    expect(history.presentLabel).toBe("Rotate right");
+    history = undoDoc(history);
+    expect(history.presentLabel).toBe("Straighten +5");
+    expect(history.futureLabels).toEqual(["Rotate right"]);
+    history = redoDoc(history);
+    expect(history.presentLabel).toBe("Rotate right");
+    const edited = { ...third, straighten: 3 };
+    history = amendDoc(history, edited, "Rotate again");
+    expect(history.presentLabel).toBe("Rotate again");
+    history = jumpToHistory(history, 0);
+    expect(history.present).toBe(first);
+    expect(history.future).toEqual([second, edited]);
+    expect(history.futureLabels).toEqual(["Straighten +5", "Rotate again"]);
+    history = jumpToHistory(history, 2);
+    expect(history.present).toBe(edited);
+    expect(history.past).toEqual([first, second]);
+    expect(history.future).toEqual([]);
+    expect(jumpToHistory(history, 2)).toBe(history);
+    expect(jumpToHistory(history, 9)).toBe(history);
+    const entries = historyEntries(history);
+    expect(entries.map((entry) => entry.label)).toEqual([
+      "Opened",
+      "Straighten +5",
+      "Rotate again",
+    ]);
+    expect(entries.map((entry) => entry.current)).toEqual([false, false, true]);
+    expect(entries.map((entry) => entry.future)).toEqual([false, false, false]);
+  });
+
+  test("describeDocChange names adjustments, filters, layers and resizes", () => {
+    const base = initialDoc(SOURCE);
+    const exposure = { ...base, adjust: { ...base.adjust, exposure: 30 } };
+    expect(describeDocChange(base, exposure)).toBe("Exposure +30");
+    const negative = { ...base, adjust: { ...base.adjust, contrast: -12 } };
+    expect(describeDocChange(base, negative)).toBe("Contrast -12");
+    const filter = { ...base, filter: "vivid" as const };
+    expect(describeDocChange(base, filter)).toBe("Filter: Vivid");
+    const resized = resizeDocument(base, 400, 200);
+    expect(describeDocChange(base, resized)).toBe("Resize 400 × 200");
+    const text: Layer = {
+      id: 1,
+      kind: "text",
+      visible: true,
+      opacity: 100,
+      blendMode: "normal",
+      text: "Hi",
+      x: 10,
+      y: 10,
+      size: 20,
+      color: "#ffffff",
+      weight: 700,
+    };
+    const withText = { ...base, layers: [text] };
+    expect(describeDocChange(base, withText)).toBe("Add text");
+    const faded = { ...withText, layers: [{ ...text, opacity: 40 }] };
+    expect(describeDocChange(withText, faded)).toBe("Opacity 40");
+    const blended = { ...withText, layers: [{ ...text, blendMode: "multiply" as const }] };
+    expect(describeDocChange(withText, blended)).toBe("Blend mode: Multiply");
+    const hidden = { ...withText, layers: [{ ...text, visible: false }] };
+    expect(describeDocChange(withText, hidden)).toBe("Hide layer");
+  });
+});
+
+describe("resize and layer helpers", () => {
+  test("resizeDocument scales output and layers, and crop keeps the new density", () => {
+    const base = initialDoc(SOURCE);
+    const rect: Layer = {
+      id: 1,
+      kind: "rect",
+      visible: true,
+      opacity: 100,
+      blendMode: "normal",
+      x: 10,
+      y: 20,
+      width: 30,
+      height: 40,
+      stroke: "#fff",
+      fill: null,
+      strokeWidth: 2,
+    };
+    const text: Layer = {
+      id: 2,
+      kind: "text",
+      visible: true,
+      opacity: 100,
+      blendMode: "normal",
+      text: "Hi",
+      x: 5,
+      y: 6,
+      size: 20,
+      color: "#fff",
+      weight: 700,
+    };
+    const resized = resizeDocument({ ...base, layers: [rect, text] }, 800, 400);
+    expect(outputSize(resized)).toEqual({ width: 800, height: 400 });
+    expect(resized.layers[0]).toMatchObject({
+      x: 40,
+      y: 80,
+      width: 120,
+      height: 160,
+      strokeWidth: 8,
+    });
+    expect(resized.layers[1]?.kind === "text" ? resized.layers[1].size : 0).toBe(80);
+    const cropped = { ...resized, crop: { x: 0, y: 0, width: 100, height: 50 } };
+    expect(outputSize(cropped)).toEqual({ width: 400, height: 200 });
+    const turned = rotateDocument(resized, SOURCE, "cw");
+    expect(turned.scale).toEqual({ x: 4, y: 4 });
+    expect(outputSize(turned)).toEqual({ width: 400, height: 800 });
+    const clamped = resizeDocument(base, 0, 100_000);
+    expect(outputSize(clamped)).toEqual({ width: 1, height: 16_384 });
+  });
+
+  test("duplicateLayer, moveLayerTo and scaleLayer copy instead of mutating", () => {
+    const layers: readonly Layer[] = [
+      { id: 1, kind: "paint", visible: true, opacity: 100, blendMode: "normal", strokes: [{ kind: "brush", color: "#fff", width: 10, points: [{ x: 10, y: 10 }, { x: 30, y: 30 }] }] },
+      { id: 2, kind: "text", visible: true, opacity: 100, blendMode: "normal", text: "Hi", x: 0, y: 0, size: 20, color: "#fff", weight: 400 },
+    ];
+    const duplicated = duplicateLayer(layers, 2);
+    expect(duplicated.map((layer) => layer.id)).toEqual([1, 2, 3]);
+    expect(duplicateLayer(layers, 9)).toBe(layers);
+    expect(moveLayerTo(layers, 1, 1).map((layer) => layer.id)).toEqual([2, 1]);
+    expect(moveLayerTo(layers, 1, 0)).toBe(layers);
+    expect(moveLayerTo(layers, 9, 0)).toBe(layers);
+    const scaled = scaleLayer(layers[0] ?? layers[1] ?? { id: 9, kind: "paint", visible: true, opacity: 100, blendMode: "normal", strokes: [] }, 2, 3);
+    expect(scaled.kind).toBe("paint");
+    if (scaled.kind === "paint") {
+      expect(scaled.strokes[0]?.width).toBe(25);
+      expect(scaled.strokes[0]?.points[1]).toEqual({ x: 60, y: 90 });
+    }
+  });
+});
+
 describe("layers", () => {
   test("bounds and hit testing prefer the topmost visible layer", () => {
     const layers = sampleLayers();
@@ -403,6 +603,8 @@ describe("layers", () => {
       id: 1,
       kind: "ellipse",
       visible: true,
+      opacity: 100,
+      blendMode: "normal",
       x: 0,
       y: 0,
       width: 100,
@@ -420,6 +622,8 @@ describe("layers", () => {
       id: 1,
       kind: "paint",
       visible: true,
+      opacity: 100,
+      blendMode: "normal",
       strokes: [
         { kind: "brush", color: "#fff", width: 10, points: [{ x: 10, y: 10 }, { x: 50, y: 10 }] },
         { kind: "eraser", color: "#000", width: 10, points: [{ x: 100, y: 100 }] },
@@ -438,6 +642,8 @@ describe("layers", () => {
       id: 1,
       kind: "rect",
       visible: true,
+      opacity: 100,
+      blendMode: "normal",
       x: 10,
       y: 20,
       width: 30,
@@ -451,6 +657,8 @@ describe("layers", () => {
       id: 2,
       kind: "arrow",
       visible: true,
+      opacity: 100,
+      blendMode: "normal",
       from: { x: 0, y: 0 },
       to: { x: 100, y: 100 },
       stroke: "#fff",
@@ -478,7 +686,14 @@ describe("layers", () => {
     expect(reorderLayer(layers, 1, -1).map((layer) => layer.id)).toEqual([1, 2, 3]);
     expect(removeLayer(layers, 2).map((layer) => layer.id)).toEqual([1, 3]);
     expect(nextLayerId(layers)).toBe(4);
-    const paint: Layer = { id: 9, kind: "paint", visible: true, strokes: [] };
+    const paint: Layer = {
+      id: 9,
+      kind: "paint",
+      visible: true,
+      opacity: 100,
+      blendMode: "normal",
+      strokes: [],
+    };
     const withPaint = appendStroke([...layers, paint], 9, {
       kind: "brush",
       color: "#fff",

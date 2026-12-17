@@ -2,7 +2,6 @@ import {
   ArrowUpRight,
   Brush,
   Circle,
-  CircleHelp,
   Crop,
   Download,
   Eraser,
@@ -29,9 +28,11 @@ import {
   ErrorNotice,
   IconButton,
   Notice,
+  NumberInput,
   Segmented,
   Slider,
   Spinner,
+  Toggle,
   useCleanupValue,
   useInputLimits,
   useToolFileTarget,
@@ -40,15 +41,25 @@ import {
   useWindowEvent,
 } from "#/ui";
 import {
+  ADJUSTMENT_KEYS,
+  ADJUSTMENT_LABELS,
+  BLEND_LABELS,
   DEFAULT_ADJUSTMENTS,
+  DEFAULT_BLEND_MODE,
+  DEFAULT_LAYER_OPACITY,
+  FILTER_IDS,
+  FILTER_LABELS,
+  MAX_RESIZE_SIDE,
   amendDoc,
   canRedo,
   canUndo,
   clearPaint,
   commitDoc,
+  describeDocChange,
   exportName,
   initialDoc,
   initialHistory,
+  jumpToHistory,
   moveLayer,
   nextLayerId,
   orientedSize,
@@ -57,16 +68,21 @@ import {
   reorderLayer,
   replaceLayer,
   resetCrop,
+  stepZoom,
   textHeight,
   textWidth,
   toggleLayerVisible,
   undoDoc,
   viewScale,
+  type AdjustmentKey,
+  type BlendMode,
   type CropAspect,
   type ExportFormat,
+  type FilterId,
   type History,
   type PaintLayer,
   type PhotoDoc,
+  type Pixels,
   type Point,
   type Size,
   type ToolId,
@@ -76,6 +92,7 @@ import {
   applyOperations,
   getState,
   parseOperations,
+  type CommandContext,
   type PhotoStateSummary,
 } from "./commands";
 import {
@@ -86,7 +103,10 @@ import {
   type MarkDraft,
   type TextDraft,
 } from "./drafts";
-import { exportPhoto } from "./draw";
+import { exportPhoto, samplePixels } from "./draw";
+import { HistoryPanel } from "./HistoryPanel";
+import { LayersPanel } from "./LayersPanel";
+import { MenuBar, type MenuGroup } from "./MenuBar";
 import {
   registerPhotoEditorTools,
   type PhotoEditorController,
@@ -126,8 +146,18 @@ const FORMAT_OPTIONS: readonly { value: ExportFormat; label: string }[] = [
 ];
 
 const SHORTCUTS: readonly { keys: string; label: string }[] = [
+  { keys: "V", label: s.shortcutToolSelect },
+  { keys: "C", label: s.shortcutToolCrop },
+  { keys: "T", label: s.shortcutToolText },
+  { keys: "U", label: s.shortcutToolRect },
+  { keys: "B", label: s.shortcutToolBrush },
+  { keys: "E", label: s.shortcutToolEraser },
   { keys: "Ctrl+Z", label: s.shortcutUndo },
   { keys: "Ctrl+Shift+Z", label: s.shortcutRedo },
+  { keys: "Ctrl+J", label: s.shortcutDuplicate },
+  { keys: "Ctrl+] / Ctrl+[", label: s.shortcutReorder },
+  { keys: "Ctrl+0", label: s.shortcutFit },
+  { keys: "Ctrl+1", label: s.shortcutActual },
   { keys: "Delete", label: s.shortcutDelete },
   { keys: "Arrows", label: s.shortcutNudge },
   { keys: "Esc", label: s.shortcutDeselect },
@@ -221,8 +251,10 @@ export default function PhotoEditor() {
       <Editor
         key={photo.id}
         photo={photo}
+        accept={accept.join(",")}
         loadError={error}
         onClearLoadError={() => setError(null)}
+        onOpenFile={open}
       />
     );
   }
@@ -261,12 +293,16 @@ export default function PhotoEditor() {
 
 function Editor({
   photo,
+  accept,
   loadError,
   onClearLoadError,
+  onOpenFile,
 }: {
   photo: Photo;
+  accept: string;
   loadError: Error | null;
   onClearLoadError: () => void;
+  onOpenFile: (file: File | undefined) => void;
 }) {
   const source: Size = { width: photo.bitmap.width, height: photo.bitmap.height };
   const [history, setHistory] = useState<History>(() => initialHistory(initialDoc(source)));
@@ -282,6 +318,11 @@ function Editor({
   const [quality, setQuality] = useState(92);
   const [exportOpen, setExportOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [resizeOpen, setResizeOpen] = useState(false);
+  const [resizeWidth, setResizeWidth] = useState(1);
+  const [resizeHeight, setResizeHeight] = useState(1);
+  const [resizeLock, setResizeLock] = useState(true);
+  const [checkerboard, setCheckerboard] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [outputBytes, setOutputBytes] = useState<number | null>(null);
   const [said, setSaid] = useState("");
@@ -295,6 +336,8 @@ function Editor({
   const docRef = useRef<PhotoDoc | null>(null);
   const formatRef = useRef<ExportFormat>("png");
   const qualityRef = useRef(92);
+  const pixelsRef = useRef<Pixels | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useUnmount(() => {
     if (estimateTimer.current !== null) window.clearTimeout(estimateTimer.current);
@@ -356,9 +399,20 @@ function Editor({
     }, 350);
   }
 
+  function autoPixels(): Pixels {
+    const cached = pixelsRef.current;
+    if (cached) return cached;
+    const pixels = samplePixels(photo.bitmap);
+    pixelsRef.current = pixels;
+    return pixels;
+  }
+
   function applyToolDoc(nextDoc: PhotoDoc): void {
+    const previous = docRef.current;
     docRef.current = nextDoc;
-    setHistory((current) => commitDoc(current, nextDoc));
+    setHistory((current) =>
+      commitDoc(current, nextDoc, describeDocChange(previous ?? nextDoc, nextDoc)),
+    );
     setSelected((current) =>
       current !== null && nextDoc.layers.some((layer) => layer.id === current) ? current : null,
     );
@@ -371,7 +425,11 @@ function Editor({
     const current = docRef.current;
     if (!current) throw new Error("No photo is open.");
     const parsed = parseOperations(operations);
-    const next = applyOperations(current, parsed);
+    const context: CommandContext = {};
+    if (parsed.some((operation) => operation.command === "auto_enhance")) {
+      context.pixels = autoPixels();
+    }
+    const next = applyOperations(current, parsed, context);
     applyToolDoc(next);
     return getState(next);
   }
@@ -422,9 +480,11 @@ function Editor({
     };
   });
 
-  function commit(nextDoc: PhotoDoc, announce?: string): void {
+  function commit(nextDoc: PhotoDoc, announce?: string, label?: string): void {
+    const previous = docRef.current;
     docRef.current = nextDoc;
-    setHistory((current) => commitDoc(current, nextDoc));
+    const resolved = label ?? describeDocChange(previous ?? nextDoc, nextDoc);
+    setHistory((current) => commitDoc(current, nextDoc, resolved));
     setSelected((current) =>
       current !== null && nextDoc.layers.some((layer) => layer.id === current) ? current : null,
     );
@@ -439,17 +499,19 @@ function Editor({
   }
 
   function liveDoc(nextDoc: PhotoDoc): void {
+    const previous = docRef.current;
     docRef.current = nextDoc;
+    const resolved = describeDocChange(previous ?? nextDoc, nextDoc);
     const drag = dragRef.current;
     if (drag) {
       if (!drag.committed) {
         drag.committed = true;
-        setHistory((current) => commitDoc(current, nextDoc));
+        setHistory((current) => commitDoc(current, nextDoc, resolved));
       } else {
-        setHistory((current) => amendDoc(current, nextDoc));
+        setHistory((current) => amendDoc(current, nextDoc, resolved));
       }
     } else {
-      setHistory((current) => commitDoc(current, nextDoc));
+      setHistory((current) => commitDoc(current, nextDoc, resolved));
     }
     setError(null);
     if (loadError) onClearLoadError();
@@ -486,8 +548,85 @@ function Editor({
 
   function deleteLayer(id: number): void {
     if (!doc.layers.some((layer) => layer.id === id)) return;
-    commit(applyCommand(doc, "delete_layer", { id }), s.layerDeleted);
+    commit(applyCommand(doc, "delete_layer", { id }), s.layerDeleted, s.historyDeleteLayer);
     if (selected === id) setSelected(null);
+  }
+
+  function duplicateSelected(): void {
+    if (selected === null) return;
+    if (!doc.layers.some((layer) => layer.id === selected)) return;
+    const newId = nextLayerId(doc.layers);
+    commit(
+      applyCommand(doc, "duplicate_layer", { id: selected }),
+      s.layerDuplicated,
+      s.historyDuplicateLayer,
+    );
+    setSelected(newId);
+  }
+
+  function reorderSelected(direction: "up" | "down" | "front" | "back"): void {
+    if (selected === null) return;
+    if (!doc.layers.some((layer) => layer.id === selected)) return;
+    const label =
+      direction === "up"
+        ? s.layerBringForward
+        : direction === "down"
+          ? s.layerSendBackward
+          : direction === "front"
+            ? s.layerBringFront
+            : s.layerSendBack;
+    commit(
+      applyCommand(doc, "reorder_layer", { id: selected, direction }),
+      s.layerMoved,
+      label,
+    );
+  }
+
+  function toggleLayerAction(id: number): void {
+    const layer = doc.layers.find((item) => item.id === id);
+    if (!layer) return;
+    commit(
+      { ...doc, layers: toggleLayerVisible(doc.layers, id) },
+      undefined,
+      layer.visible ? s.historyHideLayer : s.historyShowLayer,
+    );
+  }
+
+  function reorderLayerAction(id: number, direction: -1 | 1): void {
+    if (!doc.layers.some((layer) => layer.id === id)) return;
+    commit(
+      { ...doc, layers: reorderLayer(doc.layers, id, direction) },
+      s.layerMoved,
+      s.historyReorderLayer,
+    );
+  }
+
+  function setLayerOpacityAction(id: number, opacity: number): void {
+    commit(
+      applyCommand(doc, "set_layer_opacity", { id, opacity }),
+      undefined,
+      s.historyOpacity(Math.round(opacity)),
+    );
+  }
+
+  function setLayerBlendAction(id: number, mode: BlendMode): void {
+    commit(
+      applyCommand(doc, "set_blend_mode", { id, mode }),
+      undefined,
+      s.historyBlend(BLEND_LABELS[mode]),
+    );
+  }
+
+  function jumpHistory(index: number): void {
+    const next = jumpToHistory(history, index);
+    if (next === history) return;
+    docRef.current = next.present;
+    setHistory(next);
+    setSaid(s.jumpedHistory(next.presentLabel));
+    if (selected !== null && !next.present.layers.some((layer) => layer.id === selected)) {
+      setSelected(null);
+    }
+    scheduleEstimate(next.present, format, quality);
   }
 
   function nudgeSelected(dx: number, dy: number): void {
@@ -512,27 +651,83 @@ function Editor({
           element.type === "email" ||
           element.type === "password"
         : element !== null && element.closest("textarea, [contenteditable='true']") !== null;
+    const inMenu =
+      element !== null && element.closest('[role="menubar"], [role="menu"]') !== null;
+    const modifier = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
-    if ((event.ctrlKey || event.metaKey) && key === "z") {
+    if (event.key === "Escape") {
+      if (exportOpen || helpOpen || resizeOpen) {
+        setExportOpen(false);
+        setHelpOpen(false);
+        setResizeOpen(false);
+        return;
+      }
+      if (!inControl && !inMenu && selected !== null) {
+        setSelected(null);
+        setSaid(s.deselect);
+      }
+      return;
+    }
+    if (inMenu) return;
+    if (modifier && key === "z") {
       if (textEntry) return;
       event.preventDefault();
       if (event.shiftKey) redo();
       else undo();
       return;
     }
-    if (event.key === "Escape") {
-      if (exportOpen || helpOpen) {
-        setExportOpen(false);
-        setHelpOpen(false);
-        return;
-      }
-      if (!inControl && selected !== null) {
-        setSelected(null);
-        setSaid(s.deselect);
-      }
+    if (inControl) return;
+    if (exportOpen || helpOpen || resizeOpen) return;
+    if (modifier && key === "j") {
+      event.preventDefault();
+      duplicateSelected();
       return;
     }
-    if (inControl) return;
+    if (modifier && (event.key === "]" || event.code === "BracketRight")) {
+      event.preventDefault();
+      reorderSelected("up");
+      return;
+    }
+    if (modifier && (event.key === "[" || event.code === "BracketLeft")) {
+      event.preventDefault();
+      reorderSelected("down");
+      return;
+    }
+    if (modifier && (event.key === "0" || event.code === "Digit0")) {
+      event.preventDefault();
+      setZoom("fit");
+      return;
+    }
+    if (modifier && (event.key === "1" || event.code === "Digit1")) {
+      event.preventDefault();
+      setZoom(100);
+      return;
+    }
+    if (modifier || event.altKey || event.shiftKey) return;
+    if (key === "v") {
+      chooseTool("select");
+      return;
+    }
+    if (key === "c") {
+      chooseTool("crop");
+      return;
+    }
+    if (key === "t") {
+      chooseTool("text");
+      return;
+    }
+    if (key === "u") {
+      chooseTool("rect");
+      return;
+    }
+    if (key === "b") {
+      chooseTool("brush");
+      return;
+    }
+    if (key === "e") {
+      chooseTool("eraser");
+      return;
+    }
     if ((event.key === "Delete" || event.key === "Backspace") && selected !== null) {
       event.preventDefault();
       deleteLayer(selected);
@@ -550,37 +745,109 @@ function Editor({
     setTool(next);
     setExportOpen(false);
     setHelpOpen(false);
+    setResizeOpen(false);
+  }
+
+  function chooseAdjustment(key: AdjustmentKey): void {
+    setTool("adjust");
+    setExportOpen(false);
+    setHelpOpen(false);
+    setResizeOpen(false);
+    requestAnimationFrame(() => {
+      const row = document.querySelector(`[data-adjustment="${key}"]`);
+      const input = row?.querySelector("input[type='range']");
+      if (input instanceof HTMLInputElement) {
+        input.focus();
+        row?.scrollIntoView({ block: "nearest" });
+      }
+    });
   }
 
   function chooseCropAspect(aspect: CropAspect): void {
     setCropAspect(aspect);
     if (aspect === "free") return;
-    commit(applyCommand(doc, "crop", { aspect }), s.cropChanged);
+    commit(applyCommand(doc, "crop", { aspect }), s.cropChanged, s.historyCrop);
   }
 
   function resetCropAction(): void {
     setCropAspect("free");
-    commit(resetCrop(doc, source), s.cropChanged);
+    commit(resetCrop(doc, source), s.cropChanged, s.resetCrop);
   }
 
   function resetAdjustAction(): void {
-    commit({ ...doc, adjust: { ...DEFAULT_ADJUSTMENTS } });
+    commit({ ...doc, adjust: { ...DEFAULT_ADJUSTMENTS } }, undefined, s.resetAdjust);
   }
 
   function resetFilterAction(): void {
-    commit(applyCommand(doc, "apply_filter", { preset: "none" }));
+    commit(
+      applyCommand(doc, "apply_filter", { preset: "none" }),
+      undefined,
+      s.resetFilter,
+    );
+  }
+
+  function autoEnhanceAction(): void {
+    setTool("adjust");
+    commit(
+      applyCommand(doc, "auto_enhance", {}, { pixels: autoPixels() }),
+      s.autoEnhanced,
+      s.adjustAuto,
+    );
+  }
+
+  function rotateAction(degrees: 90 | -90 | 180): void {
+    const label =
+      degrees === 90
+        ? s.imageRotateRight
+        : degrees === -90
+          ? s.imageRotateLeft
+          : s.imageRotate180;
+    commit(applyCommand(doc, "rotate", { degrees }), s.rotated, label);
+  }
+
+  function flipAction(axis: "horizontal" | "vertical"): void {
+    commit(
+      applyCommand(doc, "flip", { axis }),
+      s.flipped,
+      axis === "horizontal" ? s.imageFlipH : s.imageFlipV,
+    );
+  }
+
+  function filterAction(preset: FilterId): void {
+    commit(
+      applyCommand(doc, "apply_filter", { preset }),
+      undefined,
+      s.historyFilter(FILTER_LABELS[preset]),
+    );
+  }
+
+  function revertAction(): void {
+    setCropAspect("free");
+    setSelected(null);
+    commit(applyCommand(doc, "reset", {}), s.reverted, s.fileRevert);
   }
 
   function newPaintLayer(): void {
     const id = nextLayerId(doc.layers);
-    const layer: PaintLayer = { id, kind: "paint", visible: true, strokes: [] };
-    commit({ ...doc, layers: [...doc.layers, layer] }, s.paintLayerAdded);
+    const layer: PaintLayer = {
+      id,
+      kind: "paint",
+      visible: true,
+      opacity: DEFAULT_LAYER_OPACITY,
+      blendMode: DEFAULT_BLEND_MODE,
+      strokes: [],
+    };
+    commit({ ...doc, layers: [...doc.layers, layer] }, s.paintLayerAdded, s.historyAddPaint);
     setSelected(id);
     setTool("brush");
   }
 
   function clearPaintLayer(id: number): void {
-    commit({ ...doc, layers: clearPaint(doc.layers, id) }, s.paintCleared);
+    commit(
+      { ...doc, layers: clearPaint(doc.layers, id) },
+      s.paintCleared,
+      s.historyEditPaint,
+    );
   }
 
   function addTextLayer(): void {
@@ -604,13 +871,84 @@ function Editor({
         weight: textDraft.weight,
       }),
       s.textAdded,
+      s.historyAddText,
+    );
+    setSelected(id);
+  }
+
+  function addMarkAction(kind: "rect" | "ellipse"): void {
+    const id = nextLayerId(doc.layers);
+    commit(
+      applyCommand(doc, "draw_shape", {
+        kind,
+        x: 0.25,
+        y: 0.25,
+        width: 0.5,
+        height: 0.5,
+        stroke: markDraft.stroke,
+        fill: markDraft.fillEnabled ? markDraft.fill : "none",
+        strokeWidth: markDraft.strokeWidth,
+      }),
+      s.markAdded,
+      s.historyAddMark,
     );
     setSelected(id);
   }
 
   function clearLayers(): void {
-    commit({ ...doc, layers: [] }, s.layersCleared);
+    commit({ ...doc, layers: [] }, s.layersCleared, s.clearLayers);
     setSelected(null);
+  }
+
+  function zoomBy(direction: 1 | -1): void {
+    const currentPercent = zoom === "fit" ? Math.round(scale * 100) : zoom;
+    setZoom(stepZoom(currentPercent, direction));
+  }
+
+  function openResize(): void {
+    setResizeWidth(logical.width);
+    setResizeHeight(logical.height);
+    setResizeLock(true);
+    setResizeOpen(true);
+    setExportOpen(false);
+    setHelpOpen(false);
+  }
+
+  function changeResizeWidth(value: number): void {
+    const width = clamp(Math.round(value), 1, MAX_RESIZE_SIDE);
+    setResizeWidth(width);
+    if (resizeLock) {
+      const aspect = logical.width / Math.max(1, logical.height);
+      setResizeHeight(clamp(Math.round(width / aspect), 1, MAX_RESIZE_SIDE));
+    }
+  }
+
+  function changeResizeHeight(value: number): void {
+    const height = clamp(Math.round(value), 1, MAX_RESIZE_SIDE);
+    setResizeHeight(height);
+    if (resizeLock) {
+      const aspect = logical.width / Math.max(1, logical.height);
+      setResizeWidth(clamp(Math.round(height * aspect), 1, MAX_RESIZE_SIDE));
+    }
+  }
+
+  function changeResizeLock(checked: boolean): void {
+    setResizeLock(checked);
+    if (checked) {
+      const aspect = logical.width / Math.max(1, logical.height);
+      setResizeHeight(clamp(Math.round(resizeWidth / aspect), 1, MAX_RESIZE_SIDE));
+    }
+  }
+
+  function applyResizeAction(): void {
+    const width = clamp(Math.round(resizeWidth), 1, MAX_RESIZE_SIDE);
+    const height = clamp(Math.round(resizeHeight), 1, MAX_RESIZE_SIDE);
+    setResizeOpen(false);
+    commit(
+      applyCommand(doc, "resize", { width, height }),
+      s.resized(width, height),
+      s.historyResize(width, height),
+    );
   }
 
   function chooseFormat(next: ExportFormat): void {
@@ -625,22 +963,22 @@ function Editor({
     scheduleEstimate(doc, format, next);
   }
 
-  async function downloadFile(): Promise<void> {
+  async function downloadAs(formatChoice: ExportFormat, qualityChoice: number): Promise<void> {
     if (exporting) return;
     setExporting(true);
     setError(null);
     try {
-      const key = JSON.stringify([photo.id, doc, format, quality]);
+      const key = JSON.stringify([photo.id, doc, formatChoice, qualityChoice]);
       let blob: Blob;
       const cached = blobCache.current;
       if (cached && cached.key === key) {
         blob = cached.blob;
       } else {
-        const result = await exportPhoto(photo.bitmap, doc, format, quality);
+        const result = await exportPhoto(photo.bitmap, doc, formatChoice, qualityChoice);
         blob = result.blob;
         blobCache.current = { key, blob };
       }
-      const name = exportName(photo.name, format);
+      const name = exportName(photo.name, formatChoice);
       downloadBlob(blob, name);
       setSaid(s.exported(name));
     } catch (error_) {
@@ -650,25 +988,241 @@ function Editor({
     }
   }
 
+  async function downloadFile(): Promise<void> {
+    await downloadAs(format, quality);
+  }
+
+  const selectedLayer =
+    selected !== null ? (doc.layers.find((layer) => layer.id === selected) ?? null) : null;
+  const selectedIndex = selectedLayer
+    ? doc.layers.findIndex((layer) => layer.id === selectedLayer.id)
+    : -1;
+  const menus: MenuGroup[] = [
+    {
+      label: s.menuFile,
+      actions: [
+        {
+          label: s.fileOpenAnother,
+          onSelect: () => fileInputRef.current?.click(),
+        },
+        {
+          label: s.fileExportPng,
+          onSelect: () => void downloadAs("png", quality),
+          disabled: exporting,
+        },
+        {
+          label: s.fileExportJpeg,
+          onSelect: () => void downloadAs("jpeg", quality),
+          disabled: exporting,
+        },
+        {
+          label: s.fileExportWebp,
+          onSelect: () => void downloadAs("webp", quality),
+          disabled: exporting,
+        },
+        {
+          label: s.fileExportDialog,
+          onSelect: () => {
+            setExportOpen(true);
+            setHelpOpen(false);
+            setResizeOpen(false);
+          },
+        },
+        {
+          label: s.fileRevert,
+          onSelect: revertAction,
+        },
+      ],
+    },
+    {
+      label: s.menuEdit,
+      actions: [
+        {
+          label: s.editUndo,
+          shortcut: "Ctrl+Z",
+          onSelect: undo,
+          disabled: !canUndo(history),
+        },
+        {
+          label: s.editRedo,
+          shortcut: "Ctrl+Shift+Z",
+          onSelect: redo,
+          disabled: !canRedo(history),
+        },
+        {
+          label: s.editDuplicateLayer,
+          shortcut: "Ctrl+J",
+          onSelect: duplicateSelected,
+          disabled: selected === null,
+        },
+        {
+          label: s.editDeleteLayer,
+          shortcut: "Delete",
+          onSelect: () => {
+            if (selected !== null) deleteLayer(selected);
+          },
+          disabled: selected === null,
+        },
+      ],
+    },
+    {
+      label: s.menuImage,
+      actions: [
+        { label: s.imageRotateLeft, onSelect: () => rotateAction(-90) },
+        { label: s.imageRotateRight, onSelect: () => rotateAction(90) },
+        { label: s.imageRotate180, onSelect: () => rotateAction(180) },
+        { label: s.imageFlipH, onSelect: () => flipAction("horizontal") },
+        { label: s.imageFlipV, onSelect: () => flipAction("vertical") },
+        { label: s.imageCrop, onSelect: () => chooseTool("crop") },
+        { label: s.imageResize, onSelect: openResize },
+      ],
+    },
+    {
+      label: s.menuLayer,
+      actions: [
+        { label: s.layerNewText, onSelect: addTextLayer },
+        { label: s.layerNewRect, onSelect: () => addMarkAction("rect") },
+        { label: s.layerNewEllipse, onSelect: () => addMarkAction("ellipse") },
+        {
+          label: s.layerDuplicate,
+          shortcut: "Ctrl+J",
+          onSelect: duplicateSelected,
+          disabled: selected === null,
+        },
+        {
+          label: s.layerDelete,
+          shortcut: "Delete",
+          onSelect: () => {
+            if (selected !== null) deleteLayer(selected);
+          },
+          disabled: selected === null,
+        },
+        {
+          label: s.layerBringForward,
+          shortcut: "Ctrl+]",
+          onSelect: () => reorderSelected("up"),
+          disabled: selected === null || selectedIndex === doc.layers.length - 1,
+        },
+        {
+          label: s.layerSendBackward,
+          shortcut: "Ctrl+[",
+          onSelect: () => reorderSelected("down"),
+          disabled: selected === null || selectedIndex <= 0,
+        },
+        {
+          label: s.layerBringFront,
+          onSelect: () => reorderSelected("front"),
+          disabled: selected === null || selectedIndex === doc.layers.length - 1,
+        },
+        {
+          label: s.layerSendBack,
+          onSelect: () => reorderSelected("back"),
+          disabled: selected === null || selectedIndex <= 0,
+        },
+        {
+          label:
+            selectedLayer === null
+              ? s.layerToggle
+              : selectedLayer.visible
+                ? s.layerHide
+                : s.layerShow,
+          onSelect: () => {
+            if (selected !== null) toggleLayerAction(selected);
+          },
+          disabled: selectedLayer === null,
+        },
+      ],
+    },
+    {
+      label: s.menuAdjust,
+      actions: [
+        ...ADJUSTMENT_KEYS.map((key) => ({
+          label: ADJUSTMENT_LABELS[key],
+          onSelect: () => chooseAdjustment(key),
+        })),
+        { label: s.adjustAuto, onSelect: autoEnhanceAction },
+        { label: s.adjustReset, onSelect: resetAdjustAction },
+      ],
+    },
+    {
+      label: s.menuFilter,
+      actions: FILTER_IDS.map((preset) => ({
+        label: FILTER_LABELS[preset],
+        checked: doc.filter === preset,
+        onSelect: () => filterAction(preset),
+      })),
+    },
+    {
+      label: s.menuView,
+      actions: [
+        { label: s.viewZoomIn, onSelect: () => zoomBy(1) },
+        { label: s.viewZoomOut, onSelect: () => zoomBy(-1) },
+        {
+          label: s.viewFit,
+          shortcut: "Ctrl+0",
+          checked: zoom === "fit",
+          onSelect: () => setZoom("fit"),
+        },
+        {
+          label: s.viewActual,
+          shortcut: "Ctrl+1",
+          checked: zoom === 100,
+          onSelect: () => setZoom(100),
+        },
+        {
+          label: s.viewChecker,
+          checked: checkerboard,
+          onSelect: () => setCheckerboard((value) => !value),
+        },
+      ],
+    },
+    {
+      label: s.menuHelp,
+      actions: [
+        {
+          label: s.helpShortcutsMenu,
+          onSelect: () => {
+            setHelpOpen(true);
+            setExportOpen(false);
+            setResizeOpen(false);
+          },
+        },
+      ],
+    },
+  ];
+
   return (
     <div
       ref={attachRoot}
-      className="relative flex h-full min-h-[560px] flex-col overflow-hidden lg:h-[calc(100dvh-var(--topbar-h)-7.75rem)] lg:flex-none rounded-lg border border-line bg-surface shadow-lift"
+      className="relative flex h-full min-h-[560px] flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-lift lg:h-[calc(100dvh-var(--topbar-h)-7.75rem)] lg:flex-none"
     >
-      <header className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <span className="truncate text-sm font-medium text-ink">{photo.name}</span>
-          <span className="hidden shrink-0 font-mono text-2xs text-ink-faint tabular sm:inline">
-            {formatBytes(photo.fileSize)}
-          </span>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={accept}
+        aria-label={s.fileOpenAnother}
+        className="sr-only"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          onOpenFile(file);
+        }}
+      />
+      <header className="flex items-center gap-2 border-b border-line px-2 py-1">
+        <div className="min-w-0 flex-1 overflow-x-auto">
+          <MenuBar label={s.menuBarLabel} menus={menus} />
         </div>
-        <div className="flex flex-wrap items-center gap-1">
+        <span className="hidden min-w-0 max-w-[16rem] truncate text-sm font-medium text-ink md:inline">
+          {photo.name}
+        </span>
+        <div className="flex shrink-0 items-center gap-1">
           <IconButton
             label={s.undo}
             icon={<Undo2 aria-hidden="true" />}
             aria-keyshortcuts="Control+Z Meta+Z"
             disabled={!canUndo(history)}
             onClick={undo}
+            className="max-sm:hidden"
           />
           <IconButton
             label={s.redo}
@@ -676,15 +1230,7 @@ function Editor({
             aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
             disabled={!canRedo(history)}
             onClick={redo}
-          />
-          <IconButton
-            label={s.help}
-            icon={<CircleHelp aria-hidden="true" />}
-            aria-expanded={helpOpen}
-            onClick={() => {
-              setHelpOpen((open) => !open);
-              setExportOpen(false);
-            }}
+            className="max-sm:hidden"
           />
           <Button
             variant="primary"
@@ -694,6 +1240,7 @@ function Editor({
             onClick={() => {
               setExportOpen((open) => !open);
               setHelpOpen(false);
+              setResizeOpen(false);
             }}
           >
             {s.export}
@@ -745,6 +1292,7 @@ function Editor({
             selected={selected}
             cropAspect={cropAspect}
             cropMode={cropMode}
+            checkerboard={checkerboard}
             display={{ width: displayWidth, height: displayHeight }}
             scale={scale}
             zoom={zoom}
@@ -764,7 +1312,7 @@ function Editor({
           </footer>
         </div>
 
-        <aside className="flex max-h-[50vh] shrink-0 flex-col overflow-hidden border-t border-line md:max-h-none md:w-[20rem] md:border-t-0 md:border-l">
+        <aside className="flex max-h-[50vh] shrink-0 flex-col overflow-y-auto border-t border-line md:max-h-none md:overflow-hidden md:w-[21rem] md:border-t-0 md:border-l">
           <Inspector
             tool={tool}
             doc={doc}
@@ -778,15 +1326,10 @@ function Editor({
             onEditDoc={commit}
             onSelect={setSelected}
             onDeleteLayer={deleteLayer}
-            onReorder={(id, direction) =>
-              commit({ ...doc, layers: reorderLayer(doc.layers, id, direction) })
-            }
-            onToggleVisible={(id) =>
-              commit({ ...doc, layers: toggleLayerVisible(doc.layers, id) })
-            }
             onClearPaint={clearPaintLayer}
             onNewPaint={newPaintLayer}
             onAddText={addTextLayer}
+            onAutoEnhance={autoEnhanceAction}
             onTextDraft={setTextDraft}
             onMarkDraft={setMarkDraft}
             onBrushDraft={setBrushDraft}
@@ -795,6 +1338,17 @@ function Editor({
             onResetFilter={resetFilterAction}
             onClearLayers={clearLayers}
           />
+          <LayersPanel
+            layers={doc.layers}
+            selected={selected}
+            onSelect={setSelected}
+            onToggleVisible={toggleLayerAction}
+            onReorder={reorderLayerAction}
+            onDelete={deleteLayer}
+            onSetOpacity={setLayerOpacityAction}
+            onSetBlend={setLayerBlendAction}
+          />
+          <HistoryPanel history={history} onJump={jumpHistory} />
         </aside>
       </div>
 
@@ -802,7 +1356,7 @@ function Editor({
         <div
           role="dialog"
           aria-label={s.exportTitle}
-          className="absolute top-14 right-3 z-30 flex w-72 max-w-[calc(100%-1.5rem)] flex-col gap-4 rounded-lg border border-line bg-surface p-4 shadow-lift"
+          className="absolute top-12 right-2 z-30 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-4 rounded-lg border border-line bg-surface p-4 shadow-lift"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-ink">{s.exportTitle}</h2>
@@ -848,11 +1402,53 @@ function Editor({
         </div>
       ) : null}
 
+      {resizeOpen ? (
+        <div
+          role="dialog"
+          aria-label={s.resizeTitle}
+          className="absolute top-12 right-2 z-30 flex w-72 max-w-[calc(100%-1rem)] flex-col gap-4 rounded-lg border border-line bg-surface p-4 shadow-lift"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-ink">{s.resizeTitle}</h2>
+            <IconButton
+              label={s.close}
+              icon={<X aria-hidden="true" />}
+              onClick={() => setResizeOpen(false)}
+            />
+          </div>
+          <p className="text-xs text-ink-faint">{s.resizeHelp}</p>
+          <div className="grid grid-cols-2 gap-3">
+            <NumberInput
+              label={s.resizeWidth}
+              value={resizeWidth}
+              min={1}
+              max={MAX_RESIZE_SIDE}
+              step={1}
+              unit={s.px}
+              onChange={changeResizeWidth}
+            />
+            <NumberInput
+              label={s.resizeHeight}
+              value={resizeHeight}
+              min={1}
+              max={MAX_RESIZE_SIDE}
+              step={1}
+              unit={s.px}
+              onChange={changeResizeHeight}
+            />
+          </div>
+          <Toggle label={s.resizeAspectLock} checked={resizeLock} onChange={changeResizeLock} />
+          <Button variant="primary" onClick={applyResizeAction}>
+            {s.resizeApply}
+          </Button>
+        </div>
+      ) : null}
+
       {helpOpen ? (
         <div
           role="dialog"
           aria-label={s.helpTitle}
-          className="absolute top-14 right-3 z-30 flex w-80 max-w-[calc(100%-1.5rem)] flex-col gap-3 rounded-lg border border-line bg-surface p-4 shadow-lift"
+          className="absolute top-12 right-2 z-30 flex max-h-[calc(100%-4rem)] w-80 max-w-[calc(100%-1rem)] flex-col gap-3 overflow-y-auto rounded-lg border border-line bg-surface p-4 shadow-lift"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-ink">{s.helpTitle}</h2>

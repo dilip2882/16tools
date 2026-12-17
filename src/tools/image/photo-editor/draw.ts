@@ -5,6 +5,7 @@ import {
   type EncodeType,
 } from "#/engines/image-canvas";
 import { context2d, createCanvas } from "#/lib/files";
+import { clamp } from "#/lib/format";
 import { code } from "#/lib/strings";
 import {
   applyAdjustments,
@@ -12,18 +13,34 @@ import {
   exportSize,
   EXPORT_INFO,
   outputSize,
+  type BlendMode,
   type BoxLayer,
   type ExportFormat,
   type Layer,
   type LineLayer,
   type PaintLayer,
   type PhotoDoc,
+  type Pixels,
   type Point,
   type Stroke,
   type TextLayer,
 } from "./logic";
 
 const ROUND_CAP = "round";
+
+const BLEND_OPERATION: Record<BlendMode, GlobalCompositeOperation> = {
+  normal: "source-over",
+  multiply: "multiply",
+  screen: "screen",
+  overlay: "overlay",
+  darken: "darken",
+  lighten: "lighten",
+  "color-dodge": "color-dodge",
+  "color-burn": "color-burn",
+  "hard-light": "hard-light",
+  "soft-light": "soft-light",
+  difference: "difference",
+};
 
 type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
@@ -176,16 +193,38 @@ export function drawAnnotationLayers(
   const scaleY = targetH / Math.max(1, logicalH);
   for (const layer of layers) {
     if (!layer.visible) continue;
+    ctx.save();
+    ctx.globalAlpha = clamp(layer.opacity / 100, 0, 1);
+    ctx.globalCompositeOperation = BLEND_OPERATION[layer.blendMode];
     if (layer.kind === "paint") {
       drawPaint(ctx, layer, targetW, targetH, scaleX, scaleY);
+      ctx.restore();
       continue;
     }
-    ctx.save();
     ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
     if (layer.kind === "text") drawTextBox(ctx, layer);
     else if (layer.kind === "rect" || layer.kind === "ellipse") drawBox(ctx, layer);
     else if (layer.kind === "line" || layer.kind === "arrow") drawLine(ctx, layer);
     ctx.restore();
+  }
+}
+
+/** Samples a downscaled copy of a bitmap for histogram-based commands such as auto-enhance. */
+export function samplePixels(bitmap: ImageBitmap, maxSide = 256): Pixels {
+  const longest = Math.max(bitmap.width, bitmap.height, 1);
+  const scale = Math.min(1, maxSide / longest);
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = createCanvas(width, height);
+  try {
+    const ctx = context2d(canvas);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    const data = ctx.getImageData(0, 0, width, height);
+    return { data: new Uint8ClampedArray(data.data), width, height };
+  } finally {
+    releaseCanvas(canvas);
   }
 }
 

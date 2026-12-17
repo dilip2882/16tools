@@ -8,7 +8,7 @@ import {
   parseOperations,
   type PhotoOperation,
 } from "#/tools/image/photo-editor/commands";
-import { exportPhoto } from "#/tools/image/photo-editor/draw";
+import { exportPhoto, samplePixels } from "#/tools/image/photo-editor/draw";
 import {
   EXPORT_INFO,
   exportName,
@@ -82,7 +82,9 @@ const photoEditorRunner: Runner<Record<string, JsonValue>> = {
       signal.throwIfAborted();
       const format = outputFormatOf(image.format);
       const start = initialDoc({ width: image.width, height: image.height });
-      const doc = applyOperations(start, operations);
+      const needsPixels = operations.some((operation) => operation.command === "auto_enhance");
+      const context = needsPixels ? { pixels: samplePixels(image.bitmap) } : undefined;
+      const doc = applyOperations(start, operations, context);
       const result = await exportPhoto(image.bitmap, doc, format, QUALITY);
       signal.throwIfAborted();
       onProgress?.(1, file.name);

@@ -46,4 +46,14 @@ export const s = defineStrings('pdf/watermark-pdf', {
   pageCount: (count: number) => pluralize(count, 'page'),
   noText: 'Type the watermark text first.',
   suffix: 'watermarked',
+  opening: 'Opening the PDF…',
+  lockedPdf: 'This PDF is password protected. Remove its password first.',
+  optionsTitle: 'Watermark settings',
+  placementHint:
+    'Drag the watermark to move it between the nine positions. Arrow keys step through them too.',
+  done: (files: number, pages: number) =>
+    `Watermarked ${pluralize(files, 'file')} (${pluralize(pages, 'page')})`,
+  remove: 'Remove',
+  removeFile: (name: string) => `Remove ${name}`,
+  fileCount: (count: number) => `${pluralize(count, 'PDF')}`,
 });

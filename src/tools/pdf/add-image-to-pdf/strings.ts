@@ -41,4 +41,14 @@ export const s = defineStrings('pdf/add-image-to-pdf', {
   widthRange: 'The width must be from 1% to 100% of the page.',
   opacityRange: 'The opacity must be from 5% to 100%.',
   marginRange: 'The distance from the edge must be from 0 to 200 mm.',
+  opening: 'Opening the PDF…',
+  lockedPdf: 'This PDF is password protected. Remove its password first.',
+  changeFiles: 'Change files',
+  pair: (pdf: string, image: string) => `${pdf} + ${image}`,
+  placementTitle: 'Placement',
+  imageTitle: 'Image',
+  placementHint:
+    'Drag the image to move it, or drag a corner to resize it. Hold Shift to keep its proportions; arrow keys nudge it.',
+  done: (pages: number) => `Image placed on ${pluralize(pages, 'page')}`,
+  doneDetail: 'The rest of the PDF is left as it was.',
 });

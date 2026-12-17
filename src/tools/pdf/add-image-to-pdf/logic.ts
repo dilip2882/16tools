@@ -60,18 +60,40 @@ export function checkOptions(options: Options): void {
 /** Where the image goes on a page, as the page is shown: lower-left corner `u`, `v` and size. */
 export interface Placement { u: number; v: number; width: number; height: number }
 
+/** A dragged placement, as fractions of the displayed page from its bottom-left corner. */
+export interface ExactPlacement { x: number; y: number; width: number }
+
+function clampValue(value: number, low: number, high: number): number {
+  return Math.min(Math.max(value, low), Math.max(low, high));
+}
+
 /**
  * The image's place on one page. Its width is the chosen share of the shown
  * page width, its height follows its proportions, and it is made smaller if
  * needed to fit inside the margins. `pageNumber` (1-based) is for messages.
+ * When `exact` is given it wins: the dragged rectangle is used as it is.
  */
 export function placeOnPage(
   page: PageBox,
   ratio: number,
   options: Options,
   pageNumber: number,
+  exact?: ExactPlacement,
 ): Placement {
   const shown = displaySize(page);
+  if (exact) {
+    let width = exact.width * shown.width;
+    let height = width * ratio;
+    const fit = Math.min(1, shown.width / width, shown.height / height);
+    width *= fit;
+    height *= fit;
+    return {
+      u: clampValue(exact.x * shown.width, 0, shown.width - width),
+      v: clampValue(exact.y * shown.height, 0, shown.height - height),
+      width,
+      height,
+    };
+  }
   const margin = mmToPt(options.margin);
   const room = { width: shown.width - 2 * margin, height: shown.height - 2 * margin };
   if (!(room.width > 0 && room.height > 0)) {
@@ -121,7 +143,7 @@ export async function placeImage(
   image: PlaceableImage,
   fileName: string,
   options: Options,
-  hooks: { signal?: AbortSignal } = {},
+  hooks: { signal?: AbortSignal; placement?: ExactPlacement } = {},
 ): Promise<{ name: string; data: Uint8Array<ArrayBuffer>; pages: number }> {
   checkOptions(options);
   const document = await openPdf(pdfData);
@@ -150,7 +172,10 @@ export async function placeImage(
     if (!page) continue;
     const geometry = readGeometry(page);
     const box: PageBox = { ...geometry.visible, rotation: geometry.rotation };
-    const [a, b, c, d, e, f] = placementMatrix(box, placeOnPage(box, ratio, options, index + 1));
+    const [a, b, c, d, e, f] = placementMatrix(
+      box,
+      placeOnPage(box, ratio, options, index + 1, hooks.placement),
+    );
     const [oa, ob, oc, od, oe, of] = compose.orientationMatrix(orientation);
     // A contents array shared with another page would carry the image onto that page too.
     const contents = page.node.get(lib.PDFName.of(code`Contents`));

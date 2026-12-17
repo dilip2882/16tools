@@ -49,4 +49,14 @@ export const s = defineStrings('pdf/pdf-date-stamp', {
   pageCount: (count: number) => pluralize(count, 'page'),
   stampText: (before: string, date: string) => (before ? `${before} ${date}` : date),
   suffix: 'dated',
+  opening: 'Opening the PDF…',
+  lockedPdf: 'This PDF is password protected. Remove its password first.',
+  optionsTitle: 'Date stamp settings',
+  placementHint:
+    'Drag the date stamp to move it between the nine positions. Arrow keys step through them too.',
+  done: (files: number, pages: number) =>
+    `Stamped ${pluralize(files, 'file')} (${pluralize(pages, 'page')})`,
+  remove: 'Remove',
+  removeFile: (name: string) => `Remove ${name}`,
+  fileCount: (count: number) => `${pluralize(count, 'PDF')}`,
 });

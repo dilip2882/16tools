@@ -1,8 +1,4 @@
 import {
-  ArrowDown,
-  ArrowUp,
-  Eye,
-  EyeOff,
   FlipHorizontal2,
   FlipVertical2,
   Plus,
@@ -25,9 +21,11 @@ import {
 } from "#/ui";
 import {
   ADJUSTMENT_KEYS,
+  ADJUSTMENT_LABELS,
   ADJUSTMENT_RANGES,
   CROP_ASPECTS,
   FILTER_IDS,
+  FILTER_LABELS,
   aspectRatioOf,
   clampCrop,
   cropWithField,
@@ -35,7 +33,6 @@ import {
   isNeutralAdjustments,
   layerBounds,
   layerKindText,
-  layerSummary,
   orientedSize,
   replaceLayer,
   rotateDocument,
@@ -43,7 +40,6 @@ import {
   type BoxLayer,
   type CropAspect,
   type CropField,
-  type FilterId,
   type LineLayer,
   type PhotoDoc,
   type Size,
@@ -82,31 +78,6 @@ const TOOL_HINTS: Record<ToolId, string> = {
   brush: s.hintBrush,
   eraser: s.hintEraser,
   layers: s.hintLayers,
-};
-
-const ADJUSTMENT_LABELS: Record<AdjustmentKey, string> = {
-  exposure: s.exposure,
-  brightness: s.brightness,
-  contrast: s.contrast,
-  highlights: s.highlights,
-  shadows: s.shadows,
-  saturation: s.saturation,
-  vibrance: s.vibrance,
-  temperature: s.temperature,
-  tint: s.tint,
-  sharpness: s.sharpness,
-  vignette: s.vignette,
-};
-
-const FILTER_LABELS: Record<FilterId, string> = {
-  none: s.filterNone,
-  mono: s.filterMono,
-  sepia: s.filterSepia,
-  vivid: s.filterVivid,
-  warm: s.filterWarm,
-  cool: s.filterCool,
-  fade: s.filterFade,
-  "high-contrast": s.filterContrast,
 };
 
 const ASPECT_LABELS: Record<CropAspect, string> = {
@@ -160,14 +131,13 @@ export interface InspectorProps {
   markDraft: MarkDraft;
   brushDraft: BrushDraft;
   onCropAspect: (aspect: CropAspect) => void;
-  onEditDoc: (next: PhotoDoc, announce?: string) => void;
+  onEditDoc: (next: PhotoDoc, announce?: string, label?: string) => void;
   onSelect: (id: number | null) => void;
   onDeleteLayer: (id: number) => void;
-  onReorder: (id: number, direction: -1 | 1) => void;
-  onToggleVisible: (id: number) => void;
   onClearPaint: (id: number) => void;
   onNewPaint: () => void;
   onAddText: () => void;
+  onAutoEnhance: () => void;
   onTextDraft: (next: TextDraft) => void;
   onMarkDraft: (next: MarkDraft) => void;
   onBrushDraft: (next: BrushDraft) => void;
@@ -256,8 +226,8 @@ export function Inspector(props: InspectorProps) {
   return (
     <Pane
       title={TOOL_TITLES[tool]}
-      className="h-full min-h-0 flex-1 rounded-none border-0 shadow-none"
-      bodyClassName="overflow-y-auto"
+      className="min-h-0 shrink-0 rounded-none! border-x-0! border-t-0! shadow-none!"
+      bodyClassName="max-h-64 overflow-y-auto"
     >
       <div className="flex min-w-0 flex-col gap-4">
         <p className="text-xs leading-relaxed text-ink-faint">{TOOL_HINTS[tool]}</p>
@@ -355,22 +325,38 @@ export function Inspector(props: InspectorProps) {
               <IconButton
                 label={s.rotateLeft}
                 icon={<RotateCcw aria-hidden="true" />}
-                onClick={() => props.onEditDoc(rotateDocument(doc, props.source, "ccw"), s.rotated)}
+                onClick={() =>
+                  props.onEditDoc(
+                    rotateDocument(doc, props.source, "ccw"),
+                    s.rotated,
+                    s.imageRotateLeft,
+                  )
+                }
               />
               <IconButton
                 label={s.rotateRight}
                 icon={<RotateCw aria-hidden="true" />}
-                onClick={() => props.onEditDoc(rotateDocument(doc, props.source, "cw"), s.rotated)}
+                onClick={() =>
+                  props.onEditDoc(
+                    rotateDocument(doc, props.source, "cw"),
+                    s.rotated,
+                    s.imageRotateRight,
+                  )
+                }
               />
               <IconButton
                 label={s.flipH}
                 icon={<FlipHorizontal2 aria-hidden="true" />}
-                onClick={() => props.onEditDoc(flipDocument(doc, props.source, "h"), s.flipped)}
+                onClick={() =>
+                  props.onEditDoc(flipDocument(doc, props.source, "h"), s.flipped, s.imageFlipH)
+                }
               />
               <IconButton
                 label={s.flipV}
                 icon={<FlipVertical2 aria-hidden="true" />}
-                onClick={() => props.onEditDoc(flipDocument(doc, props.source, "v"), s.flipped)}
+                onClick={() =>
+                  props.onEditDoc(flipDocument(doc, props.source, "v"), s.flipped, s.imageFlipV)
+                }
               />
             </div>
             <Button
@@ -388,24 +374,30 @@ export function Inspector(props: InspectorProps) {
             {ADJUSTMENT_KEYS.map((key) => {
               const range = ADJUSTMENT_RANGES[key];
               return (
-                <Slider
-                  key={key}
-                  label={ADJUSTMENT_LABELS[key]}
-                  value={doc.adjust[key]}
-                  min={range.min}
-                  max={range.max}
-                  step={range.step}
-                  onChange={(value) => editAdjustment(key, value)}
-                />
+                <div key={key} data-adjustment={key}>
+                  <Slider
+                    label={ADJUSTMENT_LABELS[key]}
+                    value={doc.adjust[key]}
+                    min={range.min}
+                    max={range.max}
+                    step={range.step}
+                    onChange={(value) => editAdjustment(key, value)}
+                  />
+                </div>
               );
             })}
-            <Button
-              size="sm"
-              disabled={isNeutralAdjustments(doc.adjust)}
-              onClick={props.onResetAdjust}
-            >
-              {s.resetAdjust}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" onClick={props.onAutoEnhance}>
+                {s.adjustAuto}
+              </Button>
+              <Button
+                size="sm"
+                disabled={isNeutralAdjustments(doc.adjust)}
+                onClick={props.onResetAdjust}
+              >
+                {s.resetAdjust}
+              </Button>
+            </div>
           </div>
         ) : null}
 
@@ -456,7 +448,7 @@ export function Inspector(props: InspectorProps) {
               label={s.textSize}
               value={textValue.size}
               min={12}
-              max={240}
+              max={Math.max(240, textValue.size)}
               step={1}
               unit={s.px}
               onChange={(value) => editText({ size: value })}
@@ -558,65 +550,7 @@ export function Inspector(props: InspectorProps) {
 
         {tool === "layers" ? (
           <div className="flex flex-col gap-3">
-            {doc.layers.length === 0 ? (
-              <p className="text-sm text-ink-soft">{s.layersEmpty}</p>
-            ) : (
-              <ul className="flex flex-col gap-1.5">
-                {doc.layers.toReversed().map((layer, displayIndex) => {
-                  const index = doc.layers.length - 1 - displayIndex;
-                  const kindText = layerKindText(layer);
-                  const summary = layerSummary(layer);
-                  const active = layer.id === props.selected;
-                  return (
-                    <li
-                      key={layer.id}
-                      className="flex flex-wrap items-center gap-1 rounded-md border border-line bg-surface p-1"
-                    >
-                      <button
-                        type="button"
-                        aria-pressed={active}
-                        aria-label={s.selectLayer(kindText)}
-                        onClick={() => props.onSelect(layer.id)}
-                        className={cx(
-                          "flex min-w-0 flex-1 basis-28 flex-col items-start rounded px-2 py-1 text-left hover:bg-sunken",
-                          active && "bg-accent-soft text-accent-text",
-                        )}
-                      >
-                        <span className="w-full truncate text-[13px] font-medium">{kindText}</span>
-                        {summary ? (
-                          <span className="w-full truncate text-xs text-ink-faint">{summary}</span>
-                        ) : null}
-                      </button>
-                      <div className="flex shrink-0 items-center gap-0.5">
-                        <IconButton
-                          label={layer.visible ? s.layerVisible(kindText) : s.layerHidden(kindText)}
-                          icon={layer.visible ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
-                          aria-pressed={layer.visible}
-                          onClick={() => props.onToggleVisible(layer.id)}
-                        />
-                        <IconButton
-                          label={s.layerUp(kindText)}
-                          icon={<ArrowUp aria-hidden="true" />}
-                          disabled={index === doc.layers.length - 1}
-                          onClick={() => props.onReorder(layer.id, 1)}
-                        />
-                        <IconButton
-                          label={s.layerDown(kindText)}
-                          icon={<ArrowDown aria-hidden="true" />}
-                          disabled={index === 0}
-                          onClick={() => props.onReorder(layer.id, -1)}
-                        />
-                        <IconButton
-                          label={s.deleteLayer(kindText)}
-                          icon={<Trash2 aria-hidden="true" />}
-                          onClick={() => props.onDeleteLayer(layer.id)}
-                        />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            <p className="text-sm text-ink-soft">{s.layersEmpty}</p>
             <Button size="sm" disabled={doc.layers.length === 0} onClick={props.onClearLayers}>
               {s.clearLayers}
             </Button>

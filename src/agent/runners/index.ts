@@ -52,9 +52,7 @@ export function hasRunner(slug: string): boolean {
 }
 
 /** Loads a runner by host tool slug, or null when the tool has no headless runner. */
-export async function loadRunner(
-  slug: string,
-): Promise<Runner<Record<string, JsonValue>> | null> {
+export async function loadRunner(slug: string): Promise<Runner<Record<string, JsonValue>> | null> {
   const load = LOADERS.get(slug);
   return load ? await load() : null;
 }

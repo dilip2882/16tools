@@ -172,6 +172,27 @@ describe('placeOnPage', () => {
       'The distance from the edge leaves no room on page 3.',
     );
   });
+
+  it('uses an exact dragged placement when given, inside the page', () => {
+    const placed = placeOnPage(page(600, 800), 0.5, options(), 1, {
+      x: 0.5,
+      y: 0.25,
+      width: 0.3,
+    });
+    expect(placed.width).toBeCloseTo(180);
+    expect(placed.height).toBeCloseTo(90);
+    expect(placed.u).toBeCloseTo(300);
+    expect(placed.v).toBeCloseTo(200);
+    const squeezed = placeOnPage(page(200, 100), 1, options(), 1, {
+      x: 0.9,
+      y: 0.9,
+      width: 0.5,
+    });
+    expect(squeezed.width).toBeCloseTo(100);
+    expect(squeezed.height).toBeCloseTo(100);
+    expect(squeezed.u).toBeCloseTo(100);
+    expect(squeezed.v).toBeCloseTo(0);
+  });
 });
 
 describe('placementMatrix', () => {
@@ -288,6 +309,16 @@ describe('placeImage', () => {
     expect(checked).toBe(true);
     // The page that shared the contents array is left without the image.
     expect(allContent(1)).not.toContain('Do');
+  });
+
+  it('places the image exactly where it was dragged', async () => {
+    const output = await placeImage(await makePdf(), png(), 'a.pdf', options(), {
+      placement: { x: 0.25, y: 0.5, width: 0.4 },
+    });
+    const result = await PDFDocument.load(output.data);
+    // 40% of 600 wide, 240 x 120, 25% from the left (150), halfway up (400).
+    expect(lastContent(result, 0)).toContain('240 0 0 120');
+    expect(lastContent(result, 0)).toContain('150 400 cm');
   });
 
   it('refuses an image that is not what it claims to be', async () => {

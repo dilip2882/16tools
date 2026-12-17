@@ -1,124 +1,515 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>16tools — chat mockup</title>
-<style>
-:root{--ink:#18181b;--soft:#52525b;--faint:#a1a1aa;--line:#e4e4e7;--canvas:#f4f4f5;--panel:#fff;--accent:#2563eb;--ok:#15803d;--oksoft:#f0fdf4}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink)}
-.frame{margin:0 0 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.cap{font:600 12px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);padding:14px 20px;border-bottom:1px solid var(--line);background:var(--canvas)}
-.wrap{padding:28px 24px}
-h1{font-size:34px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em;text-align:center}
-.sub{color:var(--soft);text-align:center;margin:0 0 22px}
-.composer{max-width:760px;margin:0 auto;border:1px solid #d4d4d8;border-radius:16px;box-shadow:0 8px 28px -12px rgba(0,0,0,.18);background:#fff}
-.composer textarea{width:100%;border:0;resize:none;font-family:inherit;font-size:16px;line-height:1.5;background:#fff;padding:16px 18px 6px;min-height:76px;outline:none;color:var(--ink)}
-.composer textarea::placeholder{color:var(--faint)}
-.bar{display:flex;align-items:center;gap:8px;padding:8px 10px 10px}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;color:var(--soft);background:#fff;white-space:nowrap}
-.chip b{color:var(--ink);font-weight:500}
-.grow{flex:1}
-.send{width:36px;height:36px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700}
-.icon{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:var(--soft)}
-.file{display:inline-flex;gap:8px;align-items:center;margin:0 18px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:var(--canvas)}
-.sugg{max-width:760px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.sugg span{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--soft);background:#fff}
-.note{text-align:center;font-size:12.5px;color:var(--faint);margin-top:12px}
-.divider{border-top:1px solid var(--line);margin:36px 0 28px}
-.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center}
-.stats{font-size:13px;color:var(--soft);display:flex;gap:16px}
-.hero h2{font-size:28px;line-height:1.15;margin:8px 0;letter-spacing:-.02em}
-.hero p{color:var(--soft);margin:0}
-.drop{border:1.5px dashed #c4c4cc;border-radius:14px;background:var(--canvas);padding:24px;text-align:center}
-.btn{display:inline-block;border-radius:10px;padding:8px 14px;font-size:14px;border:1px solid var(--line);background:#fff}
-.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
-.tabs{display:flex;gap:8px;margin-top:24px;overflow:hidden}
-.tabs span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}
-.thread{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.me{align-self:flex-end;background:var(--canvas);border-radius:14px;padding:10px 14px;max-width:80%}
-.step{border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:14px}
-.step .t{flex:1}.step small{color:var(--soft)}
-.dot{width:20px;height:20px;border-radius:50%;background:var(--oksoft);color:var(--ok);display:grid;place-items:center;font-size:12px;font-weight:700}
-.ask{border:1px solid #fcd34d;background:#fffbeb;border-radius:12px;padding:12px 14px;font-size:14px}
-.ask .row{display:flex;gap:8px;margin-top:10px}
-.cols{display:grid;grid-template-columns:200px 1fr;min-height:360px}
-.side{border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:4px;font-size:14px}
-.side span{padding:7px 10px;border-radius:8px}.side .on{background:var(--canvas);font-weight:500}
-.main{padding:20px 24px}
-.prov{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 18px}
-.prov div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
-.prov div small{display:block;color:var(--soft);font-size:12px}
-.prov .sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
-label{display:block;font-size:13px;font-weight:500;margin:10px 0 6px}
-.input{border:1px solid #d4d4d8;border-radius:8px;padding:8px 10px;font:14px ui-monospace,monospace;color:var(--soft)}
-.mcp{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
-.mcp div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:14px}
-.mcp small{color:var(--soft)}.tag{margin-left:auto;font-size:12px;border-radius:999px;padding:2px 8px;background:var(--oksoft);color:var(--ok)}
-.tag.no{background:var(--canvas);color:var(--soft)}
-</style></head><body>
-
-<div class="frame"><div class="cap">1 · Home, top of page (before anyone types)</div><div class="wrap">
-  <h1>What do you want to do?</h1>
-  <p class="sub">Ask in plain words. It picks from 845 tools and runs them on this device.</p>
-  <div class="composer">
-    <textarea placeholder="Compress this PDF under 2 MB, then turn page 1 into a PNG…"></textarea>
-    <div class="bar">
-      <span class="icon" title="Attach files">＋</span>
-      <span class="chip">🧰 <b>845 tools</b></span>
-      <span class="chip">🔌 Connectors <b>2</b></span>
-      <span class="grow"></span>
-      <span class="chip">OpenRouter · <b>deepseek-chat-v3</b> ▾</span>
-      <span class="send">↑</span>
-    </div>
-  </div>
-  <div class="sugg"><span>Merge these PDFs</span><span>Remove the background from a photo</span><span>Turn this CSV into JSON</span><span>Make an invoice</span><span>Transcribe this audio</span></div>
-  <p class="note">Your key and files stay in this browser. Requests go straight to the provider you pick. No key? Use a free model or one that runs on this device.</p>
-  <div class="divider"></div>
-  <div class="hero">
-    <div><div class="stats"><span>845 tools</span><span>12 categories</span><span>0 uploads</span><span>0 sign-ups</span></div>
-      <h2>Or pick a tool yourself.</h2><p>Compress a photo, merge PDFs, format JSON or make an invoice, all in your browser.</p></div>
-    <div class="drop"><b>Drop any file to see what you can do with it</b><div style="margin-top:12px"><span class="btn dark">Choose a file</span> <span class="btn">Paste</span></div></div>
-  </div>
-  <div class="tabs"><span>Popular</span><span>Categories</span><span>PDF</span><span>Images</span><span>Audio &amp; Video</span><span>Developer</span><span>Data</span><span>Text</span></div>
-</div></div>
-
-<div class="frame"><div class="cap">2 · After sending: the chat runs our tools step by step</div><div class="wrap">
-  <div class="thread">
-    <div class="me">Compress this under 2 MB and give me page 1 as a PNG<div class="file" style="margin:8px 0 0">📄 report.pdf · 4.2 MB</div></div>
-    <div class="step"><span class="dot">✓</span><span class="t"><b>Compress PDF</b> <small>· quality: balanced</small><br><small>4.2 MB → 1.6 MB</small></span><span class="btn">Download</span></div>
-    <div class="step"><span class="dot">✓</span><span class="t"><b>PDF to images</b> <small>· page 1, PNG, 150 dpi</small><br><small>report-page-1.png · 1240 × 1754</small></span><span class="btn">Download</span></div>
-    <div>Done. The compressed PDF is 1.6 MB and page 1 is saved as a PNG. <a href="#" style="color:var(--accent)">Open Compress PDF</a> to fine-tune.</div>
-    <div class="ask"><b>Canva wants to create a design from report-page-1.png</b><br><small>This sends the image to Canva with your Canva account.</small>
-      <div class="row"><span class="btn dark">Allow once</span><span class="btn">Always allow</span><span class="btn">Deny</span></div></div>
-  </div>
-  <div class="composer" style="margin-top:20px"><textarea placeholder="Ask a follow-up…" style="min-height:44px"></textarea></div>
-</div></div>
-
-<div class="frame"><div class="cap">3 · Settings sheet: models, keys and connectors</div>
-  <div class="cols">
-    <div class="side"><span class="on">Model &amp; key</span><span>Connectors (MCP)</span><span>Privacy</span></div>
-    <div class="main">
-      <b>Provider</b>
-      <div class="prov">
-        <div class="sel">OpenRouter<small>Many models, some free</small></div>
-        <div>OpenCode Go<small>Your plan's key</small></div>
-        <div>OpenAI<small>GPT models</small></div>
-        <div>Anthropic<small>Claude models</small></div>
-        <div>Google Gemini<small>Free tier available</small></div>
-        <div>Custom<small>Any OpenAI-compatible URL</small></div>
-        <div>Ollama / LM Studio<small>On your computer</small></div>
-        <div>On this device<small>Small model, no key, slower</small></div>
-        <div>Groq · DeepSeek · Mistral<small>More…</small></div>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>16tools — chat mockup</title>
+    <style>
+      :root {
+        --ink: #18181b;
+        --soft: #52525b;
+        --faint: #a1a1aa;
+        --line: #e4e4e7;
+        --canvas: #f4f4f5;
+        --panel: #fff;
+        --accent: #2563eb;
+        --ok: #15803d;
+        --oksoft: #f0fdf4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.5 Inter,
+          system-ui,
+          sans-serif;
+        color: var(--ink);
+      }
+      .frame {
+        margin: 0 0 20px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .cap {
+        font: 600 12px/1 system-ui;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--soft);
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--line);
+        background: var(--canvas);
+      }
+      .wrap {
+        padding: 28px 24px;
+      }
+      h1 {
+        font-size: 34px;
+        line-height: 1.15;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+        text-align: center;
+      }
+      .sub {
+        color: var(--soft);
+        text-align: center;
+        margin: 0 0 22px;
+      }
+      .composer {
+        max-width: 760px;
+        margin: 0 auto;
+        border: 1px solid #d4d4d8;
+        border-radius: 16px;
+        box-shadow: 0 8px 28px -12px rgba(0, 0, 0, 0.18);
+        background: #fff;
+      }
+      .composer textarea {
+        width: 100%;
+        border: 0;
+        resize: none;
+        font-family: inherit;
+        font-size: 16px;
+        line-height: 1.5;
+        background: #fff;
+        padding: 16px 18px 6px;
+        min-height: 76px;
+        outline: none;
+        color: var(--ink);
+      }
+      .composer textarea::placeholder {
+        color: var(--faint);
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px 10px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 5px 11px;
+        font-size: 13px;
+        color: var(--soft);
+        background: #fff;
+        white-space: nowrap;
+      }
+      .chip b {
+        color: var(--ink);
+        font-weight: 500;
+      }
+      .grow {
+        flex: 1;
+      }
+      .send {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--ink);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+      .icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        display: grid;
+        place-items: center;
+        color: var(--soft);
+      }
+      .file {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        margin: 0 18px;
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font-size: 13px;
+        background: var(--canvas);
+      }
+      .sugg {
+        max-width: 760px;
+        margin: 14px auto 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+      }
+      .sugg span {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 13px;
+        color: var(--soft);
+        background: #fff;
+      }
+      .note {
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--faint);
+        margin-top: 12px;
+      }
+      .divider {
+        border-top: 1px solid var(--line);
+        margin: 36px 0 28px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 28px;
+        align-items: center;
+      }
+      .stats {
+        font-size: 13px;
+        color: var(--soft);
+        display: flex;
+        gap: 16px;
+      }
+      .hero h2 {
+        font-size: 28px;
+        line-height: 1.15;
+        margin: 8px 0;
+        letter-spacing: -0.02em;
+      }
+      .hero p {
+        color: var(--soft);
+        margin: 0;
+      }
+      .drop {
+        border: 1.5px dashed #c4c4cc;
+        border-radius: 14px;
+        background: var(--canvas);
+        padding: 24px;
+        text-align: center;
+      }
+      .btn {
+        display: inline-block;
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-size: 14px;
+        border: 1px solid var(--line);
+        background: #fff;
+      }
+      .btn.dark {
+        background: var(--ink);
+        color: #fff;
+        border-color: var(--ink);
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        margin-top: 24px;
+        overflow: hidden;
+      }
+      .tabs span {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      .thread {
+        max-width: 760px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .me {
+        align-self: flex-end;
+        background: var(--canvas);
+        border-radius: 14px;
+        padding: 10px 14px;
+        max-width: 80%;
+      }
+      .step {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 14px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        font-size: 14px;
+      }
+      .step .t {
+        flex: 1;
+      }
+      .step small {
+        color: var(--soft);
+      }
+      .dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--oksoft);
+        color: var(--ok);
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .ask {
+        border: 1px solid #fcd34d;
+        background: #fffbeb;
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 14px;
+      }
+      .ask .row {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        min-height: 360px;
+      }
+      .side {
+        border-right: 1px solid var(--line);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 14px;
+      }
+      .side span {
+        padding: 7px 10px;
+        border-radius: 8px;
+      }
+      .side .on {
+        background: var(--canvas);
+        font-weight: 500;
+      }
+      .main {
+        padding: 20px 24px;
+      }
+      .prov {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin: 12px 0 18px;
+      }
+      .prov div {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 14px;
+      }
+      .prov div small {
+        display: block;
+        color: var(--soft);
+        font-size: 12px;
+      }
+      .prov .sel {
+        border-color: var(--ink);
+        box-shadow: 0 0 0 1px var(--ink);
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        margin: 10px 0 6px;
+      }
+      .input {
+        border: 1px solid #d4d4d8;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font:
+          14px ui-monospace,
+          monospace;
+        color: var(--soft);
+      }
+      .mcp {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .mcp div {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+      }
+      .mcp small {
+        color: var(--soft);
+      }
+      .tag {
+        margin-left: auto;
+        font-size: 12px;
+        border-radius: 999px;
+        padding: 2px 8px;
+        background: var(--oksoft);
+        color: var(--ok);
+      }
+      .tag.no {
+        background: var(--canvas);
+        color: var(--soft);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="cap">1 · Home, top of page (before anyone types)</div>
+      <div class="wrap">
+        <h1>What do you want to do?</h1>
+        <p class="sub">Ask in plain words. It picks from 845 tools and runs them on this device.</p>
+        <div class="composer">
+          <textarea
+            placeholder="Compress this PDF under 2 MB, then turn page 1 into a PNG…"
+          ></textarea>
+          <div class="bar">
+            <span class="icon" title="Attach files">＋</span>
+            <span class="chip">🧰 <b>845 tools</b></span>
+            <span class="chip">🔌 Connectors <b>2</b></span>
+            <span class="grow"></span>
+            <span class="chip">OpenRouter · <b>deepseek-chat-v3</b> ▾</span>
+            <span class="send">↑</span>
+          </div>
+        </div>
+        <div class="sugg">
+          <span>Merge these PDFs</span><span>Remove the background from a photo</span
+          ><span>Turn this CSV into JSON</span><span>Make an invoice</span
+          ><span>Transcribe this audio</span>
+        </div>
+        <p class="note">
+          Your key and files stay in this browser. Requests go straight to the provider you pick. No
+          key? Use a free model or one that runs on this device.
+        </p>
+        <div class="divider"></div>
+        <div class="hero">
+          <div>
+            <div class="stats">
+              <span>845 tools</span><span>12 categories</span><span>0 uploads</span
+              ><span>0 sign-ups</span>
+            </div>
+            <h2>Or pick a tool yourself.</h2>
+            <p>
+              Compress a photo, merge PDFs, format JSON or make an invoice, all in your browser.
+            </p>
+          </div>
+          <div class="drop">
+            <b>Drop any file to see what you can do with it</b>
+            <div style="margin-top: 12px">
+              <span class="btn dark">Choose a file</span> <span class="btn">Paste</span>
+            </div>
+          </div>
+        </div>
+        <div class="tabs">
+          <span>Popular</span><span>Categories</span><span>PDF</span><span>Images</span
+          ><span>Audio &amp; Video</span><span>Developer</span><span>Data</span><span>Text</span>
+        </div>
       </div>
-      <label>API key</label><div class="input">sk-or-v1-••••••••••••••••••••</div>
-      <label>Model</label><div class="input">deepseek/deepseek-chat-v3 (tools ✓)</div>
-      <p style="font-size:13px;color:var(--soft)">☐ Remember the key on this device (otherwise it is forgotten when you close the tab)</p>
-      <b>Connectors</b>
-      <div class="mcp">
-        <div>🎨 <span>Canva<br><small>Designs</small></span><span class="tag">Connect</span></div>
-        <div>🐙 <span>GitHub<br><small>Repos, issues</small></span><span class="tag">Connect</span></div>
-        <div>📝 <span>Notion<br><small>Pages</small></span><span class="tag">Connect</span></div>
-        <div>➕ <span>Add server<br><small>MCP URL</small></span><span class="tag no">Add</span></div>
-      </div>
-      <p style="font-size:12px;color:var(--faint)">Only servers that accept requests from a browser can be listed; which ones is still being checked.</p>
     </div>
-  </div>
-</div>
-</body></html>
+
+    <div class="frame">
+      <div class="cap">2 · After sending: the chat runs our tools step by step</div>
+      <div class="wrap">
+        <div class="thread">
+          <div class="me">
+            Compress this under 2 MB and give me page 1 as a PNG
+            <div class="file" style="margin: 8px 0 0">📄 report.pdf · 4.2 MB</div>
+          </div>
+          <div class="step">
+            <span class="dot">✓</span
+            ><span class="t"
+              ><b>Compress PDF</b> <small>· quality: balanced</small><br /><small
+                >4.2 MB → 1.6 MB</small
+              ></span
+            ><span class="btn">Download</span>
+          </div>
+          <div class="step">
+            <span class="dot">✓</span
+            ><span class="t"
+              ><b>PDF to images</b> <small>· page 1, PNG, 150 dpi</small><br /><small
+                >report-page-1.png · 1240 × 1754</small
+              ></span
+            ><span class="btn">Download</span>
+          </div>
+          <div>
+            Done. The compressed PDF is 1.6 MB and page 1 is saved as a PNG.
+            <a href="#" style="color: var(--accent)">Open Compress PDF</a> to fine-tune.
+          </div>
+          <div class="ask">
+            <b>Canva wants to create a design from report-page-1.png</b><br /><small
+              >This sends the image to Canva with your Canva account.</small
+            >
+            <div class="row">
+              <span class="btn dark">Allow once</span><span class="btn">Always allow</span
+              ><span class="btn">Deny</span>
+            </div>
+          </div>
+        </div>
+        <div class="composer" style="margin-top: 20px">
+          <textarea placeholder="Ask a follow-up…" style="min-height: 44px"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <div class="cap">3 · Settings sheet: models, keys and connectors</div>
+      <div class="cols">
+        <div class="side">
+          <span class="on">Model &amp; key</span><span>Connectors (MCP)</span><span>Privacy</span>
+        </div>
+        <div class="main">
+          <b>Provider</b>
+          <div class="prov">
+            <div class="sel">OpenRouter<small>Many models, some free</small></div>
+            <div>OpenCode Go<small>Your plan's key</small></div>
+            <div>OpenAI<small>GPT models</small></div>
+            <div>Anthropic<small>Claude models</small></div>
+            <div>Google Gemini<small>Free tier available</small></div>
+            <div>Custom<small>Any OpenAI-compatible URL</small></div>
+            <div>Ollama / LM Studio<small>On your computer</small></div>
+            <div>On this device<small>Small model, no key, slower</small></div>
+            <div>Groq · DeepSeek · Mistral<small>More…</small></div>
+          </div>
+          <label>API key</label>
+          <div class="input">sk-or-v1-••••••••••••••••••••</div>
+          <label>Model</label>
+          <div class="input">deepseek/deepseek-chat-v3 (tools ✓)</div>
+          <p style="font-size: 13px; color: var(--soft)">
+            ☐ Remember the key on this device (otherwise it is forgotten when you close the tab)
+          </p>
+          <b>Connectors</b>
+          <div class="mcp">
+            <div>
+              🎨 <span>Canva<br /><small>Designs</small></span
+              ><span class="tag">Connect</span>
+            </div>
+            <div>
+              🐙 <span>GitHub<br /><small>Repos, issues</small></span
+              ><span class="tag">Connect</span>
+            </div>
+            <div>
+              📝 <span>Notion<br /><small>Pages</small></span
+              ><span class="tag">Connect</span>
+            </div>
+            <div>
+              ➕ <span>Add server<br /><small>MCP URL</small></span
+              ><span class="tag no">Add</span>
+            </div>
+          </div>
+          <p style="font-size: 12px; color: var(--faint)">
+            Only servers that accept requests from a browser can be listed; which ones is still
+            being checked.
+          </p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

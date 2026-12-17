@@ -14,14 +14,17 @@ import {
 } from "./commands";
 import {
   ADJUSTMENT_KEYS,
+  BLEND_MODES,
   commitDoc,
   DEFAULT_ADJUSTMENTS,
   FILTER_IDS,
   initialDoc,
   initialHistory,
   layerBounds,
+  outputSize,
   undoDoc,
   type PhotoDoc,
+  type Pixels,
   type Size,
 } from "./logic";
 
@@ -68,6 +71,11 @@ describe("command registry", () => {
       "update_layer",
       "delete_layer",
       "reorder_layer",
+      "resize",
+      "auto_enhance",
+      "set_layer_opacity",
+      "set_blend_mode",
+      "duplicate_layer",
       "reset",
     ]);
     expect(COMMANDS.map((command) => command.name)).toEqual([...COMMAND_NAMES]);
@@ -319,6 +327,8 @@ describe("add_text and draw_shape", () => {
       id: 1,
       kind: "rect",
       visible: true,
+      opacity: 100,
+      blendMode: "normal",
       x: 100,
       y: 50,
       width: 200,
@@ -515,6 +525,99 @@ describe("layer commands", () => {
     expect(() =>
       applyCommand(start, "reorder_layer", { id: 1, direction: "sideways" }),
     ).toThrow(/"direction" must be one of/);
+  });
+});
+
+describe("resize, auto_enhance and layer appearance commands", () => {
+  test("resize scales the output and every layer, and clamps bounds", () => {
+    const start = layeredDoc();
+    const resized = applyCommand(start, "resize", { width: 800, height: 400 });
+    expect(outputSize(resized)).toEqual({ width: 800, height: 400 });
+    expect(resized.crop).toEqual(start.crop);
+    expect(resized.layers.find((layer) => layer.id === 2)).toMatchObject({
+      kind: "rect",
+      x: 80,
+      y: 40,
+      width: 160,
+      height: 80,
+      strokeWidth: 16,
+    });
+    const text = resized.layers.find((layer) => layer.id === 1);
+    expect(text?.kind === "text" ? text.size : 0).toBe(128);
+    const cropped = applyCommand(resized, "crop", { width: 200, height: 100 });
+    expect(outputSize(cropped)).toEqual({ width: 400, height: 200 });
+    const clamped = applyCommand(freshDoc(), "resize", { width: 100_000, height: 0 });
+    expect(outputSize(clamped)).toEqual({ width: 16_384, height: 1 });
+    expect(() => applyCommand(freshDoc(), "resize", { width: 100 })).toThrow(
+      /"height" is required/,
+    );
+    expect(() =>
+      applyCommand(freshDoc(), "resize", { width: 100, height: 100, filter: "mono" }),
+    ).toThrow(/Unknown option "filter"/);
+  });
+
+  test("auto_enhance sets exposure, contrast and saturation from the pixels", () => {
+    const pixels: Pixels = {
+      data: new Uint8ClampedArray([30, 30, 30, 255, 32, 32, 32, 255]),
+      width: 2,
+      height: 1,
+    };
+    const bumped = applyCommand(freshDoc(), "set_adjustment", {
+      adjustment: "brightness",
+      value: 20,
+    });
+    const next = applyCommand(bumped, "auto_enhance", {}, { pixels });
+    expect(next.adjust.exposure).toBeGreaterThan(20);
+    expect(next.adjust.contrast).toBeGreaterThan(0);
+    expect(next.adjust.saturation).toBeGreaterThan(0);
+    expect(next.adjust.brightness).toBe(20);
+    expect(() => applyCommand(freshDoc(), "auto_enhance", {})).toThrow(
+      /needs the photo pixels/,
+    );
+    expect(() =>
+      applyCommand(freshDoc(), "auto_enhance", { extra: true }, { pixels }),
+    ).toThrow(/takes no arguments/);
+    expect(() => validateCommandArgs("auto_enhance", {})).not.toThrow();
+    const operations = parseOperations([{ command: "auto_enhance", args: {} }]);
+    expect(applyOperations(freshDoc(), operations, { pixels }).adjust.exposure).toBeGreaterThan(
+      20,
+    );
+  });
+
+  test("set_layer_opacity and set_blend_mode edit one layer with validation", () => {
+    const start = layeredDoc();
+    const faded = applyCommand(start, "set_layer_opacity", { id: 1, opacity: 50 });
+    expect(faded.layers.find((layer) => layer.id === 1)?.opacity).toBe(50);
+    expect(start.layers.find((layer) => layer.id === 1)?.opacity).toBe(100);
+    const capped = applyCommand(faded, "set_layer_opacity", { id: 1, opacity: 150 });
+    expect(capped.layers.find((layer) => layer.id === 1)?.opacity).toBe(100);
+    for (const mode of BLEND_MODES) {
+      const blended = applyCommand(start, "set_blend_mode", { id: 2, mode });
+      expect(blended.layers.find((layer) => layer.id === 2)?.blendMode).toBe(mode);
+    }
+    expect(() =>
+      applyCommand(start, "set_blend_mode", { id: 2, mode: "add" }),
+    ).toThrow(/"mode" must be one of/);
+    expect(() => applyCommand(start, "set_layer_opacity", { id: 99, opacity: 50 })).toThrow(
+      /Layer 99 does not exist/,
+    );
+    const state = getState(applyCommand(start, "set_blend_mode", { id: 2, mode: "multiply" }));
+    expect(state.layers.find((layer) => layer.id === 2)).toMatchObject({
+      opacity: 100,
+      blendMode: "multiply",
+    });
+  });
+
+  test("duplicate_layer copies a layer directly above the original with a new id", () => {
+    const start = layeredDoc();
+    const duplicated = applyCommand(start, "duplicate_layer", { id: 1 });
+    expect(duplicated.layers.map((layer) => layer.id)).toEqual([1, 4, 2, 3]);
+    const copy = duplicated.layers.find((layer) => layer.id === 4);
+    expect(copy).toMatchObject({ kind: "text", text: "First", opacity: 100, blendMode: "normal" });
+    expect(copy).not.toBe(start.layers.find((layer) => layer.id === 1));
+    expect(() => applyCommand(start, "duplicate_layer", { id: 99 })).toThrow(
+      /Layer 99 does not exist/,
+    );
   });
 });
 

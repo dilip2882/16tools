@@ -5,12 +5,18 @@ import type { JsonValue } from "#/lib/json-value";
 import {
   ADJUSTMENT_KEYS,
   ADJUSTMENT_RANGES,
+  BLEND_MODES,
   CROP_ASPECTS,
+  DEFAULT_BLEND_MODE,
+  DEFAULT_LAYER_OPACITY,
   DEFAULT_STROKE,
   DEFAULT_TEXT_COLOR,
   FILTER_IDS,
+  MAX_RESIZE_SIDE,
   aspectRatioOf,
+  autoEnhance,
   clampCrop,
+  duplicateLayer,
   fitAspectCrop,
   flipDocument,
   initialDoc,
@@ -21,10 +27,12 @@ import {
   removeLayer,
   reorderLayer,
   replaceLayer,
+  resizeDocument,
   rotateDocument,
   textHeight,
   textWidth,
   type Adjustments,
+  type BlendMode,
   type BoxLayer,
   type CropAspect,
   type FilterId,
@@ -33,6 +41,7 @@ import {
   type LayerKind,
   type LineLayer,
   type PhotoDoc,
+  type Pixels,
   type Rect,
   type Size,
   type TextLayer,
@@ -51,6 +60,11 @@ export const COMMAND_NAMES = [
   "update_layer",
   "delete_layer",
   "reorder_layer",
+  "resize",
+  "auto_enhance",
+  "set_layer_opacity",
+  "set_blend_mode",
+  "duplicate_layer",
   "reset",
 ] as const;
 
@@ -99,7 +113,11 @@ export interface PhotoCommand {
   name: PhotoCommandName;
   description: string;
   fields: CommandFields;
-  apply(doc: PhotoDoc, args: JsonValue | undefined): PhotoDoc;
+  apply(doc: PhotoDoc, args: JsonValue | undefined, context?: CommandContext): PhotoDoc;
+}
+
+export interface CommandContext {
+  pixels?: Pixels;
 }
 
 export interface PhotoOperation {
@@ -111,6 +129,8 @@ export interface PhotoLayerSummary {
   id: number;
   kind: LayerKind;
   visible: boolean;
+  opacity: number;
+  blendMode: BlendMode;
   bounds: Rect;
 }
 
@@ -660,6 +680,65 @@ const reorderLayerFields = {
   },
 } satisfies CommandFields;
 
+const resizeFields = {
+  width: {
+    type: "number",
+    description: `New output width in pixels (1 to ${MAX_RESIZE_SIDE}).`,
+    required: true,
+    minimum: 1,
+    maximum: MAX_RESIZE_SIDE,
+    clamp: true,
+  },
+  height: {
+    type: "number",
+    description: `New output height in pixels (1 to ${MAX_RESIZE_SIDE}).`,
+    required: true,
+    minimum: 1,
+    maximum: MAX_RESIZE_SIDE,
+    clamp: true,
+  },
+} satisfies CommandFields;
+
+const autoEnhanceFields = {} satisfies CommandFields;
+
+const setLayerOpacityFields = {
+  id: {
+    type: "number",
+    description: "Layer id from get_state.",
+    required: true,
+  },
+  opacity: {
+    type: "number",
+    description: "Layer opacity from 0 to 100.",
+    required: true,
+    minimum: 0,
+    maximum: 100,
+    clamp: true,
+  },
+} satisfies CommandFields;
+
+const setBlendModeFields = {
+  id: {
+    type: "number",
+    description: "Layer id from get_state.",
+    required: true,
+  },
+  mode: {
+    type: "string",
+    description: `Blend mode: ${BLEND_MODES.join(", ")}.`,
+    required: true,
+    enum: BLEND_MODES,
+  },
+} satisfies CommandFields;
+
+const duplicateLayerFields = {
+  id: {
+    type: "number",
+    description: "Layer id from get_state.",
+    required: true,
+  },
+} satisfies CommandFields;
+
 const setAdjustmentCommand: PhotoCommand = {
   name: "set_adjustment",
   description:
@@ -800,6 +879,8 @@ const addTextCommand: PhotoCommand = {
       id: nextLayerId(doc.layers),
       kind: "text",
       visible: true,
+      opacity: DEFAULT_LAYER_OPACITY,
+      blendMode: DEFAULT_BLEND_MODE,
       text,
       x,
       y,
@@ -840,6 +921,8 @@ const drawMarkCommand: PhotoCommand = {
         id,
         kind,
         visible: true,
+        opacity: DEFAULT_LAYER_OPACITY,
+        blendMode: DEFAULT_BLEND_MODE,
         x,
         y,
         width,
@@ -870,6 +953,8 @@ const drawMarkCommand: PhotoCommand = {
         id,
         kind,
         visible: true,
+        opacity: DEFAULT_LAYER_OPACITY,
+        blendMode: DEFAULT_BLEND_MODE,
         from,
         to,
         stroke,
@@ -1054,6 +1139,74 @@ const reorderLayerCommand: PhotoCommand = {
   },
 };
 
+const resizeCommand: PhotoCommand = {
+  name: "resize",
+  description:
+    "Resize the output canvas and scale every layer to width × height in pixels. Width and height are clamped to 1 to 16384.",
+  fields: resizeFields,
+  apply(doc, raw) {
+    const args = parseCommandFields(resizeFields, raw);
+    return resizeDocument(doc, numberValue(args, "width"), numberValue(args, "height"));
+  },
+};
+
+const autoEnhanceCommand: PhotoCommand = {
+  name: "auto_enhance",
+  description:
+    "Set exposure, contrast and saturation automatically from the photo's luminance histogram. Takes no arguments.",
+  fields: autoEnhanceFields,
+  apply(doc, raw, context) {
+    parseCommandFields(autoEnhanceFields, raw);
+    const pixels = context?.pixels;
+    if (!pixels) {
+      throw new ToolError("auto_enhance needs the photo pixels; run it on an open photo.");
+    }
+    const settings = autoEnhance(pixels);
+    const adjust: Adjustments = { ...doc.adjust, ...settings };
+    return { ...doc, adjust };
+  },
+};
+
+const setLayerOpacityCommand: PhotoCommand = {
+  name: "set_layer_opacity",
+  description: "Set a layer's opacity from 0 to 100 by id. Out-of-range values are clamped.",
+  fields: setLayerOpacityFields,
+  apply(doc, raw) {
+    const args = parseCommandFields(setLayerOpacityFields, raw);
+    const id = idValue(args);
+    const layer = doc.layers.find((item) => item.id === id);
+    if (!layer) throw missingLayerError(doc, id);
+    const opacity = clamp(Math.round(numberValue(args, "opacity")), 0, 100);
+    return { ...doc, layers: replaceLayer(doc.layers, { ...layer, opacity }) };
+  },
+};
+
+const setBlendModeCommand: PhotoCommand = {
+  name: "set_blend_mode",
+  description: `Set a layer's blend mode by id: ${BLEND_MODES.join(", ")}.`,
+  fields: setBlendModeFields,
+  apply(doc, raw) {
+    const args = parseCommandFields(setBlendModeFields, raw);
+    const id = idValue(args);
+    const layer = doc.layers.find((item) => item.id === id);
+    if (!layer) throw missingLayerError(doc, id);
+    const mode: BlendMode = pickUnion(BLEND_MODES, stringValue(args, "mode"), "mode");
+    return { ...doc, layers: replaceLayer(doc.layers, { ...layer, blendMode: mode }) };
+  },
+};
+
+const duplicateLayerCommand: PhotoCommand = {
+  name: "duplicate_layer",
+  description: "Duplicate the layer with the given id directly above the original.",
+  fields: duplicateLayerFields,
+  apply(doc, raw) {
+    const args = parseCommandFields(duplicateLayerFields, raw);
+    const id = idValue(args);
+    if (!doc.layers.some((layer) => layer.id === id)) throw missingLayerError(doc, id);
+    return { ...doc, layers: duplicateLayer(doc.layers, id) };
+  },
+};
+
 const resetCommand: PhotoCommand = {
   name: "reset",
   description:
@@ -1076,6 +1229,11 @@ export const COMMANDS: readonly PhotoCommand[] = [
   updateLayerCommand,
   deleteLayerCommand,
   reorderLayerCommand,
+  resizeCommand,
+  autoEnhanceCommand,
+  setLayerOpacityCommand,
+  setBlendModeCommand,
+  duplicateLayerCommand,
   resetCommand,
 ];
 
@@ -1111,8 +1269,9 @@ export function applyCommand(
   doc: PhotoDoc,
   name: string,
   args: JsonValue | undefined,
+  context?: CommandContext,
 ): PhotoDoc {
-  return requireCommand(name).apply(doc, args);
+  return requireCommand(name).apply(doc, args, context);
 }
 
 export function parseOperations(value: JsonValue | undefined): PhotoOperation[] {
@@ -1178,11 +1337,12 @@ export function parseOperations(value: JsonValue | undefined): PhotoOperation[] 
 export function applyOperations(
   doc: PhotoDoc,
   operations: readonly PhotoOperation[],
+  context?: CommandContext,
 ): PhotoDoc {
   let current = doc;
   for (const [index, operation] of operations.entries()) {
     try {
-      current = applyCommand(current, operation.command, operation.args);
+      current = applyCommand(current, operation.command, operation.args, context);
     } catch (error) {
       if (isToolError(error)) {
         throw new ToolError(
@@ -1231,6 +1391,8 @@ export function getState(doc: PhotoDoc): PhotoStateSummary {
       id: layer.id,
       kind: layer.kind,
       visible: layer.visible,
+      opacity: layer.opacity,
+      blendMode: layer.blendMode,
       bounds: {
         x: Math.round(bounds.x),
         y: Math.round(bounds.y),

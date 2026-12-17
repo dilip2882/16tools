@@ -50,9 +50,9 @@ describe("photo-editor runner", () => {
   });
 
   test("requires exactly one image file", async () => {
-    await expect(
-      runPhotoEditor({ operations: [{ command: "reset" }] }, []),
-    ).rejects.toThrow(/Attach one image/);
+    await expect(runPhotoEditor({ operations: [{ command: "reset" }] }, [])).rejects.toThrow(
+      /Attach one image/,
+    );
     await expect(
       runPhotoEditor({ operations: [{ command: "reset" }] }, [imageFile(), imageFile("two.png")]),
     ).rejects.toThrow(/takes one image at a time \(got 2 files\)/);
@@ -67,12 +67,12 @@ describe("photo-editor runner", () => {
     await expect(runPhotoEditor({ operations: [{ command: "blur", args: {} }] })).rejects.toThrow(
       /unknown command "blur"/,
     );
-    await expect(runPhotoEditor({ operations: [{ command: "reset", extra: true }] })).rejects.toThrow(
-      /unknown key "extra"/,
-    );
     await expect(
-      runPhotoEditor({ operations: [{ command: "reset", args: [] }] }),
-    ).rejects.toThrow(/"args" must be an object/);
+      runPhotoEditor({ operations: [{ command: "reset", extra: true }] }),
+    ).rejects.toThrow(/unknown key "extra"/);
+    await expect(runPhotoEditor({ operations: [{ command: "reset", args: [] }] })).rejects.toThrow(
+      /"args" must be an object/,
+    );
   });
 
   test("validates command arguments and accepts a JSON string from the chat schema", async () => {
