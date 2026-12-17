@@ -18,6 +18,7 @@ import {
   type LineLayer,
   type PaintLayer,
   type PhotoDoc,
+  type Point,
   type Stroke,
   type TextLayer,
 } from "./logic";
@@ -71,8 +72,8 @@ function drawArrowHead(ctx: Context2D, layer: LineLayer): void {
   if (length < 0.001) return;
   const dirX = dx / length;
   const dirY = dy / length;
-  const head = Math.min(length * 0.45, Math.max(layer.strokeWidth * 2.6, 12));
-  const half = Math.max(layer.strokeWidth * 0.85, head * 0.42);
+  const head = Math.min(length * 0.5, Math.max(layer.strokeWidth * 4, 16));
+  const half = head * 0.5;
   const baseX = layer.to.x - dirX * head;
   const baseY = layer.to.y - dirY * head;
   ctx.beginPath();
@@ -84,14 +85,25 @@ function drawArrowHead(ctx: Context2D, layer: LineLayer): void {
   ctx.fill();
 }
 
+function shaftEnd(layer: LineLayer): Point {
+  const dx = layer.to.x - layer.from.x;
+  const dy = layer.to.y - layer.from.y;
+  const length = Math.hypot(dx, dy);
+  if (length < 0.001) return layer.to;
+  const back = Math.min(length * 0.5, Math.max(layer.strokeWidth * 4, 16)) * 0.6;
+  return { x: layer.to.x - (dx / length) * back, y: layer.to.y - (dy / length) * back };
+}
+
 function drawLine(ctx: Context2D, layer: LineLayer): void {
   if (layer.strokeWidth <= 0) return;
   ctx.strokeStyle = layer.stroke;
   ctx.lineWidth = layer.strokeWidth;
   ctx.lineCap = ROUND_CAP;
+  // An arrow's shaft stops inside its head: a round cap past the tip would blunt the point.
+  const shaft = layer.kind === "arrow" ? shaftEnd(layer) : layer.to;
   ctx.beginPath();
   ctx.moveTo(layer.from.x, layer.from.y);
-  ctx.lineTo(layer.to.x, layer.to.y);
+  ctx.lineTo(shaft.x, shaft.y);
   ctx.stroke();
   if (layer.kind === "arrow") drawArrowHead(ctx, layer);
 }
