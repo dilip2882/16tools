@@ -4,6 +4,7 @@ import { HomePage } from "#/components/catalog/home-page";
 import { CategoryChips } from "#/components/catalog/category-chips";
 import { CategoryIcon } from "#/components/catalog/category-icons";
 import { ToolCard } from "#/components/catalog/tool-card";
+import { featuredIn } from "#/catalog/featured";
 import { BASE_LOCALE, isLocale, routeLocale } from "#/i18n/locales";
 import { m } from "#/i18n/messages";
 
@@ -75,6 +76,7 @@ export const Route = createFileRoute("/{-$locale}/(catalog)/$category")({
 function CategoryPage() {
   const data = Route.useLoaderData();
   if (data.kind === "home") return <HomePage data={data.home} />;
+  const featured = featuredIn(data.category.id, data.tools);
   return (
     <main>
       <header className="mx-auto w-full max-w-6xl px-4 pt-10 pb-6 sm:px-6">
@@ -94,6 +96,29 @@ function CategoryPage() {
         </p>
       </header>
       <CategoryChips categories={data.categories} />
+      {featured.length > 0 && (
+        <section
+          aria-labelledby="featured-title"
+          className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6"
+        >
+          <h2
+            id="featured-title"
+            className="mb-3 text-[13px] font-semibold tracking-[0.04em] text-muted-foreground uppercase"
+          >
+            {m.catalog__featured()}
+          </h2>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {featured.map((tool) => (
+              <li key={tool.slug}>
+                <ToolCard tool={tool} featured />
+              </li>
+            ))}
+          </ul>
+          <h2 className="mt-8 text-[13px] font-semibold tracking-[0.04em] text-muted-foreground uppercase">
+            {m.catalog__all_in({ category: data.category.name })}
+          </h2>
+        </section>
+      )}
       <ul className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 px-4 pt-6 sm:grid-cols-2 sm:px-6 xl:grid-cols-3">
         {data.tools.map((tool) => (
           <li
