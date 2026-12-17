@@ -18,7 +18,7 @@ import {
   type Measure,
   type Primitive,
 } from './logic';
-import type { Options } from './options';
+import type { Options } from './tool-options';
 
 /*
  * The sheet laid over the page while a tool other than Select is in hand. It

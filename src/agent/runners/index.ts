@@ -12,6 +12,7 @@ const RUNNERS = {
   "images-to-pdf": () => import("./images-to-pdf").then((module) => module.default),
   "pdf-to-images": () => import("./pdf-to-images").then((module) => module.default),
   "extract-pdf-pages": () => import("./extract-pdf-pages").then((module) => module.default),
+  "pdf-editor": () => import("./pdf-editor").then((module) => module.default),
   "image-compressor": () => import("./image-compressor").then((module) => module.default),
   "image-resizer": () => import("./image-resizer").then((module) => module.default),
   "image-converter": () => import("./image-converter").then((module) => module.default),

@@ -80,7 +80,7 @@ import {
   type Shape,
   type TextNote,
 } from './logic';
-import { fields, type Options } from './options';
+import { fields, type Options } from './tool-options';
 
 // The page engine asks the reader about encrypted files only; nothing here is encrypted.
 

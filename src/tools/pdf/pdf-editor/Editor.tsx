@@ -39,6 +39,7 @@ import {
 import { downloadBlob } from '#/lib/download';
 import { isAbortError, ToolError } from '#/lib/errors';
 import { bytesToBlob, canvasToBlob, context2d, createCanvas } from '#/lib/files';
+import type { JsonValue } from '#/lib/json-value';
 import { code } from '#/lib/strings';
 import { createWorkerClient } from '#/lib/worker';
 import {
@@ -69,6 +70,17 @@ import {
   type StageMark,
 } from '#/ui/pdf-stage';
 import { Artwork, TextField } from './Artwork';
+import {
+  applyOperations,
+  createStudioDoc,
+  createStudioMeasure,
+  exportStudio,
+  getState,
+  parseOperations,
+  type PdfCommandContext,
+  type PdfStateSummary,
+  type PdfStudioDoc,
+} from './commands';
 import { OptionsBar } from './Controls';
 import { DrawLayer } from './DrawLayer';
 import type { EditWorkerApi } from './edit.worker';
@@ -113,7 +125,7 @@ import {
   type TextNote,
   type Zoom,
 } from './logic';
-import { fields, type Options } from './options';
+import { fields, type Options } from './tool-options';
 import {
   cropSidesToPoints,
   deletePageAnnotations,
@@ -129,6 +141,11 @@ import {
   type CropSides,
 } from './studio';
 import { s } from './strings';
+import {
+  registerPdfEditorTools,
+  type PdfEditorController,
+  type PdfExportSummary,
+} from './webmcp';
 import type { Options as HeaderOptions } from '#/tools/pdf/pdf-header-footer/options';
 import type { Options as WatermarkOptions } from '#/tools/pdf/watermark-pdf/options';
 import type { Options as MetadataOptions } from '#/tools/pdf/pdf-metadata-editor/options';
@@ -167,6 +184,11 @@ const FLATTEN_QUALITY = 0.9;
 const GESTURE_MS = 800;
 const TAP_SLOP = 4;
 const A4: Size = { width: 595, height: 842 };
+
+async function readFileBytes(target: File): Promise<Uint8Array<ArrayBuffer>> {
+  const buffer = await target.arrayBuffer();
+  return new Uint8Array(buffer);
+}
 
 const ORGANIZE_FEATURES: PageFeatures = {
   reorder: true,
@@ -306,6 +328,12 @@ interface BakeResult {
   hadDigitalSignature: boolean;
 }
 
+interface StudioLive {
+  file: File;
+  annotations: readonly Annotation[];
+  minted: number;
+}
+
 
 export default function EditorDesk({
   file,
@@ -356,6 +384,7 @@ export default function EditorDesk({
   const burst = useRef({ base: '', at: 0, count: 0 });
   const press = useRef<{ id: string; wasSelected: boolean; x: number; y: number } | null>(null);
   const job = useRef<AbortController | null>(null);
+  const liveStudio = useRef<StudioLive | null>(null);
 
   useElementEffect(
     root,
@@ -413,6 +442,25 @@ export default function EditorDesk({
   const toolKind = kindFor(values);
   const effective: Options = target ? { ...values, ...styleOf(target) } : values;
   const flattening = opened !== null && opened.protection !== 'none';
+
+  const toolsController: PdfEditorController = {
+    getState: () => readStudioState(),
+    runOperations: (operations) => applyStudioOperations(operations),
+    exportPdf: () => exportStudioForTools(),
+  };
+
+  useElementEffect(
+    root,
+    () => {
+      liveStudio.current = {
+        file: workingFile,
+        annotations: history.present,
+        minted: minted.current,
+      };
+      return registerPdfEditorTools(toolsController);
+    },
+    [opened, workingFile, history.present, table, mode, running],
+  );
 
   const currentShown = pageSizes[current] ?? A4;
   const currentWidth =
@@ -755,8 +803,95 @@ export default function EditorDesk({
   }
 
   async function readCurrentBytes(): Promise<Uint8Array<ArrayBuffer>> {
-    const buffer = await workingFile.arrayBuffer();
-    return new Uint8Array(buffer);
+    return readFileBytes(workingFile);
+  }
+
+  async function buildStudioDoc(): Promise<PdfStudioDoc> {
+    const live = liveStudio.current;
+    const sourceFile = live?.file ?? workingFile;
+    const annotations = live?.annotations ?? history.present;
+    const mintedCount = live?.minted ?? minted.current;
+    const bytes = await readFileBytes(sourceFile);
+    const base = await createStudioDoc(bytes);
+    return { ...base, annotations, minted: mintedCount };
+  }
+
+  function requireEditMode(): void {
+    if (mode === 'organize') throw new ToolError(s.agentNeedsEditMode);
+    if (running) throw new ToolError(s.agentBusy);
+  }
+
+  async function readStudioState(): Promise<PdfStateSummary> {
+    const doc = await buildStudioDoc();
+    const live = liveStudio.current;
+    const pending = live !== null && live.annotations !== history.present;
+    return {
+      ...getState(doc),
+      canUndo: canUndo(history) || pending,
+      canRedo: canRedo(history),
+    };
+  }
+
+  async function studioContext(): Promise<PdfCommandContext> {
+    return {
+      fileName: file.name,
+      measure: measure ?? (await createStudioMeasure()),
+    };
+  }
+
+  async function applyStudioOperations(operations: JsonValue): Promise<PdfStateSummary> {
+    requireEditMode();
+    const base = await buildStudioDoc();
+    const parsed = parseOperations(operations);
+    const next = await applyOperations(base, parsed, await studioContext());
+    const bytesChanged = next.bytes !== base.bytes;
+    const annotationsChanged = next.annotations !== base.annotations;
+    const previousLive = liveStudio.current;
+    const nextFile = bytesChanged
+      ? new File([next.bytes], file.name, { type: 'application/pdf' })
+      : (previousLive?.file ?? workingFile);
+    liveStudio.current = {
+      file: nextFile,
+      annotations: next.annotations,
+      minted: next.minted,
+    };
+    if (bytesChanged) {
+      setWorkingFile(nextFile);
+      setPageSizes({});
+      setBaseChanges((before) => before + 1);
+    }
+    if (annotationsChanged) {
+      minted.current = Math.max(minted.current, next.minted);
+      setHistory((before) => commit(before, next.annotations, null));
+    }
+    setSelected(null);
+    setEditing(null);
+    setSavedName(null);
+    setSavedNote(null);
+    setProblem(null);
+    setPage((currentPage) => Math.min(Math.max(1, currentPage), next.pages.length));
+    setSaid(s.agentApplied(parsed.length));
+    return {
+      ...getState(next),
+      canUndo: canUndo(history) || bytesChanged || annotationsChanged,
+      canRedo: false,
+    };
+  }
+
+  async function exportStudioForTools(): Promise<PdfExportSummary> {
+    requireEditMode();
+    const doc = await buildStudioDoc();
+    const result = await exportStudio(doc, await studioContext());
+    downloadBlob(bytesToBlob(result.bytes, 'application/pdf'), result.name);
+    setSavedName(result.name);
+    setSaid(s.savedStatus(result.name));
+    return {
+      name: result.name,
+      type: 'application/pdf',
+      size: result.bytes.byteLength,
+      pageCount: result.pageCount,
+      edits: result.edits,
+    };
   }
 
   function applyBytes(bytes: Uint8Array<ArrayBuffer>, message: string, after?: () => void): void {

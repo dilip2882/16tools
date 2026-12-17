@@ -22,7 +22,7 @@ import {
 import type * as PdfLib from 'pdf-lib';
 import { ToolError } from '@/lib/errors';
 import { code } from '@/lib/strings';
-import type { Options } from './options';
+import type { Options } from './tool-options';
 import { s } from './strings';
 
 /*

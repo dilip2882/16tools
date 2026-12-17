@@ -5,7 +5,7 @@ import { useId } from 'react';
 import { cx } from '@/lib/cx';
 import { Button, IconButton, Segmented, Select } from '@/ui';
 import { COVERS, HIGHLIGHTS, INKS, type HighlightColor, type Kind } from './logic';
-import type { Options } from './options';
+import type { Options } from './tool-options';
 import { s } from './strings';
 
 /*

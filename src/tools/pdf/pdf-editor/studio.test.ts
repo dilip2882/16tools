@@ -13,12 +13,15 @@ import {
   cropSidesToPoints,
   deletePageAnnotations,
   deletePagePlan,
+  deletePagesAnnotations,
+  deletePagesPlan,
   DOC_SOURCE,
   documentList,
   duplicatePagePlan,
   identityPlan,
   insertBlankAnnotations,
   insertBlankPlan,
+  movePageAnnotations,
   movePagePlan,
   organizeChangeCount,
   pageWidth,
@@ -91,6 +94,13 @@ describe("document page lists", () => {
       { source: DOC_SOURCE, pageIndex: 2, turn: 0 },
     ]);
   });
+
+  it("deletes several pages in one plan", () => {
+    expect(deletePagesPlan(4, [1, 3])).toEqual([
+      { source: DOC_SOURCE, pageIndex: 1, turn: 0 },
+      { source: DOC_SOURCE, pageIndex: 3, turn: 0 },
+    ]);
+  });
 });
 
 describe("annotation page remapping", () => {
@@ -121,6 +131,22 @@ describe("annotation page remapping", () => {
 
   it("drops annotations whose page maps to null", () => {
     expect(remapAnnotations(list, (page) => (page === 3 ? null : page))).toHaveLength(2);
+  });
+
+  it("remaps annotations across multi-page deletion and arbitrary moves", () => {
+    expect(deletePagesAnnotations(list, [1, 3]).map((item) => [item.id, item.page])).toEqual([
+      ["b", 1],
+    ]);
+    expect(movePageAnnotations(list, 3, 1).map((item) => [item.id, item.page])).toEqual([
+      ["a", 2],
+      ["b", 3],
+      ["c", 1],
+    ]);
+    expect(movePageAnnotations(list, 1, 3).map((item) => [item.id, item.page])).toEqual([
+      ["a", 3],
+      ["b", 1],
+      ["c", 2],
+    ]);
   });
 });
 

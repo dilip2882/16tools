@@ -13,7 +13,7 @@ import {
 } from "#/engines/pdf-pages";
 import { toPoints } from "#/engines/pdf-page-geometry";
 import { FIT_WIDEST, stageWidth, type Annotation, type Zoom } from "./logic";
-import type { Options } from "./options";
+import type { Options } from "./tool-options";
 
 /** The one source id the studio gives its working document when it is organised. */
 export const DOC_SOURCE = "doc";
@@ -55,6 +55,15 @@ export function deletePagePlan(pageCount: number, page: number): PlannedPage[] {
   const id = pageId(list, page);
   if (!id) return identityPlan(pageCount);
   return planPages(livePages(removeEntries(list, [id])));
+}
+
+export function deletePagesPlan(pageCount: number, pages: readonly number[]): PlannedPage[] {
+  const list = documentList(pageCount);
+  const ids = pages.flatMap((page) => {
+    const id = pageId(list, page);
+    return id === null ? [] : [id];
+  });
+  return planPages(livePages(removeEntries(list, ids)));
 }
 
 export function duplicatePagePlan(pageCount: number, page: number): PlannedPage[] {
@@ -102,6 +111,37 @@ export function deletePageAnnotations(
     if (at === page) return null;
     return at > page ? at - 1 : at;
   });
+}
+
+export function deletePagesAnnotations(
+  annotations: readonly Annotation[],
+  pages: readonly number[],
+): Annotation[] {
+  const removed = new Set(pages);
+  if (removed.size === 0) return [...annotations];
+  return remapAnnotations(annotations, (page) => {
+    if (removed.has(page)) return null;
+    let shift = 0;
+    for (const gone of removed) {
+      if (gone < page) shift += 1;
+    }
+    return page - shift;
+  });
+}
+
+function movedPage(page: number, from: number, to: number): number {
+  if (page === from) return to;
+  if (from < to) return page > from && page <= to ? page - 1 : page;
+  return page >= to && page < from ? page + 1 : page;
+}
+
+export function movePageAnnotations(
+  annotations: readonly Annotation[],
+  from: number,
+  to: number,
+): Annotation[] {
+  if (from === to) return [...annotations];
+  return remapAnnotations(annotations, (page) => movedPage(page, from, to));
 }
 
 export function swapPageAnnotations(

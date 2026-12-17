@@ -375,4 +375,12 @@ export const s = defineStrings('pdf/pdf-editor', {
   badDrawing: 'One of the edits could not be drawn. Remove it and try again.',
   badColor: (value: string) => `“${value}” is not a colour this tool can use.`,
   missingImage: 'A piece of text is missing its picture. Try saving again.',
+
+  // AI chat and WebMCP commands.
+  operationsLabel: 'Operations (JSON)',
+  operationsHelp: (commands: string) =>
+    `JSON string containing an ordered array of {command, args} objects, max 30, applied in order. Example: [{"command":"rotate_pages","args":{"pages":"2","degrees":90}},{"command":"add_text","args":{"page":1,"x":72,"y":72,"text":"Draft"}}]. Commands: ${commands}`,
+  agentNeedsEditMode: 'Switch back to Edit mode before applying AI or WebMCP edits to this PDF.',
+  agentBusy: 'Wait for the current PDF action to finish, then try again.',
+  agentApplied: (count: number) => `${pluralize(count, 'command')} applied.`,
 });
