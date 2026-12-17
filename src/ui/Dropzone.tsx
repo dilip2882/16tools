@@ -169,7 +169,8 @@ export function Dropzone(props: DropzoneProps) {
     multiple && runtime ? resolveLimits(runtime.limits, runtime.files).maxFiles : undefined;
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    // A full drop area marks itself as the stage: on a wide tool page it grows to fill the workspace.
+    <div data-drop-stage={props.compact ? undefined : ''} className="flex min-w-0 flex-col gap-3">
       <div
         onDragEnter={onDragEnter}
         onDragOver={(event) => event.preventDefault()}

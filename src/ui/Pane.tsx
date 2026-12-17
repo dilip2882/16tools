@@ -51,10 +51,13 @@ export function Card({ className, children }: { className?: string; children: Re
   );
 }
 
-/** The outer wrapper every shell uses. Gives tools consistent vertical rhythm. */
+/**
+ * The outer wrapper every shell uses. Gives tools consistent vertical rhythm, and on wide screens
+ * grows to the tool page's workspace height so a shell's panes can stretch to fill it.
+ */
 export function ToolLayout({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div data-tool-layout="" className={cx('flex flex-col gap-4', className)}>
+    <div data-tool-layout="" className={cx('flex flex-col gap-4 lg:flex-1', className)}>
       {children}
     </div>
   );

@@ -254,7 +254,7 @@ export function TextTransformShell<F extends Fields = NoFields>(props: TextTrans
         </Card>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:flex-1 lg:grid-cols-2">
         <div
           onDragOver={(event) => {
             if (event.dataTransfer.types.includes('Files')) {
@@ -265,12 +265,12 @@ export function TextTransformShell<F extends Fields = NoFields>(props: TextTrans
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
           data-dropzone=""
-          className="min-w-0"
+          className="flex min-w-0 flex-col"
         >
           <Pane
             title={inputLabel}
             flush
-            className={dragging ? 'border-accent ring-2 ring-accent/30' : undefined}
+            className={dragging ? 'border-accent ring-2 ring-accent/30 lg:flex-1' : 'lg:flex-1'}
             actions={
               <>
                 {props.sample ? (
@@ -323,7 +323,7 @@ export function TextTransformShell<F extends Fields = NoFields>(props: TextTrans
                 setRefusal(tooLarge);
               }}
               placeholder={input.placeholder ?? s.inputPlaceholder}
-              className="h-64 lg:h-[26rem]"
+              className="h-64 lg:h-full lg:min-h-[26rem]"
             />
             <input
               ref={fileInput}

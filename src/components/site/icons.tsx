@@ -100,3 +100,23 @@ export function MenuIcon({ className }: { className: string }) {
     </Icon>
   );
 }
+
+export function LinkIcon({ className }: { className: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+      <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+    </Icon>
+  );
+}
+
+export function RelatedIcon({ className }: { className: string }) {
+  return (
+    <Icon className={className}>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <path d="M17.5 14v7M14 17.5h7" />
+    </Icon>
+  );
+}

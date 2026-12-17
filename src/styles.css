@@ -557,3 +557,33 @@ dialog[data-chat-settings]::backdrop {
     min-height: 44px;
   }
 }
+
+/* The tool page prints the tool alone: its bar's buttons, the status line and the article stay off paper. */
+@media print {
+  [data-tool-frame] ~ *,
+  [data-tool-frame] > header :is(a, button, [role="status"]),
+  [data-tool-frame] > header > span,
+  [data-tool-frame] > p {
+    display: none !important;
+  }
+}
+
+/* An empty file tool: its drop area is the stage and fills the workspace, like an editor's canvas. */
+@media (width >= 64rem) {
+  /* A tool that wraps its shell in a column of its own passes the height on. */
+  [data-tool] > .flex-col:has(> [data-tool-layout]) {
+    flex: 1 1 auto;
+  }
+  [data-tool] [data-tool-layout] > [data-drop-stage] {
+    flex: 1 1 auto;
+    min-height: 20rem;
+  }
+  [data-drop-stage] > [data-dropzone] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+  [data-drop-stage] > [data-dropzone] > label {
+    flex: 1 1 auto;
+  }
+}

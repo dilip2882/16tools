@@ -304,8 +304,8 @@ export function InspectorShell<F extends Fields = NoFields>(props: InspectorShel
       <div
         className={
           layout === 'split'
-            ? 'grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start'
-            : 'flex flex-col gap-4'
+            ? 'grid gap-4 lg:flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'
+            : 'flex flex-col gap-4 lg:flex-1'
         }
       >
         <div className="flex min-w-0 flex-col gap-4">
@@ -313,6 +313,7 @@ export function InspectorShell<F extends Fields = NoFields>(props: InspectorShel
             <Pane
               title={inputLabel}
               flush
+              className="lg:flex-1"
               actions={
                 <>
                   {input.sample ? (
@@ -359,7 +360,7 @@ export function InspectorShell<F extends Fields = NoFields>(props: InspectorShel
                   setRefusal(tooLarge);
                 }}
                 placeholder={input.placeholder ?? s.inputPlaceholder}
-                className="resize-y!"
+                className="resize-y! lg:h-full lg:resize-none!"
               />
             </Pane>
           ) : null}
@@ -406,7 +407,7 @@ export function InspectorShell<F extends Fields = NoFields>(props: InspectorShel
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <Pane title={resultTitle}>
+          <Pane title={resultTitle} className="lg:flex-1">
             {pending && hasInput && progress ? (
               <div className="mb-4 flex items-center gap-3">
                 <ProgressBar value={progress.fraction} label={s.progress} />

@@ -10,10 +10,10 @@ export function SaveButton({ tool }: { tool: SavedTool }) {
       type="button"
       aria-pressed={saved}
       onClick={() => toggleFavorite(tool)}
-      className="inline-flex h-9 items-center gap-2 rounded-lg border border-input bg-background px-3.5 text-[14px] font-medium text-foreground hover:bg-muted aria-pressed:border-foreground"
+      className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13.5px] font-medium text-foreground hover:bg-muted"
     >
       <StarIcon className={saved ? "size-4 fill-current" : "size-4"} />
-      {saved ? m.tool__saved() : m.tool__save()}
+      <span className="max-sm:sr-only">{saved ? m.tool__saved() : m.tool__save()}</span>
     </button>
   );
 }
