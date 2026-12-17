@@ -66,7 +66,6 @@ export const LINT_RATCHET = {
     "src/tools/pdf/compare-pdfs/Workbench.tsx",
     "src/tools/pdf/compress-pdf/Tool.tsx",
     "src/tools/pdf/excel-to-pdf/Tool.tsx",
-    "src/tools/pdf/pdf-editor/Editor.tsx",
     "src/tools/pdf/read-pdf-aloud/Tool.tsx",
     "src/tools/pdf/remove-blank-pdf-pages/Tool.tsx",
     "src/tools/pdf/sign-pdf/Editor.tsx",
@@ -144,7 +143,6 @@ export const LINT_RATCHET = {
     "src/tools/pdf/compare-pdfs/VisualPane.tsx",
     "src/tools/pdf/compress-pdf/Tool.tsx",
     "src/tools/pdf/excel-to-pdf/Tool.tsx",
-    "src/tools/pdf/pdf-editor/Editor.tsx",
     "src/tools/pdf/pdf-link-extractor/Tool.tsx",
     "src/tools/pdf/pdf-metadata-editor/Tool.tsx",
     "src/tools/pdf/pdf-page-counter/Tool.tsx",
@@ -206,7 +204,6 @@ export const LINT_RATCHET = {
     "src/tools/media/webcam-recorder/Tool.tsx",
   ],
   "jsx-a11y/no-noninteractive-tabindex": ["src/tools/media/virtual-piano/Tool.tsx"],
-  "react/purity": ["src/tools/pdf/pdf-editor/Editor.tsx"],
   "typescript/no-deprecated": [
     "src/lib/clipboard.ts",
     "src/tools/business/business-model-canvas/Tool.tsx",

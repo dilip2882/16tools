@@ -10,25 +10,16 @@ import {
   ErrorNotice,
   ProgressBar,
   Spinner,
-  ToolLayout,
   useInputLimits,
   useToolRuntime,
 } from '@/ui';
 import { s } from './strings';
-
-/*
- * A custom layout: the pages of a document, and things written and drawn on
- * them by hand. No shell has a page to work on. The editor, the PDF reader and
- * the worker that writes the file load once a PDF is chosen, so the page opens
- * light.
- */
 
 const Editor = lazy(() => import('./Editor'));
 
 export default function PdfEditor() {
   const { checkFile, warnFile } = useInputLimits();
   const runtime = useToolRuntime();
-  // Each file gets a number, so a new one starts a new editor with nothing of the last one in it.
   const [chosen, setChosen] = useState<{ file: File; turn: number } | null>(null);
   const [refusal, setRefusal] = useState<unknown>(null);
   const [making, setMaking] = useState(false);
@@ -56,15 +47,21 @@ export default function PdfEditor() {
 
   if (!chosen) {
     return (
-      <ToolLayout>
-        <Dropzone
-          accept={runtime?.files?.accept}
-          multiple={false}
-          onFiles={take}
-          title={s.dropTitle}
-          hint={s.dropHint}
-        />
-        {refusal ? <ErrorNotice error={refusal} /> : null}
+      <div className="flex min-h-[560px] flex-col items-center justify-center gap-4 rounded-lg border border-line bg-surface p-6 shadow-lift lg:h-[calc(100dvh-var(--topbar-h)-7.75rem)] lg:flex-none">
+        {refusal ? (
+          <div className="w-full max-w-xl">
+            <ErrorNotice error={refusal} />
+          </div>
+        ) : null}
+        <div className="w-full max-w-xl">
+          <Dropzone
+            accept={runtime?.files?.accept}
+            multiple={false}
+            onFiles={take}
+            title={s.dropTitle}
+            hint={s.dropHint}
+          />
+        </div>
         <EmptyState
           title={s.emptyTitle}
           actions={
@@ -79,21 +76,19 @@ export default function PdfEditor() {
         >
           {s.emptyText}
         </EmptyState>
-      </ToolLayout>
+      </div>
     );
   }
 
   return (
-    <ToolLayout>
-      <Suspense fallback={<ProgressBar value={null} label={s.loadingEditor} />}>
-        <Editor
-          key={chosen.turn}
-          file={chosen.file}
-          refusal={refusal}
-          warning={warnFile(chosen.file)}
-          onChooseFiles={take}
-        />
-      </Suspense>
-    </ToolLayout>
+    <Suspense fallback={<ProgressBar value={null} label={s.loadingEditor} />}>
+      <Editor
+        key={chosen.turn}
+        file={chosen.file}
+        refusal={refusal}
+        warning={warnFile(chosen.file)}
+        onChooseFiles={take}
+      />
+    </Suspense>
   );
 }

@@ -717,6 +717,9 @@ export function kindFor(options: Pick<Options, 'tool' | 'shape'>): Kind | null {
       return 'text';
     case 'highlight':
       return 'highlight';
+    case 'underline':
+    case 'strikethrough':
+      return 'line';
     case 'draw':
       return 'ink';
     case 'shape':

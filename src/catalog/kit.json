@@ -236,30 +236,6 @@
   "host": "pdf/duplicate-pdf-pages"
  },
  {
-  "slug": "pdf-editor",
-  "category": "pdf",
-  "title": "Edit PDF",
-  "description": "Add text, highlights, freehand drawings, shapes, arrows and whiteout boxes to any page of a PDF, then save an edited copy. Nothing is uploaded.",
-  "keywords": [
-   "pdf editor",
-   "annotate pdf",
-   "write on pdf",
-   "type on pdf",
-   "add text to pdf",
-   "highlight pdf",
-   "draw on pdf",
-   "mark up pdf",
-   "pdf markup",
-   "whiteout pdf",
-   "add shapes to pdf",
-   "add arrow to pdf",
-   "fill pdf without fields",
-   "pdf annotator",
-   "correct pdf"
-  ],
-  "host": "pdf/pdf-editor"
- },
- {
   "slug": "excel-to-pdf",
   "category": "pdf",
   "title": "Excel to PDF Converter",
@@ -894,6 +870,30 @@
    "pdf audit"
   ],
   "host": "pdf/pdf-structure-inspector"
+ },
+ {
+  "slug": "pdf-editor",
+  "category": "pdf",
+  "title": "PDF Studio: Edit, Organize & Annotate PDFs",
+  "description": "A browser-only PDF studio: annotate with text, highlights, underlines, shapes and drawings, rotate, crop, reorder, insert or merge pages, add headers, watermarks and metadata, then export a copy without uploading.",
+  "keywords": [
+   "pdf editor",
+   "annotate pdf",
+   "write on pdf",
+   "type on pdf",
+   "add text to pdf",
+   "highlight pdf",
+   "draw on pdf",
+   "mark up pdf",
+   "pdf markup",
+   "whiteout pdf",
+   "add shapes to pdf",
+   "add arrow to pdf",
+   "fill pdf without fields",
+   "pdf annotator",
+   "correct pdf"
+  ],
+  "host": "pdf/pdf-editor"
  },
  {
   "slug": "pdf-table-extractor",

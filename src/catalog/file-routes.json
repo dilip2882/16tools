@@ -138,18 +138,6 @@
   ]
  },
  {
-  "href": "/tools/pdf-editor/",
-  "title": "Edit PDF",
-  "action": "Edit",
-  "relevance": 78,
-  "accepts": [
-   "application/pdf"
-  ],
-  "produces": [
-   "application/pdf"
-  ]
- },
- {
   "href": "/tools/excel-to-pdf/",
   "title": "Excel to PDF Converter",
   "action": "Convert to PDF",
@@ -495,6 +483,18 @@
    "application/pdf"
   ],
   "produces": []
+ },
+ {
+  "href": "/tools/pdf-editor/",
+  "title": "PDF Studio: Edit, Organize & Annotate PDFs",
+  "action": "Edit",
+  "relevance": 78,
+  "accepts": [
+   "application/pdf"
+  ],
+  "produces": [
+   "application/pdf"
+  ]
  },
  {
   "href": "/tools/pdf-table-extractor/",

@@ -1,63 +1,85 @@
 'use client';
 
 import {
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Circle,
+  CircleHelp,
+  Download,
   Eraser,
   Highlighter,
+  Image as ImageIcon,
+  Minus,
   MousePointer2,
   Pencil,
+  PencilLine,
+  PenTool,
   Redo2,
-  Shapes,
-  Trash2,
+  Search,
+  ShieldAlert,
+  Square,
+  Strikethrough,
   Type,
+  Underline,
   Undo2,
+  X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { markToBox, type Mark, type Point, type Size } from '@/engines/page-marks';
-import { canvasTextRasterizer } from '@/engines/pdf-stamp';
-import { isAbortError, ToolError } from '@/lib/errors';
-import { bytesToBlob, canvasToBlob, context2d, createCanvas } from '@/lib/files';
-import { code } from '@/lib/strings';
-import { createWorkerClient } from '@/lib/worker';
+import { useRef, useState, type ReactNode } from 'react';
+import { markToBox, type Mark, type Point, type Size } from '#/engines/page-marks';
+import { canvasTextRasterizer } from '#/engines/pdf-stamp';
 import {
-  Badge,
+  livePages,
+  planPages,
+  removeEntries,
+  selectAll,
+} from '#/engines/pdf-pages';
+import { downloadBlob } from '#/lib/download';
+import { isAbortError, ToolError } from '#/lib/errors';
+import { bytesToBlob, canvasToBlob, context2d, createCanvas } from '#/lib/files';
+import { code } from '#/lib/strings';
+import { createWorkerClient } from '#/lib/worker';
+import {
   Button,
   buttonClass,
-  Dropzone,
   ErrorNotice,
   IconButton,
-  LazyResultBar,
   Notice,
-  preloadResultBar,
   ProgressBar,
-  Select,
+  Spinner,
+  TextInput,
+  useElementEffect,
   useFieldValues,
-  useRunShortcut,
   useToolRuntime,
-} from '@/ui';
+  useUnmount,
+  useWindowEvent,
+} from '#/ui';
+import PageWorkspace from '#/ui/pdf-pages/PageWorkspace';
+import { usePageDesk, type PageFeatures } from '#/ui/pdf-pages';
 import {
-  drawPage,
   PasswordPrompt,
   PdfStage,
+  drawPage,
   releaseCanvas,
   shownSize,
   usePdfFile,
   type OpenedPdf,
-  type ShownSize,
   type StageMark,
-} from '@/ui/pdf-stage';
+} from '#/ui/pdf-stage';
 import { Artwork, TextField } from './Artwork';
 import { OptionsBar } from './Controls';
 import { DrawLayer } from './DrawLayer';
 import type { EditWorkerApi } from './edit.worker';
+import { Inspector } from './Inspector';
+import { MenuBar, type MenuGroup } from './MenuBar';
+import { HelpDialog, HeaderFooterDialog, MetadataDialog, WatermarkDialog } from './StudioDialogs';
+import { Thumbnails } from './Thumbnails';
 import {
   canRedo,
   canUndo,
   commit,
-  countByPage,
   discard,
   draftDefault,
   draftText,
@@ -72,11 +94,9 @@ import {
   rasterizeRuns,
   redo,
   restyle,
-  stageWidth,
   startHistory,
   stepZoom,
   styleOf,
-  summarize,
   textAt,
   textRoom,
   undo,
@@ -94,26 +114,37 @@ import {
   type Zoom,
 } from './logic';
 import { fields, type Options } from './options';
+import {
+  cropSidesToPoints,
+  deletePageAnnotations,
+  deletePagePlan,
+  duplicatePagePlan,
+  insertBlankAnnotations,
+  insertBlankPlan,
+  movePagePlan,
+  organizeChangeCount,
+  pageWidth,
+  shortcutTool,
+  swapPageAnnotations,
+  type CropSides,
+} from './studio';
 import { s } from './strings';
-
-/*
- * The editing desk: tools along the top, the page under them. An edit is
- * placed on the page as a box the page stage moves and resizes; what it looks
- * like, and what is written into the file by pdf-lib in a worker, both come
- * from one list of things to draw (logic.ts), so the saved copy is the page
- * that was on screen.
- */
+import type { Options as HeaderOptions } from '#/tools/pdf/pdf-header-footer/options';
+import type { Options as WatermarkOptions } from '#/tools/pdf/watermark-pdf/options';
+import type { Options as MetadataOptions } from '#/tools/pdf/pdf-metadata-editor/options';
+import type { InfoValues, LoadedInfo } from '#/tools/pdf/pdf-metadata-editor/logic';
 
 const saver = createWorkerClient<EditWorkerApi>(
   () => new Worker(new URL('./edit.worker.ts', import.meta.url), { type: 'module' }),
 );
-// A worker of its own: reading the fonts must not be ended by a save that is cancelled.
 const fontReader = createWorkerClient<EditWorkerApi>(
+  () => new Worker(new URL('./edit.worker.ts', import.meta.url), { type: 'module' }),
+);
+const ops = createWorkerClient<EditWorkerApi>(
   () => new Worker(new URL('./edit.worker.ts', import.meta.url), { type: 'module' }),
 );
 
 let fontTable: Promise<FontTable> | null = null;
-/** The standard fonts' measures, read once for the life of the page. */
 function loadFonts(): Promise<FontTable> {
   if (fontTable) return fontTable;
   const pending = fontReader.run((api) => api.fonts());
@@ -121,7 +152,6 @@ function loadFonts(): Promise<FontTable> {
     try {
       return await pending;
     } catch (error) {
-      // Forgotten, so the next document asks again.
       fontTable = null;
       throw error;
     } finally {
@@ -132,15 +162,19 @@ function loadFonts(): Promise<FontTable> {
   return started;
 }
 
-/** The resolution a protected file's pages are drawn at when they must be saved as pictures. */
 const FLATTEN_DPI = 200;
 const FLATTEN_QUALITY = 0.9;
-/** Changes to one edit closer together than this are one step to undo: a drag, a held key. */
 const GESTURE_MS = 800;
-/** A pointer that moved less than this (in CSS pixels) tapped; it did not drag. */
 const TAP_SLOP = 4;
-/** The page's shape until the first one is measured. */
 const A4: Size = { width: 595, height: 842 };
+
+const ORGANIZE_FEATURES: PageFeatures = {
+  reorder: true,
+  rotate: true,
+  remove: true,
+  duplicate: true,
+  blank: true,
+};
 
 const DEVICE_FACES: Record<Face, string> = {
   sans: code`sans-serif`,
@@ -148,7 +182,6 @@ const DEVICE_FACES: Record<Face, string> = {
   mono: code`monospace`,
 };
 
-/** Widths of text the standard fonts cannot write, as the device's own font draws it. */
 function deviceMeasure(): Measure['device'] {
   const context = context2d(createCanvas(1, 1));
   return (text, face, bold, size) => {
@@ -157,7 +190,6 @@ function deviceMeasure(): Measure['device'] {
   };
 }
 
-// What an edit draws does not change while the edit does not: kept per edit, dropped with it.
 const drawn = new WeakMap<Annotation, { shown: Size; measure: Measure; items: Primitive[] }>();
 function drawingFor(annotation: Annotation, shown: Size, measure: Measure): Primitive[] {
   const kept = drawn.get(annotation);
@@ -166,37 +198,114 @@ function drawingFor(annotation: Annotation, shown: Size, measure: Measure): Prim
   try {
     items = drawingOf(annotation, shown, measure);
   } catch {
-    // An edit that cannot be drawn shows as an empty box; saving says what is wrong with it.
+    // An edit that cannot be drawn shows as an empty box; saving reports what is wrong.
   }
   drawn.set(annotation, { shown, measure, items });
   return items;
 }
 
-const TOOLS = [
-  { value: 'select', label: s.toolSelectLong, caption: s.toolSelect, Icon: MousePointer2 },
-  { value: 'text', label: s.toolTextLong, caption: s.toolText, Icon: Type },
-  { value: 'highlight', label: s.toolHighlightLong, caption: s.toolHighlight, Icon: Highlighter },
-  { value: 'draw', label: s.toolDrawLong, caption: s.toolDraw, Icon: Pencil },
-  { value: 'shape', label: s.toolShapeLong, caption: s.toolShape, Icon: Shapes },
-  { value: 'whiteout', label: s.toolWhiteoutLong, caption: s.toolWhiteout, Icon: Eraser },
-] as const;
+interface ToolButton {
+  id: string;
+  label: string;
+  icon: ReactNode;
+  tool?: Options['tool'];
+  shape?: Options['shape'];
+  action?: 'editText';
+};
 
-interface Progress { fraction: number | null; label: string }
-interface Saved {
-  name: string;
-  blob: Blob;
-  edits: number;
-  pages: number;
-  flattened: boolean;
-  reduced: { count: number; dpi: number } | null;
-  imageRuns: number;
-  hadDigitalSignature: boolean;
+const TOOLS: readonly ToolButton[] = [
+  { id: 'select', label: s.toolSelectLong, icon: <MousePointer2 aria-hidden="true" />, tool: 'select' },
+  { id: 'text', label: s.toolTextLong, icon: <Type aria-hidden="true" />, tool: 'text' },
+  { id: 'edit-text', label: s.toolEditTextLong, icon: <PencilLine aria-hidden="true" />, action: 'editText' },
+  { id: 'highlight', label: s.toolHighlightLong, icon: <Highlighter aria-hidden="true" />, tool: 'highlight' },
+  { id: 'underline', label: s.toolUnderlineLong, icon: <Underline aria-hidden="true" />, tool: 'underline' },
+  { id: 'strikethrough', label: s.toolStrikethroughLong, icon: <Strikethrough aria-hidden="true" />, tool: 'strikethrough' },
+  { id: 'draw', label: s.toolDrawLong, icon: <Pencil aria-hidden="true" />, tool: 'draw' },
+  { id: 'rect', label: s.toolRectLong, icon: <Square aria-hidden="true" />, tool: 'shape', shape: 'rect' },
+  { id: 'ellipse', label: s.toolEllipseLong, icon: <Circle aria-hidden="true" />, tool: 'shape', shape: 'ellipse' },
+  { id: 'line', label: s.toolLineLong, icon: <Minus aria-hidden="true" />, tool: 'shape', shape: 'line' },
+  { id: 'arrow', label: s.toolArrowLong, icon: <ArrowUpRight aria-hidden="true" />, tool: 'shape', shape: 'arrow' },
+  { id: 'whiteout', label: s.toolWhiteoutLong, icon: <Eraser aria-hidden="true" />, tool: 'whiteout' },
+];
+
+const EXTERNAL_TOOLS = [
+  { href: '/tools/pdf/redact-pdf/', label: s.toolOpenRedact, icon: <ShieldAlert aria-hidden="true" /> },
+  { href: '/tools/pdf/add-image-to-pdf/', label: s.toolOpenImage, icon: <ImageIcon aria-hidden="true" /> },
+  { href: '/tools/pdf/sign-pdf/', label: s.toolOpenSign, icon: <PenTool aria-hidden="true" /> },
+];
+
+function toolActive(item: ToolButton, values: Options): boolean {
+  if (item.action === 'editText') return false;
+  if (item.tool === 'shape') return values.tool === 'shape' && values.shape === item.shape;
+  return item.tool !== undefined && values.tool === item.tool;
+}
+
+function toolName(values: Options): string {
+  switch (values.tool) {
+    case 'select':
+      return s.toolSelect;
+    case 'text':
+      return s.toolText;
+    case 'highlight':
+      return s.toolHighlight;
+    case 'underline':
+      return s.toolUnderline;
+    case 'strikethrough':
+      return s.toolStrikethrough;
+    case 'draw':
+      return s.toolDraw;
+    case 'whiteout':
+      return s.toolWhiteout;
+    case 'shape':
+      switch (values.shape) {
+        case 'rect':
+          return s.toolRect;
+        case 'ellipse':
+          return s.toolEllipse;
+        case 'line':
+          return s.toolLine;
+        case 'arrow':
+          return s.toolArrow;
+        default:
+          return s.toolShape;
+      }
+    default:
+      return s.toolSelect;
+  }
 }
 
 const markIdOf = (target: EventTarget | null): string | null =>
   target instanceof Element
     ? (target.closest('[data-stage-mark]')?.getAttribute('data-stage-mark') ?? null)
     : null;
+
+interface Progress {
+  label: string;
+}
+
+interface Burst {
+  base: string;
+  at: number;
+  count: number;
+}
+
+function burstTag(ref: { current: Burst }, base: string): string {
+  const now = performance.now();
+  const last = ref.current;
+  if (last.base !== base || now - last.at > GESTURE_MS) last.count += 1;
+  last.base = base;
+  last.at = now;
+  return code`${base}#${last.count}`;
+}
+
+interface BakeResult {
+  bytes: Uint8Array<ArrayBuffer>;
+  edits: number;
+  imageRuns: number;
+  reduced: { count: number; dpi: number } | null;
+  hadDigitalSignature: boolean;
+}
+
 
 export default function EditorDesk({
   file,
@@ -211,229 +320,240 @@ export default function EditorDesk({
 }) {
   const runtime = useToolRuntime();
   const { values, set } = useFieldValues(fields);
-  const { state, unlock } = usePdfFile(file);
+  const [workingFile, setWorkingFile] = useState<File>(() => file);
+  const { state, unlock } = usePdfFile(workingFile);
+  const desk = usePageDesk();
   const [table, setTable] = useState<FontTable | null>(null);
   const [history, setHistory] = useState(() => startHistory<readonly Annotation[]>([]));
   const [page, setPage] = useState(1);
-  // The size of the page on show, with the page it belongs to: pages differ in size, and an
-  // edit made in the moment after a page change must not take the last page's shape.
-  const [measured, setMeasured] = useState<{ page: number; size: ShownSize } | null>(null);
+  const [pageSizes, setPageSizes] = useState<Record<number, Size>>({});
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
-  const [zoom, setZoom] = useState<Zoom>('fit');
-  const [room, setRoom] = useState(0);
+  const [zoom, setZoom] = useState<Zoom | 'page'>('fit');
+  const [viewMode, setViewMode] = useState<'continuous' | 'single'>('continuous');
+  const [room, setRoom] = useState({ width: 0, height: 0 });
+  const [mode, setMode] = useState<'edit' | 'organize'>('edit');
   const [problem, setProblem] = useState<unknown>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
-  const [saved, setSaved] = useState<Saved | null>(null);
+  const [savedName, setSavedName] = useState<string | null>(null);
+  const [savedNote, setSavedNote] = useState<string | null>(null);
   const [said, setSaid] = useState('');
-  const [startedWithFocus, setStartedWithFocus] = useState(false);
-  const ruler = useRef<HTMLDivElement>(null);
-  const desk = useRef<HTMLDivElement>(null);
-  const sizes = useRef(new Map<number, Size>());
-  const minted = useRef(0);
+  const [baseChanges, setBaseChanges] = useState(0);
+  const [crop, setCrop] = useState<CropSides>({ top: 0, right: 0, bottom: 0, left: 0 });
+  const [cropAll, setCropAll] = useState(false);
+  const [dialog, setDialog] = useState<'headerFooter' | 'watermark' | 'metadata' | 'help' | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [searchResult, setSearchResult] = useState('');
+  const [searching, setSearching] = useState(false);
+
+  const root = useRef<HTMLElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const openInput = useRef<HTMLInputElement>(null);
+  const addPagesInput = useRef<HTMLInputElement>(null);
   const typing = useRef(0);
+  const minted = useRef(0);
   const burst = useRef({ base: '', at: 0, count: 0 });
   const press = useRef<{ id: string; wasSelected: boolean; x: number; y: number } | null>(null);
-  const focusNext = useRef<string | null>(null);
   const job = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    let live = true;
-    void (async () => {
-      try {
-        const next = await loadFonts();
-        if (live) setTable(next);
-      } catch (error: unknown) {
-        if (live) setProblem(error);
-      }
-    })();
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  // A save still running belongs to this document: it ends when the document goes.
-  useEffect(
-    () => () => {
-      job.current?.abort();
-      job.current = null;
-      saver.terminate();
+  useElementEffect(
+    root,
+    () => {
+      let live = true;
+      void (async () => {
+        try {
+          const next = await loadFonts();
+          if (live) setTable(next);
+        } catch (error) {
+          if (live) setProblem(error);
+        }
+      })();
+      return () => {
+        live = false;
+      };
     },
     [],
   );
 
-  // The keyboard goes to an edit that was just made or just finished, so arrow keys move it.
-  useEffect(() => {
-    const id = focusNext.current;
-    if (!id) return;
-    focusNext.current = null;
-    desk.current
-      ?.querySelector<HTMLElement>(code`[data-stage-mark="${id}"] button`)
-      ?.focus({ preventScroll: true });
+  useUnmount(() => {
+    job.current?.abort();
+    job.current = null;
+    saver.terminate();
   });
 
-  const measure = useMemo(() => (table ? measureWith(table, deviceMeasure()) : null), [table]);
   const opened: OpenedPdf | null = state.status === 'ready' ? state : null;
+  const measure = table ? measureWith(table, deviceMeasure()) : null;
   const ready = opened !== null && measure !== null;
-
-  // The column's width decides how wide "fit" is. The column is there once the desk is.
-  useEffect(() => {
-    const element = ruler.current;
-    if (!element) return;
-    const read = () => setRoom(Math.round(element.clientWidth));
-    read();
-    const observer = new ResizeObserver(read);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ready]);
-  const pageCount = opened?.pageCount ?? 1;
-  const current = Math.min(page, pageCount);
-  const shown = measured?.page === current ? measured.size : null;
-  const annotations = history.present;
   const running = progress !== null;
-  const flattening = opened !== null && opened.protection !== 'none';
 
-  const labels = useMemo(() => labelAll(annotations), [annotations]);
-  const counts = useMemo(() => countByPage(annotations), [annotations]);
-  const here = useMemo(
-    () => annotations.filter((item) => item.page === current),
-    [annotations, current],
+  useElementEffect(
+    scroller,
+    (element) => {
+      const read = () =>
+        setRoom({
+          width: Math.max(1, Math.round(element.clientWidth) - 32),
+          height: Math.max(1, Math.round(element.clientHeight) - 32),
+        });
+      read();
+      const observer = new ResizeObserver(read);
+      observer.observe(element);
+      return () => observer.disconnect();
+    },
+    [ready, mode],
   );
-  const totals = summarize(annotations);
-  const target = selected ? (here.find((item) => item.id === selected) ?? null) : null;
-  const typingNote = here.find(
-    (item): item is TextNote => item.kind === 'text' && item.id === editing,
-  );
+
+  const pageCount = opened?.pageCount ?? 1;
+  const current = Math.min(Math.max(1, page), pageCount);
+  const annotations = history.present;
+  const labels = labelAll(annotations);
+  const target = selected ? (annotations.find((item) => item.id === selected) ?? null) : null;
+  const typingNote =
+    annotations.find((item): item is TextNote => item.kind === 'text' && item.id === editing) ?? null;
   const toolKind = kindFor(values);
   const effective: Options = target ? { ...values, ...styleOf(target) } : values;
+  const flattening = opened !== null && opened.protection !== 'none';
 
-  const width = stageWidth(zoom, shown ?? A4, room);
-  const percent = zoomPercent(width, shown ?? A4);
-  // The stage's frame has a hairline border; the page is drawn inside it.
-  const scale = shown ? (width - 2) / shown.width : 1;
+  const currentShown = pageSizes[current] ?? A4;
+  const currentWidth =
+    room.width > 0
+      ? pageWidth(zoom, currentShown, room.width, room.height)
+      : pageWidth(zoom, currentShown, 600, 1);
+  const percent = zoomPercent(currentWidth, currentShown);
+  const changes =
+    mode === 'organize'
+      ? baseChanges + organizeChangeCount(desk.list)
+      : baseChanges + annotations.length;
 
-  const marks: StageMark[] = here.map((item) => ({
-    id: item.id,
-    mark: item.mark,
-    label: labels.get(item.id) ?? '',
-    handles:
-      item.kind === 'highlight' ||
-      item.kind === 'whiteout' ||
-      item.kind === 'rect' ||
-      item.kind === 'ellipse'
-        ? 'all'
-        : 'corners',
-  }));
+  function setPageSize(pageNumber: number, size: { width: number; height: number }): void {
+    setPageSizes((before) => {
+      const old = before[pageNumber];
+      if (old && old.width === size.width && old.height === size.height) return before;
+      return { ...before, [pageNumber]: { width: size.width, height: size.height } };
+    });
+  }
 
-  function edited() {
-    setSaved(null);
+  function edited(): void {
+    setSavedName(null);
+    setSavedNote(null);
     setProblem(null);
   }
 
   function apply(
     next: (list: readonly Annotation[]) => readonly Annotation[],
     tag: string | null = null,
-  ) {
+  ): void {
     edited();
     setHistory((before) => commit(before, next(before.present), tag));
   }
 
-  /** A tag that joins quick changes of one kind into one step to undo. */
-  function burstTag(base: string): string {
-    const now = performance.now();
-    const last = burst.current;
-    if (last.base !== base || now - last.at > GESTURE_MS) last.count += 1;
-    last.base = base;
-    last.at = now;
-    return code`${base}#${last.count}`;
-  }
 
   const typingTag = (id: string) => code`text:${id}:${typing.current}`;
 
-  function add(draft: Draft, then: 'keep' | 'select' | 'edit') {
+  function focusMark(id: string): void {
+    requestAnimationFrame(() => {
+      root.current
+        ?.querySelector<HTMLElement>(code`[data-stage-mark="${id}"] button`)
+        ?.focus({ preventScroll: true });
+    });
+  }
+
+  function chooseTool(tool: Options['tool'], shape?: Options['shape']): void {
+    if (shape) set('shape', shape);
+    set('tool', tool);
+    setSelected(null);
+    setEditing(null);
+  }
+
+  function addOnPage(pageNumber: number, draft: Draft, then: 'keep' | 'select' | 'edit'): void {
     if (annotations.length >= MOST_EDITS) {
       setProblem(new ToolError(s.tooManyEdits(MOST_EDITS)));
       return;
     }
     const id = code`e${(minted.current += 1)}`;
-    const annotation: Annotation = { ...draft, id, page: current };
-    // A text box and the words typed into it right away are one step to undo.
+    const annotation: Annotation = { ...draft, id, page: pageNumber };
     if (then === 'edit') typing.current += 1;
+    setPage(pageNumber);
     apply((list) => [...list, annotation], then === 'edit' ? typingTag(id) : null);
-    // An edit is on a page: a result is likely, so the bar that will hold it is fetched now.
-    preloadResultBar();
     if (then === 'keep') return;
     setSelected(id);
     if (then === 'edit') {
       setEditing(id);
     } else {
       set('tool', 'select');
-      focusNext.current = id;
+      focusMark(id);
     }
   }
 
-  function placeText(point: Point) {
+  function placeText(pageNumber: number, point: Point): void {
+    const shown = pageSizes[pageNumber];
     if (!shown || !measure || running) return;
-    add(draftText(point, shown, values, measure), 'edit');
+    addOnPage(pageNumber, draftText(point, shown, values, measure), 'edit');
   }
 
-  /** With the text tool, a tap on a text box opens it; a tap anywhere else starts a new one. */
-  function tapText(point: Point) {
+  function tapText(pageNumber: number, point: Point): void {
+    const here = annotations.filter((item) => item.page === pageNumber);
     const hit = textAt(here, point);
     if (hit) startEditing(hit.id);
-    else placeText(point);
+    else placeText(pageNumber, point);
   }
 
-  function addDefault() {
+  function addDefault(): void {
+    const shown = pageSizes[current];
     if (!toolKind || toolKind === 'ink' || !shown || !measure || running) return;
     const draft = draftDefault(toolKind, shown, values, measure);
-    if (draft) add(draft, toolKind === 'text' ? 'edit' : 'select');
+    if (draft) addOnPage(current, draft, toolKind === 'text' ? 'edit' : 'select');
   }
 
-  function moved(id: string, mark: Mark) {
+  function moved(id: string, mark: Mark): void {
+    const item = annotations.find((each) => each.id === id);
+    const shown = item ? pageSizes[item.page] : undefined;
     if (!shown || !measure) return;
-    const tag = burstTag(code`mark:${id}`);
+    const tag = burstTag(burst, code`mark:${id}`);
     apply(
-      (list) => list.map((item) => (item.id === id ? withMark(item, mark, shown, measure) : item)),
+      (list) => list.map((each) => (each.id === id ? withMark(each, mark, shown, measure) : each)),
       tag,
     );
   }
 
-  function remove(id: string) {
+  function remove(id: string): void {
     apply((list) => list.filter((item) => item.id !== id));
     setSelected((before) => (before === id ? null : before));
     setEditing((before) => (before === id ? null : before));
   }
 
-  function startEditing(id: string) {
+  function startEditing(id: string): void {
+    const item = annotations.find((each) => each.id === id);
+    if (item) setPage(item.page);
     typing.current += 1;
     setSelected(id);
     setEditing(id);
   }
 
-  function typed(id: string, text: string) {
+  function typed(id: string, text: string): void {
+    const item = annotations.find((each) => each.id === id);
+    const shown = item ? pageSizes[item.page] : undefined;
     if (!shown || !measure) return;
     apply(
       (list) =>
-        list.map((item) =>
-          item.id === id && item.kind === 'text'
-            ? withText(item, text.slice(0, MOST_TEXT), shown, measure)
-            : item,
+        list.map((each) =>
+          each.id === id && each.kind === 'text'
+            ? withText(each, text.slice(0, MOST_TEXT), shown, measure)
+            : each,
         ),
       typingTag(id),
     );
   }
 
-  function doneEditing(how: 'blur' | 'escape') {
+  function doneEditing(how: 'blur' | 'escape'): void {
     const id = editing;
     if (!id) return;
     setEditing(null);
     const note = annotations.find((item) => item.id === id);
     if (note?.kind !== 'text' || note.text.trim() !== '') {
-      if (how === 'escape') focusNext.current = id;
+      if (how === 'escape') focusMark(id);
       return;
     }
-    // A box left empty is not an edit. Made and left in one go, it is as if it never was.
     const tag = typingTag(id);
     setHistory((before) => {
       const earlier = before.past.at(-1);
@@ -448,11 +568,13 @@ export default function EditorDesk({
     setSelected((before) => (before === id ? null : before));
   }
 
-  function style<K extends keyof Options>(key: K, value: Options[K]) {
+  function style<K extends keyof Options>(key: K, value: Options[K]): void {
     set(key, value);
-    if (!target || !shown || !measure) return;
+    if (!target) return;
+    const shown = pageSizes[target.page];
+    if (!shown || !measure) return;
     const next = { ...effective, [key]: value };
-    const tag = burstTag(code`style:${target.id}:${key}`);
+    const tag = burstTag(burst, code`style:${target.id}:${key}`);
     apply(
       (list) =>
         list.map((item) =>
@@ -462,72 +584,91 @@ export default function EditorDesk({
     );
   }
 
-  function pickTool(tool: Options['tool']) {
-    set('tool', tool);
+  function goTo(next: number): void {
+    const targetPage = Math.min(pageCount, Math.max(1, next));
+    setPage(targetPage);
     setSelected(null);
     setEditing(null);
+    if (mode === 'edit') {
+      requestAnimationFrame(() => {
+        scroller.current
+          ?.querySelector<HTMLElement>(code`[data-page-number="${targetPage}"]`)
+          ?.scrollIntoView({ block: 'start', inline: 'nearest' });
+      });
+    }
   }
 
-  function goTo(next: number) {
-    setPage(Math.min(pageCount, Math.max(1, next)));
-    setSelected(null);
-    setEditing(null);
-  }
-
-  function stepHistory(step: typeof undo) {
+  function stepHistory(step: typeof undo): void {
     edited();
     setEditing(null);
     setHistory((before) => step(before));
   }
 
-  function clearPage() {
-    if (here.length === 0) return;
-    setSaid(s.clearedPage(here.length, current));
-    apply((list) => list.filter((item) => item.page !== current));
-    setSelected(null);
-    setEditing(null);
-  }
-
-  const onKey = useEffectEvent((event: KeyboardEvent) => {
-    if (event.defaultPrevented || running || !(event.metaKey || event.ctrlKey) || event.altKey) {
+  function undoAction(): void {
+    if (mode === 'organize') {
+      if (desk.canUndo) {
+        desk.undo();
+        setSaid(s.undo);
+      }
       return;
     }
-    // In a field, the same keys undo typing: that is the browser's to do.
-    const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest('input, textarea, select, [contenteditable]')) return;
-    const key = event.key.toLowerCase();
-    if (key === 'z') {
-      event.preventDefault();
-      stepHistory(event.shiftKey ? redo : undo);
-    } else if (key === 'y') {
-      event.preventDefault();
-      stepHistory(redo);
-    }
-  });
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => onKey(event);
-    document.addEventListener('keydown', listener);
-    return () => document.removeEventListener('keydown', listener);
-  }, []);
+    if (canUndo(history)) stepHistory(undo);
+  }
 
-  function cancel() {
+  function redoAction(): void {
+    if (mode === 'organize') {
+      if (desk.canRedo) {
+        desk.redo();
+        setSaid(s.redo);
+      }
+      return;
+    }
+    if (canRedo(history)) stepHistory(redo);
+  }
+
+  function zoomBy(direction: 1 | -1): void {
+    setZoom(stepZoom(percent, direction));
+  }
+
+  function cancel(): void {
     job.current?.abort();
     job.current = null;
     setProgress(null);
   }
 
-  /** A protected file cannot be written into, so its pages are drawn and saved as pictures. */
+  async function withProgress<T>(
+    label: string,
+    task: (signal: AbortSignal) => Promise<T>,
+  ): Promise<T | null> {
+    if (running) return null;
+    job.current?.abort();
+    const controller = new AbortController();
+    job.current = controller;
+    const { signal } = controller;
+    setProblem(null);
+    setProgress({ label });
+    try {
+      const result = await task(signal);
+      return signal.aborted ? null : result;
+    } catch (error) {
+      if (!signal.aborted && !isAbortError(error)) setProblem(error);
+      return null;
+    } finally {
+      if (job.current === controller) {
+        job.current = null;
+        setProgress(null);
+      }
+    }
+  }
+
   async function flatten(source: OpenedPdf, signal: AbortSignal, report: (p: Progress) => void) {
-    const { createRasterPdf, rasterSize } = await import('@/engines/pdf-page-raster');
+    const { createRasterPdf, rasterSize } = await import('#/engines/pdf-page-raster');
     const writer = await createRasterPdf();
     const reduced: number[] = [];
     let lowest = FLATTEN_DPI;
     for (let number = 1; number <= source.pageCount; number += 1) {
       signal.throwIfAborted();
-      report({
-        fraction: (number - 1) / source.pageCount,
-        label: s.flatteningPage(number, source.pageCount),
-      });
+      report({ label: s.saveFlattening(number, source.pageCount) });
       const { canvas, shown: size } = await drawPage(
         source.pdf,
         number,
@@ -556,482 +697,1175 @@ export default function EditorDesk({
     };
   }
 
-  async function save() {
-    if (!opened || !measure || running) return;
-    const edits = annotations.filter((item) => item.kind !== 'text' || item.text.trim() !== '');
+  async function bake(
+    source: Uint8Array<ArrayBuffer>,
+    list: readonly Annotation[],
+    sourceOpened: OpenedPdf,
+    view: Measure,
+    signal: AbortSignal,
+    report: (p: Progress) => void,
+  ): Promise<BakeResult> {
+    const edits = list.filter((item) => item.kind !== 'text' || item.text.trim() !== '');
     if (edits.length === 0) {
-      setProblem(new ToolError(s.nothingToSave));
+      return {
+        bytes: source,
+        edits: 0,
+        imageRuns: 0,
+        reduced: null,
+        hadDigitalSignature: false,
+      };
+    }
+    const known = new Map<number, Size>();
+    for (const [key, size] of Object.entries(pageSizes)) known.set(Number(key), size);
+    for (const { page: on } of edits) {
+      if (!known.has(on)) known.set(on, await shownSize(sourceOpened.pdf, on));
+    }
+    const laid = drawPages(edits, known, view);
+    report({ label: s.saveDrawing });
+    const readyDrawings = await rasterizeRuns(laid, canvasTextRasterizer(), signal);
+    let base = source;
+    let reduced: BakeResult['reduced'] = null;
+    if (sourceOpened.protection !== 'none') {
+      const made = await flatten(sourceOpened, signal, report);
+      base = made.bytes;
+      reduced = made.reduced;
+    }
+    if (signal.aborted) {
+      return {
+        bytes: source,
+        edits: 0,
+        imageRuns: 0,
+        reduced: null,
+        hadDigitalSignature: false,
+      };
+    }
+    report({ label: s.saveWriting });
+    const result = await saver.run(
+      (api) => api.edit(base, readyDrawings.drawings, readyDrawings.images),
+      signal,
+    );
+    const editCount = edits.length;
+    return {
+      bytes: result.bytes,
+      edits: editCount,
+      imageRuns: readyDrawings.imageRuns,
+      reduced,
+      hadDigitalSignature: result.hadDigitalSignature,
+    };
+  }
+
+  async function readCurrentBytes(): Promise<Uint8Array<ArrayBuffer>> {
+    const buffer = await workingFile.arrayBuffer();
+    return new Uint8Array(buffer);
+  }
+
+  function applyBytes(bytes: Uint8Array<ArrayBuffer>, message: string, after?: () => void): void {
+    const nextFile = new File([bytes], file.name, { type: 'application/pdf' });
+    setWorkingFile(nextFile);
+    setPageSizes({});
+    setBaseChanges((before) => before + 1);
+    setSavedName(null);
+    setSavedNote(null);
+    if (after) after();
+    setSaid(message);
+  }
+
+  async function rotatePage(pageNumber: number, direction: -1 | 1): Promise<void> {
+    if (!opened || running) return;
+    const turn: 90 | 270 = direction > 0 ? 90 : 270;
+    const bytes = await withProgress(s.saveWriting, async (signal) => {
+      const source = await readCurrentBytes();
+      return ops.run((api) => api.rotate(source, pageNumber - 1, turn), signal);
+    });
+    if (!bytes) return;
+    applyBytes(bytes, s.pageRotated);
+  }
+
+  async function insertBlank(): Promise<void> {
+    if (!opened || running) return;
+    const after = current;
+    const size = pageSizes[after] ?? A4;
+    const plan = insertBlankPlan(pageCount, after, size);
+    const bytes = await withProgress(s.saveWriting, async (signal) => {
+      const source = await readCurrentBytes();
+      return ops.run((api) => api.writePlan(source, file.name, plan), signal);
+    });
+    if (!bytes) return;
+    applyBytes(bytes, s.blankInserted(after + 1), () => {
+      setHistory((before) => ({
+        ...before,
+        present: insertBlankAnnotations(before.present, after),
+      }));
+      setSelected(null);
+      setEditing(null);
+      setPage(after + 1);
+    });
+  }
+
+  async function deletePage(pageNumber: number): Promise<void> {
+    if (!opened || running) return;
+    if (pageCount <= 1) {
+      setProblem(new ToolError(s.onlyPage));
       return;
     }
-    job.current?.abort();
-    const controller = new AbortController();
-    job.current = controller;
-    const { signal } = controller;
-    const report = (next: Progress) => {
-      if (job.current === controller && !signal.aborted) setProgress(next);
-    };
-    setProblem(null);
-    setSaved(null);
-    // Saving from the keyboard can come while words are being typed: the typing ends first.
+    const plan = deletePagePlan(pageCount, pageNumber);
+    const bytes = await withProgress(s.saveWriting, async (signal) => {
+      const source = await readCurrentBytes();
+      return ops.run((api) => api.writePlan(source, file.name, plan), signal);
+    });
+    if (!bytes) return;
+    applyBytes(bytes, s.pageDeleted(pageNumber), () => {
+      setHistory((before) => ({
+        ...before,
+        present: deletePageAnnotations(before.present, pageNumber),
+      }));
+      setSelected(null);
+      setEditing(null);
+      setPage(Math.min(pageNumber, pageCount - 1));
+    });
+  }
+
+  async function duplicatePage(): Promise<void> {
+    if (!opened || running) return;
+    const at = current;
+    const plan = duplicatePagePlan(pageCount, at);
+    const bytes = await withProgress(s.saveWriting, async (signal) => {
+      const source = await readCurrentBytes();
+      return ops.run((api) => api.writePlan(source, file.name, plan), signal);
+    });
+    if (!bytes) return;
+    applyBytes(bytes, s.pageDuplicated(at), () => {
+      setHistory((before) => ({
+        ...before,
+        present: insertBlankAnnotations(before.present, at),
+      }));
+      setSelected(null);
+      setEditing(null);
+      setPage(at + 1);
+    });
+  }
+
+  async function moveCurrentPage(direction: -1 | 1): Promise<void> {
+    if (!opened || running) return;
+    const from = current;
+    const to = from + direction;
+    if (to < 1 || to > pageCount) return;
+    const plan = movePagePlan(pageCount, from, to);
+    const bytes = await withProgress(s.saveWriting, async (signal) => {
+      const source = await readCurrentBytes();
+      return ops.run((api) => api.writePlan(source, file.name, plan), signal);
+    });
+    if (!bytes) return;
+    applyBytes(bytes, s.pageMoved(from, to), () => {
+      setHistory((before) => ({
+        ...before,
+        present: swapPageAnnotations(before.present, from, to),
+      }));
+      setSelected(null);
+      setEditing(null);
+      setPage(to);
+    });
+  }
+
+  async function applyCrop(): Promise<void> {
+    if (!opened || running) return;
+    const sides = cropSidesToPoints(crop);
+    if (sides.top + sides.right + sides.bottom + sides.left <= 0) return;
+    const indices = cropAll
+      ? Array.from({ length: pageCount }, (_, index) => index)
+      : [current - 1];
+    const bytes = await withProgress(s.saveWriting, async (signal) => {
+      const source = await readCurrentBytes();
+      return ops.run((api) => api.crop(source, sides, indices), signal);
+    });
+    if (!bytes) return;
+    applyBytes(bytes, cropAll ? s.cropAppliedAll(pageCount) : s.cropApplied);
+  }
+
+  async function addPagesFromPdf(other: File): Promise<void> {
+    if (running) return;
+    if (mode === 'organize') {
+      desk.addFiles([other]);
+      return;
+    }
+    const result = await withProgress(s.saveWriting, async (signal) => {
+      const source = await readCurrentBytes();
+      const buffer = await other.arrayBuffer();
+      return ops.run((api) => api.appendPdf(source, new Uint8Array(buffer)), signal);
+    });
+    if (!result) return;
+    applyBytes(result.bytes, s.pagesAdded(result.added));
+  }
+
+  async function bakeOrganize(): Promise<File | null> {
+    if (!opened || !measure) return null;
+    if (opened.protection !== 'none') {
+      setProblem(new ToolError(s.organizeUnsupported));
+      return null;
+    }
+    if (annotations.length === 0) return workingFile;
+    return withProgress(s.saveWriting, async (signal) => {
+      setProgress({ label: s.saveWriting });
+      const source = await readCurrentBytes();
+      const result = await bake(source, annotations, opened, measure, signal, setProgress);
+      if (signal.aborted) return null;
+      const nextFile = new File([result.bytes], file.name, { type: 'application/pdf' });
+      setWorkingFile(nextFile);
+      setBaseChanges((before) => before + result.edits);
+      setHistory(startHistory<readonly Annotation[]>([]));
+      setSelected(null);
+      setEditing(null);
+      setPageSizes({});
+      return nextFile;
+    });
+  }
+
+  async function enterOrganize(): Promise<void> {
+    if (mode === 'organize' || running) return;
+    if (!ready) return;
     doneEditing('blur');
-    setProgress({ fraction: null, label: s.reading });
+    const next = await bakeOrganize();
+    if (!next) return;
+    setMode('organize');
+    desk.reset();
+    desk.addFiles([next]);
+  }
+
+  async function flushOrganize(signal: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
+    const live = livePages(desk.list);
+    if (live.length === 0) throw new ToolError(s.onlyPage);
+    if (organizeChangeCount(desk.list) === 0) return readCurrentBytes();
+    setProgress({ label: s.organizing });
+    const blobs = await desk.write([planPages(live)], { signal });
+    const blob = blobs[0];
+    if (!blob) throw new ToolError(s.onlyPage);
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+
+  async function leaveOrganize(): Promise<void> {
+    if (mode !== 'organize' || running) return;
+    const changed = organizeChangeCount(desk.list);
+
+    const bytes = await withProgress(s.organizing, async (signal) =>
+      changed > 0 ? flushOrganize(signal) : readCurrentBytes(),
+    );
+    if (!bytes) return;
+    if (changed > 0) {
+      setBaseChanges((before) => before + changed);
+      setWorkingFile(new File([bytes], file.name, { type: 'application/pdf' }));
+      setPageSizes({});
+      setPage(1);
+    }
+    desk.reset();
+    setMode('edit');
+  }
+
+  async function exportPdf(): Promise<void> {
+    if (running) return;
+    if (!opened && mode === 'edit') return;
+    if (!measure && mode === 'edit') return;
+    doneEditing('blur');
+    const bytes = await withProgress(s.saveReading, async (signal) => {
+      if (mode === 'organize') return flushOrganize(signal);
+      const source = await readCurrentBytes();
+      if (!opened || !measure) return source;
+      const result = await bake(source, annotations, opened, measure, signal, setProgress);
+      if (signal.aborted) return null;
+      if (result.imageRuns > 0) setSavedNote(s.imageRuns(result.imageRuns));
+      else if (result.reduced) setSavedNote(s.reducedPages(result.reduced.count, result.reduced.dpi));
+      else if (result.hadDigitalSignature) setSavedNote(s.hadDigitalSignature);
+      else setSavedNote(null);
+      return result.bytes;
+    });
+    if (!bytes) return;
+    const name = editedName(file.name);
+    downloadBlob(bytesToBlob(bytes, 'application/pdf'), name);
+    setSavedName(name);
+    setSaid(s.savedStatus(name));
+  }
+
+  async function applyHeaderFooter(options: HeaderOptions): Promise<void> {
+    if (running) return;
+    const source = await readCurrentBytes();
+    const bytes = await ops.run((api) => api.headerFooter(source, file.name, options));
+    applyBytes(bytes, s.hfApplied);
+  }
+
+  async function applyWatermark(options: WatermarkOptions): Promise<void> {
+    if (running) return;
+    const source = await readCurrentBytes();
+    const bytes = await ops.run((api) => api.watermark(source, file.name, options));
+    applyBytes(bytes, s.wmApplied);
+  }
+
+  async function loadMeta(): Promise<LoadedInfo> {
+    const source = await readCurrentBytes();
+    return ops.run((api) => api.metaInfo(source));
+  }
+
+  async function saveMeta(
+    info: LoadedInfo,
+    values: InfoValues,
+    options: MetadataOptions,
+  ): Promise<void> {
+    if (running) return;
+    const source = await readCurrentBytes();
+    const bytes = await ops.run((api) =>
+      api.metaWrite(source, file.name, info.values, values, options),
+    );
+    applyBytes(bytes, s.metaApplied);
+  }
+
+  async function runSearch(): Promise<void> {
+    if (!opened || searching) return;
+    const needle = query.trim().toLowerCase();
+    if (!needle) {
+      setSearchResult(s.searchEmpty);
+      return;
+    }
+    setSearching(true);
+    setSearchResult('');
     try {
-      // Every page with an edit was on show when the edit was made, so its size is known.
-      const known = new Map(sizes.current);
-      for (const { page: on } of edits) {
-        if (!known.has(on)) known.set(on, await shownSize(opened.pdf, on));
+      for (let number = 1; number <= pageCount; number += 1) {
+        const pdfPage = await opened.pdf.getPage(number);
+        try {
+          const content = await pdfPage.getTextContent();
+          const text = content.items
+            .flatMap((item) => ('str' in item ? [item.str] : []))
+            .join(' ')
+            .replaceAll(/\s+/g, ' ')
+            .toLowerCase();
+          if (text.includes(needle)) {
+            goTo(number);
+            setSearchResult(s.searchFound(number));
+            return;
+          }
+        } finally {
+          pdfPage.cleanup();
+        }
       }
-      const laid = drawPages(edits, known, measure);
-      report({ fraction: null, label: s.drawingText });
-      const ready = await rasterizeRuns(laid, canvasTextRasterizer(), signal);
-      let source = opened.bytes;
-      let reduced: Saved['reduced'] = null;
-      if (opened.protection !== 'none') {
-        const made = await flatten(opened, signal, report);
-        source = made.bytes;
-        reduced = made.reduced;
-      }
-      if (signal.aborted) return;
-      report({ fraction: null, label: s.writing });
-      const result = await saver.run(
-        // The worker gets copies: the document stays open here for another save.
-        (api) => api.edit(source, ready.drawings, ready.images),
-        signal,
-      );
-      if (signal.aborted) return;
-      const count = summarize(edits);
-      setSaved({
-        name: editedName(opened.file.name),
-        blob: bytesToBlob(result.bytes, 'application/pdf'),
-        edits: count.edits,
-        pages: count.pages,
-        flattened: opened.protection !== 'none',
-        reduced,
-        imageRuns: ready.imageRuns,
-        hadDigitalSignature: result.hadDigitalSignature,
-      });
-    } catch (error) {
-      if (!signal.aborted && !isAbortError(error)) setProblem(error);
+      setSearchResult(s.searchNotFound);
+    } catch {
+      setSearchResult(s.searchFailed);
     } finally {
-      if (job.current === controller) {
-        job.current = null;
-        saver.terminate();
-        setProgress(null);
-      }
+      setSearching(false);
     }
   }
 
-  const outputs = useMemo(() => (saved ? [{ name: saved.name, blob: saved.blob }] : []), [saved]);
-  const canSave = opened !== null && measure !== null && annotations.length > 0 && !running;
-  const runKeys = useRunShortcut(
-    canSave
-      ? () => {
-          setStartedWithFocus(false);
-          void save();
-        }
-      : undefined,
-  );
-  const showBar = running || saved !== null;
-  const pageOptions = useMemo(
-    () =>
-      Array.from({ length: pageCount }, (_, index) => ({
-        value: String(index + 1),
-        label: s.pageOption(index + 1, pageCount, counts.get(index + 1) ?? 0),
-      })),
-    [pageCount, counts],
-  );
+  function deleteSelectedAnnotation(): void {
+    if (selected) remove(selected);
+  }
+
+  function deleteOrganizeSelection(): void {
+    if (desk.list.selected.size === 0) return;
+    desk.apply((list) => removeEntries(list, list.selected));
+    setSaid(s.pageDeleted(desk.list.selected.size));
+  }
+
+  function editSelectedText(): void {
+    if (target?.kind === 'text') startEditing(target.id);
+    else {
+      chooseTool('text');
+      setSaid(s.toolEditTextLong);
+    }
+  }
+
+  useWindowEvent('keydown', (event) => {
+    if (event.defaultPrevented) return;
+    if (document.querySelector('dialog[open]')) return;
+    const element = event.target instanceof Element ? event.target : null;
+    const inControl = element?.closest('input, textarea, select, [contenteditable="true"]') !== null;
+    const command = event.metaKey || event.ctrlKey;
+    if (command && !event.altKey) {
+      const key = event.key.toLowerCase();
+      if (key === 'z' || key === 'y') {
+        if (inControl || mode === 'organize') return;
+        event.preventDefault();
+        stepHistory(key === 'y' || event.shiftKey ? redo : undo);
+        return;
+      }
+      if (key === 'f') {
+        if (mode !== 'edit') return;
+        event.preventDefault();
+        setSearchOpen(true);
+        return;
+      }
+      if (mode !== 'edit') return;
+      if (key === '=' || key === '+') {
+        event.preventDefault();
+        zoomBy(1);
+      } else if (key === '-') {
+        event.preventDefault();
+        zoomBy(-1);
+      } else if (key === '0') {
+        event.preventDefault();
+        setZoom('fit');
+      }
+      return;
+    }
+    if (inControl) return;
+    if (event.key === 'Escape') {
+      if (searchOpen) {
+        setSearchOpen(false);
+        return;
+      }
+      if (selected) {
+        setSelected(null);
+        setSaid(s.hintSelect);
+        return;
+      }
+      if (editing === null && mode === 'edit' && values.tool !== 'select') {
+        chooseTool('select');
+      }
+      return;
+    }
+    if (mode !== 'edit') return;
+    if (event.key === 'PageUp') {
+      event.preventDefault();
+      goTo(current - 1);
+      return;
+    }
+    if (event.key === 'PageDown') {
+      event.preventDefault();
+      goTo(current + 1);
+      return;
+    }
+    if ((event.key === 'Delete' || event.key === 'Backspace') && selected) {
+      event.preventDefault();
+      deleteSelectedAnnotation();
+      return;
+    }
+    if (!event.altKey && !event.shiftKey) {
+      const picked = shortcutTool(event.key.toLowerCase());
+      if (picked) {
+        event.preventDefault();
+        chooseTool(picked.tool, picked.shape);
+      }
+    }
+  });
+
+  const zoomLabel = s.statusZoom(percent);
+  const toolLabel = toolName(values);
+  const visiblePages =
+    viewMode === 'single'
+      ? [current]
+      : Array.from({ length: pageCount }, (_, index) => index + 1);
+
+  const changeLabel = changes === 0 ? s.noChanges : s.changes(changes);
+
+  const menus: MenuGroup[] = [
+    {
+      label: s.menuFile,
+      actions: [
+        {
+          label: s.fileOpenAnother,
+          onSelect: () => openInput.current?.click(),
+          disabled: running,
+        },
+        {
+          label: s.fileAddPages,
+          onSelect: () => addPagesInput.current?.click(),
+          disabled: running,
+        },
+        {
+          label: s.fileExport,
+          shortcut: 'Ctrl+S',
+          onSelect: () => void exportPdf(),
+          disabled: running || (mode === 'edit' && !ready),
+        },
+        {
+          label: s.fileProperties,
+          onSelect: () => setDialog('metadata'),
+          disabled: running || !opened,
+        },
+      ],
+    },
+    {
+      label: s.menuEdit,
+      actions: [
+        {
+          label: s.undo,
+          shortcut: 'Ctrl+Z',
+          onSelect: undoAction,
+          disabled: mode === 'organize' ? !desk.canUndo : !canUndo(history) || running,
+        },
+        {
+          label: s.redo,
+          shortcut: 'Ctrl+Shift+Z',
+          onSelect: redoAction,
+          disabled: mode === 'organize' ? !desk.canRedo : !canRedo(history) || running,
+        },
+        {
+          label: s.editSelectAll,
+          shortcut: 'Ctrl+A',
+          onSelect: () => {
+            if (mode === 'organize') {
+              desk.apply((list) => selectAll(list, 'live'));
+              return;
+            }
+            const field = document.querySelector<HTMLTextAreaElement>('[data-text-field]');
+            field?.select();
+          },
+          disabled: mode === 'edit' && editing === null,
+        },
+        {
+          label: s.pageDelete,
+          shortcut: 'Del',
+          onSelect: () => {
+            if (mode === 'organize') deleteOrganizeSelection();
+            else deleteSelectedAnnotation();
+          },
+          disabled:
+            mode === 'organize'
+              ? desk.list.selected.size === 0
+              : selected === null || running,
+        },
+      ],
+    },
+    {
+      label: s.menuView,
+      actions: [
+        {
+          label: s.viewZoomIn,
+          shortcut: 'Ctrl++',
+          onSelect: () => zoomBy(1),
+          disabled: percent >= (ZOOM_STEPS.at(-1) ?? 400),
+        },
+        {
+          label: s.viewZoomOut,
+          shortcut: 'Ctrl+-',
+          onSelect: () => zoomBy(-1),
+          disabled: percent <= (ZOOM_STEPS[0] ?? 50),
+        },
+        {
+          label: s.viewFitWidth,
+          shortcut: 'Ctrl+0',
+          onSelect: () => setZoom('fit'),
+          checked: zoom === 'fit',
+        },
+        {
+          label: s.viewFitPage,
+          onSelect: () => setZoom('page'),
+          checked: zoom === 'page',
+        },
+        {
+          label: s.viewSingle,
+          onSelect: () => setViewMode('single'),
+          checked: viewMode === 'single',
+        },
+        {
+          label: s.viewContinuous,
+          onSelect: () => setViewMode('continuous'),
+          checked: viewMode === 'continuous',
+        },
+      ],
+    },
+    {
+      label: s.menuPage,
+      actions: [
+        {
+          label: s.pageRotateLeft,
+          onSelect: () => void rotatePage(current, -1),
+          disabled: !ready || running || mode !== 'edit',
+        },
+        {
+          label: s.pageRotateRight,
+          onSelect: () => void rotatePage(current, 1),
+          disabled: !ready || running || mode !== 'edit',
+        },
+        {
+          label: s.pageInsertBlank,
+          onSelect: () => void insertBlank(),
+          disabled: !ready || running || mode !== 'edit',
+        },
+        {
+          label: s.pageDuplicate,
+          onSelect: () => void duplicatePage(),
+          disabled: !ready || running || mode !== 'edit',
+        },
+        {
+          label: s.pageMoveUp,
+          onSelect: () => void moveCurrentPage(-1),
+          disabled: !ready || running || mode !== 'edit' || current <= 1,
+        },
+        {
+          label: s.pageMoveDown,
+          onSelect: () => void moveCurrentPage(1),
+          disabled: !ready || running || mode !== 'edit' || current >= pageCount,
+        },
+        {
+          label: s.pageDelete,
+          onSelect: () => void deletePage(current),
+          disabled: !ready || running || mode !== 'edit' || pageCount <= 1,
+        },
+        {
+          label: s.pageCropBox,
+          onSelect: () => {
+            document.getElementById('crop-top')?.focus();
+          },
+          disabled: mode !== 'edit',
+        },
+      ],
+    },
+    {
+      label: s.menuHelp,
+      actions: [{ label: s.helpTitle, onSelect: () => setDialog('help') }],
+    },
+  ];
 
   return (
-    <>
-      <Dropzone
-        accept={runtime?.files?.accept}
-        multiple={false}
-        compact
-        disabled={running}
-        onFiles={onChooseFiles}
-        title={s.dropTitle}
-        hint={s.dropHint}
-      />
-      {refusal ? <ErrorNotice error={refusal} /> : null}
-      {warning ? <Notice tone="warn">{warning}</Notice> : null}
+    <section
+      ref={root}
+      aria-label={s.documentTitle}
+      data-editor=""
+      className="relative flex h-full min-h-[560px] min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-lift lg:h-[calc(100dvh-var(--topbar-h)-7.75rem)] lg:flex-none"
+    >
+      <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-surface px-2 py-1.5">
+        <MenuBar label={s.menuBarLabel} menus={menus} />
+        <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink" title={file.name}>
+          {file.name}
+        </span>
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-0.5 max-lg:basis-full">
+          <IconButton
+            label={s.undo}
+            icon={<Undo2 aria-hidden="true" />}
+            aria-keyshortcuts="Control+Z Meta+Z"
+            disabled={mode === 'organize' ? !desk.canUndo : !canUndo(history) || running}
+            onClick={undoAction}
+          />
+          <IconButton
+            label={s.redo}
+            icon={<Redo2 aria-hidden="true" />}
+            aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
+            disabled={mode === 'organize' ? !desk.canRedo : !canRedo(history) || running}
+            onClick={redoAction}
+          />
+          <IconButton
+            label={s.zoomOut}
+            icon={<ZoomOut aria-hidden="true" />}
+            disabled={mode !== 'edit' || !ready}
+            onClick={() => zoomBy(-1)}
+          />
+          <button
+            type="button"
+            data-zoom=""
+            aria-label={s.zoomLabel}
+            title={s.zoomLabel}
+            className="h-8 min-w-11 rounded-md px-1.5 font-mono text-2xs text-ink-soft tabular hover:bg-sunken hover:text-ink disabled:opacity-50 max-sm:min-h-11 pointer-coarse:min-h-11"
+            disabled={mode !== 'edit' || !ready}
+            onClick={() => setZoom('fit')}
+          >
+            {zoomLabel}
+          </button>
+          <IconButton
+            label={s.zoomIn}
+            icon={<ZoomIn aria-hidden="true" />}
+            disabled={mode !== 'edit' || !ready}
+            onClick={() => zoomBy(1)}
+          />
+          <IconButton
+            label={s.search}
+            icon={<Search aria-hidden="true" />}
+            aria-expanded={searchOpen}
+            disabled={mode !== 'edit' || !ready}
+            onClick={() => setSearchOpen((open) => !open)}
+          />
+          <IconButton
+            label={s.helpTitle}
+            icon={<CircleHelp aria-hidden="true" />}
+            onClick={() => setDialog('help')}
+          />
+          <Button
+            variant="primary"
+            size="sm"
+            icon={<Download aria-hidden="true" />}
+            disabled={running || (mode === 'edit' && !ready)}
+            onClick={() => void exportPdf()}
+          >
+            {running ? s.exporting : s.exportPdf}
+          </Button>
+        </div>
+      </header>
 
-      {state.status === 'opening' ? <ProgressBar value={null} label={s.opening} /> : null}
-      {state.status === 'failed' ? <ErrorNotice error={state.error} /> : null}
-      {state.status === 'locked' ? (
-        <PasswordPrompt
-          name={file.name}
-          note={s.protectedNote}
-          wrongPassword={state.wrongPassword}
-          trying={state.trying}
-          onSubmit={unlock}
-        />
+      {searchOpen ? (
+        <div
+          role="dialog"
+          aria-label={s.search}
+          className="absolute top-12 right-2 z-50 flex w-80 max-w-[calc(100%-1rem)] flex-col gap-2 rounded-lg border border-line bg-surface p-3 shadow-lift"
+        >
+          <form
+            className="flex items-end gap-1"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void runSearch();
+            }}
+          >
+            <TextInput
+              hideLabel
+              autoFocus
+              label={s.searchPlaceholder}
+              placeholder={s.searchPlaceholder}
+              value={query}
+              onChange={setQuery}
+              className="min-w-0 flex-1"
+            />
+            <Button type="submit" variant="primary" size="sm" disabled={searching}>
+              {s.searchGo}
+            </Button>
+            <IconButton
+              label={s.searchClose}
+              icon={<X aria-hidden="true" />}
+              onClick={() => setSearchOpen(false)}
+            />
+          </form>
+          {searchResult ? (
+            <p role="status" className="text-xs text-ink-soft">
+              {searchResult}
+            </p>
+          ) : null}
+        </div>
       ) : null}
-      {opened && !measure && !problem ? <ProgressBar value={null} label={s.loadingFonts} /> : null}
 
-      {opened && measure ? (
-        <>
-          {flattening ? (
-            <Notice tone="warn">
-              <p>{s.flattenedNotice}</p>
-              <p className="mt-1">{s.flattenedHelp}</p>
+      <div className="flex min-h-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-sunken/60 px-2 py-1.5">
+        <div
+          role="group"
+          aria-label={s.modeLabel}
+          className="flex shrink-0 items-center gap-0.5 rounded-md border border-line bg-surface p-0.5"
+        >
+          <button
+            type="button"
+            aria-pressed={mode === 'edit'}
+            disabled={running}
+            onClick={() => {
+              if (mode === 'organize') void leaveOrganize();
+            }}
+            className={mode === 'edit'
+              ? 'h-7 rounded-[5px] bg-accent-soft px-2.5 text-[13px] font-medium text-accent-text max-sm:min-h-10 pointer-coarse:min-h-10'
+              : 'h-7 rounded-[5px] px-2.5 text-[13px] font-medium text-ink-soft hover:text-ink max-sm:min-h-10 pointer-coarse:min-h-10'}
+          >
+            {s.modeEdit}
+          </button>
+          <button
+            type="button"
+            aria-pressed={mode === 'organize'}
+            disabled={running || !ready}
+            onClick={() => {
+              if (mode === 'edit') void enterOrganize();
+            }}
+            className={mode === 'organize'
+              ? 'h-7 rounded-[5px] bg-accent-soft px-2.5 text-[13px] font-medium text-accent-text max-sm:min-h-10 pointer-coarse:min-h-10'
+              : 'h-7 rounded-[5px] px-2.5 text-[13px] font-medium text-ink-soft hover:text-ink max-sm:min-h-10 pointer-coarse:min-h-10'}
+          >
+            {s.modeOrganize}
+          </button>
+        </div>
+        <div
+          role="group"
+          aria-label={s.toolsLabel}
+          className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto scrollbar-slim"
+        >
+          {TOOLS.map((item) => {
+            const active = mode === 'edit' && toolActive(item, values);
+            return (
+              <IconButton
+                key={item.id}
+                label={item.label}
+                icon={item.icon}
+                variant={active ? 'secondary' : 'ghost'}
+                aria-pressed={active}
+                data-tool-button={item.id}
+                disabled={running || mode !== 'edit'}
+                onClick={() => {
+                  if (item.action === 'editText') editSelectedText();
+                  else if (item.tool) chooseTool(item.tool, item.shape);
+                }}
+                className={active ? 'border border-accent-line text-accent-text' : 'border border-transparent'}
+              />
+            );
+          })}
+          <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-line" />
+          {EXTERNAL_TOOLS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              target="_blank"
+              rel="noopener"
+              aria-label={item.label}
+              title={s.toolExternalHint(item.label)}
+              className={buttonClass('ghost', 'sm', 'size-8 px-0 max-sm:min-h-11 max-sm:w-auto max-sm:px-2 pointer-coarse:size-11 [&>svg]:size-4')}
+            >
+              {item.icon}
+              <span className="sr-only">{item.label}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      {refusal || warning || problem || savedNote ? (
+        <div className="flex flex-col gap-2 px-3 pt-2">
+          {refusal ? <ErrorNotice error={refusal} /> : null}
+          {warning ? <Notice tone="warn">{warning}</Notice> : null}
+          {problem ? <ErrorNotice error={problem} /> : null}
+          {savedNote ? (
+            <Notice tone="info" role="status">
+              {savedNote}
             </Notice>
           ) : null}
+        </div>
+      ) : null}
 
-          <section
-            aria-label={s.documentTitle}
-            data-editor=""
-            className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-lift"
-          >
-            {/*
-              One bar where there is room. On a phone its two halves are rows of the section
-              itself: the tools stay on top, and the page and zoom controls go under the page,
-              so the page is not pushed off the screen by what surrounds it.
-            */}
-            <div className="order-1 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-sunken/60 px-2 py-1.5 max-sm:contents">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 max-sm:order-1 max-sm:border-b max-sm:border-line max-sm:bg-sunken/60 max-sm:px-2 max-sm:py-1.5">
-                <div role="group" aria-label={s.toolsLabel} className="flex flex-wrap gap-0.5">
-                  {TOOLS.map(({ value, label, caption, Icon }) => (
-                    <IconButton
-                      key={value}
-                      label={label}
-                      caption={caption}
-                      icon={<Icon aria-hidden="true" />}
-                      variant={values.tool === value ? 'secondary' : 'ghost'}
-                      aria-pressed={values.tool === value}
-                      data-tool-button={value}
-                      disabled={running}
-                      onClick={() => pickTool(value)}
-                    />
-                  ))}
-                </div>
-                <div role="group" aria-label={s.historyLabel} className="flex gap-0.5">
-                  <IconButton
-                    label={s.undo}
-                    icon={<Undo2 aria-hidden="true" />}
-                    aria-keyshortcuts="Control+Z Meta+Z"
-                    disabled={running || !canUndo(history)}
-                    onClick={() => stepHistory(undo)}
-                  />
-                  <IconButton
-                    label={s.redo}
-                    icon={<Redo2 aria-hidden="true" />}
-                    aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
-                    disabled={running || !canRedo(history)}
-                    onClick={() => stepHistory(redo)}
-                  />
-                  <IconButton
-                    label={s.clearPage}
-                    icon={<Trash2 aria-hidden="true" />}
-                    disabled={running || here.length === 0}
-                    onClick={clearPage}
-                  />
-                </div>
-              </div>
-              <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 max-sm:order-4 max-sm:ml-0 max-sm:justify-between max-sm:border-t max-sm:border-line max-sm:px-2 max-sm:py-1.5">
-                <div role="group" aria-label={s.zoomLabel} className="flex items-center gap-0.5">
-                  <IconButton
-                    label={s.zoomOut}
-                    icon={<ZoomOut aria-hidden="true" />}
-                    disabled={percent <= ZOOM_STEPS[0]}
-                    onClick={() => setZoom(stepZoom(percent, -1))}
-                  />
-                  <p
-                    role="status"
-                    data-zoom=""
-                    className="min-w-11 text-center font-mono text-2xs text-ink-soft tabular"
-                  >
-                    {s.zoomValue(percent)}
-                  </p>
-                  <IconButton
-                    label={s.zoomIn}
-                    icon={<ZoomIn aria-hidden="true" />}
-                    disabled={percent >= ZOOM_STEPS.at(-1)!}
-                    onClick={() => setZoom(stepZoom(percent, 1))}
-                  />
-                  <Button
-                    size="sm"
-                    variant={zoom === 'fit' ? 'secondary' : 'ghost'}
-                    aria-label={s.zoomFitLong}
-                    aria-pressed={zoom === 'fit'}
-                    onClick={() => setZoom('fit')}
-                  >
-                    {s.zoomFit}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={zoom === 100 ? 'secondary' : 'ghost'}
-                    aria-label={s.zoomActualLong}
-                    aria-pressed={zoom === 100}
-                    onClick={() => setZoom(100)}
-                  >
-                    {s.zoomActual}
-                  </Button>
-                </div>
-                <nav
-                  aria-label={s.pagesLabel}
-                  // A row of its own on a phone: beside the zoom buttons the page list has no room left.
-                  className="flex min-w-0 items-center gap-0.5 max-sm:w-full"
-                >
-                  <IconButton
-                    label={s.previousPage}
-                    icon={<ChevronLeft aria-hidden="true" />}
-                    disabled={running || current <= 1}
-                    onClick={() => goTo(current - 1)}
-                  />
-                  <Select
-                    hideLabel
-                    label={s.pageSelect}
-                    value={String(current)}
-                    onChange={(next) => goTo(Number(next))}
-                    options={pageOptions}
-                    disabled={running}
-                    className="w-52 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1"
-                  />
-                  <IconButton
-                    label={s.nextPage}
-                    icon={<ChevronRight aria-hidden="true" />}
-                    disabled={running || current >= pageCount}
-                    onClick={() => goTo(current + 1)}
-                  />
-                  {here.length > 0 ? (
-                    <Badge tone="info" className="ml-1 shrink-0 whitespace-nowrap max-sm:hidden">
-                      <span data-page-edits="" aria-label={s.editsHereLong(here.length)}>
-                        {s.editsHere(here.length)}
-                      </span>
-                    </Badge>
-                  ) : null}
-                </nav>
-              </div>
-            </div>
-
-            <OptionsBar
-              kind={target?.kind ?? toolKind}
-              values={effective}
-              onStyle={style}
-              selected={target ? (labels.get(target.id) ?? null) : null}
-              disabled={running || !shown}
-              onAdd={addDefault}
-              onEditText={() => target && startEditing(target.id)}
-              onRemove={() => target && remove(target.id)}
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        {mode === 'organize' ? (
+          <main className="min-h-[24rem] min-w-0 flex-1 overflow-y-auto bg-sunken/30 p-3">
+            {desk.sources.length === 0 ? (
+              <p role="status" className="flex items-center gap-2 p-4 text-sm text-ink-soft">
+                <Spinner />
+                {s.organizeLoading}
+              </p>
+            ) : (
+              <PageWorkspace
+                desk={desk}
+                features={ORGANIZE_FEATURES}
+                announce={setSaid}
+                onFiles={(files) => {
+                  if (files[0]) desk.addFiles([files[0]]);
+                }}
+                accept={runtime?.files?.accept}
+                onReset={() => {
+                  desk.reset();
+                  desk.addFiles([workingFile]);
+                }}
+                notices={null}
+              />
+            )}
+          </main>
+        ) : opened && measure ? (
+          <>
+            <Thumbnails
+              pdf={opened.pdf}
+              pageCount={pageCount}
+              current={current}
+              disabled={running}
+              onChangePage={goTo}
+              onRotate={(pageNumber, direction) => void rotatePage(pageNumber, direction)}
+              onDelete={(pageNumber) => void deletePage(pageNumber)}
+              onInsertBlank={() => void insertBlank()}
+              onAddPages={(other) => void addPagesFromPdf(other)}
             />
-
-            <div className="order-2 scrollbar-slim overflow-x-auto bg-sunken/60 p-3 inset-shadow-well sm:p-4 lg:order-3">
-              <div ref={ruler} className="h-0" />
-              {room > 0 ? (
-                <div
-                  ref={desk}
-                  data-desk=""
-                  role="presentation"
-                  className="relative mx-auto"
-                  style={{ width }}
-                  onPointerDownCapture={(event) => {
-                    const id = markIdOf(event.target);
-                    press.current = id
-                      ? { id, wasSelected: selected === id, x: event.clientX, y: event.clientY }
-                      : null;
-                  }}
-                  onPointerUp={(event) => {
-                    const start = press.current;
-                    press.current = null;
-                    const id = markIdOf(event.target);
-                    if (!id || (event.target instanceof Element && event.target.closest('textarea'))) {
-                      return;
-                    }
-                    // Not every browser gives a clicked button the keyboard; arrow keys need it.
-                    desk.current
-                      ?.querySelector<HTMLElement>(code`[data-stage-mark="${id}"] button`)
-                      ?.focus({ preventScroll: true });
-                    const still =
-                      start?.id === id &&
-                      Math.hypot(event.clientX - start.x, event.clientY - start.y) < TAP_SLOP;
-                    // A second tap on a text box that is already selected opens it for typing.
-                    if (still && start.wasSelected && target?.id === id && target.kind === 'text') {
-                      startEditing(id);
-                    }
-                  }}
-                  onDoubleClick={(event) => {
-                    const id = markIdOf(event.target);
-                    const item = here.find((each) => each.id === id);
-                    if (item?.kind === 'text' && editing !== item.id) startEditing(item.id);
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key !== 'Enter' || event.defaultPrevented) return;
-                    const id = markIdOf(event.target);
-                    const item = here.find((each) => each.id === id);
-                    if (item?.kind !== 'text') return;
-                    event.preventDefault();
-                    startEditing(item.id);
-                  }}
-                >
-                  <PdfStage
-                    pdf={opened.pdf}
-                    pageNumber={current}
-                    label={s.pageLabel(current, pageCount)}
-                    marks={marks}
-                    selected={selected}
-                    onSelect={setSelected}
-                    onChange={moved}
-                    onRemove={remove}
-                    onShown={(size) => {
-                      sizes.current.set(current, size);
-                      setMeasured((before) =>
-                        before?.page === current &&
-                        before.size.width === size.width &&
-                        before.size.height === size.height
-                          ? before
-                          : { page: current, size },
-                      );
-                    }}
-                    onError={setProblem}
-                    renderMark={(item, active) => {
-                      const edit = here.find((each) => each.id === item.id);
-                      if (!edit || !shown) return null;
-                      // While its words are typed, a text box is the field laid over the page.
-                      if (edit.kind === 'text' && editing === edit.id) return null;
-                      return (
-                        <>
-                          <Artwork
-                            items={drawingFor(edit, shown, measure)}
-                            view={markToBox(edit.mark, shown)}
-                          />
-                          {edit.kind === 'whiteout' && !active ? (
-                            // Only here, never in the file: a white box on white paper must be findable.
-                            <span
-                              className="absolute inset-0 block"
-                              style={{ outline: code`1px dashed rgba(17, 17, 17, 0.28)` }}
-                            />
-                          ) : null}
-                        </>
-                      );
-                    }}
-                  />
-                  {toolKind && shown && !running ? (
-                    <DrawLayer
-                      key={toolKind}
-                      kind={toolKind}
-                      options={values}
-                      shown={shown}
-                      measure={measure}
-                      onTap={tapText}
-                      onDone={(draft) =>
-                        add(
-                          draft,
-                          values.tool === 'highlight' || values.tool === 'draw' ? 'keep' : 'select',
-                        )
-                      }
-                    />
-                  ) : null}
-                  {typingNote && shown ? (
-                    // Outside the stage's marks, which are pictures to a screen reader: a field
-                    // someone types in has to be reachable by one. Over the tool's sheet, so a
-                    // click in the words moves the caret and a click beside them ends the typing.
-                    <div className="pointer-events-none absolute inset-px overflow-hidden">
-                      <div
-                        className="absolute"
-                        style={{
-                          left: code`${typingNote.mark.x * 100}%`,
-                          top: code`${typingNote.mark.y * 100}%`,
-                        }}
-                      >
-                        <TextField
-                          note={typingNote}
-                          label={labels.get(typingNote.id) ?? ''}
-                          scale={scale}
-                          room={textRoom(typingNote, shown)}
-                          onText={(text) => typed(typingNote.id, text)}
-                          onDone={doneEditing}
-                        />
-                      </div>
-                    </div>
-                  ) : null}
+            <main className="flex min-h-[20rem] min-w-0 flex-1 flex-col lg:min-h-0">
+              {flattening ? (
+                <div className="px-3 py-2">
+                  <Notice tone="warn">
+                    <p>{s.flattenedNotice}</p>
+                    <p className="mt-1">{s.flattenedHelp}</p>
+                  </Notice>
                 </div>
               ) : null}
-            </div>
-
-            <footer className="order-5 flex min-h-8 flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-3 py-1.5 font-mono text-2xs text-ink-faint tabular">
-              <span role="status" data-summary="">
-                {annotations.length === 0 ? s.summaryEmpty : s.summary(totals.edits, totals.pages)}
-              </span>
-              <span role="status" className="sr-only" data-page-indicator="">
-                {s.pageLabel(current, pageCount)}
-              </span>
-              <span role="status" className="sr-only">
-                {said}
-              </span>
-            </footer>
-          </section>
-
-          <p className="text-xs text-ink-soft touch:hidden">{s.keysHelp}</p>
-
-          {showBar ? (
-            <LazyResultBar
-              region
-              status={running ? 'working' : 'done'}
-              headline={saved ? s.savedHeadline(saved.edits, saved.pages) : s.save}
-              detail={saved ? (saved.flattened ? s.flattenedDetail : s.keptText) : undefined}
-              outputs={outputs}
-              progress={progress?.fraction ?? null}
-              progressLabel={progress?.label}
-              onCancel={cancel}
-              onRunAgain={canSave ? () => void save() : undefined}
-              runAgainLabel={s.saveAgain}
-              runShortcut={runKeys}
-              takeFocus={startedWithFocus}
-              next={runtime?.next}
-            />
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="primary"
-                size="lg"
-                disabled={!canSave}
-                aria-keyshortcuts="Control+Enter Meta+Enter"
-                title={runKeys ? s.withShortcut(s.save, runKeys) : undefined}
-                onClick={(event) => {
-                  // The button gives way to the bar: if the keyboard was on it, Cancel takes it over.
-                  setStartedWithFocus(document.activeElement === event.currentTarget);
-                  void save();
-                }}
+              <div
+                ref={scroller}
+                className="min-h-0 flex-1 overflow-auto scrollbar-slim bg-[radial-gradient(var(--color-line)_1px,transparent_1px)] bg-sunken/50 bg-[size:16px_16px] p-4"
               >
-                {s.save}
-              </Button>
-            </div>
-          )}
-          {saved?.imageRuns ? (
-            <Notice tone="info" role="status">
-              {s.imageRuns(saved.imageRuns)}
-            </Notice>
-          ) : null}
-          {saved?.reduced ? (
-            <Notice tone="warn" role="status">
-              {s.reducedPages(saved.reduced.count, saved.reduced.dpi)}
-            </Notice>
-          ) : null}
-          {saved?.hadDigitalSignature ? (
-            <Notice tone="warn" role="status">
-              {s.hadDigitalSignature}
-            </Notice>
-          ) : null}
-          <Notice
-            tone="info"
-            title={s.whiteoutTitle}
-            actions={
-              // In a tab of its own: following it must not throw away the edits made here.
-              <a
-                href={code`/pdf/redact-pdf/`}
-                target="_blank"
-                rel="noopener"
-                className={buttonClass('secondary', 'sm')}
+                {room.width > 0 ? (
+                  <div className="mx-auto flex w-full flex-col items-center gap-6">
+                    {visiblePages.map((pageNumber) => {
+                      const size = pageSizes[pageNumber];
+                      const shown = size ?? null;
+                      const width = pageWidth(zoom, shown ?? A4, room.width, room.height);
+                      const scale = shown ? (width - 2) / shown.width : 1;
+                      const here = annotations.filter((item) => item.page === pageNumber);
+                      const marks: StageMark[] = here.map((item) => ({
+                        id: item.id,
+                        mark: item.mark,
+                        label: labels.get(item.id) ?? '',
+                        handles:
+                          item.kind === 'highlight' ||
+                          item.kind === 'whiteout' ||
+                          item.kind === 'rect' ||
+                          item.kind === 'ellipse'
+                            ? 'all'
+                            : 'corners',
+                      }));
+                      const noteHere =
+                        typingNote && typingNote.page === pageNumber ? typingNote : null;
+                      return (
+                        <div
+                          key={pageNumber}
+                          data-page-number={pageNumber}
+                          role="presentation"
+                          className="relative mx-auto"
+                          style={{ width }}
+                          onPointerDownCapture={(event) => {
+                            setPage(pageNumber);
+                            const id = markIdOf(event.target);
+                            press.current = id
+                              ? { id, wasSelected: selected === id, x: event.clientX, y: event.clientY }
+                              : null;
+                          }}
+                          onPointerUp={(event) => {
+                            const start = press.current;
+                            press.current = null;
+                            const id = markIdOf(event.target);
+                            if (
+                              !id ||
+                              (event.target instanceof Element && event.target.closest('textarea'))
+                            ) {
+                              return;
+                            }
+                            event.currentTarget
+                              .querySelector<HTMLElement>(code`[data-stage-mark="${id}"] button`)
+                              ?.focus({ preventScroll: true });
+                            const still =
+                              start?.id === id &&
+                              Math.hypot(event.clientX - start.x, event.clientY - start.y) < TAP_SLOP;
+                            const hit = here.find((item) => item.id === id);
+                            if (still && start?.wasSelected && hit?.kind === 'text') {
+                              startEditing(id);
+                            }
+                          }}
+                          onDoubleClick={(event) => {
+                            const id = markIdOf(event.target);
+                            const item = here.find((each) => each.id === id);
+                            if (item?.kind === 'text' && editing !== item.id) startEditing(item.id);
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key !== 'Enter' || event.defaultPrevented) return;
+                            const id = markIdOf(event.target);
+                            const item = here.find((each) => each.id === id);
+                            if (item?.kind !== 'text') return;
+                            event.preventDefault();
+                            startEditing(item.id);
+                          }}
+                        >
+                          <PdfStage
+                            pdf={opened.pdf}
+                            pageNumber={pageNumber}
+                            label={s.pageLabel(pageNumber, pageCount)}
+                            marks={marks}
+                            selected={selected}
+                            onSelect={(id) => {
+                              if (id) setPage(pageNumber);
+                              setSelected(id);
+                            }}
+                            onChange={moved}
+                            onRemove={remove}
+                            onShown={(nextSize) => setPageSize(pageNumber, nextSize)}
+                            onError={setProblem}
+                            renderMark={(item, active) => {
+                              const edit = here.find((each) => each.id === item.id);
+                              if (!edit || !shown) return null;
+                              if (edit.kind === 'text' && editing === edit.id) return null;
+                              return (
+                                <>
+                                  <Artwork
+                                    items={drawingFor(edit, shown, measure)}
+                                    view={markToBox(edit.mark, shown)}
+                                  />
+                                  {edit.kind === 'whiteout' && !active ? (
+                                    <span
+                                      className="absolute inset-0 block"
+                                      style={{ outline: code`1px dashed rgba(17, 17, 17, 0.28)` }}
+                                    />
+                                  ) : null}
+                                </>
+                              );
+                            }}
+                          />
+                          {toolKind && shown && !running && values.tool !== 'select' ? (
+                            <DrawLayer
+                              key={`${toolKind}-${pageNumber}`}
+                              kind={toolKind}
+                              options={values}
+                              shown={shown}
+                              measure={measure}
+                              level={values.tool === 'underline' || values.tool === 'strikethrough'}
+                              onTap={(point) => tapText(pageNumber, point)}
+                              onDone={(draft) =>
+                                addOnPage(
+                                  pageNumber,
+                                  draft,
+                                  values.tool === 'highlight' || values.tool === 'draw'
+                                    ? 'keep'
+                                    : 'select',
+                                )
+                              }
+                            />
+                          ) : null}
+                          {noteHere && shown ? (
+                            <div className="pointer-events-none absolute inset-px overflow-hidden">
+                              <div
+                                className="absolute"
+                                style={{
+                                  left: code`${noteHere.mark.x * 100}%`,
+                                  top: code`${noteHere.mark.y * 100}%`,
+                                }}
+                              >
+                                <TextField
+                                  note={noteHere}
+                                  label={labels.get(noteHere.id) ?? ''}
+                                  scale={scale}
+                                  room={textRoom(noteHere, shown)}
+                                  onText={(text) => typed(noteHere.id, text)}
+                                  onDone={doneEditing}
+                                />
+                              </div>
+                            </div>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
+            </main>
+            <Inspector
+              page={current}
+              pageCount={pageCount}
+              shown={pageSizes[current] ?? null}
+              crop={crop}
+              onCropChange={setCrop}
+              cropAll={cropAll}
+              onCropAllChange={setCropAll}
+              onApplyCrop={() => void applyCrop()}
+              onRotate={(direction) => void rotatePage(current, direction)}
+              busy={running}
+              onOpenHeaderFooter={() => setDialog('headerFooter')}
+              onOpenWatermark={() => setDialog('watermark')}
+              onOpenProperties={() => setDialog('metadata')}
+            >
+              {target || toolKind ? (
+                <section aria-labelledby="inspector-options-title">
+                  <h3 id="inspector-options-title" className="label-caps mb-2">
+                    {target ? s.inspectorSelection : s.inspectorToolOptions}
+                  </h3>
+                  <OptionsBar
+                    kind={target?.kind ?? toolKind}
+                    values={effective}
+                    onStyle={style}
+                    selected={target ? (labels.get(target.id) ?? null) : null}
+                    disabled={running || !currentShown}
+                    onAdd={addDefault}
+                    onEditText={() => target && startEditing(target.id)}
+                    onRemove={() => target && remove(target.id)}
+                    className="min-h-0 border-0! bg-transparent! p-0! lg:border-0!"
+                  />
+                </section>
+              ) : null}
+            </Inspector>
+          </>
+        ) : (
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+            {state.status === 'opening' ? <ProgressBar value={null} label={s.opening} /> : null}
+            {state.status === 'failed' ? <ErrorNotice error={state.error} /> : null}
+            {state.status === 'locked' ? (
+              <PasswordPrompt
+                name={file.name}
+                note={s.protectedNote}
+                wrongPassword={state.wrongPassword}
+                trying={state.trying}
+                onSubmit={unlock}
+              />
+            ) : null}
+            {opened && !measure && !problem ? (
+              <ProgressBar value={null} label={s.loadingFonts} />
+            ) : null}
+          </main>
+        )}
+      </div>
+
+      <footer className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1 border-t border-line bg-surface px-3 py-1 font-mono text-2xs text-ink-faint tabular">
+        <div className="flex items-center gap-0.5">
+          <IconButton
+            label={s.previousPage}
+            icon={<ChevronLeft aria-hidden="true" />}
+            disabled={mode !== 'edit' || current <= 1}
+            onClick={() => goTo(current - 1)}
+            className="size-6 [&>svg]:size-3.5"
+          />
+          <span role="status" data-page-indicator="" className="min-w-16 text-center text-ink-soft">
+            {s.statusPage(current, pageCount)}
+          </span>
+          <IconButton
+            label={s.nextPage}
+            icon={<ChevronRight aria-hidden="true" />}
+            disabled={mode !== 'edit' || current >= pageCount}
+            onClick={() => goTo(current + 1)}
+            className="size-6 [&>svg]:size-3.5"
+          />
+        </div>
+        <span data-zoom-status="">{zoomLabel}</span>
+        <span className="truncate max-sm:hidden">{s.statusTool(toolLabel)}</span>
+        <span className="ml-auto flex items-center gap-2">
+          {progress ? (
+            <span className="flex items-center gap-1.5 text-ink-soft">
+              <Spinner />
+              {progress.label}
+              <button
+                type="button"
+                onClick={cancel}
+                className="underline hover:text-ink"
               >
-                {s.openRedact}
-              </a>
-            }
-          >
-            {s.whiteoutNote}
-          </Notice>
-        </>
+                {s.cancelAction}
+              </button>
+            </span>
+          ) : null}
+          {savedName && !progress ? (
+            <span className="max-sm:hidden">{s.savedStatus(savedName)}</span>
+          ) : null}
+          <span data-summary="" className={changes > 0 ? 'text-ink-soft' : undefined}>
+            {changeLabel}
+          </span>
+        </span>
+        <span role="status" className="sr-only">
+          {said}
+        </span>
+      </footer>
+
+      <input
+        ref={openInput}
+        type="file"
+        accept="application/pdf,.pdf"
+        className="sr-only"
+        aria-label={s.fileOpenAnother}
+        tabIndex={-1}
+        onChange={(event) => {
+          const next = event.target.files?.[0];
+          event.target.value = '';
+          if (next) onChooseFiles([next]);
+        }}
+      />
+      <input
+        ref={addPagesInput}
+        type="file"
+        accept="application/pdf,.pdf"
+        className="sr-only"
+        aria-label={s.fileAddPages}
+        tabIndex={-1}
+        onChange={(event) => {
+          const next = event.target.files?.[0];
+          event.target.value = '';
+          if (next) void addPagesFromPdf(next);
+        }}
+      />
+
+      {dialog === 'help' ? <HelpDialog onClose={() => setDialog(null)} /> : null}
+      {dialog === 'headerFooter' ? (
+        <HeaderFooterDialog
+          onClose={() => setDialog(null)}
+          onApply={applyHeaderFooter}
+        />
       ) : null}
-      {problem ? <ErrorNotice error={problem} /> : null}
-    </>
+      {dialog === 'watermark' ? (
+        <WatermarkDialog onClose={() => setDialog(null)} onApply={applyWatermark} />
+      ) : null}
+      {dialog === 'metadata' ? (
+        <MetadataDialog
+          load={loadMeta}
+          onClose={() => setDialog(null)}
+          onSave={saveMeta}
+        />
+      ) : null}
+    </section>
   );
 }
+
+

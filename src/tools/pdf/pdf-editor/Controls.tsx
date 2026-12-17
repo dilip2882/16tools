@@ -154,6 +154,7 @@ export interface OptionsBarProps {
   onAdd: () => void;
   onEditText: () => void;
   onRemove: () => void;
+  className?: string;
 }
 
 export function OptionsBar(props: OptionsBarProps) {
@@ -174,7 +175,10 @@ export function OptionsBar(props: OptionsBarProps) {
       data-options={props.kind ?? 'none'}
       // Under the page until there is room for it in one row: what it offers changes with every
       // selection, and above the page that would move the page under the pointer.
-      className="order-3 flex min-h-[53px] flex-wrap items-center gap-x-3 gap-y-2 border-t border-line px-3 py-2 lg:order-2 lg:border-t-0 lg:border-b"
+      className={cx(
+        'order-3 flex min-h-[53px] flex-wrap items-center gap-x-3 gap-y-2 border-t border-line px-3 py-2 lg:order-2 lg:border-t-0 lg:border-b',
+        props.className,
+      )}
     >
       {props.selected ? (
         <p className="label-caps shrink-0" data-selected-label="">

@@ -44,6 +44,8 @@ export function DrawLayer(props: {
   onDone: (draft: Draft) => void;
   /** With the text tool the sheet takes taps, not drags: this is where one landed. */
   onTap: (at: Point) => void;
+  /** Underline and strikethrough: keep a dragged segment level. */
+  level?: boolean;
 }) {
   const layer = useRef<HTMLDivElement>(null);
   const stroke = useRef<Stroke | null>(null);
@@ -63,7 +65,8 @@ export function DrawLayer(props: {
     if (props.kind === 'text') return null;
     if (props.kind === 'ink') return draftInk(active.samples, props.shown, props.options);
     if (props.kind === 'line' || props.kind === 'arrow') {
-      const end = straight ? snapEnd(active.from, to, props.shown) : to;
+      const level = props.level ? { x: to.x, y: active.from.y } : to;
+      const end = straight ? snapEnd(active.from, level, props.shown) : level;
       return draftSegment(props.kind, active.from, end, props.shown, props.options);
     }
     return draftBox(props.kind, active.from, to, props.options);

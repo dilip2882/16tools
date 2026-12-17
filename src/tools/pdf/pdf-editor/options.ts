@@ -13,6 +13,8 @@ export const fields = {
       select: s.toolSelect,
       text: s.toolText,
       highlight: s.toolHighlight,
+      underline: s.toolUnderline,
+      strikethrough: s.toolStrikethrough,
       draw: s.toolDraw,
       shape: s.toolShape,
       whiteout: s.toolWhiteout,
