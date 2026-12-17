@@ -120,57 +120,20 @@ export function GeneratorShell<F extends Fields = NoFields>(props: GeneratorShel
   const runKeys = useRunShortcut(regenerate);
 
   return (
-    <ToolLayout className="lg:grid lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-start">
-      <Pane title={s.optionsTitle}>
-        <div className="flex flex-col gap-4">
-          {hasFields ? (
-            <FieldsForm
-              fields={definition}
-              values={values}
-              onChange={(key, value) => {
-                preloadResultBar();
-                set(key, value);
-              }}
-              layout="stack"
-            />
-          ) : null}
-          {bulk ? (
-            <NumberInput
-              label={s.howMany}
-              value={count}
-              min={1}
-              max={maxCount}
-              step={1}
-              onChange={(next) => {
-                preloadResultBar();
-                setCount(next);
-              }}
-              hint={s.upTo(maxCount)}
-            />
-          ) : null}
-          <Button
-            // Once there is a value, saving it is the one filled button on the page.
-            variant={hasResult ? 'secondary' : 'primary'}
-            size="lg"
-            icon={<RefreshCw aria-hidden="true" />}
-            aria-keyshortcuts="Control+Enter Meta+Enter"
-            title={runKeys ? s.withShortcut(generateLabel, runKeys) : undefined}
-            onClick={regenerate}
-            className="w-full"
-          >
-            {generateLabel}
-          </Button>
-        </div>
-      </Pane>
-
-      <div className="flex min-w-0 flex-col gap-4">
-        <Pane title={s.yours(amount === 1 ? noun : plural)} flush>
+    <ToolLayout className="lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_20rem] print:flex">
+      <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
+        <Pane
+          title={s.yours(amount === 1 ? noun : plural)}
+          flush
+          className="min-h-0 lg:flex-1"
+          bodyClassName="flex min-h-0 flex-1 flex-col"
+        >
           {error !== undefined ? (
             <div className="p-3">
               <ErrorNotice error={error} />
             </div>
           ) : amount === 1 ? (
-            <div className="flex flex-col gap-4 p-4">
+            <div className="flex flex-1 flex-col justify-center gap-4 p-4 lg:p-6">
               <output
                 aria-label={s.generated(noun)}
                 className="block min-h-14 rounded-md border border-line bg-sunken px-4 py-3.5 font-mono text-lg leading-snug break-all text-ink select-all"
@@ -180,7 +143,7 @@ export function GeneratorShell<F extends Fields = NoFields>(props: GeneratorShel
               {first !== undefined && props.detail ? props.detail(first, values) : null}
             </div>
           ) : results.length <= LIST_LIMIT ? (
-            <ol className="divide-y divide-line">
+            <ol className="divide-y divide-line lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
               {results.map((value, index) => (
                 <li key={`${index}-${value}`} className="flex items-center gap-2 py-1 pr-1.5 pl-3">
                   <span className="w-7 shrink-0 font-mono text-2xs text-ink-faint tabular">
@@ -205,7 +168,7 @@ export function GeneratorShell<F extends Fields = NoFields>(props: GeneratorShel
               bare
               readOnly
               value={joined}
-              className="h-96"
+              className="h-96 lg:min-h-0 lg:flex-1"
             />
           )}
         </Pane>
@@ -243,6 +206,58 @@ export function GeneratorShell<F extends Fields = NoFields>(props: GeneratorShel
           />
         ) : null}
       </div>
+
+      <aside
+        aria-label={s.optionsTitle}
+        className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface lg:max-h-[calc(100dvh-var(--topbar-h)-7.5rem)] lg:w-[19rem] lg:overflow-y-auto xl:w-[20rem] print:w-auto print:max-h-none print:overflow-visible"
+      >
+        <header className="flex min-h-10 items-center gap-x-2 border-b border-line bg-surface py-1 pr-1.5 pl-3 lg:sticky lg:top-0 lg:z-10 print:static">
+          <h3 className="label-caps min-w-0 truncate">{s.optionsTitle}</h3>
+        </header>
+
+        <section className="flex flex-col gap-4 border-b border-line p-4">
+          {hasFields ? (
+            <FieldsForm
+              fields={definition}
+              values={values}
+              onChange={(key, value) => {
+                preloadResultBar();
+                set(key, value);
+              }}
+              layout="stack"
+            />
+          ) : null}
+          {bulk ? (
+            <NumberInput
+              label={s.howMany}
+              value={count}
+              min={1}
+              max={maxCount}
+              step={1}
+              onChange={(next) => {
+                preloadResultBar();
+                setCount(next);
+              }}
+              hint={s.upTo(maxCount)}
+            />
+          ) : null}
+        </section>
+
+        <section className="p-4">
+          <Button
+            // Once there is a value, saving it is the one filled button on the page.
+            variant={hasResult ? 'secondary' : 'primary'}
+            size="lg"
+            icon={<RefreshCw aria-hidden="true" />}
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+            title={runKeys ? s.withShortcut(generateLabel, runKeys) : undefined}
+            onClick={regenerate}
+            className="w-full"
+          >
+            {generateLabel}
+          </Button>
+        </section>
+      </aside>
 
       <p role="status" className="sr-only">
         {results.length > 0 ? s.announce(results.length, noun, plural) : ''}

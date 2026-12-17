@@ -312,61 +312,13 @@ export function VisualShell<F extends Fields>(props: VisualShellProps<F>) {
   }));
 
   return (
-    <ToolLayout className="lg:grid lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:items-start">
-      <div className="flex min-w-0 flex-col gap-4 max-lg:order-2">
-        {props.source && props.canvas ? (
-          <Suspense
-            fallback={
-              <div
-                aria-hidden="true"
-                className="min-h-12 rounded-xl border-[1.5px] border-dashed border-field bg-surface"
-              />
-            }
-          >
-            <VisualSourceControl
-              source={props.source}
-              accept={sourceAccept}
-              bitmap={bitmap}
-              sourceName={sourceName}
-              pendingFile={pendingFile}
-              onPendingConsumed={() => setPendingFile(null)}
-              onReady={setSourceReady}
-              onLoaded={(decoded, name, nextWarning) => {
-                setBitmap(decoded);
-                setSourceName(name);
-                setWarning(nextWarning);
-                setFailure(null);
-              }}
-              onClear={() => {
-                setBitmap(null);
-                setSourceName('');
-                setWarning(null);
-              }}
-              onFailure={(error) => setFailure({ error })}
-            />
-          </Suspense>
-        ) : null}
-
-        <Pane
-          title={controlsTitle}
-          actions={
-            <IconButton
-              label={s.reset}
-              caption={s.resetWord}
-              icon={<RotateCcw aria-hidden="true" />}
-              disabled={pristine}
-              onClick={reset}
-            />
-          }
-        >
-          <FieldsForm fields={props.fields} values={values} onChange={set} layout="stack" />
-        </Pane>
-      </div>
-
-      <div className="flex min-w-0 flex-col gap-4 max-lg:order-1">
+    <ToolLayout className="lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_20rem] print:flex">
+      <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
         <Pane
           title={previewTitle}
           flush
+          className="min-h-0 lg:flex-1"
+          bodyClassName="flex min-h-0 flex-1 flex-col"
           footer={size ? <span>{s.pixels(width, height)}</span> : undefined}
         >
           {failure ? (
@@ -382,22 +334,22 @@ export function VisualShell<F extends Fields>(props: VisualShellProps<F>) {
             </div>
           ) : null}
           {waitingForSource ? (
-            <EmptyState icon={<ImageUp aria-hidden="true" />} title={s.emptyTitle}>
+            <EmptyState icon={<ImageUp aria-hidden="true" />} title={s.emptyTitle} className="flex-1">
               {s.emptyHint}
             </EmptyState>
           ) : props.canvas ? (
-            <div className="checker flex max-h-[34rem] min-h-48 items-center justify-center overflow-auto p-4">
+            <div className="checker flex min-h-48 flex-1 items-center justify-center overflow-auto p-4">
               <canvas
                 ref={canvasRef}
                 width={surfaceWidth}
                 height={surfaceHeight}
                 role="img"
                 aria-label={alt}
-                className="h-auto max-h-[30rem] w-auto max-w-full rounded-xs shadow-lift"
+                className="h-auto max-h-[30rem] w-auto max-w-full rounded-xs shadow-lift lg:max-h-[clamp(16rem,calc(100dvh_-_var(--topbar-h)_-_24rem),36rem)] print:max-h-[30rem]"
               />
             </div>
           ) : props.preview ? (
-            <div className="checker flex min-h-48 items-center justify-center p-4">
+            <div className="checker flex min-h-48 flex-1 items-center justify-center overflow-auto p-4">
               {props.preview(values)}
             </div>
           ) : null}
@@ -520,6 +472,61 @@ export function VisualShell<F extends Fields>(props: VisualShellProps<F>) {
           </Pane>
         ))}
       </div>
+
+      <aside
+        aria-label={controlsTitle}
+        className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface lg:max-h-[calc(100dvh-var(--topbar-h)-7.5rem)] lg:w-[19rem] lg:overflow-y-auto xl:w-[20rem] print:w-auto print:max-h-none print:overflow-visible"
+      >
+        <header className="flex min-h-10 items-center justify-between gap-x-2 border-b border-line bg-surface py-1 pr-1.5 pl-3 lg:sticky lg:top-0 lg:z-10 print:static">
+          <h3 className="label-caps min-w-0 truncate">{controlsTitle}</h3>
+          <IconButton
+            label={s.reset}
+            caption={s.resetWord}
+            icon={<RotateCcw aria-hidden="true" />}
+            disabled={pristine}
+            onClick={reset}
+          />
+        </header>
+
+        {props.source && props.canvas ? (
+          <section className="border-b border-line p-3">
+            <Suspense
+              fallback={
+                <div
+                  aria-hidden="true"
+                  className="min-h-12 rounded-xl border-[1.5px] border-dashed border-field bg-surface"
+                />
+              }
+            >
+              <VisualSourceControl
+                source={props.source}
+                accept={sourceAccept}
+                bitmap={bitmap}
+                sourceName={sourceName}
+                pendingFile={pendingFile}
+                onPendingConsumed={() => setPendingFile(null)}
+                onReady={setSourceReady}
+                onLoaded={(decoded, name, nextWarning) => {
+                  setBitmap(decoded);
+                  setSourceName(name);
+                  setWarning(nextWarning);
+                  setFailure(null);
+                }}
+                onClear={() => {
+                  setBitmap(null);
+                  setSourceName('');
+                  setWarning(null);
+                }}
+                onFailure={(error) => setFailure({ error })}
+              />
+            </Suspense>
+          </section>
+        ) : null}
+
+        <section className="p-4">
+          <FieldsForm fields={props.fields} values={values} onChange={set} layout="stack" />
+        </section>
+      </aside>
     </ToolLayout>
   );
 }
