@@ -8670,6 +8670,43 @@
   ],
   "limits": null
  },
+ "speech-to-text": {
+  "description": "Transcribe audio and video to text in your browser with Whisper, then download the transcript as TXT, SRT or WebVTT subtitles.",
+  "intro": "Turn a recording, interview, meeting or video into editable text with Whisper, an open-source speech recognition model that runs on your device. Pick English (fast) for English speech, or Any language to transcribe other languages and translate them into English, with optional timestamps for every segment.\n\nThe first time you choose a model it is downloaded from Hugging Face (about 39 MB or 73 MB) and cached by your browser. Your audio or video never leaves this device: it is decoded and transcribed here, and you can download the result as TXT, SRT or WebVTT.",
+  "howItWorks": [
+   "Your browser decodes the file's audio, downmixes it to mono and resamples it to 16 kHz, then passes the samples to a background worker.",
+   "Whisper runs in that worker, on WebGPU when the device supports it and on the CPU with WebAssembly otherwise. The first run fetches the model once from Hugging Face and caches it in the browser.",
+   "Recordings longer than 30 seconds are cut into overlapping windows with a 5-second stride, and the pieces are joined into timestamped segments.",
+   "The transcript can be shown with or without timestamps, copied, or downloaded as plain text, SubRip (.srt) or WebVTT (.vtt)."
+  ],
+  "faq": [
+   {
+    "q": "Is my audio or video uploaded?",
+    "a": "No. The file is decoded and transcribed inside this browser tab. The only network requests are the one-time download of the chosen Whisper model from Hugging Face and the ONNX runtime from jsDelivr, which contain no audio from your file."
+   },
+   {
+    "q": "Which model should I choose?",
+    "a": "English (fast) is Whisper tiny.en, about 39 MB, and is quicker for English speech. Any language is Whisper base, about 73 MB, for other languages and for translating speech into English. Both are downloaded once and cached."
+   },
+   {
+    "q": "Which audio and video formats work?",
+    "a": "MP3, WAV, M4A, OGG, FLAC and video files such as MP4 and WebM that your browser can decode. Support depends on the browser's own audio decoder; if a codec cannot be read, the tool tells you instead of guessing."
+   },
+   {
+    "q": "Can I download subtitles with timestamps?",
+    "a": "Yes. Turn on Show timestamps to read the start time of each segment, and download the SRT or WebVTT file for a video player. The timings come from the model and are close, not frame-exact; use the subtitle sync shifter to correct them."
+   },
+   {
+    "q": "How accurate is the transcription?",
+    "a": "Whisper tiny and base are compact models that work well on clear speech, but background noise, overlapping voices, strong accents and unusual names can cause mistakes. Pick the spoken language for better results."
+   }
+  ],
+  "limits": {
+   "maxInputBytes": 536870912,
+   "maxFiles": 1,
+   "warnBytes": 104857600
+  }
+ },
  "stereo-mono-converter": {
   "description": "Mix stereo down to mono, turn mono into stereo, swap left and right, or keep just one channel of an audio file.",
   "intro": "A podcast guest recorded on only one side, a phone speaker that plays only the left channel, a file that is twice the size it needs to be because both sides are identical: choose what you want and download the fixed file.\n\nMixing to mono averages the channels, so nothing is lost from either side and the level never jumps above the original. Keeping one channel discards the other completely. Everything runs in your browser and the result is a WAV file.",

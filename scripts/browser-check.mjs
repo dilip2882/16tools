@@ -3,10 +3,11 @@
 //   node scripts/browser-check.mjs a11y [path...]   axe in light and dark; default: every non-tool page
 //                                                   plus a sample of tools
 //   node scripts/browser-check.mjs flows            favourites, recent tools, and opening a file from home
-//   node scripts/browser-check.mjs heights          writes src/catalog/tool-heights.json: each tool's
+//   node scripts/browser-check.mjs heights [slug...] writes src/catalog/tool-heights.json: each tool's
 //                                                   first-render height at 390 and 1280 px, which
 //                                                   sizes its loading placeholder (rerun after
-//                                                   changing a tool's first screen)
+//                                                   changing a tool's first screen); with slugs,
+//                                                   measures only those and keeps the rest
 // Build first (`bun run build`). Chrome comes from the system (playwright-core downloads nothing);
 // set CHROME_PATH to use another Chromium.
 import { createServer } from "node:http";
@@ -206,11 +207,16 @@ async function measure(browser, origin, path, width) {
   return Math.min(Math.round(height), MAX_RESERVED);
 }
 
-async function heights() {
-  const tools = (await sitePaths()).filter((path) => /^\/tools\/[^/]+\/$/.test(path));
+async function heights(slugs) {
+  const out = join(import.meta.dirname, "..", "src", "catalog", "tool-heights.json");
+  const only = new Set(slugs);
+  const tools = (await sitePaths()).filter(
+    (path) => /^\/tools\/[^/]+\/$/.test(path) && (only.size === 0 || only.has(path.split("/")[2])),
+  );
   const site = await serve();
   const browser = await launch();
-  const sizes = new Map();
+  const kept = only.size === 0 ? {} : JSON.parse(await readFile(out, "utf8"));
+  const sizes = new Map(Object.entries(kept));
   await pool(tools, 6, async (path) => {
     const narrow = await measure(browser, site.origin, path, 390);
     const wide = await measure(browser, site.origin, path, 1280);
@@ -222,7 +228,6 @@ async function heights() {
   const lines = [...sizes]
     .toSorted(([a], [b]) => a.localeCompare(b))
     .map(([slug, [narrow, wide]]) => `  "${slug}": [${narrow}, ${wide}]`);
-  const out = join(import.meta.dirname, "..", "src", "catalog", "tool-heights.json");
   await writeFile(out, `{\n${lines.join(",\n")}\n}\n`);
   console.log(`heights: ${sizes.size} tools -> ${out}`);
   return true;
@@ -299,12 +304,14 @@ const MODES = new Map([
   ["layout", () => layout(Number(rest[0] ?? 390))],
   ["a11y", () => a11y(rest)],
   ["flows", () => flows()],
-  ["heights", () => heights()],
+  ["heights", () => heights(rest)],
 ]);
 const [mode = "", ...rest] = process.argv.slice(2);
 const run = MODES.get(mode);
 if (run) process.exitCode = (await run()) ? 0 : 1;
 else {
-  console.error("usage: browser-check.mjs layout [width] | a11y [path...] | flows | heights");
+  console.error(
+    "usage: browser-check.mjs layout [width] | a11y [path...] | flows | heights [slug...]",
+  );
   process.exitCode = 1;
 }

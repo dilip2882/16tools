@@ -21,7 +21,12 @@ export {
   MIN_HARDWARE_CONCURRENCY,
   planRuns,
 } from './plan';
-export { HUGGING_FACE_ORIGIN, MODEL_CACHE_NAME, ONNX_WASM_URLS, ORT_RUNTIME_VERSION } from './runtime';
+export {
+  HUGGING_FACE_ORIGIN,
+  MODEL_CACHE_NAME,
+  ONNX_WASM_URLS,
+  ORT_RUNTIME_VERSION,
+} from '#/engines/transformers-runtime';
 export { MAX_REMOVAL_PIXELS, removeBackground } from './run';
 export type {
   Backend,

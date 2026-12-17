@@ -11,7 +11,7 @@ import {
 } from './mask';
 import { modelSpec } from './models';
 import { planRuns } from './plan';
-import { probeHardware } from './probe';
+import { probeHardware } from '#/engines/transformers-runtime';
 import type { WorkerFailureKind, WorkerMessage, WorkerRunRequest } from './protocol';
 import { s } from './strings';
 import type {

@@ -40,6 +40,11 @@ Apache-2.0, © SheetJS LLC. Vendored as the tarball SheetJS publishes on its own
 - **onnxruntime-web 1.31.0-dev.20260914-8d85527a0** — MIT, © Microsoft Corporation. The ONNX Runtime Web backend bundled with Transformers.js. Its SIMD WebAssembly runtime and factory module are fetched at run time from the pinned jsDelivr package URL and cached by the browser.
 - **BiRefNet model weights** — MIT. The site fetches `studioludens/birefnet-lite-512` (revision `4a3c40c36c94093cc1e724d9ea428b8fa4b57dc7`) and `naddy24/birefnet-512-webgpu` (revision `ca02a86c094927479e2be583abe87f8ea73fcfda`) directly from Hugging Face when the visitor starts a removal; no weights are bundled in the site.
 
+## On-device speech to text (`media/speech-to-text`)
+
+- **@huggingface/transformers 4.3.2** — Apache-2.0, © Hugging Face, Inc. Loaded lazily inside a Web Worker when transcription starts, sharing the ONNX Runtime and jsDelivr runtime files above.
+- **OpenAI Whisper model weights** — Apache-2.0 (Whisper code MIT). The site fetches the ONNX-community q8 exports `onnx-community/whisper-tiny.en` (revision `794207fec2761281fe63a23a94b7e9f53a4efbc1`) and `onnx-community/whisper-base` (revision `27a07b4b52b3a4c5886134bb4320e93e1a4bbc7c`) directly from Hugging Face when the visitor starts a transcription; no weights are bundled in the site.
+
 ## Vendored engine payloads (`public/vendor/`)
 
 These packages are copied unchanged from npm by `scripts/copy-vendor.mjs` and served from our own origin. Each package's own licence file is placed beside the payload (as `LICENSE.txt`), with a `SOURCE.txt` naming the package and version; `vendor-manifest.json` records every file's size and SHA-256.

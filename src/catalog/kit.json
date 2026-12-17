@@ -4745,6 +4745,27 @@
   "host": "media/speaker-test"
  },
  {
+  "slug": "speech-to-text",
+  "category": "media",
+  "title": "Speech to Text: Transcribe Audio and Video",
+  "description": "Transcribe audio and video to text in your browser with Whisper, then download the transcript as TXT, SRT or WebVTT subtitles.",
+  "keywords": [
+   "speech to text",
+   "transcribe audio",
+   "audio to text",
+   "video to text",
+   "transcribe video",
+   "whisper",
+   "voice to text",
+   "speech recognition",
+   "srt generator",
+   "automatic subtitles",
+   "transcribe mp3",
+   "speech transcription"
+  ],
+  "host": "media/speech-to-text"
+ },
+ {
   "slug": "stereo-mono-converter",
   "category": "media",
   "title": "Stereo to Mono Converter",

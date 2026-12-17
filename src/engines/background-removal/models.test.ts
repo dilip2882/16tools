@@ -34,7 +34,7 @@ describe('model choices', () => {
 
 describe('runtime integrity', () => {
   it('pins a sha384 hash for both jsDelivr runtime files and nothing else', async () => {
-    const { ONNX_WASM_URLS, runtimeIntegrity } = await import('./runtime');
+    const { ONNX_WASM_URLS, runtimeIntegrity } = await import('#/engines/transformers-runtime');
     expect(runtimeIntegrity(ONNX_WASM_URLS.mjs)).toMatch(/^sha384-/);
     expect(runtimeIntegrity(ONNX_WASM_URLS.wasm)).toMatch(/^sha384-/);
     expect(runtimeIntegrity('https://huggingface.co/x')).toBeUndefined();

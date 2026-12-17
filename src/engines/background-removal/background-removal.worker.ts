@@ -8,7 +8,7 @@ import {
   ONNX_WASM_URLS,
   REMOTE_PATH_TEMPLATE,
   runtimeIntegrity,
-} from './runtime';
+} from '#/engines/transformers-runtime';
 import { s } from './strings';
 
 interface SessionView {

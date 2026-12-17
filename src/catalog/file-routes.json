@@ -2138,6 +2138,21 @@
   ]
  },
  {
+  "href": "/tools/speech-to-text/",
+  "title": "Speech to Text: Transcribe Audio and Video",
+  "action": "Transcribe audio",
+  "relevance": 60,
+  "accepts": [
+   "audio/*",
+   "video/*"
+  ],
+  "produces": [
+   "text/plain",
+   "application/x-subrip",
+   "text/vtt"
+  ]
+ },
+ {
   "href": "/tools/stereo-mono-converter/",
   "title": "Stereo to Mono Converter",
   "action": "Stereo or mono",

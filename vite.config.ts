@@ -8,7 +8,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 
 import { lintConfig } from "./lint/config";
-import { ONNX_WASM_URLS } from "./src/engines/background-removal/runtime";
+import { ONNX_WASM_URLS } from "./src/engines/transformers-runtime/runtime";
 import { TOOLS } from "./src/catalog";
 import { prerenderPages } from "./src/catalog/paths";
 import { llmsFullTxt, llmsTxt, toolMarkdown } from "./src/seo/llms";
