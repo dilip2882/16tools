@@ -724,6 +724,7 @@ export interface Geometry {
 export const UPRIGHT: Geometry = { quarters: 0, flipH: false, flipV: false };
 
 export interface PhotoDoc {
+  source: Size;
   geometry: Geometry;
   crop: Rect;
   straighten: number;
@@ -967,6 +968,7 @@ export function cropHandlePoint(rect: Rect, handle: CropHandle): Point {
 
 export function initialDoc(source: Size): PhotoDoc {
   return {
+    source: { width: source.width, height: source.height },
     geometry: UPRIGHT,
     crop: fullCrop(source, UPRIGHT),
     straighten: 0,

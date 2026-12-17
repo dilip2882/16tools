@@ -4,7 +4,7 @@ import {
   releaseCanvas,
   type EncodeType,
 } from "#/engines/image-canvas";
-import { ToolError } from "#/lib/errors";
+import { context2d, createCanvas } from "#/lib/files";
 import { code } from "#/lib/strings";
 import {
   applyAdjustments,
@@ -21,18 +21,19 @@ import {
   type Stroke,
   type TextLayer,
 } from "./logic";
-import { s } from "./strings";
 
 const ROUND_CAP = "round";
 
-function drawTextBox(ctx: CanvasRenderingContext2D, layer: TextLayer): void {
+type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+function drawTextBox(ctx: Context2D, layer: TextLayer): void {
   ctx.font = code`${layer.weight} ${layer.size}px Inter, system-ui, sans-serif`;
   ctx.textBaseline = "top";
   ctx.fillStyle = layer.color;
   ctx.fillText(layer.text, layer.x, layer.y);
 }
 
-function drawBox(ctx: CanvasRenderingContext2D, layer: BoxLayer): void {
+function drawBox(ctx: Context2D, layer: BoxLayer): void {
   const x = Math.min(layer.x, layer.x + layer.width);
   const y = Math.min(layer.y, layer.y + layer.height);
   const width = Math.abs(layer.width);
@@ -63,7 +64,7 @@ function drawBox(ctx: CanvasRenderingContext2D, layer: BoxLayer): void {
   }
 }
 
-function drawArrowHead(ctx: CanvasRenderingContext2D, layer: LineLayer): void {
+function drawArrowHead(ctx: Context2D, layer: LineLayer): void {
   const dx = layer.to.x - layer.from.x;
   const dy = layer.to.y - layer.from.y;
   const length = Math.hypot(dx, dy);
@@ -83,7 +84,7 @@ function drawArrowHead(ctx: CanvasRenderingContext2D, layer: LineLayer): void {
   ctx.fill();
 }
 
-function drawLine(ctx: CanvasRenderingContext2D, layer: LineLayer): void {
+function drawLine(ctx: Context2D, layer: LineLayer): void {
   if (layer.strokeWidth <= 0) return;
   ctx.strokeStyle = layer.stroke;
   ctx.lineWidth = layer.strokeWidth;
@@ -95,7 +96,7 @@ function drawLine(ctx: CanvasRenderingContext2D, layer: LineLayer): void {
   if (layer.kind === "arrow") drawArrowHead(ctx, layer);
 }
 
-function drawStroke(ctx: CanvasRenderingContext2D, stroke: Stroke): void {
+function drawStroke(ctx: Context2D, stroke: Stroke): void {
   const { points } = stroke;
   if (points.length === 0 || stroke.width <= 0) return;
   const first = points[0];
@@ -129,22 +130,16 @@ function drawStroke(ctx: CanvasRenderingContext2D, stroke: Stroke): void {
 }
 
 function drawPaint(
-  ctx: CanvasRenderingContext2D,
+  ctx: Context2D,
   layer: PaintLayer,
   targetW: number,
   targetH: number,
   scaleX: number,
   scaleY: number,
 ): void {
-  const temp = document.createElement("canvas");
-  temp.width = Math.max(1, targetW);
-  temp.height = Math.max(1, targetH);
-  const paintCtx = temp.getContext("2d");
-  if (!paintCtx) {
-    releaseCanvas(temp);
-    return;
-  }
+  const temp = createCanvas(targetW, targetH);
   try {
+    const paintCtx = context2d(temp);
     paintCtx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
     for (const stroke of layer.strokes) drawStroke(paintCtx, stroke);
     ctx.save();
@@ -158,7 +153,7 @@ function drawPaint(
 
 /** Draws the visible annotation layers onto a target canvas in its own pixel space. */
 export function drawAnnotationLayers(
-  ctx: CanvasRenderingContext2D,
+  ctx: Context2D,
   layers: readonly Layer[],
   targetW: number,
   targetH: number,
@@ -187,7 +182,7 @@ export function drawAnnotationLayers(
  * size sets the resolution; the crop's own aspect ratio should match it.
  */
 export function paintBase(
-  ctx: CanvasRenderingContext2D,
+  ctx: Context2D,
   bitmap: ImageBitmap,
   doc: PhotoDoc,
   targetW: number,
@@ -226,12 +221,9 @@ export async function exportPhoto(
 ): Promise<ExportResult> {
   const logical = outputSize(doc);
   const size = exportSize(doc, maxCanvasPixels());
-  const canvas = document.createElement("canvas");
-  canvas.width = size.width;
-  canvas.height = size.height;
+  const canvas = createCanvas(size.width, size.height);
   try {
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new ToolError(s.noDrawing);
+    const ctx = context2d(canvas);
     paintBase(ctx, bitmap, doc, size.width, size.height, format === "jpeg" ? "#ffffff" : null);
     const pixels = ctx.getImageData(0, 0, size.width, size.height);
     const adjusted = applyAdjustments(pixels, doc.adjust, doc.filter);

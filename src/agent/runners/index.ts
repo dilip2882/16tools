@@ -1,8 +1,8 @@
-import type { FieldValue } from "@/lib/fields";
+import type { JsonValue } from "@/lib/json-value";
 
 import type { Runner } from "./types";
 
-type RunnerLoader = () => Promise<Runner<Record<string, FieldValue>>>;
+type RunnerLoader = () => Promise<Runner<Record<string, JsonValue>>>;
 
 const RUNNERS = {
   "merge-pdf": () => import("./merge-pdf").then((module) => module.default),
@@ -15,6 +15,7 @@ const RUNNERS = {
   "image-compressor": () => import("./image-compressor").then((module) => module.default),
   "image-resizer": () => import("./image-resizer").then((module) => module.default),
   "image-converter": () => import("./image-converter").then((module) => module.default),
+  "photo-editor": () => import("./photo-editor").then((module) => module.default),
   "remove-background": () => import("./remove-background").then((module) => module.default),
   "speech-to-text": () => import("./speech-to-text").then((module) => module.default),
   "word-counter": () => import("./word-counter").then((module) => module.default),
@@ -51,7 +52,9 @@ export function hasRunner(slug: string): boolean {
 }
 
 /** Loads a runner by host tool slug, or null when the tool has no headless runner. */
-export async function loadRunner(slug: string): Promise<Runner<Record<string, FieldValue>> | null> {
+export async function loadRunner(
+  slug: string,
+): Promise<Runner<Record<string, JsonValue>> | null> {
   const load = LOADERS.get(slug);
   return load ? await load() : null;
 }

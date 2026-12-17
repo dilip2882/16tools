@@ -22,6 +22,7 @@ import { decodeBitmap } from "#/engines/image-canvas";
 import { cx } from "#/lib/cx";
 import { downloadBlob } from "#/lib/download";
 import { formatBytes, clamp, formatNumber } from "#/lib/format";
+import type { JsonValue } from "#/lib/json-value";
 import {
   Button,
   Dropzone,
@@ -41,13 +42,11 @@ import {
 import {
   DEFAULT_ADJUSTMENTS,
   amendDoc,
-  aspectRatioOf,
   canRedo,
   canUndo,
   clearPaint,
   commitDoc,
   exportName,
-  fitAspectCrop,
   initialDoc,
   initialHistory,
   moveLayer,
@@ -55,7 +54,6 @@ import {
   orientedSize,
   outputSize,
   redoDoc,
-  removeLayer,
   reorderLayer,
   replaceLayer,
   resetCrop,
@@ -71,9 +69,15 @@ import {
   type PhotoDoc,
   type Point,
   type Size,
-  type TextLayer,
   type ToolId,
 } from "./logic";
+import {
+  applyCommand,
+  applyOperations,
+  getState,
+  parseOperations,
+  type PhotoStateSummary,
+} from "./commands";
 import {
   DEFAULT_BRUSH_DRAFT,
   DEFAULT_MARK_DRAFT,
@@ -83,6 +87,11 @@ import {
   type TextDraft,
 } from "./drafts";
 import { exportPhoto } from "./draw";
+import {
+  registerPhotoEditorTools,
+  type PhotoEditorController,
+  type PhotoExportSummary,
+} from "./webmcp";
 import { Inspector } from "./Inspector";
 import { Stage } from "./Stage";
 import { s } from "./strings";
@@ -283,6 +292,9 @@ function Editor({
   const estimateTicket = useRef(0);
   const estimateStarted = useRef(false);
   const blobCache = useRef<{ key: string; blob: Blob } | null>(null);
+  const docRef = useRef<PhotoDoc | null>(null);
+  const formatRef = useRef<ExportFormat>("png");
+  const qualityRef = useRef(92);
 
   useUnmount(() => {
     if (estimateTimer.current !== null) window.clearTimeout(estimateTimer.current);
@@ -344,13 +356,74 @@ function Editor({
     }, 350);
   }
 
-  const [attachRoot] = useState(() => (node: HTMLDivElement | null) => {
-    if (!node || estimateStarted.current) return;
-    estimateStarted.current = true;
-    scheduleEstimate(initialDoc(source), "png", 92);
+  function applyToolDoc(nextDoc: PhotoDoc): void {
+    docRef.current = nextDoc;
+    setHistory((current) => commitDoc(current, nextDoc));
+    setSelected((current) =>
+      current !== null && nextDoc.layers.some((layer) => layer.id === current) ? current : null,
+    );
+    setError(null);
+    onClearLoadError();
+    scheduleEstimate(nextDoc, formatRef.current, qualityRef.current);
+  }
+
+  function runToolOperations(operations: JsonValue): PhotoStateSummary {
+    const current = docRef.current;
+    if (!current) throw new Error("No photo is open.");
+    const parsed = parseOperations(operations);
+    const next = applyOperations(current, parsed);
+    applyToolDoc(next);
+    return getState(next);
+  }
+
+  async function exportForTools(
+    formatChoice: ExportFormat,
+    qualityChoice: number,
+  ): Promise<PhotoExportSummary> {
+    const current = docRef.current;
+    if (!current) throw new Error("No photo is open.");
+    const result = await exportPhoto(photo.bitmap, current, formatChoice, qualityChoice);
+    const name = exportName(photo.name, formatChoice);
+    downloadBlob(result.blob, name);
+    return {
+      name,
+      type: result.blob.type,
+      size: result.blob.size,
+      width: result.width,
+      height: result.height,
+      format: formatChoice,
+    };
+  }
+
+  const toolsController: PhotoEditorController = {
+    getState: () => {
+      const current = docRef.current;
+      if (!current) throw new Error("No photo is open.");
+      return getState(current);
+    },
+    runOperations: (operations) => runToolOperations(operations),
+    exportPhoto: (formatChoice, qualityChoice) => exportForTools(formatChoice, qualityChoice),
+  };
+
+  const [attachRoot] = useState(() => {
+    let detach: (() => void) | null = null;
+    return (node: HTMLDivElement | null) => {
+      if (!node) {
+        detach?.();
+        detach = null;
+        docRef.current = null;
+        return;
+      }
+      docRef.current = doc;
+      detach = registerPhotoEditorTools(toolsController);
+      if (estimateStarted.current) return;
+      estimateStarted.current = true;
+      scheduleEstimate(initialDoc(source), "png", 92);
+    };
   });
 
   function commit(nextDoc: PhotoDoc, announce?: string): void {
+    docRef.current = nextDoc;
     setHistory((current) => commitDoc(current, nextDoc));
     setSelected((current) =>
       current !== null && nextDoc.layers.some((layer) => layer.id === current) ? current : null,
@@ -366,6 +439,7 @@ function Editor({
   }
 
   function liveDoc(nextDoc: PhotoDoc): void {
+    docRef.current = nextDoc;
     const drag = dragRef.current;
     if (drag) {
       if (!drag.committed) {
@@ -389,6 +463,7 @@ function Editor({
   function undo(): void {
     if (!canUndo(history)) return;
     const next = undoDoc(history);
+    docRef.current = next.present;
     setHistory(next);
     setSaid(s.undone);
     if (selected !== null && !next.present.layers.some((layer) => layer.id === selected)) {
@@ -400,6 +475,7 @@ function Editor({
   function redo(): void {
     if (!canRedo(history)) return;
     const next = redoDoc(history);
+    docRef.current = next.present;
     setHistory(next);
     setSaid(s.redone);
     if (selected !== null && !next.present.layers.some((layer) => layer.id === selected)) {
@@ -409,7 +485,8 @@ function Editor({
   }
 
   function deleteLayer(id: number): void {
-    commit({ ...doc, layers: removeLayer(doc.layers, id) }, s.layerDeleted);
+    if (!doc.layers.some((layer) => layer.id === id)) return;
+    commit(applyCommand(doc, "delete_layer", { id }), s.layerDeleted);
     if (selected === id) setSelected(null);
   }
 
@@ -477,10 +554,8 @@ function Editor({
 
   function chooseCropAspect(aspect: CropAspect): void {
     setCropAspect(aspect);
-    const ratio = aspectRatioOf(aspect);
-    if (ratio === null) return;
-    const fitted = fitAspectCrop(orientedSize(source, doc.geometry), ratio);
-    commit({ ...doc, crop: fitted }, s.cropChanged);
+    if (aspect === "free") return;
+    commit(applyCommand(doc, "crop", { aspect }), s.cropChanged);
   }
 
   function resetCropAction(): void {
@@ -493,7 +568,7 @@ function Editor({
   }
 
   function resetFilterAction(): void {
-    commit({ ...doc, filter: "none" });
+    commit(applyCommand(doc, "apply_filter", { preset: "none" }));
   }
 
   function newPaintLayer(): void {
@@ -510,20 +585,26 @@ function Editor({
 
   function addTextLayer(): void {
     const id = nextLayerId(doc.layers);
-    const width = textWidth(textDraft.text, textDraft.size, textDraft.weight);
+    const text = textDraft.text.trim() === "" ? s.textPlaceholder : textDraft.text;
+    const width = textWidth(text, textDraft.size, textDraft.weight);
     const height = textHeight(textDraft.size);
-    const layer: TextLayer = {
-      id,
-      kind: "text",
-      visible: true,
-      text: textDraft.text.trim() === "" ? s.textPlaceholder : textDraft.text,
-      x: clamp(Math.round((logical.width - width) / 2), 0, Math.max(0, logical.width - width)),
-      y: clamp(Math.round((logical.height - height) / 2), 0, Math.max(0, logical.height - height)),
-      size: textDraft.size,
-      color: textDraft.color,
-      weight: textDraft.weight,
-    };
-    commit({ ...doc, layers: [...doc.layers, layer] }, s.textAdded);
+    const x =
+      clamp((logical.width - width) / 2, 0, Math.max(0, logical.width - width)) /
+      Math.max(1, logical.width);
+    const y =
+      clamp((logical.height - height) / 2, 0, Math.max(0, logical.height - height)) /
+      Math.max(1, logical.height);
+    commit(
+      applyCommand(doc, "add_text", {
+        text,
+        x,
+        y,
+        size: textDraft.size,
+        color: textDraft.color,
+        weight: textDraft.weight,
+      }),
+      s.textAdded,
+    );
     setSelected(id);
   }
 
@@ -533,11 +614,13 @@ function Editor({
   }
 
   function chooseFormat(next: ExportFormat): void {
+    formatRef.current = next;
     setFormat(next);
     scheduleEstimate(doc, next, quality);
   }
 
   function chooseQuality(next: number): void {
+    qualityRef.current = next;
     setQuality(next);
     scheduleEstimate(doc, format, next);
   }

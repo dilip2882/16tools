@@ -196,4 +196,8 @@ export const s = defineStrings("image/photo-editor", {
   noDrawing: "This browser could not draw the photo.",
   exportFailed: "The photo could not be exported.",
   noPixels: "That file has no picture pixels to edit.",
+
+  operationsLabel: "Operations (JSON)",
+  operationsHelp: (commands: string) =>
+    `JSON string containing an ordered array of {command, args} objects, max 30, applied in order. Example: [{"command":"set_adjustment","args":{"adjustment":"exposure","value":20}},{"command":"crop","args":{"aspect":"1:1"}}]. Commands: ${commands}`,
 });
