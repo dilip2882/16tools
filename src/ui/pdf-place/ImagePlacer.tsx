@@ -78,6 +78,7 @@ export function ImagePlacer(props: ImagePlacerProps) {
       minSize={props.minSize}
       renderPreview={props.renderPreview}
       renderOverlay={props.renderOverlay}
+      renderInteractive={props.renderInteractive}
       previewLabel={props.previewLabel}
       disabled={props.disabled}
       className={props.className}

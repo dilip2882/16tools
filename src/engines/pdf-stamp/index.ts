@@ -18,7 +18,6 @@ import type { RasterText, Rgb, StampFont, StampStyle, TextRasterizer } from './t
 
 export { canvasTextRasterizer } from './raster';
 export type { RasterText, Rgb, StampFont, StampStyle, TextRasterizer } from './types';
-
 export const STAMP_POSITIONS = [
   'top-left',
   'top-center',
@@ -157,6 +156,12 @@ export function toPageSpace(
   }
 }
 
+/** Horizontal and vertical shares (0 to 1) of the room the page leaves around the text box. */
+export interface StampShare {
+  x: number;
+  y: number;
+}
+
 export type Stamp = StampStyle & {
   /** Zero-based page index. */
   index: number;
@@ -164,6 +169,8 @@ export type Stamp = StampStyle & {
   position: StampPosition;
   /** Distance from the named edges, in points. */
   margin: number;
+  /** Free placement from the displayed page's bottom-left; takes precedence over position and margin. */
+  at?: StampShare;
 };
 
 export interface StampResult {
@@ -176,6 +183,11 @@ export interface StampResult {
 function checkStyle(stamp: Stamp): void {
   if (!(stamp.size >= MIN_SIZE && stamp.size <= MAX_SIZE)) throw new ToolError(s.badSize);
   if (!(stamp.margin >= 0 && stamp.margin <= MAX_MARGIN)) throw new ToolError(s.badMargin);
+}
+
+function share(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(1, Math.max(0, value));
 }
 
 /** Puts the page's existing content inside q … Q, so a stamp starts from a clean state. */
@@ -282,12 +294,15 @@ export async function stampPages(
 
     const crop = page.getCropBox();
     const box: PageBox = { ...crop, rotation: page.getRotation().angle };
-    const { u, v } = anchorBox(
-      displaySize(box),
-      { width, height: ascent + descent },
-      stamp.position,
-      stamp.margin,
-    );
+    const pageSize = displaySize(box);
+    const boxSize = { width, height: ascent + descent };
+    const slot = stamp.at
+      ? {
+          u: share(stamp.at.x) * Math.max(0, pageSize.width - boxSize.width),
+          v: share(stamp.at.y) * Math.max(0, pageSize.height - boxSize.height),
+        }
+      : anchorBox(pageSize, boxSize, stamp.position, stamp.margin);
+    const { u, v } = slot;
 
     if (!isolated.has(page)) {
       await isolateContent(document, page);

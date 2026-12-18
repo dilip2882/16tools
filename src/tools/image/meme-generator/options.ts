@@ -1,12 +1,74 @@
-import { field, type Fields, type FieldValues } from '@/lib/fields';
+import { field, type Fields, type FieldValue, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
+export type MemeSlot = 'top' | 'middle' | 'bottom';
+
 const box = { multiline: true, maxLength: 500 } as const;
+const isSlot = (slot: MemeSlot) => (values: Record<string, FieldValue>) => values.slot === slot;
 
 export const fields = {
   top: field.text(s.top, s.defaultTop, box),
   bottom: field.text(s.bottom, s.defaultBottom, box),
   middle: field.text(s.middle, '', { ...box, help: s.middleHelp }),
+  slot: field.segmented(
+    s.slot,
+    { top: s.topBox, middle: s.middleBox, bottom: s.bottomBox },
+    'top',
+  ),
+  topX: field.slider(
+    s.across,
+    50,
+    { min: 0, max: 100, step: 1, unit: s.percent },
+    { help: s.acrossHelp, when: isSlot('top') },
+  ),
+  topY: field.slider(
+    s.down,
+    0,
+    { min: 0, max: 100, step: 1, unit: s.percent },
+    { help: s.downHelp, when: isSlot('top') },
+  ),
+  topSize: field.slider(
+    s.textSize,
+    0,
+    { min: 0, max: 30, step: 0.5, unit: s.percent },
+    { help: s.textSizeHelp, when: isSlot('top') },
+  ),
+  middleX: field.slider(
+    s.across,
+    50,
+    { min: 0, max: 100, step: 1, unit: s.percent },
+    { help: s.acrossHelp, when: isSlot('middle') },
+  ),
+  middleY: field.slider(
+    s.down,
+    50,
+    { min: 0, max: 100, step: 1, unit: s.percent },
+    { help: s.downHelp, when: isSlot('middle') },
+  ),
+  middleSize: field.slider(
+    s.textSize,
+    0,
+    { min: 0, max: 30, step: 0.5, unit: s.percent },
+    { help: s.textSizeHelp, when: isSlot('middle') },
+  ),
+  bottomX: field.slider(
+    s.across,
+    50,
+    { min: 0, max: 100, step: 1, unit: s.percent },
+    { help: s.acrossHelp, when: isSlot('bottom') },
+  ),
+  bottomY: field.slider(
+    s.down,
+    100,
+    { min: 0, max: 100, step: 1, unit: s.percent },
+    { help: s.downHelp, when: isSlot('bottom') },
+  ),
+  bottomSize: field.slider(
+    s.textSize,
+    0,
+    { min: 0, max: 30, step: 0.5, unit: s.percent },
+    { help: s.textSizeHelp, when: isSlot('bottom') },
+  ),
   font: field.select(
     s.font,
     {

@@ -43,4 +43,20 @@ export const s = defineStrings('pdf/pdf-header-footer', {
   nothingToAdd: 'All six header and footer boxes are empty.',
   nothingToAddHelp: 'Type some text, or a placeholder such as {page}, into at least one box.',
   suffix: 'header-footer',
+  textTitle: 'Header and footer text',
+  optionsTitle: 'Header and footer settings',
+  placementHint:
+    'Click a header or footer slot on the page to edit its text. Drag an accent line, or use its arrow keys, to change the distance from the edge.',
+  opening: 'Opening the PDF…',
+  lockedPdf: 'This PDF is password protected. Remove its password first.',
+  editSlot: (label: string) => `Edit ${label}`,
+  marginHandle: (edge: string, mm: number) =>
+    `${edge} distance from the edge: ${mm} mm. Drag, or use the arrow keys.`,
+  headerEdge: 'Header',
+  footerEdge: 'Footer',
+  done: (files: number, pages: number) =>
+    `Added headers to ${pluralize(files, 'file')} (${pluralize(pages, 'page')})`,
+  remove: 'Remove',
+  removeFile: (name: string) => `Remove ${name}`,
+  fileCount: (count: number) => pluralize(count, 'PDF'),
 });

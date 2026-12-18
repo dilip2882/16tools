@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { graphemes, type Measure } from '@/engines/image-text-layer';
 import { defaultValues } from '@/lib/fields';
-import { LINE_HEIGHT, memeStyle, planMeme, prepare } from './logic';
+import {
+  LINE_HEIGHT,
+  memeStyle,
+  placementForSlot,
+  planMeme,
+  prepare,
+  resizedSlot,
+  slotChanges,
+  slotRect,
+} from './logic';
 import { fields, type Options } from './options';
 
 const half: Measure = (text, size) => graphemes(text).length * size * 0.5;
@@ -73,6 +82,57 @@ describe('planMeme', () => {
     const started = performance.now();
     planMeme(photo, { ...base, top: 'x'.repeat(500), bottom: 'y '.repeat(250) }, half);
     expect(performance.now() - started).toBeLessThan(1000);
+  });
+});
+
+describe('custom placement', () => {
+  it('places a box by its Across and Down shares of the room inside the margin', () => {
+    const [top] = planMeme(photo, { ...base, top: 'hi', margin: 2, topX: 0, topY: 0 }, half);
+    if (!top) throw new Error('no top box');
+    expect(slotRect(top)).toEqual({ x: 20, y: 20, width: 120, height: 132 });
+    const bottom = planMeme(
+      photo,
+      { ...base, bottom: 'yo', margin: 2, bottomX: 100, bottomY: 100 },
+      half,
+    ).find((box) => box.slot === 'bottom');
+    if (!bottom) throw new Error('no bottom box');
+    const rect = slotRect(bottom);
+    expect(rect.x + rect.width).toBeCloseTo(980, 9);
+    expect(rect.y + rect.height).toBeCloseTo(980, 9);
+  });
+
+  it('rescales the font size and keeps the dragged corner anchored', () => {
+    const options = { ...base, top: 'hi', margin: 2 };
+    const [before] = planMeme(photo, options, half);
+    if (!before) throw new Error('no top box');
+    const current = slotRect(before);
+    const next = {
+      x: current.x,
+      y: current.y,
+      width: current.width * 1.5,
+      height: current.height * 1.5,
+    };
+    const sizing = resizedSlot(photo, options, half, 'top', current, next);
+    expect(sizing.size).toBe(18);
+    const resizedOptions: Options = { ...options, ...slotChanges('top', sizing) };
+    const [after] = planMeme(photo, resizedOptions, half);
+    if (!after) throw new Error('no resized box');
+    expect(after.block.fontSize).toBe(180);
+    const rect = slotRect(after);
+    expect(rect.x).toBeCloseTo(current.x, 3);
+    expect(rect.y).toBeCloseTo(current.y, 6);
+  });
+
+  it('recovers the shares of a moved block', () => {
+    const options = { ...base, top: 'hi', margin: 2 };
+    const [box] = planMeme(photo, options, half);
+    if (!box) throw new Error('no top box');
+    const point = placementForSlot(photo, options, box.block, { x: 120, y: 300 });
+    const movedOptions = { ...options, ...slotChanges('top', { x: point.x, y: point.y, size: 0 }) };
+    const [moved] = planMeme(photo, movedOptions, half);
+    if (!moved) throw new Error('no moved box');
+    expect(slotRect(moved).x).toBeCloseTo(120, 6);
+    expect(slotRect(moved).y).toBeCloseTo(300, 6);
   });
 });
 

@@ -41,6 +41,12 @@ export interface StagePreviewContext {
   scale: number;
 }
 
+export interface StageLayerContext {
+  shown: Size;
+  /** CSS pixels per content unit. */
+  scale: number;
+}
+
 export interface PlacementChange {
   source: "drag" | "resize" | "nudge";
   spec: AnchorSpec;
@@ -80,6 +86,8 @@ export interface PlacementStageProps {
   minSize?: Partial<Size>;
   renderPreview?: (context: StagePreviewContext) => ReactNode;
   renderOverlay?: (context: { shown: Size; scale: number }) => ReactNode;
+  /** Interactive content over the paper, under the placement box; children opt into pointer events. */
+  renderInteractive?: (context: StageLayerContext) => ReactNode;
   previewLabel?: string;
   disabled?: boolean;
   className?: string;
@@ -412,6 +420,11 @@ export function PlacementStage(props: PlacementStageProps) {
                 </div>
               ) : null}
             </div>
+            {props.renderInteractive ? (
+              <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-sm">
+                {props.renderInteractive({ shown, scale })}
+              </div>
+            ) : null}
             {drawn && rect ? (
               <>
                 {guides?.x !== null && guides?.x !== undefined ? (

@@ -13,7 +13,7 @@ import { ToolError } from '@/lib/errors';
 import type { Options } from './options';
 import { s } from './strings';
 
-const SLOTS = [
+export const SLOTS = [
   ['headerLeft', 'top-left'],
   ['headerCenter', 'top-center'],
   ['headerRight', 'top-right'],
@@ -21,6 +21,8 @@ const SLOTS = [
   ['footerCenter', 'bottom-center'],
   ['footerRight', 'bottom-right'],
 ] as const satisfies readonly (readonly [keyof Options, Anchor])[];
+
+export type SlotKey = (typeof SLOTS)[number][0];
 
 /** The zero-based pages that get a header and footer, in page order. */
 export function pagesToStamp(options: Options, pageCount: number): number[] {

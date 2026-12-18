@@ -13,7 +13,12 @@ import {
   type Rect,
   type Size,
 } from "./geometry";
-import { PlacementStage, type PlacementChange, type StagePreviewContext } from "./PlacementStage";
+import {
+  PlacementStage,
+  type PlacementChange,
+  type StageLayerContext,
+  type StagePreviewContext,
+} from "./PlacementStage";
 import { s } from "./strings";
 
 export interface PageInfo {
@@ -50,6 +55,7 @@ export interface PagePlacerProps {
   minSize?: Partial<Size>;
   renderPreview?: (context: PreviewContext) => ReactNode;
   renderOverlay?: (context: { shown: Size; scale: number }) => ReactNode;
+  renderInteractive?: (context: StageLayerContext) => ReactNode;
   previewLabel?: string;
   disabled?: boolean;
   className?: string;
@@ -269,6 +275,7 @@ export function PagePlacer(props: PagePlacerProps) {
       minSize={props.minSize}
       renderPreview={props.renderPreview}
       renderOverlay={props.renderOverlay}
+      renderInteractive={props.renderInteractive}
       previewLabel={props.previewLabel}
       disabled={props.disabled}
       className={props.className}

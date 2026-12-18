@@ -7,8 +7,56 @@ import {
   type TextRasterizer,
 } from '@/engines/pdf-stamp';
 import { ToolError } from '@/lib/errors';
+import { clamp } from '@/lib/format';
+import { anchorToRect, type Rect, type Size } from '@/ui/pdf-place';
 import type { Options } from './options';
 import { s } from './strings';
+
+export const PRESET_POSITIONS = [
+  'top-left',
+  'top-center',
+  'top-right',
+  'bottom-left',
+  'bottom-center',
+  'bottom-right',
+] as const;
+
+export type PresetPosition = (typeof PRESET_POSITIONS)[number];
+
+export function isPresetPosition(value: string): value is PresetPosition {
+  return PRESET_POSITIONS.some((position) => position === value);
+}
+
+function share(value: number): number {
+  return Number.isFinite(value) ? clamp(value, 0, 100) : 50;
+}
+
+/** The stage box of a label on a displayed page, from either a preset or custom shares. */
+export function placementRect(shown: Size, box: Size, options: Options): Rect {
+  if (options.position === 'custom') {
+    const roomX = Math.max(0, shown.width - box.width);
+    const roomY = Math.max(0, shown.height - box.height);
+    return {
+      x: (roomX * share(options.x)) / 100,
+      y: (roomY * share(options.y)) / 100,
+      width: box.width,
+      height: box.height,
+    };
+  }
+  return anchorToRect(shown, box, options.position, mmToPt(options.margin));
+}
+
+export interface PlacementShares { x: number; y: number }
+
+/** The Across and Up shares that put a stage rect at its place. */
+export function placementShares(rect: Rect, shown: Size): PlacementShares {
+  const roomX = shown.width - rect.width;
+  const roomY = shown.height - rect.height;
+  return {
+    x: roomX > 0 ? share((rect.x / roomX) * 100) : 50,
+    y: roomY > 0 ? share((rect.y / roomY) * 100) : 50,
+  };
+}
 
 /** "CASE-" + 101 padded to 6 digits + "" -> "CASE-000101". */
 export function batesLabel(options: Pick<Options, 'prefix' | 'digits' | 'suffix'>, value: number) {
@@ -36,18 +84,25 @@ export function planBates(pageCounts: readonly number[], options: Options): File
 
   const color = parseHexColor(options.color);
   const margin = mmToPt(options.margin);
+  const free =
+    options.position === 'custom' ? { x: share(options.x) / 100, y: share(options.y) / 100 } : null;
+  const position = options.position === 'custom' ? 'bottom-right' : options.position;
   let next = start;
   return pageCounts.map((count) => {
     const first = next;
-    const stamps = Array.from({ length: count }, (_, index) => ({
-      index,
-      text: batesLabel(options, first + index),
-      position: options.position,
-      margin,
-      size: options.size,
-      font: options.font,
-      color,
-    }));
+    const stamps = Array.from({ length: count }, (_, index) => {
+      const stamp: Stamp = {
+        index,
+        text: batesLabel(options, first + index),
+        position,
+        margin,
+        size: options.size,
+        font: options.font,
+        color,
+      };
+      if (free) stamp.at = free;
+      return stamp;
+    });
     next += count;
     return { first, last: next - 1, stamps };
   });

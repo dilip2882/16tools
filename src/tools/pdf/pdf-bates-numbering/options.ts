@@ -16,13 +16,32 @@ export const fields = {
       'top-right': s.topRight,
       'top-center': s.topCenter,
       'top-left': s.topLeft,
+      custom: s.custom,
     },
     'bottom-right',
+  ),
+  x: field.slider(
+    s.across,
+    50,
+    { min: 0, max: 100, step: 1, unit: s.percent },
+    { help: s.acrossHelp, when: (values) => values.position === 'custom' },
+  ),
+  y: field.slider(
+    s.up,
+    50,
+    { min: 0, max: 100, step: 1, unit: s.percent },
+    { help: s.upHelp, when: (values) => values.position === 'custom' },
   ),
   size: field.number(s.size, 10, { min: 6, max: 48, step: 1, unit: s.pt }),
   font: field.segmented(s.font, { sans: s.sans, serif: s.serif, mono: s.mono }, 'sans'),
   color: field.color(s.color, '#000000'),
-  margin: field.number(s.margin, 8, { min: 0, max: 100, step: 1, unit: s.mm }),
+  margin: field.number(s.margin, 8, {
+    min: 0,
+    max: 100,
+    step: 1,
+    unit: s.mm,
+    when: (values) => values.position !== 'custom',
+  }),
 } satisfies Fields;
 
 export type Options = FieldValues<typeof fields>;

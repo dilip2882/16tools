@@ -1,6 +1,14 @@
-import { PDFArray, PDFDocument, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
+import { PDFArray, PDFDocument, PDFRawStream, StandardFonts, decodePDFRawStream } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { batesLabel, batesNumber, countPages, outputName, planBates } from './logic';
+import {
+  batesLabel,
+  batesNumber,
+  countPages,
+  outputName,
+  planBates,
+  placementRect,
+  placementShares,
+} from './logic';
 import meta from './meta';
 import type { Options } from './options';
 
@@ -11,6 +19,8 @@ const defaults: Options = {
   digits: 6,
   suffix: '',
   position: 'bottom-right',
+  x: 50,
+  y: 50,
   size: 10,
   font: 'sans',
   color: '#000000',
@@ -40,6 +50,26 @@ async function stamped(data: Uint8Array): Promise<string[]> {
     const all = [...text.matchAll(/<([0-9A-F]*)> Tj/g)];
     return Buffer.from(all.at(-1)?.[1] ?? '', 'hex').toString('latin1');
   });
+}
+
+/** The baseline origin of the last text matrix drawn on the first page. */
+async function lastTextOrigin(data: Uint8Array): Promise<{ x: number; y: number }> {
+  const pdf = await PDFDocument.load(data);
+  const page = pdf.getPages()[0];
+  if (!page) throw new Error('The PDF has no pages.');
+  const contents = page.node.Contents();
+  const streams = contents instanceof PDFArray ? contents.asArray() : [];
+  const text = streams
+    .map((ref) => pdf.context.lookup(ref))
+    .map((stream) =>
+      stream instanceof PDFRawStream
+        ? Buffer.from(decodePDFRawStream(stream).decode()).toString('latin1')
+        : '',
+    )
+    .join('\n');
+  const match = [...text.matchAll(/1 0 0 1 (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) Tm/g)].at(-1);
+  if (!match) throw new Error('The PDF has no text matrix.');
+  return { x: Number(match[1] ?? ''), y: Number(match[2] ?? '') };
 }
 
 describe('batesLabel', () => {
@@ -86,6 +116,14 @@ describe('planBates', () => {
     );
   });
 
+  it('switches to a custom position from shares of the page', () => {
+    const [plan] = planBates([1], { ...defaults, position: 'custom', x: 25, y: 75 });
+    expect(plan?.stamps[0]).toMatchObject({
+      position: 'bottom-right',
+      at: { x: 0.25, y: 0.75 },
+    });
+  });
+
   it('checks the first number and the digits', () => {
     expect(() => planBates([1], { ...defaults, start: -1 })).toThrow(
       'The first number must be a whole number from 0 to 999999999.',
@@ -115,7 +153,49 @@ describe('outputName', () => {
   });
 });
 
+describe('placement', () => {
+  const shown = { width: 612, height: 792 };
+  const box = { width: 100, height: 12 };
+
+  it('places presets at the margin and custom positions by share of the room', () => {
+    expect(placementRect(shown, box, { ...defaults, position: 'bottom-left', margin: 25.4 })).toEqual({
+      x: 72,
+      y: 72,
+      width: 100,
+      height: 12,
+    });
+    const rect = placementRect(shown, box, { ...defaults, position: 'custom', x: 25, y: 75 });
+    expect(rect).toEqual({ x: (612 - 100) * 0.25, y: (792 - 12) * 0.75, width: 100, height: 12 });
+    expect(placementShares(rect, shown)).toEqual({ x: 25, y: 75 });
+  });
+});
+
 describe('batesNumber', () => {
+  it('draws a custom label where the box on the page was', async () => {
+    const options: Options = {
+      ...defaults,
+      prefix: 'B-',
+      start: 7,
+      digits: 4,
+      position: 'custom',
+      x: 25,
+      y: 75,
+    };
+    const [output] = await batesNumber(
+      [{ name: 'a.pdf', data: await makePdf(1) }],
+      options,
+    );
+    const origin = await lastTextOrigin(output?.data ?? new Uint8Array());
+    const probe = await PDFDocument.create();
+    const font = await probe.embedFont(StandardFonts.Helvetica);
+    const text = 'B-0007';
+    const width = font.widthOfTextAtSize(text, 10);
+    const ascent = font.heightAtSize(10, { descender: false });
+    const descent = font.heightAtSize(10) - ascent;
+    expect(origin.x).toBeCloseTo((612 - width) * 0.25, 3);
+    expect(origin.y).toBeCloseTo((792 - (ascent + descent)) * 0.75 + descent, 3);
+  });
+
   it('stamps every page of every file in sequence', async () => {
     const outputs = await batesNumber(
       [

@@ -5701,11 +5701,12 @@
  },
  "meme-generator": {
   "description": "Turn any picture into a meme with bold outlined top and bottom text that sizes itself to fit, plus an optional middle line.",
-  "intro": "Choose a picture of your own, type the top and bottom lines, and the text is set in heavy capitals with a dark outline, as large as it can be while still fitting its box. Long lines wrap and shrink on their own, so you never have to nudge a font size.\n\nAdd a middle line if the joke needs one, switch off capitals, choose another font or text color, or change how much of the picture each line may take. No templates are bundled: the picture is always yours. Save as JPEG, PNG or WebP at the full size of the original.",
+  "intro": "Choose a picture of your own, type the top and bottom lines, and the text is set in heavy capitals with a dark outline, as large as it can be while still fitting its box. Long lines wrap and shrink on their own, and you can drag each text box or resize it on the picture. Add a middle line if the joke needs one, switch off capitals, choose another font or text color, or change how much of the picture each line may take. No templates are bundled: the picture is always yours. Save as JPEG, PNG or WebP at the full size of the original.",
   "howItWorks": [
    "Your picture is decoded by your browser and drawn at its full size on a canvas; nothing is uploaded.",
    "Each line of text gets a box the width of the picture, inside the margin, and as tall as the Box height you set.",
    "The text is tried at every size up to the largest you allow, wrapping between words, and the biggest size that fits the box is kept.",
+   "Drag a text box on the picture to move it, or drag its corner to change its text size; the Across, Down and Text size fields follow as you go.",
    "The outline is drawn outside the letters and the fill on top, then the canvas is saved in the format you choose."
   ],
   "faq": [
@@ -5723,7 +5724,7 @@
    },
    {
     "q": "Can I move the text or add more boxes?",
-    "a": "There are three fixed boxes: top, middle and bottom. For text placed anywhere on a picture, use the add text to image tool."
+    "a": "Yes. Pick a box in the Box to place control or click it on the picture, then drag it to move it or drag its corner to change its text size. There are three boxes: top, middle and bottom. For more separate text blocks, use the add text to image tool."
    },
    {
     "q": "Is anything uploaded?",
