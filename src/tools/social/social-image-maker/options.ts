@@ -7,7 +7,7 @@ function sizeOption(id: FixedSizeId): string {
   return s.sizeOption(size.label, size.width, size.height);
 }
 
-const sizeOptions: Record<SizeId, string> = {
+export const sizeOptions: Record<SizeId, string> = {
   'instagram-square': sizeOption('instagram-square'),
   'instagram-portrait': sizeOption('instagram-portrait'),
   'instagram-story': sizeOption('instagram-story'),
@@ -82,6 +82,7 @@ export const fields = {
   ),
   logoSize: field.slider(s.logoSize, 14, { min: 5, max: 40, step: 1, unit: '%' }),
   guides: field.toggle(s.showGuides, true, { help: s.showGuidesHelp }),
+  doc: field.text(s.document, '', { maxLength: 60000 }),
 } satisfies Fields;
 
 export type Options = FieldValues<typeof fields>;

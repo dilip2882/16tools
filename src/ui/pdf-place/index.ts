@@ -12,6 +12,7 @@ export type { PlaceLayoutProps } from "./PlaceLayout";
 export { PlacementStage } from "./PlacementStage";
 export type {
   PlacementStageProps,
+  StageItem,
   StageLayerContext,
   StagePreviewContext,
 } from "./PlacementStage";
