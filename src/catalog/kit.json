@@ -1994,7 +1994,7 @@
   "slug": "circle-crop",
   "category": "image",
   "title": "Circle Crop",
-  "description": "Crop a photo to a circle with zoom and position sliders and save it as a transparent PNG for a profile picture.",
+  "description": "Crop a photo to a circle by dragging and resizing a square over it, and save it as a transparent PNG for a profile picture.",
   "keywords": [
    "avatar",
    "profile picture",
@@ -2069,7 +2069,7 @@
   "slug": "image-cropper",
   "category": "image",
   "title": "Crop Image",
-  "description": "Crop a picture by dragging a box over it, free or locked to 1:1, 4:3, 16:9 and more, with exact pixel fields, rotate, flip and PNG, JPEG or WebP output.",
+  "description": "Crop a picture by dragging a box over it, free or locked to 1:1, 4:3, 16:9 or custom, with exact pixel fields, rotate, flip and PNG, JPEG or WebP output.",
   "keywords": [
    "image cropper",
    "photo cropper",
@@ -2082,6 +2082,7 @@
    "crop screenshot",
    "crop heic",
    "aspect ratio crop",
+   "custom aspect ratio",
    "free crop",
    "rule of thirds",
    "crop jpg",

@@ -12,12 +12,25 @@ export const fields = {
       '16:9': s.ratio(16, 9),
       '4:5': s.ratio(4, 5),
       '9:16': s.ratio(9, 16),
+      custom: s.custom,
     },
     'free',
   ),
   // Turns a locked shape on its side: 4:3 becomes 3:4. Nothing to turn while free or square.
   swapped: field.toggle(s.swapped, false, {
     when: (v) => v.aspect !== 'free' && v.aspect !== '1:1',
+  }),
+  ratioWidth: field.number(s.ratioWidth, 4, {
+    min: 0.01,
+    max: 10_000,
+    step: 0.01,
+    when: (v) => v.aspect === 'custom',
+  }),
+  ratioHeight: field.number(s.ratioHeight, 3, {
+    min: 0.01,
+    max: 10_000,
+    step: 0.01,
+    when: (v) => v.aspect === 'custom',
   }),
   format: field.select(
     s.saveAs,

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { croppedName, cropRect, describeSource, ratioOf } from './logic';
+import {
+  croppedName,
+  cropRect,
+  cropRectOrNull,
+  describeSource,
+  focusOfRect,
+  ratioFor,
+  ratioOf,
+  thumbBox,
+} from './logic';
 
 const base = { ratioWidth: 1.91, ratioHeight: 1 };
 
@@ -28,6 +37,15 @@ describe('ratioOf', () => {
         'Enter a ratio with both sides greater than 0.',
       );
     }
+  });
+});
+
+describe('ratioFor', () => {
+  it('returns the ratio when usable and the reason when not', () => {
+    expect(ratioFor({ ...base, ratio: '16:9' })).toEqual({ ratio: 16 / 9, error: null });
+    const bad = ratioFor({ ratio: 'custom', ratioWidth: 0, ratioHeight: 1 });
+    expect(bad.ratio).toBeNull();
+    expect(bad.error?.message).toBe('Enter a ratio with both sides greater than 0.');
   });
 });
 
@@ -131,6 +149,69 @@ describe('cropRect', () => {
     expect(() => cropRect({ width: 10, height: 10 }, 0)).toThrow(
       'Enter a ratio with both sides greater than 0.',
     );
+  });
+});
+
+describe('focusOfRect', () => {
+  it('reads the centre of the crop as a share of the picture', () => {
+    const size = { width: 4000, height: 3000 };
+    expect(focusOfRect(cropRect(size, 1, 50, 50), size)).toEqual({ x: 50, y: 50 });
+    expect(focusOfRect({ x: 0, y: 0, width: 3000, height: 3000 }, size)).toEqual({ x: 37.5, y: 50 });
+    expect(focusOfRect({ x: 1000, y: 0, width: 3000, height: 3000 }, size)).toEqual({
+      x: 62.5,
+      y: 50,
+    });
+  });
+
+  it('round-trips a crop: the focus it gives back places the box where it was', () => {
+    const size = { width: 3000, height: 4000 };
+    const rect = cropRect(size, 16 / 9, 50, 75);
+    const focus = focusOfRect(rect, { width: 3000, height: 4000 });
+    expect(cropRect(size, 16 / 9, focus.x, focus.y)).toEqual(rect);
+  });
+
+  it('rounds to one decimal place and clamps to 0–100', () => {
+    expect(focusOfRect({ x: -100, y: -100, width: 100, height: 100 }, { width: 1000, height: 1000 })).toEqual(
+      { x: 0, y: 0 },
+    );
+    expect(
+      focusOfRect({ x: 900, y: 900, width: 500, height: 500 }, { width: 1000, height: 1000 }),
+    ).toEqual({ x: 100, y: 100 });
+    expect(focusOfRect({ x: 0, y: 0, width: 1, height: 1 }, { width: 300, height: 0 })).toEqual({
+      x: 50,
+      y: 50,
+    });
+    expect(focusOfRect({ x: 25, y: 25, width: 10, height: 10 }, { width: 300, height: 300 })).toEqual(
+      { x: 10, y: 10 },
+    );
+  });
+});
+
+describe('thumbBox', () => {
+  it('fits the ratio inside 112 × 72', () => {
+    expect(thumbBox(1)).toEqual({ width: 72, height: 72 });
+    expect(thumbBox(16 / 9)).toEqual({ width: 112, height: 63 });
+    expect(thumbBox(9 / 16)).toEqual({ width: 41, height: 72 });
+  });
+
+  it('falls back to a square for a missing ratio and never goes under 16 px', () => {
+    expect(thumbBox(0)).toEqual({ width: 72, height: 72 });
+    expect(thumbBox(Number.NaN)).toEqual({ width: 72, height: 72 });
+    expect(thumbBox(50).height).toBe(16);
+    expect(thumbBox(0.01).width).toBe(16);
+  });
+});
+
+describe('cropRectOrNull', () => {
+  it('returns the crop when it works and null for a broken or extreme ratio', () => {
+    expect(cropRectOrNull({ width: 400, height: 300 }, 1, 50, 50)).toEqual({
+      x: 50,
+      y: 0,
+      width: 300,
+      height: 300,
+    });
+    expect(cropRectOrNull({ width: 10, height: 10 }, 0)).toBeNull();
+    expect(cropRectOrNull({ width: 2, height: 2 }, 10)).toBeNull();
   });
 });
 

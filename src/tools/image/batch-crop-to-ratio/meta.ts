@@ -7,7 +7,7 @@ export default defineTool({
   description:
     'Crop many images to one aspect ratio, such as 1:1, 4:5 or 16:9, around the centre or a point you choose.',
   intro:
-    'Make a set of pictures share the same shape without stretching any of them: square for a product grid, 4:5 for a portrait post, 16:9 for slides or video thumbnails, or any ratio you type. Each picture is cut to the largest area of that shape it holds, so one side always keeps its full length and nothing is enlarged.\n\nBy default the crop is centred. Move the focus across or down to keep the left, right, top or bottom instead, for example to keep heads in portraits shot with space above them. The same focus applies to every picture in the batch.',
+    'Make a set of pictures share the same shape without stretching any of them: square for a product grid, 4:5 for a portrait post, 16:9 for slides or video thumbnails, or any ratio you type. Each picture is cut to the largest area of that shape it holds, so one side always keeps its full length and nothing is enlarged.\n\nThe first picture opens on a stage with the crop box on it. Drag the box to choose which part is kept, for example to keep heads in portraits shot with space above them, and a strip of thumbnails shows how every picture in the batch will be cropped. The same focus applies to every picture.',
   keywords: [
     'crop multiple images',
     'bulk crop photos',
@@ -29,6 +29,7 @@ export default defineTool({
   howItWorks: [
     'Each image is decoded in your browser and turned upright according to its camera orientation tag.',
     'The largest rectangle of the chosen ratio that fits inside it is worked out in whole pixels, then slid so the focus point sits as near its middle as the edges allow.',
+    'Dragging the crop box on the first picture sets that focus point; the thumbnail strip re-crops every picture in the batch as you drag.',
     'That rectangle is cut out and saved in the original format where the browser writes it (GIF, BMP, HEIC and TIFF become PNG), named with "-cropped" added.',
   ],
   faq: [
@@ -38,7 +39,7 @@ export default defineTool({
     },
     {
       q: 'Can I pick a different crop position for each picture?',
-      a: 'Not here: one focus point applies to the whole batch, which suits sets shot the same way. For a picture that needs its own framing, crop it on its own and leave it out of the batch.',
+      a: 'Not here: one focus point applies to the whole batch, which suits sets shot the same way. Drag the crop box on the first picture to position it, or type the across and down values, and every thumbnail updates. For a picture that needs its own framing, crop it on its own and leave it out of the batch.',
     },
     {
       q: 'Why is the ratio a few pixels off on some pictures?',

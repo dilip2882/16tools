@@ -3482,10 +3482,11 @@
  },
  "batch-crop-to-ratio": {
   "description": "Crop many images to one aspect ratio, such as 1:1, 4:5 or 16:9, around the centre or a point you choose.",
-  "intro": "Make a set of pictures share the same shape without stretching any of them: square for a product grid, 4:5 for a portrait post, 16:9 for slides or video thumbnails, or any ratio you type. Each picture is cut to the largest area of that shape it holds, so one side always keeps its full length and nothing is enlarged.\n\nBy default the crop is centred. Move the focus across or down to keep the left, right, top or bottom instead, for example to keep heads in portraits shot with space above them. The same focus applies to every picture in the batch.",
+  "intro": "Make a set of pictures share the same shape without stretching any of them: square for a product grid, 4:5 for a portrait post, 16:9 for slides or video thumbnails, or any ratio you type. Each picture is cut to the largest area of that shape it holds, so one side always keeps its full length and nothing is enlarged.\n\nThe first picture opens on a stage with the crop box on it. Drag the box to choose which part is kept, for example to keep heads in portraits shot with space above them, and a strip of thumbnails shows how every picture in the batch will be cropped. The same focus applies to every picture.",
   "howItWorks": [
    "Each image is decoded in your browser and turned upright according to its camera orientation tag.",
    "The largest rectangle of the chosen ratio that fits inside it is worked out in whole pixels, then slid so the focus point sits as near its middle as the edges allow.",
+   "Dragging the crop box on the first picture sets that focus point; the thumbnail strip re-crops every picture in the batch as you drag.",
    "That rectangle is cut out and saved in the original format where the browser writes it (GIF, BMP, HEIC and TIFF become PNG), named with \"-cropped\" added."
   ],
   "faq": [
@@ -3495,7 +3496,7 @@
    },
    {
     "q": "Can I pick a different crop position for each picture?",
-    "a": "Not here: one focus point applies to the whole batch, which suits sets shot the same way. For a picture that needs its own framing, crop it on its own and leave it out of the batch."
+    "a": "Not here: one focus point applies to the whole batch, which suits sets shot the same way. Drag the crop box on the first picture to position it, or type the across and down values, and every thumbnail updates. For a picture that needs its own framing, crop it on its own and leave it out of the batch."
    },
    {
     "q": "Why is the ratio a few pixels off on some pictures?",
@@ -3826,17 +3827,17 @@
   }
  },
  "circle-crop": {
-  "description": "Crop a photo to a circle with zoom and position sliders and save it as a transparent PNG for a profile picture.",
-  "intro": "Profile pictures on most sites are shown as circles, and a square crop often cuts off a chin or an ear once the corners are rounded away. Choose a photo, zoom in, slide the circle left, right, up or down until the face sits where you want it, and the preview shows exactly what will be saved.\n\nEverything outside the circle is transparent, so the result sits cleanly on any background. Save it at full resolution or at a fixed diameter such as 512 or 256 pixels, with an optional coloured ring around the edge, as PNG or WebP.",
+  "description": "Crop a photo to a circle by dragging and resizing a square over it, and save it as a transparent PNG for a profile picture.",
+  "intro": "Profile pictures on most sites are shown as circles, and a square crop often cuts off a chin or an ear once the corners are rounded away. Choose a photo and a square appears over it with a circular mask preview. Drag the square to move the circle, pull a corner or side to resize it until the face sits where you want it, and the mask shows exactly what will be saved.\n\nEverything outside the circle is transparent, so the result sits cleanly on any background. Save it at full resolution or at a fixed diameter such as 512 or 256 pixels, with an optional coloured ring around the edge, as PNG or WebP.",
   "howItWorks": [
    "Your photo is decoded by the browser the right way up, applying the rotation a phone camera stored.",
-   "At 100% zoom the circle is as wide as the shorter side of the photo. Zooming in cuts a smaller square, and the position sliders move it from one edge of the photo to the other, so the circle is always full.",
+   "The crop square is kept in whole pixels of the photo and locked to 1:1, so pulling any corner or side resizes the circle evenly and dragging moves it without leaving the picture.",
    "The square is scaled to the chosen diameter and everything outside the circle is made transparent, with smooth edges."
   ],
   "faq": [
    {
     "q": "Can I drag the circle with the mouse?",
-    "a": "Not on this page: the circle is placed with the zoom and position sliders, which work the same with a keyboard, mouse or touch, and the preview updates as you move them."
+    "a": "Yes. Drag inside the square to move the circle over the photo, or pull a corner or side to resize it. The square can also be moved one pixel at a time with the arrow keys while it has focus, and its handles are larger on a touch screen."
    },
    {
     "q": "Why can I not save it as JPEG?",
@@ -3952,8 +3953,8 @@
   }
  },
  "image-cropper": {
-  "description": "Crop a picture by dragging a box over it, free or locked to 1:1, 4:3, 16:9 and more, with exact pixel fields, rotate, flip and PNG, JPEG or WebP output.",
-  "intro": "Open a picture and a box marks the part to keep. Drag inside it to move it, pull a corner or a side to resize it, or drag across the dimmed area to draw a new one. Lock the box to 1:1, 4:3, 3:2, 16:9, 4:5 or 9:16 and it holds that shape while you resize, with one button to turn a landscape shape into a portrait one. Thin lines split the box into thirds to help you place a subject.\n\nFor exact work, type the position and size in pixels, or focus the box and nudge it with the arrow keys. Rotate the picture by quarter turns or mirror it first if it is the wrong way round. The size of the result is shown as you go, and the crop is saved pixel for pixel, in the picture’s own format or as PNG, JPEG or WebP.",
+  "description": "Crop a picture by dragging a box over it, free or locked to 1:1, 4:3, 16:9 or custom, with exact pixel fields, rotate, flip and PNG, JPEG or WebP output.",
+  "intro": "Open a picture and a box marks the part to keep. Drag inside it to move it, pull a corner or a side to resize it, or drag across the dimmed area to draw a new one. Lock the box to 1:1, 4:3, 3:2, 16:9, 4:5 or 9:16, or type any custom ratio, and it holds that shape while you resize, with one button to turn a landscape shape into a portrait one. Thin lines split the box into thirds to help you place a subject.\n\nFor exact work, type the position and size in pixels, or focus the box and nudge it with the arrow keys. Rotate the picture by quarter turns or mirror it first if it is the wrong way round. The size of the result is shown as you go, and the crop is saved pixel for pixel, in the picture’s own format or as PNG, JPEG or WebP.",
   "howItWorks": [
    "The picture is decoded in your browser, the right way up according to the rotation a camera stored. HEIC and HEIF photos open in every browser, through a decoder that is fetched from this site the first time one is opened.",
    "The box is kept in whole pixels of the picture, not of the screen, so what you drag, what the number fields say and what is saved are the same four numbers. It cannot leave the picture or shrink below one pixel.",

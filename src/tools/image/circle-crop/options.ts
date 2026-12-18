@@ -2,9 +2,6 @@ import { field, type Fields, type FieldValues } from '@/lib/fields';
 import { s } from './strings';
 
 export const fields = {
-  zoom: field.slider(s.zoom, 100, { min: 100, max: 500, step: 1, unit: '%' }, { help: s.zoomHelp }),
-  x: field.slider(s.x, 0, { min: -100, max: 100, step: 1 }, { help: s.xHelp }),
-  y: field.slider(s.y, 0, { min: -100, max: 100, step: 1 }, { help: s.yHelp }),
   size: field.select(
     s.size,
     {

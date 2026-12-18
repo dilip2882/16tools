@@ -5,9 +5,9 @@ export default defineTool({
   category: 'image',
   title: 'Crop Image',
   description:
-    'Crop a picture by dragging a box over it, free or locked to 1:1, 4:3, 16:9 and more, with exact pixel fields, rotate, flip and PNG, JPEG or WebP output.',
+    'Crop a picture by dragging a box over it, free or locked to 1:1, 4:3, 16:9 or custom, with exact pixel fields, rotate, flip and PNG, JPEG or WebP output.',
   intro:
-    'Open a picture and a box marks the part to keep. Drag inside it to move it, pull a corner or a side to resize it, or drag across the dimmed area to draw a new one. Lock the box to 1:1, 4:3, 3:2, 16:9, 4:5 or 9:16 and it holds that shape while you resize, with one button to turn a landscape shape into a portrait one. Thin lines split the box into thirds to help you place a subject.\n\nFor exact work, type the position and size in pixels, or focus the box and nudge it with the arrow keys. Rotate the picture by quarter turns or mirror it first if it is the wrong way round. The size of the result is shown as you go, and the crop is saved pixel for pixel, in the picture’s own format or as PNG, JPEG or WebP.',
+    'Open a picture and a box marks the part to keep. Drag inside it to move it, pull a corner or a side to resize it, or drag across the dimmed area to draw a new one. Lock the box to 1:1, 4:3, 3:2, 16:9, 4:5 or 9:16, or type any custom ratio, and it holds that shape while you resize, with one button to turn a landscape shape into a portrait one. Thin lines split the box into thirds to help you place a subject.\n\nFor exact work, type the position and size in pixels, or focus the box and nudge it with the arrow keys. Rotate the picture by quarter turns or mirror it first if it is the wrong way round. The size of the result is shown as you go, and the crop is saved pixel for pixel, in the picture’s own format or as PNG, JPEG or WebP.',
   keywords: [
     'image cropper',
     'photo cropper',
@@ -20,6 +20,7 @@ export default defineTool({
     'crop screenshot',
     'crop heic',
     'aspect ratio crop',
+    'custom aspect ratio',
     'free crop',
     'rule of thirds',
     'crop jpg',

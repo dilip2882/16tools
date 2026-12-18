@@ -5,6 +5,9 @@ export const s = defineStrings('image/image-cropper', {
   // Options
   aspect: 'Aspect ratio',
   free: 'Free',
+  custom: 'Custom',
+  ratioWidth: 'Ratio width',
+  ratioHeight: 'Ratio height',
   ratio: (width: number, height: number) => `${width}:${height}`,
   ratioToOne: (width: string) => `${width}:1`,
   swapped: 'Turned on its side',

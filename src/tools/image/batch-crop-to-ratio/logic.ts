@@ -7,6 +7,10 @@ import { s } from './strings';
 
 export interface Rect { x: number; y: number; width: number; height: number }
 
+export interface Focus { x: number; y: number }
+
+export interface ThumbBox { width: number; height: number }
+
 /** Width divided by height for the chosen ratio. */
 export function ratioOf(options: Pick<Options, 'ratio' | 'ratioWidth' | 'ratioHeight'>): number {
   let w: number;
@@ -55,6 +59,54 @@ export function cropRect(size: Size, ratio: number, focusX = 50, focusY = 50): R
     width,
     height,
   };
+}
+
+/** The crop rectangle for a picture, or null where the ratio is impossible to apply. */
+export function cropRectOrNull(size: Size, ratio: number, focusX = 50, focusY = 50): Rect | null {
+  try {
+    return cropRect(size, ratio, focusX, focusY);
+  } catch {
+    return null;
+  }
+}
+
+export interface RatioResult {
+  ratio: number | null;
+  error: Error | null;
+}
+
+/** The ratio of the chosen options, or the readable reason it is not usable. */
+export function ratioFor(
+  options: Pick<Options, 'ratio' | 'ratioWidth' | 'ratioHeight'>,
+): RatioResult {
+  try {
+    return { ratio: ratioOf(options), error: null };
+  } catch (error) {
+    return {
+      ratio: null,
+      error: error instanceof Error ? error : new ToolError(s.badRatio),
+    };
+  }
+}
+
+/** The focus point, 0 to 100 across and down, that centres a crop rectangle where it sits. */
+export function focusOfRect(rect: Rect, size: Size): Focus {
+  if (!(size.width > 0 && size.height > 0)) return { x: 50, y: 50 };
+  const rawX = ((rect.x + rect.width / 2) / size.width) * 100;
+  const rawY = ((rect.y + rect.height / 2) / size.height) * 100;
+  return {
+    x: Math.round(clamp(Number.isFinite(rawX) ? rawX : 50, 0, 100) * 10) / 10,
+    y: Math.round(clamp(Number.isFinite(rawY) ? rawY : 50, 0, 100) * 10) / 10,
+  };
+}
+
+/** The size of a thumbnail preview for a ratio, fitting inside 112 × 72 CSS pixels. */
+export function thumbBox(ratio: number): ThumbBox {
+  const held = Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
+  if (held * 72 <= 112) {
+    return { width: Math.max(16, Math.round(72 * held)), height: 72 };
+  }
+  return { width: 112, height: Math.max(16, Math.round(112 / held)) };
 }
 
 /** "beach.jpg" cropped and saved as JPEG -> "beach-cropped.jpg". */

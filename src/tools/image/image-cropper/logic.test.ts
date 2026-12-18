@@ -90,6 +90,24 @@ describe('aspect ratio', () => {
     expect(aspectTerms({ aspect: 'free', swapped: true })).toBeNull();
   });
 
+  it('reads a custom ratio from its two sides, swapped and refused when not usable', () => {
+    const custom = { aspect: 'custom' as const, swapped: false, ratioWidth: 21, ratioHeight: 9 };
+    expect(aspectTerms(custom)).toEqual([21, 9]);
+    expect(aspectRatio(custom)).toBeCloseTo(21 / 9, 12);
+    expect(aspectTerms({ ...custom, swapped: true })).toEqual([9, 21]);
+    expect(aspectTerms({ aspect: 'custom', swapped: false })).toEqual([4, 3]);
+    for (const [ratioWidth, ratioHeight] of [
+      [0, 1],
+      [1, 0],
+      [-2, 3],
+      [Number.NaN, 1],
+    ] as const) {
+      expect(
+        aspectRatio({ aspect: 'custom', swapped: false, ratioWidth, ratioHeight }),
+      ).toBeNull();
+    }
+  });
+
   it('swaps to the preset that already names the turned shape', () => {
     expect(swapAspect({ aspect: '16:9', swapped: false })).toEqual({
       aspect: '9:16',
@@ -105,6 +123,12 @@ describe('aspect ratio', () => {
     expect(swapAspect({ aspect: '4:3', swapped: false })).toEqual({ aspect: '4:3', swapped: true });
     expect(swapAspect({ aspect: '4:3', swapped: true })).toEqual({ aspect: '4:3', swapped: false });
     expect(swapAspect({ aspect: '4:5', swapped: false })).toEqual({ aspect: '4:5', swapped: true });
+  });
+
+  it('turns a custom ratio on its side without losing its sides', () => {
+    const custom = { aspect: 'custom' as const, swapped: false, ratioWidth: 16, ratioHeight: 9 };
+    expect(swapAspect(custom)).toEqual({ ...custom, swapped: true });
+    expect(swapAspect(swapAspect(custom))).toEqual(custom);
   });
 
   it('has nothing to swap while free or square', () => {

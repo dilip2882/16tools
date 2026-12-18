@@ -27,8 +27,12 @@ export interface Orientation { quarters: 0 | 1 | 2 | 3; flipH: boolean; flipV: b
 export const UPRIGHT: Orientation = { quarters: 0, flipH: false, flipV: false };
 const QUARTER_TURNS: readonly Orientation['quarters'][] = [0, 1, 2, 3];
 
-type Aspect = Pick<Options, 'aspect' | 'swapped'>;
+type Aspect = Pick<Options, 'aspect' | 'swapped'> &
+  Partial<Pick<Options, 'ratioWidth' | 'ratioHeight'>>;
 type Driver = 'width' | 'height';
+
+const CUSTOM_WIDTH = 4;
+const CUSTOM_HEIGHT = 3;
 
 /** A side of the picture as a whole number of pixels, at least one. */
 function side(value: number): number {
@@ -63,9 +67,17 @@ export function checkPicture(size: Size): Size {
 /** The two sides of the locked shape, turned on its side when `swapped`; null while free. */
 export function aspectTerms(options: Aspect): [number, number] | null {
   if (options.aspect === 'free') return null;
-  const parts = options.aspect.split(':').map(Number);
-  const w = parts[0] ?? Number.NaN;
-  const h = parts[1] ?? Number.NaN;
+  let w: number;
+  let h: number;
+  if (options.aspect === 'custom') {
+    w = options.ratioWidth ?? CUSTOM_WIDTH;
+    h = options.ratioHeight ?? CUSTOM_HEIGHT;
+    if (!(Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0)) return null;
+  } else {
+    const parts = options.aspect.split(':').map(Number);
+    w = parts[0] ?? Number.NaN;
+    h = parts[1] ?? Number.NaN;
+  }
   return options.swapped && w !== h ? [h, w] : [w, h];
 }
 
@@ -84,11 +96,11 @@ const PRESETS: readonly Options['aspect'][] = ['1:1', '4:3', '3:2', '16:9', '4:5
  */
 export function swapAspect(options: Aspect): Aspect {
   const terms = aspectTerms(options);
-  if (!terms || terms[0] === terms[1]) return { aspect: options.aspect, swapped: options.swapped };
+  if (!terms || terms[0] === terms[1]) return { ...options };
   const turned = `${terms[1]}:${terms[0]}`;
-  const named = PRESETS.find((preset) => preset === turned);
-  if (named) return { aspect: named, swapped: false };
-  return { aspect: options.aspect, swapped: !options.swapped };
+  const named = options.aspect === 'custom' ? undefined : PRESETS.find((preset) => preset === turned);
+  if (named) return { ...options, aspect: named, swapped: false };
+  return { ...options, aspect: options.aspect, swapped: !options.swapped };
 }
 
 /* -------------------------------------------------------------------------- */

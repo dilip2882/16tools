@@ -33,13 +33,13 @@ export const fields = {
   focusX: field.slider(
     s.focusX,
     50,
-    { min: 0, max: 100, step: 1, unit: s.percent },
+    { min: 0, max: 100, step: 0.1, unit: s.percent },
     { help: s.focusXHelp },
   ),
   focusY: field.slider(
     s.focusY,
     50,
-    { min: 0, max: 100, step: 1, unit: s.percent },
+    { min: 0, max: 100, step: 0.1, unit: s.percent },
     { help: s.focusYHelp },
   ),
   format: field.select(

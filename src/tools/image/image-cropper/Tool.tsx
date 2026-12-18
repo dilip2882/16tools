@@ -115,7 +115,12 @@ export default function ImageCropper() {
 function Cropper({ fields }: { fields: typeof allFields }) {
   const { values, set, patch } = useFieldValues(fields);
   // What "Reset" returns the shape to: the route's own start, a preset's on a preset route.
-  const [startAspect] = useState(() => ({ aspect: values.aspect, swapped: values.swapped }));
+  const [startAspect] = useState(() => ({
+    aspect: values.aspect,
+    swapped: values.swapped,
+    ratioWidth: values.ratioWidth,
+    ratioHeight: values.ratioHeight,
+  }));
   const { checkFile, warnFile } = useInputLimits();
   const runtime = useToolRuntime();
   const writable = useEncodeTypes() ?? NO_TYPES;
@@ -285,19 +290,34 @@ function Cropper({ fields }: { fields: typeof allFields }) {
     !orientation.flipV &&
     values.aspect === startAspect.aspect &&
     values.swapped === startAspect.swapped &&
+    values.ratioWidth === startAspect.ratioWidth &&
+    values.ratioHeight === startAspect.ratioHeight &&
     sameRect(rect, start);
 
   function chooseAspect(aspect: typeof values.aspect) {
     if (aspect === values.aspect) return;
-    const next = { aspect, swapped: false };
-    patch(next);
+    const next = { ...values, aspect, swapped: false };
+    patch({ aspect, swapped: false });
     setView({ orientation, rect: fitAspect(rect, bounds, aspectRatio(next)) });
   }
 
   function swap() {
-    const next = swapAspect(values);
+    const turned = swapAspect(values);
+    const next = { aspect: turned.aspect, swapped: turned.swapped };
     patch(next);
-    setView({ orientation, rect: fitAspect(rect, bounds, aspectRatio(next)) });
+    setView({
+      orientation,
+      rect: fitAspect(rect, bounds, aspectRatio({ ...values, ...next })),
+    });
+  }
+
+  function changeCustom(which: 'ratioWidth' | 'ratioHeight', value: number) {
+    const next = which === 'ratioWidth' ? { ratioWidth: value } : { ratioHeight: value };
+    patch(next);
+    setView({
+      orientation,
+      rect: fitAspect(rect, bounds, aspectRatio({ ...values, ...next })),
+    });
   }
 
   function turn(direction: 1 | -1) {
@@ -511,6 +531,26 @@ function Cropper({ fields }: { fields: typeof allFields }) {
 
       <div className="flex min-w-0 flex-col gap-4">
         <Pane title={s.selectionTitle}>
+          {values.aspect === 'custom' ? (
+            <div className="mb-3 grid grid-cols-2 gap-3">
+              <NumberInput
+                label={s.ratioWidth}
+                value={values.ratioWidth}
+                min={0.01}
+                max={10_000}
+                step={0.01}
+                onChange={(value) => changeCustom('ratioWidth', value)}
+              />
+              <NumberInput
+                label={s.ratioHeight}
+                value={values.ratioHeight}
+                min={0.01}
+                max={10_000}
+                step={0.01}
+                onChange={(value) => changeCustom('ratioHeight', value)}
+              />
+            </div>
+          ) : null}
           <div className="grid grid-cols-2 gap-3">
             <NumberInput
               label={s.x}
