@@ -6,6 +6,7 @@ import {
   Circle,
   Eye,
   EyeOff,
+  Image as ImageIcon,
   Minus,
   Square,
   Trash2,
@@ -44,6 +45,8 @@ function kindIcon(kind: LayerKind): ReactNode {
       return <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 text-ink-faint" />;
     case "paint":
       return <Brush aria-hidden="true" className="size-3.5 shrink-0 text-ink-faint" />;
+    case "image":
+      return <ImageIcon aria-hidden="true" className="size-3.5 shrink-0 text-ink-faint" />;
   }
 }
 

@@ -497,7 +497,21 @@ export interface PaintLayer {
   strokes: readonly Stroke[];
 }
 
-export type Layer = TextLayer | BoxLayer | LineLayer | PaintLayer;
+export interface ImageLayer {
+  id: number;
+  kind: "image";
+  visible: boolean;
+  opacity: number;
+  blendMode: BlendMode;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  src: string;
+  prompt: string;
+}
+
+export type Layer = TextLayer | BoxLayer | LineLayer | PaintLayer | ImageLayer;
 export type LayerKind = Layer["kind"];
 export type LayerHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "from" | "to";
 
@@ -541,6 +555,8 @@ export function layerKindText(layer: Layer): string {
       return s.layerKindLine;
     case "paint":
       return s.layerKindPaint;
+    case "image":
+      return s.layerKindImage;
   }
 }
 
@@ -548,6 +564,10 @@ export function layerSummary(layer: Layer): string {
   if (layer.kind === "text") {
     const trimmed = layer.text.trim();
     return s.layerTextSummary(trimmed.length > 28 ? `${trimmed.slice(0, 28)}…` : trimmed);
+  }
+  if (layer.kind === "image") {
+    const trimmed = layer.prompt.trim();
+    return s.layerImageSummary(trimmed.length > 28 ? `${trimmed.slice(0, 28)}…` : trimmed);
   }
   if (layer.kind === "paint") {
     return layer.strokes.length === 0 ? s.paintEmpty : s.layerPaintSummary(layer.strokes.length);
@@ -566,6 +586,7 @@ export function layerBounds(layer: Layer): Rect {
       };
     case "rect":
     case "ellipse":
+    case "image":
       return {
         x: Math.min(layer.x, layer.x + layer.width),
         y: Math.min(layer.y, layer.y + layer.height),
@@ -613,7 +634,9 @@ export function layerBounds(layer: Layer): Rect {
 }
 
 export function handlesFor(layer: Layer): readonly LayerHandle[] {
-  if (layer.kind === "rect" || layer.kind === "ellipse") return BOX_HANDLES;
+  if (layer.kind === "rect" || layer.kind === "ellipse" || layer.kind === "image") {
+    return BOX_HANDLES;
+  }
   if (layer.kind === "line" || layer.kind === "arrow") return LINE_HANDLES;
   return [];
 }
@@ -622,7 +645,7 @@ export function handlePosition(layer: Layer, handle: LayerHandle): Point {
   if (layer.kind === "line" || layer.kind === "arrow") {
     return handle === "from" ? layer.from : layer.to;
   }
-  if (layer.kind === "rect" || layer.kind === "ellipse") {
+  if (layer.kind === "rect" || layer.kind === "ellipse" || layer.kind === "image") {
     const bounds = layerBounds(layer);
     const west = handle.includes("w");
     const east = handle.includes("e");
@@ -783,6 +806,7 @@ export function moveLayer(layer: Layer, dx: number, dy: number): Layer {
       return { ...layer, x: layer.x + dx, y: layer.y + dy };
     case "rect":
     case "ellipse":
+    case "image":
       return { ...layer, x: layer.x + dx, y: layer.y + dy };
     case "line":
     case "arrow":
@@ -808,7 +832,7 @@ export function resizeLayer(layer: Layer, handle: LayerHandle, point: Point): La
     if (handle === "to") return { ...layer, to: { x: point.x, y: point.y } };
     return layer;
   }
-  if (layer.kind !== "rect" && layer.kind !== "ellipse") return layer;
+  if (layer.kind !== "rect" && layer.kind !== "ellipse" && layer.kind !== "image") return layer;
   const bounds = layerBounds(layer);
   const minSize = 4;
   const west = handle.includes("w");
@@ -863,6 +887,14 @@ export function scaleLayer(layer: Layer, sx: number, sy: number): Layer {
         width: Math.max(1, Math.round(layer.width * sx)),
         height: Math.max(1, Math.round(layer.height * sy)),
         strokeWidth: Math.max(1, Math.round(layer.strokeWidth * scalar)),
+      };
+    case "image":
+      return {
+        ...layer,
+        x: Math.round(layer.x * sx),
+        y: Math.round(layer.y * sy),
+        width: Math.max(1, Math.round(layer.width * sx)),
+        height: Math.max(1, Math.round(layer.height * sy)),
       };
     case "line":
     case "arrow":
@@ -1268,7 +1300,8 @@ function rotateLayer(layer: Layer, oldSize: Size, direction: "cw" | "ccw"): Laye
       return { ...layer, x: moved.x, y: moved.y };
     }
     case "rect":
-    case "ellipse": {
+    case "ellipse":
+    case "image": {
       const rect = rotateRect(layer);
       return { ...layer, ...rect };
     }
@@ -1318,6 +1351,7 @@ function flipLayer(layer: Layer, oldSize: Size, axis: "h" | "v"): Layer {
     }
     case "rect":
     case "ellipse":
+    case "image":
       return { ...layer, ...flipRect(layer) };
     case "line":
     case "arrow":
@@ -1508,6 +1542,7 @@ export function historyEntries(history: History): HistoryEntry[] {
 function addedLayerLabel(layer: Layer): string {
   if (layer.kind === "text") return s.historyAddText;
   if (layer.kind === "paint") return s.historyAddPaint;
+  if (layer.kind === "image") return s.historyAiEdit;
   return s.historyAddMark;
 }
 
@@ -1597,6 +1632,17 @@ export function describeDocChange(before: PhotoDoc, after: PhotoDoc): string {
     }
     if (previous.kind === "paint" && next.kind === "paint") {
       return s.historyEditPaint;
+    }
+    if (
+      previous.kind === "image" &&
+      next.kind === "image" &&
+      (previous.x !== next.x ||
+        previous.y !== next.y ||
+        previous.width !== next.width ||
+        previous.height !== next.height ||
+        previous.src !== next.src)
+    ) {
+      return s.historyEditLayer;
     }
     if (previous.kind === "text" && next.kind === "text") return s.historyEditText;
     return s.historyEditLayer;

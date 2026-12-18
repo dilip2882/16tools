@@ -6,6 +6,7 @@ import {
 } from "#/engines/image-canvas";
 import { context2d, createCanvas } from "#/lib/files";
 import { clamp } from "#/lib/format";
+import { isString } from "#/lib/guards";
 import { code } from "#/lib/strings";
 import {
   applyAdjustments,
@@ -16,17 +17,27 @@ import {
   type BlendMode,
   type BoxLayer,
   type ExportFormat,
+  type ImageLayer,
   type Layer,
   type LineLayer,
   type PaintLayer,
   type PhotoDoc,
   type Pixels,
   type Point,
+  type Size,
   type Stroke,
   type TextLayer,
 } from "./logic";
+import { s } from "./strings";
 
 const ROUND_CAP = "round";
+const AI_PREVIEW_MAX_SIDE = 1536;
+const layerImages = new Map<string, CanvasImageSource>();
+
+/** Keeps the decoded pixels for an AI image layer, keyed by its data URL. */
+export function registerLayerImage(src: string, image: CanvasImageSource): void {
+  layerImages.set(src, image);
+}
 
 const BLEND_OPERATION: Record<BlendMode, GlobalCompositeOperation> = {
   normal: "source-over",
@@ -80,6 +91,14 @@ function drawBox(ctx: Context2D, layer: BoxLayer): void {
     ctx.lineWidth = layer.strokeWidth;
     ctx.stroke();
   }
+}
+
+function drawImageLayer(ctx: Context2D, layer: ImageLayer): void {
+  const image = layerImages.get(layer.src);
+  if (!image) return;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(image, layer.x, layer.y, layer.width, layer.height);
 }
 
 function drawArrowHead(ctx: Context2D, layer: LineLayer): void {
@@ -205,6 +224,7 @@ export function drawAnnotationLayers(
     if (layer.kind === "text") drawTextBox(ctx, layer);
     else if (layer.kind === "rect" || layer.kind === "ellipse") drawBox(ctx, layer);
     else if (layer.kind === "line" || layer.kind === "arrow") drawLine(ctx, layer);
+    else if (layer.kind === "image") drawImageLayer(ctx, layer);
     ctx.restore();
   }
 }
@@ -264,14 +284,14 @@ export interface ExportResult {
   height: number;
 }
 
-export async function exportPhoto(
+async function renderDocument(
   bitmap: ImageBitmap,
   doc: PhotoDoc,
+  size: Size,
   format: ExportFormat,
   quality: number,
 ): Promise<ExportResult> {
   const logical = outputSize(doc);
-  const size = exportSize(doc, maxCanvasPixels());
   const canvas = createCanvas(size.width, size.height);
   try {
     const ctx = context2d(canvas);
@@ -289,4 +309,38 @@ export async function exportPhoto(
   } finally {
     releaseCanvas(canvas);
   }
+}
+
+export async function exportPhoto(
+  bitmap: ImageBitmap,
+  doc: PhotoDoc,
+  format: ExportFormat,
+  quality: number,
+): Promise<ExportResult> {
+  return renderDocument(bitmap, doc, exportSize(doc, maxCanvasPixels()), format, quality);
+}
+
+/** Renders the flattened photo as a PNG no larger than 1536 px on its long edge for AI edits. */
+export async function exportAiPreview(bitmap: ImageBitmap, doc: PhotoDoc): Promise<ExportResult> {
+  const logical = outputSize(doc);
+  const longest = Math.max(logical.width, logical.height, 1);
+  const scale = Math.min(1, AI_PREVIEW_MAX_SIDE / longest);
+  const size: Size = {
+    width: Math.max(1, Math.round(logical.width * scale)),
+    height: Math.max(1, Math.round(logical.height * scale)),
+  };
+  return renderDocument(bitmap, doc, size, "png", 100);
+}
+
+/** Encodes a blob as a data URL (used to send a layer or preview to the provider). */
+export function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (isString(reader.result)) resolve(reader.result);
+      else reject(new Error(s.aiPrepareFailed));
+    };
+    reader.onerror = () => reject(new Error(s.aiPrepareFailed));
+    reader.readAsDataURL(blob);
+  });
 }

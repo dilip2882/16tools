@@ -36,6 +36,9 @@ function Privacy() {
       <InfoSection title={m.privacy__chat_title()}>
         <p>{m.privacy__chat_body()}</p>
       </InfoSection>
+      <InfoSection title={m.privacy__ai_title()}>
+        <p>{m.privacy__ai_body()}</p>
+      </InfoSection>
       <InfoSection title={m.privacy__models_title()}>
         <p>{m.privacy__models_body()}</p>
       </InfoSection>

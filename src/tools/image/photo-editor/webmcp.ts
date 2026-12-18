@@ -21,7 +21,7 @@ export interface PhotoExportSummary {
 
 export interface PhotoEditorController {
   getState(): PhotoStateSummary;
-  runOperations(operations: JsonValue): PhotoStateSummary;
+  runOperations(operations: JsonValue): PhotoStateSummary | Promise<PhotoStateSummary>;
   exportPhoto(format: ExportFormat, quality: number): Promise<PhotoExportSummary>;
 }
 
@@ -366,7 +366,7 @@ function createPhotoEditorTools(controller: PhotoEditorController): WebMcpToolDe
     async execute(input) {
       try {
         const parsed = parseRunInput(input);
-        const state = controller.runOperations(parsed.operations);
+        const state = await controller.runOperations(parsed.operations);
         return { ok: true, applied: parsed.count, state };
       } catch (error) {
         const message =

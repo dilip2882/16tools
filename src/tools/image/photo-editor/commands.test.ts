@@ -76,6 +76,7 @@ describe("command registry", () => {
       "set_layer_opacity",
       "set_blend_mode",
       "duplicate_layer",
+      "ai_edit",
       "reset",
     ]);
     expect(COMMANDS.map((command) => command.name)).toEqual([...COMMAND_NAMES]);
@@ -618,6 +619,94 @@ describe("resize, auto_enhance and layer appearance commands", () => {
     expect(() => applyCommand(start, "duplicate_layer", { id: 99 })).toThrow(
       /Layer 99 does not exist/,
     );
+  });
+});
+
+describe("ai_edit and image layers", () => {
+  const DATA_URL = "data:image/png;base64,AAAA";
+
+  test("ai_edit adds a new image layer on top and requires the provider image", () => {
+    const start = layeredDoc();
+    expect(() => applyCommand(start, "ai_edit", { prompt: "Make it night" })).toThrow(
+      /saved OpenRouter key/,
+    );
+    expect(() => applyCommand(start, "ai_edit", { prompt: "   " })).toThrow(
+      /"prompt" must not be empty/,
+    );
+    const next = applyCommand(
+      start,
+      "ai_edit",
+      { prompt: "  Make it night  ", model: "google/gemini-2.5-flash-image" },
+      { aiEditImage: { dataUrl: DATA_URL, width: 400, height: 200 } },
+    );
+    expect(next.layers).toHaveLength(start.layers.length + 1);
+    const added = next.layers.at(-1);
+    expect(added).toMatchObject({
+      kind: "image",
+      visible: true,
+      opacity: 100,
+      blendMode: "normal",
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 200,
+      src: DATA_URL,
+      prompt: "Make it night",
+    });
+    expect(getState(next).layers.at(-1)).toMatchObject({
+      kind: "image",
+      bounds: { x: 0, y: 0, width: 400, height: 200 },
+    });
+  });
+
+  test("ai_edit fits a result of another aspect inside the canvas", () => {
+    const next = applyCommand(
+      freshDoc(),
+      "ai_edit",
+      { prompt: "Square" },
+      { aiEditImage: { dataUrl: DATA_URL, width: 100, height: 100 } },
+    );
+    expect(next.layers.at(-1)).toMatchObject({
+      kind: "image",
+      x: 100,
+      y: 0,
+      width: 200,
+      height: 200,
+    });
+  });
+
+  test("image layers move, resize, scale and update through commands", () => {
+    const withImage = applyCommand(
+      freshDoc(),
+      "ai_edit",
+      { prompt: "Edit" },
+      { aiEditImage: { dataUrl: DATA_URL, width: 400, height: 200 } },
+    );
+    const updated = applyCommand(withImage, "update_layer", {
+      id: 1,
+      x: 0.25,
+      y: 0.5,
+      width: 0.5,
+      height: 0.5,
+      visible: false,
+    });
+    expect(updated.layers[0]).toMatchObject({
+      kind: "image",
+      x: 100,
+      y: 100,
+      width: 200,
+      height: 100,
+      visible: false,
+      src: DATA_URL,
+    });
+    const resized = applyCommand(withImage, "resize", { width: 800, height: 400 });
+    expect(resized.layers[0]).toMatchObject({
+      kind: "image",
+      x: 0,
+      y: 0,
+      width: 800,
+      height: 400,
+    });
   });
 });
 

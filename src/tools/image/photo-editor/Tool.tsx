@@ -16,11 +16,14 @@ import {
   Undo2,
   X,
 } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useRef, useState, type ReactNode } from "react";
 import { decodeBitmap } from "#/engines/image-canvas";
 import { cx } from "#/lib/cx";
 import { downloadBlob } from "#/lib/download";
+import { ToolError } from "#/lib/errors";
+import { dataUrlToBlob } from "#/lib/files";
 import { formatBytes, clamp, formatNumber } from "#/lib/format";
+import { isString } from "#/lib/guards";
 import type { JsonValue } from "#/lib/json-value";
 import {
   Button,
@@ -89,9 +92,10 @@ import {
 } from "./logic";
 import {
   applyCommand,
-  applyOperations,
   getState,
   parseOperations,
+  type AiEditImage,
+  type AiEditOutcome,
   type CommandContext,
   type PhotoStateSummary,
 } from "./commands";
@@ -103,7 +107,13 @@ import {
   type MarkDraft,
   type TextDraft,
 } from "./drafts";
-import { exportPhoto, samplePixels } from "./draw";
+import {
+  blobToDataUrl,
+  exportAiPreview,
+  exportPhoto,
+  registerLayerImage,
+  samplePixels,
+} from "./draw";
 import { HistoryPanel } from "./HistoryPanel";
 import { LayersPanel } from "./LayersPanel";
 import { MenuBar, type MenuGroup } from "./MenuBar";
@@ -115,6 +125,8 @@ import {
 import { Inspector } from "./Inspector";
 import { Stage } from "./Stage";
 import { s } from "./strings";
+
+const AiEditDialog = lazy(() => import("./AiEditDialog"));
 
 interface Photo {
   id: number;
@@ -319,6 +331,7 @@ function Editor({
   const [exportOpen, setExportOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [resizeOpen, setResizeOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
   const [resizeWidth, setResizeWidth] = useState(1);
   const [resizeHeight, setResizeHeight] = useState(1);
   const [resizeLock, setResizeLock] = useState(true);
@@ -421,15 +434,62 @@ function Editor({
     scheduleEstimate(nextDoc, formatRef.current, qualityRef.current);
   }
 
-  function runToolOperations(operations: JsonValue): PhotoStateSummary {
+  async function aiImageForTools(
+    current: PhotoDoc,
+    prompt: string,
+    model: string | undefined,
+  ): Promise<AiEditImage> {
+    const { keyStore, loadSettings } = await import("#/agent/keys");
+    const settings = loadSettings();
+    if (settings.provider !== "openrouter") {
+      throw new ToolError(
+        "ai_edit needs OpenRouter selected in the chat settings. Choose OpenRouter and save an OpenRouter key there.",
+      );
+    }
+    const apiKey = await keyStore.load();
+    if (!apiKey) {
+      throw new ToolError(
+        "ai_edit needs a saved OpenRouter key in the chat settings. Add your key in Image → AI edit… or the chat settings and try again.",
+      );
+    }
+    const preview = await exportAiPreview(photo.bitmap, current);
+    const imageDataUrl = await blobToDataUrl(preview.blob);
+    const { requestImageEdit } = await import("#/agent/image-edit");
+    const result = await requestImageEdit({
+      apiKey,
+      prompt,
+      model,
+      imageDataUrl,
+    });
+    const bitmap = await decodeBitmap(dataUrlToBlob(result.imageDataUrl));
+    registerLayerImage(result.imageDataUrl, bitmap);
+    return {
+      dataUrl: result.imageDataUrl,
+      width: bitmap.width,
+      height: bitmap.height,
+    };
+  }
+
+  async function runToolOperations(operations: JsonValue): Promise<PhotoStateSummary> {
     const current = docRef.current;
     if (!current) throw new Error("No photo is open.");
     const parsed = parseOperations(operations);
-    const context: CommandContext = {};
-    if (parsed.some((operation) => operation.command === "auto_enhance")) {
-      context.pixels = autoPixels();
+    let next = current;
+    for (const operation of parsed) {
+      if (operation.command === "ai_edit") {
+        const rawPrompt = operation.args["prompt"];
+        const prompt = isString(rawPrompt) ? rawPrompt.trim() : "";
+        if (prompt.length === 0) throw new ToolError('"prompt" must not be empty.');
+        const rawModel = operation.args["model"];
+        const model = isString(rawModel) && rawModel.trim().length > 0 ? rawModel.trim() : undefined;
+        const image = await aiImageForTools(next, prompt, model);
+        next = applyCommand(next, "ai_edit", operation.args, { aiEditImage: image });
+      } else {
+        const context: CommandContext =
+          operation.command === "auto_enhance" ? { pixels: autoPixels() } : {};
+        next = applyCommand(next, operation.command, operation.args, context);
+      }
     }
-    const next = applyOperations(current, parsed, context);
     applyToolDoc(next);
     return getState(next);
   }
@@ -656,6 +716,11 @@ function Editor({
     const modifier = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
     if (event.key === "Escape") {
+      if (aiOpen) {
+        if (document.querySelector("dialog[open]") !== null) return;
+        setAiOpen(false);
+        return;
+      }
       if (exportOpen || helpOpen || resizeOpen) {
         setExportOpen(false);
         setHelpOpen(false);
@@ -677,7 +742,7 @@ function Editor({
       return;
     }
     if (inControl) return;
-    if (exportOpen || helpOpen || resizeOpen) return;
+    if (exportOpen || helpOpen || resizeOpen || aiOpen) return;
     if (modifier && key === "j") {
       event.preventDefault();
       duplicateSelected();
@@ -746,6 +811,7 @@ function Editor({
     setExportOpen(false);
     setHelpOpen(false);
     setResizeOpen(false);
+    setAiOpen(false);
   }
 
   function chooseAdjustment(key: AdjustmentKey): void {
@@ -753,6 +819,7 @@ function Editor({
     setExportOpen(false);
     setHelpOpen(false);
     setResizeOpen(false);
+    setAiOpen(false);
     requestAnimationFrame(() => {
       const row = document.querySelector(`[data-adjustment="${key}"]`);
       const input = row?.querySelector("input[type='range']");
@@ -819,6 +886,33 @@ function Editor({
       undefined,
       s.historyFilter(FILTER_LABELS[preset]),
     );
+  }
+
+  function openAiEdit(): void {
+    setAiOpen(true);
+    setExportOpen(false);
+    setHelpOpen(false);
+    setResizeOpen(false);
+  }
+
+  function applyAiEditResult(result: AiEditOutcome): void {
+    const current = docRef.current ?? doc;
+    const next = applyCommand(
+      current,
+      "ai_edit",
+      { prompt: result.prompt, model: result.model },
+      {
+        aiEditImage: {
+          dataUrl: result.dataUrl,
+          width: result.width,
+          height: result.height,
+        },
+      },
+    );
+    setAiOpen(false);
+    commit(next, s.aiAdded, s.historyAiEdit);
+    const added = next.layers.at(-1);
+    if (added) setSelected(added.id);
   }
 
   function revertAction(): void {
@@ -1075,6 +1169,7 @@ function Editor({
         { label: s.imageFlipV, onSelect: () => flipAction("vertical") },
         { label: s.imageCrop, onSelect: () => chooseTool("crop") },
         { label: s.imageResize, onSelect: openResize },
+        { label: s.imageAiEdit, onSelect: openAiEdit },
       ],
     },
     {
@@ -1232,6 +1327,13 @@ function Editor({
             onClick={redo}
             className="max-sm:hidden"
           />
+          <IconButton
+            label={s.imageAiEdit}
+            icon={<Sparkles aria-hidden="true" />}
+            aria-haspopup="dialog"
+            aria-expanded={aiOpen}
+            onClick={openAiEdit}
+          />
           <Button
             variant="primary"
             size="sm"
@@ -1241,6 +1343,7 @@ function Editor({
               setExportOpen((open) => !open);
               setHelpOpen(false);
               setResizeOpen(false);
+              setAiOpen(false);
             }}
           >
             {s.export}
@@ -1442,6 +1545,18 @@ function Editor({
             {s.resizeApply}
           </Button>
         </div>
+      ) : null}
+
+      {aiOpen ? (
+        <Suspense fallback={null}>
+          <AiEditDialog
+            photo={photo}
+            doc={doc}
+            selectedImageLayer={selectedLayer?.kind === "image" ? selectedLayer : null}
+            onApply={applyAiEditResult}
+            onClose={() => setAiOpen(false)}
+          />
+        </Suspense>
       ) : null}
 
       {helpOpen ? (

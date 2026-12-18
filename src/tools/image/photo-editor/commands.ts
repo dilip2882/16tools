@@ -37,6 +37,7 @@ import {
   type CropAspect,
   type FilterId,
   type Geometry,
+  type ImageLayer,
   type Layer,
   type LayerKind,
   type LineLayer,
@@ -65,6 +66,7 @@ export const COMMAND_NAMES = [
   "set_layer_opacity",
   "set_blend_mode",
   "duplicate_layer",
+  "ai_edit",
   "reset",
 ] as const;
 
@@ -116,8 +118,20 @@ export interface PhotoCommand {
   apply(doc: PhotoDoc, args: JsonValue | undefined, context?: CommandContext): PhotoDoc;
 }
 
+export interface AiEditImage {
+  dataUrl: string;
+  width: number;
+  height: number;
+}
+
+export interface AiEditOutcome extends AiEditImage {
+  prompt: string;
+  model: string;
+}
+
 export interface CommandContext {
   pixels?: Pixels;
+  aiEditImage?: AiEditImage;
 }
 
 export interface PhotoOperation {
@@ -374,6 +388,9 @@ function appliesToLayer(kind: LayerKind, key: string): boolean {
       key === "stroke" ||
       key === "strokeWidth"
     );
+  }
+  if (kind === "image") {
+    return key === "x" || key === "y" || key === "width" || key === "height";
   }
   return false;
 }
@@ -739,6 +756,19 @@ const duplicateLayerFields = {
   },
 } satisfies CommandFields;
 
+const aiEditFields = {
+  prompt: {
+    type: "string",
+    description: "Editing instruction for the image model.",
+    required: true,
+  },
+  model: {
+    type: "string",
+    description:
+      "OpenRouter image-capable model id (default google/gemini-2.5-flash-image). Needs a saved OpenRouter key in chat settings.",
+  },
+} satisfies CommandFields;
+
 const setAdjustmentCommand: PhotoCommand = {
   name: "set_adjustment",
   description:
@@ -1003,6 +1033,30 @@ function updateTextLayer(layer: TextLayer, args: CommandValues, doc: PhotoDoc): 
   };
 }
 
+function updateImageLayer(layer: ImageLayer, args: CommandValues, doc: PhotoDoc): ImageLayer {
+  const logical = outputSize(doc);
+  const widthRaw = optionalNumberValue(args, "width");
+  const heightRaw = optionalNumberValue(args, "height");
+  const width =
+    widthRaw !== undefined ? normalizedSize(widthRaw, logical.width, "width") : layer.width;
+  const height =
+    heightRaw !== undefined ? normalizedSize(heightRaw, logical.height, "height") : layer.height;
+  const xNorm = optionalNumberValue(args, "x");
+  const yNorm = optionalNumberValue(args, "y");
+  let x = xNorm !== undefined ? Math.round(clamp(xNorm, 0, 1) * logical.width) : layer.x;
+  let y = yNorm !== undefined ? Math.round(clamp(yNorm, 0, 1) * logical.height) : layer.y;
+  x = clamp(x, 0, Math.max(0, logical.width - width));
+  y = clamp(y, 0, Math.max(0, logical.height - height));
+  return {
+    ...layer,
+    visible: optionalBooleanValue(args, "visible") ?? layer.visible,
+    x,
+    y,
+    width,
+    height,
+  };
+}
+
 function updateBoxLayer(layer: BoxLayer, args: CommandValues, doc: PhotoDoc): BoxLayer {
   const logical = outputSize(doc);
   const widthRaw = optionalNumberValue(args, "width");
@@ -1062,7 +1116,7 @@ function updateLineLayer(layer: LineLayer, args: CommandValues, doc: PhotoDoc): 
 const updateLayerCommand: PhotoCommand = {
   name: "update_layer",
   description:
-    "Update a layer by id. Use visible on any layer; text, size, color, weight (400/500/700) and x, y on a text layer; x, y, width, height, stroke, fill and strokeWidth on a rectangle or ellipse; x, y, to_x, to_y, stroke and strokeWidth on a line or arrow. Coordinates are fractions (0 to 1) where noted.",
+    "Update a layer by id. Use visible on any layer; text, size, color, weight (400/500/700) and x, y on a text layer; x, y, width, height, stroke, fill and strokeWidth on a rectangle or ellipse; x, y, to_x, to_y, stroke and strokeWidth on a line or arrow; x, y, width and height on an image layer. Coordinates are fractions (0 to 1) where noted.",
   fields: updateLayerFields,
   apply(doc, raw) {
     const args = parseCommandFields(updateLayerFields, raw);
@@ -1081,6 +1135,8 @@ const updateLayerCommand: PhotoCommand = {
       next = updateBoxLayer(layer, args, doc);
     } else if (layer.kind === "line" || layer.kind === "arrow") {
       next = updateLineLayer(layer, args, doc);
+    } else if (layer.kind === "image") {
+      next = updateImageLayer(layer, args, doc);
     } else {
       next = { ...layer, visible: optionalBooleanValue(args, "visible") ?? layer.visible };
     }
@@ -1207,6 +1263,46 @@ const duplicateLayerCommand: PhotoCommand = {
   },
 };
 
+const aiEditCommand: PhotoCommand = {
+  name: "ai_edit",
+  description:
+    "Run an AI image edit with a prompt and add the returned image as a new image layer above the others. Needs a saved OpenRouter key in the chat settings; in the editor use Image → AI edit…, and WebMCP/chat calls fail with a clear message when no key is saved.",
+  fields: aiEditFields,
+  apply(doc, raw, context) {
+    const args = parseCommandFields(aiEditFields, raw);
+    const prompt = stringValue(args, "prompt").trim();
+    if (prompt.length === 0) throw new ToolError('"prompt" must not be empty.');
+    const image = context?.aiEditImage;
+    if (!image) {
+      throw new ToolError(
+        "ai_edit needs a saved OpenRouter key in the chat settings and the image returned by the provider; run it from Image → AI edit… or save a key in chat settings.",
+      );
+    }
+    const logical = outputSize(doc);
+    const sourceWidth = Math.max(1, image.width);
+    const sourceHeight = Math.max(1, image.height);
+    const scale = Math.min(logical.width / sourceWidth, logical.height / sourceHeight);
+    const width = Math.max(1, Math.min(logical.width, Math.round(sourceWidth * scale)));
+    const height = Math.max(1, Math.min(logical.height, Math.round(sourceHeight * scale)));
+    const x = Math.round((logical.width - width) / 2);
+    const y = Math.round((logical.height - height) / 2);
+    const layer: ImageLayer = {
+      id: nextLayerId(doc.layers),
+      kind: "image",
+      visible: true,
+      opacity: DEFAULT_LAYER_OPACITY,
+      blendMode: DEFAULT_BLEND_MODE,
+      x,
+      y,
+      width,
+      height,
+      src: image.dataUrl,
+      prompt,
+    };
+    return { ...doc, layers: [...doc.layers, layer] };
+  },
+};
+
 const resetCommand: PhotoCommand = {
   name: "reset",
   description:
@@ -1234,6 +1330,7 @@ export const COMMANDS: readonly PhotoCommand[] = [
   setLayerOpacityCommand,
   setBlendModeCommand,
   duplicateLayerCommand,
+  aiEditCommand,
   resetCommand,
 ];
 
