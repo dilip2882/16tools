@@ -2,8 +2,11 @@
 
 import { Sparkles } from 'lucide-react';
 import { useRef, useState } from 'react';
+import type { Sides } from '@/engines/pdf-page-geometry';
+import { cx } from '@/lib/cx';
 import { isAbortError, ToolError } from '@/lib/errors';
 import { bytesToBlob, readBytes, releaseCanvas, type OutputFile } from '@/lib/files';
+import { limitStrings } from '@/strings/limits';
 import {
   Button,
   Card,
@@ -17,12 +20,14 @@ import {
   Segmented,
   Slider,
   TextInput,
+  Toggle,
   ToolLayout,
   useFieldValues,
   useInputLimits,
   useRunShortcut,
   useToolRuntime,
   useUnmount,
+  type ResultBarStatus,
 } from '@/ui';
 import {
   PagePlacer,
@@ -35,22 +40,33 @@ import { drawPage, usePdfFile } from '@/ui/pdf-stage';
 import {
   MIN_CROP_SIDE,
   contentBounds,
-  cropPages,
   cropPdf,
   paddingPoints,
+  pageTrims,
+  planBatch,
   pointsFromUnit,
   scanScale,
   sidesFromRect,
   sidesInPoints,
+  trimsForPages,
+  trimsForScans,
   trimsFromBounds,
   unitFromPoints,
+  type CropRequest,
+  type PageScan,
 } from './logic';
 import { fields, type Options } from './options';
+import { scanOpenPdf, scanPdfBytes } from './scan';
 import { s } from './strings';
 
-interface Chosen {
+interface Entry {
+  id: number;
   file: File;
-  turn: number;
+}
+
+interface Intake {
+  refused: string[];
+  warnings: string[];
 }
 
 interface Progress {
@@ -59,13 +75,42 @@ interface Progress {
 }
 
 interface Saved {
-  name: string;
-  blob: Blob;
+  outputs: OutputFile[];
   cropped: number;
+}
+
+interface AutoMode {
+  tolerance: number;
+  scans: Record<number, PageScan[]>;
+}
+
+interface UnitSides {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+interface LimitNoticesProps {
+  refused: readonly string[];
+  warnings: readonly string[];
+}
+
+interface CropWorkbenchProps {
+  first: Entry;
+  entries: readonly Entry[];
+  values: Options;
+  set: <K extends keyof Options>(key: K, value: Options[K]) => void;
+  patch: (partial: Partial<Options>) => void;
+  onAdd: (files: File[]) => void;
+  onClear: () => void;
+  refused: readonly string[];
+  warnings: readonly string[];
 }
 
 type SideKey = 'top' | 'right' | 'bottom' | 'left';
 type Unit = Options['unit'];
+type Detect = 'page' | 'every' | 'preview' | null;
 
 // Paper is white in both themes, so the crop mask is plain black at low alpha.
 const MASK_COLOR = 'rgba(0, 0, 0, 0.35)';
@@ -81,72 +126,128 @@ function unitLabel(unit: Unit): string {
   }
 }
 
+function unitSides(sides: Sides, unit: Unit): UnitSides {
+  return {
+    top: unitFromPoints(sides.top, unit),
+    right: unitFromPoints(sides.right, unit),
+    bottom: unitFromPoints(sides.bottom, unit),
+    left: unitFromPoints(sides.left, unit),
+  };
+}
+
+function LimitNotices(props: LimitNoticesProps) {
+  return (
+    <>
+      {props.refused.length > 0 ? (
+        <Notice tone="danger" role="alert" title={limitStrings.refusedTitle(props.refused.length)}>
+          <ul className="flex flex-col gap-0.5">
+            {props.refused.map((reason) => (
+              <li key={reason}>{reason}</li>
+            ))}
+          </ul>
+        </Notice>
+      ) : null}
+      {props.warnings.length > 0 ? (
+        <Notice tone="warn" role="status" title={limitStrings.warningTitle}>
+          <ul className="flex flex-col gap-0.5">
+            {props.warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        </Notice>
+      ) : null}
+    </>
+  );
+}
+
 export default function CropPdf() {
   const runtime = useToolRuntime();
-  const { checkFile, warnFile } = useInputLimits();
-  const [chosen, setChosen] = useState<Chosen | null>(null);
-  const [refusal, setRefusal] = useState<unknown>(null);
+  const { admit, warnFile } = useInputLimits();
+  const { values, set, patch, reset } = useFieldValues(fields);
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [intake, setIntake] = useState<Intake | null>(null);
+  const sequence = useRef(0);
+  const accept = runtime?.files?.accept ?? [];
 
-  function take(files: File[]) {
-    const next = files[0];
-    if (!next) return;
-    const tooLarge = checkFile(next);
-    setRefusal(tooLarge);
-    if (tooLarge) return;
-    setChosen((before) => ({ file: next, turn: (before?.turn ?? 0) + 1 }));
+  function addFiles(files: File[]): void {
+    if (files.length === 0) return;
+    const held = {
+      count: entries.length,
+      bytes: entries.reduce((sum, entry) => sum + entry.file.size, 0),
+    };
+    const admitted = admit(files, held);
+    setIntake({ refused: admitted.refused, warnings: admitted.warnings });
+    if (admitted.accepted.length === 0) return;
+    const incoming: Entry[] = admitted.accepted.map((file) => {
+      sequence.current += 1;
+      return { id: sequence.current, file };
+    });
+    setEntries((current) => [...current, ...incoming]);
     preloadResultBar();
   }
 
-  if (!chosen) {
+  function clearAll(): void {
+    setEntries([]);
+    setIntake(null);
+    reset();
+  }
+
+  const first = entries[0];
+  if (!first) {
     return (
       <ToolLayout>
         <Dropzone
-          accept={runtime?.files?.accept}
-          multiple={false}
-          onFiles={take}
+          accept={accept}
+          multiple
+          onFiles={addFiles}
           title={s.dropTitle}
           hint={s.dropHint}
         />
-        {refusal ? <ErrorNotice error={refusal} /> : null}
+        {intake ? <LimitNotices refused={intake.refused} warnings={intake.warnings} /> : null}
       </ToolLayout>
     );
   }
 
+  const warnings = entries.flatMap((entry) => {
+    const warning = warnFile(entry.file);
+    return warning ? [warning] : [];
+  });
+
   return (
     <CropWorkbench
-      key={chosen.turn}
-      chosen={chosen.file}
-      warning={warnFile(chosen.file)}
-      onReplace={() => {
-        setChosen(null);
-        setRefusal(null);
-      }}
+      key={first.id}
+      first={first}
+      entries={entries}
+      values={values}
+      set={set}
+      patch={patch}
+      onAdd={addFiles}
+      onClear={clearAll}
+      refused={intake?.refused ?? []}
+      warnings={warnings}
     />
   );
 }
 
-function CropWorkbench({
-  chosen,
-  warning,
-  onReplace,
-}: {
-  chosen: File;
-  warning: string | null;
-  onReplace: () => void;
-}) {
+function CropWorkbench(props: CropWorkbenchProps) {
   const runtime = useToolRuntime();
-  const { values, set, patch } = useFieldValues(fields);
-  const { state } = usePdfFile(chosen);
+  const accept = runtime?.files?.accept ?? [];
+  const entries = props.entries;
+  const values = props.values;
+  const [activeId, setActiveId] = useState(props.first.id);
   const [page, setPage] = useState(1);
   const [pageInfo, setPageInfo] = useState<PageInfo | null>(null);
   const [saved, setSaved] = useState<Saved | null>(null);
   const [problem, setProblem] = useState<Error | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
-  const [detecting, setDetecting] = useState(false);
+  const [detecting, setDetecting] = useState<Detect>(null);
   const [autoNote, setAutoNote] = useState<string | null>(null);
+  const [auto, setAuto] = useState<AutoMode | null>(null);
   const [startedWithFocus, setStartedWithFocus] = useState(false);
   const job = useRef<AbortController | null>(null);
   const scan = useRef<AbortController | null>(null);
+  const active = entries.find((entry) => entry.id === activeId) ?? props.first;
+  const { state } = usePdfFile(active.file);
 
   useUnmount(() => {
     job.current?.abort();
@@ -158,41 +259,55 @@ function CropWorkbench({
   const current = Math.min(page, pageCount);
   const currentInfo = pageInfo && pageInfo.page === current ? pageInfo : null;
   const running = progress !== null;
-  const busy = running || detecting;
+  const busy = running || detecting !== null;
   const unit = values.unit;
   const label = unitLabel(unit);
-  const sidesPoints = {
+  const sidesPoints: Sides = {
     top: pointsFromUnit(values.top, unit),
     right: pointsFromUnit(values.right, unit),
     bottom: pointsFromUnit(values.bottom, unit),
     left: pointsFromUnit(values.left, unit),
   };
+  const padding = paddingPoints(values);
+  const entryScans =
+    auto && auto.tolerance === values.tolerance ? auto.scans[active.id] : undefined;
+  let autoFound: (Sides | null)[] | null = null;
+  let autoSides: Sides | null = null;
+  if (auto && entryScans) {
+    autoFound = trimsForScans(entryScans, padding);
+    const perPage = trimsForPages(autoFound, values.same);
+    autoSides = perPage[current - 1] ?? null;
+  }
+  const displaySides = autoSides ?? sidesPoints;
+  const shown = unitSides(displaySides, unit);
+  const autoAllBlank = autoFound !== null && autoFound.every((sides) => sides === null);
+  const autoPageBlank =
+    autoFound !== null && !values.same ? autoFound[current - 1] === null : false;
+  let statusNote = autoNote;
+  if (!statusNote && auto) {
+    if (!entryScans) statusNote = detecting === 'preview' ? s.detecting : null;
+    else if (autoAllBlank) statusNote = s.allBlank;
+    else if (autoPageBlank) statusNote = s.noContentOnPage;
+    else if (
+      autoSides &&
+      autoSides.top + autoSides.right + autoSides.bottom + autoSides.left === 0
+    ) {
+      statusNote = s.contentFits;
+    } else statusNote = values.same ? s.fittedSame : s.fittedOwn;
+  }
+
   let rect: Rect | null = null;
   if (currentInfo) {
     const raw = {
-      x: sidesPoints.left,
-      y: sidesPoints.bottom,
-      width: currentInfo.shown.width - sidesPoints.left - sidesPoints.right,
-      height: currentInfo.shown.height - sidesPoints.top - sidesPoints.bottom,
+      x: displaySides.left,
+      y: displaySides.bottom,
+      width: currentInfo.shown.width - displaySides.left - displaySides.right,
+      height: currentInfo.shown.height - displaySides.top - displaySides.bottom,
     };
     rect = clampRect(raw, currentInfo.shown, {
       width: MIN_CROP_SIDE,
       height: MIN_CROP_SIDE,
     });
-  }
-
-  function maxPointsFor(side: SideKey): number | undefined {
-    const shown = currentInfo?.shown;
-    if (!shown) return undefined;
-    if (side === 'top') return shown.height - sidesPoints.bottom - MIN_CROP_SIDE;
-    if (side === 'bottom') return shown.height - sidesPoints.top - MIN_CROP_SIDE;
-    if (side === 'left') return shown.width - sidesPoints.right - MIN_CROP_SIDE;
-    return shown.width - sidesPoints.left - MIN_CROP_SIDE;
-  }
-
-  function maxFor(side: SideKey): number | undefined {
-    const points = maxPointsFor(side);
-    return points === undefined ? undefined : unitFromPoints(Math.max(0, points), unit);
   }
 
   function edited(): void {
@@ -201,27 +316,30 @@ function CropWorkbench({
     setAutoNote(null);
   }
 
+  function maxPointsFor(side: SideKey): number | undefined {
+    const pageShown = currentInfo?.shown;
+    if (!pageShown) return undefined;
+    if (side === 'top') return pageShown.height - displaySides.bottom - MIN_CROP_SIDE;
+    if (side === 'bottom') return pageShown.height - displaySides.top - MIN_CROP_SIDE;
+    if (side === 'left') return pageShown.width - displaySides.right - MIN_CROP_SIDE;
+    return pageShown.width - displaySides.left - MIN_CROP_SIDE;
+  }
+
+  function maxFor(side: SideKey): number | undefined {
+    const points = maxPointsFor(side);
+    return points === undefined ? undefined : unitFromPoints(Math.max(0, points), unit);
+  }
+
   function changeCrop(next: Rect): void {
     if (!currentInfo) return;
-    const nextSides = sidesFromRect(next, currentInfo.shown);
-    patch({
-      top: unitFromPoints(nextSides.top, unit),
-      right: unitFromPoints(nextSides.right, unit),
-      bottom: unitFromPoints(nextSides.bottom, unit),
-      left: unitFromPoints(nextSides.left, unit),
-    });
+    props.patch(unitSides(sidesFromRect(next, currentInfo.shown), unit));
+    setAuto(null);
     edited();
   }
 
   function changeUnit(next: Unit): void {
-    if (next === unit) return;
-    patch({
-      unit: next,
-      top: unitFromPoints(sidesPoints.top, next),
-      right: unitFromPoints(sidesPoints.right, next),
-      bottom: unitFromPoints(sidesPoints.bottom, next),
-      left: unitFromPoints(sidesPoints.left, next),
-    });
+    if (next === unit || busy) return;
+    props.patch({ unit: next, ...unitSides(sidesPoints, next) });
     edited();
   }
 
@@ -230,10 +348,144 @@ function CropWorkbench({
     const points = pointsFromUnit(safe, unit);
     const limit = maxPointsFor(key);
     const limited = limit === undefined ? points : Math.min(points, Math.max(0, limit));
-    const next = { top: values.top, right: values.right, bottom: values.bottom, left: values.left };
+    const base: UnitSides =
+      auto && autoSides
+        ? unitSides(autoSides, unit)
+        : { top: values.top, right: values.right, bottom: values.bottom, left: values.left };
+    const next: UnitSides = { ...base };
     next[key] = unitFromPoints(limited, unit);
-    patch(next);
+    props.patch(next);
+    if (auto) setAuto(null);
     edited();
+  }
+
+  function changeScope(next: Options['scope']): void {
+    if (busy) return;
+    if (auto && autoSides) {
+      props.patch({ scope: next, ...unitSides(autoSides, unit) });
+    } else if (auto) {
+      props.patch({ scope: next });
+    } else {
+      props.set('scope', next);
+    }
+    if (auto) setAuto(null);
+    edited();
+  }
+
+  function changePadding(next: number): void {
+    if (busy) return;
+    props.set('padding', Number.isFinite(next) ? Math.max(0, next) : 0);
+    edited();
+  }
+
+  function changeTolerance(next: number): void {
+    if (busy) return;
+    const wasAuto = auto !== null;
+    if (auto && autoSides) {
+      props.patch({ tolerance: next, ...unitSides(autoSides, unit) });
+    } else {
+      props.set('tolerance', next);
+    }
+    if (wasAuto) setAuto(null);
+    edited();
+    if (wasAuto) setAutoNote(s.autoStale);
+  }
+
+  function changeSame(next: boolean): void {
+    if (busy) return;
+    props.set('same', next);
+    edited();
+  }
+
+  function selectEntry(id: number): void {
+    if (id === active.id || busy) return;
+    const next = entries.find((entry) => entry.id === id);
+    if (!next) return;
+    setActiveId(id);
+    setPage(1);
+    setPageInfo(null);
+    setProblem(null);
+    setAutoNote(null);
+    if (auto && auto.tolerance === values.tolerance && !auto.scans[id]) {
+      void scanPreview(next, auto.tolerance);
+    }
+  }
+
+  async function scanPreview(entry: Entry, tolerance: number): Promise<void> {
+    const controller = new AbortController();
+    scan.current?.abort();
+    scan.current = controller;
+    const { signal } = controller;
+    setDetecting('preview');
+    setProblem(null);
+    setAutoNote(s.detecting);
+    try {
+      const data = await readBytes(entry.file);
+      signal.throwIfAborted();
+      const scans = await scanPdfBytes(data, { tolerance, signal });
+      signal.throwIfAborted();
+      setAuto((current) => {
+        if (!current || current.tolerance !== tolerance) return current;
+        return { ...current, scans: { ...current.scans, [entry.id]: scans } };
+      });
+      setAutoNote(null);
+      preloadResultBar();
+    } catch (error) {
+      if (!signal.aborted && !isAbortError(error)) {
+        setProblem(error instanceof Error ? error : new Error(s.cropFailed));
+      }
+    } finally {
+      if (scan.current === controller) {
+        scan.current = null;
+        setDetecting(null);
+      }
+    }
+  }
+
+  async function fitEveryPage(): Promise<void> {
+    if (!opened || busy) return;
+    const controller = new AbortController();
+    scan.current?.abort();
+    scan.current = controller;
+    const { signal } = controller;
+    setDetecting('every');
+    setProblem(null);
+    setAutoNote(s.detecting);
+    setSaved(null);
+    try {
+      const paddingPointsForFit = paddingPoints(values);
+      const scans = await scanOpenPdf(opened.pdf, {
+        tolerance: values.tolerance,
+        signal,
+        onPage: (number, total) => {
+          if (!signal.aborted) setAutoNote(s.scanning(number, total));
+        },
+      });
+      signal.throwIfAborted();
+      const found = trimsForScans(scans, paddingPointsForFit);
+      if (found.every((sides) => sides === null)) {
+        setAutoNote(s.allBlank);
+        return;
+      }
+      const trims = pageTrims(found, values.same, opened.pageCount);
+      if (trims.every((sides) => sides.top + sides.right + sides.bottom + sides.left === 0)) {
+        setAutoNote(s.contentFits);
+        return;
+      }
+      props.patch({ scope: 'all' });
+      setAuto({ tolerance: values.tolerance, scans: { [active.id]: scans } });
+      setAutoNote(null);
+      preloadResultBar();
+    } catch (error) {
+      if (!signal.aborted && !isAbortError(error)) {
+        setProblem(error instanceof Error ? error : new Error(s.cropFailed));
+      }
+    } finally {
+      if (scan.current === controller) {
+        scan.current = null;
+        setDetecting(null);
+      }
+    }
   }
 
   async function fitToContent(): Promise<void> {
@@ -242,12 +494,12 @@ function CropWorkbench({
     scan.current?.abort();
     scan.current = controller;
     const { signal } = controller;
-    setDetecting(true);
+    setDetecting('page');
     setProblem(null);
     setAutoNote(null);
     setSaved(null);
     try {
-      const padding = paddingPoints(values);
+      const pointPadding = paddingPoints(values);
       const { canvas, shown: pageShown } = await drawPage(
         opened.pdf,
         current,
@@ -274,19 +526,15 @@ function CropWorkbench({
           bounds,
           { width: canvas.width, height: canvas.height },
           pageShown,
-          padding,
+          pointPadding,
         );
         if (!(trims.top + trims.right + trims.bottom + trims.left > 0)) {
           if (!signal.aborted) setAutoNote(s.contentFits);
           return;
         }
         if (signal.aborted) return;
-        patch({
-          top: unitFromPoints(trims.top, unit),
-          right: unitFromPoints(trims.right, unit),
-          bottom: unitFromPoints(trims.bottom, unit),
-          left: unitFromPoints(trims.left, unit),
-        });
+        props.patch(unitSides(trims, unit));
+        setAuto(null);
         setAutoNote(s.fitted);
         preloadResultBar();
       } finally {
@@ -299,7 +547,7 @@ function CropWorkbench({
     } finally {
       if (scan.current === controller) {
         scan.current = null;
-        setDetecting(false);
+        setDetecting(null);
       }
     }
   }
@@ -320,28 +568,62 @@ function CropWorkbench({
     setProblem(null);
     setAutoNote(null);
     setProgress({ fraction: null, label: s.reading });
+    const outputs: OutputFile[] = [];
+    let cropped = 0;
     try {
-      const data = await readBytes(chosen);
-      signal.throwIfAborted();
-      setProgress({ fraction: null, label: s.cropping });
-      const output = await cropPdf(
-        data,
-        chosen.name,
-        {
-          sides: sidesInPoints(values),
-          pages: cropPages(values.scope, values.pages, pageCount),
-        },
-        { signal },
-      );
-      if (signal.aborted) return;
-      setSaved({
-        name: output.name,
-        blob: bytesToBlob(output.data, 'application/pdf'),
-        cropped: output.cropped,
-      });
+      const plan = planBatch(entries.map((entry) => entry.file.name));
+      const total = entries.length;
+      for (const [index, entry] of entries.entries()) {
+        signal.throwIfAborted();
+        setProgress({ fraction: null, label: s.reading });
+        const data = await readBytes(entry.file);
+        signal.throwIfAborted();
+        let request: CropRequest;
+        if (auto) {
+          const tolerance = values.tolerance;
+          const cached = auto.tolerance === tolerance ? auto.scans[entry.id] : undefined;
+          let scans = cached;
+          if (!scans) {
+            setProgress({ fraction: null, label: s.detecting });
+            scans = await scanPdfBytes(data, {
+              tolerance,
+              signal,
+              onPage: (number, pages) => {
+                if (!signal.aborted) {
+                  setProgress({
+                    fraction: (index + (number - 1) / pages) / total,
+                    label: s.scanning(number, pages),
+                  });
+                }
+              },
+            });
+          }
+          signal.throwIfAborted();
+          const found = trimsForScans(scans, paddingPoints(values));
+          request = { kind: 'auto', same: values.same, found };
+        } else {
+          request = {
+            kind: 'manual',
+            sides: sidesInPoints(values),
+            scope: values.scope,
+            pages: values.pages,
+          };
+        }
+        signal.throwIfAborted();
+        setProgress({ fraction: null, label: s.cropping });
+        const output = await cropPdf(data, entry.file.name, request, { signal });
+        signal.throwIfAborted();
+        outputs.push({
+          name: plan.names[index] ?? output.name,
+          blob: bytesToBlob(output.data, 'application/pdf'),
+        });
+        cropped += output.cropped;
+      }
+      setSaved({ outputs, cropped });
       preloadResultBar();
     } catch (error) {
       if (!signal.aborted && !isAbortError(error)) {
+        if (outputs.length > 0) setSaved({ outputs, cropped });
         setProblem(error instanceof Error ? error : new Error(s.cropFailed));
       }
     } finally {
@@ -361,14 +643,12 @@ function CropWorkbench({
         }
       : undefined,
   );
-  const showBar = running || saved !== null;
-  const outputs: OutputFile[] = saved ? [{ name: saved.name, blob: saved.blob }] : [];
 
   if (!opened) {
     return (
       <ToolLayout>
         <Card className="flex flex-col gap-3">
-          <p className="text-sm font-medium text-ink">{chosen.name}</p>
+          <p className="text-sm font-medium text-ink">{active.file.name}</p>
           {state.status === 'opening' ? <ProgressBar value={null} label={s.opening} /> : null}
           {state.status === 'failed' ? <ErrorNotice error={state.error} /> : null}
           {state.status === 'locked' ? (
@@ -377,22 +657,70 @@ function CropWorkbench({
             </Notice>
           ) : null}
           <div>
-            <Button onClick={onReplace}>{s.changePdf}</Button>
+            <Button onClick={props.onClear}>
+              {entries.length > 1 ? s.changePdfs : s.changePdf}
+            </Button>
           </div>
         </Card>
       </ToolLayout>
     );
   }
 
+  const showBar = running || saved !== null;
+  const outputs = saved?.outputs ?? [];
+  let barStatus: ResultBarStatus = 'done';
+  if (running) barStatus = 'working';
+  else if (saved && problem) barStatus = 'partial';
+  let headline = s.action;
+  if (saved) {
+    headline =
+      saved.outputs.length > 1
+        ? s.doneFiles(saved.outputs.length, saved.cropped)
+        : s.done(saved.cropped);
+  }
+
   const header = (
-    <>
-      <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="truncate text-sm font-medium text-ink">{chosen.name}</span>
+    <nav
+      aria-label={s.filesLabel}
+      className="flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-1"
+    >
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="truncate text-sm font-medium text-ink">{active.file.name}</span>
+          {entries.length > 1 ? (
+            <span className="shrink-0 font-mono text-2xs text-ink-faint tabular">
+              {s.fileCount(entries.length)}
+            </span>
+          ) : null}
+        </div>
+        {entries.length > 1 ? (
+          <ul className="flex max-w-full flex-wrap gap-1">
+            {entries.map((entry) => (
+              <li key={entry.id} className="min-w-0 max-w-full">
+                <button
+                  type="button"
+                  aria-current={entry.id === active.id ? 'true' : undefined}
+                  disabled={busy}
+                  onClick={() => selectEntry(entry.id)}
+                  className={cx(
+                    'block max-w-[14rem] truncate rounded-md border px-2 py-0.5 text-left text-xs transition-colors',
+                    entry.id === active.id
+                      ? 'border-accent-line bg-accent-soft text-accent-text'
+                      : 'border-line bg-surface text-ink-soft hover:border-accent-line hover:text-ink',
+                    busy && 'cursor-not-allowed opacity-60',
+                  )}
+                >
+                  {entry.file.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
-      <Button variant="ghost" size="sm" onClick={onReplace} disabled={busy}>
-        {s.changePdf}
+      <Button variant="ghost" size="sm" onClick={props.onClear} disabled={busy}>
+        {entries.length > 1 ? s.changePdfs : s.changePdf}
       </Button>
-    </>
+    </nav>
   );
 
   const stage = (
@@ -417,13 +745,13 @@ function CropWorkbench({
         s.cropBoxAria(unitFromPoints(box.width, unit), unitFromPoints(box.height, unit), label)
       }
       renderPreview={() => null}
-      renderOverlay={({ shown }) => {
+      renderOverlay={({ shown: overlayShown }) => {
         if (!rect) return null;
-        const topBand = Math.max(0, 1 - (rect.y + rect.height) / shown.height);
-        const bottomBand = Math.max(0, rect.y / shown.height);
-        const leftBand = Math.max(0, rect.x / shown.width);
-        const rightBand = Math.max(0, 1 - (rect.x + rect.width) / shown.width);
-        const middle = Math.max(0, rect.height / shown.height);
+        const topBand = Math.max(0, 1 - (rect.y + rect.height) / overlayShown.height);
+        const bottomBand = Math.max(0, rect.y / overlayShown.height);
+        const leftBand = Math.max(0, rect.x / overlayShown.width);
+        const rightBand = Math.max(0, 1 - (rect.x + rect.width) / overlayShown.width);
+        const middle = Math.max(0, rect.height / overlayShown.height);
         return (
           <div className="pointer-events-none absolute inset-0 block">
             <span
@@ -471,7 +799,7 @@ function CropWorkbench({
         <div className="grid grid-cols-2 gap-3">
           <NumberInput
             label={fields.top.label}
-            value={values.top}
+            value={shown.top}
             min={fields.top.min}
             max={maxFor('top')}
             step={fields.top.step}
@@ -481,7 +809,7 @@ function CropWorkbench({
           />
           <NumberInput
             label={fields.right.label}
-            value={values.right}
+            value={shown.right}
             min={fields.right.min}
             max={maxFor('right')}
             step={fields.right.step}
@@ -491,7 +819,7 @@ function CropWorkbench({
           />
           <NumberInput
             label={fields.bottom.label}
-            value={values.bottom}
+            value={shown.bottom}
             min={fields.bottom.min}
             max={maxFor('bottom')}
             step={fields.bottom.step}
@@ -501,7 +829,7 @@ function CropWorkbench({
           />
           <NumberInput
             label={fields.left.label}
-            value={values.left}
+            value={shown.left}
             min={fields.left.min}
             max={maxFor('left')}
             step={fields.left.step}
@@ -518,17 +846,14 @@ function CropWorkbench({
           label={s.applyTo}
           value={values.scope}
           options={fields.scope.options}
-          onChange={(next) => {
-            set('scope', next);
-            edited();
-          }}
+          onChange={changeScope}
         />
         {values.scope === 'selected' ? (
           <TextInput
             label={s.pages}
             value={values.pages}
             onChange={(next) => {
-              set('pages', next);
+              props.set('pages', next);
               edited();
             }}
             placeholder={s.pagesPlaceholder}
@@ -547,9 +872,14 @@ function CropWorkbench({
           step={fields.padding.step}
           unit={label}
           disabled={busy}
-          onChange={(next) => {
-            set('padding', Number.isFinite(next) ? Math.max(0, next) : 0);
-          }}
+          onChange={changePadding}
+        />
+        <Toggle
+          label={fields.same.label}
+          hint={fields.same.help}
+          checked={values.same}
+          disabled={busy}
+          onChange={changeSame}
         />
         <Slider
           label={fields.tolerance.label}
@@ -558,10 +888,7 @@ function CropWorkbench({
           max={fields.tolerance.max ?? 128}
           step={fields.tolerance.step}
           hint={fields.tolerance.help}
-          onChange={(next) => {
-            set('tolerance', next);
-            setAutoNote(null);
-          }}
+          onChange={changeTolerance}
         />
         <Button
           size="sm"
@@ -569,25 +896,39 @@ function CropWorkbench({
           disabled={busy}
           onClick={() => void fitToContent()}
         >
-          {detecting ? s.detecting : s.fitToContent}
+          {detecting === 'page' ? s.detecting : s.fitToContent}
         </Button>
-        {autoNote ? (
+        <Button
+          size="sm"
+          icon={<Sparkles aria-hidden="true" />}
+          disabled={busy}
+          onClick={() => void fitEveryPage()}
+        >
+          {detecting === 'every' ? s.detecting : s.fitEveryPage}
+        </Button>
+        {statusNote ? (
           <p role="status" className="text-xs text-ink-soft">
-            {autoNote}
+            {statusNote}
           </p>
         ) : null}
       </section>
+      <div className="mt-auto flex flex-col gap-3 border-t border-line pt-3">
+        <Dropzone
+          accept={accept}
+          multiple
+          compact
+          onFiles={props.onAdd}
+          title={s.addPdfs}
+          disabled={busy}
+        />
+      </div>
     </>
   );
 
   const notices =
-    warning || problem ? (
+    props.refused.length > 0 || props.warnings.length > 0 || problem ? (
       <>
-        {warning ? (
-          <Notice tone="warn" role="status">
-            {warning}
-          </Notice>
-        ) : null}
+        <LimitNotices refused={props.refused} warnings={props.warnings} />
         {problem ? <ErrorNotice error={problem} /> : null}
       </>
     ) : undefined;
@@ -595,10 +936,11 @@ function CropWorkbench({
   const bar = showBar ? (
     <LazyResultBar
       region
-      status={running ? 'working' : 'done'}
-      headline={saved ? s.done(saved.cropped) : s.action}
+      status={barStatus}
+      headline={headline}
       detail={saved ? s.doneDetail : undefined}
       outputs={outputs}
+      zipName={s.zipName}
       progress={progress?.fraction ?? null}
       progressLabel={progress?.label}
       onCancel={cancel}
@@ -633,5 +975,7 @@ function CropWorkbench({
     </div>
   );
 
-  return <PlaceLayout header={header} stage={stage} inspector={inspector} notices={notices} bar={bar} />;
+  return (
+    <PlaceLayout header={header} stage={stage} inspector={inspector} notices={notices} bar={bar} />
+  );
 }

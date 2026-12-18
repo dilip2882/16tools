@@ -18,6 +18,7 @@ export const fields = {
     when: isSelected,
   }),
   padding: field.number(s.padding, 3, { min: 0, step: 1 }),
+  same: field.toggle(s.same, true, { help: s.sameHelp }),
   tolerance: field.slider(
     s.tolerance,
     16,

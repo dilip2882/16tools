@@ -1,10 +1,13 @@
 import { PDFDocument, degrees } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import {
+  commonTrims,
   contentBounds,
   cropPages,
   cropPdf,
   paddingPoints,
+  pageTrims,
+  planBatch,
   planCrop,
   planRectCrop,
   pointsFromUnit,
@@ -12,6 +15,8 @@ import {
   scanScale,
   sidesFromRect,
   sidesInPoints,
+  trimsForPages,
+  trimsForScans,
   trimsFromBounds,
   unitFromPoints,
 } from './logic';
@@ -26,6 +31,7 @@ const options = (overrides: Partial<Options> = {}): Options => ({
   scope: 'all',
   pages: '1',
   padding: 3,
+  same: true,
   tolerance: 16,
   ...overrides,
 });
@@ -234,6 +240,66 @@ describe('trimsFromBounds', () => {
   });
 });
 
+describe('trimsForScans', () => {
+  it('turns each scanned page into trims, leaving blank pages null', () => {
+    const pixels = { width: 100, height: 50 };
+    const shown = { width: 200, height: 100 };
+    expect(
+      trimsForScans(
+        [
+          { bounds: { left: 10, top: 5, right: 90, bottom: 40 }, pixels, shown },
+          { bounds: null, pixels, shown },
+        ],
+        15,
+      ),
+    ).toEqual([{ left: 5, right: 5, top: 0, bottom: 5 }, null]);
+  });
+});
+
+describe('commonTrims', () => {
+  it('keeps on each side only what is blank on every page, ignoring blank pages', () => {
+    expect(
+      commonTrims([
+        { top: 10, right: 5, bottom: 30, left: 8 },
+        null,
+        { top: 4, right: 9, bottom: 40, left: 8 },
+      ]),
+    ).toEqual({ top: 4, right: 5, bottom: 30, left: 8 });
+    expect(commonTrims([null, null])).toBeNull();
+    expect(commonTrims([])).toBeNull();
+  });
+});
+
+describe('pageTrims', () => {
+  const found = [sides, null, { top: 1, right: 2, bottom: 3, left: 4 }];
+
+  it('crops each page to its own content when same is off', () => {
+    expect(trimsForPages(found, false)).toEqual([sides, zero, { top: 1, right: 2, bottom: 3, left: 4 }]);
+    expect(pageTrims(found, false, 3)).toEqual([
+      sides,
+      zero,
+      { top: 1, right: 2, bottom: 3, left: 4 },
+    ]);
+  });
+
+  it('uses the common crop on every page when same is on', () => {
+    const common = { top: 1, right: 2, bottom: 3, left: 4 };
+    expect(trimsForPages(found, true)).toEqual([common, common, common]);
+    expect(trimsForPages([null, sides], true)).toEqual([sides, sides]);
+    expect(pageTrims(found, true, 3)).toEqual([common, common, common]);
+  });
+
+  it('refuses an all-blank document or a count mismatch', () => {
+    expect(() => pageTrims([null, null], true, 2)).toThrow(
+      'No content was found on any page, so there is nothing to crop to.',
+    );
+    expect(() => pageTrims([sides], false, 2)).toThrow(
+      'The detected content does not match the pages of this PDF.',
+    );
+    expect(() => pageTrims([sides, null], true, 1)).toThrow('does not match');
+  });
+});
+
 describe('cropPages', () => {
   it('selects every page or the pages typed, once each in page order', () => {
     expect(cropPages('all', '', 3)).toEqual([1, 2, 3]);
@@ -248,9 +314,37 @@ describe('cropPages', () => {
   });
 });
 
+describe('planBatch', () => {
+  it('plans one unique output per file and zips when more than one', () => {
+    expect(planBatch(['Plan.pdf', 'Notes.PDF'])).toEqual({
+      names: ['Plan-cropped.pdf', 'Notes-cropped.pdf'],
+      zipped: true,
+      zipName: 'cropped-pdfs.zip',
+    });
+    expect(planBatch(['Plan.pdf'])).toEqual({
+      names: ['Plan-cropped.pdf'],
+      zipped: false,
+      zipName: 'cropped-pdfs.zip',
+    });
+  });
+
+  it('keeps duplicate input names apart in the zip and handles an empty list', () => {
+    expect(planBatch(['a.pdf', 'a.pdf']).names).toEqual(['a-cropped.pdf', 'a-cropped (2).pdf']);
+    expect(planBatch([])).toEqual({ names: [], zipped: false, zipName: 'cropped-pdfs.zip' });
+    const twenty = Array.from({ length: 20 }, (_unused, index) => `file-${index + 1}.pdf`);
+    expect(planBatch(twenty).names).toHaveLength(20);
+    expect(planBatch(twenty).zipped).toBe(true);
+  });
+});
+
 describe('cropPdf', () => {
   it('sets the crop box on the chosen page and leaves the rest alone', async () => {
-    const output = await cropPdf(await makePdf(), 'Plan.pdf', { sides, pages: [1] });
+    const output = await cropPdf(await makePdf(), 'Plan.pdf', {
+      kind: 'manual',
+      sides,
+      scope: 'selected',
+      pages: '1',
+    });
     expect(output.name).toBe('Plan-cropped.pdf');
     expect(output).toMatchObject({ pages: 2, cropped: 1 });
     const document = await PDFDocument.load(output.data);
@@ -264,51 +358,105 @@ describe('cropPdf', () => {
   });
 
   it('reads the sides as seen on a turned page and keeps its rotation', async () => {
-    const output = await cropPdf(await makePdf(), 'a.pdf', { sides, pages: [1, 2] });
+    const output = await cropPdf(await makePdf(), 'a.pdf', {
+      kind: 'manual',
+      sides,
+      scope: 'all',
+      pages: '',
+    });
     const document = await PDFDocument.load(output.data);
     const turned = document.getPage(1);
     expect(turned.getRotation().angle).toBe(90);
     expect(turned.getCropBox()).toEqual({ x: 10, y: 40, width: 160, height: 40 });
+    expect(output.cropped).toBe(2);
   });
 
   it('writes the box that the drawn rectangle describes', async () => {
     const drawn = { x: 20, y: 10, width: 140, height: 60 };
     const shown = { width: 200, height: 100 };
     const output = await cropPdf(await makePdf(), 'a.pdf', {
+      kind: 'manual',
       sides: sidesFromRect(drawn, shown),
-      pages: [1],
+      scope: 'selected',
+      pages: '1',
     });
     const document = await PDFDocument.load(output.data);
     expect(document.getPage(0).getCropBox()).toEqual(drawn);
   });
 
-  it('refuses nothing to crop, no pages or a page the document lacks', async () => {
+  it('crops each page to its own content when same is off', async () => {
+    const output = await cropPdf(await makePdf(), 'a.pdf', {
+      kind: 'auto',
+      same: false,
+      found: [sides, null],
+    });
+    expect(output.cropped).toBe(1);
+    const document = await PDFDocument.load(output.data);
+    expect(document.getPage(0).getCropBox()).toEqual({ x: 40, y: 30, width: 140, height: 60 });
+    expect(document.getPage(1).getCropBox()).toEqual({ x: 0, y: 0, width: 200, height: 100 });
+  });
+
+  it('uses the common crop on every page when same is on', async () => {
+    const output = await cropPdf(await makePdf(), 'a.pdf', {
+      kind: 'auto',
+      same: true,
+      found: [sides, { top: 5, right: 15, bottom: 25, left: 35 }],
+    });
+    expect(output.cropped).toBe(2);
+    const document = await PDFDocument.load(output.data);
+    expect(document.getPage(0).getCropBox()).toEqual({ x: 35, y: 25, width: 150, height: 70 });
+    // Turned 90: the common screen sides map to the page's own edges.
+    expect(document.getPage(1).getCropBox()).toEqual({ x: 5, y: 35, width: 170, height: 50 });
+  });
+
+  it('refuses nothing to crop, no pages, a page the document lacks or blank content', async () => {
     const data = await makePdf();
-    await expect(cropPdf(data, 'a.pdf', { sides: zero, pages: [1] })).rejects.toThrow(
-      'Drag the crop box or enter an amount to trim from at least one side.',
-    );
-    await expect(cropPdf(data, 'a.pdf', { sides, pages: [] })).rejects.toThrow(
-      'Enter the pages to crop.',
-    );
-    await expect(cropPdf(data, 'a.pdf', { sides, pages: [3] })).rejects.toThrow(
-      'There is no page 3: the document has 2 pages.',
-    );
-    await expect(cropPdf(data, 'a.pdf', { sides: { ...sides, top: -1 }, pages: [1] })).rejects.toThrow(
-      'Top cannot be negative.',
-    );
+    await expect(
+      cropPdf(data, 'a.pdf', { kind: 'manual', sides: zero, scope: 'all', pages: '' }),
+    ).rejects.toThrow('Drag the crop box or enter an amount to trim from at least one side.');
+    await expect(
+      cropPdf(data, 'a.pdf', { kind: 'manual', sides, scope: 'selected', pages: ' ' }),
+    ).rejects.toThrow('Enter the pages to crop.');
+    await expect(
+      cropPdf(data, 'a.pdf', { kind: 'manual', sides, scope: 'selected', pages: '3' }),
+    ).rejects.toThrow(/past the end/);
+    await expect(
+      cropPdf(data, 'a.pdf', {
+        kind: 'manual',
+        sides: { ...sides, top: -1 },
+        scope: 'all',
+        pages: '',
+      }),
+    ).rejects.toThrow('Top cannot be negative.');
+    await expect(
+      cropPdf(data, 'a.pdf', { kind: 'auto', same: false, found: [null, null] }),
+    ).rejects.toThrow('No content was found on any page');
+    await expect(
+      cropPdf(data, 'a.pdf', { kind: 'auto', same: false, found: [sides] }),
+    ).rejects.toThrow('does not match the pages');
   });
 
   it('stops when cancelled', async () => {
     const controller = new AbortController();
     controller.abort();
     await expect(
-      cropPdf(await makePdf(), 'a.pdf', { sides, pages: [1] }, { signal: controller.signal }),
+      cropPdf(
+        await makePdf(),
+        'a.pdf',
+        { kind: 'manual', sides, scope: 'all', pages: '' },
+        { signal: controller.signal },
+      ),
     ).rejects.toThrow();
   });
 
   it('refuses a file that is not a PDF', async () => {
     await expect(
-      cropPdf(new Uint8Array(0), 'x.pdf', { sides, pages: [1] }),
+      cropPdf(new Uint8Array(0), 'x.pdf', {
+        kind: 'manual',
+        sides,
+        scope: 'all',
+        pages: '',
+      }),
     ).rejects.toThrow('That file could not be read as a PDF.');
   });
 });

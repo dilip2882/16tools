@@ -14,6 +14,7 @@ import {
 } from '@/engines/pdf-page-geometry';
 import { openPdf, parsePageRanges, pdfFileName, savePdf } from '@/engines/pdf-pages';
 import { ToolError } from '@/lib/errors';
+import { uniqueNames } from '@/lib/files';
 import type { Options } from './options';
 import { s } from './strings';
 
@@ -34,6 +35,43 @@ export interface CropRect {
   y: number;
   width: number;
   height: number;
+}
+
+export interface ManualCrop {
+  kind: 'manual';
+  /** Sides to trim, seen on the shown page, in points. */
+  sides: Sides;
+  scope: Options['scope'];
+  pages: string;
+}
+
+export interface AutoCrop {
+  kind: 'auto';
+  /** Trim every page by what is blank on all of them instead of each page's own bounds. */
+  same: boolean;
+  /** One entry per page, from a scan of each page; null for a blank page. */
+  found: readonly (Sides | null)[];
+}
+
+export type CropRequest = ManualCrop | AutoCrop;
+
+export interface CropHooks {
+  signal?: AbortSignal;
+}
+
+export interface CropOutput {
+  name: string;
+  data: Uint8Array<ArrayBuffer>;
+  pages: number;
+  cropped: number;
+}
+
+export interface BatchPlan {
+  /** The output name for each input file, in order and unique within the batch. */
+  names: string[];
+  /** More than one output is offered as one zip archive. */
+  zipped: boolean;
+  zipName: string;
 }
 
 /** The four sides of a page as it is shown, in points. */
@@ -154,6 +192,57 @@ export function trimsFromBounds(
   };
 }
 
+/** What one page's content scan found: nothing, or its bounds and the sizes they were measured in. */
+export interface PageScan {
+  bounds: PixelBounds | null;
+  pixels: Size;
+  shown: Size;
+}
+
+/** The trims each scanned page calls for, keeping `padding` points around its content. */
+export function trimsForScans(scans: readonly PageScan[], padding: number): (Sides | null)[] {
+  return scans.map((scan) =>
+    scan.bounds ? trimsFromBounds(scan.bounds, scan.pixels, scan.shown, padding) : null,
+  );
+}
+
+/**
+ * One crop for every page: on each side, only what is blank on all pages. The
+ * blank pages (null) do not count. Null when every page is blank.
+ */
+export function commonTrims(trims: readonly (Sides | null)[]): Sides | null {
+  const found = trims.filter((sides): sides is Sides => sides !== null);
+  if (found.length === 0) return null;
+  return {
+    top: Math.min(...found.map((sides) => sides.top)),
+    right: Math.min(...found.map((sides) => sides.right)),
+    bottom: Math.min(...found.map((sides) => sides.bottom)),
+    left: Math.min(...found.map((sides) => sides.left)),
+  };
+}
+
+/** Each page's own trims, or the common crop when `same` is on. Blank pages get no trim. */
+export function trimsForPages(found: readonly (Sides | null)[], same: boolean): Sides[] {
+  if (same) {
+    const sides = commonTrims(found) ?? NO_TRIM;
+    return found.map(() => ({ ...sides }));
+  }
+  return found.map((sides) => (sides ? { ...sides } : { ...NO_TRIM }));
+}
+
+/** What to trim from each page for "To the content"; refuses a blank document or a count mismatch. */
+export function pageTrims(
+  found: readonly (Sides | null)[],
+  same: boolean,
+  pageCount: number,
+): Sides[] {
+  if (found.length !== pageCount) throw new ToolError(s.wrongCount);
+  if (found.every((sides) => sides === null)) {
+    throw new ToolError(s.allBlank, { detail: s.allBlankDetail });
+  }
+  return trimsForPages(found, same);
+}
+
 /** The padding to keep around detected content, in points. */
 export function paddingPoints(options: Pick<Options, 'padding' | 'unit'>): number {
   return toPoints(checkLength(options.padding, s.padding), options.unit);
@@ -197,52 +286,57 @@ export function cropPages(
   return [...new Set(selected.map((index) => index + 1))].toSorted((a, b) => a - b);
 }
 
-export interface CropRequest {
-  /** Sides to trim, seen on the shown page, in points. */
-  sides: Sides;
-  /** One-based pages to crop. */
-  pages: readonly number[];
+/** How a batch of PDFs comes back: one name per file, zipped when there is more than one. */
+export function planBatch(fileNames: readonly string[]): BatchPlan {
+  const names = uniqueNames(fileNames.map((name) => pdfFileName(name, s.suffix)));
+  return { names, zipped: names.length > 1, zipName: s.zipName };
 }
 
 /**
- * Sets the crop box of the chosen pages. Viewers and printers show only the
- * cropped area; the content outside stays in the file, hidden, and nothing is
- * redrawn. Pages left out keep their own crop box.
+ * Sets the crop boxes. Viewers and printers show only the cropped area; the
+ * content outside stays in the file, hidden, and nothing is redrawn. Pages
+ * left out keep their own crop box.
  */
 export async function cropPdf(
   data: Uint8Array | ArrayBuffer,
   fileName: string,
   request: CropRequest,
-  hooks: { signal?: AbortSignal } = {},
-): Promise<{ name: string; data: Uint8Array<ArrayBuffer>; pages: number; cropped: number }> {
+  hooks: CropHooks = {},
+): Promise<CropOutput> {
   const document = await openPdf(data);
   hooks.signal?.throwIfAborted();
   const pages = document.getPages();
-  const { sides } = request;
-  checkLength(sides.top, s.top);
-  checkLength(sides.right, s.right);
-  checkLength(sides.bottom, s.bottom);
-  checkLength(sides.left, s.left);
-  if (!(sides.top + sides.right + sides.bottom + sides.left > 0)) {
-    throw new ToolError(s.nothingToCrop);
-  }
-  const chosen = new Set<number>();
-  for (const number of request.pages) {
-    if (!Number.isInteger(number) || number < 1 || number > pages.length) {
-      throw new ToolError(s.noSuchPage(number, pages.length));
+  let cropped = 0;
+  if (request.kind === 'manual') {
+    const { sides, scope, pages: selection } = request;
+    checkLength(sides.top, s.top);
+    checkLength(sides.right, s.right);
+    checkLength(sides.bottom, s.bottom);
+    checkLength(sides.left, s.left);
+    if (!(sides.top + sides.right + sides.bottom + sides.left > 0)) {
+      throw new ToolError(s.nothingToCrop);
     }
-    chosen.add(number);
-  }
-  if (chosen.size === 0) throw new ToolError(s.enterPages);
-  for (const [index, page] of pages.entries()) {
-    if (!chosen.has(index + 1)) continue;
-    hooks.signal?.throwIfAborted();
-    await setCropBox(page, planCrop(readGeometry(page), sides, index + 1));
+    const chosen = new Set(cropPages(scope, selection, pages.length));
+    for (const [index, page] of pages.entries()) {
+      if (!chosen.has(index + 1)) continue;
+      hooks.signal?.throwIfAborted();
+      await setCropBox(page, planCrop(readGeometry(page), sides, index + 1));
+      cropped += 1;
+    }
+  } else {
+    const trims = pageTrims(request.found, request.same, pages.length);
+    for (const [index, page] of pages.entries()) {
+      hooks.signal?.throwIfAborted();
+      const sides = trims[index] ?? NO_TRIM;
+      if (sides.top + sides.right + sides.bottom + sides.left === 0) continue;
+      await setCropBox(page, planCrop(readGeometry(page), sides, index + 1));
+      cropped += 1;
+    }
   }
   return {
     name: pdfFileName(fileName, s.suffix),
     data: await savePdf(document),
     pages: pages.length,
-    cropped: chosen.size,
+    cropped,
   };
 }
