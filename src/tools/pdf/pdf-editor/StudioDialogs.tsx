@@ -24,7 +24,7 @@ import type { Options as MetadataOptions } from "#/tools/pdf/pdf-metadata-editor
 import type { InfoValues, LoadedInfo } from "#/tools/pdf/pdf-metadata-editor/logic";
 import { s } from "./strings";
 
-function DialogShell(props: {
+export function DialogShell(props: {
   title: string;
   onClose: () => void;
   children: ReactNode;

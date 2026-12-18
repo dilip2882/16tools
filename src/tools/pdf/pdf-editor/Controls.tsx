@@ -316,6 +316,14 @@ export function OptionsBar(props: OptionsBarProps) {
         />
       ) : null}
 
+      {props.kind === 'redact' ? (
+        <p className="text-[13px] text-ink-soft">{s.hintRedact}</p>
+      ) : null}
+
+      {props.kind === 'image' || props.kind === 'signature' ? (
+        <p className="text-[13px] text-ink-soft">{s.hintPicture}</p>
+      ) : null}
+
       <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
         {props.selected ? (
           <>

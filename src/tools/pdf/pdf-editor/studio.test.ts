@@ -10,6 +10,7 @@ import {
 } from "#/engines/pdf-pages";
 import type { TextNote } from "./logic";
 import {
+  bumpPageRevisions,
   cropSidesToPoints,
   deletePageAnnotations,
   deletePagePlan,
@@ -17,6 +18,7 @@ import {
   deletePagesPlan,
   DOC_SOURCE,
   documentList,
+  duplicatePageAnnotations,
   duplicatePagePlan,
   identityPlan,
   insertBlankAnnotations,
@@ -26,6 +28,7 @@ import {
   organizeChangeCount,
   pageWidth,
   remapAnnotations,
+  rotationsOf,
   shortcutTool,
   swapPageAnnotations,
 } from "./studio";
@@ -211,6 +214,40 @@ describe("shortcutTool", () => {
     expect(shortcutTool("u")).toEqual({ tool: "underline" });
     expect(shortcutTool("r")).toEqual({ tool: "shape", shape: "rect" });
     expect(shortcutTool("a")).toEqual({ tool: "shape", shape: "arrow" });
+    expect(shortcutTool("x")).toEqual({ tool: "redact" });
     expect(shortcutTool("q")).toBeNull();
+  });
+});
+
+describe("thumbnail revisions and rotations", () => {
+  it("bumps only the pages whose edits changed", () => {
+    const a = note("a", 1);
+    const b = note("b", 2);
+    const revisions = bumpPageRevisions([a, b], [a, b], []);
+    expect(revisions).toEqual([]);
+    const moved = { ...b, mark: { ...b.mark, x: 0.4 } };
+    const next = bumpPageRevisions([a, b], [a, moved], revisions);
+    expect(next[0] ?? 0).toBe(0);
+    expect(next[1]).toBe(1);
+    const added = bumpPageRevisions([a, moved], [a, moved, note("c", 1)], next);
+    expect(added[0]).toBe(1);
+    expect(added[1]).toBe(1);
+    const same = bumpPageRevisions([a], [a], added);
+    expect(same).toBe(added);
+  });
+
+  it("maps page rotations by position", () => {
+    expect(rotationsOf([{ page: 1, rotation: 0 }, { page: 2, rotation: 90 }])).toEqual([0, 90]);
+  });
+
+  it("duplicates a page's edits with fresh ids", () => {
+    const list = [note("a", 1), note("b", 2)];
+    const copied = duplicatePageAnnotations(list, 1, 5);
+    expect(copied.minted).toBe(6);
+    expect(copied.annotations.map((item) => [item.id, item.page])).toEqual([
+      ["a", 1],
+      ["b", 3],
+      ["e6", 2],
+    ]);
   });
 });

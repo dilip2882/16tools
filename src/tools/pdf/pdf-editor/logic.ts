@@ -2,6 +2,7 @@ import { smoothPoints, thinPoints } from '@/engines/ink-strokes';
 import {
   checkMark,
   clampMark,
+  fractionRatio,
   isUsable,
   markBetween,
   markToBox,
@@ -11,7 +12,7 @@ import {
   type Size,
 } from '@/engines/page-marks';
 import { readGeometry } from '@/engines/pdf-page-geometry';
-import { openPdf, pdfFileName, savePdf } from '@/engines/pdf-pages';
+import { composePages, openPdf, pdfFileName, savePdf } from '@/engines/pdf-pages';
 import {
   displaySize,
   toPageSpace,
@@ -84,8 +85,24 @@ export type Segment = Placed & {
   width: number;
 };
 export type Whiteout = Placed & { kind: 'whiteout'; color: string };
+export type Redact = Placed & { kind: 'redact'; color: string };
+export type PictureNote = Placed & {
+  kind: 'image' | 'signature';
+  /** PNG bytes, drawn upright inside the mark. */
+  png: Uint8Array<ArrayBuffer>;
+  pixelWidth: number;
+  pixelHeight: number;
+};
 
-export type Annotation = TextNote | Highlight | Ink | Outline | Segment | Whiteout;
+export type Annotation =
+  | TextNote
+  | Highlight
+  | Ink
+  | Outline
+  | Segment
+  | Whiteout
+  | Redact
+  | PictureNote;
 export type Kind = Annotation['kind'];
 /** An edit before it has a page and a name. */
 export type Draft =
@@ -94,7 +111,9 @@ export type Draft =
   | Omit<Ink, 'id' | 'page'>
   | Omit<Outline, 'id' | 'page'>
   | Omit<Segment, 'id' | 'page'>
-  | Omit<Whiteout, 'id' | 'page'>;
+  | Omit<Whiteout, 'id' | 'page'>
+  | Omit<Redact, 'id' | 'page'>
+  | Omit<PictureNote, 'id' | 'page'>;
 
 /** Most edits on one document. */
 export const MOST_EDITS = 2000;
@@ -465,6 +484,8 @@ export interface Picture {
   type: 'image';
   /** Which picture: an index into the pictures handed over with the drawing. */
   image: number;
+  /** The PNG of an inserted picture, before `rasterizeRuns` gives it its index. */
+  png?: Uint8Array<ArrayBuffer>;
   x: number;
   /** The top edge. */
   y: number;
@@ -624,8 +645,22 @@ export function drawingOf(
         }),
       ];
     case 'whiteout':
+    case 'redact':
       return [
         paint(boxSteps(box.x, box.y, box.width, box.height), { fill: colorOf(annotation.color) }),
+      ];
+    case 'image':
+    case 'signature':
+      return [
+        {
+          type: 'image',
+          image: 0,
+          png: annotation.png,
+          x: box.x,
+          y: box.y,
+          width: box.width,
+          height: box.height,
+        },
       ];
     case 'rect':
     case 'ellipse': {
@@ -726,6 +761,8 @@ export function kindFor(options: Pick<Options, 'tool' | 'shape'>): Kind | null {
       return options.shape;
     case 'whiteout':
       return 'whiteout';
+    case 'redact':
+      return 'redact';
     case 'select':
     default:
       return null;
@@ -801,9 +838,9 @@ export function draftText(
   return draft;
 }
 
-/** A highlight, a cover or an outline between the two ends of a drag; null when it is a slip. */
+/** A highlight, a cover, a redaction or an outline between the two ends of a drag; null when it is a slip. */
 export function draftBox(
-  kind: 'highlight' | 'whiteout' | 'rect' | 'ellipse',
+  kind: 'highlight' | 'whiteout' | 'redact' | 'rect' | 'ellipse',
   from: Point,
   to: Point,
   options: Pick<
@@ -816,6 +853,7 @@ export function draftBox(
   if (!isUsable(mark, MIN_MARK / 2)) return null;
   if (kind === 'highlight') return { kind, mark, color: options.highlightColor };
   if (kind === 'whiteout') return { kind, mark, color: colorOf(options.whiteoutColor) };
+  if (kind === 'redact') return { kind, mark, color: '#000000' };
   return {
     kind,
     mark,
@@ -927,12 +965,49 @@ export function draftInk(
 }
 
 /**
+ * A picture placed on a shown page from its PNG and pixel size, centred on
+ * `at` where given. Images take 40% of the page width and signatures 30%.
+ */
+export function draftPicture(
+  kind: 'image' | 'signature',
+  png: Uint8Array<ArrayBuffer>,
+  pixelWidth: number,
+  pixelHeight: number,
+  shown: Size,
+  at: Point = { x: 0.5, y: 0.5 },
+): Draft {
+  if (!(pixelWidth > 0 && pixelHeight > 0) || !(shown.width > 0 && shown.height > 0)) {
+    throw new ToolError(s.badDrawing);
+  }
+  const widthShare = kind === 'image' ? 0.4 : 0.3;
+  const pictureShape = { width: pixelWidth, height: pixelHeight };
+  const ratio = fractionRatio(pictureShape, shown);
+  let width = Math.min(1, widthShare);
+  let height = width / ratio;
+  if (height > 0.5) {
+    height = 0.5;
+    width = height * ratio;
+  }
+  if (width > 1) {
+    width = 1;
+    height = width / ratio;
+  }
+  const mark = clampMark({
+    x: at.x - width / 2,
+    y: at.y - height / 2,
+    width,
+    height,
+  });
+  return { kind, mark, png, pixelWidth, pixelHeight };
+}
+
+/**
  * An edit of the tool in hand placed in the middle of the page, for someone
  * who has no pointer to drag with: it is then moved and resized by keyboard.
- * A freehand line has no such form.
+ * A freehand line and a picture have no such form.
  */
 export function draftDefault(
-  kind: Exclude<Kind, 'ink'>,
+  kind: Exclude<Kind, 'ink' | 'image' | 'signature'>,
   shown: Size,
   options: Options,
   measure: Measure,
@@ -944,6 +1019,8 @@ export function draftDefault(
       return draftBox(kind, { x: 0.3, y: 0.48 }, { x: 0.7, y: 0.51 }, options);
     case 'whiteout':
       return draftBox(kind, { x: 0.35, y: 0.47 }, { x: 0.65, y: 0.52 }, options);
+    case 'redact':
+      return draftBox(kind, { x: 0.3, y: 0.46 }, { x: 0.7, y: 0.52 }, options);
     case 'rect':
     case 'ellipse':
       return draftBox(kind, { x: 0.35, y: 0.42 }, { x: 0.65, y: 0.58 }, options);
@@ -1026,6 +1103,10 @@ export function styleOf(annotation: Annotation): Partial<Options> {
       };
     case 'whiteout':
       return { whiteoutColor: annotation.color };
+    case 'redact':
+    case 'image':
+    case 'signature':
+      return {};
   }
 }
 
@@ -1086,6 +1167,10 @@ export function restyle(
       return key === 'whiteoutColor'
         ? { ...annotation, color: colorOf(options.whiteoutColor) }
         : annotation;
+    case 'redact':
+    case 'image':
+    case 'signature':
+      return annotation;
   }
 }
 
@@ -1098,6 +1183,9 @@ const LABELS: Record<Kind, (n: number) => string> = {
   line: s.labelLine,
   arrow: s.labelArrow,
   whiteout: s.labelWhiteout,
+  redact: s.labelRedact,
+  image: s.labelImage,
+  signature: s.labelSignature,
 };
 
 /** Each edit's name, numbered within its kind in the order they were made: "Highlight 2". */
@@ -1288,11 +1376,29 @@ export async function rasterizeRuns(
 ): Promise<{ drawings: PageDrawing[]; images: Uint8Array[]; imageRuns: number }> {
   const images: Uint8Array[] = [];
   const made = new Map<string, { index: number; raster: RasterText }>();
+  const embedded = new Map<Uint8Array<ArrayBuffer>, number>();
   let imageRuns = 0;
   const out: PageDrawing[] = [];
   for (const drawing of drawings) {
     const items: Primitive[] = [];
     for (const item of drawing.items) {
+      if (item.type === 'image' && item.png !== undefined) {
+        let index = embedded.get(item.png);
+        if (index === undefined) {
+          index = images.length;
+          images.push(item.png);
+          embedded.set(item.png, index);
+        }
+        items.push({
+          type: 'image',
+          image: index,
+          x: item.x,
+          y: item.y,
+          width: item.width,
+          height: item.height,
+        });
+        continue;
+      }
       if (item.type !== 'text' || item.drawn !== 'image') {
         items.push(item);
         continue;
@@ -1521,4 +1627,55 @@ export async function editPdf(
   }
   hooks.signal?.throwIfAborted();
   return { bytes: await savePdf(document), pages: touched.size, hadDigitalSignature };
+}
+
+/** One page replaced by a picture, in points as shown and JPEG bytes. */
+export interface RasterPageImage {
+  page: number;
+  width: number;
+  height: number;
+  jpeg: Uint8Array;
+}
+
+/**
+ * Rebuilds the document with the listed pages replaced by pictures: nothing
+ * of those pages survives but the picture, so redactions drawn into them are
+ * gone from the file. Every other page is copied as it was.
+ */
+export async function replacePagesWithImages(
+  data: Uint8Array | ArrayBuffer,
+  images: readonly RasterPageImage[],
+  hooks: { signal?: AbortSignal } = {},
+): Promise<Uint8Array<ArrayBuffer>> {
+  hooks.signal?.throwIfAborted();
+  const source = await openPdf(data);
+  const pageCount = source.getPageCount();
+  const byPage = new Map<number, RasterPageImage>();
+  for (const image of images) {
+    if (!Number.isInteger(image.page) || image.page < 1 || image.page > pageCount) {
+      throw new ToolError(s.noSuchPage(image.page, pageCount));
+    }
+    if (!(image.width > 0 && image.height > 0) || image.jpeg.length === 0) {
+      throw new ToolError(s.badDrawing);
+    }
+    byPage.set(image.page, image);
+  }
+  if (byPage.size === 0) return savePdf(source);
+  const order = Array.from({ length: pageCount }, (_, index) => {
+    const number = index + 1;
+    const image = byPage.get(number);
+    if (image) return { blank: { width: image.width, height: image.height } };
+    return { document: source, index };
+  });
+  const target = await composePages(order, { signal: hooks.signal });
+  const pages = target.getPages();
+  for (const [number, image] of byPage) {
+    hooks.signal?.throwIfAborted();
+    const page = pages[number - 1];
+    if (!page) throw new ToolError(s.noSuchPage(number, pageCount));
+    const picture = await target.embedJpg(image.jpeg);
+    page.drawImage(picture, { x: 0, y: 0, width: image.width, height: image.height });
+  }
+  hooks.signal?.throwIfAborted();
+  return savePdf(target);
 }

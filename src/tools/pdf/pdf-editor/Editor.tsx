@@ -28,7 +28,13 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
-import { markToBox, type Mark, type Point, type Size } from '#/engines/page-marks';
+import {
+  fractionRatio,
+  markToBox,
+  type Mark,
+  type Point,
+  type Size,
+} from '#/engines/page-marks';
 import { canvasTextRasterizer } from '#/engines/pdf-stamp';
 import {
   livePages,
@@ -41,10 +47,10 @@ import { isAbortError, ToolError } from '#/lib/errors';
 import { bytesToBlob, canvasToBlob, context2d, createCanvas } from '#/lib/files';
 import type { JsonValue } from '#/lib/json-value';
 import { code } from '#/lib/strings';
+import { openPdf, type PDFDocumentProxy } from '#/lib/vendor/pdfjs';
 import { createWorkerClient } from '#/lib/worker';
 import {
   Button,
-  buttonClass,
   ErrorNotice,
   IconButton,
   Notice,
@@ -74,7 +80,6 @@ import {
   applyOperations,
   createStudioDoc,
   createStudioMeasure,
-  exportStudio,
   getState,
   parseOperations,
   type PdfCommandContext,
@@ -86,6 +91,9 @@ import { DrawLayer } from './DrawLayer';
 import type { EditWorkerApi } from './edit.worker';
 import { Inspector } from './Inspector';
 import { MenuBar, type MenuGroup } from './MenuBar';
+import { paintPrimitives } from './paint';
+import { prepareImage, type PreparedPicture } from './picture';
+import { SignatureDialog } from './SignatureDialog';
 import { HelpDialog, HeaderFooterDialog, MetadataDialog, WatermarkDialog } from './StudioDialogs';
 import { Thumbnails } from './Thumbnails';
 import {
@@ -94,6 +102,7 @@ import {
   commit,
   discard,
   draftDefault,
+  draftPicture,
   draftText,
   drawingOf,
   drawPages,
@@ -120,22 +129,27 @@ import {
   type Draft,
   type Face,
   type FontTable,
+  type History,
   type Measure,
   type Primitive,
+  type RasterPageImage,
   type TextNote,
   type Zoom,
 } from './logic';
 import { fields, type Options } from './tool-options';
 import {
+  bumpPageRevisions,
   cropSidesToPoints,
   deletePageAnnotations,
   deletePagePlan,
+  duplicatePageAnnotations,
   duplicatePagePlan,
   insertBlankAnnotations,
   insertBlankPlan,
   movePagePlan,
   organizeChangeCount,
   pageWidth,
+  rotationsOf,
   shortcutTool,
   swapPageAnnotations,
   type CropSides,
@@ -250,11 +264,12 @@ const TOOLS: readonly ToolButton[] = [
   { id: 'whiteout', label: s.toolWhiteoutLong, icon: <Eraser aria-hidden="true" />, tool: 'whiteout' },
 ];
 
-const EXTERNAL_TOOLS = [
-  { href: '/tools/pdf/redact-pdf/', label: s.toolOpenRedact, icon: <ShieldAlert aria-hidden="true" /> },
-  { href: '/tools/pdf/add-image-to-pdf/', label: s.toolOpenImage, icon: <ImageIcon aria-hidden="true" /> },
-  { href: '/tools/pdf/sign-pdf/', label: s.toolOpenSign, icon: <PenTool aria-hidden="true" /> },
-];
+const REDACT_TOOL: ToolButton = {
+  id: 'redact',
+  label: s.toolRedactLong,
+  icon: <ShieldAlert aria-hidden="true" />,
+  tool: 'redact',
+};
 
 function toolActive(item: ToolButton, values: Options): boolean {
   if (item.action === 'editText') return false;
@@ -278,6 +293,8 @@ function toolName(values: Options): string {
       return s.toolDraw;
     case 'whiteout':
       return s.toolWhiteout;
+    case 'redact':
+      return s.toolRedact;
     case 'shape':
       switch (values.shape) {
         case 'rect':
@@ -326,12 +343,18 @@ interface BakeResult {
   imageRuns: number;
   reduced: { count: number; dpi: number } | null;
   hadDigitalSignature: boolean;
+  redacted: number;
 }
 
 interface StudioLive {
   file: File;
   annotations: readonly Annotation[];
   minted: number;
+}
+
+interface EditState {
+  history: History<readonly Annotation[]>;
+  revisions: readonly number[];
 }
 
 
@@ -351,10 +374,14 @@ export default function EditorDesk({
   const [workingFile, setWorkingFile] = useState<File>(() => file);
   const { state, unlock } = usePdfFile(workingFile);
   const desk = usePageDesk();
-  const [table, setTable] = useState<FontTable | null>(null);
-  const [history, setHistory] = useState(() => startHistory<readonly Annotation[]>([]));
+  const [measure, setMeasure] = useState<Measure | null>(null);
+  const [edit, setEdit] = useState<EditState>(() => ({
+    history: startHistory<readonly Annotation[]>([]),
+    revisions: [],
+  }));
   const [page, setPage] = useState(1);
   const [pageSizes, setPageSizes] = useState<Record<number, Size>>({});
+  const [pageRotations, setPageRotations] = useState<readonly number[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [zoom, setZoom] = useState<Zoom | 'page'>('fit');
@@ -369,7 +396,9 @@ export default function EditorDesk({
   const [baseChanges, setBaseChanges] = useState(0);
   const [crop, setCrop] = useState<CropSides>({ top: 0, right: 0, bottom: 0, left: 0 });
   const [cropAll, setCropAll] = useState(false);
-  const [dialog, setDialog] = useState<'headerFooter' | 'watermark' | 'metadata' | 'help' | null>(null);
+  const [dialog, setDialog] = useState<
+    'headerFooter' | 'watermark' | 'metadata' | 'signature' | 'help' | null
+  >(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [searchResult, setSearchResult] = useState('');
@@ -379,6 +408,7 @@ export default function EditorDesk({
   const scroller = useRef<HTMLDivElement>(null);
   const openInput = useRef<HTMLInputElement>(null);
   const addPagesInput = useRef<HTMLInputElement>(null);
+  const imageInput = useRef<HTMLInputElement>(null);
   const typing = useRef(0);
   const minted = useRef(0);
   const burst = useRef({ base: '', at: 0, count: 0 });
@@ -393,7 +423,7 @@ export default function EditorDesk({
       void (async () => {
         try {
           const next = await loadFonts();
-          if (live) setTable(next);
+          if (live) setMeasure(measureWith(next, deviceMeasure()));
         } catch (error) {
           if (live) setProblem(error);
         }
@@ -412,7 +442,7 @@ export default function EditorDesk({
   });
 
   const opened: OpenedPdf | null = state.status === 'ready' ? state : null;
-  const measure = table ? measureWith(table, deviceMeasure()) : null;
+  const history = edit.history;
   const ready = opened !== null && measure !== null;
   const running = progress !== null;
 
@@ -459,7 +489,7 @@ export default function EditorDesk({
       };
       return registerPdfEditorTools(toolsController);
     },
-    [opened, workingFile, history.present, table, mode, running],
+    [opened, workingFile, history.present, measure, mode, running],
   );
 
   const currentShown = pageSizes[current] ?? A4;
@@ -487,12 +517,29 @@ export default function EditorDesk({
     setProblem(null);
   }
 
+  function updateHistory(
+    change: (before: History<readonly Annotation[]>) => History<readonly Annotation[]>,
+  ): void {
+    setEdit((before) => {
+      const next = change(before.history);
+      if (next === before.history) return before;
+      return {
+        history: next,
+        revisions: bumpPageRevisions(before.history.present, next.present, before.revisions),
+      };
+    });
+  }
+
+  function resetHistory(): void {
+    setEdit({ history: startHistory<readonly Annotation[]>([]), revisions: [] });
+  }
+
   function apply(
     next: (list: readonly Annotation[]) => readonly Annotation[],
     tag: string | null = null,
   ): void {
     edited();
-    setHistory((before) => commit(before, next(before.present), tag));
+    updateHistory((before) => commit(before, next(before.present), tag));
   }
 
 
@@ -548,9 +595,40 @@ export default function EditorDesk({
 
   function addDefault(): void {
     const shown = pageSizes[current];
-    if (!toolKind || toolKind === 'ink' || !shown || !measure || running) return;
+    if (
+      !toolKind ||
+      toolKind === 'ink' ||
+      toolKind === 'image' ||
+      toolKind === 'signature' ||
+      !shown ||
+      !measure ||
+      running
+    ) {
+      return;
+    }
     const draft = draftDefault(toolKind, shown, values, measure);
     if (draft) addOnPage(current, draft, toolKind === 'text' ? 'edit' : 'select');
+  }
+
+  function placePicture(kind: 'image' | 'signature', picture: PreparedPicture): void {
+    const shown = pageSizes[current];
+    if (!shown || !measure || running || mode !== 'edit') return;
+    const at = kind === 'signature' ? { x: 0.68, y: 0.82 } : { x: 0.5, y: 0.5 };
+    const draft = draftPicture(kind, picture.png, picture.width, picture.height, shown, at);
+    addOnPage(current, draft, 'select');
+    setSaid(kind === 'image' ? s.imageAdded : s.signatureAdded);
+  }
+
+  async function placeImageFile(target: File): Promise<void> {
+    if (mode !== 'edit' || !measure) return;
+    const picture = await withProgress(s.readingImage, (signal) =>
+      prepareImage(target, signal),
+    );
+    if (picture) placePicture('image', picture);
+  }
+
+  async function addSignature(picture: PreparedPicture): Promise<void> {
+    placePicture('signature', picture);
   }
 
   function moved(id: string, mark: Mark): void {
@@ -603,7 +681,7 @@ export default function EditorDesk({
       return;
     }
     const tag = typingTag(id);
-    setHistory((before) => {
+    updateHistory((before) => {
       const earlier = before.past.at(-1);
       if (before.tag === tag && earlier && !earlier.some((item) => item.id === id)) {
         return discard(before);
@@ -649,7 +727,7 @@ export default function EditorDesk({
   function stepHistory(step: typeof undo): void {
     edited();
     setEditing(null);
-    setHistory((before) => step(before));
+    updateHistory((before) => step(before));
   }
 
   function undoAction(): void {
@@ -748,6 +826,7 @@ export default function EditorDesk({
   async function bake(
     source: Uint8Array<ArrayBuffer>,
     list: readonly Annotation[],
+    sourceFile: File,
     sourceOpened: OpenedPdf,
     view: Measure,
     signal: AbortSignal,
@@ -761,14 +840,30 @@ export default function EditorDesk({
         imageRuns: 0,
         reduced: null,
         hadDigitalSignature: false,
+        redacted: 0,
       };
+    }
+    let renderPdf: PDFDocumentProxy = sourceOpened.pdf;
+    let tempPdf: PDFDocumentProxy | null = null;
+    if (sourceOpened.file !== sourceFile) {
+      try {
+        tempPdf = await openPdf(source.slice());
+        renderPdf = tempPdf;
+      } catch {
+        renderPdf = sourceOpened.pdf;
+      }
     }
     const known = new Map<number, Size>();
     for (const [key, size] of Object.entries(pageSizes)) known.set(Number(key), size);
     for (const { page: on } of edits) {
-      if (!known.has(on)) known.set(on, await shownSize(sourceOpened.pdf, on));
+      if (!known.has(on)) known.set(on, await shownSize(renderPdf, on));
     }
-    const laid = drawPages(edits, known, view);
+    const redactedPages = new Set<number>();
+    for (const item of edits) {
+      if (item.kind === 'redact') redactedPages.add(item.page);
+    }
+    const vectorEdits = edits.filter((item) => !redactedPages.has(item.page));
+    const laid = vectorEdits.length > 0 ? drawPages(vectorEdits, known, view) : [];
     report({ label: s.saveDrawing });
     const readyDrawings = await rasterizeRuns(laid, canvasTextRasterizer(), signal);
     let base = source;
@@ -779,26 +874,80 @@ export default function EditorDesk({
       reduced = made.reduced;
     }
     if (signal.aborted) {
+      if (tempPdf) void tempPdf.loadingTask.destroy();
       return {
         bytes: source,
         edits: 0,
         imageRuns: 0,
         reduced: null,
         hadDigitalSignature: false,
+        redacted: 0,
       };
     }
     report({ label: s.saveWriting });
-    const result = await saver.run(
-      (api) => api.edit(base, readyDrawings.drawings, readyDrawings.images),
-      signal,
-    );
-    const editCount = edits.length;
+    let bytes = base;
+    let hadDigitalSignature = false;
+    if (readyDrawings.drawings.length > 0) {
+      const result = await saver.run(
+        (api) => api.edit(base, readyDrawings.drawings, readyDrawings.images),
+        signal,
+      );
+      bytes = result.bytes;
+      hadDigitalSignature = result.hadDigitalSignature;
+    }
+    if (redactedPages.size > 0) {
+      const { rasterSize } = await import('#/engines/pdf-page-raster');
+      const ordered = [...redactedPages].toSorted((a, b) => a - b);
+      const images: RasterPageImage[] = [];
+      for (const [done, number] of ordered.entries()) {
+        signal.throwIfAborted();
+        report({ label: s.saveRedacting(done + 1, ordered.length) });
+        const here = edits.filter((item) => item.page === number);
+        const drawnPage = await drawPage(
+          renderPdf,
+          number,
+          (size) => rasterSize(size.width, size.height, FLATTEN_DPI),
+          signal,
+        );
+        try {
+          const context = context2d(drawnPage.canvas);
+          const items: Primitive[] = [];
+          for (const item of here) {
+            try {
+              items.push(...drawingOf(item, drawnPage.shown, view));
+            } catch {
+              // A malformed edit cannot be drawn; the rest of the page still saves.
+            }
+          }
+          const pageBox: Mark = {
+            x: 0,
+            y: 0,
+            width: drawnPage.shown.width,
+            height: drawnPage.shown.height,
+          };
+          await paintPrimitives(context, items, pageBox, signal);
+          const jpeg = await canvasToBlob(drawnPage.canvas, 'image/jpeg', FLATTEN_QUALITY);
+          images.push({
+            page: number,
+            width: drawnPage.shown.width,
+            height: drawnPage.shown.height,
+            jpeg: new Uint8Array(await jpeg.arrayBuffer()),
+          });
+        } finally {
+          releaseCanvas(drawnPage.canvas);
+        }
+      }
+      signal.throwIfAborted();
+      bytes = await saver.run((api) => api.replacePages(bytes, images), signal);
+    }
+    if (tempPdf) void tempPdf.loadingTask.destroy();
     return {
-      bytes: result.bytes,
-      edits: editCount,
+      bytes,
+      edits: edits.length,
       imageRuns: readyDrawings.imageRuns,
       reduced,
-      hadDigitalSignature: result.hadDigitalSignature,
+      hadDigitalSignature,
+      redacted: redactedPages.size,
     };
   }
 
@@ -858,11 +1007,12 @@ export default function EditorDesk({
     if (bytesChanged) {
       setWorkingFile(nextFile);
       setPageSizes({});
+      setPageRotations(rotationsOf(next.pages));
       setBaseChanges((before) => before + 1);
     }
     if (annotationsChanged) {
       minted.current = Math.max(minted.current, next.minted);
-      setHistory((before) => commit(before, next.annotations, null));
+      updateHistory((before) => commit(before, next.annotations, null));
     }
     setSelected(null);
     setEditing(null);
@@ -880,24 +1030,60 @@ export default function EditorDesk({
 
   async function exportStudioForTools(): Promise<PdfExportSummary> {
     requireEditMode();
+    if (!opened || !measure) throw new ToolError(s.agentBusy);
+    const live = liveStudio.current;
+    const sourceFile = live?.file ?? workingFile;
+    const list = live?.annotations ?? history.present;
     const doc = await buildStudioDoc();
-    const result = await exportStudio(doc, await studioContext());
-    downloadBlob(bytesToBlob(result.bytes, 'application/pdf'), result.name);
-    setSavedName(result.name);
-    setSaid(s.savedStatus(result.name));
-    return {
-      name: result.name,
-      type: 'application/pdf',
-      size: result.bytes.byteLength,
-      pageCount: result.pageCount,
-      edits: result.edits,
-    };
+    setProblem(null);
+    setProgress({ label: s.saveWriting });
+    try {
+      const source = await readFileBytes(sourceFile);
+      const result = await bake(
+        source,
+        list,
+        sourceFile,
+        opened,
+        measure,
+        new AbortController().signal,
+        (p) => setProgress(p),
+      );
+      if (result.redacted > 0) setSavedNote(s.redactedPages(result.redacted));
+      else if (result.imageRuns > 0) setSavedNote(s.imageRuns(result.imageRuns));
+      else if (result.reduced) setSavedNote(s.reducedPages(result.reduced.count, result.reduced.dpi));
+      else if (result.hadDigitalSignature) setSavedNote(s.hadDigitalSignature);
+      else setSavedNote(null);
+      const name = editedName(file.name);
+      downloadBlob(bytesToBlob(result.bytes, 'application/pdf'), name);
+      setSavedName(name);
+      setSaid(s.savedStatus(name));
+      return {
+        name,
+        type: 'application/pdf',
+        size: result.bytes.byteLength,
+        pageCount: doc.pages.length,
+        edits: result.edits,
+      };
+    } catch (error) {
+      setProblem(error);
+      throw error;
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  function syncRotations(bytes: Uint8Array<ArrayBuffer>): void {
+    void ops.run((api) => api.pageInfos(bytes)).then(
+      (infos) => setPageRotations(rotationsOf(infos)),
+      () => undefined,
+    );
   }
 
   function applyBytes(bytes: Uint8Array<ArrayBuffer>, message: string, after?: () => void): void {
     const nextFile = new File([bytes], file.name, { type: 'application/pdf' });
     setWorkingFile(nextFile);
     setPageSizes({});
+    syncRotations(bytes);
     setBaseChanges((before) => before + 1);
     setSavedName(null);
     setSavedNote(null);
@@ -927,7 +1113,7 @@ export default function EditorDesk({
     });
     if (!bytes) return;
     applyBytes(bytes, s.blankInserted(after + 1), () => {
-      setHistory((before) => ({
+      updateHistory((before) => ({
         ...before,
         present: insertBlankAnnotations(before.present, after),
       }));
@@ -950,7 +1136,7 @@ export default function EditorDesk({
     });
     if (!bytes) return;
     applyBytes(bytes, s.pageDeleted(pageNumber), () => {
-      setHistory((before) => ({
+      updateHistory((before) => ({
         ...before,
         present: deletePageAnnotations(before.present, pageNumber),
       }));
@@ -969,10 +1155,12 @@ export default function EditorDesk({
       return ops.run((api) => api.writePlan(source, file.name, plan), signal);
     });
     if (!bytes) return;
+    const copied = duplicatePageAnnotations(annotations, at, minted.current);
+    minted.current = copied.minted;
     applyBytes(bytes, s.pageDuplicated(at), () => {
-      setHistory((before) => ({
+      updateHistory((before) => ({
         ...before,
-        present: insertBlankAnnotations(before.present, at),
+        present: copied.annotations,
       }));
       setSelected(null);
       setEditing(null);
@@ -992,7 +1180,7 @@ export default function EditorDesk({
     });
     if (!bytes) return;
     applyBytes(bytes, s.pageMoved(from, to), () => {
-      setHistory((before) => ({
+      updateHistory((before) => ({
         ...before,
         present: swapPageAnnotations(before.present, from, to),
       }));
@@ -1042,12 +1230,20 @@ export default function EditorDesk({
     return withProgress(s.saveWriting, async (signal) => {
       setProgress({ label: s.saveWriting });
       const source = await readCurrentBytes();
-      const result = await bake(source, annotations, opened, measure, signal, setProgress);
+      const result = await bake(
+        source,
+        annotations,
+        workingFile,
+        opened,
+        measure,
+        signal,
+        setProgress,
+      );
       if (signal.aborted) return null;
       const nextFile = new File([result.bytes], file.name, { type: 'application/pdf' });
       setWorkingFile(nextFile);
       setBaseChanges((before) => before + result.edits);
-      setHistory(startHistory<readonly Annotation[]>([]));
+      resetHistory();
       setSelected(null);
       setEditing(null);
       setPageSizes({});
@@ -1089,6 +1285,7 @@ export default function EditorDesk({
       setBaseChanges((before) => before + changed);
       setWorkingFile(new File([bytes], file.name, { type: 'application/pdf' }));
       setPageSizes({});
+      syncRotations(bytes);
       setPage(1);
     }
     desk.reset();
@@ -1104,9 +1301,18 @@ export default function EditorDesk({
       if (mode === 'organize') return flushOrganize(signal);
       const source = await readCurrentBytes();
       if (!opened || !measure) return source;
-      const result = await bake(source, annotations, opened, measure, signal, setProgress);
+      const result = await bake(
+        source,
+        annotations,
+        workingFile,
+        opened,
+        measure,
+        signal,
+        setProgress,
+      );
       if (signal.aborted) return null;
-      if (result.imageRuns > 0) setSavedNote(s.imageRuns(result.imageRuns));
+      if (result.redacted > 0) setSavedNote(s.redactedPages(result.redacted));
+      else if (result.imageRuns > 0) setSavedNote(s.imageRuns(result.imageRuns));
       else if (result.reduced) setSavedNote(s.reducedPages(result.reduced.count, result.reduced.dpi));
       else if (result.hadDigitalSignature) setSavedNote(s.hadDigitalSignature);
       else setSavedNote(null);
@@ -1120,14 +1326,14 @@ export default function EditorDesk({
   }
 
   async function applyHeaderFooter(options: HeaderOptions): Promise<void> {
-    if (running) return;
+    if (running) throw new ToolError(s.agentBusy);
     const source = await readCurrentBytes();
     const bytes = await ops.run((api) => api.headerFooter(source, file.name, options));
     applyBytes(bytes, s.hfApplied);
   }
 
   async function applyWatermark(options: WatermarkOptions): Promise<void> {
-    if (running) return;
+    if (running) throw new ToolError(s.agentBusy);
     const source = await readCurrentBytes();
     const bytes = await ops.run((api) => api.watermark(source, file.name, options));
     applyBytes(bytes, s.wmApplied);
@@ -1143,7 +1349,7 @@ export default function EditorDesk({
     values: InfoValues,
     options: MetadataOptions,
   ): Promise<void> {
-    if (running) return;
+    if (running) throw new ToolError(s.agentBusy);
     const source = await readCurrentBytes();
     const bytes = await ops.run((api) =>
       api.metaWrite(source, file.name, info.values, values, options),
@@ -1223,6 +1429,11 @@ export default function EditorDesk({
         if (mode !== 'edit') return;
         event.preventDefault();
         setSearchOpen(true);
+        return;
+      }
+      if (key === 's') {
+        event.preventDefault();
+        if (!running) void exportPdf();
         return;
       }
       if (mode !== 'edit') return;
@@ -1344,7 +1555,7 @@ export default function EditorDesk({
           disabled: mode === 'edit' && editing === null,
         },
         {
-          label: s.pageDelete,
+          label: mode === 'organize' ? s.editDeletePages : s.editDeleteEdit,
           shortcut: 'Del',
           onSelect: () => {
             if (mode === 'organize') deleteOrganizeSelection();
@@ -1364,34 +1575,38 @@ export default function EditorDesk({
           label: s.viewZoomIn,
           shortcut: 'Ctrl++',
           onSelect: () => zoomBy(1),
-          disabled: percent >= (ZOOM_STEPS.at(-1) ?? 400),
+          disabled: mode !== 'edit' || percent >= (ZOOM_STEPS.at(-1) ?? 400),
         },
         {
           label: s.viewZoomOut,
           shortcut: 'Ctrl+-',
           onSelect: () => zoomBy(-1),
-          disabled: percent <= (ZOOM_STEPS[0] ?? 50),
+          disabled: mode !== 'edit' || percent <= (ZOOM_STEPS[0] ?? 50),
         },
         {
           label: s.viewFitWidth,
           shortcut: 'Ctrl+0',
           onSelect: () => setZoom('fit'),
           checked: zoom === 'fit',
+          disabled: mode !== 'edit',
         },
         {
           label: s.viewFitPage,
           onSelect: () => setZoom('page'),
           checked: zoom === 'page',
+          disabled: mode !== 'edit',
         },
         {
           label: s.viewSingle,
           onSelect: () => setViewMode('single'),
           checked: viewMode === 'single',
+          disabled: mode !== 'edit',
         },
         {
           label: s.viewContinuous,
           onSelect: () => setViewMode('continuous'),
           checked: viewMode === 'continuous',
+          disabled: mode !== 'edit',
         },
       ],
     },
@@ -1438,7 +1653,7 @@ export default function EditorDesk({
           onSelect: () => {
             document.getElementById('crop-top')?.focus();
           },
-          disabled: mode !== 'edit',
+          disabled: mode !== 'edit' || !ready || running,
         },
       ],
     },
@@ -1619,20 +1834,38 @@ export default function EditorDesk({
             );
           })}
           <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-line" />
-          {EXTERNAL_TOOLS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              target="_blank"
-              rel="noopener"
-              aria-label={item.label}
-              title={s.toolExternalHint(item.label)}
-              className={buttonClass('ghost', 'sm', 'size-8 px-0 max-sm:min-h-11 max-sm:w-auto max-sm:px-2 pointer-coarse:size-11 [&>svg]:size-4')}
-            >
-              {item.icon}
-              <span className="sr-only">{item.label}</span>
-            </a>
-          ))}
+          <IconButton
+            label={REDACT_TOOL.label}
+            icon={REDACT_TOOL.icon}
+            variant={mode === 'edit' && toolActive(REDACT_TOOL, values) ? 'secondary' : 'ghost'}
+            aria-pressed={mode === 'edit' && toolActive(REDACT_TOOL, values)}
+            data-tool-button="redact"
+            disabled={running || mode !== 'edit'}
+            onClick={() => chooseTool('redact')}
+            className={
+              mode === 'edit' && toolActive(REDACT_TOOL, values)
+                ? 'border border-accent-line text-accent-text'
+                : 'border border-transparent'
+            }
+          />
+          <IconButton
+            label={s.toolAddImageLong}
+            icon={<ImageIcon aria-hidden="true" />}
+            variant="ghost"
+            data-tool-button="add-image"
+            disabled={running || mode !== 'edit'}
+            onClick={() => imageInput.current?.click()}
+            className="border border-transparent"
+          />
+          <IconButton
+            label={s.toolAddSignatureLong}
+            icon={<PenTool aria-hidden="true" />}
+            variant="ghost"
+            data-tool-button="add-signature"
+            disabled={running || mode !== 'edit'}
+            onClick={() => setDialog('signature')}
+            className="border border-transparent"
+          />
         </div>
       </div>
 
@@ -1681,6 +1914,11 @@ export default function EditorDesk({
               pageCount={pageCount}
               current={current}
               disabled={running}
+              annotations={annotations}
+              measure={measure}
+              revisions={edit.revisions}
+              rotations={pageRotations}
+              pageSizes={pageSizes}
               onChangePage={goTo}
               onRotate={(pageNumber, direction) => void rotatePage(pageNumber, direction)}
               onDelete={(pageNumber) => void deletePage(pageNumber)}
@@ -1708,18 +1946,29 @@ export default function EditorDesk({
                       const width = pageWidth(zoom, shown ?? A4, room.width, room.height);
                       const scale = shown ? (width - 2) / shown.width : 1;
                       const here = annotations.filter((item) => item.page === pageNumber);
-                      const marks: StageMark[] = here.map((item) => ({
-                        id: item.id,
-                        mark: item.mark,
-                        label: labels.get(item.id) ?? '',
-                        handles:
-                          item.kind === 'highlight' ||
-                          item.kind === 'whiteout' ||
-                          item.kind === 'rect' ||
-                          item.kind === 'ellipse'
-                            ? 'all'
-                            : 'corners',
-                      }));
+                      const marks: StageMark[] = here.map((item) => {
+                        const ratio =
+                          (item.kind === 'image' || item.kind === 'signature') && shown
+                            ? fractionRatio(
+                                { width: item.pixelWidth, height: item.pixelHeight },
+                                shown,
+                              )
+                            : undefined;
+                        return {
+                          id: item.id,
+                          mark: item.mark,
+                          label: labels.get(item.id) ?? '',
+                          ratio,
+                          handles:
+                            item.kind === 'highlight' ||
+                            item.kind === 'whiteout' ||
+                            item.kind === 'redact' ||
+                            item.kind === 'rect' ||
+                            item.kind === 'ellipse'
+                              ? 'all'
+                              : 'corners',
+                        };
+                      });
                       const noteHere =
                         typingNote && typingNote.page === pageNumber ? typingNote : null;
                       return (
@@ -1981,8 +2230,24 @@ export default function EditorDesk({
           if (next) void addPagesFromPdf(next);
         }}
       />
+      <input
+        ref={imageInput}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        aria-label={s.toolAddImageLong}
+        tabIndex={-1}
+        onChange={(event) => {
+          const next = event.target.files?.[0];
+          event.target.value = '';
+          if (next) void placeImageFile(next);
+        }}
+      />
 
       {dialog === 'help' ? <HelpDialog onClose={() => setDialog(null)} /> : null}
+      {dialog === 'signature' ? (
+        <SignatureDialog onClose={() => setDialog(null)} onApply={addSignature} />
+      ) : null}
       {dialog === 'headerFooter' ? (
         <HeaderFooterDialog
           onClose={() => setDialog(null)}

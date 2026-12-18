@@ -12,6 +12,7 @@ import {
   setCropBox,
   type Sides,
 } from '#/engines/pdf-page-geometry';
+import { displaySize } from '#/engines/pdf-stamp';
 import { exposeWorker, transfer } from '#/lib/worker';
 import { planCrop } from '#/tools/pdf/crop-pdf/logic';
 import { addHeaderFooter } from '#/tools/pdf/pdf-header-footer/logic';
@@ -25,7 +26,13 @@ import {
 import type { Options as MetadataOptions } from '#/tools/pdf/pdf-metadata-editor/options';
 import { watermarkPdf } from '#/tools/pdf/watermark-pdf/logic';
 import type { Options as WatermarkOptions } from '#/tools/pdf/watermark-pdf/options';
-import { editPdf, readFontTable, type PageDrawing } from './logic';
+import {
+  editPdf,
+  readFontTable,
+  replacePagesWithImages,
+  type PageDrawing,
+  type RasterPageImage,
+} from './logic';
 
 const api = {
   /** The standard fonts' measures, read from pdf-lib without loading it into the page. */
@@ -33,6 +40,23 @@ const api = {
   async edit(data: Uint8Array, drawings: PageDrawing[], images: Uint8Array[]) {
     const result = await editPdf(data, drawings, images);
     return transfer(result, [result.bytes.buffer]);
+  },
+  async pageInfos(data: Uint8Array) {
+    const document = await openPdf(data);
+    return document.getPages().map((page, index) => {
+      const geometry = readGeometry(page);
+      const shown = displaySize({ ...geometry.visible, rotation: geometry.rotation });
+      return {
+        page: index + 1,
+        width: shown.width,
+        height: shown.height,
+        rotation: geometry.rotation,
+      };
+    });
+  },
+  async replacePages(data: Uint8Array, images: RasterPageImage[]) {
+    const bytes = await replacePagesWithImages(data, images);
+    return transfer(bytes, [bytes.buffer]);
   },
   async rotate(data: Uint8Array, pageIndex: number, turn: Rotation) {
     const document = await openPdf(data);

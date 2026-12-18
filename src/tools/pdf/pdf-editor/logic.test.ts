@@ -28,6 +28,7 @@ import {
   draftBox,
   draftDefault,
   draftInk,
+  draftPicture,
   draftSegment,
   draftText,
   drawingOf,
@@ -2176,5 +2177,59 @@ describe('from an edit to the saved file', () => {
 describe('cleanText controls', () => {
   it('drops ESC and keeps normal text', () => {
     expect(cleanText('a\u001Bb')).toBe('ab');
+  });
+});
+
+describe('redactions and pictures', () => {
+  it('draws a redaction as an opaque black box', () => {
+    const mark: Mark = { x: 0.1, y: 0.2, width: 0.3, height: 0.1 };
+    const [shape] = shapes(drawingOf({ kind: 'redact', mark, color: '#000000' }, PAGE, measure));
+    expect(shape).toMatchObject({ fill: '#000000', stroke: null, opacity: 1 });
+    expect(pathData(shape!.steps)).toBe('M 60 160 L 240 160 L 240 240 L 60 240 Z');
+  });
+
+  it('places a picture upright in its mark and collects its PNG for export', async () => {
+    const mark: Mark = { x: 0.1, y: 0.1, width: 0.4, height: 0.2 };
+    const bytes: Uint8Array<ArrayBuffer> = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+    const note: Annotation = {
+      id: 'p',
+      page: 1,
+      kind: 'signature',
+      mark,
+      png: bytes,
+      pixelWidth: 200,
+      pixelHeight: 100,
+    };
+    const drawings = drawPages([note], new Map([[1, PAGE]]), measure);
+    expect(drawings[0]!.items[0]).toMatchObject({
+      type: 'image',
+      png: bytes,
+      x: 60,
+      y: 80,
+      width: 240,
+      height: 160,
+    });
+    const out = await rasterizeRuns(drawings, async () => fakeRaster('unused'));
+    expect(out.images).toEqual([bytes]);
+    expect(out.drawings[0]!.items[0]).toEqual({
+      type: 'image',
+      image: 0,
+      x: 60,
+      y: 80,
+      width: 240,
+      height: 160,
+    });
+  });
+
+  it('makes a default picture draft that keeps its proportions and stays on the page', () => {
+    const bytes: Uint8Array<ArrayBuffer> = new Uint8Array([1, 2, 3]);
+    const draft = draftPicture('image', bytes, 400, 200, PAGE, { x: 0.5, y: 0.5 });
+    expect(draft.kind).toBe('image');
+    expect(draft.mark.width * PAGE.width).toBeCloseTo(
+      draft.mark.height * PAGE.height * (400 / 200),
+      6,
+    );
+    expect(draft.mark.x + draft.mark.width).toBeLessThanOrEqual(1);
+    expect(draft.mark.y + draft.mark.height).toBeLessThanOrEqual(1);
   });
 });

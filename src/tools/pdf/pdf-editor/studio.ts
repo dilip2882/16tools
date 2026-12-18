@@ -12,6 +12,7 @@ import {
   type PlannedPage,
 } from "#/engines/pdf-pages";
 import { toPoints } from "#/engines/pdf-page-geometry";
+import { code } from "#/lib/strings";
 import { FIT_WIDEST, stageWidth, type Annotation, type Zoom } from "./logic";
 import type { Options } from "./tool-options";
 
@@ -103,6 +104,28 @@ export function insertBlankAnnotations(
   return remapAnnotations(annotations, (page) => (page > afterPage ? page + 1 : page));
 }
 
+export interface DuplicatedAnnotations {
+  annotations: Annotation[];
+  minted: number;
+}
+
+/** Inserts room for a duplicate of `page` and copies that page's edits onto the copy. */
+export function duplicatePageAnnotations(
+  annotations: readonly Annotation[],
+  page: number,
+  minted: number,
+): DuplicatedAnnotations {
+  const shifted = insertBlankAnnotations(annotations, page);
+  const copies: Annotation[] = [];
+  let nextMinted = minted;
+  for (const item of annotations) {
+    if (item.page !== page) continue;
+    nextMinted += 1;
+    copies.push({ ...item, id: code`e${nextMinted}`, page: page + 1 });
+  }
+  return { annotations: [...shifted, ...copies], minted: nextMinted };
+}
+
 export function deletePageAnnotations(
   annotations: readonly Annotation[],
   page: number,
@@ -168,6 +191,50 @@ export function organizeChangeCount(list: PageList): number {
   return changed;
 }
 
+/**
+ * Bumps the revision number of every page whose edits changed between two
+ * lists, leaving untouched pages' revisions alone. Indexed by page - 1.
+ */
+export function bumpPageRevisions(
+  before: readonly Annotation[],
+  after: readonly Annotation[],
+  revisions: readonly number[],
+): readonly number[] {
+  const changed = new Set<number>();
+  const beforeById = new Map(before.map((item) => [item.id, item]));
+  const afterById = new Map(after.map((item) => [item.id, item]));
+  for (const item of before) {
+    const now = afterById.get(item.id);
+    if (!now || now !== item || now.page !== item.page) changed.add(item.page);
+  }
+  for (const item of after) {
+    const old = beforeById.get(item.id);
+    if (!old || old !== item || old.page !== item.page) changed.add(item.page);
+  }
+  if (changed.size === 0) return revisions;
+  const next = [...revisions];
+  for (const page of changed) {
+    while (next.length < page) next.push(0);
+    next[page - 1] = (next[page - 1] ?? 0) + 1;
+  }
+  return next;
+}
+
+export interface PageRotation {
+  page: number;
+  rotation: number;
+}
+
+/** Page rotations indexed by page - 1. */
+export function rotationsOf(pages: readonly PageRotation[]): readonly number[] {
+  const rotations: number[] = [];
+  for (const page of pages) {
+    while (rotations.length < page.page - 1) rotations.push(0);
+    rotations[page.page - 1] = page.rotation;
+  }
+  return rotations;
+}
+
 export function cropSidesToPoints(sides: CropSides): CropSides {
   return {
     top: toPoints(sides.top, "mm"),
@@ -207,6 +274,7 @@ const TOOL_KEYS = {
   l: { tool: "shape", shape: "line" },
   a: { tool: "shape", shape: "arrow" },
   w: { tool: "whiteout" },
+  x: { tool: "redact" },
 } satisfies Record<string, ToolShortcut>;
 
 /** The tool a single letter key picks, in lower case. */
@@ -234,6 +302,8 @@ export function shortcutTool(key: string): ToolShortcut | null {
       return TOOL_KEYS.a;
     case "w":
       return TOOL_KEYS.w;
+    case "x":
+      return TOOL_KEYS.x;
     default:
       return null;
   }

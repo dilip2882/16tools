@@ -18,6 +18,7 @@ export const fields = {
       draw: s.toolDraw,
       shape: s.toolShape,
       whiteout: s.toolWhiteout,
+      redact: s.toolRedact,
     },
     'select',
   ),

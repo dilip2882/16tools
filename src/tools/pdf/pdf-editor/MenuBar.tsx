@@ -113,6 +113,7 @@ export function MenuBar({ label, menus }: { label: string; menus: readonly MenuG
               aria-haspopup="menu"
               aria-expanded={expanded}
               data-menu-trigger={menu.label}
+              onMouseDown={(event) => event.preventDefault()}
               onClick={() => (expanded ? close() : show(menu.label))}
               onKeyDown={(event) => onTriggerKey(event, menu.label)}
               className="flex h-8 items-center rounded-md px-2 text-[13px] font-medium text-ink-soft hover:bg-sunken hover:text-ink aria-expanded:bg-sunken aria-expanded:text-ink max-sm:min-h-11 pointer-coarse:min-h-11"
@@ -134,6 +135,7 @@ export function MenuBar({ label, menus }: { label: string; menus: readonly MenuG
                     role="menuitem"
                     tabIndex={-1}
                     disabled={action.disabled}
+                    onMouseDown={(event) => event.preventDefault()}
                     onClick={() => {
                       setOpen(null);
                       action.onSelect();

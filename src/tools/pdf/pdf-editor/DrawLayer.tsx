@@ -62,7 +62,7 @@ export function DrawLayer(props: {
 
   /** The edit the drag so far would make, ending at `to`. */
   function draftAt(active: Stroke, to: Point, straight: boolean): Draft | null {
-    if (props.kind === 'text') return null;
+    if (props.kind === 'text' || props.kind === 'image' || props.kind === 'signature') return null;
     if (props.kind === 'ink') return draftInk(active.samples, props.shown, props.options);
     if (props.kind === 'line' || props.kind === 'arrow') {
       const level = props.level ? { x: to.x, y: active.from.y } : to;
@@ -73,7 +73,7 @@ export function DrawLayer(props: {
   }
 
   function show(active: Stroke, to: Point, straight: boolean) {
-    if (props.kind === 'text') return;
+    if (props.kind === 'text' || props.kind === 'image' || props.kind === 'signature') return;
     if (props.kind === 'ink') {
       // While the pen is down the raw line is shown; it is smoothed once, when the pen lifts.
       const points = active.samples.map((sample) => ({

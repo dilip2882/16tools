@@ -46,6 +46,7 @@ import {
   DOC_SOURCE,
   deletePagesAnnotations,
   deletePagesPlan,
+  duplicatePageAnnotations,
   duplicatePagePlan,
   insertBlankAnnotations,
   insertBlankPlan,
@@ -783,8 +784,13 @@ const duplicatePageCommand: PdfCommand = {
     const plan = duplicatePagePlan(pageCount, page);
     const bytes = await writePlanBytes(doc, plan, context);
     const pages = await readPageInfos(bytes);
-    const annotations = insertBlankAnnotations(doc.annotations, page);
-    return commitDoc(doc, { bytes, pages, annotations });
+    const copied = duplicatePageAnnotations(doc.annotations, page, doc.minted);
+    return commitDoc(doc, {
+      bytes,
+      pages,
+      annotations: copied.annotations,
+      minted: copied.minted,
+    });
   },
 };
 

@@ -9,3 +9,5 @@
 **Severity:** low (display only; output is correct).
 
 **Fix idea:** key the thumbnail render on the page's rotation and an edit revision from the controller in `src/tools/pdf/pdf-editor/Editor.tsx`, and draw annotations on thumbnails, or say they are not shown.
+
+**Fixed:** 2026-12-18 — PDF Studio thumbnails now key on each page's rotation and per-page edit revision, draw the same primitives as the export (text, shapes, highlights, ink, whiteout, redaction, images and signatures) over the pdf.js page, render lazily via IntersectionObserver, and are driven by controller revisions for UI, chat-runner and WebMCP edits. Verified in Chrome on the built site with UI rotation, WebMCP `pdf_editor_run`, text, image and signature edits, and a pdf-lib check of the exported file.

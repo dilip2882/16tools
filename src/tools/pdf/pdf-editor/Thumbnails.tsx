@@ -1,62 +1,144 @@
-import { FilePlus2, FilePlus, RotateCcw, RotateCw, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
-import { cx } from "#/lib/cx";
-import type { PDFDocumentProxy } from "#/lib/vendor/pdfjs";
-import { IconButton, useElementEffect } from "#/ui";
-import { drawPage, releaseCanvas } from "#/ui/pdf-stage";
-import { s } from "./strings";
+import { FilePlus2, FilePlus, RotateCcw, RotateCw, Trash2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import type { Mark, Size } from '#/engines/page-marks';
+import { cx } from '#/lib/cx';
+import type { PDFDocumentProxy } from '#/lib/vendor/pdfjs';
+import { IconButton, useElementEffect } from '#/ui';
+import { drawPage, releaseCanvas } from '#/ui/pdf-stage';
+import { drawingOf, type Annotation, type Measure, type Primitive } from './logic';
+import { paintPrimitives } from './paint';
+import { s } from './strings';
 
-function Thumb({ pdf, pageNumber }: { pdf: PDFDocumentProxy; pageNumber: number }) {
+const THUMB_WIDTH = 240;
+
+function annotationsOnPage(
+  annotations: readonly Annotation[],
+  page: number,
+): Annotation[] {
+  const found: Annotation[] = [];
+  for (const annotation of annotations) {
+    if (annotation.page === page) found.push(annotation);
+  }
+  return found;
+}
+
+interface ThumbProps {
+  pdf: PDFDocumentProxy;
+  pageNumber: number;
+  rotation: number;
+  revision: number;
+  annotations: readonly Annotation[];
+  measure: Measure | null;
+  shown: Size | null;
+}
+
+function Thumb(props: ThumbProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [seen, setSeen] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useElementEffect(
     canvasRef,
     (canvas) => {
+      if (seen) return;
+      if (!('IntersectionObserver' in globalThis)) {
+        setSeen(true);
+        return;
+      }
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            setSeen(true);
+            observer.disconnect();
+          }
+        },
+        { rootMargin: '240px' },
+      );
+      observer.observe(canvas);
+      return () => observer.disconnect();
+    },
+    [seen],
+  );
+
+  useElementEffect(
+    canvasRef,
+    (canvas) => {
+      if (!seen) return undefined;
       const controller = new AbortController();
+      let live = true;
       void (async () => {
         try {
           const drawn = await drawPage(
-            pdf,
-            pageNumber,
-            (shown) => {
-              const width = 240;
-              return {
-                width,
-                height: Math.max(1, Math.round((width * shown.height) / shown.width)),
-              };
-            },
+            props.pdf,
+            props.pageNumber,
+            (size) => ({
+              width: THUMB_WIDTH,
+              height: Math.max(1, Math.round((THUMB_WIDTH * size.height) / size.width)),
+            }),
             controller.signal,
           );
-          const context = canvas.getContext("2d");
-          if (context && !controller.signal.aborted) {
+          try {
+            if (controller.signal.aborted || !live) return;
+            const context = canvas.getContext('2d');
+            if (!context) return;
             canvas.width = drawn.canvas.width;
             canvas.height = drawn.canvas.height;
             context.drawImage(drawn.canvas, 0, 0);
+            if (props.measure && props.annotations.length > 0) {
+              const items: Primitive[] = [];
+              for (const annotation of props.annotations) {
+                try {
+                  items.push(...drawingOf(annotation, drawn.shown, props.measure));
+                } catch {
+                  // A malformed edit is left out of the thumbnail; saving reports it.
+                }
+              }
+              if (items.length > 0) {
+                const view: Mark = {
+                  x: 0,
+                  y: 0,
+                  width: drawn.shown.width,
+                  height: drawn.shown.height,
+                };
+                await paintPrimitives(context, items, view, controller.signal);
+              }
+            }
+            if (live && !controller.signal.aborted) setFailed(false);
+          } finally {
+            releaseCanvas(drawn.canvas);
           }
-          releaseCanvas(drawn.canvas);
         } catch {
-          if (!controller.signal.aborted) setFailed(true);
+          if (!controller.signal.aborted && live) setFailed(true);
         }
       })();
-      return () => controller.abort();
+      return () => {
+        live = false;
+        controller.abort();
+      };
     },
-    [pdf, pageNumber],
+    [seen, props.pdf, props.pageNumber, props.rotation, props.revision],
   );
 
-  if (failed) {
-    return (
-      <span className="flex aspect-[3/4] items-center justify-center bg-surface text-2xs text-ink-faint">
-        {pageNumber}
-      </span>
-    );
-  }
+  const ratio = props.shown && props.shown.height > 0
+    ? props.shown.width / props.shown.height
+    : 3 / 4;
   return (
-    <canvas
-      ref={canvasRef}
+    <span
       aria-hidden="true"
-      className="block h-auto w-full rounded-xs border border-line bg-white shadow-lift"
-    />
+      className="relative block w-full overflow-hidden rounded-xs border border-line bg-white shadow-lift"
+      style={{ aspectRatio: String(ratio) }}
+    >
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className={cx('block size-full', failed && 'invisible')}
+      />
+      {failed ? (
+        <span className="absolute inset-0 flex items-center justify-center bg-surface text-2xs text-ink-faint">
+          {props.pageNumber}
+        </span>
+      ) : null}
+    </span>
   );
 }
 
@@ -65,6 +147,11 @@ export interface ThumbnailsProps {
   pageCount: number;
   current: number;
   disabled?: boolean;
+  annotations: readonly Annotation[];
+  measure: Measure | null;
+  revisions: readonly number[];
+  rotations: readonly number[];
+  pageSizes: Readonly<Record<number, Size>>;
   onChangePage: (page: number) => void;
   onRotate: (page: number, direction: -1 | 1) => void;
   onDelete: (page: number) => void;
@@ -107,29 +194,40 @@ export function Thumbnails(props: ThumbnailsProps) {
           tabIndex={-1}
           onChange={(event) => {
             const file = event.target.files?.[0];
-            event.target.value = "";
+            event.target.value = '';
             if (file) props.onAddPages(file);
           }}
         />
       </div>
       {Array.from({ length: props.pageCount }, (_, index) => index + 1).map((page) => {
         const active = page === props.current;
+        const rotation = props.rotations[page - 1] ?? 0;
+        const revision = props.revisions[page - 1] ?? 0;
         return (
           <div
             key={page}
             className={cx(
-              "flex w-32 shrink-0 flex-col rounded-md border p-1.5 lg:w-full",
-              active ? "border-accent bg-accent-soft/50" : "border-line bg-surface",
+              'flex w-32 shrink-0 flex-col rounded-md border p-1.5 lg:w-full',
+              active ? 'border-accent bg-accent-soft/50' : 'border-line bg-surface',
             )}
           >
             <button
               type="button"
               aria-label={s.pageThumbLabel(page, props.pageCount)}
-              aria-current={active ? "page" : undefined}
+              aria-current={active ? 'page' : undefined}
               onClick={() => props.onChangePage(page)}
               className="flex min-w-0 cursor-pointer flex-col rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <Thumb pdf={props.pdf} pageNumber={page} />
+              <Thumb
+                key={`${page}:${rotation}:${revision}`}
+                pdf={props.pdf}
+                pageNumber={page}
+                rotation={rotation}
+                revision={revision}
+                annotations={annotationsOnPage(props.annotations, page)}
+                measure={props.measure}
+                shown={props.pageSizes[page] ?? null}
+              />
               <span className="mt-1 block text-center font-mono text-2xs text-ink-soft tabular" aria-hidden="true">
                 {page}
               </span>

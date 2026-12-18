@@ -13,6 +13,7 @@ import {
   type Primitive,
   type TextNote,
 } from './logic';
+import { fontFamily, pngDataUrl } from './paint';
 import { s } from './strings';
 
 /*
@@ -27,12 +28,7 @@ const FAMILIES: Record<Face, string> = {
   serif: code`"Times New Roman", Times, "Liberation Serif", serif`,
   mono: code`"Courier New", Courier, "Liberation Mono", monospace`,
 };
-/** What a run the standard fonts cannot write is drawn with, here and in the saved picture. */
-const DEVICE_FAMILIES: Record<Face, string> = {
-  sans: code`sans-serif`,
-  serif: code`serif`,
-  mono: code`monospace`,
-};
+
 
 /**
  * Paints drawing primitives over `view`, a box of the shown page in points:
@@ -67,6 +63,20 @@ export function Artwork({ items, view }: { items: readonly Primitive[]; view: Ma
             />
           );
         }
+        if (item.type === 'image') {
+          if (item.png === undefined) return null;
+          return (
+            <image
+              key={index}
+              href={pngDataUrl(item.png)}
+              x={item.x}
+              y={item.y}
+              width={item.width}
+              height={item.height}
+              preserveAspectRatio="none"
+            />
+          );
+        }
         if (item.type !== 'text' || item.text === '') return null;
         // The line is held to the width the PDF font gives it, whatever face this device has.
         const fitted = item.width > 0 && item.text.trim() !== '';
@@ -76,7 +86,7 @@ export function Artwork({ items, view }: { items: readonly Primitive[]; view: Ma
             x={item.x}
             y={item.y}
             fontSize={item.size}
-            fontFamily={item.drawn === 'font' ? FAMILIES[item.face] : DEVICE_FAMILIES[item.face]}
+            fontFamily={fontFamily(item.face, item.drawn)}
             fontWeight={item.bold ? 700 : 400}
             fill={item.color}
             textLength={fitted ? item.width : undefined}
