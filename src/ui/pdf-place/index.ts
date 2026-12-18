@@ -5,14 +5,38 @@
  * helpers for tools whose options are anchor based.
  */
 export { PagePlacer } from "./PagePlacer";
-export type {
-  PageInfo,
-  PagePlacerProps,
-  PlacementChange,
-  PreviewContext,
-} from "./PagePlacer";
+export type { PageInfo, PagePlacerProps, PlacementChange, PreviewContext } from "./PagePlacer";
 export { PlaceLayout } from "./PlaceLayout";
 export type { PlaceLayoutProps } from "./PlaceLayout";
+
+export { PlacementStage } from "./PlacementStage";
+export type {
+  PlacementStageProps,
+  StagePreviewContext,
+} from "./PlacementStage";
+export { ImagePlacer } from "./ImagePlacer";
+export type { ImagePlacerProps } from "./ImagePlacer";
+export { BitmapView } from "./BitmapView";
+export type { BitmapViewProps } from "./BitmapView";
+export { TextPreview } from "./TextPreview";
+export type { TextPreviewProps } from "./TextPreview";
+
+export {
+  anchorOfPosition,
+  fractionalRect,
+  fractionsForTopLeft,
+  fractionsOfRect,
+  IMAGE_POSITIONS,
+  imageToStage,
+  nearestImagePosition,
+  placementFromBox,
+  placementOfRect,
+  positionOfAnchor,
+  positionedRect,
+  resizeFactor,
+  stageToImage,
+} from "./image";
+export type { BoxPlacement, ImagePosition } from "./image";
 
 export {
   ALL_HANDLES,

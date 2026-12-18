@@ -40,6 +40,15 @@ export const s = defineStrings('image/add-text-to-image', {
   padding: 'Bar padding',
   paddingHelp: 'Space around the text inside the bar, as a share of the image width.',
   chooseAnImage: 'Choose an image to add text to',
+  opening: 'Opening the image',
+  changeImage: 'Change image',
+  settingsTitle: 'Settings',
+  placementHint:
+    'Drag the text or its handles on the picture; the Across and Down sliders follow.',
+  ready: 'Image ready',
+  saveAsJpg: 'Save as JPG',
+  saveAsWebp: 'Save as WebP',
+  saveFailed: 'That image could not be saved.',
   alt: (text: string) => `Preview of your image with the text “${text}”`,
   altEmpty: 'Preview of your image with no text yet',
 });

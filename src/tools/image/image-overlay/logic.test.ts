@@ -4,9 +4,14 @@ import {
   blendColor,
   blendPixel,
   compositeOperation,
+  overlayBox,
+  overlayPlacement,
+  overlayStageRect,
   planOverlay,
+  resizedOverlay,
   type Rgba8,
 } from './logic';
+import { stageToImage } from '@/ui/pdf-place/image';
 
 const DESKTOP = 100_000_000;
 const IPHONE = 4096 * 4096;
@@ -104,6 +109,73 @@ describe('planOverlay', () => {
     expect(plan.width).toBe(500);
     expect(plan.rotation).toBe(0);
     expect(plan.centerX).toBe(500 + 1000);
+  });
+});
+
+describe('the overlay stage box', () => {
+  type Placement = Pick<Options, 'position' | 'offsetX' | 'offsetY' | 'scale' | 'rotation'>;
+  const options: Placement = {
+    position: 'center',
+    offsetX: 0,
+    offsetY: 0,
+    scale: 20,
+    rotation: 0,
+  };
+
+  it('matches where planOverlay draws the top picture', () => {
+    const box = overlayBox(base, top, options)!;
+    const plan = planOverlay(base, top, options, DESKTOP).top!;
+    expect(plan.centerX).toBeCloseTo(box.left + box.bounds.width / 2, 9);
+    expect(plan.centerY).toBeCloseTo(box.top + box.bounds.height / 2, 9);
+    expect(plan.width).toBeCloseTo(box.width, 9);
+    expect(plan.height).toBeCloseTo(box.height, 9);
+  });
+
+  it('keeps the exported pixels where a dragged box was left', () => {
+    const dragged = { x: 137, y: 71, width: 200, height: 100 };
+    const placed = overlayPlacement(base, top, options, dragged);
+    const nextOptions: Placement = { ...options, ...placed };
+    const box = overlayStageRect(base, top, nextOptions)!;
+    expect(box.x).toBeCloseTo(dragged.x, 9);
+    expect(box.y).toBeCloseTo(dragged.y, 9);
+    expect(box.width).toBeCloseTo(dragged.width, 9);
+    expect(box.height).toBeCloseTo(dragged.height, 9);
+
+    const plan = planOverlay(base, top, nextOptions, DESKTOP).top!;
+    const imageRect = stageToImage(dragged, base);
+    expect(plan.centerX).toBeCloseTo(imageRect.x + dragged.width / 2, 9);
+    expect(plan.centerY).toBeCloseTo(imageRect.y + dragged.height / 2, 9);
+  });
+
+  it('round-trips a dragged box at a quarter turn', () => {
+    const turned: Placement = { ...options, rotation: 90 };
+    const current = overlayStageRect(base, top, turned)!;
+    expect(current.width).toBeCloseTo(100, 9);
+    expect(current.height).toBeCloseTo(200, 9);
+    const dragged = { x: 251, y: 64, width: 100, height: 200 };
+    const placed = overlayPlacement(base, top, turned, dragged);
+    const next: Placement = { ...turned, ...placed };
+    const box = overlayStageRect(base, top, next)!;
+    expect(box.x).toBeCloseTo(dragged.x, 9);
+    expect(box.y).toBeCloseTo(dragged.y, 9);
+    expect(box.width).toBeCloseTo(dragged.width, 9);
+    expect(box.height).toBeCloseTo(dragged.height, 9);
+  });
+
+  it('turns a corner drag into a larger width and keeps the box where the handles left it', () => {
+    const current = overlayStageRect(base, top, options)!;
+    const next = { x: 300, y: 150, width: 300, height: 150 };
+    const resized = resizedOverlay(base, top, options, current, next);
+    expect(resized.scale).toBeCloseTo(30, 9);
+    const resizedOptions: Placement = { ...options, ...resized };
+    const box = overlayStageRect(base, top, resizedOptions)!;
+    const imageRect = stageToImage(next, base);
+    expect(box.x).toBeCloseTo(next.x, 9);
+    expect(box.y).toBeCloseTo(next.y, 9);
+    expect(box.width).toBeCloseTo(next.width, 9);
+    expect(box.height).toBeCloseTo(next.height, 9);
+    expect(stageToImage(box, base).x).toBeCloseTo(imageRect.x, 9);
+    expect(stageToImage(box, base).y).toBeCloseTo(imageRect.y, 9);
   });
 });
 

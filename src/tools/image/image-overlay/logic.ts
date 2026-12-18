@@ -1,5 +1,13 @@
 import { fitScale } from '@/engines/image-canvas';
 import { anchorOf, rotatedBounds } from '@/engines/image-text-layer';
+import {
+  imageToStage,
+  placementFromBox,
+  resizeFactor,
+  stageToImage,
+  type ImagePosition,
+} from '@/ui/pdf-place/image';
+import type { Rect } from '@/ui/pdf-place/geometry';
 import { code } from '@/lib/strings';
 import type { Options } from './options';
 
@@ -15,6 +23,104 @@ export function compositeOperation(blend: Blend): GlobalCompositeOperation {
 
 const clamp = (value: number, min: number, max: number, fallback: number) =>
   Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+
+export interface OverlayBox {
+  /** The top picture's unturned size in base pixels. */
+  width: number;
+  height: number;
+  /** The box that holds it once turned, in base pixels. */
+  bounds: Size;
+  rotation: number;
+  /** Top-left of the turned box, from the base picture's top-left corner. */
+  left: number;
+  top: number;
+}
+
+/** Where the turned top picture's box sits on the base, in base pixels. */
+export function overlayBox(
+  base: Size,
+  topSize: Size | null,
+  options: Pick<Options, 'position' | 'offsetX' | 'offsetY' | 'scale' | 'rotation'>,
+): OverlayBox | null {
+  if (!topSize || topSize.width <= 0 || topSize.height <= 0) return null;
+  const width = (base.width * clamp(options.scale, 1, 300, 50)) / 100;
+  const height = (width * topSize.height) / topSize.width;
+  const rotation = clamp(options.rotation, -180, 180, 0);
+  const bounds = rotatedBounds({ width, height }, rotation);
+  const anchor = anchorOf(options.position);
+  const left =
+    anchor.x * (base.width - bounds.width) +
+    (base.width * clamp(options.offsetX, -100, 100, 0)) / 100;
+  const top =
+    anchor.y * (base.height - bounds.height) +
+    (base.height * clamp(options.offsetY, -100, 100, 0)) / 100;
+  return { width, height, bounds, rotation, left, top };
+}
+
+/** The top picture's box on the image stage (bottom-left origin, base pixels). */
+export function overlayStageRect(
+  base: Size,
+  top: Size | null,
+  options: Pick<Options, 'position' | 'offsetX' | 'offsetY' | 'scale' | 'rotation'>,
+): Rect | null {
+  const box = overlayBox(base, top, options);
+  if (!box) return null;
+  return imageToStage(
+    { x: box.left, y: box.top, width: box.bounds.width, height: box.bounds.height },
+    base,
+  );
+}
+
+export interface OverlayPlacement {
+  position: ImagePosition;
+  offsetX: number;
+  offsetY: number;
+}
+
+/** The position and offsets that put the box where it was dragged. */
+export function overlayPlacement(
+  base: Size,
+  top: Size | null,
+  options: Pick<Options, 'position' | 'offsetX' | 'offsetY' | 'scale' | 'rotation'>,
+  rect: Rect,
+): OverlayPlacement {
+  const box = overlayBox(base, top, options);
+  if (!box) {
+    return { position: options.position, offsetX: options.offsetX, offsetY: options.offsetY };
+  }
+  const topLeft = stageToImage(rect, base);
+  return placementFromBox(base, box.bounds, { x: topLeft.x, y: topLeft.y });
+}
+
+export interface OverlayResize extends OverlayPlacement {
+  scale: number;
+}
+
+/** The scale, position and offsets that put a resized box where its handles left it. */
+export function resizedOverlay(
+  base: Size,
+  top: Size | null,
+  options: Pick<Options, 'position' | 'offsetX' | 'offsetY' | 'scale' | 'rotation'>,
+  current: Rect,
+  next: Rect,
+): OverlayResize {
+  const box = overlayBox(base, top, options);
+  if (!box) {
+    return {
+      scale: options.scale,
+      position: options.position,
+      offsetX: options.offsetX,
+      offsetY: options.offsetY,
+    };
+  }
+  const factor = resizeFactor(next, current);
+  const scale = clamp(options.scale * factor, 1, 300, options.scale);
+  const nextBox = overlayBox(base, top, { ...options, scale });
+  const bounds = nextBox?.bounds ?? box.bounds;
+  const topLeft = stageToImage(next, base);
+  const placement = placementFromBox(base, bounds, { x: topLeft.x, y: topLeft.y });
+  return { scale, ...placement };
+}
 
 export type OverlayPlan = Size & {
   /** 1 when the base picture is drawn at its own size. */
@@ -37,31 +143,20 @@ export function planOverlay(
   const scale = fitScale(base, maxPixels);
   const width = Math.max(1, Math.round(base.width * scale));
   const height = Math.max(1, Math.round(base.height * scale));
-  if (!top || top.width <= 0 || top.height <= 0) return { width, height, scale, top: null };
-
+  const box = overlayBox(base, top, options);
+  if (!box) return { width, height, scale, top: null };
   const kx = width / Math.max(1, base.width);
   const ky = height / Math.max(1, base.height);
-  const topWidth = (base.width * clamp(options.scale, 1, 300, 50)) / 100;
-  const topHeight = (topWidth * top.height) / top.width;
-  const rotation = clamp(options.rotation, -180, 180, 0);
-  const bounds = rotatedBounds({ width: topWidth, height: topHeight }, rotation);
-  const anchor = anchorOf(options.position);
-  const left = anchor.x * (base.width - bounds.width);
-  const upper = anchor.y * (base.height - bounds.height);
-  const centerX =
-    left + bounds.width / 2 + (base.width * clamp(options.offsetX, -100, 100, 0)) / 100;
-  const centerY =
-    upper + bounds.height / 2 + (base.height * clamp(options.offsetY, -100, 100, 0)) / 100;
   return {
     width,
     height,
     scale,
     top: {
-      centerX: centerX * kx,
-      centerY: centerY * ky,
-      width: topWidth * kx,
-      height: topHeight * ky,
-      rotation,
+      centerX: (box.left + box.bounds.width / 2) * kx,
+      centerY: (box.top + box.bounds.height / 2) * ky,
+      width: box.width * kx,
+      height: box.height * ky,
+      rotation: box.rotation,
     },
   };
 }

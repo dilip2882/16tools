@@ -8,9 +8,11 @@ import {
   outputType,
   sameFormatFallback,
   stampCenters,
+  stampRect,
   textStamp,
   textStampStyle,
 } from './logic';
+import { fractionsForTopLeft, stageToImage } from '@/ui/pdf-place/image';
 import { fields, type Options } from './options';
 
 const half: Measure = (text, size) => graphemes(text).length * size * 0.5;
@@ -112,6 +114,42 @@ describe('stampCenters', () => {
       ),
     ).toThrow(/more than this tool draws at once/);
     expect(MAX_TILES).toBe(4000);
+  });
+
+  it('places a custom stamp at the chosen shares of the room around it', () => {
+    const options = { ...base, placement: 'custom' as const, x: 33, y: 66 };
+    expect(stampCenters(photo, stamp, options)).toEqual([{ x: 694, y: 644 }]);
+    const box = stampRect(photo, stamp, options);
+    expect(box).toEqual({ x: 594, y: 306, width: 200, height: 100 });
+  });
+
+  it('turns a dragged box into custom shares that put the exported stamp where the box was', () => {
+    const options = { ...base, placement: 'custom' as const };
+    const target = { x: 400, y: 300, width: 200, height: 100 };
+    const shares = fractionsForTopLeft(photo, stamp, { x: target.x, y: target.y });
+    const next = { ...options, x: shares.x, y: shares.y };
+    const box = stampRect(photo, stamp, next);
+    const imageBox = stageToImage(box, photo);
+    expect(imageBox.x).toBeCloseTo(target.x, 9);
+    expect(imageBox.y).toBeCloseTo(target.y, 9);
+    expect(imageBox.width).toBeCloseTo(target.width, 9);
+    expect(imageBox.height).toBeCloseTo(target.height, 9);
+    const [center] = stampCenters(photo, stamp, next);
+    expect(center?.x).toBeCloseTo(target.x + 100, 9);
+    expect(center?.y).toBeCloseTo(target.y + 50, 9);
+  });
+
+  it('keeps a turned custom stamp inside its room', () => {
+    const options = { ...base, placement: 'custom' as const, x: 0, y: 100, rotation: 90 };
+    // Turned a quarter, the 200 × 100 stamp is 100 × 200.
+    const [center] = stampCenters(photo, stamp, options);
+    expect(center?.x).toBeCloseTo(50, 9);
+    expect(center?.y).toBeCloseTo(900, 9);
+    const box = stampRect(photo, stamp, options);
+    expect(box.x).toBeCloseTo(0, 9);
+    expect(box.y).toBeCloseTo(0, 9);
+    expect(box.width).toBeCloseTo(100, 9);
+    expect(box.height).toBeCloseTo(200, 9);
   });
 });
 

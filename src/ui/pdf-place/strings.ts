@@ -10,5 +10,9 @@ export const s = defineStrings("ui/pdf-place", {
   placementLabel: "Placement",
   resize: "Resize",
   keys: "Arrow keys move the placement. Hold Shift for larger steps.",
+  imageKeys: "Drag to move, handles resize, arrow keys nudge. Hold Shift for larger steps.",
+  openingImage: "Opening the image…",
+  imagePlacement: (leftPct: number, topPct: number, widthPct: number) =>
+    `Placement: ${leftPct}% from left, ${topPct}% from top, width ${widthPct}%`,
   openPdfFailed: "The PDF preview could not be opened.",
 });

@@ -14,6 +14,8 @@ import {
 import { ToolError } from '@/lib/errors';
 import { baseName } from '@/lib/files';
 import { code } from '@/lib/strings';
+import { imageToStage } from '@/ui/pdf-place/image';
+import type { Rect } from '@/ui/pdf-place/geometry';
 import type { Options } from './options';
 import { s } from './strings';
 
@@ -45,6 +47,10 @@ export function logoStamp(image: Size, logo: Size, options: Pick<Options, 'size'
   return { width, height: Math.max(1, (width * logo.height) / logo.width) };
 }
 
+function clampPercent(value: number): number {
+  return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50;
+}
+
 /**
  * Centres for the stamp on one image. A single stamp is placed by its turned bounding box, so it
  * stays inside the margin at any angle; a tiled one repeats over the whole picture.
@@ -55,8 +61,29 @@ export function stampCenters(image: Size, stamp: Size, options: Options): Point[
     return tileCenters(image, stamp, gap, options.rotation);
   }
   const bounds = rotatedBounds(stamp, options.rotation);
+  if (options.placement === 'custom') {
+    const left = (Math.max(0, image.width - bounds.width) * clampPercent(options.x)) / 100;
+    const top = (Math.max(0, image.height - bounds.height) * clampPercent(options.y)) / 100;
+    return [{ x: left + bounds.width / 2, y: top + bounds.height / 2 }];
+  }
   const corner = placeBlock(image, bounds, anchorOf(options.placement), marginFor(image, options));
   return [{ x: corner.x + bounds.width / 2, y: corner.y + bounds.height / 2 }];
+}
+
+/** The single stamp's box on the image stage (bottom-left origin, image pixels). */
+export function stampRect(image: Size, stamp: Size, options: Options): Rect {
+  const bounds = rotatedBounds(stamp, options.rotation);
+  const [center] = stampCenters(image, stamp, options);
+  const at = center ?? { x: bounds.width / 2, y: bounds.height / 2 };
+  return imageToStage(
+    {
+      x: at.x - bounds.width / 2,
+      y: at.y - bounds.height / 2,
+      width: bounds.width,
+      height: bounds.height,
+    },
+    image,
+  );
 }
 
 export function textStampStyle(options: Options, fontSize: number): TextStyle {

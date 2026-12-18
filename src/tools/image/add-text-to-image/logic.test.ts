@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { defaultValues } from '@/lib/fields';
 import { graphemes, type Measure } from '@/engines/image-text-layer';
-import { fileName, fontSizeFor, LINE_HEIGHT, planText, textStyle, textSummary } from './logic';
+import {
+  fileName,
+  fontSizeFor,
+  LINE_HEIGHT,
+  placementForText,
+  planText,
+  resizedTextOptions,
+  textRect,
+  textStyle,
+  textSummary,
+} from './logic';
 import { fields, type Options } from './options';
 
 const half: Measure = (text, size) => graphemes(text).length * size * 0.5;
@@ -57,6 +67,45 @@ describe('planText on the image', () => {
     const plan = planText(photo, { ...base, text: '   ' }, half);
     expect(plan.block.lines).toEqual([]);
     expect(plan.height).toBe(800);
+  });
+});
+
+describe('moving and resizing the text box', () => {
+  const options = { ...base, layout: 'overlay' as const, text: 'Hello', size: 10, x: 0, y: 0, margin: 5 };
+
+  it('puts the block box where the exported text is drawn', () => {
+    const plan = planText(photo, options, half);
+    // 100 px text, 5 × 50 px = 250 px wide, 120 px tall; margin 5% of 800 = 40.
+    expect(textRect(plan)).toEqual({ x: 40, y: 40, width: 250, height: 120 });
+  });
+
+  it('converts a dragged box back into Across and Down, landing the pixels where it was dragged', () => {
+    const plan = planText(photo, options, half);
+    const target = { x: 300, y: 220 };
+    const placement = placementForText(photo, options, plan, target);
+    const nextPlan = planText(photo, { ...options, ...placement }, half);
+    const box = textRect(nextPlan);
+    expect(box.x).toBeCloseTo(target.x, 9);
+    expect(box.y).toBeCloseTo(target.y, 9);
+    expect(box.width).toBeCloseTo(250, 9);
+    expect(box.height).toBeCloseTo(120, 9);
+  });
+
+  it('scales the text size on resize and keeps the block top-left where the handle left it', () => {
+    const current = textRect(planText(photo, options, half));
+    const next = {
+      x: current.x,
+      y: current.y,
+      width: current.width * 2,
+      height: current.height * 2,
+    };
+    const resized = resizedTextOptions(photo, options, half, current, next);
+    expect(resized.size).toBe(20);
+    const box = textRect(planText(photo, { ...options, ...resized }, half));
+    expect(box.x).toBeCloseTo(current.x, 9);
+    expect(box.y).toBeCloseTo(current.y, 9);
+    expect(box.width).toBeCloseTo(500, 9);
+    expect(box.height).toBeCloseTo(240, 9);
   });
 });
 

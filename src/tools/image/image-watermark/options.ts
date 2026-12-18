@@ -44,6 +44,7 @@ export const fields = {
       'top-right': s.topRight,
       top: s.top,
       'top-left': s.topLeft,
+      custom: s.custom,
       tile: s.tile,
     },
     'bottom-right',
@@ -52,7 +53,19 @@ export const fields = {
     s.margin,
     3,
     { min: 0, max: 25, step: 0.5, unit: s.percent },
-    { help: s.marginHelp, when: (v) => v.placement !== 'tile' },
+    { help: s.marginHelp, when: (v) => v.placement !== 'tile' && v.placement !== 'custom' },
+  ),
+  x: field.slider(
+    s.across,
+    50,
+    { min: 0, max: 100, step: 1, unit: s.percent },
+    { help: s.acrossHelp, when: (v) => v.placement === 'custom' },
+  ),
+  y: field.slider(
+    s.down,
+    50,
+    { min: 0, max: 100, step: 1, unit: s.percent },
+    { help: s.downHelp, when: (v) => v.placement === 'custom' },
   ),
   gap: field.slider(
     s.gap,

@@ -3,15 +3,21 @@ import {
   placeBlock,
   type LinesBox,
   type Measure,
+  type Point,
   type Size,
   type TextBlock,
   type TextStyle,
 } from '@/engines/image-text-layer';
+import { clamp } from '@/lib/format';
 import { code } from '@/lib/strings';
+import { resizeFactor } from '@/ui/pdf-place/image';
+import type { Rect } from '@/ui/pdf-place/geometry';
 import type { Options } from './options';
 
 /** Leading as a multiple of the text size: room for accents and descenders without gaps. */
 export const LINE_HEIGHT = 1.2;
+export const MIN_SIZE = 1;
+export const MAX_SIZE = 40;
 
 export interface TextPlan {
   /** Output canvas size. */
@@ -62,6 +68,59 @@ export function planText(source: Size, options: Options, measure: Measure): Text
     block,
     box: { x: padding, y: barY + padding, width: maxWidth },
   };
+}
+
+/** The text block's box in image pixels, top-left origin. */
+export function textRect(plan: TextPlan): Rect {
+  return { x: plan.box.x, y: plan.box.y, width: plan.box.width, height: plan.block.height };
+}
+
+function marginFor(source: Size, options: Options): number {
+  return pct(options.margin, Math.min(source.width, source.height));
+}
+
+function shareFor(offset: number, margin: number, room: number): number {
+  if (!(room > 0)) return 50;
+  const value = ((offset - margin) / room) * 100;
+  return Number.isFinite(value) ? clamp(value, 0, 100) : 50;
+}
+
+/** The Across and Down values that put the text block's top-left at `topLeft`. */
+export function placementForText(
+  source: Size,
+  options: Options,
+  plan: TextPlan,
+  topLeft: Point,
+): TextPlacement {
+  const margin = marginFor(source, options);
+  return {
+    x: shareFor(topLeft.x, margin, source.width - 2 * margin - plan.block.width),
+    y: shareFor(topLeft.y, margin, source.height - 2 * margin - plan.block.height),
+  };
+}
+
+export interface TextPlacement {
+  x: number;
+  y: number;
+}
+
+export interface TextResize extends TextPlacement {
+  size: number;
+}
+
+/** The text size and position for a resized box, keeping the dragged corner where it landed. */
+export function resizedTextOptions(
+  source: Size,
+  options: Options,
+  measure: Measure,
+  current: Rect,
+  next: Rect,
+): TextResize {
+  const size = clamp(options.size * resizeFactor(next, current), MIN_SIZE, MAX_SIZE);
+  const nextOptions: Options = { ...options, size };
+  const nextPlan = planText(source, nextOptions, measure);
+  const placement = placementForText(source, nextOptions, nextPlan, { x: next.x, y: next.y });
+  return { size, ...placement };
 }
 
 /** How the letters are painted, in pixels for this text size. */

@@ -22,7 +22,6 @@ export const LINT_RATCHET = {
     "src/tools/image/image-to-svg-tracer/Workbench.tsx",
     "src/tools/image/image-to-text/Tool.tsx",
     "src/tools/image/image-viewer/Tool.tsx",
-    "src/tools/image/image-watermark/Tool.tsx",
     "src/tools/image/poster-splitter/Tool.tsx",
     "src/tools/image/screenshot-studio/Stage.tsx",
     "src/tools/image/screenshot-studio/Tool.tsx",
